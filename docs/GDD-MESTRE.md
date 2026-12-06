@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.30 | 06/12/2026 | Fase: concepção**
+**Versão 0.31 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.30 acumula as decisões aprovadas até F1000-029C, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.31 acumula as decisões aprovadas até F1000-029D, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -1391,6 +1391,93 @@ Custos em dólares da primeira temporada, base 1x. ERS e turbo não disponíveis
 - Definir recuperação de materiais discretos, percentual de progresso e cancelamento, validade de peças de próxima temporada, desvalorização no estudo, orçamento e comprometimento de custos. Conciliar saldo/estoque/quotas antes de iniciar projetos, sem filas.
 - Testar viabilidade do orçamento e cronograma de uma temporada completa no balanceamento integrado. Nenhuma programação iniciada.
 
+## F1000-029D — Pilotos, reputação e progressão [APROVADO]
+### Decisões expressas do criador
+- 029D.01: cinco referências salariais de pilotos conforme tabela abaixo, sem nota geral de habilidade exibida.
+- 029D.02: mesmas referências salariais para habilidades equivalentes em todas as categorias.
+- 029D.03: reserva recebe referência de 40% do salário equivalente de titular.
+- 029D.04: bônus contratuais por desempenho conforme tabela abaixo; bônus de posições de pódio não cumulativos na mesma corrida.
+- 029D.05: bônus pagos após confirmação oficial do resultado correspondente.
+- 029D.06: rescisão antecipada de pilotos custa 25% dos salários restantes do contrato.
+- 029D.07: contratação de piloto de adversário paga à equipe anterior multa de rescisão aplicável.
+- 029D.08: contratação de funcionário de adversário paga à equipe anterior multa de rescisão aplicável.
+- 029D.09: limites anuais de evolução por atributo conforme faixa etária, tabela abaixo; ganhos dependem de atividades, aprendizado e potencial restante, não são automáticos.
+- 029D.10: evolução não ultrapassa potencial real individual de cada atributo.
+- 029D.11: potencial apresentado com margem de incerteza de até cinco pontos por atributo.
+- 029D.12: declínio físico a partir dos 33 anos, com variação individual.
+- 029D.13: perda de 1–3 pontos anuais nos atributos físicos elegíveis.
+- 029D.14: aposentadoria com probabilidade crescente a partir dos 35 anos, considerando idade/desempenho, sem idade máxima obrigatória.
+- 029D.15: experiência específica por circuito: treino livre +2, classificação +1, corrida +4, teste de pré-temporada +3 pontos-base por atividade concluída. Dois treinos + classificação + corrida = 9 pontos-base por fim de semana. Modificador de aprendizado pendente.
+- 029D.16: experiência por circuito até 100, preservada na carreira.
+- 029D.17: adaptação ao carro 0–100, cresce com sessões e reduz parcialmente após mudanças relevantes de componentes.
+- 029D.18: conhecimento do acerto separado da adaptação ao carro.
+- 029D.19: financiamento juvenil $15.000/mês por jovem, $180.000/ano por jovem, até quatro financiados conforme instalação.
+- 029D.20: compensação por transferência de jovem financiado = 150% do investimento acumulado.
+- 029D.21: até três atributos prioritários de treinamento simultaneamente.
+- 029D.22: aos 24 anos, encerrar financiamento juvenil e disponibilizar para contratação profissional; preservar idade mínima de 18 para categorias principais.
+- 029D.23: reputação de equipe 0–100, cinco faixas conforme tabela.
+- 029D.24: reputação inicial do jogador 10, independente de investidor.
+- 029D.25: ganhos/perdas de reputação conforme tabela.
+- 029D.26: multiplicador comercial linear de 0,75x a 1,25x conforme reputação R: M=0,75+0,005R. Valores de referência continuam influenciados por metas, duração, categoria, resultados e condições contratuais. Não presumir multiplicador aplicado duas vezes, nem alterar capital inicial fixo escolhido por inferência.
+- 029D.27: confirmar pontos de acesso de construtores: campeão 25, vice 15, terceiro 5, demais 0; acumular 50 para elegibilidade.
+- 029D.28: reserva financeira própria mínima para promoção: F2000 $5 milhões, F1000 $15 milhões, corrigidos pela inflação.
+- 029D.29: até uma promoção por transição entre categorias por temporada.
+- 029D.30: empate em pontos de acesso prioriza melhor posição de construtores na última temporada; desempate residual pendente.
+- 029D.31: rebaixar última equipe da categoria superior quando promoção confirmada, preservando regras de rebaixamento financeiro.
+- 029D.32: sem promoção elegível, manter equipes nas categorias, ressalvadas consequências financeiras aprovadas.
+- 029D.33: reduzir em 20% relativos os atributos técnicos dos engenheiros a cada promoção e rebaixamento (multiplicar por 0,8); não reduzir atributos dos pilotos.
+- 029D.34: transição somente após fim da temporada e acerto financeiro dos contratos. Preservar opção de recusar promoção, requisitos de vaga, finanças e infraestrutura, reinício dos pontos de acesso e regras contratuais já aprovadas.
+- Observações: nenhuma.
+### Tabelas aprovadas
+Valores salariais de referência em dólares da primeira temporada.
+| Faixa | Titular/mês | Reserva/mês |
+| --- | ---: | ---: |
+| Iniciante | 10.000 | 4.000 |
+| Promessa | 25.000 | 10.000 |
+| Experiente | 60.000 | 24.000 |
+| Elite | 150.000 | 60.000 |
+| Excepcional | 350.000 | 140.000 |
+| Resultado | Bônus sobre salário mensal |
+| --- | ---: |
+| Pole position | 10% |
+| Vitória | 30% |
+| Segundo lugar | 20% |
+| Terceiro lugar | 10% |
+| Título de pilotos | 200% |
+| Título de construtores | 100% |
+| Idade | Ganho anual máximo por atributo |
+| --- | ---: |
+| 16–20 | 6 |
+| 21–25 | 4 |
+| 26–30 | 3 |
+| 31–35 | 2 |
+| 36+ | 1 |
+| Faixa de reputação | Pontos |
+| --- | --- |
+| Desconhecida | 0–19 |
+| Emergente | 20–39 |
+| Reconhecida | 40–59 |
+| Prestigiada | 60–79 |
+| Referência mundial | 80–100 |
+| Evento | Variação de reputação |
+| --- | ---: |
+| Vitória em corrida | +0,5 |
+| Pódio sem vitória | +0,2 |
+| Cumprir meta do investidor | +2 |
+| Superar meta do investidor | +4 |
+| Título de construtores | +5 |
+| Promoção | +5 |
+| Descumprir meta do investidor | -3 |
+| Rebaixamento | -5 |
+| Insolvência não regularizada | -10 |
+### Pendências
+- Definir fórmula de referência salarial/ofertas, limiares internos, geração de pilotos e potenciais, variação de estimativas persistentes, critérios de contratação e bônus (incluindo elegibilidade do reserva, títulos e composição de resultados); salários dos pilotos fora do teto. Não inferir que reserva recebe promoção salarial automática ao substituir.
+- Definir experiência por atividade, evolução por atributo e aprendizado, declínio elegível, probabilidade de aposentadoria, treinamento e adaptação/feedback sem duplicar efeitos no ritmo.
+- Definir encerramento/transferência do financiamento juvenil e prioridade contratual, sem exigir contratação antes dos 18 anos.
+- Definir reputação com valores fracionários (faixas propostas interpretadas como intervalos contíguos), saturação em 0–100, cumulação de eventos independentes, tratamento de dois pódios na mesma corrida, meta cumprida versus superada mutuamente exclusivas, base de ofertas e metas adaptadas aos grids; não impor novos efeitos sem confirmação.
+- Definir capacidade financeira além da reserva, prioridade de rebaixamento financeiro, desempates residuais, reposição de vagas, regras na categoria inferior e limites de transição simultânea. Reserva própria não equivale a garantia de solvência.
+- Testar equilíbrio integrado e progressão sem vantagens artificiais. Nenhuma programação iniciada.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -1412,7 +1499,7 @@ Custos em dólares da primeira temporada, base 1x. ERS e turbo não disponíveis
 | F1000-026 | Dados, telemetria, relatórios, histórico e análise | APROVADO — 30 decisões; relatórios essenciais, quatro módulos confirmados em 027.05 |
 | F1000-027 | Interface, experiência, estética e áudio | APROVADO — 28 decisões; Android inicial, paisagem, estilo videogame, baixo consumo |
 | F1000-028 | Salvamento, continuidade, configurações e acessibilidade | APROVADO — 26 decisões; offline, 5 carreiras, saves locais |
-| F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | PARCIAL — 029A–C aprovados (89 decisões), 029D–F pendentes |
+| F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | PARCIAL — 029A–D aprovados (123 decisões), 029E–F pendentes |
 | F1000-030 | Identidade autoral e avaliação de licenças | ABERTO |
 | F1000-031 | Aprovação integral do GDD | BLOQUEADO até concluir decisões |
 | F1000-032 | Recorte de versões, tecnologia e plano de desenvolvimento | BLOQUEADO até aprovação integral |
@@ -1423,7 +1510,7 @@ Custos em dólares da primeira temporada, base 1x. ERS e turbo não disponíveis
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-029D: pilotos, contratos, experiência, reputação, mercado e acesso; definir salários, bônus, formação, evolução, adaptação, requisitos financeiros e desempates de promoção. Depois 029E simulação esportiva/engenharia e 029F validação e otimização. Não interpretar opções pré-selecionadas como aprovação.
+F1000-029E: balanceamento técnico e esportivo, dividido em 029E.1 (engenharia, qualidade de materiais, atributos e produtividade) e 029E.2 (motor de corrida, pneus, combustível, energia, clima, incidentes, fadiga e neutralizações). Depois 029F validação/otimização. Parâmetros iniciais sujeitos a testes e aprovação de ajustes, sem iniciar programação. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -1484,3 +1571,5 @@ F1000-029D: pilotos, contratos, experiência, reputação, mercado e acesso; def
 - v0.29: F1000-029B aprovado (25 decisões); tabelas de instalações, melhorias, manutenção e salários, estrutura mínima por categoria, capacidades de pessoal, venda 60%, cancelamento 50% da parte não executada, demissão 25% dos salários restantes, investidores de referência x3/x8. Balanceamento integrado pendente.
 
 - v0.30: F1000-029C aprovado (32 decisões); preços de materiais, análise $5 mil/3 dias, custos e prazos por componente, multiplicadores 1/3/8, modalidades, pagamentos, cancelamentos, testes, compra externa inicial, reparações, venda, desvalorização e estudo. Referências derivadas de custos iniciais e pendências registradas; sem programação.
+
+- v0.31: F1000-029D aprovado (34 decisões, sem observações); salários e bônus de pilotos, reserva 40%, rescisões 25%, evolução/potencial e envelhecimento, experiência de circuito, formação juvenil, reputação e multiplicador comercial, acesso 50 pontos, reserva própria $5/15 mi, uma promoção por transição/temporada e redução técnica relativa de 20%. Pendências de fórmulas e validação registradas.
