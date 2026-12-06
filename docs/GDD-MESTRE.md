@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.27 | 06/12/2026 | Fase: concepção**
+**Versão 0.28 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.27 acumula as decisões aprovadas até F1000-028, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.28 acumula as decisões aprovadas até F1000-029A, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -246,11 +246,11 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 - 015.25: alertas de vencimentos, risco de insolvência, multas e aproximação do teto.
 - 015.26: negociação comercial consiste apenas em aceitar ou recusar propostas recebidas; não há contrapropostas. Prazos, metas e valores podem variar entre ofertas, mas não são editados pelo jogador.
 ### Encerramento de contratos na promoção [REGRA ATUALIZADA F1000-016]
-A observação original F1000-015 dizia todos os contratos; a decisão posterior 016.26 restringiu a regra aos contratos comerciais (investidor e patrocinadores) e de fornecedores. Estes terminam sem multas de rescisão e exigem novas contratações; pilotos e funcionários mantêm seus contratos. Não presumir extinção de dívidas ou multas já constituídas. Rebaixamento, pagamentos antecipados e acertos de metas encerradas ainda a detalhar.
+A observação original F1000-015 dizia todos os contratos; a decisão posterior 016.26 restringiu a regra aos contratos comerciais (investidor e patrocinadores) e de fornecedores. Estes terminam sem multas de rescisão e exigem novas contratações; pilotos e funcionários mantêm seus contratos. Não presumir extinção de dívidas ou multas já constituídas. Rebaixamento segue mesma regra de encerramento conforme 029A.32; pagamentos antecipados e acertos de metas encerradas ainda a detalhar.
 ### Regras complementares de coerência
 - Um investidor principal é escolhido no início da carreira; ofertas de investimento/patrocínio maiores vinculam-se a posições mais ambiciosas. As ofertas apresentam condições previamente estabelecidas; aceitar ou recusar.
 - A duração de uma a cinco temporadas é variável entre propostas; a palavra "negociáveis" não autoriza contrapropostas, conforme 015.26.
-- Distinguir caixa disponível de teto regulamentar. O saldo de caixa é carregado; o teto é anual. PROPOSTA: não transportar margem de teto não utilizada e bloquear automaticamente novas despesas sujeitas ao limite, conforme proibição de infrações. Definir como tratar compromissos assumidos e despesas obrigatórias.
+- Distinguir caixa disponível de teto regulamentar. O saldo de caixa é carregado; o teto é anual. F1000-029A.25: não transportar margem de teto não utilizada e bloquear automaticamente novas despesas sujeitas ao limite, conforme proibição de infrações. Definir como tratar compromissos assumidos e despesas obrigatórias.
 - A venda de ativos para recuperação financeira (F1000-012) permanece permitida, mas ativos não são garantias de empréstimos.
 - País da sede não influencia vantagens/desvantagens econômicas ou operacionais (regra posterior F1000-016).
 ### Parâmetros pendentes
@@ -1154,6 +1154,82 @@ Almoxarifado permanece restrito às quantidades atuais e manutenção à condiç
 - Definir pontos seguros para salvamento manual, tratamento de interrupções em treinos/classificação, recuperação de save inválido, configurações globais/por carreira e escopo do tutorial.
 - Definir metas mensuráveis de desempenho Android, requisitos mínimos, equilíbrio entre consumo e frequência visual, compatibilidade e testes de corrupção/migração em F1000-029/032. Nenhuma programação iniciada.
 
+## F1000-029A — Balanceamento econômico [APROVADO]
+### Decisões expressas do criador
+- 029A.01: manter tetos anuais iniciais F3000 $25 milhões, F2000 $75 milhões, F1000 $200 milhões.
+- 029A.02: cinco opções de investidores iniciais na F3000, tabela abaixo.
+- 029A.03: investimento inicial recebido integralmente.
+- 029A.04: novas ofertas nas temporadas seguintes conforme categoria, reputação e resultados, respeitando contratos vigentes de 1–5 temporadas e um investidor principal.
+- 029A.05: multa progressiva conforme posições abaixo da meta: 1=5%, 2=10%, 3=20%, 4=30%, 5=40%, 6 ou mais=50%.
+- 029A.06: bônus de 5% por posição acima da meta, máximo 25%.
+- 029A.07: multas e bônus acertados ao final de cada temporada; utilizar valor anual do contrato como base, conforme apresentação do simulador. Metas por posição de construtores.
+- 029A.08: sete espaços de patrocínio, conforme observação final que reduz de dois para um os sidepods: principal, asa dianteira, asa traseira, sidepods, cobertura do motor, uniformes, capacetes. Um contrato por espaço. Seis secundários e um principal.
+- 029A.09: valores anuais de referência de patrocínio conforme tabela.
+- 029A.10: ofertas variáveis por reputação, metas e duração.
+- 029A.11: ofertas preveem pagamento anual ou mensal.
+- 029A.12: premiação por corrida conforme tabela aprovada, por piloto classificado nas posições 1–10; receita da equipe, bônus de pilotos são despesas separadas.
+- 029A.13: premiação por corrida creditada imediatamente após resultado oficial.
+- 029A.14: premiação anual de construtores, extremos da tabela abaixo.
+- 029A.15: distribuição linear entre campeão e último, P(p)=Pmax-(p-1)*(Pmax-Pmin)/(N-1), N=quantidade de equipes da categoria (16/14/12).
+- 029A.16: transmissão anual por equipe $2/6/16 milhões.
+- 029A.17: transmissão paga integralmente no início de cada temporada.
+- 029A.18: custos operacionais por corrida $75/225/600 mil, incluem logística e pneus regulamentares.
+- 029A.19: inflação fixa 3% anual; preços, salários e tetos conforme 015.21. Aplicação a contratos vigentes, receitas e arredondamentos a definir.
+- 029A.20: juros de empréstimos 1% ao mês sobre saldo devedor, parcelas fixas conforme simulador apresentado: parcela=P*i/(1-(1+i)^(-n)).
+- 029A.21: prazos de 12/24/36 meses.
+- 029A.22: endividamento total até 30% da receita anual projetada, sujeito a reputação e capacidade financeira. Proposta: considerar principal devedor agregado, não valor originalmente tomado; definir receita elegível e teste de capacidade.
+- 029A.23: vários empréstimos simultâneos respeitando limite total.
+- 029A.24: quitação antecipada com redução de juros futuros.
+- 029A.25: margem de teto não usada não acumula; caixa não utilizado permanece.
+- 029A.26: construção, melhorias e manutenção das instalações fora do teto.
+- 029A.27: salários de engenharia, fabricação e operação esportiva dentro do teto; pilotos e demais setores fora.
+- 029A.28: logística, pneus e demais despesas operacionais de corrida dentro do teto.
+- 029A.29: desenvolvimento para temporada seguinte conta no teto da temporada da despesa.
+- 029A.30: 90 dias para regularizar insolvência do jogador antes de consequências; rebaixamento/falência seguem regras anteriores. Gatilhos e critérios a definir.
+- 029A.31: adversários insolventes reestruturam dívidas, reduzem despesas e vendem ativos, sem injeção gratuita de capital; não falem definitivamente (025.17). Tratamento de insolvência persistente pendente.
+- 029A.32: rebaixamento encerra contratos comerciais e de fornecedores sem multa de rescisão, preservando profissionais e pilotos, como na promoção. Não extinguir dívidas ou multas constituídas por inferência.
+### Tabelas econômicas iniciais aprovadas
+Todos os valores em dólares do jogo, base da primeira temporada.
+| Investidor inicial F3000 | Capital | Meta de construtores |
+| --- | ---: | ---: |
+| Conservador | 10.000.000 | 12º |
+| Moderado | 15.000.000 | 9º |
+| Competitivo | 20.000.000 | 6º |
+| Ambicioso | 25.000.000 | 3º |
+| Elite | 30.000.000 | 1º |
+
+| Receita/despesa | F3000 | F2000 | F1000 |
+| --- | ---: | ---: | ---: |
+| Patrocínio principal anual | 3.000.000 | 9.000.000 | 25.000.000 |
+| Cada patrocínio secundário anual | 600.000 | 1.800.000 | 5.000.000 |
+| Total de referência dos sete espaços | 6.600.000 | 19.800.000 | 55.000.000 |
+| Transmissão anual por equipe | 2.000.000 | 6.000.000 | 16.000.000 |
+| Total de patrocínio + transmissão | 8.600.000 | 25.800.000 | 71.000.000 |
+| Prêmio anual campeão | 4.000.000 | 12.000.000 | 32.000.000 |
+| Prêmio anual último colocado | 500.000 | 1.500.000 | 4.000.000 |
+| Operação por GP | 75.000 | 225.000 | 600.000 |
+| Operação anual 24 GPs | 1.800.000 | 5.400.000 | 14.400.000 |
+| Teto regulamentar anual | 25.000.000 | 75.000.000 | 200.000.000 |
+
+| Posição piloto | F3000 | F2000 | F1000 |
+| --- | ---: | ---: | ---: |
+| 1 | 150.000 | 450.000 | 1.200.000 |
+| 2 | 120.000 | 360.000 | 960.000 |
+| 3 | 100.000 | 300.000 | 800.000 |
+| 4 | 80.000 | 240.000 | 640.000 |
+| 5 | 65.000 | 195.000 | 520.000 |
+| 6 | 50.000 | 150.000 | 400.000 |
+| 7 | 40.000 | 120.000 | 320.000 |
+| 8 | 30.000 | 90.000 | 240.000 |
+| 9 | 20.000 | 60.000 | 160.000 |
+| 10 | 10.000 | 30.000 | 80.000 |
+### Pendências e conciliação
+- A pergunta intermediária do criador sobre atingir o teto gerou proposta de multiplicar capital dos investidores F3000 por 3 na F2000 e por 8 na F1000. Não considerar aprovação automática: 029A.02 aprova a tabela inicial F3000 e 029A.04 ofertas variáveis nas temporadas seguintes. Metas de categorias superiores devem ser compatíveis com número de equipes. Confirmar referências para promoção e renovação.
+- Receita bruta inicial F3000 com todos os sete espaços preenchidos e transmissão: $18,6/23,6/28,6/33,6/38,6 milhões conforme investidor, antes de custos, multas e premiações; calendário de pagamento pode variar. Capacidade efetiva de atingir teto depende de despesas fora do teto e compromissos. Validar no balanceamento integrado.
+- Definir ofertas, multiplicadores, pagamentos e metas de contratos multianuais, acertos proporcionais em transições, indexação de receitas/contratos, juros de mora, projeção de receita e solvência.
+- Definir contabilização de compromissos e despesas obrigatórias para prevenir ultrapassagem de teto, classificação de despesas não listadas, custos de instalações, salários, desenvolvimento, fabricação, materiais, testes e reparações. Não reduzir arbitrariamente despesas obrigatórias já assumidas.
+- Confirmar valores após testes de viabilidade/competitividade; nenhuma programação iniciada.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -1175,7 +1251,7 @@ Almoxarifado permanece restrito às quantidades atuais e manutenção à condiç
 | F1000-026 | Dados, telemetria, relatórios, histórico e análise | APROVADO — 30 decisões; relatórios essenciais, quatro módulos confirmados em 027.05 |
 | F1000-027 | Interface, experiência, estética e áudio | APROVADO — 28 decisões; Android inicial, paisagem, estilo videogame, baixo consumo |
 | F1000-028 | Salvamento, continuidade, configurações e acessibilidade | APROVADO — 26 decisões; offline, 5 carreiras, saves locais |
-| F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | ABERTO |
+| F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | PARCIAL — 029A aprovado (32 decisões), 029B–F pendentes |
 | F1000-030 | Identidade autoral e avaliação de licenças | ABERTO |
 | F1000-031 | Aprovação integral do GDD | BLOQUEADO até concluir decisões |
 | F1000-032 | Recorte de versões, tecnologia e plano de desenvolvimento | BLOQUEADO até aprovação integral |
@@ -1186,7 +1262,7 @@ Almoxarifado permanece restrito às quantidades atuais e manutenção à condiç
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-029: balanceamento e validação, em sub-rodadas propostas: 029A economia, capital inicial, receitas, contratos, empréstimos e solvência; 029B instalações, salários e capacidades; 029C materiais, desenvolvimento, fabricação e reparação; 029D pilotos, experiência, mercado, reputação e acesso; 029E motor de corrida, atributos, pneus, combustível, energia, clima e incidentes; 029F calibração, IA, desempenho Android e critérios de qualidade. Ajustar divisão conforme necessidade, resolver pendências sem ampliar escopo. Depois F1000-030, 031 e 032; não iniciar programação antes da aprovação integral. Não interpretar opções pré-selecionadas como aprovação.
+F1000-029B: instalações, salários, capacidades, custos de construção/melhoria/manutenção, venda de patrimônio, estrutura inicial e requisitos de acesso. Depois 029C materiais/engenharia/fabricação, 029D pilotos/progressão, 029E simulação esportiva, 029F validação e otimização. Confirmar referências de investidores nas categorias superiores e validar viabilidade econômica após custos. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -1241,3 +1317,5 @@ F1000-029: balanceamento e validação, em sub-rodadas propostas: 029A economia,
 - v0.26: F1000-027 aprovado (28 decisões); Android como plataforma inicial, paisagem prioritária, visual estilizado de videogame, tema escuro e paleta aprovada, oito menus e quatro módulos de análise, low-poly com câmera fixa, personalização por biblioteca, mapa 2D com zoom, controles de corrida em várias telas, sons de motores simplificados, sem música, português brasileiro e inglês. Tecnologia e requisitos mínimos pendentes; sem programação.
 
 - v0.27: F1000-028 aprovado (26 decisões, sem observações); offline, sem cadastro, cinco carreiras, autosave apenas pós-corrida, manual em pontos seguros, sem save durante corrida, pausa em segundo plano, duas cópias de recuperação, sem exportação/nuvem, aleatoriedade preservada, nível gráfico único, 30/60 FPS, volumes separados, ajuste textual/idioma, tutorial e confirmação de ações irreversíveis, sem coleta externa. Pendências técnicas registradas.
+
+- v0.28: F1000-029A aprovado (32 decisões), tetos mantidos, cinco investidores iniciais, multas/bônus progressivos, sete espaços de patrocínio (um sidepods conforme observação), tabelas de receitas e custos de GP, inflação 3%, empréstimos, teto por natureza e recuperação financeira. Referências de capital F2000/F1000 e balanceamento integrado pendentes.
