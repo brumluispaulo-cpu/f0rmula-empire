@@ -1,26 +1,32 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.2 | 06/12/2026 | Fase: concepção**
+**Versão 0.3 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.2 acumula as decisões das duas primeiras rodadas, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.3 acumula as decisões aprovadas até F1000-011, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
 Manager de automobilismo combinado com simulador estratégico de corridas. O jogador gerencia a equipe, não pilota diretamente. Ênfase em decisões, engenharia, dados, comparação e consequências. Desenvolvimento visualizado com carros e peças 3D low-poly; corrida em mapa 2D da pista com pontos coloridos para os carros. Interface técnica, leve e analítica.
 
 ## F1000-002 — Universo esportivo [DEFINIDO/PENDENTE]
-- Categorias: Fórmula 1000, Fórmula 2000, Fórmula 3000. A hierarquia 1000 (elite), 2000 (intermediária), 3000 (formação) é PROPOSTA, não aprovada.
+- Categorias: Fórmula 1000, Fórmula 2000, Fórmula 3000. Hierarquia APROVADA: Fórmula 3000 (entrada) -> Fórmula 2000 (intermediária) -> Fórmula 1000 (elite).
 - Equipes e pilotos fictícios inspirados nos reais, com nomes e identidades suficientemente distintos. O criador delegou a criação dos nomes. Não há nomes definitivos aprovados. Não tratar pequenas alterações de nomes como garantia jurídica; marcas, símbolos, pinturas, circuitos e demais identidades requerem avaliação de originalidade/licenças. Não há liberação jurídica.
 - Calendário semelhante ao da Fórmula 1; regras inspiradas nela, sem obrigação de reproduzir cada edição.
-- ABERTO: número de equipes, carros por categoria (2 titulares e 1 reserva por equipe do jogador já definidos), hierarquia definitiva, detalhes de implementação da promoção, controle de equipes em múltiplas categorias, circuitos, calendário, pontos, premiações, regulamento técnico e mudanças regulatórias.
+- Quantidade aprovada: F1000 = 12 equipes; F2000 = 14; F3000 = 16; total 42. Projeção, assumindo dois titulares e um reserva em todas as equipes: 84 carros e 126 pilotos contratados (não inclui promessas e desempregados).
+- ABERTO: regras detalhadas de vagas, circuitos, calendário, pontos de corrida, premiações, regulamento técnico e frequência das mudanças regulatórias.
 
 ### Acesso esportivo entre categorias [DEFINIDO]
 - Ao final de cada temporada: campeão de construtores recebe 25 pontos de acesso; segundo lugar recebe 15; terceiro recebe 5; demais recebem zero (inferência direta da tabela fornecida).
 - Pontos de acesso independentes dos pontos das corridas e acumulados entre temporadas. Somente após atingir 50 pontos a equipe pode subir para a próxima categoria.
-- Hierarquia de referência ainda a confirmar: Fórmula 3000 -> Fórmula 2000 -> Fórmula 1000. Mínimo de duas temporadas por categoria, se campeã em ambas.
-- ABERTO: promoção opcional ou obrigatória, momento da mudança, reinício/saldo excedente dos pontos, rebaixamento, elegibilidade financeira/técnica adicional, vagas e regras de acesso de equipes controladas pela IA.
+- Hierarquia aprovada: Fórmula 3000 -> Fórmula 2000 -> Fórmula 1000. Mínimo de duas temporadas por categoria, se campeã em ambas.
+- Promoção opcional: o jogador decide quando subir após atingir o requisito de 50 pontos. Ao subir, a pontuação da nova categoria começa em zero, inclusive sem transferência de excedentes. A equipe encerra sua participação na categoria anterior; não mantém equipe secundária nessa categoria.
+- Rebaixamento por problemas financeiros ou esportivos; critérios objetivos ainda a definir.
+- Equipes adversárias controladas pela IA seguem as mesmas regras de promoção.
+- A carreira começa obrigatoriamente na Fórmula 3000, com temporadas ilimitadas. Regulamentos técnicos e esportivos mudam periodicamente.
+- ABERTO (F1000-013): momento da efetivação da promoção, disponibilidade e preenchimento de vagas, critérios de rebaixamento, tratamento dos pontos após rebaixamento, requisitos financeiros/técnicos adicionais, prioridade entre elegíveis, substituição de equipes, manutenção do número de equipes e calendário de mudanças regulatórias.
+- PROPOSTA: atingir 50 pontos concede elegibilidade esportiva; se não houver vaga, a equipe permanece na categoria atual conservando a pontuação. Não aprovada.
 
 ## F1000-003 — Calendário e progressão [DEFINIDO]
 - No manager, avanço de três dias por turno.
@@ -122,9 +128,9 @@ ABERTO: navegação, hierarquia, filtros, acessibilidade, resoluções, idiomas,
 ## F1000-011 — Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
-| F1000-011 | Campeonato: hierarquia, acesso, categorias e equipes | PARCIAL — pontuação de acesso definida |
-| F1000-012 | Carreira, início da partida, objetivos, dificuldade e derrota | ABERTO |
-| F1000-013 | Regulamento esportivo e técnico de cada categoria | ABERTO |
+| F1000-011 | Campeonato: hierarquia, acesso, categorias e equipes | APROVADO — 10 decisões; detalhes de vagas/rebaixamento em F1000-013 |
+| F1000-012 | Carreira, início da partida, objetivos, dificuldade e derrota | PARCIAL — entrada na F3000 e temporadas ilimitadas aprovadas |
+| F1000-013 | Regulamento esportivo e técnico de cada categoria | PARCIAL — mudanças periódicas, promoção e rebaixamento definidos em princípio |
 | F1000-014 | Circuitos, calendário, setores e logística | ABERTO |
 | F1000-015 | Economia, receitas, patrocínios, despesas e orçamento | ABERTO |
 | F1000-016 | Empresa, funcionários e instalações | PARCIAL |
@@ -151,8 +157,10 @@ ABERTO: navegação, hierarquia, filtros, acessibilidade, resoluções, idiomas,
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-Confirmar hierarquia das categorias, se todas são jogáveis, início de carreira, opção de promoção, reinício de pontos e continuidade da equipe na categoria anterior. Depois discutir separadamente componentes/atributos e infraestrutura/equipe. Não interpretar opções pré-selecionadas da rodada anterior como aprovação.
+F1000-012: modo carreira — criação ou aquisição/gestão de equipe existente, capital e ativos iniciais, personalização, objetivos, reputação, dificuldade, crise financeira, continuidade/derrota e tutorial. Não reabrir entrada obrigatória na F3000 nem duração ilimitada. Em F1000-013 resolver vagas, rebaixamento e regulamento. Depois discutir separadamente componentes/atributos e infraestrutura/equipe. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
 - v0.2: identidade fictícia de equipes e pilotos, promoção por 50 pontos de acesso (25/15/5), venda/estudo/estoque de componentes, fornecimento anual e ofertas de compósitos, mistura de classes na fabricação; separação das futuras rodadas de atributos e infraestrutura.
+
+- v0.3: F1000-011 aprovado integralmente (10 respostas, sem observações): hierarquia 3000/2000/1000; promoção opcional; pontos zerados; encerramento da participação anterior; rebaixamento por problemas financeiros/esportivos; início obrigatório na F3000; mesmas regras de promoção para IA; 12/14/16 equipes; temporadas ilimitadas; mudanças técnicas/esportivas periódicas. Critérios de vagas e rebaixamento ficam em F1000-013.
