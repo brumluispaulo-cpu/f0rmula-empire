@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.22 | 06/12/2026 | Fase: concepção**
+**Versão 0.23 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.22 acumula as decisões aprovadas até F1000-023, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.23 acumula as decisões aprovadas até F1000-024, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -43,11 +43,11 @@ Quando o carro estiver até um segundo atrás do carro da frente, habilitar modo
 PROPOSTA: perfil normal e perfil de ultrapassagem separados por piloto, com retorno automático ao perfil normal quando o modo encerrar.
 F1000-022/023 aprovam ativação automática até 1 segundo, até 15 segundos por ativação, no máximo uma por volta, encerramento antecipado por falta de recurso/conclusão/perda de elegibilidade, retorno automático ao perfil normal, defesa automática, sem vácuo, ar sujo com redução fixa de 2% até 1 segundo. Equações pendentes.
 ### Pneus
-F1000-023 aprova cinco compostos, dois secos obrigatórios salvo uso de intermediário/chuva, reutilização dentro do evento, descarte ao final, sem devolução entre sessões, perda progressiva de desempenho, temperatura ideal por composto, aquecimento progressivo, sem pressão, troca dos quatro pneus e risco de falha. Distribuição de pneus secos pelo jogador e quotas fixas de chuva/intermediários (interpretação da observação), quantidades pendentes.
+F1000-023 aprova cinco compostos, dois secos obrigatórios salvo uso de intermediário/chuva, reutilização dentro do evento, descarte ao final, sem devolução entre sessões, perda progressiva de desempenho, temperatura ideal por composto, aquecimento progressivo, sem pressão, troca dos quatro pneus e risco de falha. Distribuição de pneus secos pelo jogador e quotas fixas de chuva/intermediários (interpretação da observação), quantidades confirmadas em F1000-024.01–02.
 ### Clima
 DEFINIDO: clima regional/sazonal, aderência, temperatura, água e secagem dinâmicas. F1000-023 exclui emborrachamento, aprova previsão exata de 15/30/60 minutos e água global 0–100%, secagem por clima, temperatura e passagem de carros. Cinco setores sem subdivisões e abrasividade uniforme. Fórmulas e efeitos na direção de prova pendentes.
 ### Desgaste
-DEFINIDO: pneus, peças e piloto desgastam; agressividade contínua aumenta fadiga; confiabilidade determinada durante desenvolvimento. PROPOSTA: separar condição física da peça de sua confiabilidade intrínseca, condição do piloto de suas habilidades; associar fadiga a consistência, reação e risco de erro. F1000-017 define fadiga influenciada por agressividade, resistência física, clima e circuito, recuperação progressiva conforme descanso/treino e lesões por acidentes. ABERTO: fórmulas, vida útil das peças, substituições, penalidades e balanceamento.
+DEFINIDO: pneus, peças e piloto desgastam; agressividade contínua aumenta fadiga; confiabilidade determinada durante desenvolvimento. PROPOSTA: separar condição física da peça de sua confiabilidade intrínseca, condição do piloto de suas habilidades; associar fadiga a consistência, reação e risco de erro. F1000-017 define fadiga influenciada por agressividade, resistência física, clima e circuito, recuperação progressiva conforme descanso/treino; F1000-024 remove lesões por acidentes. ABERTO: fórmulas, vida útil das peças, substituições, penalidades e balanceamento.
 ### Fim de semana e direção de prova [ABERTO]
 Treinos livres, classificação, grid, voltas, largada, bandeiras, safety car/virtual, bandeira vermelha, acidentes, punições, limites de pista, pit lane, boxes, reabastecimento permitido ou não, encerramento, classificação e resultados. Regras específicas de cada categoria.
 
@@ -110,7 +110,7 @@ ABERTO: escalas, probabilidades, disponibilidade, raridade, compra, inspeção, 
 
 ## F1000-008 — Pilotos e formação [DEFINIDO; detalhado em F1000-017]
 - Dois titulares e um reserva; jovens promessas acompanhados ou financiados para futuras contratações.
-- F1000-017 aprova 16 atributos de 0 a 100 sem nível geral, potencial por atributo estimado, experiência, treinamento, envelhecimento, aposentadoria, contratos, lesões, recuperação e formação juvenil. Consultar a seção específica para regras atuais e pendências.
+- F1000-017 aprova 16 atributos de 0 a 100 sem nível geral, potencial por atributo estimado, experiência, treinamento, envelhecimento, aposentadoria, contratos, recuperação de fadiga e formação juvenil; lesões removidas por F1000-024. Consultar a seção específica para regras atuais e pendências.
 
 ## F1000-009 — Empresa e pessoas [DEFINIDO/PENDENTE]
 Telas de estrutura empresarial e quadro de funcionários definidas. Engenheiros influenciam qualidade das peças.
@@ -319,8 +319,8 @@ A observação original F1000-015 dizia todos os contratos; a decisão posterior
 - 017.12: salário mensal e bônus por desempenho.
 - 017.13: rescisão antecipada mediante multa.
 - 017.14: contratar pilotos de equipes rivais mediante rescisão quando aplicável.
-- 017.15: reserva pode substituir titulares; F1000-021.12 restringe treinos livres oficiais aos titulares e F1000-022 confirma substituição para todo o final de semana, assumindo temporariamente posição titular. Testes de pré-temporada pendentes.
-- 017.16: lesões por acidentes e períodos de recuperação.
+- 017.15: reserva pode substituir titulares; F1000-021.12 restringe treinos livres oficiais aos titulares e F1000-022 confirma substituição para todo o final de semana, assumindo temporariamente posição titular. Reserva permitido em testes de pré-temporada (024.20); substituição antes do primeiro treino, sem troca durante evento (024.19).
+- 017.16: lesões por acidentes e períodos de recuperação originalmente aprovados; revogados por F1000-024.17–18 e observação final. Sem lesões ou mortes.
 - 017.17: fadiga durante corrida influenciada por agressividade, resistência física, clima e circuito.
 - 017.18: recuperação progressiva entre corridas conforme descanso e treinamento.
 - 017.19: experiência individual de cada piloto em cada um dos 48 circuitos e nos novos circuitos.
@@ -339,11 +339,11 @@ A observação original F1000-015 dizia todos os contratos; a decisão posterior
 ### Regras consolidadas
 Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanecem ativos na promoção (F1000-016). A faixa juvenil não autoriza ingresso nas três categorias principais antes dos 18 anos. A idade de 23 é o limite da faixa de jovens promessas, não de pilotos contratados; tratamento de financiados que ultrapassam essa idade ainda a definir. Somente pilotos acumulam experiência específica por circuito (F1000-014). A simulação juvenil é simplificada e não cria nova categoria jogável de gestão por inferência. Metas de investidores/patrocinadores exclusivamente de construtores não impedem bônus individuais de pilotos previstos em contrato.
 ### Propostas e pendências
-- Separar atributos permanentes, potencial estimado por atributo, experiência por circuito, adaptação ao carro, fadiga e lesões como dados distintos. Curvas de evolução ilustrativas anteriores não são fórmulas aprovadas.
+- Separar atributos permanentes, potencial estimado por atributo, experiência por circuito, adaptação ao carro e fadiga como dados distintos; sem lesões. Curvas de evolução ilustrativas anteriores não são fórmulas aprovadas.
 - Definir atributos observáveis com precisão para pilotos próprios e incerteza dos adversários/potencial, mecanismos de observação, evolução, declínio, aposentadoria e geração de profissionais.
 - Definir custos de academia, vagas por nível do centro de treinamento, competições juvenis, regras de preferência, compensação, duração e encerramento de financiamento, inclusive ao atingir 24 anos.
 - Definir elegibilidade e momento da substituição de titulares/reserva, treinamento em sessões, substituições durante fim de semana, pontuação individual e histórico.
-- Definir prazos de recuperação, tipos e probabilidades de lesão, prevenção de sobrecarga e interação entre descanso e treino. Fadiga não é moral/satisfação.
+- Definir prazos de recuperação da fadiga, prevenção de sobrecarga e interação entre descanso e treino. Fadiga não é moral/satisfação.
 - Salários, bônus, multas, critérios de propostas e transferências; não presumir renovação automática, quantidade de sessões de treinamento ou limites por atributo além de 0–100.
 - Atributos de pilotos detalhados no motor de corrida em F1000-022/023; tabelas de custos e capacidades em F1000-015/016 e balanceamento F1000-029.
 
@@ -509,7 +509,7 @@ Aplicar atributos comuns de F1000-018A.1, sem nota geral. ERS e bateria constitu
 ### Consolidação e pendências
 - Reparáveis seguem F1000-018A.1: máximo duas reparações por unidade, recuperação de 15–20% da condição perdida, redução permanente de confiabilidade, custo e tempo. Não reparar ERS/bateria, escapamento nem as cinco peças aerodinâmicas.
 - Uma versão ativa por tipo de componente em cada carro, com atualização gradual entre os dois carros e reposição emergencial de versão substituída (F1000-018D.27–28). Definir emergência, retorno à versão atual, estoques, projetos e fabricação em curso. Não limitar quantidade de atualizações por inferência.
-- Definir configurações, marchas, valores físicos e limites regulamentares por categoria (F1000-018E), incluindo presença de turbo/híbrido, quotas de unidades por piloto, contagem de primeira utilização e troca em caso de dano/lesão, reparos, regras preventivas quando quota esgotada. Não presumir punição ou permitir infração.
+- Definir configurações, marchas, valores físicos e limites regulamentares por categoria (F1000-018E), incluindo presença de turbo/híbrido, quotas de unidades por piloto, contagem de primeira utilização e troca em caso de dano, reparos, regras preventivas quando quota esgotada. Não presumir punição ou permitir infração.
 - Definir equações de potência, torque, combustível, energia, temperatura geral e falhas, evitando dupla contagem entre motor, turbo, câmbio e escapamento. Energia adicional de ultrapassagem deve respeitar limites e regras ainda a detalhar (origem, consumo, duração, recarga, frequência e disponibilidade por categoria); não pressupor energia ilimitada.
 - Definir capacidade de tanque, reserva inicial, efeitos de combustível, cinco níveis de controle, limites térmicos e efeitos de superaquecimento, comportamento de falhas e consequências, em F1000-020/022/023/024. Quotas e custos de simulação em F1000-018F.
 - Interface e valores apresentados na rodada são meramente conceituais, não parâmetros técnicos aprovados.
@@ -550,7 +550,7 @@ As observações finais do criador substituem as listas de cinco atributos do ch
 - 018D.23: suspensão traseira reparável conforme regras gerais.
 - 018D.24: freios não reparáveis.
 - 018D.25: radiadores reparáveis conforme regras gerais.
-- 018D.26: atributos do chassi não influenciam lesões de pilotos; lesões por acidentes continuam aprovadas em F1000-017.
+- 018D.26: atributos do chassi não influenciam lesões de pilotos; F1000-024 exclui completamente lesões.
 - 018D.27: introdução gradual da nova versão nos dois carros, sem retorno voluntário a versões substituídas em cada carro.
 - 018D.28: unidades de versões substituídas podem ser utilizadas como reposição emergencial; exceção específica à regra geral de não retornar a versões antigas (018C.29–30), sem autorizar alternância por circuito.
 - 018D.29: salvar configurações específicas por circuito e piloto.
@@ -867,7 +867,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - 022.33: mostrar cinco setores, boxes, posições e sentido da corrida.
 - 022.34: destacar somente a volta mais rápida geral; manter dados de tempos pessoais e setores nos relatórios aprovados, sem exigir destaques individuais na corrida.
 ### Observação adicional aprovada
-Substituição pelo reserva vale para todo o final de semana, não apenas uma sessão. O reserva assume temporariamente a posição titular e quota restante do carro; pode participar dos treinos como substituto inscrito para o final de semana inteiro, sem alternância por sessão. Proposta: substituição normal definida antes do primeiro treino livre; definir tratamento de indisponibilidade inesperada após o início do evento, inclusive lesões, e participação nos testes de pré-temporada. Pontos individuais do substituto seguem resultados próprios; detalhar elegibilidade.
+Substituição pelo reserva vale para todo o final de semana, não apenas uma sessão. O reserva assume temporariamente a posição titular e quota restante do carro; pode participar dos treinos como substituto inscrito para o final de semana inteiro, sem alternância por sessão. F1000-024.19–20 confirma substituição antes do primeiro treino, proíbe troca após início do fim de semana e permite reserva nos testes de pré-temporada. Pontos individuais do substituto seguem resultados próprios; detalhar elegibilidade.
 ### Pendências
 - Equações, pesos dos atributos por setor, frequência de atualização, variabilidade controlada, posição contínua e conflitos entre carros. Velocidade de reprodução não altera resultados físicos (proposta).
 - Duração, frequência e encerramento do modo definidos em F1000-023; definir limite adicional de energia/potência, recarga e consumo; F3000 usa potência extra do motor, F2000/F1000 ERS.
@@ -878,7 +878,7 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 ## F1000-023 — Pneus, combustível, energia, clima, desgaste e fadiga [APROVADO]
 ### Decisões expressas do criador
 - 023.01: cinco compostos em todas as categorias: macio (vermelho), médio (amarelo), duro (branco), intermediário (verde), chuva intensa (azul).
-- 023.02: observação final "Quantidade de jogos por final de semana — Jogador define fixo apenas de chuva e intermediário". Interpretação explicitada: jogador define distribuição de compostos secos dentro de quota regulamentar, somente intermediários e chuva intensa possuem quantidades fixas. Quantidades não especificadas. Proposta de 10 jogos secos distribuíveis, 4 intermediários e 3 de chuva por piloto/evento, total 17; confirmar.
+- 023.02: observação final sobre escolha de pneus; F1000-024.01–02 confirma dez jogos secos distribuídos livremente, quatro intermediários e três de chuva por piloto/evento.
 - 023.03: fornecedor único regulamentar de pneus por categoria.
 - 023.04: custo dos pneus regulamentares incluído no custo operacional do evento.
 - 023.05: utilizar pelo menos dois compostos distintos de pista seca durante corrida, salvo uso de intermediários ou pneus de chuva. Definir aplicação e consequências em 024.
@@ -892,7 +892,7 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 - 023.13: trocar os quatro pneus pelo mesmo composto; desgaste e temperaturas continuam registrados por eixo conforme 018D.15–16.
 - 023.14: furos e falhas relacionados a desgaste, danos e condução.
 - 023.15: unidade de combustível em litros.
-- 023.16: capacidades máximas selecionadas: F3000 90 kg, F2000 110 kg, F1000 130 kg. Conflito de unidade com 023.15: não alterar os valores ou assumir litros sem aprovação. Proposta: manter limites em massa, converter volume usando densidade fictícia fixa (exemplo 0,75 kg/L; 120/146,666.../173,333... L). Alternativa: 90/110/130 L diretamente; confirmar.
+- 023.16: limites inicialmente selecionados em kg; F1000-024.03 substitui por 90/110/130 litros. Densidade para cálculo de massa pendente.
 - 023.17: falta de combustível causa abandono.
 - 023.18: autonomia estimada e saldo projetado ao fim da corrida.
 - 023.19: com bateria descarregada, continuar apenas com combustão até recuperar energia.
@@ -914,11 +914,68 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 - 023.35: engenheiros recomendam mudanças e paradas, não as executam automaticamente quando sob controle do jogador.
 - 023.36: tabelas e fórmulas detalhadas no balanceamento.
 ### Pendências
-- Confirmar quota seca, quantidades fixas de chuva/intermediários, momento de escolha, possibilidade de distribuição individual por piloto e eventual mínimo de compostos secos.
-- Confirmar unidade e limites de combustível e densidade se aplicável; manter influência da massa de combustível e ausência de reabastecimento durante corrida.
+- Quotas confirmadas em F1000-024; definir momento de escolha e eventual mínimo de compostos secos.
+- Unidade e limites de combustível confirmados em F1000-024; definir densidade para massa; manter influência da massa de combustível e ausência de reabastecimento durante corrida.
 - Definir curvas de aderência, desgaste, temperatura, furos, efeitos de água e secagem, consumo e recuperação de ERS, potência adicional, fadiga, alertas, cálculo de desempenho efetivo e elegibilidade para ultrapassagem; respeitar limites físicos de categoria e uma ativação por volta.
 - Definir pneus disponíveis para testes de pré-temporada sem confundir com quota de evento.
 - Valores de gráficos e controles apresentados são ilustrações, não parâmetros aprovados.
+
+## F1000-024 — Pit stops, acidentes, direção de prova e penalidades [APROVADO]
+### Decisões expressas do criador
+- 024.01: dez jogos secos por piloto por evento, distribuição livre entre macios, médios e duros.
+- 024.02: quatro intermediários e três de chuva intensa por piloto/evento. Total de 17 jogos por piloto e 34 por equipe com dois carros. Confirmam 023.02; momento da escolha e restrições de distribuição ainda a definir.
+- 024.03: capacidade máxima de combustível F3000 90 L, F2000 110 L, F1000 130 L. Substitui limites em kg de 023.16. Densidade para cálculo interno de massa ainda a definir; não adotar 0,75 kg/L como aprovada.
+- 024.04: planejamento de pit stops antes da corrida, alterável durante prova.
+- 024.05: jogador confirma cada parada planejada. Interpretação: quando corrida delegada, equipe decide/autoriza paradas pela IA, sem exigir confirmação do jogador.
+- 024.06: tempo de troca de pneus variável conforme atributos dos mecânicos e condições operacionais.
+- 024.07: atrasos e erros de pit stop conforme habilidade dos mecânicos.
+- 024.08: permitir entrada simultânea dos dois carros, segundo aguarda atendimento; não há dois atendimentos simultâneos.
+- 024.09: substituir asa dianteira durante corrida por unidade disponível e regulamentar.
+- 024.10: somente trocas de pneus e asa dianteira durante pit stops; sem reparação geral de componentes.
+- 024.11: sem reabastecimento durante corrida.
+- 024.12: limite de velocidade nos boxes de 80 km/h em todos os circuitos.
+- 024.13: falhas mecânicas consideram confiabilidade, condição, esforço e temperatura aplicável, respeitando ausência de temperatura dos freios.
+- 024.14: falhas parciais permitem continuar se carro operacional.
+- 024.15: danos individuais por componente atingido e gravidade.
+- 024.16: colisões envolvendo dois ou mais carros.
+- 024.17: não implementar lesões; substitui 017.16 e qualquer regra anterior de recuperação de lesões.
+- 024.18: não implementar mortes de pilotos.
+- 024.19: reserva assume antes do primeiro treino livre e por todo o final de semana; não permitir substituição após início do evento.
+- 024.20: reserva pode participar dos cinco testes de pista da pré-temporada.
+- 024.21: não simular acidentes em testes de pré-temporada, mantendo desgaste e falhas.
+- 024.22: permitir falhas mecânicas em treinos e classificação, sem acidentes.
+- 024.23: seis bandeiras: verde (normal), amarela (perigo e proibição de ultrapassagem no setor), azul (facilitar passagem de carros dando volta), vermelha (interrupção temporária), preta (desclassificação), quadriculada (encerramento).
+- 024.24: Safety Car com agrupamento de carros.
+- 024.25: Virtual Safety Car reduz ritmo preservando aproximadamente diferenças.
+- 024.26: bandeira vermelha interrompe temporariamente, com retomada no mesmo evento; manter proibição de cancelamento/adiamento.
+- 024.27: voltas sob Safety Car contam normalmente na distância.
+- 024.28: boxes abertos durante Safety Car e Virtual Safety Car.
+- 024.29: direção de prova totalmente automática.
+- 024.30: aprovar tabela de penalidades abaixo.
+- 024.31: cumprir penalidades de tempo durante pit stop ou adicionar ao tempo final.
+- 024.32: não simular infrações de limites de pista.
+- 024.33: abandonos classificados se completarem pelo menos 90% da distância percorrida pelo vencedor.
+- 024.34: desempate por precisão interna de tempo.
+- 024.35: um ponto por volta mais rápida independentemente da posição, desde que piloto classificado; não conceder a não classificados.
+- 024.36: relatório pós-corrida com resultado, tempos, setores, estratégias, paradas, incidentes, penalidades e abandonos.
+### Observação final
+"Colisão grave Abandono e possíveis lesões vamos tirar". Interpretação comunicada: excluir a categoria específica de colisão grave e suas consequências de lesões/abandono automático; manter colisões leves, danos individualizados, falhas parciais/totais e abandono por impossibilidade de continuar (incluindo falta de combustível). Não implementar lesões, recuperação médica ou mortes; fadiga e recuperação física normal permanecem. Não eliminar colisões múltiplas aprovadas em 024.16.
+### Tabela oficial de penalidades
+| Ocorrência | Penalidade |
+| --- | --- |
+| Excesso de velocidade nos boxes | 5 segundos |
+| Largada antecipada | 5 segundos |
+| Colisão com responsabilidade | 5 ou 10 segundos |
+| Ultrapassagem sob bandeira amarela | 10 segundos |
+| Saída insegura dos boxes | 5 segundos |
+| Descumprimento da regra de compostos | Desclassificação |
+| Exceder quota de componentes | Final do grid, uma penalidade por corrida |
+### Pendências
+- Definir durações e variações de pit stop, momento de confirmação, previsão de perda efetiva, erros, filas e execução delegada; sem reabastecimento ou reparo geral.
+- Definir critérios de acionamento e encerramento de SC/VSC/bandeiras, reinício após bandeira vermelha, ordem de relargada, procedimentos durante neutralizações, regras de segurança e clima extremo sem cancelamento.
+- Definir responsabilidade e gravidade da colisão leve para penalidades de 5/10 s; abandono por dano que torne carro inoperante permanece, sem categoria de colisão grave.
+- Definir procedimentos de penalidades após classificação/largada, ordenação de múltiplos penalizados, cumprimento no box, classificação com distância de 90%, desempate se precisão interna idêntica, elegibilidade de volta rápida e pontos de construtores.
+- Definir densidade do combustível, consumo, escolha de jogos secos, estoque de pré-temporada e parâmetros de desgaste no balanceamento. 
 
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
@@ -935,8 +992,8 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 | F1000-020 | Construção, acerto, homologação e manutenção de carros | APROVADO — 30 decisões; parâmetros e exceções pendentes |
 | F1000-021 | Treinos, classificação e preparação de corrida | APROVADO — 30 decisões; parâmetros operacionais pendentes |
 | F1000-022 | Simulação de ritmo, ultrapassagens, defesa e IA | APROVADO — 34 decisões e substituição por fim de semana; parâmetros pendentes |
-| F1000-023 | Pneus, combustível, energia, clima, desgaste e fadiga | APROVADO — 36 decisões; quotas de pneus, unidade de capacidade de combustível e balanceamento pendentes |
-| F1000-024 | Pit stops, acidentes, direção de prova e penalidades | ABERTO |
+| F1000-023 | Pneus, combustível, energia, clima, desgaste e fadiga | APROVADO — 36 decisões; quotas e capacidades confirmadas em 024, balanceamento pendente |
+| F1000-024 | Pit stops, acidentes, direção de prova e penalidades | APROVADO — 36 decisões; colisão grave e lesões removidas, parâmetros operacionais pendentes |
 | F1000-025 | IA de adversários, estratégia e evolução do universo | ABERTO |
 | F1000-026 | Dados, telemetria, relatórios, histórico e análise | PARCIAL |
 | F1000-027 | Interface, experiência, estética e áudio | PARCIAL |
@@ -952,7 +1009,7 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-024: pit stops, falhas, acidentes, direção de prova, bandeiras e penalidades; confirmar quotas de pneus e unidade/limites de combustível, definir regras de substituição inesperada após início de fim de semana, neutralizações e classificação final. Depois F1000-025. Não interpretar opções pré-selecionadas como aprovação.
+F1000-025: inteligência artificial das equipes adversárias, gestão financeira, desenvolvimento, contratos, estratégia, promoção/rebaixamento e evolução do universo. Depois F1000-026: dados e telemetria. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -997,3 +1054,5 @@ F1000-024: pit stops, falhas, acidentes, direção de prova, bandeiras e penalid
 - v0.21: F1000-022 aprovado (34 decisões); cálculo contínuo, cinco setores, comandos imediatos, ativação automática de ultrapassagem com duração fixa, defesa automática, sem vácuo ou bônus artificial, ar sujo com redução fixa, fadiga recuperável, ordens de equipe e destaque exclusivo da volta mais rápida geral. Observação: reserva substitui titular por todo o fim de semana.
 
 - v0.22: F1000-023 aprovado (36 decisões), escolha de distribuição seca e quotas fixas de chuva/intermediários conforme interpretação da observação; quantidades pendentes. Combustível em litros com capacidades selecionadas em kg (conciliação pendente); modo ultrapassagem 15 s, uma vez por volta, ar sujo -2% até 1 s, previsão exata, água global, sem emborrachamento, fadiga 0–100 e alertas.
+
+- v0.23: F1000-024 aprovado (36 decisões); dez jogos secos livres + quatro intermediários + três chuva; combustível 90/110/130 L; pit stops com confirmação, trocas de pneus/asa dianteira, SC/VSC e seis bandeiras, penalidades, classificação a 90%, ponto de volta rápida para classificado; reserva antes do primeiro treino, testes de pré-temporada permitidos; sem lesões/mortes, categoria de colisão grave removida conforme interpretação explicitada.
