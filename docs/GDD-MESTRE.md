@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.6 | 06/12/2026 | Fase: concepção**
+**Versão 0.7 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.6 acumula as decisões aprovadas até F1000-014, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.7 acumula as decisões aprovadas até F1000-015, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -142,7 +142,7 @@ Decisões expressas do criador:
 - 012.14: histórico completo de temporadas, pilotos, peças, resultados e finanças.
 - Carreira com temporadas ilimitadas (F1000-011).
 ### Metas contratuais [DEFINIDO]
-Investidores e patrocinadores oferecem investimentos maiores de acordo com a posição que o jogador se compromete a alcançar no campeonato. Não cumprir a meta gera multa progressiva. A fórmula, teto, vencimento, frequência de cobrança, possibilidade de renegociação, tipos de investimento, contrapartidas e distinção entre investidores e patrocinadores serão discutidos no F1000-015. Não tratar exemplos de valores ou percentuais como definitivos.
+Investidores e patrocinadores oferecem investimentos maiores de acordo com a posição que o jogador se compromete a alcançar no campeonato. Não cumprir a meta gera multa progressiva. F1000-015 aprovou meta exclusivamente por posição de construtores, multa percentual progressiva com teto, bônus por superar a meta, um investidor sem participação societária e ofertas comerciais somente aceitas ou recusadas. Fórmulas, percentuais, vencimentos e contrapartidas ainda pendentes. Não tratar exemplos de valores ou percentuais como definitivos.
 ### Propostas ainda não aprovadas
 - Fluxo inicial: identidade, sede, investidores, infraestrutura, funcionários, pilotos, fornecimento, preparação do carro e pré-temporada.
 - Dificuldade emergente das condições iniciais e decisões, sem seletor de níveis.
@@ -217,8 +217,55 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 - Distribuição dos 24 eventos por categoria, datas, sobreposição de circuitos, janela de revisões e critérios para introduzir novos circuitos.
 - Critérios para número de voltas, arredondamento da distância e exceções; horários locais, corridas diurnas/noturnas.
 - Escala dos atributos dos circuitos/setores; modelo de clima regional e evolução das condições; experiência dos pilotos por pista (F1000-017/023).
-- Definir custo fixo de logística por corrida e se varia por categoria (F1000-015); benefícios/desvantagens da sede não deverão contrariar a logística fixa.
+- Custo fixo de logística por corrida, diferente por categoria (F1000-015); valores pendentes. Benefícios/desvantagens da sede não deverão contrariar a logística fixa.
 - Conciliar avanço gerencial de três dias com datas obrigatórias de eventos; regras de fim de semana (F1000-021).
+
+## F1000-015 — Economia e gestão financeira [APROVADO]
+### Decisões expressas do criador
+- 015.01: moeda do jogo — dólar ($).
+- 015.02: um investidor principal.
+- 015.03: investidores oferecem financiamento mediante metas contratuais, sem participação societária ou dividendos.
+- 015.04: número de patrocinadores simultâneos limitado pelos espaços disponíveis no carro e na equipe.
+- 015.05: contratos negociáveis de uma a cinco temporadas.
+- 015.06: pagamento dos patrocinadores depende das condições de cada contrato.
+- 015.07: metas contratuais baseadas exclusivamente na posição no campeonato de construtores.
+- 015.08: multas progressivas com percentual crescente conforme a distância da meta, com limite máximo.
+- 015.09: bônus financeiros ao superar expectativas.
+- 015.10: premiação financeira por corrida conforme posição dos pilotos.
+- 015.11: todas as equipes recebem premiação do campeonato proporcional à classificação.
+- 015.12: distribuição anual de receitas dos direitos de transmissão entre as equipes.
+- 015.13: permitir venda de componentes físicos, não venda/licenciamento de projetos tecnológicos.
+- 015.14: permitir comercializar materiais excedentes.
+- 015.15: pagamento mensal de salários.
+- 015.16: empréstimo padronizado para todas as equipes.
+- 015.17: concessão de empréstimos baseada somente em reputação e capacidade financeira, sem ativos como garantia.
+- 015.18: teto orçamentário incide sobre desenvolvimento, fabricação, engenharia e operação esportiva.
+- 015.19: tetos anuais de referência: F3000 = $25.000.000; F2000 = $75.000.000; F1000 = $200.000.000. Substituem exemplos anteriores.
+- 015.20: todo saldo financeiro não utilizado permanece para a temporada seguinte.
+- 015.21: preços, salários e tetos podem variar ao longo das temporadas (inflação).
+- 015.22: logística tem custo fixo por corrida, diferente por categoria; não depende de rota ou distância.
+- 015.23: não simular impostos.
+- 015.24: relatórios financeiros de fluxo de caixa, receitas, despesas, patrimônio, dívidas e projeções.
+- 015.25: alertas de vencimentos, risco de insolvência, multas e aproximação do teto.
+- 015.26: negociação comercial consiste apenas em aceitar ou recusar propostas recebidas; não há contrapropostas. Prazos, metas e valores podem variar entre ofertas, mas não são editados pelo jogador.
+### Observação aprovada — encerramento de contratos na promoção
+O criador determinou: "Após subir de categoria todos os contratos são cancelados e deve fazer novas contratações, sem prejuízo para o jogador".
+- Ao efetivar promoção, encerrar contratos vigentes abrangidos pela regra sem multas rescisórias ou prejuízo decorrente exclusivamente do encerramento; o jogador precisa celebrar novas contratações na categoria superior. A regra vale mesmo quando houver prazo restante.
+- A redação geral "todos os contratos" é preservada. Aplicação a investidores, patrocinadores, fornecedores, pilotos e funcionários deverá ser explicitada na rodada de pessoal/contratos; não presumir retenção automática de nenhuma dessas classes. Esclarecer separadamente tratamento de empréstimos/dívidas e obrigações já constituídas, acertos de metas da temporada encerrada, pagamentos antecipados e contratos no rebaixamento. Não interpretar a regra como perdão automático de dívidas ou cancelamento de multas por metas já descumpridas sem aprovação.
+### Regras complementares de coerência
+- Um investidor principal é escolhido no início da carreira; ofertas de investimento/patrocínio maiores vinculam-se a posições mais ambiciosas. As ofertas apresentam condições previamente estabelecidas; aceitar ou recusar.
+- A duração de uma a cinco temporadas é variável entre propostas; a palavra "negociáveis" não autoriza contrapropostas, conforme 015.26.
+- Distinguir caixa disponível de teto regulamentar. O saldo de caixa é carregado; o teto é anual. PROPOSTA: não transportar margem de teto não utilizada e bloquear automaticamente novas despesas sujeitas ao limite, conforme proibição de infrações. Definir como tratar compromissos assumidos e despesas obrigatórias.
+- A venda de ativos para recuperação financeira (F1000-012) permanece permitida, mas ativos não são garantias de empréstimos.
+- Escolha do país da sede continua influenciando vantagens e desvantagens, porém não por impostos ou logística variável.
+### Parâmetros pendentes
+- Tabelas de capital inicial, valores de patrocínio, prêmios por posição individual e por campeonato, distribuição de transmissão, preços de venda de materiais/peças, custos fixos de logística por categoria e curva de inflação.
+- Fórmulas de multa progressiva, teto da multa, bônus por superação, base de cálculo, datas de pagamento, regras de múltiplos contratos e de encerramento; exemplos matemáticos anteriores não são aprovados.
+- Espaços e classes de exposição comercial, regras de exclusividade, calendário de ofertas e disponibilidade por reputação.
+- Empréstimo padronizado: juros, prazo, parcelas, limite, requisitos, inadimplência e recuperação. Critérios de falência e requisitos financeiros mínimos de promoção/rebaixamento.
+- Classificação de despesas do teto, momento de contabilização, gastos com carro do próximo ano, infraestrutura e folha, tratamento de compromissos e transição de categoria. Valores de referência aprovados não são garantia de balanceamento final.
+- Datas mensais de folha e conciliação com turnos de três dias; detalhes dos relatórios, projeções e alertas.
+- Confirmar abrangência do encerramento de contratos na promoção (pessoal/fornecedores e dívidas) e regras de rebaixamento, sem alterar o princípio de ausência de prejuízo pela rescisão.
 
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
@@ -227,7 +274,7 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 | F1000-012 | Carreira, início da partida, objetivos, dificuldade e derrota | APROVADO — 14 decisões; detalhes nos módulos correspondentes |
 | F1000-013 | Regulamento esportivo e técnico de cada categoria | APROVADO — 18 decisões; parâmetros operacionais pendentes |
 | F1000-014 | Circuitos, calendário, setores e logística | APROVADO — 18 decisões com correção expressa para 5 setores sem trechos |
-| F1000-015 | Economia, receitas, patrocínios, despesas e orçamento | PARCIAL — metas contratuais, investimento variável e multas progressivas definidos em princípio |
+| F1000-015 | Economia, receitas, patrocínios, despesas e orçamento | APROVADO — 26 decisões e regra de encerramento de contratos na promoção; parâmetros financeiros pendentes |
 | F1000-016 | Empresa, funcionários e instalações | PARCIAL |
 | F1000-017 | Pilotos, contratos, academia e evolução | PARCIAL |
 | F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL |
@@ -252,7 +299,7 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-015: economia e gestão financeira — moeda, investidores, patrocinadores, metas e multas progressivas, receitas, premiações, despesas, custos fixos de logística por corrida, teto de gastos, crédito e recuperação financeira. Manter decisões aprovadas. Componentes/atributos e infraestrutura/equipe em rodadas separadas. Não interpretar opções pré-selecionadas como aprovação.
+F1000-016: estrutura empresarial, instalações e funcionários; discutir separadamente níveis e centros de pesquisa, capacidade operacional, departamentos e quadro profissional, treinamento, custos, expansão e efeito da promoção sobre contratos de pessoal. Não definir atributos individuais dos componentes nesta rodada (F1000-018). Manter decisões aprovadas. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -265,3 +312,5 @@ F1000-015: economia e gestão financeira — moeda, investidores, patrocinadores
 - v0.5: F1000-013 aprovado (18 decisões, sem observações); novas regras de pontuação, tecnologia, promoção/rebaixamento, teto de gastos, ciclos regulamentares e liberação automática. Interpretações e parâmetros ainda em aberto identificados separadamente.
 
 - v0.6: F1000-014 aprovado (18 decisões), com observação final que substitui 014.08: cinco setores visíveis sem trechos internos em todos os circuitos. Calendário março–dezembro, pré-temporada em janeiro, 48 circuitos, revisão quinquenal, clima dinâmico, abrasividade uniforme, logística fixa e experiência exclusiva dos pilotos.
+
+- v0.7: F1000-015 aprovado (26 decisões), com observação expressa de encerramento de todos os contratos na promoção, novas contratações e ausência de prejuízo por essa rescisão. Moeda dólar, um investidor, teto de $25/75/200 milhões, premiações, transmissão, empréstimo padronizado, impostos ausentes, ofertas sem contrapropostas e gestão financeira detalhada.
