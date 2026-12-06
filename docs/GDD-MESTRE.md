@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.1 | 06/12/2026 | Fase: concepção**
+**Versão 0.2 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.1 registra a primeira rodada, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.2 acumula as decisões das duas primeiras rodadas, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -12,9 +12,15 @@ Manager de automobilismo combinado com simulador estratégico de corridas. O jog
 
 ## F1000-002 — Universo esportivo [DEFINIDO/PENDENTE]
 - Categorias: Fórmula 1000, Fórmula 2000, Fórmula 3000. A hierarquia 1000 (elite), 2000 (intermediária), 3000 (formação) é PROPOSTA, não aprovada.
-- Equipes fictícias com referências às reais; exemplo preliminar do criador: Perrari. Não tratar pequenas alterações de nomes como garantia jurídica; marcas, símbolos, pinturas, circuitos e demais identidades requerem avaliação de originalidade/licenças. Não há liberação jurídica.
+- Equipes e pilotos fictícios inspirados nos reais, com nomes e identidades suficientemente distintos. O criador delegou a criação dos nomes. Não há nomes definitivos aprovados. Não tratar pequenas alterações de nomes como garantia jurídica; marcas, símbolos, pinturas, circuitos e demais identidades requerem avaliação de originalidade/licenças. Não há liberação jurídica.
 - Calendário semelhante ao da Fórmula 1; regras inspiradas nela, sem obrigação de reproduzir cada edição.
-- ABERTO: número de equipes, carros por categoria (2 titulares e 1 reserva por equipe do jogador já definidos), hierarquia, regras de acesso/promoção, controle de equipes em múltiplas categorias, circuitos, calendário, pontos, premiações, regulamento técnico e mudanças regulatórias.
+- ABERTO: número de equipes, carros por categoria (2 titulares e 1 reserva por equipe do jogador já definidos), hierarquia definitiva, detalhes de implementação da promoção, controle de equipes em múltiplas categorias, circuitos, calendário, pontos, premiações, regulamento técnico e mudanças regulatórias.
+
+### Acesso esportivo entre categorias [DEFINIDO]
+- Ao final de cada temporada: campeão de construtores recebe 25 pontos de acesso; segundo lugar recebe 15; terceiro recebe 5; demais recebem zero (inferência direta da tabela fornecida).
+- Pontos de acesso independentes dos pontos das corridas e acumulados entre temporadas. Somente após atingir 50 pontos a equipe pode subir para a próxima categoria.
+- Hierarquia de referência ainda a confirmar: Fórmula 3000 -> Fórmula 2000 -> Fórmula 1000. Mínimo de duas temporadas por categoria, se campeã em ambas.
+- ABERTO: promoção opcional ou obrigatória, momento da mudança, reinício/saldo excedente dos pontos, rebaixamento, elegibilidade financeira/técnica adicional, vagas e regras de acesso de equipes controladas pela IA.
 
 ## F1000-003 — Calendário e progressão [DEFINIDO]
 - No manager, avanço de três dias por turno.
@@ -49,7 +55,8 @@ Motor de combustão; sistema híbrido/bateria (ERS); turbo; câmbio; escapamento
 Chassi (monocoque); suspensão dianteira e traseira; freios; refrigeração (radiadores).
 São 14 grupos funcionais, ou 15 tipos caso suspensões dianteira e traseira sejam cadastradas separadamente (PROPOSTA). Quantidade física e slots ainda não definidos.
 
-### O que são atributos de peças [PROPOSTA]
+### O que são atributos de peças [PROPOSTA — discussão exclusiva futura]
+O criador solicitou uma rodada separada para definir componentes e atributos. A tabela abaixo permanece apenas como referência, sem aprovação.
 Atributos são medidas que descrevem o efeito técnico de cada projeto, e não a qualidade genérica do material. Uma asa pode gerar mais pressão aerodinâmica e também mais arrasto; uma peça confiável pode ser pesada. O jogador deverá escolher compromissos conforme circuito, orçamento e conceito do carro.
 | Componente | Exemplos de atributos específicos (propostas) |
 | --- | --- |
@@ -80,9 +87,20 @@ Atributos transversais propostos: confiabilidade, durabilidade, peso, custo e co
 - PROPOSTA: centros especializados por família (aerodinâmica, motor, transmissão, híbrido, chassi, suspensão e freios/refrigeração), contratação de engenheiros especializados, capacidade simultânea de projetos e produção, testes que reduzam incerteza sem garantir sucesso.
 - ABERTO: custos, prazos, níveis de centros, capacidade, dependências, estoques, unidades sobressalentes, reparos, falhas de fabricação, terceirização, mercado de fornecedores e contratos, efeitos de testes e regras de homologação.
 
+### Destinação de peças fabricadas [DEFINIDO]
+- Vender para gerar receita.
+- Desmontar e estudar: dedicar tempo dos engenheiros em troca de experiência. Enquanto estudam, não estão disponíveis para desenvolvimento concorrente que exija seu tempo. Desmontagem consome a unidade (interpretação a validar quanto a eventual recuperação de materiais).
+- Guardar no estoque para substituição de peças desgastadas. Instalar no carro é a destinação operacional implícita.
+- ABERTO: preços, compradores, duração de estudo, especialidade e quantidade de engenheiros, experiência adquirida, elegibilidade de peças usadas/danificadas, recuperação de materiais, rastreabilidade, estoque mínimo.
+- O criador solicitou discussão exclusiva posterior das estruturas de pesquisa e da equipe; níveis, especialidades e custos não foram aprovados.
+
 ## F1000-007 — Materiais e compósitos [DEFINIDO]
 Classes: sem qualidade mensurada (resultado pode ser bom ou ruim, fator sorte), baixa, média, alta, altíssima, raros (melhores). Não interpretar material desconhecido como automaticamente inferior.
-PROPOSTA: lotes de materiais, fornecedor, preço, quantidade, qualidade conhecida/desconhecida, propriedades específicas, prazo de entrega, rastreabilidade, inspeção e desperdício. Definir materiais aplicáveis a cada peça (compósitos não substituem metais e outros materiais em todos os componentes).
+### Abastecimento [DEFINIDO]
+Três canais: mercado de compósitos para compras; ofertas esporádicas de fornecedores dirigidas à empresa; fornecedor principal contratado, que entrega uma quantidade específica anualmente, no início do ano conforme exemplo. Exemplo de contrato, não quantidade fixa: 10 de alta qualidade, 30 de média, 40 de qualidade desconhecida e 1 raro (81 unidades). A equipe escolhe como alocar os materiais. 
+### Mistura de qualidades na fabricação [DEFINIDO]
+Cada peça consome uma quantidade específica de unidades de compósitos; o jogador pode combinar classes diferentes na mesma fabricação. Exemplo: uma peça que exige seis unidades pode receber seis médias ou cinco médias e uma rara. A mistura com material superior aumenta a chance de obter um resultado superior, sem garantia. A infraestrutura e os engenheiros continuam influenciando a qualidade. Material desconhecido conserva seu caráter aleatório. Quantidade exigida por componente, fórmula, distribuição de resultados, escala e influência relativa dos fatores não definidas. Não assumir média aritmética simples nem bônus fixos.
+PROPOSTA: reservar materiais ao iniciar uma ordem, debitar na fabricação, impedir consumo acima do estoque, registrar composição por unidade produzida, permitir repetir uma receita; manter lotes, fornecedor, preço, quantidade, qualidade conhecida/desconhecida, propriedades específicas, prazo de entrega, rastreabilidade, inspeção e desperdício. Definir materiais aplicáveis a cada peça (compósitos não substituem metais e outros materiais em todos os componentes).
 ABERTO: escalas, probabilidades, disponibilidade, raridade, compra, inspeção, efeitos no desempenho/confiabilidade e relação entre materiais e engenharia.
 
 ## F1000-008 — Pilotos e formação [DEFINIDO/PENDENTE]
@@ -104,7 +122,7 @@ ABERTO: navegação, hierarquia, filtros, acessibilidade, resoluções, idiomas,
 ## F1000-011 — Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
-| F1000-011 | Campeonato: hierarquia, acesso, categorias e equipes | ABERTO |
+| F1000-011 | Campeonato: hierarquia, acesso, categorias e equipes | PARCIAL — pontuação de acesso definida |
 | F1000-012 | Carreira, início da partida, objetivos, dificuldade e derrota | ABERTO |
 | F1000-013 | Regulamento esportivo e técnico de cada categoria | ABERTO |
 | F1000-014 | Circuitos, calendário, setores e logística | ABERTO |
@@ -133,4 +151,8 @@ ABERTO: navegação, hierarquia, filtros, acessibilidade, resoluções, idiomas,
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-Confirmar hierarquia das categorias, se todas são jogáveis, sistema de progressão das equipes e como iniciar a carreira. Atributos de peças acima são propostas a discutir na rodada técnica.
+Confirmar hierarquia das categorias, se todas são jogáveis, início de carreira, opção de promoção, reinício de pontos e continuidade da equipe na categoria anterior. Depois discutir separadamente componentes/atributos e infraestrutura/equipe. Não interpretar opções pré-selecionadas da rodada anterior como aprovação.
+
+## Histórico de revisões
+- v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
+- v0.2: identidade fictícia de equipes e pilotos, promoção por 50 pontos de acesso (25/15/5), venda/estudo/estoque de componentes, fornecimento anual e ofertas de compósitos, mistura de classes na fabricação; separação das futuras rodadas de atributos e infraestrutura.
