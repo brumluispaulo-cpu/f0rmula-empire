@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.19 | 06/12/2026 | Fase: concepção**
+**Versão 0.20 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.19 acumula as decisões aprovadas até F1000-020, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.20 acumula as decisões aprovadas até F1000-021, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -28,7 +28,7 @@ Manager de automobilismo combinado com simulador estratégico de corridas. O jog
 - F1000-013 complementa as regras de acesso: promoção opcional com pontos, vaga (inclusive aberta por rebaixamento), capacidade financeira e infraestrutura mínima; prioridade pela maior pontuação acumulada; último colocado pode descer; rebaixamento financeiro com prazo de recuperação e requisitos mínimos; pontos zerados ao descer. A proposta anterior de depender exclusivamente de uma vaga já aberta foi superada.
 
 ## F1000-003 — Calendário e progressão [DEFINIDO]
-- No manager, avanço de três dias por turno.
+- No manager, avanço de três dias por turno, interrompido automaticamente ao alcançar evento obrigatório (021.07).
 - Começar o ano meses antes da primeira corrida para contratar, decidir e desenvolver o carro.
 - Projetos levam tempo; durante o ano é possível desenvolver peças para a temporada atual ou a próxima.
 - Na corrida, tempo real pausável.
@@ -319,7 +319,7 @@ A observação original F1000-015 dizia todos os contratos; a decisão posterior
 - 017.12: salário mensal e bônus por desempenho.
 - 017.13: rescisão antecipada mediante multa.
 - 017.14: contratar pilotos de equipes rivais mediante rescisão quando aplicável.
-- 017.15: reserva pode participar de treinos e substituir titulares.
+- 017.15: reserva pode substituir titulares; F1000-021.12 restringe treinos livres oficiais aos titulares. Participação do reserva em testes de pré-temporada pendente.
 - 017.16: lesões por acidentes e períodos de recuperação.
 - 017.17: fadiga durante corrida influenciada por agressividade, resistência física, clima e circuito.
 - 017.18: recuperação progressiva entre corridas conforme descanso e treinamento.
@@ -787,6 +787,49 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - Definir como a transferência entre carros consome quotas das respectivas posições, serviços entre sessões, exceções de configuração após classificação e penalidades.
 - Definir peso de estruturas fixas, tanque/combustível, acertos e diagnóstico de falhas; montagem, manutenção e relatórios simplificados não eliminam requisitos internos de consistência.
 
+## F1000-021 — Treinos livres, classificação e preparação [APROVADO]
+### Formato oficial
+- Mesmo formato nas três categorias, sem sprint.
+- Dois treinos livres de 35 minutos (70 minutos totais), conforme observação final do criador, substituindo a seleção original de três sessões de 60 minutos.
+- Classificação Q1/Q2/Q3 de 18/15/12 minutos; F3000: 32/22/10 pilotos; F2000: 28/20/10; F1000: 24/18/10. Eliminações respectivas entre Q1/Q2 e Q2/Q3: 10/12, 8/10, 6/8. Quantidades nominais com grid completo; tratamento de ausências pendente.
+- Proposta de distribuição semanal mantida: quinta preparação, sexta dois treinos, sábado classificação, domingo corrida. Horários exatos e exceções noturnas pendentes. Não confundir treinos livres com cinco testes de pista de pré-temporada.
+### Decisões expressas
+- 021.01: mesmo formato nas três categorias.
+- 021.02: dois treinos livres de 35 minutos conforme observação final.
+- 021.03: três fases eliminatórias Q1/Q2/Q3.
+- 021.04: quantidades apresentadas aprovadas, dez pilotos na Q3.
+- 021.05: durações 18/15/12 minutos.
+- 021.06: sem sprint.
+- 021.07: avanço gerencial de três dias, interrompido automaticamente ao alcançar evento obrigatório.
+- 021.08: treino em tempo real pausável, aceleração ou simulação completa.
+- 021.09: classificação em tempo real pausável, aceleração ou simulação completa.
+- 021.10: velocidades 1x, 2x, 4x, 8x.
+- 021.11: somente três programas de treino: configuração, classificação e corrida; coleta de dados de pneus, combustível, energia e componentes integrada a esses programas, sem programas adicionais.
+- 021.12: somente titulares nos treinos livres. Revoga autorização genérica anterior de reserva nos treinos (017.15) para treinos livres oficiais; reserva continua substituto de titular, participação em testes de pré-temporada a definir.
+- 021.13: alterações de configuração durante treinos permitidas com carro nos boxes.
+- 021.14: apresentar estimativa percentual de conhecimento do acerto.
+- 021.15: acerto ideal varia por piloto, carro, circuito e clima.
+- 021.16: experiência específica por circuito em treinos, classificação e corrida.
+- 021.17: desgaste normal de componentes, pneus e pilotos em treinos e classificação.
+- 021.18: jogador define quantidade de combustível e programa de utilização nos treinos.
+- 021.19: pneus de treinos/classificação consomem jogos da quota regulamentar do fim de semana.
+- 021.20: jogador define saída, pneus, combustível e tentativa de volta rápida na classificação.
+- 021.21: tráfego pode prejudicar volta rápida.
+- 021.22: clima dinâmico em todas as sessões.
+- 021.23: não simular acidentes em treinos e classificação; desgaste permanece. Falhas mecânicas nessas sessões e acidentes em testes de pré-temporada não foram decididos expressamente.
+- 021.24: ausência de tempo válido permite largada nas últimas posições se elegível.
+- 021.25: penalidades de grid aplicadas depois da classificação.
+- 021.26: voltas limitadas por duração da sessão, combustível e condição do carro, sem teto numérico separado.
+- 021.27: relatórios de voltas, cinco setores, pneus, combustível, energia quando aplicável e ocorrências.
+- 021.28: recomendações de acerto e estratégia após treinos.
+- 021.29: permitir delegação individual de sessões à equipe.
+- 021.30: preservar histórico de resultados de todas as sessões oficiais.
+### Pendências
+- Horários, intervalos, dias de testes de pré-temporada, participação do reserva nesses testes, critérios para ausência de tempo válido e desempate, tratamento de pilotos ausentes, ordenação de penalizados, finalização de volta quando cronômetro zerar.
+- Definir efeitos e precisão do conhecimento de acerto, programas de treino, desgaste, fadiga, falhas mecânicas e simulação delegada; manter a mesma lógica de simulação sem vantagens artificiais por delegação (proposta).
+- Definir quotas de pneus e regras de devolução/uso em F1000-023; lock de acerto após classificação conforme 020.26.
+- Definir operação de avanço de três dias em interrupções, progresso de projetos por tempo transcorrido, eventos simultâneos e calendário.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -800,7 +843,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 | F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | APROVADO — 194 decisões nas sete sub-rodadas; parâmetros de balanceamento e pendências explícitas remanescentes |
 | F1000-019 | Materiais, estoque, fornecedores e mercado | APROVADO — 34 decisões; tabelas e conciliação confirmadas em 020.01–03 |
 | F1000-020 | Construção, acerto, homologação e manutenção de carros | APROVADO — 30 decisões; parâmetros e exceções pendentes |
-| F1000-021 | Treinos, classificação e preparação de corrida | ABERTO |
+| F1000-021 | Treinos, classificação e preparação de corrida | APROVADO — 30 decisões; parâmetros operacionais pendentes |
 | F1000-022 | Simulação de ritmo, ultrapassagens, defesa e IA | PARCIAL |
 | F1000-023 | Pneus, combustível, energia, clima, desgaste e fadiga | PARCIAL |
 | F1000-024 | Pit stops, acidentes, direção de prova e penalidades | ABERTO |
@@ -819,7 +862,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-021: treinos, classificação e preparação para corridas; conciliar avanço gerencial de três dias com sessões oficiais, cinco testes de pré-temporada por equipe, regulamento de pneus, formato dos fins de semana, condições de pista, parc fermé, penalidades e duração/participação em sessões. Não interpretar opções pré-selecionadas como aprovação.
+F1000-022: motor de simulação de corrida, cálculo de ritmo por cinco setores, atributos técnicos e de pilotos, largada, tráfego, ultrapassagem e defesa, comportamento e comandos, tempo real pausável e aceleração; depois F1000-023: pneus, combustível, energia e clima. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -858,3 +901,5 @@ F1000-021: treinos, classificação e preparação para corridas; conciliar avan
 - v0.18: revisão expressa do almoxarifado: somente cinco níveis, capacidade máxima de 725 vagas compartilhadas; demais instalações mantêm dez níveis. Progressão de 145 vagas por nível mantida como interpretação da tabela anterior. F1000-020 continua aguardando aprovação.
 
 - v0.19: F1000-020 aprovado (30 decisões, sem observações), tabelas de materiais/almoxarifado e cancelamento confirmados, perda de 20% dos atributos técnicos também no rebaixamento, montagem manual, garagem 1/3/4/5, fabricação compartilhando serviços, sem fila, configuração bloqueada após classificação, relatórios simplificados. Identificação interna de unidades e excedente de peças no fim de temporada explicitados como interpretação/pendência.
+
+- v0.20: F1000-021 aprovado (30 decisões); observação final substitui três treinos de 60 minutos por dois de 35; classificação Q1/Q2/Q3, sem sprint, três programas, somente titulares nos treinos livres, velocidades 1/2/4/8x, sem acidentes em treinos/classificação, clima e desgaste em sessões, delegação opcional e histórico.
