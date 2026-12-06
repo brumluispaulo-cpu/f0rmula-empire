@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.32 | 06/12/2026 | Fase: concepção**
+**Versão 0.33 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.32 acumula as decisões aprovadas até F1000-029E.1, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.33 acumula as decisões aprovadas até F1000-029E.2, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -892,7 +892,7 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 - 023.13: trocar os quatro pneus pelo mesmo composto; desgaste e temperaturas continuam registrados por eixo conforme 018D.15–16.
 - 023.14: furos e falhas relacionados a desgaste, danos e condução.
 - 023.15: unidade de combustível em litros.
-- 023.16: limites inicialmente selecionados em kg; F1000-024.03 substitui por 90/110/130 litros. Densidade para cálculo de massa pendente.
+- 023.16: limites inicialmente selecionados em kg; F1000-024.03 substitui por 90/110/130 litros. Densidade de 0,75 kg/L confirmada em 029E.2.14.
 - 023.17: falta de combustível causa abandono.
 - 023.18: autonomia estimada e saldo projetado ao fim da corrida.
 - 023.19: com bateria descarregada, continuar apenas com combustão até recuperar energia.
@@ -915,7 +915,7 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 - 023.36: tabelas e fórmulas detalhadas no balanceamento.
 ### Pendências
 - Quotas confirmadas em F1000-024; definir momento de escolha e eventual mínimo de compostos secos.
-- Unidade e limites de combustível confirmados em F1000-024; definir densidade para massa; manter influência da massa de combustível e ausência de reabastecimento durante corrida.
+- Unidade e limites de combustível confirmados em F1000-024; densidade de 0,75 kg/L confirmada em 029E.2.14; manter influência da massa de combustível e ausência de reabastecimento durante corrida.
 - Definir curvas de aderência, desgaste, temperatura, furos, efeitos de água e secagem, consumo e recuperação de ERS, potência adicional, fadiga, alertas, cálculo de desempenho efetivo e elegibilidade para ultrapassagem; respeitar limites físicos de categoria e uma ativação por volta.
 - Definir pneus disponíveis para testes de pré-temporada sem confundir com quota de evento.
 - Valores de gráficos e controles apresentados são ilustrações, não parâmetros aprovados.
@@ -924,7 +924,7 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 ### Decisões expressas do criador
 - 024.01: dez jogos secos por piloto por evento, distribuição livre entre macios, médios e duros.
 - 024.02: quatro intermediários e três de chuva intensa por piloto/evento. Total de 17 jogos por piloto e 34 por equipe com dois carros. Confirmam 023.02; momento da escolha e restrições de distribuição ainda a definir.
-- 024.03: capacidade máxima de combustível F3000 90 L, F2000 110 L, F1000 130 L. Substitui limites em kg de 023.16. Densidade para cálculo interno de massa ainda a definir; não adotar 0,75 kg/L como aprovada.
+- 024.03: capacidade máxima de combustível F3000 90 L, F2000 110 L, F1000 130 L. Substitui limites em kg de 023.16. Densidade de 0,75 kg/L confirmada posteriormente em 029E.2.14.
 - 024.04: planejamento de pit stops antes da corrida, alterável durante prova.
 - 024.05: jogador confirma cada parada planejada. Interpretação: quando corrida delegada, equipe decide/autoriza paradas pela IA, sem exigir confirmação do jogador.
 - 024.06: tempo de troca de pneus variável conforme atributos dos mecânicos e condições operacionais.
@@ -975,7 +975,7 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 - Definir critérios de acionamento e encerramento de SC/VSC/bandeiras, reinício após bandeira vermelha, ordem de relargada, procedimentos durante neutralizações, regras de segurança e clima extremo sem cancelamento.
 - Definir responsabilidade e gravidade da colisão leve para penalidades de 5/10 s; abandono por dano que torne carro inoperante permanece, sem categoria de colisão grave.
 - Definir procedimentos de penalidades após classificação/largada, ordenação de múltiplos penalizados, cumprimento no box, classificação com distância de 90%, desempate se precisão interna idêntica, elegibilidade de volta rápida e pontos de construtores.
-- Definir densidade do combustível, consumo, escolha de jogos secos, estoque de pré-temporada e parâmetros de desgaste no balanceamento. 
+- Parâmetros de densidade, consumo, distribuição dos jogos secos e quota de pré-temporada aprovados em 029E.2; equações de desgaste e divisão de compostos nos testes pendentes. 
 
 ## F1000-025 — Inteligência artificial, estratégia e evolução do universo [APROVADO]
 ### Decisões expressas do criador
@@ -1550,6 +1550,79 @@ Valores salariais de referência em dólares da primeira temporada.
 - Definir avanço e cancelamento de cada etapa, uso de horas no turno de três dias e sessões, análise de materiais, consistência de estoque/caixa/teto, custos de peças externas para venda/reparação.
 - Validar equações e desempenho em 029F/032; parâmetros aprovados são referência inicial, não resultados de testes nem implementação.
 
+## F1000-029E.2 — Balanceamento da simulação esportiva [APROVADO]
+### Decisões expressas
+- 029E.2.01: pesos internos por setor: componentes 50%, habilidades do piloto 25%, acerto 10%, estratégia de condução 10%, experiência/adaptação 5%. Condições atuais (pneus, clima, combustível, fadiga e danos) são modificadores; sem nota geral exibida.
+- 029E.2.02: cada um dos cinco setores de cada circuito recebe distribuição própria de 100 pontos entre potência/velocidade, aceleração, aerodinâmica, frenagem e aderência mecânica. Distribuições do exemplo visual não são valores definitivos dos circuitos.
+- 029E.2.03: posições e condições atualizadas a cada 0,5 segundo simulado, independentemente do FPS; velocidades 1/2/4/8x mantidas.
+- 029E.2.04: variação natural de ritmo até 1% por volta, reduzida pela consistência.
+- 029E.2.05: tabela de agressividade aprovada abaixo; risco relativo, não probabilidade absoluta.
+- 029E.2.06–07: durabilidade-base em km e temperaturas ideais dos cinco compostos conforme tabela abaixo.
+- 029E.2.08: multiplicadores de desgaste por nível de utilização dos pneus 70/85/100/120/145%.
+- 029E.2.09: desempenho relativo em condição ideal de pista seca: macio 100%, médio 98,5%, duro 97%.
+- 029E.2.10: perda progressiva de desempenho dos pneus usados, mais acentuada abaixo de 30% de condição.
+- 029E.2.11: risco de furo aumenta significativamente abaixo de 20%; danos podem provocar furos em outras condições.
+- 029E.2.12: consumo-base F3000 24, F2000 30, F1000 35 L/100 km.
+- 029E.2.13: modos de combustível 80/90/100/110/118% de consumo-base.
+- 029E.2.14: densidade fictícia padronizada 0,75 kg/L para massa interna do combustível; unidade de gestão permanece litros.
+- 029E.2.15: ERS em cinco níveis 0/25/50/75/100% da potência disponível, respeitando carga e condições.
+- 029E.2.16: recuperação de energia conforme frenagem, atributos do ERS e eficiência de recuperação, limitada pela capacidade da bateria e potência de recuperação.
+- 029E.2.17: modo ultrapassagem F3000 até 3% de potência adicional do motor, dentro do teto regulamentar, com consumo/desgaste adicional.
+- 029E.2.18: F2000/F1000 liberam potência adicional disponível de ERS, dentro de limites regulamentares e carga existente; sem criação de energia. Manter duração, elegibilidade e frequência aprovadas em 022/023.
+- 029E.2.19: probabilidade de ultrapassagem considera diferença de ritmo, ataque, defesa e dificuldade do setor.
+- 029E.2.20: tabela de redução de desempenho por fadiga aprovada abaixo.
+- 029E.2.21: desgaste de componentes por distância, durabilidade, esforço, temperatura e condições de uso. Desgaste normal não reduz desempenho de peças progressivamente, preservando 018A.1; pneus são exceção.
+- 029E.2.22: falhas mecânicas com probabilidade variável por confiabilidade, condição, esforço e temperatura, calibrada por distância percorrida.
+- 029E.2.23: temperatura geral da unidade de potência 90–110 °C como faixa de referência, efeitos progressivos de superaquecimento acima da faixa. Sem simulação separada da temperatura de freios.
+- 029E.2.24: água global na pista: secos abaixo de 20%, intermediários de 20 a 65%, chuva intensa acima de 65%; transições graduais, não bloqueios rígidos.
+- 029E.2.25: distribuição dos dez jogos secos antes do primeiro treino livre; manter distribuição durante evento. Quotas fixas de quatro intermediários/três de chuva mantidas.
+- 029E.2.26: quota independente de cinco jogos por carro em cada teste de pista de pré-temporada; divisão de compostos e custo/abastecimento a detalhar.
+- 029E.2.27–28: intervalos de pit stop, neutralizações e interrupções conforme tabela abaixo.
+- 029E.2.29: relargada após bandeira vermelha atrás do Safety Car, preservando ordem oficial.
+- 029E.2.30: cumprir penalidade de tempo integralmente antes de iniciar troca de pneus ou asa dianteira.
+- 029E.2.31: permitir conclusão de volta rápida iniciada antes de cronômetro zerar na classificação.
+- 029E.2.32: pausa automática para confirmação de parada quando configurada; decisão automática somente em corrida delegada.
+- 029E.2.33: calibrar probabilidades de falhas e acidentes em simulações; sem lesões, mortes ou categoria de colisões graves.
+- 029E.2.34: parâmetros internos ajustáveis durante desenvolvimento; sem controles de dificuldade para jogador.
+- Observações: nenhuma.
+### Tabelas aprovadas
+| Agressividade | Ritmo relativo | Desgaste de referência | Risco relativo de erro |
+| --- | ---: | ---: | ---: |
+| 1 | 97% | 75% | 60% |
+| 2 | 98,5% | 90% | 80% |
+| 3 | 100% | 100% | 100% |
+| 4 | 101% | 120% | 140% |
+| 5 | 102% | 145% | 190% |
+| Composto | Durabilidade-base (km) | Temperatura ideal (°C) |
+| --- | ---: | --- |
+| Macio | 75 | 90–105 |
+| Médio | 120 | 85–100 |
+| Duro | 170 | 80–95 |
+| Intermediário | 110 | 60–85 |
+| Chuva intensa | 150 | 45–75 |
+| Fadiga | Redução de desempenho |
+| --- | --- |
+| 0–20 | Nenhuma |
+| 21–40 | Até 0,5% |
+| 41–60 | Até 1,5% |
+| 61–80 | Até 3% |
+| 81–100 | Até 5% |
+| Operação | Intervalo de referência |
+| --- | --- |
+| Troca dos quatro pneus | 2,5–5 s |
+| Troca de asa dianteira | 8–15 s |
+| Erro de mecânicos | +1–8 s |
+| Safety Car | 2–5 voltas |
+| Virtual Safety Car | 30–120 s |
+| Bandeira vermelha | 5–20 minutos simulados |
+### Derivações e pendências
+- Consumo-base a 305 km: 73,2/91,5/106,75 L; no modo 118%: 86,376/107,97/125,965 L, sem modificadores. Tanques 90/110/130 L; massas de tanque cheio 67,5/82,5/97,5 kg. Não garantir conclusão com tanque cheio em todas as condições.
+- Intervalo 0,5 s implica 2 ciclos/s simulado, 16 ciclos/s real a 8x se dispositivo sustentar ritmo; com 32 carros, 512 atualizações individuais/s real. Não equivale a benchmark. Separar interpolação visual e motor de simulação; FPS não influencia resultado.
+- Definir equações finais de desempenho por setor, tempos/distâncias de referência, normalização de atributos físicos, acerto, experiência, consumo, ERS e potência, desgaste, temperatura, chuva/secagem, fadiga, largada, ultrapassagem, erros e falhas; não duplicar efeitos de agressividade e uso de pneus, componentes e estratégia, ou ar sujo. Ar sujo permanece -2% até 1 s, sem vácuo.
+- Definir curvas contínuas de degradação e fadiga, probabilidades por distância e não por FPS, distribuição de pneus em testes, limites de recursos e comportamento em sessões. Manter condições iguais para IA/jogador.
+- Definir pit lane por circuito, tempo total perdido, serviço combinado de asa/pneus, erros, fila, confirmações, casos críticos, direção de prova, segurança, condições de encerramento das neutralizações, bandeira vermelha sem cancelamento de corrida, penalidades e classificação final. Intervalos aprovados são referências, não justificam relargada insegura.
+- Validar parâmetros em simulações e testes Android em 029F/032; não são medições nem implementação. Nenhuma programação iniciada.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -1571,7 +1644,7 @@ Valores salariais de referência em dólares da primeira temporada.
 | F1000-026 | Dados, telemetria, relatórios, histórico e análise | APROVADO — 30 decisões; relatórios essenciais, quatro módulos confirmados em 027.05 |
 | F1000-027 | Interface, experiência, estética e áudio | APROVADO — 28 decisões; Android inicial, paisagem, estilo videogame, baixo consumo |
 | F1000-028 | Salvamento, continuidade, configurações e acessibilidade | APROVADO — 26 decisões; offline, 5 carreiras, saves locais |
-| F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | PARCIAL — 029A–D e 029E.1 aprovados (151 decisões), 029E.2 e 029F pendentes |
+| F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | PARCIAL — 029A–E.2 aprovados (185 decisões), 029F pendente |
 | F1000-030 | Identidade autoral e avaliação de licenças | ABERTO |
 | F1000-031 | Aprovação integral do GDD | BLOQUEADO até concluir decisões |
 | F1000-032 | Recorte de versões, tecnologia e plano de desenvolvimento | BLOQUEADO até aprovação integral |
@@ -1582,7 +1655,7 @@ Valores salariais de referência em dólares da primeira temporada.
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-029E.2: balanceamento esportivo — motor de corrida, exigências por setor, pneus, combustível, energia, clima, fadiga, ocorrências, pit stops e neutralizações; depois 029F validação/otimização, 030 identidade, 031 revisão integral, 032 planejamento técnico. Parâmetros sujeitos a testes e aprovação de ajustes. Não interpretar opções pré-selecionadas como aprovação.
+F1000-029F: validação integrada, metas de desempenho Android, cenários econômicos e esportivos, IA competitiva, testes de longa duração, integridade de saves e critérios de aceite. Depois 030 identidade/licenciamento, 031 revisão integral e 032 planejamento técnico. Não iniciar programação antes de aprovar o GDD; não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -1647,3 +1720,5 @@ F1000-029E.2: balanceamento esportivo — motor de corrida, exigências por seto
 - v0.31: F1000-029D aprovado (34 decisões, sem observações); salários e bônus de pilotos, reserva 40%, rescisões 25%, evolução/potencial e envelhecimento, experiência de circuito, formação juvenil, reputação e multiplicador comercial, acesso 50 pontos, reserva própria $5/15 mi, uma promoção por transição/temporada e redução técnica relativa de 20%. Pendências de fórmulas e validação registradas.
 
 - v0.32: F1000-029E.1 aprovado (28 decisões, sem observações); índices e probabilidades de materiais, pesos de potencial, prioridades, modalidades, variação 3%, 1–5 engenheiros e redução máxima 30%, XP, revisão, tempos de montagem, reparação, arredondamento de materiais e prazos em horas. Equações finais e testes pendentes; sem programação.
+
+- v0.33: F1000-029E.2 aprovado (34 decisões, sem observações); pesos por setor, ciclo de 0,5 s, agressividade, pneus, combustível/densidade, ERS, ultrapassagens, fadiga, desgaste, falhas, temperaturas, água, quotas, pit stops, neutralizações e classificação. Parâmetros ajustáveis e validação pendente; sem programação.
