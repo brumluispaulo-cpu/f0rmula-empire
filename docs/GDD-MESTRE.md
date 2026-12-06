@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.21 | 06/12/2026 | Fase: concepção**
+**Versão 0.22 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.21 acumula as decisões aprovadas até F1000-022, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.22 acumula as decisões aprovadas até F1000-023, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -41,11 +41,11 @@ F1000-018C e F1000-022 aprovam cinco níveis independentes de agressividade, pne
 ### Modo ultrapassagem
 Quando o carro estiver até um segundo atrás do carro da frente, habilitar modo de ultrapassagem com energia adicional disponível para acelerar. O jogador poderá configurar aumento de agressividade, uso de pneus e combustível quando o modo entrar em ação; uso de energia também é um parâmetro estratégico. Não confundir capacidade de liberar energia com recarga ilimitada: origem, capacidade, recuperação, condições de ativação e encerramento ainda serão decididas.
 PROPOSTA: perfil normal e perfil de ultrapassagem separados por piloto, com retorno automático ao perfil normal quando o modo encerrar.
-F1000-022 aprova ativação automática até 1 segundo, duração fixa por ativação, possibilidade em qualquer setor, defesa automática, ausência de vácuo, redução fixa por ar sujo, ordens de equipe e passagem facilitada por retardatários. Duração exata, reativação, alcance e magnitude de efeitos e equações pendentes.
+F1000-022/023 aprovam ativação automática até 1 segundo, até 15 segundos por ativação, no máximo uma por volta, encerramento antecipado por falta de recurso/conclusão/perda de elegibilidade, retorno automático ao perfil normal, defesa automática, sem vácuo, ar sujo com redução fixa de 2% até 1 segundo. Equações pendentes.
 ### Pneus
-DEFINIDO: regras inspiradas nos pneus da F1. Referência operacional: macio (vermelho), médio (amarelo), duro (branco), intermediário (verde), chuva intensa (azul); regra geral de dois compostos diferentes de pista seca quando não utilizados pneus de chuva/intermediários. Exceções, estoque, alocações, devoluções e regras por categoria ainda a detalhar. PROPOSTA: temperatura, pressão, desgaste, faixa ideal, histórico por jogo de pneus, perda de ritmo, aquecimento, aderência e risco de falhas.
+F1000-023 aprova cinco compostos, dois secos obrigatórios salvo uso de intermediário/chuva, reutilização dentro do evento, descarte ao final, sem devolução entre sessões, perda progressiva de desempenho, temperatura ideal por composto, aquecimento progressivo, sem pressão, troca dos quatro pneus e risco de falha. Distribuição de pneus secos pelo jogador e quotas fixas de chuva/intermediários (interpretação da observação), quantidades pendentes.
 ### Clima
-DEFINIDO: papel estratégico central; F1000-014 aprovou clima regional/sazonal e evolução dinâmica de aderência, temperatura, borracha acumulada, água e secagem. Todos os circuitos têm cinco setores visíveis sem subdivisões internas e a mesma abrasividade do asfalto. PROPOSTA: previsão imperfeita, água/aderência por setor, temperatura ambiente/asfalto, vento e umidade. ABERTO: modelos, frequência, previsibilidade, visibilidade e impactos na direção de prova sem cancelamento/adiamento das corridas.
+DEFINIDO: clima regional/sazonal, aderência, temperatura, água e secagem dinâmicas. F1000-023 exclui emborrachamento, aprova previsão exata de 15/30/60 minutos e água global 0–100%, secagem por clima, temperatura e passagem de carros. Cinco setores sem subdivisões e abrasividade uniforme. Fórmulas e efeitos na direção de prova pendentes.
 ### Desgaste
 DEFINIDO: pneus, peças e piloto desgastam; agressividade contínua aumenta fadiga; confiabilidade determinada durante desenvolvimento. PROPOSTA: separar condição física da peça de sua confiabilidade intrínseca, condição do piloto de suas habilidades; associar fadiga a consistência, reação e risco de erro. F1000-017 define fadiga influenciada por agressividade, resistência física, clima e circuito, recuperação progressiva conforme descanso/treino e lesões por acidentes. ABERTO: fórmulas, vida útil das peças, substituições, penalidades e balanceamento.
 ### Fim de semana e direção de prova [ABERTO]
@@ -195,7 +195,7 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 - 014.08: **cinco setores visíveis, sem trechos/subdivisões internos em todos os circuitos**. A observação final expressa do criador substitui a opção selecionada anteriormente (três setores e múltiplos segmentos internos); esta opção está superada e não deverá orientar o design.
 - 014.09: atributos individuais detalhados por circuito.
 - 014.10: clima baseado na localização geográfica e época do ano.
-- 014.11: aderência, temperatura, borracha acumulada, água e secagem dinâmicas.
+- 014.11: aderência, temperatura, água e secagem dinâmicas. Emborrachamento originalmente aprovado, removido por 023.30.
 - 014.12: corridas noturnas permitidas, com diferenças térmicas e climáticas.
 - 014.13: todos os circuitos possuem a mesma abrasividade do asfalto. Não criar índice de abrasividade variável por circuito; outras condições podem causar diferenças de desgaste.
 - 014.14: logística e transporte simulados exclusivamente por custos fixos por corrida; não simular transporte, prazos ou rotas dependentes da sede/circuito.
@@ -847,10 +847,10 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - 022.13: prioridade agressiva ou conservadora por piloto.
 - 022.14: configurar agressividade, pneus, combustível e energia durante o modo; energia somente nas categorias que possuem ERS.
 - 022.15: ultrapassagem possível em qualquer setor, dificuldade variável por características.
-- 022.16: duração fixa por ativação; tempo e intervalo de reativação pendentes.
+- 022.16: duração fixa; F1000-023 define máximo 15 segundos, uma ativação por volta e encerramento antecipado nas condições aprovadas.
 - 022.17: defesa automática pelo piloto.
 - 022.18: não simular vácuo aerodinâmico.
-- 022.19: ar sujo aplica redução fixa de desempenho ao seguir outro carro; distância de incidência e percentual pendentes, sem atributo próprio de resistência.
+- 022.19: ar sujo aplica redução fixa de desempenho ao seguir outro carro, 2% até um segundo conforme 023.24–25; sem atributo próprio de resistência.
 - 022.20: erros influenciados por concentração, consistência, agressividade, fadiga e clima.
 - 022.21: erros podem causar perda de tempo, posições, desgaste adicional ou acidentes.
 - 022.22: fadiga acumulada progressivamente conforme esforço reduz desempenho.
@@ -870,10 +870,55 @@ As observações finais substituem a progressão linear inicialmente selecionada
 Substituição pelo reserva vale para todo o final de semana, não apenas uma sessão. O reserva assume temporariamente a posição titular e quota restante do carro; pode participar dos treinos como substituto inscrito para o final de semana inteiro, sem alternância por sessão. Proposta: substituição normal definida antes do primeiro treino livre; definir tratamento de indisponibilidade inesperada após o início do evento, inclusive lesões, e participação nos testes de pré-temporada. Pontos individuais do substituto seguem resultados próprios; detalhar elegibilidade.
 ### Pendências
 - Equações, pesos dos atributos por setor, frequência de atualização, variabilidade controlada, posição contínua e conflitos entre carros. Velocidade de reprodução não altera resultados físicos (proposta).
-- Definir duração e intervalo de reativação do modo ultrapassagem, retorno aos controles normais, elegibilidade após perda de distância, limite adicional de energia/potência, recarga e consumo; F3000 usa potência extra do motor, F2000/F1000 ERS, respeitando limites.
+- Duração, frequência e encerramento do modo definidos em F1000-023; definir limite adicional de energia/potência, recarga e consumo; F3000 usa potência extra do motor, F2000/F1000 ERS.
 - Definir percentual e alcance do ar sujo, probabilidade de disputa, defesa, fadiga/recuperação, largada, erros e acidentes; sem vácuo nem bônus artificiais.
 - Definir ordens válidas e execução quando segura, pausas configuráveis, comportamento de retardatários, controle de boxes, penalidades e falhas; detalhar em F1000-023/024/025.
 - Dados e protótipos ilustrativos não aprovam equações ou interface final.
+
+## F1000-023 — Pneus, combustível, energia, clima, desgaste e fadiga [APROVADO]
+### Decisões expressas do criador
+- 023.01: cinco compostos em todas as categorias: macio (vermelho), médio (amarelo), duro (branco), intermediário (verde), chuva intensa (azul).
+- 023.02: observação final "Quantidade de jogos por final de semana — Jogador define fixo apenas de chuva e intermediário". Interpretação explicitada: jogador define distribuição de compostos secos dentro de quota regulamentar, somente intermediários e chuva intensa possuem quantidades fixas. Quantidades não especificadas. Proposta de 10 jogos secos distribuíveis, 4 intermediários e 3 de chuva por piloto/evento, total 17; confirmar.
+- 023.03: fornecedor único regulamentar de pneus por categoria.
+- 023.04: custo dos pneus regulamentares incluído no custo operacional do evento.
+- 023.05: utilizar pelo menos dois compostos distintos de pista seca durante corrida, salvo uso de intermediários ou pneus de chuva. Definir aplicação e consequências em 024.
+- 023.06: reutilizar jogos usados no mesmo final de semana.
+- 023.07: descartar jogos restantes no encerramento do evento, nova quota no próximo.
+- 023.08: sem devoluções obrigatórias entre sessões.
+- 023.09: pneus perdem desempenho progressivamente com desgaste, exceção à regra de desempenho constante até falha de componentes físicos.
+- 023.10: faixa ideal de temperatura por composto.
+- 023.11: aquecimento progressivo após instalação.
+- 023.12: não simular pressão dos pneus.
+- 023.13: trocar os quatro pneus pelo mesmo composto; desgaste e temperaturas continuam registrados por eixo conforme 018D.15–16.
+- 023.14: furos e falhas relacionados a desgaste, danos e condução.
+- 023.15: unidade de combustível em litros.
+- 023.16: capacidades máximas selecionadas: F3000 90 kg, F2000 110 kg, F1000 130 kg. Conflito de unidade com 023.15: não alterar os valores ou assumir litros sem aprovação. Proposta: manter limites em massa, converter volume usando densidade fictícia fixa (exemplo 0,75 kg/L; 120/146,666.../173,333... L). Alternativa: 90/110/130 L diretamente; confirmar.
+- 023.17: falta de combustível causa abandono.
+- 023.18: autonomia estimada e saldo projetado ao fim da corrida.
+- 023.19: com bateria descarregada, continuar apenas com combustão até recuperar energia.
+- 023.20: modo ultrapassagem dura até 15 segundos simulados por ativação.
+- 023.21: no máximo uma ativação por volta por piloto.
+- 023.22: encerrar antecipadamente por falta de recurso, conclusão da ultrapassagem ou perda de elegibilidade.
+- 023.23: retorno automático à estratégia normal.
+- 023.24: ar sujo incide até um segundo atrás do carro à frente.
+- 023.25: redução fixa de 2% no desempenho efetivo por ar sujo; definir grandeza exata de desempenho afetada sem duplicar penalidades.
+- 023.26: previsão meteorológica para próximos 15, 30 e 60 minutos.
+- 023.27: previsão sempre exata no horizonte informado.
+- 023.28: índice geral de água na pista de 0 a 100% para o circuito inteiro, sem água por setor.
+- 023.29: temperatura do asfalto dinâmica conforme horário e clima.
+- 023.30: não simular emborrachamento da pista. Substitui a parte correspondente de 014.11; manter aderência dinâmica por clima, água, temperatura e demais efeitos aprovados.
+- 023.31: secagem influenciada por clima, temperatura e passagem dos carros.
+- 023.32: fadiga 0–100, maior valor significa maior cansaço.
+- 023.33: recuperação entre sessões progressiva conforme descanso e resistência física.
+- 023.34: alertas de desgaste crítico, combustível insuficiente, bateria baixa, superaquecimento e mudanças climáticas.
+- 023.35: engenheiros recomendam mudanças e paradas, não as executam automaticamente quando sob controle do jogador.
+- 023.36: tabelas e fórmulas detalhadas no balanceamento.
+### Pendências
+- Confirmar quota seca, quantidades fixas de chuva/intermediários, momento de escolha, possibilidade de distribuição individual por piloto e eventual mínimo de compostos secos.
+- Confirmar unidade e limites de combustível e densidade se aplicável; manter influência da massa de combustível e ausência de reabastecimento durante corrida.
+- Definir curvas de aderência, desgaste, temperatura, furos, efeitos de água e secagem, consumo e recuperação de ERS, potência adicional, fadiga, alertas, cálculo de desempenho efetivo e elegibilidade para ultrapassagem; respeitar limites físicos de categoria e uma ativação por volta.
+- Definir pneus disponíveis para testes de pré-temporada sem confundir com quota de evento.
+- Valores de gráficos e controles apresentados são ilustrações, não parâmetros aprovados.
 
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
@@ -890,7 +935,7 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 | F1000-020 | Construção, acerto, homologação e manutenção de carros | APROVADO — 30 decisões; parâmetros e exceções pendentes |
 | F1000-021 | Treinos, classificação e preparação de corrida | APROVADO — 30 decisões; parâmetros operacionais pendentes |
 | F1000-022 | Simulação de ritmo, ultrapassagens, defesa e IA | APROVADO — 34 decisões e substituição por fim de semana; parâmetros pendentes |
-| F1000-023 | Pneus, combustível, energia, clima, desgaste e fadiga | PARCIAL |
+| F1000-023 | Pneus, combustível, energia, clima, desgaste e fadiga | APROVADO — 36 decisões; quotas de pneus, unidade de capacidade de combustível e balanceamento pendentes |
 | F1000-024 | Pit stops, acidentes, direção de prova e penalidades | ABERTO |
 | F1000-025 | IA de adversários, estratégia e evolução do universo | ABERTO |
 | F1000-026 | Dados, telemetria, relatórios, histórico e análise | PARCIAL |
@@ -907,7 +952,7 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-023: pneus, combustível, energia, clima, desgaste e fadiga; definir quotas, temperaturas, efeitos, consumo, recarga, duração de ultrapassagem, riscos e parâmetros. Depois F1000-024. Não interpretar opções pré-selecionadas como aprovação.
+F1000-024: pit stops, falhas, acidentes, direção de prova, bandeiras e penalidades; confirmar quotas de pneus e unidade/limites de combustível, definir regras de substituição inesperada após início de fim de semana, neutralizações e classificação final. Depois F1000-025. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -950,3 +995,5 @@ F1000-023: pneus, combustível, energia, clima, desgaste e fadiga; definir quota
 - v0.20: F1000-021 aprovado (30 decisões); observação final substitui três treinos de 60 minutos por dois de 35; classificação Q1/Q2/Q3, sem sprint, três programas, somente titulares nos treinos livres, velocidades 1/2/4/8x, sem acidentes em treinos/classificação, clima e desgaste em sessões, delegação opcional e histórico.
 
 - v0.21: F1000-022 aprovado (34 decisões); cálculo contínuo, cinco setores, comandos imediatos, ativação automática de ultrapassagem com duração fixa, defesa automática, sem vácuo ou bônus artificial, ar sujo com redução fixa, fadiga recuperável, ordens de equipe e destaque exclusivo da volta mais rápida geral. Observação: reserva substitui titular por todo o fim de semana.
+
+- v0.22: F1000-023 aprovado (36 decisões), escolha de distribuição seca e quotas fixas de chuva/intermediários conforme interpretação da observação; quantidades pendentes. Combustível em litros com capacidades selecionadas em kg (conciliação pendente); modo ultrapassagem 15 s, uma vez por volta, ar sujo -2% até 1 s, previsão exata, água global, sem emborrachamento, fadiga 0–100 e alertas.
