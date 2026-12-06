@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.31 | 06/12/2026 | Fase: concepção**
+**Versão 0.32 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.31 acumula as decisões aprovadas até F1000-029D, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.32 acumula as decisões aprovadas até F1000-029E.1, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -403,7 +403,7 @@ Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanec
 - 018A.1.12: toda peça nova começa com 100% de condição.
 - 018A.1.13: cada reparação recupera entre 15% e 20% da condição perdida, não pontos percentuais fixos. Fórmula: condição posterior = condição anterior + (100 - condição anterior) × taxa de recuperação, taxa entre 0,15 e 0,20.
 - 018A.1.14: máximo de duas reparações por unidade.
-- 018A.1.15: reparação reduz permanentemente a confiabilidade, além de recuperar condição. Penalidade exata a definir.
+- 018A.1.15: reparação reduz permanentemente a confiabilidade, além de recuperar condição. Penalidade de 5 pontos por reparação confirmada em 029C.27.
 - 018A.1.16: condição zerada impede utilização; estudo permitido quando elegível. Não recuperar peça zerada por reparação (interpretação da opção selecionada em oposição à alternativa de reparação).
 - 018A.1.17: venda de componentes usados permitida, valor proporcional ao desgaste.
 - 018A.1.18: estudo de peças próprias independentemente da condição; peças compradas de fabricantes continuam inelegíveis ao estudo.
@@ -1342,7 +1342,7 @@ Almoxarifado limitado a nível 5. Demais instalações até nível 10. Melhorias
 - 029C.27: perda permanente de cinco pontos de confiabilidade por reparação (limite inferior 0 pela escala aprovada).
 - 029C.28: venda de materiais a 70% do preço de mercado.
 - 029C.29: venda de componentes a 60% do custo de fabricação e materiais, multiplicado pela condição/100.
-- 029C.30: redução por obsolescência de 30% após primeira temporada encerrada, 40% após segunda, 50% a partir da terceira; faixas não cumulativas por interpretação. Conciliar com 018A.1, que também prevê redução de bônus de experiência no estudo; aplicação da mesma tabela ao estudo a confirmar.
+- 029C.30: redução por obsolescência de 30% após primeira temporada encerrada, 40% após segunda, 50% a partir da terceira; faixas não cumulativas por interpretação. Conciliar com 018A.1, que também prevê redução de bônus de experiência no estudo; aplicação da mesma tabela ao estudo confirmada em 029E.1.19.
 - 029C.31: estudo de componentes próprios dura 50% do prazo-base de desenvolvimento, consumindo definitivamente a unidade, sem recuperação de materiais.
 - 029C.32: estudo sem custo adicional, usando engenheiros contratados.
 - Observações: nenhuma.
@@ -1478,6 +1478,78 @@ Valores salariais de referência em dólares da primeira temporada.
 - Definir capacidade financeira além da reserva, prioridade de rebaixamento financeiro, desempates residuais, reposição de vagas, regras na categoria inferior e limites de transição simultânea. Reserva própria não equivale a garantia de solvência.
 - Testar equilíbrio integrado e progressão sem vantagens artificiais. Nenhuma programação iniciada.
 
+## F1000-029E.1 — Balanceamento técnico da engenharia [APROVADO]
+### Decisões expressas
+- 029E.1.01: índices internos de qualidade: baixa 20, média 45, alta 65, muito alta 85, rara 100.
+- 029E.1.02: desconhecidos revelam baixa 40%, média 30%, alta 20%, muito alta 9%, rara 1%.
+- 029E.1.03: permitir uso sem análise, qualidade oculta até fabricação. Proposta de consistência: sortear qualidade latente uma vez por unidade, não repetir sorteio ao analisar/fabricar/carregar.
+- 029E.1.04: média de qualidade ponderada pela quantidade de unidades de cada classe, como um fator do potencial, não garantia de qualidade final.
+- 029E.1.05: pesos de potencial técnico: conhecimento dos engenheiros 40%, qualidade de materiais 25%, conhecimento do projeto 15%, modalidade de desenvolvimento 10%, variabilidade técnica 10%.
+- 029E.1.06: distribuição livre de 100 pontos de prioridade entre atributos.
+- 029E.1.07: atributos sem prioridade podem melhorar, manter-se ou piorar.
+- 029E.1.08: multiplicadores do potencial de melhoria rápido 75%, normal 100%, prolongado 125%. Aplicar ao potencial de melhoria, não ao valor total de atributos. Conciliar com o peso de modalidade em 029E.1.05, sem duplicar efeitos inadvertidamente; equação a validar.
+- 029E.1.09: variação até 3% entre unidades do mesmo projeto nos atributos elegíveis, influenciada por materiais e profissionais; definir referência e distribuição da variação.
+- 029E.1.10: ajustar automaticamente atributos excedentes ao máximo regulamentar antes de concluir projeto; garantir também conformidade das unidades físicas após variação de fabricação (conciliação com 013.18 e 018F).
+- 029E.1.11: 1–5 engenheiros por projeto, respeitando disponibilidade e capacidade.
+- 029E.1.12: atributos de engenheiros relevantes à peça e atividade, sem nota geral exibida.
+- 029E.1.13: mais engenheiros reduzem prazos com retornos decrescentes.
+- 029E.1.14: redução máxima de 30% do prazo-base ajustado por equipe de engenheiros.
+- 029E.1.15: prazo de fabricação varia até +/-20% conforme profissionais e complexidade.
+- 029E.1.16: XP por atividade conforme tabela.
+- 029E.1.17: XP por ponto de atributo conforme tabela.
+- 029E.1.18: distribuir XP entre atributos relevantes e contribuição de cada engenheiro, não conceder XP integral a todos.
+- 029E.1.19: estudo de componentes antigos sofre mesma redução não cumulativa de 30/40/50% da desvalorização (029C.30), confirmando 018A.1.
+- 029E.1.20: precisão de testes melhora com nível da instalação e conhecimento dos engenheiros.
+- 029E.1.21: revisão após testes custa 20% do custo-base de desenvolvimento e 25% do prazo-base; custo-base da categoria, antes de modalidade, como interpretação a validar.
+- 029E.1.22: prazos de montagem/substituição conforme tabela abaixo, fora de corrida.
+- 029E.1.23: variação de montagem/substituição até +/-20% por habilidade dos profissionais.
+- 029E.1.24: reparação recupera 15–20% da condição perdida conforme habilidades. Manter limite de duas reparações, seis tipos elegíveis, redução de 5 pontos de confiabilidade por reparação.
+- 029E.1.25: arredondar para baixo quantidade recuperável de materiais ainda não usados no cancelamento; aplicar percentual de 50% de 029C.20 antes de arredondar.
+- 029E.1.26: prazos internos em horas, sem arredondamento geral para dias inteiros.
+- 029E.1.27: novas versões podem ser inferiores, sem progresso garantido.
+- 029E.1.28: parâmetros ajustáveis e fórmulas validadas em simulações antes de finalizar balanceamento.
+- Observações: nenhuma.
+### XP de engenheiros
+| Atividade | XP-base |
+| --- | ---: |
+| Desenvolvimento rápido | 8 |
+| Desenvolvimento normal | 12 |
+| Desenvolvimento prolongado | 18 |
+| Estudo de componente próprio | 8 |
+| Teste de supercomputador | 3 |
+| Teste de túnel de vento | 5 |
+| Teste de pista | 5 |
+| Faixa de atributo atual | XP necessário por ponto |
+| --- | ---: |
+| 0–39 | 20 |
+| 40–59 | 40 |
+| 60–79 | 60 |
+| 80–89 | 100 |
+| 90–99 | 150 |
+### Prazos de montagem/substituição fora da corrida
+| Componente | Prazo-base (horas) |
+| --- | ---: |
+| Asa dianteira | 0,5 |
+| Asa traseira | 0,75 |
+| Assoalho | 2 |
+| Sidepods | 1 |
+| Cobertura do motor | 0,5 |
+| Motor | 4 |
+| ERS | 3 |
+| Turbo | 2 |
+| Câmbio | 3 |
+| Escapamento | 1 |
+| Chassi | 8 |
+| Suspensão dianteira | 2 |
+| Suspensão traseira | 2 |
+| Freios | 1 |
+| Radiador | 1 |
+### Pendências
+- Equação por atributo, sentido de melhoria (ex.: arrasto/peso menores), conversão de atributos físicos e qualitativos, influência de prioridades e conhecimento do projeto, primeira versão, contribuição de materiais na primeira fabricação e reproduções, variação de até 3%, limites e precisão de estimativas. Não converter pesos de potencial em nota geral exibida.
+- Definir curva decrescente de redução de prazo, disponibilidade/contribuição de engenheiros, progressão XP, especialização de demais profissionais, variações de fabricação e montagem, precisão dos testes e reparos. Nível de pesquisa/fábrica não altera diretamente qualidade ou prazo.
+- Definir avanço e cancelamento de cada etapa, uso de horas no turno de três dias e sessões, análise de materiais, consistência de estoque/caixa/teto, custos de peças externas para venda/reparação.
+- Validar equações e desempenho em 029F/032; parâmetros aprovados são referência inicial, não resultados de testes nem implementação.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -1499,7 +1571,7 @@ Valores salariais de referência em dólares da primeira temporada.
 | F1000-026 | Dados, telemetria, relatórios, histórico e análise | APROVADO — 30 decisões; relatórios essenciais, quatro módulos confirmados em 027.05 |
 | F1000-027 | Interface, experiência, estética e áudio | APROVADO — 28 decisões; Android inicial, paisagem, estilo videogame, baixo consumo |
 | F1000-028 | Salvamento, continuidade, configurações e acessibilidade | APROVADO — 26 decisões; offline, 5 carreiras, saves locais |
-| F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | PARCIAL — 029A–D aprovados (123 decisões), 029E–F pendentes |
+| F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | PARCIAL — 029A–D e 029E.1 aprovados (151 decisões), 029E.2 e 029F pendentes |
 | F1000-030 | Identidade autoral e avaliação de licenças | ABERTO |
 | F1000-031 | Aprovação integral do GDD | BLOQUEADO até concluir decisões |
 | F1000-032 | Recorte de versões, tecnologia e plano de desenvolvimento | BLOQUEADO até aprovação integral |
@@ -1510,7 +1582,7 @@ Valores salariais de referência em dólares da primeira temporada.
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-029E: balanceamento técnico e esportivo, dividido em 029E.1 (engenharia, qualidade de materiais, atributos e produtividade) e 029E.2 (motor de corrida, pneus, combustível, energia, clima, incidentes, fadiga e neutralizações). Depois 029F validação/otimização. Parâmetros iniciais sujeitos a testes e aprovação de ajustes, sem iniciar programação. Não interpretar opções pré-selecionadas como aprovação.
+F1000-029E.2: balanceamento esportivo — motor de corrida, exigências por setor, pneus, combustível, energia, clima, fadiga, ocorrências, pit stops e neutralizações; depois 029F validação/otimização, 030 identidade, 031 revisão integral, 032 planejamento técnico. Parâmetros sujeitos a testes e aprovação de ajustes. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -1573,3 +1645,5 @@ F1000-029E: balanceamento técnico e esportivo, dividido em 029E.1 (engenharia, 
 - v0.30: F1000-029C aprovado (32 decisões); preços de materiais, análise $5 mil/3 dias, custos e prazos por componente, multiplicadores 1/3/8, modalidades, pagamentos, cancelamentos, testes, compra externa inicial, reparações, venda, desvalorização e estudo. Referências derivadas de custos iniciais e pendências registradas; sem programação.
 
 - v0.31: F1000-029D aprovado (34 decisões, sem observações); salários e bônus de pilotos, reserva 40%, rescisões 25%, evolução/potencial e envelhecimento, experiência de circuito, formação juvenil, reputação e multiplicador comercial, acesso 50 pontos, reserva própria $5/15 mi, uma promoção por transição/temporada e redução técnica relativa de 20%. Pendências de fórmulas e validação registradas.
+
+- v0.32: F1000-029E.1 aprovado (28 decisões, sem observações); índices e probabilidades de materiais, pesos de potencial, prioridades, modalidades, variação 3%, 1–5 engenheiros e redução máxima 30%, XP, revisão, tempos de montagem, reparação, arredondamento de materiais e prazos em horas. Equações finais e testes pendentes; sem programação.
