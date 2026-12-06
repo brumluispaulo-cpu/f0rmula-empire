@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.7 | 06/12/2026 | Fase: concepção**
+**Versão 0.8 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.7 acumula as decisões aprovadas até F1000-015, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.8 acumula as decisões aprovadas até F1000-016, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -86,10 +86,10 @@ Atributos transversais propostos: confiabilidade, durabilidade, peso, custo e co
 - Pesquisa própria só com centro de pesquisa habilitado para a peça.
 - Sem centro, adquirir peças no mercado de fabricantes, inferiores às de referência do desenvolvimento próprio (critérios e limites a definir).
 - Testes em supercomputadores e túnel de vento; recursos limitados. Exemplos do criador: 50 usos de supercomputador e 10 de túnel de vento. São exemplos, não quotas finais. Definir período de renovação, custo, duração, elegibilidade por peça e o que cada teste revela.
-- Qualidade da peça depende do nível de infraestrutura de produção, do nível dos engenheiros e da qualidade do material adquirido.
+- Qualidade da peça depende do nível de infraestrutura de produção, dos atributos relevantes dos engenheiros (0 a 100, sem nível geral, conforme F1000-016) e da qualidade do material adquirido.
 - Projetos levam tempo e destinam-se à temporada vigente ou seguinte.
 - PROPOSTA: pesquisa -> definição do objetivo técnico -> projeto -> simulação/testes -> revisão -> liberação -> fabricação -> controle de qualidade -> estoque -> instalação -> avaliação em pista. Não é fluxo aprovado.
-- PROPOSTA: centros especializados por família (aerodinâmica, motor, transmissão, híbrido, chassi, suspensão e freios/refrigeração), contratação de engenheiros especializados, capacidade simultânea de projetos e produção, testes que reduzam incerteza sem garantir sucesso.
+- DEFINIDO (F1000-016): sete centros especializados (aerodinâmica, carroceria, unidade de potência, híbrido, transmissão, chassi e suspensão, sistemas auxiliares); engenheiros generalistas e especialistas; capacidade simultânea por nível de instalação. PROPOSTA: testes reduzirem incerteza sem garantir sucesso.
 - ABERTO: custos, prazos, níveis de centros, capacidade, dependências, estoques, unidades sobressalentes, reparos, falhas de fabricação, terceirização, mercado de fornecedores e contratos, efeitos de testes e detalhes de validação automática de compatibilidade regulamentar (sem homologação manual, conforme F1000-013).
 
 ### Destinação de peças fabricadas [DEFINIDO]
@@ -117,7 +117,7 @@ ABERTO: escalas, probabilidades, disponibilidade, raridade, compra, inspeção, 
 
 ## F1000-009 — Empresa e pessoas [DEFINIDO/PENDENTE]
 Telas de estrutura empresarial e quadro de funcionários definidas. Engenheiros influenciam qualidade das peças.
-ABERTO: organograma, cargos e especialidades, níveis, salários, contratação/demissão, mercado de trabalho, treinamento, moral, capacidade, chefia, equipe de boxes, departamentos, expansão de instalações, manutenção e logística.
+F1000-016 aprovou seis departamentos, contratação por setor, distribuição automática, atributos de 0 a 100 sem nível geral, contratos de 1 a 5 temporadas, evolução, mercado e ausência de moral/satisfação. Cargos, salários, atributos específicos e capacidades numéricas ainda em aberto.
 
 ## F1000-010 — Interface [DEFINIDO/PENDENTE]
 Menu principal; durante a partida: estrutura da empresa; quadro de funcionários; pilotos titulares/reserva/jovens; desenvolvimento de peças; carros; estratégia de corrida. Visual low-poly no desenvolvimento e mapa 2D na corrida.
@@ -131,7 +131,7 @@ Decisões expressas do criador:
 - 012.03: escolher diferentes investidores iniciais.
 - 012.04: infraestrutura inicial variável conforme investimento inicial.
 - 012.05: personalização de nome, país, cores, logotipo e pintura dos carros.
-- 012.06: escolher país da sede, com vantagens e desvantagens.
+- 012.06: escolher país da sede. A parte de vantagens/desvantagens foi revogada expressamente no F1000-016; escolha apenas identitária, sede fixa.
 - 012.07: dificuldade única.
 - 012.08: reputação dinâmica conforme resultados e histórico.
 - 012.09: crise financeira permite empréstimos, venda de ativos e recuperação financeira.
@@ -150,7 +150,7 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 - Modelo meramente ilustrativo de multa: min(80%, 2,5% × d × (d+1)), onde d = max(0, posição final - meta). Não aprovado; base e parâmetros sujeitos a discussão. 
 - Estados de saúde financeira, crise, insolvência e recuperação, com eventual rebaixamento antes de falência quando aplicável; gatilhos não definidos.
 - Escolher país/nacionalidade da equipe e localização da sede; decidir se são campos independentes em rodada futura.
-- ABERTO: valores e condições dos investidores, aquisição ou locação de imóveis, mapa de vantagens por país, critérios de reputação, limites de empréstimos, insolvência e falência, escopo do tutorial e formato do histórico. Definições detalhadas nos módulos correspondentes.
+- ABERTO: valores e condições dos investidores, custos de aquisição de instalações próprias (F1000-016), critérios de reputação, limites de empréstimos, insolvência e falência, escopo do tutorial e formato do histórico. Definições detalhadas nos módulos correspondentes.
 
 ## F1000-013 — Regulamentos esportivos e técnicos [APROVADO]
 ### Decisões expressas do criador
@@ -217,7 +217,7 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 - Distribuição dos 24 eventos por categoria, datas, sobreposição de circuitos, janela de revisões e critérios para introduzir novos circuitos.
 - Critérios para número de voltas, arredondamento da distância e exceções; horários locais, corridas diurnas/noturnas.
 - Escala dos atributos dos circuitos/setores; modelo de clima regional e evolução das condições; experiência dos pilotos por pista (F1000-017/023).
-- Custo fixo de logística por corrida, diferente por categoria (F1000-015); valores pendentes. Benefícios/desvantagens da sede não deverão contrariar a logística fixa.
+- Custo fixo de logística por corrida, diferente por categoria (F1000-015); valores pendentes. Não há benefícios/desvantagens econômicas por país da sede (F1000-016).
 - Conciliar avanço gerencial de três dias com datas obrigatórias de eventos; regras de fim de semana (F1000-021).
 
 ## F1000-015 — Economia e gestão financeira [APROVADO]
@@ -248,16 +248,14 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 - 015.24: relatórios financeiros de fluxo de caixa, receitas, despesas, patrimônio, dívidas e projeções.
 - 015.25: alertas de vencimentos, risco de insolvência, multas e aproximação do teto.
 - 015.26: negociação comercial consiste apenas em aceitar ou recusar propostas recebidas; não há contrapropostas. Prazos, metas e valores podem variar entre ofertas, mas não são editados pelo jogador.
-### Observação aprovada — encerramento de contratos na promoção
-O criador determinou: "Após subir de categoria todos os contratos são cancelados e deve fazer novas contratações, sem prejuízo para o jogador".
-- Ao efetivar promoção, encerrar contratos vigentes abrangidos pela regra sem multas rescisórias ou prejuízo decorrente exclusivamente do encerramento; o jogador precisa celebrar novas contratações na categoria superior. A regra vale mesmo quando houver prazo restante.
-- A redação geral "todos os contratos" é preservada. Aplicação a investidores, patrocinadores, fornecedores, pilotos e funcionários deverá ser explicitada na rodada de pessoal/contratos; não presumir retenção automática de nenhuma dessas classes. Esclarecer separadamente tratamento de empréstimos/dívidas e obrigações já constituídas, acertos de metas da temporada encerrada, pagamentos antecipados e contratos no rebaixamento. Não interpretar a regra como perdão automático de dívidas ou cancelamento de multas por metas já descumpridas sem aprovação.
+### Encerramento de contratos na promoção [REGRA ATUALIZADA F1000-016]
+A observação original F1000-015 dizia todos os contratos; a decisão posterior 016.26 restringiu a regra aos contratos comerciais (investidor e patrocinadores) e de fornecedores. Estes terminam sem multas de rescisão e exigem novas contratações; pilotos e funcionários mantêm seus contratos. Não presumir extinção de dívidas ou multas já constituídas. Rebaixamento, pagamentos antecipados e acertos de metas encerradas ainda a detalhar.
 ### Regras complementares de coerência
 - Um investidor principal é escolhido no início da carreira; ofertas de investimento/patrocínio maiores vinculam-se a posições mais ambiciosas. As ofertas apresentam condições previamente estabelecidas; aceitar ou recusar.
 - A duração de uma a cinco temporadas é variável entre propostas; a palavra "negociáveis" não autoriza contrapropostas, conforme 015.26.
 - Distinguir caixa disponível de teto regulamentar. O saldo de caixa é carregado; o teto é anual. PROPOSTA: não transportar margem de teto não utilizada e bloquear automaticamente novas despesas sujeitas ao limite, conforme proibição de infrações. Definir como tratar compromissos assumidos e despesas obrigatórias.
 - A venda de ativos para recuperação financeira (F1000-012) permanece permitida, mas ativos não são garantias de empréstimos.
-- Escolha do país da sede continua influenciando vantagens e desvantagens, porém não por impostos ou logística variável.
+- País da sede não influencia vantagens/desvantagens econômicas ou operacionais (regra posterior F1000-016).
 ### Parâmetros pendentes
 - Tabelas de capital inicial, valores de patrocínio, prêmios por posição individual e por campeonato, distribuição de transmissão, preços de venda de materiais/peças, custos fixos de logística por categoria e curva de inflação.
 - Fórmulas de multa progressiva, teto da multa, bônus por superação, base de cálculo, datas de pagamento, regras de múltiplos contratos e de encerramento; exemplos matemáticos anteriores não são aprovados.
@@ -265,7 +263,48 @@ O criador determinou: "Após subir de categoria todos os contratos são cancelad
 - Empréstimo padronizado: juros, prazo, parcelas, limite, requisitos, inadimplência e recuperação. Critérios de falência e requisitos financeiros mínimos de promoção/rebaixamento.
 - Classificação de despesas do teto, momento de contabilização, gastos com carro do próximo ano, infraestrutura e folha, tratamento de compromissos e transição de categoria. Valores de referência aprovados não são garantia de balanceamento final.
 - Datas mensais de folha e conciliação com turnos de três dias; detalhes dos relatórios, projeções e alertas.
-- Confirmar abrangência do encerramento de contratos na promoção (pessoal/fornecedores e dívidas) e regras de rebaixamento, sem alterar o princípio de ausência de prejuízo pela rescisão.
+- F1000-016 delimitou o encerramento na promoção aos contratos comerciais e de fornecedores, mantendo pilotos e funcionários; confirmar obrigações financeiras já constituídas e regras de rebaixamento.
+
+## F1000-016 — Estrutura empresarial, instalações e funcionários [APROVADO]
+### Decisões expressas do criador
+- 016.01: oito grupos de instalações: sede administrativa, fábrica de componentes, centros de pesquisa, túnel de vento, centro de supercomputação, almoxarifado, garagem/montagem e centro de treinamento.
+- 016.02: sete centros especializados: aerodinâmica (asas e assoalho); carroceria (sidepods e cobertura do motor); unidade de potência (motor, turbo, escapamento); híbrido (ERS/bateria); transmissão (câmbio); chassi e suspensão (monocoque e suspensões); sistemas auxiliares (freios e radiadores).
+- 016.03: dez níveis de instalações.
+- 016.04: sem limite de nível por categoria, respeitando demais requisitos e limites regulamentares.
+- 016.05: construções e melhorias exigem dinheiro e tempo.
+- 016.06: várias construções simultâneas permitidas.
+- 016.07: manutenção mensal fixa conforme nível.
+- 016.08: todas as instalações são próprias, sem aluguel.
+- 016.09: permitir venda de instalações para recuperar capital.
+- 016.10: nível do centro determina capacidade de engenheiros e projetos simultâneos.
+- 016.11: nível da fábrica limita componentes em produção simultânea.
+- 016.12: nível do almoxarifado determina capacidade de armazenamento.
+- 016.13: supercomputação combina capacidade da instalação e limite regulamentar.
+- 016.14: túnel de vento combina capacidade da instalação e limite regulamentar.
+- 016.15: equipes sem supercomputador/túnel de vento podem contratar testes externos mediante pagamento.
+- 016.16: seis departamentos: engenharia, fabricação, operação esportiva, administração, comercial e desenvolvimento de pilotos.
+- 016.17: cadastro individual com nome, idade, salário, atributos e histórico.
+- 016.18: atributos individuais de 0 a 100, sem nível geral de funcionário. Referências anteriores a nível do engenheiro passam a significar seus atributos relevantes.
+- 016.19: engenheiros generalistas e especialistas.
+- 016.20: distribuição automática de atividades. Observação do criador: funcionário é contratado para um setor específico; a distribuição automática respeita esse setor e a disponibilidade do profissional.
+- 016.21: experiência por trabalho, estudos e treinamentos.
+- 016.22: mercado de profissionais disponíveis e possibilidade de contratar de equipes rivais.
+- 016.23: contratos de funcionários de uma a cinco temporadas.
+- 016.24: demissão permitida com multa quando houver quebra contratual.
+- 016.25: não simular moral ou satisfação profissional.
+- 016.26: na promoção, encerrar somente contratos comerciais e de fornecedores sem multa, mantendo pilotos e funcionários. Esta decisão específica substitui a redação ampla do F1000-015.
+- 016.27: permitir novas propostas aos mesmos profissionais após promoção, quando necessário, sem obrigar rescisão de contratos ativos.
+- 016.28: manter todo patrimônio após promoção ou rebaixamento, respeitando requisitos da nova categoria.
+- 016.29: **não há vantagens/desvantagens associadas ao país da sede**, por observação final expressa do criador, que substitui a opção selecionada de influência em custos de construção e a regra 012.06 anterior. País continua elemento de identidade, sem efeito econômico ou de disponibilidade.
+- 016.30: não permitir mudar sede durante a carreira.
+### Propostas e pendências
+- Os oito grupos correspondem a 14 unidades evolutivas se os sete centros forem tratados individualmente; nomenclatura e estrutura de telas a detalhar.
+- Capacidade interna efetiva de testes pode ser o mínimo entre capacidade instalada e quota regulamentar; testes externos também devem consumir quota (proposta, não aprovada). Definir períodos, quotas, acesso externo quando capacidade própria for esgotada, custos, duração e elegibilidade.
+- Tabelas de custos, prazos, manutenção, capacidades e efeitos para cada nível de cada instalação; requisitos mínimos por categoria e dependências de venda/upgrade; tratamento de estoque acima da capacidade após venda e de projetos já em execução.
+- Definir cargos e atributos por setor, especialidades, regras de alocação automática, prioridades quando faltar mão de obra, quantidade mínima de funcionários, salários, evolução e aposentadoria. Sem moral/satisfação ou nota geral.
+- Engenharia ocupada no estudo de peça não está disponível para desenvolvimento concorrente que exija seu tempo. Definir impacto de generalistas/especialistas nos projetos, capacidade e qualidade em F1000-018.
+- Confirmar efeitos da promoção e rebaixamento sobre obrigações anteriores, empréstimos, contratos já vencidos e propostas de recontratação; não extinguir dívidas por inferência.
+- País da sede e nacionalidade são elementos de identidade, não vantagens econômicas, e sede não pode mudar. Nenhum sistema de custo de construção por país.
 
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
@@ -275,7 +314,7 @@ O criador determinou: "Após subir de categoria todos os contratos são cancelad
 | F1000-013 | Regulamento esportivo e técnico de cada categoria | APROVADO — 18 decisões; parâmetros operacionais pendentes |
 | F1000-014 | Circuitos, calendário, setores e logística | APROVADO — 18 decisões com correção expressa para 5 setores sem trechos |
 | F1000-015 | Economia, receitas, patrocínios, despesas e orçamento | APROVADO — 26 decisões e regra de encerramento de contratos na promoção; parâmetros financeiros pendentes |
-| F1000-016 | Empresa, funcionários e instalações | PARCIAL |
+| F1000-016 | Empresa, funcionários e instalações | APROVADO — 30 decisões, observações de setor e sede; capacidades e cargos pendentes |
 | F1000-017 | Pilotos, contratos, academia e evolução | PARCIAL |
 | F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL |
 | F1000-019 | Materiais, estoque, fornecedores e mercado | PARCIAL |
@@ -299,7 +338,7 @@ O criador determinou: "Após subir de categoria todos os contratos são cancelad
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-016: estrutura empresarial, instalações e funcionários; discutir separadamente níveis e centros de pesquisa, capacidade operacional, departamentos e quadro profissional, treinamento, custos, expansão e efeito da promoção sobre contratos de pessoal. Não definir atributos individuais dos componentes nesta rodada (F1000-018). Manter decisões aprovadas. Não interpretar opções pré-selecionadas como aprovação.
+F1000-017: pilotos, contratos, academia e evolução; aprofundar atributos, contratação, reservas, experiência por circuito, jovens talentos e envelhecimento. Preservar contratos de pilotos na promoção. Posteriormente detalhar atribuições e capacidades empresariais e discutir componentes individualmente em F1000-018. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -314,3 +353,5 @@ F1000-016: estrutura empresarial, instalações e funcionários; discutir separa
 - v0.6: F1000-014 aprovado (18 decisões), com observação final que substitui 014.08: cinco setores visíveis sem trechos internos em todos os circuitos. Calendário março–dezembro, pré-temporada em janeiro, 48 circuitos, revisão quinquenal, clima dinâmico, abrasividade uniforme, logística fixa e experiência exclusiva dos pilotos.
 
 - v0.7: F1000-015 aprovado (26 decisões), com observação expressa de encerramento de todos os contratos na promoção, novas contratações e ausência de prejuízo por essa rescisão. Moeda dólar, um investidor, teto de $25/75/200 milhões, premiações, transmissão, empréstimo padronizado, impostos ausentes, ofertas sem contrapropostas e gestão financeira detalhada.
+
+- v0.8: F1000-016 aprovado (30 decisões); dez níveis de instalações, sete centros, seis departamentos, contratação por setor e alocação automática, atributos individuais sem nível geral, ausência de moral, patrimônio preservado, contratos de pessoal mantidos na promoção e sede fixa sem vantagens econômicas. Observações finais prevalecem sobre alternativas conflitantes.
