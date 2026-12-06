@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.16 | 06/12/2026 | Fase: concepção**
+**Versão 0.17 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.16 acumula as decisões aprovadas até F1000-018F, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.17 acumula as decisões aprovadas até F1000-019, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -105,7 +105,7 @@ Classes: sem qualidade mensurada (resultado pode ser bom ou ruim, fator sorte), 
 Três canais: mercado de compósitos para compras; ofertas esporádicas de fornecedores dirigidas à empresa; fornecedor principal contratado, que entrega uma quantidade específica anualmente, no início do ano conforme exemplo. Exemplo de contrato, não quantidade fixa: 10 de alta qualidade, 30 de média, 40 de qualidade desconhecida e 1 raro (81 unidades). A equipe escolhe como alocar os materiais. 
 ### Mistura de qualidades na fabricação [DEFINIDO]
 Cada peça consome uma quantidade específica de unidades de compósitos; o jogador pode combinar classes diferentes na mesma fabricação. Exemplo: uma peça que exige seis unidades pode receber seis médias ou cinco médias e uma rara. A mistura com material superior aumenta a chance de obter um resultado superior, sem garantia. Os atributos relevantes dos engenheiros continuam influenciando os resultados; F1000-018F exclui efeito direto dos níveis da fábrica/centro de pesquisa sobre qualidade. Material desconhecido conserva seu caráter aleatório. Quantidade exigida por componente, fórmula, distribuição de resultados, escala e influência relativa dos fatores não definidas. Não assumir média aritmética simples nem bônus fixos.
-PROPOSTA: reservar materiais ao iniciar uma ordem, debitar na fabricação, impedir consumo acima do estoque, registrar composição por unidade produzida, permitir repetir uma receita; manter lotes, fornecedor, preço, quantidade, qualidade conhecida/desconhecida, propriedades específicas, prazo de entrega, rastreabilidade, inspeção e desperdício. Definir materiais aplicáveis a cada peça (compósitos não substituem metais e outros materiais em todos os componentes).
+F1000-019 aprovou materiais genéricos, análise prévia dos desconhecidos, capacidade compartilhada, débito imediato no início da fabricação, seleção de mistura a cada fabricação e relatórios de quantidades atuais. Conciliação de débito com devolução parcial no cancelamento ainda pendente.
 ABERTO: escalas, probabilidades, disponibilidade, raridade, compra, inspeção, efeitos no desempenho/confiabilidade e relação entre materiais e engenharia.
 
 ## F1000-008 — Pilotos e formação [DEFINIDO; detalhado em F1000-017]
@@ -684,6 +684,70 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - Definir calendário e operação de testes de pista e sessões oficiais em F1000-021, critérios de adaptação e aquisição de dados.
 - Definir em balanceamento as tabelas econômicas/operacionais ainda pendentes e a validação dos limites físicos. Nenhuma programação iniciada.
 
+## F1000-019 — Materiais, almoxarifado e fornecedores [APROVADO]
+### Decisões expressas do criador
+- 019.01: seis classes: desconhecida, baixa, média, alta, altíssima e rara.
+- 019.02: materiais genéricos classificados por qualidade, sem separar matérias-primas industriais.
+- 019.03: reduzir aproximadamente pela metade o consumo originalmente proposto de 120 unidades por carro completo.
+- 019.04: categorias superiores consomem mais materiais por componente.
+- 019.05: qualquer combinação de classes, respeitando quantidade necessária.
+- 019.06: qualidade influencia potencial dos atributos individuais, sem garantir melhoria nem bônus fixo.
+- 019.07: permitir analisar previamente materiais desconhecidos mediante custo e tempo.
+- 019.08: raros disponíveis em ofertas limitadas, contratos especiais e oportunidades esporádicas.
+- 019.09: um fornecedor principal de materiais por equipe.
+- 019.10: contratos de fornecimento exclusivamente anuais.
+- 019.11: entrega contratual integral no início da temporada.
+- 019.12: quantidades variáveis por fornecedor, reputação e valor contratual.
+- 019.13: pagamento integral no início da temporada.
+- 019.14: aceitar ou recusar propostas, sem contrapropostas.
+- 019.15: mercado atualizado mensalmente.
+- 019.16: preços fixos por classe, sujeitos apenas à inflação.
+- 019.17: compras avulsas com entrega imediata.
+- 019.18: materiais sem validade, preservados entre temporadas.
+- 019.19: preservar estoque de materiais na promoção.
+- 019.20: capacidade de armazenamento única compartilhada por materiais e componentes.
+- 019.21: observação final "Capacidade do almoxarifado — Diminuir pela metade o que propôs". A proposta original era 250 unidades de materiais e 40 componentes por nível; interpretação de capacidade compartilhada abaixo, a confirmar.
+- 019.22: peças instaladas nos carros não ocupam almoxarifado.
+- 019.23: bloquear novas compras e fabricação quando não houver espaço suficiente.
+- 019.24: excedente de entregas contratuais aguarda espaço no fornecedor.
+- 019.25: consumir todos os materiais imediatamente ao iniciar fabricação.
+- 019.26: cancelamento devolve parcialmente materiais ainda não consumidos conforme regra anterior; conciliação operacional com 019.25 pendente, proposta abaixo.
+- 019.27: selecionar materiais novamente em cada fabricação, sem reutilização de receita salva.
+- 019.28: permitir vender qualquer classe disponível em estoque.
+- 019.29: vários fabricantes externos com preços e atributos distintos por categoria.
+- 019.30: componentes comprados geralmente inferiores ao potencial de desenvolvimento próprio, com variações entre fabricantes; não garantir que qualquer peça própria seja melhor.
+- 019.31: compras individuais de componentes externos sem contrato obrigatório.
+- 019.32: exibir atributos reais dos componentes externos antes da compra.
+- 019.33: relatórios de estoque apresentam apenas quantidades atuais; não exigir histórico de movimentações na interface. Preservar registros mínimos necessários a custos, rastreabilidade e regras do jogo sem impor relatório adicional.
+- 019.34: alertas de estoque mínimo, capacidade máxima e falta de sobressalentes.
+### Propostas quantitativas — não aprovadas individualmente
+| Componente | F3000 | F2000 | F1000 |
+| --- | --- | --- | --- |
+| Asa dianteira | 2 | 3 | 4 |
+| Asa traseira | 2 | 3 | 4 |
+| Assoalho | 4 | 5 | 6 |
+| Sidepods | 3 | 4 | 5 |
+| Cobertura do motor | 2 | 3 | 4 |
+| Motor | 6 | 8 | 10 |
+| ERS/bateria | N/A | 5 | 6 |
+| Turbo | N/A | 3 | 4 |
+| Câmbio | 4 | 5 | 6 |
+| Escapamento | 1 | 2 | 3 |
+| Chassi | 8 | 10 | 12 |
+| Suspensão dianteira | 2 | 3 | 4 |
+| Suspensão traseira | 2 | 3 | 4 |
+| Freios | 2 | 3 | 4 |
+| Radiadores | 1 | 2 | 3 |
+| Total por carro | 39 | 62 | 79 |
+| Total dois carros | 78 | 124 | 158 |
+- Capacidade compartilhada proposta: metade da soma das capacidades originais, (250 + 40) / 2 = 145 vagas por nível. Níveis 1–10: 145, 290, 435, 580, 725, 870, 1015, 1160, 1305, 1450. Uma unidade de material ou uma peça física ocupa uma vaga; peças instaladas não ocupam. Esta equivalência é interpretação/proposta, não decisão expressa do criador.
+- Conciliação 019.25/26 proposta: retirar todos os materiais do estoque disponível ao iniciar a fabricação (débito imediato), acompanhar consumo físico dentro da ordem e devolver somente fração dos ainda não utilizados ao cancelar; não duplicar recursos nem disponibilizar materiais comprometidos. Alternativamente tratar todo material como consumido no início, sem devolução, caso o criador revise 019.26.
+### Pendências
+- Aprovar tabela de consumo e capacidade compartilhada, custo/tempo/quantidade por análise de materiais desconhecidos, método de revelação, probabilidades, efeito de misturas e classes, preços e venda.
+- Definir critério de espaço livre considerando insumos debitados e vaga de saída reservada para produto acabado; não exceder capacidade em compras, fabricação ou cancelamento. Entregas contratuais pendentes permanecem no fornecedor; definir liberação e encerramento contratual, incluindo mudança de categoria.
+- Definir devolução parcial em cancelamento e momento de consumo físico; lote não ultrapassa vagas imediatas de fabricação (F1000-018F).
+- Determinar disponibilidade mensal, ofertas raras, fornecedores e fabricantes fictícios, valores e contratos. Compras avulsas externas não autorizam estudo de peças compradas, nem uso de versões ou peças de temporada proibidas.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -695,7 +759,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 | F1000-016 | Empresa, funcionários e instalações | APROVADO — 30 decisões, observações de setor e sede; capacidades e cargos pendentes |
 | F1000-017 | Pilotos, contratos, academia e evolução | APROVADO — 30 decisões; parâmetros operacionais e balanceamento pendentes |
 | F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | APROVADO — 194 decisões nas sete sub-rodadas; parâmetros de balanceamento e pendências explícitas remanescentes |
-| F1000-019 | Materiais, estoque, fornecedores e mercado | PARCIAL |
+| F1000-019 | Materiais, estoque, fornecedores e mercado | APROVADO — 34 decisões; tabelas e conciliação de cancelamento pendentes de confirmação |
 | F1000-020 | Construção, acerto, homologação e manutenção de carros | PARCIAL |
 | F1000-021 | Treinos, classificação e preparação de corrida | ABERTO |
 | F1000-022 | Simulação de ritmo, ultrapassagens, defesa e IA | PARCIAL |
@@ -716,7 +780,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-019: materiais, estoque, fornecedores e mercado; definir seis classes, receitas por componente, armazenamento, mistura, ofertas, contratos anuais e fornecimento de peças externas. Depois F1000-020. Não interpretar opções pré-selecionadas como aprovação; preservar regras anteriores.
+F1000-020: montagem, acerto, validação regulamentar automática e manutenção dos carros; incluir confirmação das tabelas de consumo e capacidade compartilhada e conciliação do cancelamento de fabricação. Depois F1000-021. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -749,3 +813,5 @@ F1000-019: materiais, estoque, fornecedores e mercado; definir seis classes, rec
 - v0.15: F1000-018E aprovado (28 decisões) e observações: motor V8 turbo 2.4 L na F1000; quotas 50/60/70 de supercomputador, 10/15/20 de túnel, cinco testes de pista pré-temporada por categoria. Quotas de peças, exceção com penalidade, reposição emergencial até fim do ano, sobrecarga térmica sem temperatura e redução parcial de conhecimento ao promover. Mudanças quinquenais somente nos parâmetros de desempenho.
 
 - v0.16: F1000-018F aprovado (32 decisões), capacidades reduzidas conforme observações, máximo de quatro jovens, sem filas de fabricação, nível fabril/centro apenas capacidade, testes de pista de um dia, redução técnica de 20% na promoção, rebaixamento também com perda ainda sem percentual, tetos físicos e largada do final do grid por excedente de quota. F1000-018 consolidado com 194 decisões.
+
+- v0.17: F1000-019 aprovado (34 decisões), consumo reduzido aproximadamente pela metade e crescente por categoria, seis classes genéricas, análise de desconhecidos, fornecedor anual, mercado mensal, estoque compartilhado com capacidade reduzida pela metade, compra avulsa, alertas e relatório de quantidades. Tabelas numéricas e conciliação de cancelamento registradas como propostas.
