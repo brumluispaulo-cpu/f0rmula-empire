@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.14 | 06/12/2026 | Fase: concepção**
+**Versão 0.15 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.14 acumula as decisões aprovadas até F1000-018D, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.15 acumula as decisões aprovadas até F1000-018E, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -85,7 +85,7 @@ Atributos comuns aprovados em F1000-018A.1: confiabilidade, durabilidade, peso, 
 ## F1000-006 — Pesquisa, engenharia e fabricação [DEFINIDO/PENDENTE]
 - Pesquisa própria só com centro de pesquisa habilitado para a peça.
 - Sem centro, adquirir peças no mercado de fabricantes, inferiores às de referência do desenvolvimento próprio (critérios e limites a definir).
-- Testes em supercomputadores e túnel de vento; recursos limitados. Exemplos do criador: 50 usos de supercomputador e 10 de túnel de vento. São exemplos, não quotas finais. Definir período de renovação, custo, duração, elegibilidade por peça e o que cada teste revela.
+- Testes limitados (F1000-018E): supercomputador 50/60/70 e túnel de vento 10/15/20 por temporada (F3000/F2000/F1000), cinco testes de pista na pré-temporada em cada categoria; externos compartilham quota interna. Capacidade própria, custo, duração e efeitos pendentes.
 - Qualidade da peça depende do nível de infraestrutura de produção, dos atributos relevantes dos engenheiros (0 a 100, sem nível geral, conforme F1000-016) e da qualidade do material adquirido.
 - Projetos levam tempo e destinam-se à temporada vigente ou seguinte.
 - PROPOSTA: pesquisa -> definição do objetivo técnico -> projeto -> simulação/testes -> revisão -> liberação -> fabricação -> controle de qualidade -> estoque -> instalação -> avaliação em pista. Não é fluxo aprovado.
@@ -168,7 +168,7 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 - 013.15: promoção exige pontos, vaga, capacidade financeira e infraestrutura mínima. A vaga poderá ser aberta pela troca com equipe rebaixada, conforme 013.06 e 013.08.
 - 013.16: equipes que encerram atividades são substituídas prioritariamente por equipes existentes; novas equipes surgem quando necessário.
 - 013.17: componentes fabricados são automaticamente liberados; não há etapa separada de homologação manual.
-- 013.18: não permitir infrações regulamentares.
+- 013.18: não permitir infrações regulamentares. Exceção expressa posterior (018E.17): unidades emergenciais acima da quota são permitidas com penalidade esportiva, sem autorizar outras infrações.
 - Observações adicionais do criador: nenhuma.
 ### Interpretações e propostas não aprovadas
 - Contabilizar o ponto de volta mais rápida também para o campeonato de construtores. Com essa hipótese e sem pontos adicionais, máximos de 624 pontos por piloto e 1.056 por equipe em 24 corridas; 102 pontos distribuídos por corrida.
@@ -296,7 +296,7 @@ A observação original F1000-015 dizia todos os contratos; a decisão posterior
 - 016.30: não permitir mudar sede durante a carreira.
 ### Propostas e pendências
 - Os oito grupos correspondem a 14 unidades evolutivas se os sete centros forem tratados individualmente; nomenclatura e estrutura de telas a detalhar.
-- Capacidade interna efetiva de testes pode ser o mínimo entre capacidade instalada e quota regulamentar; testes externos também devem consumir quota (proposta, não aprovada). Definir períodos, quotas, acesso externo quando capacidade própria for esgotada, custos, duração e elegibilidade.
+- Capacidade interna efetiva de testes pode ser o mínimo entre capacidade instalada e quota regulamentar (fórmula proposta); quotas e compartilhamento com testes externos aprovados em F1000-018E. Definir capacidade por nível, acesso externo após esgotar capacidade própria, custos, duração e elegibilidade.
 - Tabelas de custos, prazos, manutenção, capacidades e efeitos para cada nível de cada instalação; requisitos mínimos por categoria e dependências de venda/upgrade; tratamento de estoque acima da capacidade após venda e de projetos já em execução.
 - Definir cargos e atributos por setor, especialidades, regras de alocação automática, prioridades quando faltar mão de obra, quantidade mínima de funcionários, salários, evolução e aposentadoria. Sem moral/satisfação ou nota geral.
 - Engenharia ocupada no estudo de peça não está disponível para desenvolvimento concorrente que exija seu tempo. Definir impacto de generalistas/especialistas nos projetos, capacidade e qualidade em F1000-018.
@@ -385,7 +385,7 @@ Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanec
 - F1000-018B: aerodinâmica e carroceria (5 tipos) — concluído.
 - F1000-018C: unidade de potência e transmissão (5 tipos) — concluído.
 - F1000-018D: chassi, suspensões, freios e radiadores (5 tipos) — concluído.
-- F1000-018E: tecnologias adicionais por categoria.
+- F1000-018E: tecnologias adicionais por categoria — concluído.
 - F1000-018F: capacidades, testes, fabricação e evolução tecnológica.
 
 ## F1000-018A.1 — Atributos comuns e vida útil [APROVADO]
@@ -500,7 +500,7 @@ Aplicar atributos comuns de F1000-018A.1, sem nota geral. ERS e bateria constitu
 - 018C.24: turbo reparável.
 - 018C.25: câmbio reparável.
 - 018C.26: escapamento não reparável.
-- 018C.27: limitar quantidade de unidades utilizadas por piloto por temporada; quotas e quais tipos são abrangidos ainda a definir.
+- 018C.27: limitar quantidade de unidades por piloto/posição no carro por temporada; tabela e regras de substituição, reparação e penalidade aprovadas em F1000-018E.
 - 018C.28: testes da unidade de potência via supercomputador; não criar instalação específica adicional para testes de motores.
 - 018C.29: permitir substituir definitivamente versão ativa por projeto novo durante a temporada, sem alternar versões por circuito. F1000-018D.27–28 permite atualização gradual por carro e exceção de reposição emergencial.
 - 018C.30: aplicar regra de atualização definitiva a todos os componentes do carro. Resolve pendência de F1000-018B.10.
@@ -541,7 +541,7 @@ As observações finais do criador substituem as listas de cinco atributos do ch
 - 018D.14: não simular temperatura dos freios.
 - 018D.15: monitorar temperaturas dos pneus dianteiros e traseiros separadamente.
 - 018D.16: registrar desgaste dos pneus dianteiros e traseiros separadamente.
-- 018D.17: superaquecimento dos freios reduz eficiência de frenagem e aumenta risco de falhas. Conciliar com 018D.14; proposta de cálculo abstrato de sobrecarga térmica sem temperatura em graus ou estado de temperatura individual, a confirmar.
+- 018D.17: superaquecimento dos freios reduz eficiência de frenagem e aumenta risco de falhas. F1000-018E.21 aprovou cálculo de sobrecarga térmica sem temperatura em graus.
 - 018D.18: falhas de suspensão parciais e totais.
 - 018D.19: falhas dos freios podem reduzir eficiência ou causar falha total.
 - 018D.20: falhas dos radiadores reduzem refrigeração e elevam temperatura geral da unidade de potência.
@@ -559,8 +559,74 @@ As observações finais do criador substituem as listas de cinco atributos do ch
 ### Consolidação e pendências
 - Seis tipos reparáveis: motor, turbo, câmbio, suspensão dianteira, suspensão traseira e radiadores. Nove não reparáveis: cinco aerodinâmicos/carroceria, ERS/bateria, escapamento, chassi e freios. Aplicar a regra geral de até duas reparações, recuperar 15–20% da condição perdida e reduzir confiabilidade permanentemente.
 - Acertos aprovados: inclinação das asas dianteira/traseira, altura geral, distribuição de frenagem e abertura de refrigeração antes da corrida; não ajustar distribuição de peso, rigidez de suspensão, relações de marcha nem limite de rotações. Definir limites, unidades, efeitos, tempos e momento de bloqueio. Não criar atributo novo de rigidez de suspensão sem aprovação.
-- Definir condição objetiva de emergência, retorno à versão mais recente quando disponível, contagem de quotas de unidades, duração e registro de exceções. Peças de temporadas anteriores continuam proibidas para uso conforme 018A.1.21; reposição emergencial não revoga essa regra por inferência.
+- F1000-018E.19–20 definiu emergência como ausência de unidade operacional da versão atual, podendo manter versão emergencial até fim da temporada. Registro e aplicação das quotas pendentes. Peças de temporadas anteriores continuam proibidas.
 - Definir equações dos 23 atributos, cálculo de sobrecarga térmica dos freios sem simular temperatura, efeitos de falhas, desgaste/temperatura de pneus por eixo, parâmetros de refrigeração, configurações salvas e recomendações. Valores e interfaces ilustrativos não constituem decisões aprovadas.
+
+## F1000-018E — Tecnologias e limites regulamentares por categoria [APROVADO]
+### Configurações iniciais oficiais
+| Parâmetro | F3000 | F2000 | F1000 |
+| --- | --- | --- | --- |
+| Motor | 4 cilindros aspirado 2.0 L | V6 turbo 2.5 L | V8 turbo 2.4 L |
+| Potência de referência (cv) | 450 | 700 | 1000 |
+| Marchas | 6 | 7 | 8 |
+| ERS | Ausente | Básico | Avançado |
+| Potência elétrica de referência (kW) | Não aplicável | 75 | 150 |
+| Teto anual de referência ($) | 25.000.000 | 75.000.000 | 200.000.000 |
+Potência de referência não equivale automaticamente a teto regulamentar; máximos de potência e capacidade da bateria ainda precisam ser definidos.
+### Quotas aprovadas de unidades por temporada
+| Componente | F3000 | F2000 | F1000 |
+| --- | --- | --- | --- |
+| Motor | 5 | 5 | 4 |
+| Turbo | Não aplicável | 5 | 4 |
+| ERS/bateria | Não aplicável | 5 | 4 |
+| Câmbio | 6 | 5 | 4 |
+| Escapamento | 8 | 8 | 8 |
+| Chassi | 4 | 4 | 4 |
+| Demais componentes | Sem limite | Sem limite | Sem limite |
+A tabela original aprovada incluía seis turbos para F3000, mas o motor aspirado escolhido em 018E.01 torna esse item inaplicável; ajuste de coerência registrado explicitamente. Não utilizar essa quota para outro componente.
+### Limites oficiais de testes (observação final do criador)
+| Recurso | F3000 | F2000 | F1000 |
+| --- | --- | --- | --- |
+| Supercomputador | 50 | 60 | 70 |
+| Túnel de vento | 10 | 15 | 20 |
+| Teste de pista na pré-temporada | 5 | 5 | 5 |
+Os limites de supercomputador e túnel de vento são por temporada conforme a rodada; os cinco testes de pista são restritos à pré-temporada. Interpretar inicialmente como quotas de equipe, a confirmar escopo, duração e contabilização de testes de pista (um ou dois carros por teste). Não confundir com sessões oficiais de treino livre, nem criar testes adicionais automaticamente. Testes externos consomem a mesma quota que os internos.
+### Decisões expressas
+- 018E.01: F3000, quatro cilindros aspirado 2.0 L.
+- 018E.02: F2000, V6 turbo 2.5 L.
+- 018E.03: F1000, V8 turbo 2.4 L, reforçado pela observação final.
+- 018E.04: potências de referência 450/700/1000 cv.
+- 018E.05: limite máximo regulamentar de potência por categoria; números pendentes.
+- 018E.06: 6/7/8 marchas.
+- 018E.07: F3000 sem ERS, F2000 básico, F1000 avançado.
+- 018E.08: em carros sem ERS, modo ultrapassagem concede potência temporária adicional do motor com aumento de consumo e desgaste; manter elegibilidade previamente definida.
+- 018E.09: potências elétricas de referência 75/150 kW.
+- 018E.10: limite de capacidade da bateria diferente por categoria; valores pendentes.
+- 018E.11: mesmos cinco componentes aerodinâmicos, com possibilidades tecnológicas distintas por categoria.
+- 018E.12: não implementar aerodinâmica ativa.
+- 018E.13: escala qualitativa 0–100 igual em todas as categorias, sem teto artificial distinto; limites físicos regulamentares permanecem.
+- 018E.14: aprovar tabela de unidades apresentada, com ajuste de turbo F3000 descrito acima.
+- 018E.15: contabilizar unidade na primeira utilização em sessão oficial.
+- 018E.16: reparação não consome nova quota de unidade.
+- 018E.17: esgotada quota, permitir unidade emergencial mediante penalidade esportiva. Exceção regulamentada à proibição geral de infrações de 013.18; não autoriza outras infrações nem dispensa demais requisitos. Penalidade, aplicação e registro pendentes.
+- 018E.18: piloto substituto assume quota restante do carro; não reiniciar quota por troca de piloto. Tratar como quota da posição esportiva do carro, embora a nomenclatura original seja por piloto.
+- 018E.19: reposição emergencial de versão substituída apenas quando não houver unidade operacional da versão atual disponível.
+- 018E.20: versão emergencial pode permanecer até fim da temporada; não obrigar retorno imediato. Não autoriza versões de temporadas anteriores ou alternância voluntária por circuito.
+- 018E.21: calcular sobrecarga térmica dos freios sem simular temperatura em graus, preservando redução de eficiência e risco de falhas.
+- 018E.22: observação final define quota do supercomputador em 50/60/70, substituindo alternativa de definição posterior.
+- 018E.23: observação final define quota do túnel de vento em 10/15/20, substituindo alternativa de definição posterior.
+- 018E.24: testes externos e internos compartilham mesma quota regulamentar.
+- 018E.25: fabricantes externos oferecem componentes específicos por categoria.
+- 018E.26: reduzir parte do conhecimento ao subir de categoria; percentual, atributos afetados e modo de cálculo pendentes. Não confundir com perda por obsolescência de projetos, que permanece proibida pela regra 018A.23.
+- 018E.27: mesmos níveis de instalações em todas as categorias, respeitando limites de uso; patrimônio mantido na promoção.
+- 018E.28: mudanças quinquenais alteram somente parâmetros de desempenho; manter tecnologias e quotas. Preservar anúncio antecipado aprovado em F1000-013. Não alterar arquiteturas, componentes permitidos ou quotas em revisões regulares por inferência.
+- Observação adicional: cinco testes de pista na pré-temporada em todos os campeonatos.
+### Pendências
+- Valores máximos de potência de combustão e elétrica, capacidade máxima das baterias e parâmetros técnicos diferenciados; referências não são tetos. Definir como tratar configuração regulamentar em fabricação e validação automática.
+- Definir penalidade esportiva por unidade emergencial acima da quota, momento da aplicação e se cada unidade adicional gera penalidade; interação com pilotos reservas e sessões oficiais, registro por número de série, sem contagem duplicada de reparação. Definir se testes de pré-temporada contam como sessões oficiais para quota de componentes.
+- Definir percentuais de redução de conhecimento na promoção, atributos afetados, eventual relação com categoria de destino e rebaixamento. Não reduzir experiência por mera alteração quinquenal.
+- Definir capacidade interna por nível, duração/custos/efeitos de testes, acesso externo quando própria capacidade se esgota, organização dos cinco testes de pista e efeitos sobre conhecimento, desgaste e desenvolvimento em F1000-018F/021.
+- Definir quais parâmetros de desempenho podem mudar em ciclo quinquenal, como peças podem se tornar incompatíveis sem alteração de tecnologia ou quotas, e relação com calendário de revisões.
 
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
@@ -572,7 +638,7 @@ As observações finais do criador substituem as listas de cinco atributos do ch
 | F1000-015 | Economia, receitas, patrocínios, despesas e orçamento | APROVADO — 26 decisões e regra de encerramento de contratos na promoção; parâmetros financeiros pendentes |
 | F1000-016 | Empresa, funcionários e instalações | APROVADO — 30 decisões, observações de setor e sede; capacidades e cargos pendentes |
 | F1000-017 | Pilotos, contratos, academia e evolução | APROVADO — 30 decisões; parâmetros operacionais e balanceamento pendentes |
-| F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL — 018A, 018A.1, 018B, 018C e 018D: 134 decisões; tecnologias, capacidades e parâmetros pendentes |
+| F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL — 018A, 018A.1, 018B, 018C, 018D e 018E: 162 decisões; capacidades, processos e parâmetros pendentes |
 | F1000-019 | Materiais, estoque, fornecedores e mercado | PARCIAL |
 | F1000-020 | Construção, acerto, homologação e manutenção de carros | PARCIAL |
 | F1000-021 | Treinos, classificação e preparação de corrida | ABERTO |
@@ -594,7 +660,7 @@ As observações finais do criador substituem as listas de cinco atributos do ch
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-018E: tecnologias e limites regulamentares por categoria, configurações de motor, marchas, presença de turbo/híbrido, quotas de unidades por piloto e regras de elegibilidade. Sem peso mínimo ou lastro. Depois F1000-018F: capacidades, testes, fabricação e evolução tecnológica. Esclarecer sobrecarga térmica dos freios e emergência nas reposições. Não interpretar opções pré-selecionadas como aprovação. Manter todas as decisões anteriores.
+F1000-018F: capacidades dos dez níveis, testes, fabricação, desenvolvimento e evolução tecnológica, incluindo redução de conhecimento na promoção, parâmetros físicos regulamentares e penalidades por unidades adicionais. Depois F1000-019: estoque, materiais e fornecedores. Manter limites oficiais e demais decisões. Não interpretar opções pré-selecionadas como aprovação. Manter todas as decisões anteriores.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -623,3 +689,5 @@ F1000-018E: tecnologias e limites regulamentares por categoria, configurações 
 - v0.13: F1000-018C aprovado (31 decisões, sem observações); 29 atributos específicos, cinco níveis independentes de combustível/energia, temperatura geral, reparação de motor/turbo/câmbio, limites de unidades por piloto e substituição definitiva de versões em todos os componentes.
 
 - v0.14: F1000-018D aprovado (31 decisões); três atributos de chassi e quatro de freios conforme observações finais, total 23 nesta família e 77 nos 15 componentes. Sem peso mínimo/lastro, temperatura de pneus por eixo, sem temperatura de freios, seis tipos reparáveis no total, atualização gradual por carro e reposição emergencial. Conciliação de sobrecarga térmica e critérios de emergência pendentes.
+
+- v0.15: F1000-018E aprovado (28 decisões) e observações: motor V8 turbo 2.4 L na F1000; quotas 50/60/70 de supercomputador, 10/15/20 de túnel, cinco testes de pista pré-temporada por categoria. Quotas de peças, exceção com penalidade, reposição emergencial até fim do ano, sobrecarga térmica sem temperatura e redução parcial de conhecimento ao promover. Mudanças quinquenais somente nos parâmetros de desempenho.
