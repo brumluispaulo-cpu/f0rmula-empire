@@ -249,6 +249,7 @@ Máximos combustão 500/800/1150 cv; elétrico —/100/200 kW; bateria —/5/10 
 | Suspensão traseira | 120.000 | 25.000 | 12 | 2 |
 | Freios | 100.000 | 20.000 | 9 | 2 |
 | Radiador | 80.000 | 15.000 | 6 | 1 |
+
 | Teste | F3000 | F2000 | F1000 |
 | --- | ---: | ---: | ---: |
 | Supercomputador próprio | 10.000 | 30.000 | 80.000 |
@@ -267,6 +268,7 @@ Custos dev/fabricação ×1/3/8 por categoria, materiais separados e preços igu
 | Teste de supercomputador | 3 |
 | Teste de túnel de vento | 5 |
 | Teste de pista | 5 |
+
 | Faixa de atributo atual | XP necessário por ponto |
 | --- | ---: |
 | 0–39 | 20 |
