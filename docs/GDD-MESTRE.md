@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.36 | 06/12/2026 | Fase: concepção**
+**Versão 0.37 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.36 acumula as decisões aprovadas até F1000-031A, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.37 acumula as decisões aprovadas até F1000-031B, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -1753,6 +1753,81 @@ Valores salariais de referência em dólares da primeira temporada.
 - Definir recursos/atributos iniciais, horário exato das sessões, atividades bloqueadas durante sessões, regras de segurança e troca de componentes, escalonamento de horas, calendário das revisões e cronologia da virada anual. Não permitir avanço de tempo gratuito na preparação inicial.
 - F1000-031B deve resolver critérios matemáticos pendentes e estabelecer equações iniciais verificáveis, respeitando parâmetros aprovados. F1000-031C revisará catálogos e pendências antes da aprovação integral. Não iniciar programação antes de aprovação integral.
 
+## F1000-031B — Auditoria e compatibilização matemática [APROVADO]
+### Decisões expressas
+- 031B.01: precisão decimal interna; arredondamento na apresentação quando necessário, ressalvadas quantidades discretas, limites regulamentares, unidades de estoque e arredondamentos explicitamente aprovados.
+- 031B.02: potencial de melhoria diminui progressivamente ao aproximar-se do limite de cada atributo.
+- 031B.03: preservar pesos 40/25/15/10/10% de 029E.1.05 e multiplicadores de modalidade 75/100/125% sobre potencial de melhoria, sem duplicar o mesmo efeito. Equação complementar deve explicitar como o peso e o multiplicador se conciliam.
+- 031B.04: distribuir potencial conforme 100 pontos de prioridade definidos pelo jogador; atributos não priorizados podem piorar, melhorar ou permanecer.
+- 031B.05: variação relativa de até 3% nos atributos elegíveis do projeto, respeitando limites físicos e regulamentares.
+- 031B.06: reduções de prazo de referência por quantidade de engenheiros (1–5): 0/12/20/26/30%, ajustadas pela contribuição efetiva; máximo 30%.
+- 031B.07: vida útil de referência por componente conforme tabela abaixo.
+- 031B.08: multiplicador linear de durabilidade M=0,5+D/100, com D entre 0 e 100, portanto 0,5–1,5x. Vida teórica=L_base*M; em condições normais, perda incremental de condição=100*distância_incremental/vida_teórica. Modificadores de esforço, temperatura, condições e danos devem ser definidos em equações complementares. Não recalcular condição a partir de quilometragem acumulada ignorando reparações.
+- 031B.09: falhas probabilísticas por distância, elevadas por baixa confiabilidade, desgaste e condições adversas.
+- 031B.10: definir tabelas físicas por componente e categoria, respeitando limites já aprovados.
+- 031B.11: cinco ajustes 0–100 em passos de cinco (21 posições): inclinação da asa dianteira, inclinação da asa traseira, altura geral do carro, distribuição de frenagem e abertura de refrigeração. Escalas relativas dentro de limites técnicos do carro, não medidas físicas absolutas.
+- 031B.12: conhecimento do acerto cresce com voltas válidas e feedback técnico do piloto.
+- 031B.13: adaptação ao carro cresce gradualmente com uso e reduz parcialmente com quantidade e relevância de componentes modificados.
+- 031B.14: ganhos-base de experiência por circuito multiplicados por 0,75+0,005*A (A=atributo aprendizado 0–100); limite 100 de experiência.
+- 031B.15: ganhos de atributos do piloto distribuídos ao longo das atividades/treinamento, conforme aprendizado, respeitando limites anuais e potencial individual.
+- 031B.16: interpolar referências salariais conforme atributos relevantes, variar ofertas por resultados, potencial e mercado.
+- 031B.17: profissionais escolhem propostas considerando salário, duração e reputação, sem garantir aceitação da maior oferta.
+- 031B.18: desgaste de pneus por distância e combinação de agressividade, utilização e condições, sem duplicar efeitos.
+- 031B.19: massa de combustível afeta progressivamente aceleração, frenagem e ritmo por setor.
+- 031B.20: curvas contínuas de fadiga e recuperação conforme esforço, distância, resistência física e descanso.
+- 031B.21: ar sujo reduz uma única vez 2% do desempenho efetivo quando elegível (até um segundo atrás), sem penalizar novamente atributos aerodinâmicos pelo mesmo efeito.
+- 031B.22: probabilidades de eventos por distância ou tempo simulado, independentes de FPS.
+- 031B.23: limites de alertas conforme tabela abaixo.
+- 031B.24: programação de sessões conforme tabela abaixo; horários próprios para eventos noturnos.
+- 031B.25: cinco jogos por carro em cada teste de pré-temporada selecionados livremente entre os compostos disponíveis.
+- 031B.26: reservar capacidade de almoxarifado para componentes em fabricação e peças removidas antes de autorizar operações.
+- 031B.27: base de reparação e revenda de peças externas = custo equivalente de fabricação da categoria + materiais de qualidade média, não preço de compra externo; aplicar percentuais já aprovados e ajuste de condição/obsolescência quando aplicáveis.
+- 031B.28: elaboração de equações técnicas complementares delegada, com documentação de parâmetros e respeito integral às decisões aprovadas. Não autoriza alterar parâmetros nem iniciar programação antes de aprovação integral do design.
+- 031B.29: validar extremos, limites, conservação de recursos, ausência de divisão por zero e valores inválidos.
+- 031B.30: mudanças de parâmetros aprovados após testes exigem aprovação do criador.
+- Observações: nenhuma.
+### Vida útil de referência
+| Componente | Vida útil base (km) |
+| --- | ---: |
+| Asa dianteira | 2.000 |
+| Asa traseira | 2.500 |
+| Assoalho | 2.500 |
+| Sidepods | 3.000 |
+| Cobertura do motor | 3.000 |
+| Motor | 2.500 |
+| ERS | 3.000 |
+| Turbo | 2.500 |
+| Câmbio | 3.500 |
+| Escapamento | 2.000 |
+| Chassi | 6.000 |
+| Suspensão dianteira | 2.500 |
+| Suspensão traseira | 2.500 |
+| Freios | 1.500 |
+| Radiador | 3.000 |
+### Alertas esportivos
+| Indicador | Atenção | Crítico |
+| --- | --- | --- |
+| Condição dos pneus | 30% | 15% |
+| Condição dos componentes | 30% | 10% |
+| Fadiga | 60% | 80% |
+| Temperatura geral de potência | acima de 110 °C | acima de 120 °C |
+| Bateria | 20% | 5% |
+| Combustível | reserva projetada inferior a 3 L | projeção de combustível insuficiente |
+Alertas não alteram estratégia por si; IA decide quando delegada; pausa configurável e confirmação de pit stop continuam válidas. Distinguir condição baixa, fadiga alta, limiar de atenção e limiar crítico; fórmula, prioridade e supressão de repetição a detalhar.
+### Programação semanal
+| Dia | Horário local | Atividade |
+| --- | --- | --- |
+| Quinta-feira | 09:00 | Preparação |
+| Sexta-feira | 11:00 | Treino livre 1 (35 min) |
+| Sexta-feira | 15:00 | Treino livre 2 (35 min) |
+| Sábado | 14:00 | Classificação Q1/Q2/Q3 |
+| Domingo | 14:00 | Corrida |
+Horários noturnos definidos nos calendários. Duração e formato das sessões já aprovados permanecem.
+### Encaminhamento
+- Equações e tabelas complementares continuam por elaborar em especificação técnica documentada, conforme delegação expressa 031B.28. Simuladores/curvas ilustrativas não são fórmulas finais aprovadas. A interpretação derivada da vida teórica e experiência por circuito explicita os multiplicadores lineares aprovados, não constitui teste empírico.
+- Resolver normalizações físicas e qualitativas, geração de projetos e unidades, evolução/produtividade de profissionais, probabilidade de eventos, efeitos de acerto, clima/temperatura, pneus, energia/combustível, danos, direção de prova, ofertas/finanças e inicialização coerente de equipes. Validar cada fórmula antes de implementar o módulo correspondente. Não criar mecânicas adicionais sem aprovação.
+- Auditoria final deve separar regras vigentes, histórico superado, equações delegadas, catálogos de conteúdo delegados, verificação de direitos e testes futuros. 031C aprovará a linha de base de design; 032 permanece bloqueado até aprovação expressa. Não confundir design aprovado com especificação técnica completa, jogo implementado ou validação concluída.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -1776,7 +1851,7 @@ Valores salariais de referência em dólares da primeira temporada.
 | F1000-028 | Salvamento, continuidade, configurações e acessibilidade | APROVADO — 26 decisões; offline, 5 carreiras, saves locais |
 | F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | APROVADO — 211 decisões conceituais; testes e equações finais pendentes |
 | F1000-030 | Identidade autoral e avaliação de licenças | APROVADO — 25 decisões; catálogos e verificações ainda pendentes |
-| F1000-031 | Aprovação integral do GDD | PARCIAL — 031A aprovado (30 decisões); 031B–C pendentes |
+| F1000-031 | Aprovação integral do GDD | PARCIAL — 031A–B aprovados (60 decisões); 031C pendente |
 | F1000-032 | Recorte de versões, tecnologia e plano de desenvolvimento | BLOQUEADO até aprovação integral |
 
 ## Referências de inspiração
@@ -1785,7 +1860,7 @@ Valores salariais de referência em dólares da primeira temporada.
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-031B: compatibilização matemática de engenharia, progressão, economia e motor esportivo; resolver equações iniciais, unidades, limites, probabilidades e critérios de cálculo, com testes futuros. Depois 031C revisão final e aprovação integral; 032 planejamento técnico e versões. Catálogos e verificação de ativos pendentes. Não interpretar opções pré-selecionadas como aprovação.
+F1000-031C: revisão final e aprovação expressa da linha de base integral do design; verificar rastreabilidade, conflitos e distinção entre regras aprovadas, conteúdo delegado, equações técnicas ainda a elaborar e testes futuros. Depois F1000-032 arquitetura, tecnologia e recorte de versões. Catálogos e verificação de direitos pendentes. Não iniciar programação sem aprovação integral e planejamento técnico.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -1858,3 +1933,5 @@ F1000-031B: compatibilização matemática de engenharia, progressão, economia 
 - v0.35: F1000-030 aprovado (25 decisões); nome provisório Fórmula 1000, novas denominações fictícias das categorias, identidades inspiradas nas reais com diferenciação e verificação, países/cidades reais, 48 circuitos permanentes inspirados em reais com traçados próprios, 15 investidores/60 patrocinadores/12 fornecedores/15 fabricantes/3 pneus, catálogos separados e ativos próprios/licenciados. Catálogos, nomes definitivos e verificações pendentes; sem programação.
 
 - v0.36: F1000-031A aprovado (30 decisões, sem observações); reserva do teto e bloqueio de despesas, metas adaptadas, contratos fixos, empréstimos, insolvência e rebaixamento, preparação inicial, IDs internos, antecipação e validade de componentes, estoque, disponibilidade de profissionais, horas e calendário, parc fermé, IA agregada, saves e ordem anual. 031B–C pendentes; sem programação.
+
+- v0.37: F1000-031B aprovado (30 decisões, sem observações); precisão decimal, evolução tecnológica limitada, modalidades e prioridades, variação relativa, produtividade, vida útil, ajuste, progressão de pilotos, probabilidades, alertas, horários, pneus de pré-temporada, reservas de estoque e base de custo externo. Equações complementares delegadas, testes futuros obrigatórios e ajustes aprovados pelo criador. 031C pendente; sem programação.
