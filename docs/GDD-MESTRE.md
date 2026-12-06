@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 1.1.0 | 06/12/2026 | Fase: design aprovado / planejamento técnico**
+**Versão 1.2.0 | 06/12/2026 | Fase: design e planejamento aprovados / preparação técnica**
 
 ## 0. Governança do projeto
 - Design integral aprovado em F1000-031C. Autorizado planejamento F1000-032; iniciar programação somente após aprovação do plano técnico e especificação do módulo.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 1.1.0 acumula o design aprovado em F1000-031C e arquitetura aprovada em F1000-032A. Linha de base de design aprovada; documentação técnica, catálogos e validação ainda pendentes.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 1.2.0 acumula o design aprovado em F1000-031C, arquitetura em F1000-032A e planejamento em F1000-032B. Linha de base de design aprovada; documentação técnica, catálogos e validação ainda pendentes.
 - A primeira versão jogável será delimitada em F1000-032, sem excluir funcionalidades do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -1905,6 +1905,37 @@ Raiz: docs/, data/, assets/, core/, simulation/, modules/, ui/, localization/, p
 - Metas de Android e testes aprovadas em 029F continuam obrigatórias, sem garantia prévia de desempenho.
 - F1000-032B define versões e dependências. Produzir GDD consolidado, especificações, fórmulas e catálogos necessários antes de implementar cada módulo. Sem código ou APK nesta etapa.
 
+## F1000-032B — Planejamento das versões [APROVADO]
+- 032B.01: reduzir a quantidade de grandes versões. Desdobramento de planejamento escolhido pelo ChatGPT: cinco versões (0.1.0, 0.2.0, 0.3.0, 0.4.0 e 1.0.0), mantendo todas as funcionalidades aprovadas e entregas menores.
+- 032B.02: primeira versão prioriza fundação, criação de carreira, interface e saves.
+- 032B.03: aprovada divisão DEV-001 a DEV-010.
+- 032B.04: permitir protótipo interno antecipado do motor de corrida para validação técnica.
+- 032B.05: módulos futuros visíveis e bloqueados; não simular funcionalidades inexistentes.
+- 032B.06: produzir catálogos conforme dependências, preservando universo completo.
+- 032B.07: especificar e registrar cada entrega antes de enviar ao Claude.
+- 032B.08: testes e auditoria técnica por entrega.
+- 032B.09: APK por grande versão e quando necessário para validar funcionalidade específica.
+- 032B.10: aprovação do criador nas grandes versões e mudanças de escopo/parâmetros aprovados.
+- 032B.11: corrigir falhas críticas antes de módulos dependentes.
+- 032B.12: não apresentar funcionalidade incompleta como concluída.
+- 032B.13: preservar saves quando possível; migrações testadas e aviso de incompatibilidade.
+- 032B.14: criar GDD-CONSOLIDADO.md e REGISTRO-DE-DECISOES.md antes da primeira implementação.
+- 032B.15: autorizado preparar especificações e iniciar entregas progressivamente conforme dependências.
+- Observações: nenhuma.
+### Plano reduzido (agrupamento escolhido na preparação técnica)
+| Versão | Conteúdo |
+| --- | --- |
+| 0.1.0 | Fundação: projeto Godot, arquitetura, UI, catálogos necessários, criação de carreira, menu, saves, configurações e idiomas |
+| 0.2.0 | Gestão empresarial e pessoas: calendário gerencial, economia, instalações, funcionários, contratos, pilotos, mercado, formação, reputação e evolução |
+| 0.3.0 | Engenharia e garagem: pesquisa, fabricação, materiais, estoque, comércio, testes, componentes 3D, montagem, acerto, reparação e manutenção |
+| 0.4.0 | Beta completo: circuitos/calendários, pré-temporada, treinos, classificação, corrida, IA e universo, campeonatos, transições, histórico, relatórios, telemetria, tutorial, áudio, integração |
+| 1.0.0 | Publicação: validação integrada, desempenho Android, calibração aprovada, correções, licenças e aprovação do criador |
+### Entregas da fundação
+DEV-001 configuração inicial Godot; DEV-002 arquitetura modular; DEV-003 tema e componentes UI; DEV-004 catálogos/validação; DEV-005 estado da carreira; DEV-006 criação da equipe; DEV-007 menu/navegação; DEV-008 save/recuperação; DEV-009 configurações/idiomas; DEV-010 integração/testes/APK.
+Critérios 0.1.0: APK instalável e executável Android, navegar pelos módulos disponíveis, criar/carregar/excluir carreira com confirmação, cinco vagas, recuperação de saves por duas cópias, pt-BR/en, preferências persistentes, offline, testes aplicáveis aprovados. Tutorial e funcionalidades ainda não implementadas identificados como indisponíveis. Não é campeonato jogável.
+### Governança
+Design e planejamento aprovados. Antes de qualquer implementação, consolidar regras vigentes e registro de decisões; antes de cada entrega, especificar requisitos, dados, interfaces, testes e aceite. Agrupamento em cinco versões é decisão de planejamento delegada, não corte de escopo. Aprovações por versão e alterações de escopo/parâmetros mantidas. Nenhum código, APK ou validação empírica resultante desta rodada.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -1929,7 +1960,7 @@ Raiz: docs/, data/, assets/, core/, simulation/, modules/, ui/, localization/, p
 | F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | APROVADO — 211 decisões conceituais; testes e equações finais pendentes |
 | F1000-030 | Identidade autoral e avaliação de licenças | APROVADO — 25 decisões; catálogos e verificações ainda pendentes |
 | F1000-031 | Aprovação integral do GDD | APROVADO — 71 decisões, linha de base integral aprovada |
-| F1000-032 | Recorte de versões, tecnologia e plano de desenvolvimento | PARCIAL — 032A aprovado (28 decisões); 032B pendente |
+| F1000-032 | Recorte de versões, tecnologia e plano de desenvolvimento | APROVADO — 43 decisões (28+15); execução progressiva autorizada |
 
 ## Referências de inspiração
 - Fórmula 1, pneus para São Paulo 2026: https://www.formula1.com/en/latest/article/what-tyres-will-the-teams-and-drivers-have-for-the-2026-sao-paulo-grand-prix.bjn9KJgqDpr9z7i5V
@@ -1937,7 +1968,7 @@ Raiz: docs/, data/, assets/, core/, simulation/, modules/, ui/, localization/, p
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-032B: planejamento das versões, recorte da primeira versão jogável, dependências, entregas numeradas e critérios de aceite. Consolidar documentação e especificações antes da implementação. Não interpretar recomendações pré-selecionadas como aprovação.
+Preparação técnica: GDD consolidado, registro de decisões, plano de desenvolvimento e especificação DEV-001. Encaminhar ao Claude somente após cumprir dependências documentais. Não abrir novas votações de rotina; mudanças de escopo/parâmetros aprovados exigem autorização.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -2016,3 +2047,5 @@ F1000-032B: planejamento das versões, recorte da primeira versão jogável, dep
 - v1.0.0: F1000-031C aprovado (11 decisões, sem observações). Linha de base integral de design aprovada; estrutura documental, responsabilidades, delegações, desenvolvimento incremental e controle de mudanças confirmados. F1000-032 aberto. Numeração 1.0.0 refere-se ao GDD, não à versão do aplicativo. Sem implementação, catálogos concluídos ou validação empírica.
 
 - v1.1.0: F1000-032A aprovado (28 decisões, sem observações); Godot 4/GDScript/Compatibility, arquitetura modular, JSON, saves transacionais compactados, IDs estáveis, dinheiro inteiro, motor determinístico, ativos glTF/GLB, offline, testes/CI, branches revisadas, SemVer e fluxo de trabalho. 032B pendente. Nenhuma implementação iniciada.
+
+- v1.2.0: F1000-032B aprovado (15 decisões, sem observações); redução de versões, agrupamento em cinco grandes releases, DEV-001–010, protótipo interno permitido, módulos futuros bloqueados, documentação e testes por entrega, aprovação de versões e migrações, consolidação prévia obrigatória e desenvolvimento autorizado. Nenhuma implementação iniciada.
