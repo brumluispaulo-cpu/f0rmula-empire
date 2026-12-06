@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.24 | 06/12/2026 | Fase: concepção**
+**Versão 0.25 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.24 acumula as decisões aprovadas até F1000-025, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.25 acumula as decisões aprovadas até F1000-026, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -207,7 +207,7 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 ### Interpretações e propostas (não são decisões adicionais aprovadas)
 - Introduzir novos circuitos no calendário nas revisões quinquenais, preservando 24 corridas por categoria. A quantidade de 48 é tratada como catálogo inicial; confirmar se constitui limite permanente ou se catálogo pode crescer.
 - A ficha técnica pode incluir extensão, voltas, curvas, exigência de potência/aerodinâmica/frenagem/suspensão/refrigeração, facilidade de ultrapassagem, risco climático e esforço físico; não incluir abrasividade diferenciada. Atribuir características e exigências a cada um dos cinco setores, sem entidades de segmentos internos; o desenho pode conter curvas e retas, mas não são subdivisões adicionais do modelo de setores.
-- Relatório comparativo por setor e volta com tempos e diferenças para referência, melhores tempos pessoais e adversários. A experiência do piloto influencia seu desempenho conforme mecânica a discutir.
+- Relatórios individuais de tempos por volta e setor; F1000-026 exclui referências comparativas de adversários e comparação entre pilotos. Resultados públicos de corrida permanecem. A experiência do piloto influencia seu desempenho conforme mecânica a discutir.
 - Datas e calendário não sofrem alterações por clima extremo. Definir posteriormente como neutralizações ou interrupções de sessão funcionam sem cancelamento/adiamento de corrida (F1000-024); não presumir que correr em condições extremas é obrigatório em tempo integral.
 ### Pendências
 - Catálogo dos 48 circuitos (nomes, países, traçados originais, comprimentos e atributos dos cinco setores), critérios de originalidade e avaliação de direitos.
@@ -454,7 +454,7 @@ As listas finais expressas pelo criador substituem as alternativas de sete atrib
 - 018B.18: falhas ou danos podem reduzir desempenho aerodinâmico ou inutilizar peça. Desgaste normal não reduz progressivamente desempenho (018A.1.10).
 - 018B.19: nenhuma das cinco peças aerodinâmicas/carroceria pode ser reparada; esta regra específica prevalece sobre regras gerais de reparação.
 - 018B.20: geometria visual low-poly varia conforme características e evolução do projeto.
-- 018B.21: relatórios individuais das peças e integrado do carro.
+- 018B.21: relatórios individuais das peças e integrado do carro; F1000-026 restringe apresentação técnica aos atributos individuais, sem nota geral ou indicadores derivados, mantendo cálculos internos.
 - 018B.22: não apresentar índice de compatibilidade; apresentar apenas efeitos nos atributos do carro.
 ### Pendências e propostas
 - Definir faixas de velocidade, equações de contribuição de cada atributo, influência de arrasto, vento, ar sujo, altura e ajustes das asas, limites e resolução dos controles, compromissos entre prioridades e diferenças tecnológicas por categoria.
@@ -1023,6 +1023,63 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 - Definir critérios objetivos de desempenho da IA, avaliação de promoção, escolha de contratos, pesos dos perfis, estratégias e calibração de alta competitividade.
 - Definir metas de desempenho, consumo de RAM/processamento, dispositivos alvo, testes de longo prazo e equivalência entre simulação delegada e assistida em F1000-029/032. Otimização é diretriz; não há medições ou implementação nesta fase.
 
+## F1000-026 — Dados, telemetria, estatísticas e relatórios [APROVADO]
+### Decisões expressas
+- 026.01: oito áreas de informação aprovadas: desempenho do carro, desempenho dos pilotos, telemetria, engenharia, financeiro, campeonatos, infraestrutura e histórico.
+- 026.02: apresentar somente atributos individuais dos componentes, sem indicadores técnicos derivados do carro na interface. Não eliminar cálculos internos necessários ao motor de corrida.
+- 026.03: sem nota geral de desempenho do carro.
+- 026.04: sem referências comparativas dos adversários.
+- 026.05: identificar deficiências e sugerir componentes prioritários, sem depender de referência adversária exibida.
+- 026.06: registrar telemetria por volta e cinco setores, sem armazenamento por segundo.
+- 026.07: temperatura e condição dos pneus por eixo dianteiro/traseiro.
+- 026.08: combustível restante, consumo por volta e autonomia.
+- 026.09: carga, consumo e recuperação de energia por volta nas categorias híbridas.
+- 026.10: ritmo, fadiga, erros, ultrapassagens e desempenho por setor de cada piloto.
+- 026.11: condição dos componentes, temperatura geral da unidade de potência e ocorrências de falhas.
+- 026.12: somente relatórios individuais de pilotos, sem comparação direta.
+- 026.13: comparar resultados obtidos com diferentes acertos.
+- 026.14: registrar compostos, paradas, ritmo e consumo por trecho entre paradas.
+- 026.15: comparar evolução de atributos entre versões de projetos.
+- 026.16: aprovar tabela de retenção apresentada, resumindo dados antigos.
+- 026.17: resumir automaticamente ao encerrar cada temporada.
+- 026.18: preservar resultados e classificações de todas as corridas.
+- 026.19: recordes de vitórias, poles, pódios, voltas rápidas, títulos e pontos.
+- 026.20: melhores voltas oficiais por categoria e circuito.
+- 026.21: relatórios financeiros mensais da temporada atual, resumos anuais anteriores.
+- 026.22: relatórios de engenharia com custos, prazos, testes, produtividade e evolução dos atributos.
+- 026.23: produtividade dos funcionários: atividades concluídas, tempo utilizado e experiência adquirida.
+- 026.24: infraestrutura: níveis, capacidade, utilização e custos de manutenção.
+- 026.25: estatísticas dos adversários limitadas aos resultados de corrida. Interpretação: restringir relatórios analíticos, sem revogar dados de mercado/contratação necessários de F1000-025.28; não apresentar estimativas comparativas em análise.
+- 026.26: filtros básicos por temporada.
+- 026.27: consulta somente no jogo, sem exportação CSV ou PDF.
+- 026.28: gráficos e tabelas com filtros e ordenação; filtros limitados conforme 026.26.
+- 026.29: calcular relatórios detalhados sob demanda quando possível.
+- 026.30: armazenamento compacto, resumos e carregamento sob demanda.
+### Retenção aprovada
+| Informação | Temporada atual | Temporadas anteriores |
+| --- | --- | --- |
+| Resultados e títulos | Completo | Completo |
+| Classificações | Completo | Completo |
+| Tempos por volta | Completo | Resumido |
+| Telemetria por setor | Completo | Resumido |
+| Projetos de engenharia | Completo | Ficha histórica |
+| Dados financeiros | Completo | Resumo anual |
+| Evolução dos pilotos | Completo | Histórico anual |
+| Ocorrências de corrida | Completo | Resumo |
+### Observação final do criador
+"Reduzir Relatórios para diminuir escopo, deixar só essencial".
+Diretriz aprovada: simplificar relatórios e eliminar duplicidades sem comprometer informações essenciais ao gerenciamento e à corrida. Proposta de organização, não aprovação de novos requisitos: agrupar as oito áreas em quatro módulos de consulta, preferencialmente reutilizando telas existentes:
+- Desempenho esportivo: dados individuais dos pilotos, telemetria, estratégia e resultados.
+- Engenharia: atributos individuais, comparação de versões, testes, custos e recomendações técnicas.
+- Gestão empresarial: finanças, infraestrutura e produtividade essencial.
+- Campeonato e histórico: classificações, resultados, recordes e resumos.
+Almoxarifado permanece restrito às quantidades atuais e manutenção à condição atual das peças; alertas aprovados mantidos. Não criar relatórios autônomos duplicando telas, nem introduzir exportações. Preservar relatório técnico pré-corrida, relatório pós-corrida e dados internos necessários a regras já aprovadas; apresentar de forma compacta. Gráficos/tabelas apenas onde úteis.
+### Pendências
+- Confirmar organização simplificada das telas em F1000-027, campos mínimos e agregações de histórico, sem ampliar o escopo por inferência.
+- Definir granularidade exata por volta/setor, tratamento de dados ausentes, resumos e retenção de recordes; preservar fichas históricas sem reativar projetos obsoletos.
+- Definir critérios de recomendações técnicas sem notas gerais, indicadores derivados apresentados ou comparações adversárias; respeitar distinção entre análise e dados necessários ao mercado.
+- Definir metas mensuráveis de desempenho e armazenamento em balanceamento/planejamento técnico, ainda sem implementação.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -1041,7 +1098,7 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 | F1000-023 | Pneus, combustível, energia, clima, desgaste e fadiga | APROVADO — 36 decisões; quotas e capacidades confirmadas em 024, balanceamento pendente |
 | F1000-024 | Pit stops, acidentes, direção de prova e penalidades | APROVADO — 36 decisões; colisão grave e lesões removidas, parâmetros operacionais pendentes |
 | F1000-025 | IA de adversários, estratégia e evolução do universo | APROVADO — 32 decisões; alta competitividade e otimização, parâmetros pendentes |
-| F1000-026 | Dados, telemetria, relatórios, histórico e análise | PARCIAL |
+| F1000-026 | Dados, telemetria, relatórios, histórico e análise | APROVADO — 30 decisões; relatórios essenciais, organização simplificada proposta |
 | F1000-027 | Interface, experiência, estética e áudio | PARCIAL |
 | F1000-028 | Salvamento, continuidade, configurações e acessibilidade | ABERTO |
 | F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | ABERTO |
@@ -1055,7 +1112,7 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-026: dados, telemetria, estatísticas, relatórios e histórico; definir granularidade dos dados, visibilidade de adversários, retenção e simplificação de armazenamento, preservando regras de relatórios aprovadas. Depois F1000-027: visual, UX e áudio. Não interpretar opções pré-selecionadas como aprovação.
+F1000-027: identidade visual, interfaces, navegação, acessibilidade visual e áudio; confirmar organização simplificada de relatórios e manter representação de corrida 2D com pontos, componentes low-poly e baixo consumo de hardware. Depois F1000-028: saves e configurações. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -1104,3 +1161,5 @@ F1000-026: dados, telemetria, estatísticas, relatórios e histórico; definir g
 - v0.23: F1000-024 aprovado (36 decisões); dez jogos secos livres + quatro intermediários + três chuva; combustível 90/110/130 L; pit stops com confirmação, trocas de pneus/asa dianteira, SC/VSC e seis bandeiras, penalidades, classificação a 90%, ponto de volta rápida para classificado; reserva antes do primeiro treino, testes de pré-temporada permitidos; sem lesões/mortes, categoria de colisão grave removida conforme interpretação explicitada.
 
 - v0.24: F1000-025 aprovado (32 decisões); categoria atual detalhada, demais estatísticas e sem visualização dedicada, seis perfis, recursos agregados sem estoque individual adversário, decisões administrativas mensais, sem falência adversária, mercado comum e alta competitividade sem bônus artificiais. Otimização de hardware como diretriz explícita, mecanismos agregados e recuperação financeira pendentes.
+
+- v0.25: F1000-026 aprovado (30 decisões); dados por volta/setor, sem nota geral, comparação adversária ou entre pilotos, atributos individuais, acertos e versões comparáveis, histórico resumido ao encerrar temporada, sem exportação, filtros por temporada e carregamento sob demanda. Observação: reduzir relatórios ao essencial; quatro módulos agrupados propostos, sem duplicação de telas.
