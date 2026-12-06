@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.18 | 06/12/2026 | Fase: concepção**
+**Versão 0.19 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.18 acumula as decisões aprovadas até F1000-019 e a revisão da capacidade do almoxarifado, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.19 acumula as decisões aprovadas até F1000-020, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -105,7 +105,7 @@ Classes: sem qualidade mensurada (resultado pode ser bom ou ruim, fator sorte), 
 Três canais: mercado de compósitos para compras; ofertas esporádicas de fornecedores dirigidas à empresa; fornecedor principal contratado, que entrega uma quantidade específica anualmente, no início do ano conforme exemplo. Exemplo de contrato, não quantidade fixa: 10 de alta qualidade, 30 de média, 40 de qualidade desconhecida e 1 raro (81 unidades). A equipe escolhe como alocar os materiais. 
 ### Mistura de qualidades na fabricação [DEFINIDO]
 Cada peça consome uma quantidade específica de unidades de compósitos; o jogador pode combinar classes diferentes na mesma fabricação. Exemplo: uma peça que exige seis unidades pode receber seis médias ou cinco médias e uma rara. A mistura com material superior aumenta a chance de obter um resultado superior, sem garantia. Os atributos relevantes dos engenheiros continuam influenciando os resultados; F1000-018F exclui efeito direto dos níveis da fábrica/centro de pesquisa sobre qualidade. Material desconhecido conserva seu caráter aleatório. Quantidade exigida por componente, fórmula, distribuição de resultados, escala e influência relativa dos fatores não definidas. Não assumir média aritmética simples nem bônus fixos.
-F1000-019 aprovou materiais genéricos, análise prévia dos desconhecidos, capacidade compartilhada, débito imediato no início da fabricação, seleção de mistura a cada fabricação e relatórios de quantidades atuais. Conciliação de débito com devolução parcial no cancelamento ainda pendente.
+F1000-019 aprovou materiais genéricos, análise prévia dos desconhecidos, capacidade compartilhada, débito imediato no início da fabricação, seleção de mistura a cada fabricação e relatórios de quantidades atuais. Conciliação de débito com devolução parcial no cancelamento aprovada em F1000-020.03.
 ABERTO: escalas, probabilidades, disponibilidade, raridade, compra, inspeção, efeitos no desempenho/confiabilidade e relação entre materiais e engenharia.
 
 ## F1000-008 — Pilotos e formação [DEFINIDO; detalhado em F1000-017]
@@ -357,7 +357,7 @@ Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanec
 - 018A.06: não possuir nota geral de qualidade; avaliar atributos individuais.
 - 018A.07: distribuir 100 pontos entre objetivos técnicos.
 - 018A.08: permitir novas versões de projetos anteriores, respeitando a biblioteca anual.
-- 018A.09: código de projeto, revisão e número de série individual.
+- 018A.09: código de projeto, revisão e número de série individual. F1000-020.07 simplifica a montagem para modelo/versão; manutenção de identificador interno único para regras por unidade é interpretação explicitada.
 - 018A.10: desenvolvimento para temporada atual ou seguinte.
 - 018A.11: testes opcionais, melhorando conhecimento e possibilidade de revisão.
 - 018A.12: resultados combinam conhecimento técnico e possibilidade de melhoria.
@@ -396,7 +396,7 @@ Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanec
 - 018A.1.05: condição física individual de 0 a 100%.
 - 018A.1.06: complexidade de fabricação 0–100 influencia custo e prazo.
 - 018A.1.07: custo registrado individualmente por unidade.
-- 018A.1.08: identificar projeto por ano, código e revisão; sem atributo de geração tecnológica. Número de série individual mantido.
+- 018A.1.08: identificar projeto por ano, código e revisão; sem atributo de geração tecnológica. Identificador individual interno proposto para conciliar as regras por unidade com a interface simplificada de F1000-020.07.
 - 018A.1.09: registrar quilômetros percorridos por cada unidade física.
 - 018A.1.10: desempenho permanece igual até ocorrer uma falha; não reduzir desempenho gradualmente por desgaste. Falhas e indisponibilidade a detalhar.
 - 018A.1.11: desgaste influenciado pelo circuito, configurações, condução, clima e durabilidade. Abrasividade do asfalto continua uniforme entre circuitos.
@@ -617,14 +617,14 @@ Os limites de supercomputador e túnel de vento são por temporada conforme a ro
 - 018E.23: observação final define quota do túnel de vento em 10/15/20, substituindo alternativa de definição posterior.
 - 018E.24: testes externos e internos compartilham mesma quota regulamentar.
 - 018E.25: fabricantes externos oferecem componentes específicos por categoria.
-- 018E.26: reduzir parte do conhecimento ao subir de categoria; F1000-018F definiu redução de 20% dos atributos técnicos; detalhes de cálculo e percentual de rebaixamento pendentes. Não confundir com perda por obsolescência de projetos, que permanece proibida pela regra 018A.23.
+- 018E.26: reduzir parte do conhecimento ao subir de categoria; F1000-018F definiu redução de 20% dos atributos técnicos; detalhes de cálculo e arredondamento e atributos elegíveis pendentes; percentual de rebaixamento aprovado em 020.04. Não confundir com perda por obsolescência de projetos, que permanece proibida pela regra 018A.23.
 - 018E.27: mesmos níveis de instalações em todas as categorias, respeitando limites de uso; patrimônio mantido na promoção.
 - 018E.28: mudanças quinquenais alteram somente parâmetros de desempenho; manter tecnologias e quotas. Preservar anúncio antecipado aprovado em F1000-013. Não alterar arquiteturas, componentes permitidos ou quotas em revisões regulares por inferência.
 - Observação adicional: cinco testes de pista na pré-temporada em todos os campeonatos.
 ### Pendências
 - Máximos de potência e bateria aprovados em F1000-018F; definir validação automática e demais parâmetros técnicos.
 - Definir penalidade esportiva por unidade emergencial acima da quota, momento da aplicação e se cada unidade adicional gera penalidade; interação com pilotos reservas e sessões oficiais, registro por número de série, sem contagem duplicada de reparação. Definir se testes de pré-temporada contam como sessões oficiais para quota de componentes.
-- Promoção reduz 20% dos atributos técnicos; rebaixamento também reduz parte, percentual pendente (F1000-018F). Definir arredondamento e atributos elegíveis; não reduzir experiência por mera alteração quinquenal.
+- Promoção reduz 20% dos atributos técnicos; rebaixamento também reduz 20% dos atributos técnicos (F1000-020.04). Definir arredondamento e atributos elegíveis; não reduzir experiência por mera alteração quinquenal.
 - Definir capacidade interna por nível, duração/custos/efeitos de testes, acesso externo quando própria capacidade se esgota, organização dos cinco testes de pista e efeitos sobre conhecimento, desgaste e desenvolvimento em F1000-018F/021.
 - Definir quais parâmetros de desempenho podem mudar em ciclo quinquenal, como peças podem se tornar incompatíveis sem alteração de tecnologia ou quotas, e relação com calendário de revisões.
 
@@ -668,7 +668,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - 018F.22: desenvolvimento prolongado tem maior prazo, custo e potencial técnico.
 - 018F.23: evolução de engenheiros direcionada aos atributos relacionados às atividades executadas.
 - 018F.24: promoção reduz atributos técnicos em 20% relativos ao valor original (multiplicar por 0,8); arredondamento, atributos elegíveis e frequência a definir. Não reduzir atributos de pilotos ou demais funcionários por inferência.
-- 018F.25: rebaixamento também reduz parte do conhecimento dos engenheiros; percentual não especificado. Proposta de 20% relativos, ainda não aprovada.
+- 018F.25: rebaixamento reduz conhecimento técnico; 020.04 aprovou 20% relativos, como na promoção.
 - 018F.26: potência máxima de combustão F3000 500 cv, F2000 800 cv, F1000 1150 cv.
 - 018F.27: potência elétrica máxima F2000 100 kW, F1000 200 kW; F3000 não aplicável.
 - 018F.28: capacidade máxima de bateria F2000 5 kWh, F1000 10 kWh; F3000 não aplicável.
@@ -679,7 +679,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 ### Pendências de implementação conceitual e balanceamento
 - Quantificar custos, tempos, quantidade de engenheiros por projeto, duração de testes, efeitos dos testes e níveis dos profissionais, critérios de prioridade e cálculo de atributos; níveis dos centros e fábrica não conferem bônus diretos.
 - Definir fórmula de consumo de materiais, capacidade do almoxarifado, lotes, reserva e cancelamento em F1000-019; definir como lidar com lotes maiores que vagas livres sem fila (proposta: limitar pedido às vagas livres).
-- Definir escopo e arredondamento da redução técnica na promoção/rebaixamento, percentual do rebaixamento, tratamento de engenheiros recém-contratados e transição de projetos.
+- Definir escopo e arredondamento da redução técnica na promoção/rebaixamento, tratamento de engenheiros recém-contratados e transição de projetos.
 - Definir aplicação de penalidade se troca ocorrer após classificação/largada, ordenação entre múltiplos penalizados, registro e momento de consumo de quota, evitando penalizar repetidamente unidade já contabilizada sem nova infração (proposta).
 - Definir calendário e operação de testes de pista e sessões oficiais em F1000-021, critérios de adaptação e aquisição de dados.
 - Definir em balanceamento as tabelas econômicas/operacionais ainda pendentes e a validação dos limites físicos. Nenhuma programação iniciada.
@@ -711,7 +711,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - 019.23: bloquear novas compras e fabricação quando não houver espaço suficiente.
 - 019.24: excedente de entregas contratuais aguarda espaço no fornecedor.
 - 019.25: consumir todos os materiais imediatamente ao iniciar fabricação.
-- 019.26: cancelamento devolve parcialmente materiais ainda não consumidos conforme regra anterior; conciliação operacional com 019.25 pendente, proposta abaixo.
+- 019.26: cancelamento devolve parcialmente materiais ainda não consumidos conforme regra anterior; conciliação operacional com 019.25 aprovada em 020.03.
 - 019.27: selecionar materiais novamente em cada fabricação, sem reutilização de receita salva.
 - 019.28: permitir vender qualquer classe disponível em estoque.
 - 019.29: vários fabricantes externos com preços e atributos distintos por categoria.
@@ -720,7 +720,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - 019.32: exibir atributos reais dos componentes externos antes da compra.
 - 019.33: relatórios de estoque apresentam apenas quantidades atuais; não exigir histórico de movimentações na interface. Preservar registros mínimos necessários a custos, rastreabilidade e regras do jogo sem impor relatório adicional.
 - 019.34: alertas de estoque mínimo, capacidade máxima e falta de sobressalentes.
-### Tabelas quantitativas e propostas (consumo por componente ainda não aprovado individualmente)
+### Tabelas quantitativas aprovadas em F1000-020.01–02
 | Componente | F3000 | F2000 | F1000 |
 | --- | --- | --- | --- |
 | Asa dianteira | 2 | 3 | 4 |
@@ -740,13 +740,52 @@ As observações finais substituem a progressão linear inicialmente selecionada
 | Radiadores | 1 | 2 | 3 |
 | Total por carro | 39 | 62 | 79 |
 | Total dois carros | 78 | 124 | 158 |
-- Capacidade compartilhada consolidada: 145 vagas por nível, somente níveis 1–5 (145, 290, 435, 580, 725). O máximo de cinco níveis e 725 vagas foi aprovado expressamente pelo criador; a progressão de 145 vagas segue a tabela anterior. Uma unidade de material ou uma peça física ocupa uma vaga (equivalência proposta); peças instaladas não ocupam vagas. As demais instalações mantêm dez níveis.
-- Conciliação 019.25/26 proposta: retirar todos os materiais do estoque disponível ao iniciar a fabricação (débito imediato), acompanhar consumo físico dentro da ordem e devolver somente fração dos ainda não utilizados ao cancelar; não duplicar recursos nem disponibilizar materiais comprometidos. Alternativamente tratar todo material como consumido no início, sem devolução, caso o criador revise 019.26.
+- Capacidade compartilhada aprovada em 020.02: 145 vagas por nível, níveis 1–5 (145, 290, 435, 580, 725). Uma unidade de material ou uma peça física ocupa uma vaga. Peças instaladas não ocupam vagas. Demais instalações mantêm dez níveis.
+- Conciliação 019.25/26 aprovada em 020.03: debitar todos os materiais do estoque disponível no início; acompanhar utilização física na ordem e recuperar parcialmente os ainda não utilizados ao cancelar. Percentuais pendentes.
 ### Pendências
-- Aprovar tabela de consumo e equivalência de ocupação por material/componente, custo/tempo/quantidade por análise de materiais desconhecidos, método de revelação, probabilidades, efeito de misturas e classes, preços e venda.
+- Definir custo/tempo/quantidade por análise de materiais desconhecidos, método de revelação, probabilidades, efeito de misturas e classes, preços e venda.
 - Definir critério de espaço livre considerando insumos debitados e vaga de saída reservada para produto acabado; não exceder capacidade em compras, fabricação ou cancelamento. Entregas contratuais pendentes permanecem no fornecedor; definir liberação e encerramento contratual, incluindo mudança de categoria.
 - Definir devolução parcial em cancelamento e momento de consumo físico; lote não ultrapassa vagas imediatas de fabricação (F1000-018F).
 - Determinar disponibilidade mensal, ofertas raras, fornecedores e fabricantes fictícios, valores e contratos. Compras avulsas externas não autorizam estudo de peças compradas, nem uso de versões ou peças de temporada proibidas.
+
+## F1000-020 — Montagem, configuração e manutenção [APROVADO]
+### Decisões expressas do criador
+- 020.01: aprovar tabela de consumo de materiais de F1000-019, total 39/62/79 unidades por carro F3000/F2000/F1000.
+- 020.02: 145 vagas compartilhadas por nível; cada unidade de material ou componente ocupa uma vaga; máximo cinco níveis e 725 vagas (revisão v0.18).
+- 020.03: debitar todos os materiais no início de fabricação e recuperar parcialmente os ainda não utilizados no cancelamento. Controlar consumo físico interno sem disponibilizar insumos comprometidos.
+- 020.04: rebaixamento reduz 20% dos atributos técnicos dos engenheiros, assim como promoção (redução relativa).
+- 020.05: dois carros permanentes vinculados às posições dos pilotos titulares; não construir carros completos adicionais.
+- 020.06: jogador escolhe individualmente os componentes de cada carro; sem montagem automática.
+- 020.07: registrar somente modelo e versão dos componentes na montagem. Para conciliar com regras aprovadas de condição, quilometragem, reparações e quotas por unidade, manter identificador interno único da peça sem exigir administração de número de série na interface de montagem (interpretação explicitada, a confirmar se também pretende remover identificação interna).
+- 020.08: jogador autoriza cada substituição.
+- 020.09: substituições exigem tempo conforme tipo de componente.
+- 020.10: montagem/substituição sem custo adicional, considerando salários; reparação mantém custo e tempo aprovados anteriormente.
+- 020.11: garagem níveis 1–3: 1 serviço simultâneo; 4–6: 3; 7–9: 4; 10: 5.
+- 020.12: funcionários da fabricação também realizam montagem e manutenção; exceção expressa de atuação transversal à contratação por setor, sem duplicar disponibilidade.
+- 020.13: distribuição automática entre profissionais disponíveis do setor.
+- 020.14: atributos dos mecânicos influenciam prazo e eficiência.
+- 020.15: somente iniciar serviços com capacidade imediata; sem fila de manutenção.
+- 020.16: recomendações de manutenção preventiva, decisão do jogador.
+- 020.17: reparações na garagem, conforme elegibilidade, máximo de duas reparações por unidade, recuperação de 15–20% da condição perdida, perda permanente de confiabilidade e custo/tempo.
+- 020.18: transferir componentes entre carros respeitando versão, condição e quotas.
+- 020.19: peso total soma componentes, estruturas fixas, piloto e combustível; sem peso mínimo e lastro.
+- 020.20: validação regulamentar automática antes de sessões oficiais; sem homologação manual.
+- 020.21: carro sem componente obrigatório não pode participar.
+- 020.22: diagnóstico apresenta componente afetado, tipo de falha e consequências.
+- 020.23: danos individuais nos componentes envolvidos em acidentes.
+- 020.24: substituições entre sessões oficiais permitidas respeitando prazos, estoque e regulamento.
+- 020.25: engenheiros recomendam configuração inicial, jogador pode alterar.
+- 020.26: bloquear configurações após classificação, salvo exceções regulamentares.
+- 020.27: durante corrida somente controles estratégicos de condução, combustível, energia e pneus.
+- 020.28: exibir dados de cada carro separadamente, sem painel comparativo obrigatório.
+- 020.29: retirar automaticamente peças das temporadas encerradas e encaminhá-las ao estoque respeitando capacidade; permanecem inelegíveis para uso conforme 018A.1.21 e desvalorizadas na venda/estudo.
+- 020.30: relatório de manutenção apresenta somente condição atual dos componentes; registros internos necessários a outras regras não são um relatório histórico de manutenção.
+- Sem observações adicionais.
+### Pendências
+- Capacidade e prioridade ao retirar peças de temporada encerrada quando não houver espaço (não descartar nem vender automaticamente sem aprovação).
+- Definir prazos, atributos de mecânicos e técnicos, ocupação simultânea de fabricação e garagem, condições de reparo e perda de confiabilidade; identificar unidades internamente para evitar dupla contagem de quota em transferências, sem expor número de série na interface de montagem.
+- Definir como a transferência entre carros consome quotas das respectivas posições, serviços entre sessões, exceções de configuração após classificação e penalidades.
+- Definir peso de estruturas fixas, tanque/combustível, acertos e diagnóstico de falhas; montagem, manutenção e relatórios simplificados não eliminam requisitos internos de consistência.
 
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
@@ -759,8 +798,8 @@ As observações finais substituem a progressão linear inicialmente selecionada
 | F1000-016 | Empresa, funcionários e instalações | APROVADO — 30 decisões, observações de setor e sede; capacidades e cargos pendentes |
 | F1000-017 | Pilotos, contratos, academia e evolução | APROVADO — 30 decisões; parâmetros operacionais e balanceamento pendentes |
 | F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | APROVADO — 194 decisões nas sete sub-rodadas; parâmetros de balanceamento e pendências explícitas remanescentes |
-| F1000-019 | Materiais, estoque, fornecedores e mercado | APROVADO — 34 decisões; tabelas e conciliação de cancelamento pendentes de confirmação |
-| F1000-020 | Construção, acerto, homologação e manutenção de carros | PARCIAL |
+| F1000-019 | Materiais, estoque, fornecedores e mercado | APROVADO — 34 decisões; tabelas e conciliação confirmadas em 020.01–03 |
+| F1000-020 | Construção, acerto, homologação e manutenção de carros | APROVADO — 30 decisões; parâmetros e exceções pendentes |
 | F1000-021 | Treinos, classificação e preparação de corrida | ABERTO |
 | F1000-022 | Simulação de ritmo, ultrapassagens, defesa e IA | PARCIAL |
 | F1000-023 | Pneus, combustível, energia, clima, desgaste e fadiga | PARCIAL |
@@ -780,7 +819,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-020: montagem, acerto, validação regulamentar automática e manutenção dos carros; incluir confirmação da tabela de consumo, equivalência de ocupação e conciliação do cancelamento de fabricação; almoxarifado limitado a cinco níveis e 725 vagas. Depois F1000-021. Não interpretar opções pré-selecionadas como aprovação.
+F1000-021: treinos, classificação e preparação para corridas; conciliar avanço gerencial de três dias com sessões oficiais, cinco testes de pré-temporada por equipe, regulamento de pneus, formato dos fins de semana, condições de pista, parc fermé, penalidades e duração/participação em sessões. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -817,3 +856,5 @@ F1000-020: montagem, acerto, validação regulamentar automática e manutenção
 - v0.17: F1000-019 aprovado (34 decisões), consumo reduzido aproximadamente pela metade e crescente por categoria, seis classes genéricas, análise de desconhecidos, fornecedor anual, mercado mensal, estoque compartilhado com capacidade reduzida pela metade, compra avulsa, alertas e relatório de quantidades. Tabelas numéricas e conciliação de cancelamento registradas como propostas naquele momento.
 
 - v0.18: revisão expressa do almoxarifado: somente cinco níveis, capacidade máxima de 725 vagas compartilhadas; demais instalações mantêm dez níveis. Progressão de 145 vagas por nível mantida como interpretação da tabela anterior. F1000-020 continua aguardando aprovação.
+
+- v0.19: F1000-020 aprovado (30 decisões, sem observações), tabelas de materiais/almoxarifado e cancelamento confirmados, perda de 20% dos atributos técnicos também no rebaixamento, montagem manual, garagem 1/3/4/5, fabricação compartilhando serviços, sem fila, configuração bloqueada após classificação, relatórios simplificados. Identificação interna de unidades e excedente de peças no fim de temporada explicitados como interpretação/pendência.
