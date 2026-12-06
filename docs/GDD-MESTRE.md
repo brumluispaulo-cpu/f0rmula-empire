@@ -1,11 +1,11 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.37 | 06/12/2026 | Fase: concepção**
+**Versão 1.0.0 | 06/12/2026 | Fase: design aprovado / planejamento técnico**
 
 ## 0. Governança do projeto
-- Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
+- Design integral aprovado em F1000-031C. Autorizado planejamento F1000-032; iniciar programação somente após aprovação do plano técnico e especificação do módulo.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.37 acumula as decisões aprovadas até F1000-031B, não é especificação final.
-- A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 1.0.0 consolida historicamente as decisões aprovadas até F1000-031C. Linha de base de design aprovada; documentação técnica, catálogos e validação ainda pendentes.
+- A primeira versão jogável será delimitada em F1000-032, sem excluir funcionalidades do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
 Manager de automobilismo combinado com simulador estratégico de corridas. O jogador gerencia a equipe, não pilota diretamente. Ênfase em decisões, engenharia, dados, comparação e consequências. Desenvolvimento visualizado com carros e peças 3D low-poly; corrida em mapa 2D da pista com pontos coloridos para os carros. Interface estilizada de videogame, leve e analítica, tema escuro; plataforma inicial Android, paisagem prioritária (F1000-027).
@@ -1828,6 +1828,34 @@ Horários noturnos definidos nos calendários. Duração e formato das sessões 
 - Resolver normalizações físicas e qualitativas, geração de projetos e unidades, evolução/produtividade de profissionais, probabilidade de eventos, efeitos de acerto, clima/temperatura, pneus, energia/combustível, danos, direção de prova, ofertas/finanças e inicialização coerente de equipes. Validar cada fórmula antes de implementar o módulo correspondente. Não criar mecânicas adicionais sem aprovação.
 - Auditoria final deve separar regras vigentes, histórico superado, equações delegadas, catálogos de conteúdo delegados, verificação de direitos e testes futuros. 031C aprovará a linha de base de design; 032 permanece bloqueado até aprovação expressa. Não confundir design aprovado com especificação técnica completa, jogo implementado ou validação concluída.
 
+## F1000-031C — Aprovação integral da linha de base do design [APROVADO]
+- 031C.01: escopo integral definido até F1000-031B aprovado.
+- 031C.02: criar GDD consolidado com somente regras vigentes, preservando GDD-MESTRE.md histórico.
+- 031C.03: estrutura documental e catálogos abaixo aprovada.
+- 031C.04: ChatGPT autorizado a elaborar catálogos completos conforme decisões anteriores.
+- 031C.05: responsabilidades aprovadas: criador dirige, testa jogabilidade e aprova versões; ChatGPT game design, balanceamento, documentação, universo e especificação; Claude programação; ChatGPT/Codex revisão técnica; Claude/Codex testes automatizados; GitHub controle de versões. Designação de responsabilidades não implica disponibilidade automática ou execução assíncrona de agentes.
+- 031C.06: equações complementares elaboradas e documentadas durante especificação técnica, sem alterar parâmetros aprovados.
+- 031C.07: qualquer acréscimo ou remoção de funcionalidade exige registro e aprovação do criador.
+- 031C.08: desenvolvimento progressivo em versões funcionais e testáveis.
+- 031C.09: instruções técnicas por módulo, regras e critérios de aceite para programador.
+- 031C.10: linha de base integral do GDD aprovada, mantendo documentação técnica e validação obrigatórias.
+- 031C.11: autorizado F1000-032 (arquitetura e planejamento das versões).
+- Observações: nenhuma.
+### Estrutura documental aprovada
+- docs/GDD-MESTRE.md: histórico cumulativo, fonte das decisões expressas.
+- docs/GDD-CONSOLIDADO.md: regras vigentes, referências às decisões e resolução de conflitos.
+- docs/REGRAS-E-FORMULAS.md: parâmetros, unidades, equações e validação.
+- docs/ARQUITETURA-TECNICA.md: arquitetura e decisões técnicas.
+- docs/PLANO-DE-DESENVOLVIMENTO.md: versões, dependências, entregas e critérios de aceite.
+- docs/PLANO-DE-TESTES.md: testes unitários, integrados, simulação e Android.
+- docs/REGISTRO-DE-DECISOES.md: rastreabilidade, revisões e aprovações.
+- docs/catalogos/: CATEGORIAS.md, EQUIPES.md, PILOTOS.md, CIRCUITOS.md, CALENDARIOS.md, EMPRESAS-COMERCIAIS.md, COMPONENTES.md, ATIVOS-E-LICENCAS.md.
+### Marco de governança
+- Em 06/12/2026, fase de concepção encerrada e design integral aprovado. F1000-031 totaliza 71 decisões (30+30+11).
+- A aprovação refere-se à linha de base conceitual, não à existência de todos os arquivos complementares, equações implementadas, catálogos completos, licença comercial, testes empíricos ou jogo funcional.
+- F1000-032 autorizado para escolha técnica e recorte de versões; nenhuma implementação iniciada. Antes da programação de cada módulo, preparar especificação, dependências, parâmetros, dados e critérios de aceite correspondentes. Preservar o escopo integral, inclusive funcionalidades reservadas a versões posteriores.
+- Propostas de arquitetura/versões ainda requerem aprovação. Alterações futuras de escopo e parâmetros aprovados devem ser registradas e autorizadas. Regras específicas mais recentes e observações expressas prevalecem sobre propostas históricas anteriores.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -1851,8 +1879,8 @@ Horários noturnos definidos nos calendários. Duração e formato das sessões 
 | F1000-028 | Salvamento, continuidade, configurações e acessibilidade | APROVADO — 26 decisões; offline, 5 carreiras, saves locais |
 | F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | APROVADO — 211 decisões conceituais; testes e equações finais pendentes |
 | F1000-030 | Identidade autoral e avaliação de licenças | APROVADO — 25 decisões; catálogos e verificações ainda pendentes |
-| F1000-031 | Aprovação integral do GDD | PARCIAL — 031A–B aprovados (60 decisões); 031C pendente |
-| F1000-032 | Recorte de versões, tecnologia e plano de desenvolvimento | BLOQUEADO até aprovação integral |
+| F1000-031 | Aprovação integral do GDD | APROVADO — 71 decisões, linha de base integral aprovada |
+| F1000-032 | Recorte de versões, tecnologia e plano de desenvolvimento | ABERTO — planejamento autorizado |
 
 ## Referências de inspiração
 - Fórmula 1, pneus para São Paulo 2026: https://www.formula1.com/en/latest/article/what-tyres-will-the-teams-and-drivers-have-for-the-2026-sao-paulo-grand-prix.bjn9KJgqDpr9z7i5V
@@ -1860,7 +1888,7 @@ Horários noturnos definidos nos calendários. Duração e formato das sessões 
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-031C: revisão final e aprovação expressa da linha de base integral do design; verificar rastreabilidade, conflitos e distinção entre regras aprovadas, conteúdo delegado, equações técnicas ainda a elaborar e testes futuros. Depois F1000-032 arquitetura, tecnologia e recorte de versões. Catálogos e verificação de direitos pendentes. Não iniciar programação sem aprovação integral e planejamento técnico.
+F1000-032: arquitetura, tecnologia, armazenamento local, motor determinístico, recorte de versões, dependências, documentação modular e estratégia de testes. Catálogos e fórmulas complementares delegados; verificação de propriedade intelectual e validação empírica obrigatórias antes da publicação. Não iniciar implementação antes de aprovar planejamento e especificar módulo.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -1935,3 +1963,5 @@ F1000-031C: revisão final e aprovação expressa da linha de base integral do d
 - v0.36: F1000-031A aprovado (30 decisões, sem observações); reserva do teto e bloqueio de despesas, metas adaptadas, contratos fixos, empréstimos, insolvência e rebaixamento, preparação inicial, IDs internos, antecipação e validade de componentes, estoque, disponibilidade de profissionais, horas e calendário, parc fermé, IA agregada, saves e ordem anual. 031B–C pendentes; sem programação.
 
 - v0.37: F1000-031B aprovado (30 decisões, sem observações); precisão decimal, evolução tecnológica limitada, modalidades e prioridades, variação relativa, produtividade, vida útil, ajuste, progressão de pilotos, probabilidades, alertas, horários, pneus de pré-temporada, reservas de estoque e base de custo externo. Equações complementares delegadas, testes futuros obrigatórios e ajustes aprovados pelo criador. 031C pendente; sem programação.
+
+- v1.0.0: F1000-031C aprovado (11 decisões, sem observações). Linha de base integral de design aprovada; estrutura documental, responsabilidades, delegações, desenvolvimento incremental e controle de mudanças confirmados. F1000-032 aberto. Numeração 1.0.0 refere-se ao GDD, não à versão do aplicativo. Sem implementação, catálogos concluídos ou validação empírica.
