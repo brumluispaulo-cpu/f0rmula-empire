@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.11 | 06/12/2026 | Fase: concepção**
+**Versão 0.12 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.11 acumula as decisões aprovadas até F1000-018A.1, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.12 acumula as decisões aprovadas até F1000-018B, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -65,11 +65,11 @@ O criador solicitou uma rodada separada para definir componentes e atributos. A 
 Atributos são medidas que descrevem o efeito técnico de cada projeto, e não a qualidade genérica do material. Uma asa pode gerar mais pressão aerodinâmica e também mais arrasto; uma peça confiável pode ser pesada. O jogador deverá escolher compromissos conforme circuito, orçamento e conceito do carro.
 | Componente | Exemplos de atributos específicos (propostas) |
 | --- | --- |
-| Asa dianteira | carga dianteira, arrasto, sensibilidade à turbulência |
-| Asa traseira | carga traseira, arrasto, eficiência em reta |
-| Assoalho | carga aerodinâmica, estabilidade, sensibilidade à altura |
-| Sidepods | arrasto, refrigeração, fluxo para a traseira |
-| Cobertura do motor | arrasto, refrigeração, massa |
+| Asa dianteira | 5 atributos oficiais em F1000-018B: pressão em baixa/média/alta velocidade, eficiência, arrasto |
+| Asa traseira | 6 atributos oficiais em F1000-018B: pressão em baixa/média/alta velocidade, estabilidade traseira, eficiência, arrasto |
+| Assoalho | 6 atributos oficiais em F1000-018B: efeito solo, pressão em média/alta velocidade, estabilidade, difusor, arrasto |
+| Sidepods | 4 atributos oficiais em F1000-018B: refrigeração, direcionamento do fluxo, eficiência, arrasto |
+| Cobertura do motor | 4 atributos oficiais em F1000-018B: dissipação térmica, fluxo traseiro, eficiência, arrasto |
 | Motor | potência, torque, eficiência de combustível |
 | ERS/bateria | capacidade de energia, recuperação, potência de descarga |
 | Turbo | resposta, eficiência, geração de calor |
@@ -382,7 +382,7 @@ Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanec
 - Não impor nota geral, qualidade construtiva ou geração tecnológica; atributos comuns definidos em 018A.1. Objetivos elegíveis serão definidos por componente; 100 pontos podem ser concentrados em um único atributo.
 ### Próximas sub-rodadas
 - F1000-018A.1: atributos comuns, prioridades e regras de reparação/biblioteca — concluído.
-- F1000-018B: aerodinâmica e carroceria (5 tipos).
+- F1000-018B: aerodinâmica e carroceria (5 tipos) — concluído.
 - F1000-018C: unidade de potência e transmissão (5 tipos).
 - F1000-018D: chassi, suspensões, freios e radiadores (5 tipos).
 - F1000-018E: tecnologias adicionais por categoria.
@@ -423,6 +423,46 @@ Peças físicas de temporadas anteriores perdem de 30 a 50% do retorno financeir
 - Atributos elegíveis por componente, efeito de prioridades e prazos, estimativas/testes e revelação pós-fabricação.
 - Não criar nota geral, atributo de qualidade construtiva nem de geração tecnológica. Tecnologia da peça para cálculo de estudo pode ser inferida de projeto/atributos, sem novo atributo de geração.
 
+## F1000-018B — Aerodinâmica e carroceria [APROVADO]
+### Atributos específicos oficiais (25; todos em escala 0–100)
+| Componente | Atributos |
+| --- | --- |
+| Asa dianteira (5) | Pressão aerodinâmica em baixa, média e alta velocidade (três atributos separados); eficiência aerodinâmica; arrasto aerodinâmico |
+| Asa traseira (6) | Pressão aerodinâmica em baixa, média e alta velocidade (três atributos separados); estabilidade traseira; eficiência aerodinâmica; arrasto aerodinâmico |
+| Assoalho (6) | Eficiência do efeito solo; pressão aerodinâmica em média e alta velocidade (dois atributos separados); estabilidade aerodinâmica; eficiência do difusor; arrasto aerodinâmico |
+| Sidepods (4) | Eficiência de refrigeração; direcionamento do fluxo de ar; eficiência aerodinâmica; arrasto aerodinâmico |
+| Cobertura do motor (4) | Dissipação térmica; direcionamento do fluxo traseiro; eficiência aerodinâmica; arrasto aerodinâmico |
+As listas finais expressas pelo criador substituem as alternativas de sete atributos em 018B.01 e 018B.03. Não criar atributos próprios de resistência ao ar sujo, direcionamento do fluxo da asa dianteira ou tolerância à variação de altura do assoalho. Isso não elimina os efeitos de ar sujo e altura aprovados separadamente. Aplicar os atributos comuns de F1000-018A.1.
+### Decisões expressas do criador
+- 018B.01: cinco atributos da asa dianteira conforme observação final, em substituição aos sete originalmente propostos.
+- 018B.02: seis atributos da asa traseira.
+- 018B.03: seis atributos do assoalho conforme observação final, em substituição aos sete originalmente propostos.
+- 018B.04: quatro atributos dos sidepods.
+- 018B.05: quatro atributos da cobertura do motor.
+- 018B.06: cada componente influencia o carro independentemente; não simular bônus/penalidades de compatibilidade entre as cinco peças.
+- 018B.07: índices de pressão aerodinâmica de 0 a 100, separados por faixa de velocidade quando definidos para a peça.
+- 018B.08: arrasto aerodinâmico 0–100, quanto menor melhor.
+- 018B.09: melhorar determinados atributos pode prejudicar outros.
+- 018B.10: utilizar apenas uma versão de cada componente durante a temporada; não manter versões especializadas alternadas por circuito. Esclarecer se a versão ativa pode ser substituída definitivamente por uma revisão nova durante a temporada ou se permanece bloqueada até o ano seguinte, conciliando a regra com desenvolvimento na temporada atual já aprovado. Não presumir resposta.
+- 018B.11: permitir ajustar inclinação das asas dianteira e traseira antes das corridas.
+- 018B.12: ar sujo reduz eficiência aerodinâmica ao acompanhar outros carros.
+- 018B.13: vento influencia estabilidade, arrasto e desempenho aerodinâmico.
+- 018B.14: altura do carro influencia efeito solo e estabilidade.
+- 018B.15: túnel de vento testa apenas carro completo, não componentes isolados.
+- 018B.16: supercomputador permite simular componentes e integração aerodinâmica.
+- 018B.17: sidepods e cobertura influenciam conjuntamente a eficiência dos radiadores. Interpretar como contribuições ao sistema térmico, sem índice de compatibilidade.
+- 018B.18: falhas ou danos podem reduzir desempenho aerodinâmico ou inutilizar peça. Desgaste normal não reduz progressivamente desempenho (018A.1.10).
+- 018B.19: nenhuma das cinco peças aerodinâmicas/carroceria pode ser reparada; esta regra específica prevalece sobre regras gerais de reparação.
+- 018B.20: geometria visual low-poly varia conforme características e evolução do projeto.
+- 018B.21: relatórios individuais das peças e integrado do carro.
+- 018B.22: não apresentar índice de compatibilidade; apresentar apenas efeitos nos atributos do carro.
+### Pendências e propostas
+- Definir faixas de velocidade, equações de contribuição de cada atributo, influência de arrasto, vento, ar sujo, altura e ajustes das asas, limites e resolução dos controles, compromissos entre prioridades e diferenças tecnológicas por categoria.
+- Evitar duplicidade de efeitos entre eficiência, pressão e arrasto. Simular contribuições independentes e agregar para relatório/teste do carro completo; integração no supercomputador não cria bônus de compatibilidade. Refrigeração recebe efeitos dos componentes aprovados.
+- Definir se versão única é por equipe e como tratar substituição de revisão, peças sobressalentes, estoque e projetos durante temporada. Manter regra de não alternar versões especializadas por circuito até esclarecimento.
+- Definir condições, efeitos e substituição após dano ou falha; não permitir reparação dessas peças. Manter elegibilidade de venda/estudo conforme regras anteriores.
+- Definir quotas e custos de testes em F1000-018F; geometria low-poly é representação visual, não obrigação de executar simulação CFD real (proposta).
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -433,7 +473,7 @@ Peças físicas de temporadas anteriores perdem de 30 a 50% do retorno financeir
 | F1000-015 | Economia, receitas, patrocínios, despesas e orçamento | APROVADO — 26 decisões e regra de encerramento de contratos na promoção; parâmetros financeiros pendentes |
 | F1000-016 | Empresa, funcionários e instalações | APROVADO — 30 decisões, observações de setor e sede; capacidades e cargos pendentes |
 | F1000-017 | Pilotos, contratos, academia e evolução | APROVADO — 30 decisões; parâmetros operacionais e balanceamento pendentes |
-| F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL — 018A e 018A.1: 50 decisões; atributos específicos, tecnologias, capacidades e parâmetros pendentes |
+| F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL — 018A, 018A.1 e 018B: 72 decisões; demais famílias, tecnologias, capacidades e parâmetros pendentes |
 | F1000-019 | Materiais, estoque, fornecedores e mercado | PARCIAL |
 | F1000-020 | Construção, acerto, homologação e manutenção de carros | PARCIAL |
 | F1000-021 | Treinos, classificação e preparação de corrida | ABERTO |
@@ -455,7 +495,7 @@ Peças físicas de temporadas anteriores perdem de 30 a 50% do retorno financeir
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-018B: definir atributos específicos de asa dianteira, asa traseira, assoalho, sidepods e cobertura do motor, unidades, efeitos e prioridades de desenvolvimento. Depois F1000-018C–F conforme famílias, tecnologias e capacidades. Não interpretar opções pré-selecionadas como aprovação. Manter todas as decisões anteriores.
+F1000-018C: definir atributos específicos de motor de combustão, ERS/bateria, turbo, câmbio e escapamento, unidades, efeitos, reparabilidade e regras de funcionamento. Depois F1000-018D–F. Esclarecer atualização de versão aerodinâmica durante temporada e demais pendências. Não interpretar opções pré-selecionadas como aprovação. Manter todas as decisões anteriores.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -478,3 +518,5 @@ F1000-018B: definir atributos específicos de asa dianteira, asa traseira, assoa
 - v0.10: F1000-018A aprovado (25 decisões), com observações finais: projetos antigos apenas do ano; reparação de 15 a 20 (unidade a confirmar). Atributos comuns não aprovados em conjunto; serão discutidos individualmente. Estudo limitado a fabricação própria, sem recuperar materiais.
 
 - v0.11: F1000-018A.1 aprovado (25 decisões); atributos comuns, desempenho constante até falha, reparação de 15–20% da condição perdida (duas vezes, com perda de confiabilidade), biblioteca anual atual/próxima, proibição de utilizar peças de temporadas anteriores e redução de 30–50% no retorno de venda/estudo dessas peças.
+
+- v0.12: F1000-018B aprovado (22 decisões), com listas finais de 5 atributos da asa dianteira e 6 do assoalho. Total 25 atributos específicos; contribuições independentes, uma versão por temporada, nenhuma reparação de peças aerodinâmicas, testes de túnel apenas no carro completo e simulação individual/integrada por supercomputação. Atualização definitiva de versão durante temporada permanece em aberto.
