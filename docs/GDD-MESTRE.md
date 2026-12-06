@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.15 | 06/12/2026 | Fase: concepção**
+**Versão 0.16 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.15 acumula as decisões aprovadas até F1000-018E, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.16 acumula as decisões aprovadas até F1000-018F, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -86,7 +86,7 @@ Atributos comuns aprovados em F1000-018A.1: confiabilidade, durabilidade, peso, 
 - Pesquisa própria só com centro de pesquisa habilitado para a peça.
 - Sem centro, adquirir peças no mercado de fabricantes, inferiores às de referência do desenvolvimento próprio (critérios e limites a definir).
 - Testes limitados (F1000-018E): supercomputador 50/60/70 e túnel de vento 10/15/20 por temporada (F3000/F2000/F1000), cinco testes de pista na pré-temporada em cada categoria; externos compartilham quota interna. Capacidade própria, custo, duração e efeitos pendentes.
-- Qualidade da peça depende do nível de infraestrutura de produção, dos atributos relevantes dos engenheiros (0 a 100, sem nível geral, conforme F1000-016) e da qualidade do material adquirido.
+- Atributos da peça dependem dos atributos relevantes dos engenheiros e da qualidade dos materiais; F1000-018F exclui efeito direto do nível da fábrica e do centro de pesquisa sobre qualidade/prazo, mantendo seus efeitos de capacidade.
 - Projetos levam tempo e destinam-se à temporada vigente ou seguinte.
 - PROPOSTA: pesquisa -> definição do objetivo técnico -> projeto -> simulação/testes -> revisão -> liberação -> fabricação -> controle de qualidade -> estoque -> instalação -> avaliação em pista. Não é fluxo aprovado.
 - DEFINIDO (F1000-016): sete centros especializados (aerodinâmica, carroceria, unidade de potência, híbrido, transmissão, chassi e suspensão, sistemas auxiliares); engenheiros generalistas e especialistas; capacidade simultânea por nível de instalação. PROPOSTA: testes reduzirem incerteza sem garantir sucesso.
@@ -104,7 +104,7 @@ Classes: sem qualidade mensurada (resultado pode ser bom ou ruim, fator sorte), 
 ### Abastecimento [DEFINIDO]
 Três canais: mercado de compósitos para compras; ofertas esporádicas de fornecedores dirigidas à empresa; fornecedor principal contratado, que entrega uma quantidade específica anualmente, no início do ano conforme exemplo. Exemplo de contrato, não quantidade fixa: 10 de alta qualidade, 30 de média, 40 de qualidade desconhecida e 1 raro (81 unidades). A equipe escolhe como alocar os materiais. 
 ### Mistura de qualidades na fabricação [DEFINIDO]
-Cada peça consome uma quantidade específica de unidades de compósitos; o jogador pode combinar classes diferentes na mesma fabricação. Exemplo: uma peça que exige seis unidades pode receber seis médias ou cinco médias e uma rara. A mistura com material superior aumenta a chance de obter um resultado superior, sem garantia. A infraestrutura e os engenheiros continuam influenciando a qualidade. Material desconhecido conserva seu caráter aleatório. Quantidade exigida por componente, fórmula, distribuição de resultados, escala e influência relativa dos fatores não definidas. Não assumir média aritmética simples nem bônus fixos.
+Cada peça consome uma quantidade específica de unidades de compósitos; o jogador pode combinar classes diferentes na mesma fabricação. Exemplo: uma peça que exige seis unidades pode receber seis médias ou cinco médias e uma rara. A mistura com material superior aumenta a chance de obter um resultado superior, sem garantia. Os atributos relevantes dos engenheiros continuam influenciando os resultados; F1000-018F exclui efeito direto dos níveis da fábrica/centro de pesquisa sobre qualidade. Material desconhecido conserva seu caráter aleatório. Quantidade exigida por componente, fórmula, distribuição de resultados, escala e influência relativa dos fatores não definidas. Não assumir média aritmética simples nem bônus fixos.
 PROPOSTA: reservar materiais ao iniciar uma ordem, debitar na fabricação, impedir consumo acima do estoque, registrar composição por unidade produzida, permitir repetir uma receita; manter lotes, fornecedor, preço, quantidade, qualidade conhecida/desconhecida, propriedades específicas, prazo de entrega, rastreabilidade, inspeção e desperdício. Definir materiais aplicáveis a cada peça (compósitos não substituem metais e outros materiais em todos os componentes).
 ABERTO: escalas, probabilidades, disponibilidade, raridade, compra, inspeção, efeitos no desempenho/confiabilidade e relação entre materiais e engenharia.
 
@@ -386,7 +386,7 @@ Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanec
 - F1000-018C: unidade de potência e transmissão (5 tipos) — concluído.
 - F1000-018D: chassi, suspensões, freios e radiadores (5 tipos) — concluído.
 - F1000-018E: tecnologias adicionais por categoria — concluído.
-- F1000-018F: capacidades, testes, fabricação e evolução tecnológica.
+- F1000-018F: capacidades, testes, fabricação e evolução tecnológica — concluído.
 
 ## F1000-018A.1 — Atributos comuns e vida útil [APROVADO]
 - 018A.1.01: excluir qualidade construtiva; efeitos dos materiais diretamente nos atributos individuais.
@@ -572,7 +572,7 @@ As observações finais do criador substituem as listas de cinco atributos do ch
 | ERS | Ausente | Básico | Avançado |
 | Potência elétrica de referência (kW) | Não aplicável | 75 | 150 |
 | Teto anual de referência ($) | 25.000.000 | 75.000.000 | 200.000.000 |
-Potência de referência não equivale automaticamente a teto regulamentar; máximos de potência e capacidade da bateria ainda precisam ser definidos.
+Potência de referência não equivale ao teto regulamentar. F1000-018F definiu máximos de combustão 500/800/1150 cv, elétricos 100/200 kW (F2000/F1000) e baterias 5/10 kWh.
 ### Quotas aprovadas de unidades por temporada
 | Componente | F3000 | F2000 | F1000 |
 | --- | --- | --- | --- |
@@ -601,14 +601,14 @@ Os limites de supercomputador e túnel de vento são por temporada conforme a ro
 - 018E.07: F3000 sem ERS, F2000 básico, F1000 avançado.
 - 018E.08: em carros sem ERS, modo ultrapassagem concede potência temporária adicional do motor com aumento de consumo e desgaste; manter elegibilidade previamente definida.
 - 018E.09: potências elétricas de referência 75/150 kW.
-- 018E.10: limite de capacidade da bateria diferente por categoria; valores pendentes.
+- 018E.10: limite de capacidade da bateria diferente por categoria; F1000-018F aprovou 5 kWh na F2000 e 10 kWh na F1000.
 - 018E.11: mesmos cinco componentes aerodinâmicos, com possibilidades tecnológicas distintas por categoria.
 - 018E.12: não implementar aerodinâmica ativa.
 - 018E.13: escala qualitativa 0–100 igual em todas as categorias, sem teto artificial distinto; limites físicos regulamentares permanecem.
 - 018E.14: aprovar tabela de unidades apresentada, com ajuste de turbo F3000 descrito acima.
 - 018E.15: contabilizar unidade na primeira utilização em sessão oficial.
 - 018E.16: reparação não consome nova quota de unidade.
-- 018E.17: esgotada quota, permitir unidade emergencial mediante penalidade esportiva. Exceção regulamentada à proibição geral de infrações de 013.18; não autoriza outras infrações nem dispensa demais requisitos. Penalidade, aplicação e registro pendentes.
+- 018E.17: esgotada quota, permitir unidade emergencial mediante penalidade esportiva. Exceção regulamentada à proibição geral de infrações de 013.18; não autoriza outras infrações nem dispensa demais requisitos. Penalidade definida em F1000-018F: largada do final do grid, uma por corrida; aplicação e registro detalhados pendentes.
 - 018E.18: piloto substituto assume quota restante do carro; não reiniciar quota por troca de piloto. Tratar como quota da posição esportiva do carro, embora a nomenclatura original seja por piloto.
 - 018E.19: reposição emergencial de versão substituída apenas quando não houver unidade operacional da versão atual disponível.
 - 018E.20: versão emergencial pode permanecer até fim da temporada; não obrigar retorno imediato. Não autoriza versões de temporadas anteriores ou alternância voluntária por circuito.
@@ -617,16 +617,72 @@ Os limites de supercomputador e túnel de vento são por temporada conforme a ro
 - 018E.23: observação final define quota do túnel de vento em 10/15/20, substituindo alternativa de definição posterior.
 - 018E.24: testes externos e internos compartilham mesma quota regulamentar.
 - 018E.25: fabricantes externos oferecem componentes específicos por categoria.
-- 018E.26: reduzir parte do conhecimento ao subir de categoria; percentual, atributos afetados e modo de cálculo pendentes. Não confundir com perda por obsolescência de projetos, que permanece proibida pela regra 018A.23.
+- 018E.26: reduzir parte do conhecimento ao subir de categoria; F1000-018F definiu redução de 20% dos atributos técnicos; detalhes de cálculo e percentual de rebaixamento pendentes. Não confundir com perda por obsolescência de projetos, que permanece proibida pela regra 018A.23.
 - 018E.27: mesmos níveis de instalações em todas as categorias, respeitando limites de uso; patrimônio mantido na promoção.
 - 018E.28: mudanças quinquenais alteram somente parâmetros de desempenho; manter tecnologias e quotas. Preservar anúncio antecipado aprovado em F1000-013. Não alterar arquiteturas, componentes permitidos ou quotas em revisões regulares por inferência.
 - Observação adicional: cinco testes de pista na pré-temporada em todos os campeonatos.
 ### Pendências
-- Valores máximos de potência de combustão e elétrica, capacidade máxima das baterias e parâmetros técnicos diferenciados; referências não são tetos. Definir como tratar configuração regulamentar em fabricação e validação automática.
+- Máximos de potência e bateria aprovados em F1000-018F; definir validação automática e demais parâmetros técnicos.
 - Definir penalidade esportiva por unidade emergencial acima da quota, momento da aplicação e se cada unidade adicional gera penalidade; interação com pilotos reservas e sessões oficiais, registro por número de série, sem contagem duplicada de reparação. Definir se testes de pré-temporada contam como sessões oficiais para quota de componentes.
-- Definir percentuais de redução de conhecimento na promoção, atributos afetados, eventual relação com categoria de destino e rebaixamento. Não reduzir experiência por mera alteração quinquenal.
+- Promoção reduz 20% dos atributos técnicos; rebaixamento também reduz parte, percentual pendente (F1000-018F). Definir arredondamento e atributos elegíveis; não reduzir experiência por mera alteração quinquenal.
 - Definir capacidade interna por nível, duração/custos/efeitos de testes, acesso externo quando própria capacidade se esgota, organização dos cinco testes de pista e efeitos sobre conhecimento, desgaste e desenvolvimento em F1000-018F/021.
 - Definir quais parâmetros de desempenho podem mudar em ciclo quinquenal, como peças podem se tornar incompatíveis sem alteração de tecnologia ou quotas, e relação com calendário de revisões.
+
+## F1000-018F — Capacidades, testes, fabricação e evolução tecnológica [APROVADO]
+### Capacidades oficiais por nível
+| Nível | Engenheiros por centro | Projetos simultâneos por centro | Unidades simultâneas na fábrica | Jovens financiados |
+| --- | --- | --- | --- | --- |
+| 1 | 5 | 1 | 1 | 1 |
+| 2 | 10 | 1 | 1 | 2 |
+| 3 | 15 | 1 | 1 | 3 |
+| 4 | 20 | 3 | 3 | 4 |
+| 5 | 25 | 3 | 3 | 4 |
+| 6 | 30 | 3 | 3 | 4 |
+| 7 | 35 | 4 | 4 | 4 |
+| 8 | 40 | 4 | 4 | 4 |
+| 9 | 45 | 4 | 4 | 4 |
+| 10 | 50 | 5 | 5 | 4 |
+As observações finais substituem a progressão linear inicialmente selecionada em 018F.02–04. Interpretar "Peças por fabricação mesma lógica" como mesma tabela numérica de projetos (1/3/4/5, sem multiplicador de dois); "Jovens financiados até 4 no máximo" como mínimo entre nível do centro de treinamento e quatro. Interpretações explicitadas ao criador. Com sete centros no nível 10, capacidade agregada de 350 engenheiros e 35 projetos, e fábrica nível 10 com cinco unidades simultâneas.
+### Decisões expressas
+- 018F.01: cinco engenheiros por nível de cada centro.
+- 018F.02: capacidade de projetos conforme tabela corrigida pelas observações.
+- 018F.03: capacidade de fabricação conforme mesma lógica da tabela corrigida pelas observações.
+- 018F.04: um jovem por nível do centro de treinamento, máximo de quatro pela observação final.
+- 018F.05: sete testes internos de supercomputador por nível por temporada, respeitando quota regulamentar.
+- 018F.06: dois testes internos de túnel de vento por nível por temporada, respeitando quota regulamentar.
+- 018F.07: permitir testes externos após esgotamento de capacidade própria enquanto houver quota regulamentar; externos e internos consomem quota comum.
+- 018F.08: cinco sessões de pista por equipe na pré-temporada, podendo usar os dois carros.
+- 018F.09: um dia por sessão.
+- 018F.10: circuitos definidos pelo calendário de pré-temporada.
+- 018F.11: desgaste normal de componentes e pneus durante testes.
+- 018F.12: não contabilizar unidades utilizadas exclusivamente na pré-temporada na quota anual; se utilizadas posteriormente em sessão oficial, contabilizar então.
+- 018F.13: precisão das simulações melhora conforme nível da instalação e atributos dos engenheiros.
+- 018F.14: testes internos exigem tempo e dinheiro.
+- 018F.15: um teste simultâneo por instalação.
+- 018F.16: nível do centro de pesquisa influencia apenas quantidade de engenheiros e projetos, não diretamente prazo ou potencial técnico. Qualificação e quantidade de engenheiros efetivamente envolvidos podem ter efeitos a definir.
+- 018F.17: nível da fábrica influencia somente capacidade de fabricação, não diretamente prazo nem atributos da peça. Esta regra posterior substitui influência direta do nível fabril na qualidade, prevista inicialmente em F1000-006/007.
+- 018F.18: impedir criação de projeto quando não houver engenheiros disponíveis; não criar fila de projetos nessa situação.
+- 018F.19: produzir somente quando houver vaga imediata; sem fila de fabricação. Lotes respeitam capacidade disponível.
+- 018F.20: cancelamento de fabricação permite recuperar parcialmente dinheiro e materiais ainda não consumidos.
+- 018F.21: desenvolvimento rápido tem menor prazo e menor potencial técnico.
+- 018F.22: desenvolvimento prolongado tem maior prazo, custo e potencial técnico.
+- 018F.23: evolução de engenheiros direcionada aos atributos relacionados às atividades executadas.
+- 018F.24: promoção reduz atributos técnicos em 20% relativos ao valor original (multiplicar por 0,8); arredondamento, atributos elegíveis e frequência a definir. Não reduzir atributos de pilotos ou demais funcionários por inferência.
+- 018F.25: rebaixamento também reduz parte do conhecimento dos engenheiros; percentual não especificado. Proposta de 20% relativos, ainda não aprovada.
+- 018F.26: potência máxima de combustão F3000 500 cv, F2000 800 cv, F1000 1150 cv.
+- 018F.27: potência elétrica máxima F2000 100 kW, F1000 200 kW; F3000 não aplicável.
+- 018F.28: capacidade máxima de bateria F2000 5 kWh, F1000 10 kWh; F3000 não aplicável.
+- 018F.29: ultrapassar quota de componentes mediante unidade adicional emergencial gera largada no final do grid.
+- 018F.30: apenas uma penalidade por corrida, independentemente de quantas unidades adicionais a gerem.
+- 018F.31: elaborar tabelas individuais de custos e prazos das instalações no balanceamento econômico.
+- 018F.32: relatórios de engenharia incluem histórico de projetos, custos, testes, produção, evolução de atributos e produtividade.
+### Pendências de implementação conceitual e balanceamento
+- Quantificar custos, tempos, quantidade de engenheiros por projeto, duração de testes, efeitos dos testes e níveis dos profissionais, critérios de prioridade e cálculo de atributos; níveis dos centros e fábrica não conferem bônus diretos.
+- Definir fórmula de consumo de materiais, capacidade do almoxarifado, lotes, reserva e cancelamento em F1000-019; definir como lidar com lotes maiores que vagas livres sem fila (proposta: limitar pedido às vagas livres).
+- Definir escopo e arredondamento da redução técnica na promoção/rebaixamento, percentual do rebaixamento, tratamento de engenheiros recém-contratados e transição de projetos.
+- Definir aplicação de penalidade se troca ocorrer após classificação/largada, ordenação entre múltiplos penalizados, registro e momento de consumo de quota, evitando penalizar repetidamente unidade já contabilizada sem nova infração (proposta).
+- Definir calendário e operação de testes de pista e sessões oficiais em F1000-021, critérios de adaptação e aquisição de dados.
+- Definir em balanceamento as tabelas econômicas/operacionais ainda pendentes e a validação dos limites físicos. Nenhuma programação iniciada.
 
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
@@ -638,7 +694,7 @@ Os limites de supercomputador e túnel de vento são por temporada conforme a ro
 | F1000-015 | Economia, receitas, patrocínios, despesas e orçamento | APROVADO — 26 decisões e regra de encerramento de contratos na promoção; parâmetros financeiros pendentes |
 | F1000-016 | Empresa, funcionários e instalações | APROVADO — 30 decisões, observações de setor e sede; capacidades e cargos pendentes |
 | F1000-017 | Pilotos, contratos, academia e evolução | APROVADO — 30 decisões; parâmetros operacionais e balanceamento pendentes |
-| F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL — 018A, 018A.1, 018B, 018C, 018D e 018E: 162 decisões; capacidades, processos e parâmetros pendentes |
+| F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | APROVADO — 194 decisões nas sete sub-rodadas; parâmetros de balanceamento e pendências explícitas remanescentes |
 | F1000-019 | Materiais, estoque, fornecedores e mercado | PARCIAL |
 | F1000-020 | Construção, acerto, homologação e manutenção de carros | PARCIAL |
 | F1000-021 | Treinos, classificação e preparação de corrida | ABERTO |
@@ -660,7 +716,7 @@ Os limites de supercomputador e túnel de vento são por temporada conforme a ro
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-018F: capacidades dos dez níveis, testes, fabricação, desenvolvimento e evolução tecnológica, incluindo redução de conhecimento na promoção, parâmetros físicos regulamentares e penalidades por unidades adicionais. Depois F1000-019: estoque, materiais e fornecedores. Manter limites oficiais e demais decisões. Não interpretar opções pré-selecionadas como aprovação. Manter todas as decisões anteriores.
+F1000-019: materiais, estoque, fornecedores e mercado; definir seis classes, receitas por componente, armazenamento, mistura, ofertas, contratos anuais e fornecimento de peças externas. Depois F1000-020. Não interpretar opções pré-selecionadas como aprovação; preservar regras anteriores.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -691,3 +747,5 @@ F1000-018F: capacidades dos dez níveis, testes, fabricação, desenvolvimento e
 - v0.14: F1000-018D aprovado (31 decisões); três atributos de chassi e quatro de freios conforme observações finais, total 23 nesta família e 77 nos 15 componentes. Sem peso mínimo/lastro, temperatura de pneus por eixo, sem temperatura de freios, seis tipos reparáveis no total, atualização gradual por carro e reposição emergencial. Conciliação de sobrecarga térmica e critérios de emergência pendentes.
 
 - v0.15: F1000-018E aprovado (28 decisões) e observações: motor V8 turbo 2.4 L na F1000; quotas 50/60/70 de supercomputador, 10/15/20 de túnel, cinco testes de pista pré-temporada por categoria. Quotas de peças, exceção com penalidade, reposição emergencial até fim do ano, sobrecarga térmica sem temperatura e redução parcial de conhecimento ao promover. Mudanças quinquenais somente nos parâmetros de desempenho.
+
+- v0.16: F1000-018F aprovado (32 decisões), capacidades reduzidas conforme observações, máximo de quatro jovens, sem filas de fabricação, nível fabril/centro apenas capacidade, testes de pista de um dia, redução técnica de 20% na promoção, rebaixamento também com perda ainda sem percentual, tetos físicos e largada do final do grid por excedente de quota. F1000-018 consolidado com 194 decisões.
