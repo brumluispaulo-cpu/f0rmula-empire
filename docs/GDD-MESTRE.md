@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.12 | 06/12/2026 | Fase: concepção**
+**Versão 0.13 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.12 acumula as decisões aprovadas até F1000-018B, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.13 acumula as decisões aprovadas até F1000-018C, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -70,11 +70,11 @@ Atributos são medidas que descrevem o efeito técnico de cada projeto, e não a
 | Assoalho | 6 atributos oficiais em F1000-018B: efeito solo, pressão em média/alta velocidade, estabilidade, difusor, arrasto |
 | Sidepods | 4 atributos oficiais em F1000-018B: refrigeração, direcionamento do fluxo, eficiência, arrasto |
 | Cobertura do motor | 4 atributos oficiais em F1000-018B: dissipação térmica, fluxo traseiro, eficiência, arrasto |
-| Motor | potência, torque, eficiência de combustível |
-| ERS/bateria | capacidade de energia, recuperação, potência de descarga |
-| Turbo | resposta, eficiência, geração de calor |
-| Câmbio | eficiência de transmissão, tempo de troca, relações |
-| Escapamento | eficiência do motor, massa, dissipação térmica |
+| Motor | 7 atributos oficiais em F1000-018C: potência, torque, RPM, eficiência de combustível, resposta do acelerador, resistência térmica, geração de calor |
+| ERS/bateria | 7 atributos oficiais em F1000-018C: potência elétrica, capacidade, potência de recuperação, eficiência de recuperação e descarga, resistência térmica, geração de calor |
+| Turbo | 5 atributos oficiais em F1000-018C: pressão, eficiência de compressão, tempo de resposta, resistência térmica, geração de calor |
+| Câmbio | 6 atributos oficiais em F1000-018C: tempo de troca, eficiência de transmissão, capacidade de torque, precisão, resistência térmica, geração de calor |
+| Escapamento | 4 atributos oficiais em F1000-018C: fluxo de gases, contrapressão, dissipação e resistência térmicas |
 | Chassi | massa, rigidez, estabilidade |
 | Suspensão dianteira | aderência, estabilidade em frenagem, controle de pneus |
 | Suspensão traseira | tração, estabilidade, controle de pneus |
@@ -383,7 +383,7 @@ Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanec
 ### Próximas sub-rodadas
 - F1000-018A.1: atributos comuns, prioridades e regras de reparação/biblioteca — concluído.
 - F1000-018B: aerodinâmica e carroceria (5 tipos) — concluído.
-- F1000-018C: unidade de potência e transmissão (5 tipos).
+- F1000-018C: unidade de potência e transmissão (5 tipos) — concluído.
 - F1000-018D: chassi, suspensões, freios e radiadores (5 tipos).
 - F1000-018E: tecnologias adicionais por categoria.
 - F1000-018F: capacidades, testes, fabricação e evolução tecnológica.
@@ -443,7 +443,7 @@ As listas finais expressas pelo criador substituem as alternativas de sete atrib
 - 018B.07: índices de pressão aerodinâmica de 0 a 100, separados por faixa de velocidade quando definidos para a peça.
 - 018B.08: arrasto aerodinâmico 0–100, quanto menor melhor.
 - 018B.09: melhorar determinados atributos pode prejudicar outros.
-- 018B.10: utilizar apenas uma versão de cada componente durante a temporada; não manter versões especializadas alternadas por circuito. Esclarecer se a versão ativa pode ser substituída definitivamente por uma revisão nova durante a temporada ou se permanece bloqueada até o ano seguinte, conciliando a regra com desenvolvimento na temporada atual já aprovado. Não presumir resposta.
+- 018B.10: uma versão ativa por tipo de componente, sem alternância por circuito. F1000-018C.29–30 confirmou substituição definitiva por versão nova durante temporada, aplicável a todos os componentes.
 - 018B.11: permitir ajustar inclinação das asas dianteira e traseira antes das corridas.
 - 018B.12: ar sujo reduz eficiência aerodinâmica ao acompanhar outros carros.
 - 018B.13: vento influencia estabilidade, arrasto e desempenho aerodinâmico.
@@ -459,9 +459,60 @@ As listas finais expressas pelo criador substituem as alternativas de sete atrib
 ### Pendências e propostas
 - Definir faixas de velocidade, equações de contribuição de cada atributo, influência de arrasto, vento, ar sujo, altura e ajustes das asas, limites e resolução dos controles, compromissos entre prioridades e diferenças tecnológicas por categoria.
 - Evitar duplicidade de efeitos entre eficiência, pressão e arrasto. Simular contribuições independentes e agregar para relatório/teste do carro completo; integração no supercomputador não cria bônus de compatibilidade. Refrigeração recebe efeitos dos componentes aprovados.
-- Definir se versão única é por equipe e como tratar substituição de revisão, peças sobressalentes, estoque e projetos durante temporada. Manter regra de não alternar versões especializadas por circuito até esclarecimento.
+- Substituição definitiva de versão confirmada em F1000-018C.29–30. Definir sincronização nos dois carros, sobressalentes, estoque e projetos durante temporada.
 - Definir condições, efeitos e substituição após dano ou falha; não permitir reparação dessas peças. Manter elegibilidade de venda/estudo conforme regras anteriores.
 - Definir quotas e custos de testes em F1000-018F; geometria low-poly é representação visual, não obrigação de executar simulação CFD real (proposta).
+
+## F1000-018C — Unidade de potência e transmissão [APROVADO]
+### Atributos específicos oficiais (29)
+| Componente | Atributos |
+| --- | --- |
+| Motor (7) | Potência máxima (cv); torque máximo (Nm); rotação máxima (RPM); eficiência de combustível (0–100); resposta do acelerador (0–100); resistência térmica (0–100); geração de calor (0–100) |
+| ERS e bateria (7) | Potência elétrica máxima (kW); capacidade de armazenamento (kWh); potência de recuperação (kW); eficiência de recuperação (0–100); eficiência de descarga (0–100); resistência térmica (0–100); geração de calor (0–100) |
+| Turbo (5) | Pressão de sobrealimentação (bar); eficiência de compressão (0–100); tempo de resposta (ms); resistência térmica (0–100); geração de calor (0–100) |
+| Câmbio (6) | Tempo de troca de marcha (ms); eficiência de transmissão (0–100); capacidade máxima de torque (Nm); precisão das trocas (0–100); resistência térmica (0–100); geração de calor (0–100) |
+| Escapamento (4) | Eficiência do fluxo de gases (0–100); contrapressão (0–100); dissipação térmica (0–100); resistência térmica (0–100) |
+Aplicar atributos comuns de F1000-018A.1, sem nota geral. ERS e bateria constituem um único tipo de componente para o catálogo básico.
+### Decisões expressas do criador
+- 018C.01: sete atributos do motor aprovados.
+- 018C.02: sete atributos do ERS e bateria aprovados.
+- 018C.03: cinco atributos do turbo aprovados.
+- 018C.04: seis atributos do câmbio aprovados.
+- 018C.05: quatro atributos do escapamento aprovados.
+- 018C.06: configuração do motor determinada pelo regulamento de cada categoria.
+- 018C.07: componentes contribuem independentemente para os atributos finais, sem índice de compatibilidade.
+- 018C.08: número de marchas definido pelo regulamento da categoria.
+- 018C.09: relações de marcha fixas, determinadas durante o desenvolvimento.
+- 018C.10: limite de rotações fixo, definido pelo motor.
+- 018C.11: cinco níveis de utilização de combustível durante a corrida.
+- 018C.12: cinco níveis independentes de utilização de energia durante a corrida.
+- 018C.13: recuperação automática de energia em frenagens e condições favoráveis.
+- 018C.14: modo ultrapassagem concede energia adicional específica para ultrapassagem, dentro do limite regulamentar. Manter a condição previamente aprovada de distância de até 1 segundo do carro à frente e controles estratégicos associados; detalhes da energia adicional e elegibilidade em F1000-022/023.
+- 018C.15: bateria inicia corrida com 100% de carga.
+- 018C.16: jogador determina combustível inicial antes da corrida.
+- 018C.17: não permitir reabastecimento durante corrida.
+- 018C.18: peso do combustível diminui conforme consumo, influenciando desempenho.
+- 018C.19: simular somente uma temperatura geral da unidade de potência; não criar temperaturas individuais por componente. Atributos térmicos individuais contribuem para o comportamento térmico do conjunto.
+- 018C.20: superaquecimento pode reduzir temporariamente potência e provocar falhas. Isso não altera regra de que desgaste normal não reduz progressivamente desempenho.
+- 018C.21: falhas mecânicas parciais e totais conforme componente.
+- 018C.22: motor reparável.
+- 018C.23: ERS/bateria não reparável.
+- 018C.24: turbo reparável.
+- 018C.25: câmbio reparável.
+- 018C.26: escapamento não reparável.
+- 018C.27: limitar quantidade de unidades utilizadas por piloto por temporada; quotas e quais tipos são abrangidos ainda a definir.
+- 018C.28: testes da unidade de potência via supercomputador; não criar instalação específica adicional para testes de motores.
+- 018C.29: permitir substituir definitivamente versão ativa por projeto novo durante a temporada, sem alternar versões por circuito nem retornar a versões substituídas.
+- 018C.30: aplicar regra de atualização definitiva a todos os componentes do carro. Resolve pendência de F1000-018B.10.
+- 018C.31: geometria low-poly varia conforme evolução e características do projeto.
+- Sem observações adicionais.
+### Consolidação e pendências
+- Reparáveis seguem F1000-018A.1: máximo duas reparações por unidade, recuperação de 15–20% da condição perdida, redução permanente de confiabilidade, custo e tempo. Não reparar ERS/bateria, escapamento nem as cinco peças aerodinâmicas.
+- Uma versão ativa por tipo de componente, com substituição definitiva permitida. Definir se ativação é simultânea nos dois carros, momento de ativação, disponibilidade de sobressalentes e destino de unidades substituídas (proposta: venda ou estudo quando elegível), tratamento de unidades em fabricação e de projetos ainda em desenvolvimento. Não limitar quantidade de atualizações por inferência.
+- Definir configurações, marchas, valores físicos e limites regulamentares por categoria (F1000-018E), incluindo presença de turbo/híbrido, quotas de unidades por piloto, contagem de primeira utilização e troca em caso de dano/lesão, reparos, regras preventivas quando quota esgotada. Não presumir punição ou permitir infração.
+- Definir equações de potência, torque, combustível, energia, temperatura geral e falhas, evitando dupla contagem entre motor, turbo, câmbio e escapamento. Energia adicional de ultrapassagem deve respeitar limites e regras ainda a detalhar (origem, consumo, duração, recarga, frequência e disponibilidade por categoria); não pressupor energia ilimitada.
+- Definir capacidade de tanque, reserva inicial, efeitos de combustível, cinco níveis de controle, limites térmicos e efeitos de superaquecimento, comportamento de falhas e consequências, em F1000-020/022/023/024. Quotas e custos de simulação em F1000-018F.
+- Interface e valores apresentados na rodada são meramente conceituais, não parâmetros técnicos aprovados.
 
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
@@ -473,7 +524,7 @@ As listas finais expressas pelo criador substituem as alternativas de sete atrib
 | F1000-015 | Economia, receitas, patrocínios, despesas e orçamento | APROVADO — 26 decisões e regra de encerramento de contratos na promoção; parâmetros financeiros pendentes |
 | F1000-016 | Empresa, funcionários e instalações | APROVADO — 30 decisões, observações de setor e sede; capacidades e cargos pendentes |
 | F1000-017 | Pilotos, contratos, academia e evolução | APROVADO — 30 decisões; parâmetros operacionais e balanceamento pendentes |
-| F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL — 018A, 018A.1 e 018B: 72 decisões; demais famílias, tecnologias, capacidades e parâmetros pendentes |
+| F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL — 018A, 018A.1, 018B e 018C: 103 decisões; estrutura, tecnologias, capacidades e parâmetros pendentes |
 | F1000-019 | Materiais, estoque, fornecedores e mercado | PARCIAL |
 | F1000-020 | Construção, acerto, homologação e manutenção de carros | PARCIAL |
 | F1000-021 | Treinos, classificação e preparação de corrida | ABERTO |
@@ -495,7 +546,7 @@ As listas finais expressas pelo criador substituem as alternativas de sete atrib
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-018C: definir atributos específicos de motor de combustão, ERS/bateria, turbo, câmbio e escapamento, unidades, efeitos, reparabilidade e regras de funcionamento. Depois F1000-018D–F. Esclarecer atualização de versão aerodinâmica durante temporada e demais pendências. Não interpretar opções pré-selecionadas como aprovação. Manter todas as decisões anteriores.
+F1000-018D: definir atributos específicos de chassi, suspensões dianteira e traseira, freios e radiadores, unidades, efeitos e reparabilidade. Depois F1000-018E–F. A regra de atualização definitiva de versões para todos os componentes foi aprovada em F1000-018C. Não interpretar opções pré-selecionadas como aprovação. Manter todas as decisões anteriores.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -520,3 +571,5 @@ F1000-018C: definir atributos específicos de motor de combustão, ERS/bateria, 
 - v0.11: F1000-018A.1 aprovado (25 decisões); atributos comuns, desempenho constante até falha, reparação de 15–20% da condição perdida (duas vezes, com perda de confiabilidade), biblioteca anual atual/próxima, proibição de utilizar peças de temporadas anteriores e redução de 30–50% no retorno de venda/estudo dessas peças.
 
 - v0.12: F1000-018B aprovado (22 decisões), com listas finais de 5 atributos da asa dianteira e 6 do assoalho. Total 25 atributos específicos; contribuições independentes, uma versão por temporada, nenhuma reparação de peças aerodinâmicas, testes de túnel apenas no carro completo e simulação individual/integrada por supercomputação. Atualização definitiva de versão durante temporada permanece em aberto.
+
+- v0.13: F1000-018C aprovado (31 decisões, sem observações); 29 atributos específicos, cinco níveis independentes de combustível/energia, temperatura geral, reparação de motor/turbo/câmbio, limites de unidades por piloto e substituição definitiva de versões em todos os componentes.
