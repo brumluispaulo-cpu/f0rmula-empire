@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.9 | 06/12/2026 | Fase: concepção**
+**Versão 0.10 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.9 acumula as decisões aprovadas até F1000-017, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.10 acumula as decisões aprovadas até F1000-018A, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -80,7 +80,7 @@ Atributos são medidas que descrevem o efeito técnico de cada projeto, e não a
 | Suspensão traseira | tração, estabilidade, controle de pneus |
 | Freios | potência de frenagem, resistência térmica, modulação |
 | Radiadores | capacidade de refrigeração, arrasto, massa |
-Atributos transversais propostos: confiabilidade, durabilidade, peso, custo e compatibilidade (conforme aplicável). Distinguir projeto/versão, unidade fabricada, condição atual e homologação. Escalas e fórmulas ainda abertas. Proposta: desempenho final emerge da combinação de peças, acerto, piloto, pista e condições ambientais, não apenas de uma nota média.
+Atributos transversais ainda propostos, não aprovados; discutir individualmente em F1000-018A.1. F1000-018A aprovou escala 0–100 para atributos qualitativos, unidades físicas reais e ausência de nota geral. Distinguir projeto/versão, unidade fabricada, condição atual e homologação. Escalas e fórmulas ainda abertas. Proposta: desempenho final emerge da combinação de peças, acerto, piloto, pista e condições ambientais, não apenas de uma nota média.
 
 ## F1000-006 — Pesquisa, engenharia e fabricação [DEFINIDO/PENDENTE]
 - Pesquisa própria só com centro de pesquisa habilitado para a peça.
@@ -94,9 +94,9 @@ Atributos transversais propostos: confiabilidade, durabilidade, peso, custo e co
 
 ### Destinação de peças fabricadas [DEFINIDO]
 - Vender para gerar receita.
-- Desmontar e estudar: dedicar tempo dos engenheiros em troca de experiência. Enquanto estudam, não estão disponíveis para desenvolvimento concorrente que exija seu tempo. Desmontagem consome a unidade (interpretação a validar quanto a eventual recuperação de materiais).
+- Desmontar e estudar: dedicar tempo dos engenheiros em troca de experiência. Enquanto estudam, não estão disponíveis para desenvolvimento concorrente que exija seu tempo. Desmontagem consome a unidade, sem recuperar materiais, e só se aplica a peças fabricadas pela própria equipe; experiência nos atributos técnicos relacionados (F1000-018A).
 - Guardar no estoque para substituição de peças desgastadas. Instalar no carro é a destinação operacional implícita.
-- ABERTO: preços, compradores, duração de estudo, especialidade e quantidade de engenheiros, experiência adquirida, elegibilidade de peças usadas/danificadas, recuperação de materiais, rastreabilidade, estoque mínimo.
+- ABERTO: preços, compradores, duração de estudo, especialidade e quantidade de engenheiros, experiência adquirida, elegibilidade de peças próprias usadas/danificadas, rastreabilidade, estoque mínimo.
 - O criador solicitou discussão exclusiva posterior das estruturas de pesquisa e da equipe; níveis, especialidades e custos não foram aprovados.
 
 ## F1000-007 — Materiais e compósitos [DEFINIDO]
@@ -347,6 +347,47 @@ Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanec
 - Salários, bônus, multas, critérios de propostas e transferências; não presumir renovação automática, quantidade de sessões de treinamento ou limites por atributo além de 0–100.
 - Atributos de pilotos detalhados no motor de corrida em F1000-022/023; tabelas de custos e capacidades em F1000-015/016 e balanceamento F1000-029.
 
+## F1000-018A — Regras gerais de engenharia [APROVADO COM PENDÊNCIAS]
+### Decisões expressas do criador
+- 018A.01: cada desenvolvimento gera somente uma peça física.
+- 018A.02: permitir fabricar novas unidades de projetos existentes.
+- 018A.03: unidades do mesmo projeto podem apresentar atributos diferentes.
+- 018A.04: discutir cada atributo comum separadamente; os oito atributos anteriormente sugeridos não foram aprovados em conjunto.
+- 018A.05: atributos qualitativos de 0 a 100 e unidades reais para peso, potência e demais grandezas físicas.
+- 018A.06: não possuir nota geral de qualidade; avaliar atributos individuais.
+- 018A.07: distribuir 100 pontos entre objetivos técnicos.
+- 018A.08: permitir novas versões de projetos anteriores, respeitando a biblioteca anual.
+- 018A.09: código de projeto, revisão e número de série individual.
+- 018A.10: desenvolvimento para temporada atual ou seguinte.
+- 018A.11: testes opcionais, melhorando conhecimento e possibilidade de revisão.
+- 018A.12: resultados combinam conhecimento técnico e possibilidade de melhoria.
+- 018A.13: permitir revisar antes da fabricação, consumindo tempo e recursos.
+- 018A.14: projetos podem apresentar resultados inferiores aos esperados.
+- 018A.15: cancelamento com recuperação parcial de recursos.
+- 018A.16: simultaneidade limitada pela capacidade dos centros e engenheiros disponíveis.
+- 018A.17: especialistas têm vantagens nos componentes de sua área.
+- 018A.18: desmontagem para estudo concede experiência nos atributos técnicos relacionados à peça.
+- 018A.19: apenas componentes fabricados pela própria equipe podem ser estudados; componentes comprados de fabricantes externos não são elegíveis.
+- 018A.20: desmontagem não recupera materiais, somente experiência.
+- 018A.21: permitir fabricação em lotes de várias unidades do mesmo projeto.
+- 018A.22: observação final "Projetos antigos - manter só do ano" substitui a alternativa selecionada de biblioteca completa de projetos reproduzíveis. Biblioteca de produção limitada ao ano.
+- 018A.23: preservar experiência dos engenheiros mesmo quando projetos se tornam obsoletos.
+- 018A.24: reparação de determinadas peças mediante custo e tempo; observação final "Reparação de componentes - permitido, mas repara só 15 a 20". Unidade e regra de aplicação ainda não explicitadas.
+- 018A.25: dados técnicos de componentes adversários estimados por observação e desempenho.
+### Interpretações propostas, a confirmar
+- Cada desenvolvimento concluído gera um registro de projeto e uma unidade física inicial; reproduções posteriores usam o projeto sem reiniciar o desenvolvimento. Definir momento e custo da primeira fabricação, consumo de materiais e capacidade fabril. Não confundir unidade inicial com lote.
+- Biblioteca de fabricação mantém projetos da temporada atual e preserva os destinados à temporada seguinte, para compatibilizar 018A.10 e 018A.22; projetos de temporadas encerradas permanecem apenas em histórico não reproduzível, conforme histórico completo aprovado. Definir transição, peças antigas já fabricadas e revisões de projetos anteriores.
+- Interpretar reparação de 15 a 20 como recuperação de 15 a 20 pontos percentuais de condição física por reparação, limitada a 100; unidade ainda a confirmar. Proposta: limite de reparações por unidade e não alterar atributos originais de engenharia. Definir elegibilidade, custo, prazo, condição mínima e efeitos sobre confiabilidade/durabilidade.
+- Cancelamento: definir percentuais e quais recursos ainda podem ser recuperados; tempo decorrido não é restituível (proposta).
+- Não impor nota geral de qualidade nem escala genérica única; definir separadamente qualidade de fabricação (se usada, sem agregar atributos), confiabilidade, durabilidade, peso, condição, complexidade, custo e geração tecnológica; atributos específicos serão discutidos por família. Definir os objetivos que recebem os 100 pontos, efeitos e limites.
+### Próximas sub-rodadas
+- F1000-018A.1: atributos comuns, prioridades e regras de reparação/biblioteca.
+- F1000-018B: aerodinâmica e carroceria (5 tipos).
+- F1000-018C: unidade de potência e transmissão (5 tipos).
+- F1000-018D: chassi, suspensões, freios e radiadores (5 tipos).
+- F1000-018E: tecnologias adicionais por categoria.
+- F1000-018F: capacidades, testes, fabricação e evolução tecnológica.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -357,7 +398,7 @@ Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanec
 | F1000-015 | Economia, receitas, patrocínios, despesas e orçamento | APROVADO — 26 decisões e regra de encerramento de contratos na promoção; parâmetros financeiros pendentes |
 | F1000-016 | Empresa, funcionários e instalações | APROVADO — 30 decisões, observações de setor e sede; capacidades e cargos pendentes |
 | F1000-017 | Pilotos, contratos, academia e evolução | APROVADO — 30 decisões; parâmetros operacionais e balanceamento pendentes |
-| F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL |
+| F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL — 018A: 25 decisões; atributos comuns e específicos, reparação e parâmetros pendentes |
 | F1000-019 | Materiais, estoque, fornecedores e mercado | PARCIAL |
 | F1000-020 | Construção, acerto, homologação e manutenção de carros | PARCIAL |
 | F1000-021 | Treinos, classificação e preparação de corrida | ABERTO |
@@ -379,7 +420,7 @@ Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanec
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-018: engenharia, pesquisa, testes, fabricação e atributos de componentes. Dividir a discussão em sub-rodadas, começando pela estrutura comum dos atributos, ciclo de desenvolvimento, qualidade, diferenças entre projeto e unidade fabricada e testes; depois definir individualmente cada família e peça. Não interpretar opções pré-selecionadas como aprovação. Manter todas as decisões anteriores.
+F1000-018A.1: discutir cada atributo comum separadamente, prioridades, reparação e biblioteca anual. Depois F1000-018B–F conforme famílias, tecnologias e capacidades. Não interpretar opções pré-selecionadas como aprovação. Manter todas as decisões anteriores.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -398,3 +439,5 @@ F1000-018: engenharia, pesquisa, testes, fabricação e atributos de componentes
 - v0.8: F1000-016 aprovado (30 decisões); dez níveis de instalações, sete centros, seis departamentos, contratação por setor e alocação automática, atributos individuais sem nível geral, ausência de moral, patrimônio preservado, contratos de pessoal mantidos na promoção e sede fixa sem vantagens econômicas. Observações finais prevalecem sobre alternativas conflitantes.
 
 - v0.9: F1000-017 aprovado (30 decisões, sem observações), incluindo 16 atributos, potencial individual estimado, envelhecimento, contratos, lesões, fadiga e recuperação, experiência por pista, academia, competições juvenis, prioridade contratual, transferências e histórico.
+
+- v0.10: F1000-018A aprovado (25 decisões), com observações finais: projetos antigos apenas do ano; reparação de 15 a 20 (unidade a confirmar). Atributos comuns não aprovados em conjunto; serão discutidos individualmente. Estudo limitado a fabricação própria, sem recuperar materiais.
