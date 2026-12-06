@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.35 | 06/12/2026 | Fase: concepção**
+**Versão 0.36 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.35 acumula as decisões aprovadas até F1000-030, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.36 acumula as decisões aprovadas até F1000-031A, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -173,7 +173,7 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 ### Interpretações e propostas não aprovadas
 - Contabilizar o ponto de volta mais rápida também para o campeonato de construtores. Com essa hipótese e sem pontos adicionais, máximos de 624 pontos por piloto e 1.056 por equipe em 24 corridas; 102 pontos distribuídos por corrida.
 - Manter quantitativos aprovados (F3000: 16; F2000: 14; F1000: 12) mediante trocas de vagas. Avaliar as promoções/rebaixamentos na transição de temporada; não está definida a quantidade máxima de trocas nem o tratamento de várias promoções simultâneas.
-- Primeiro ciclo: temporadas 1–5 com o regulamento inicial; anúncio na temporada 5 e novo regulamento na temporada 6; próximo anúncio na 10 e mudança na 11. Marco inicial da contagem ainda a confirmar.
+- Primeiro ciclo: temporadas 1–5 com o regulamento inicial; anúncio na temporada 5 e novo regulamento na temporada 6; próximo anúncio na 10 e mudança na 11. Marco inicial confirmado em 031A.24.
 - Validar automaticamente projetos, instalações e despesas sujeitas ao teto antes de executar operações incompatíveis. Componente legal fabricado fica imediatamente liberado. Não confundir liberação automática com permissão de usar peças incompatíveis. Não há sistema de trapaça regulamentar planejado. Alcance da proibição sobre incidentes, erros de pilotos, limites de pista e penalidades esportivas deverá ser confirmado em F1000-024.
 ### Pendências de implementação conceitual
 - Diferenças tecnológicas concretas, limites e peças por categoria (F1000-018/020).
@@ -756,7 +756,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - 020.04: rebaixamento reduz 20% dos atributos técnicos dos engenheiros, assim como promoção (redução relativa).
 - 020.05: dois carros permanentes vinculados às posições dos pilotos titulares; não construir carros completos adicionais.
 - 020.06: jogador escolhe individualmente os componentes de cada carro; sem montagem automática.
-- 020.07: registrar somente modelo e versão dos componentes na montagem. Para conciliar com regras aprovadas de condição, quilometragem, reparações e quotas por unidade, manter identificador interno único da peça sem exigir administração de número de série na interface de montagem (interpretação explicitada, a confirmar se também pretende remover identificação interna).
+- 020.07: registrar somente modelo e versão dos componentes na montagem. Para conciliar com regras aprovadas de condição, quilometragem, reparações e quotas por unidade, manter identificador interno único da peça sem exigir administração de número de série na interface de montagem (interpretação explicitada, confirmado em 031A.16).
 - 020.08: jogador autoriza cada substituição.
 - 020.09: substituições exigem tempo conforme tipo de componente.
 - 020.10: montagem/substituição sem custo adicional, considerando salários; reparação mantém custo e tempo aprovados anteriormente.
@@ -1224,7 +1224,7 @@ Todos os valores em dólares do jogo, base da primeira temporada.
 | 9 | 20.000 | 60.000 | 160.000 |
 | 10 | 10.000 | 30.000 | 80.000 |
 ### Pendências e conciliação
-- F1000-029B.24 confirma referência de investidores multiplicada por 3 na F2000 e por 8 na F1000, adaptando metas aos grids. Fórmula de ofertas e metas superiores ainda a definir.
+- F1000-029B.24 confirma referência de investidores multiplicada por 3 na F2000 e por 8 na F1000, adaptando metas aos grids. Metas superiores confirmadas em 031A.03; fórmula de ofertas pendente.
 - Receita bruta inicial F3000 com todos os sete espaços preenchidos e transmissão: $18,6/23,6/28,6/33,6/38,6 milhões conforme investidor, antes de custos, multas e premiações; calendário de pagamento pode variar. Capacidade efetiva de atingir teto depende de despesas fora do teto e compromissos. Validar no balanceamento integrado.
 - Definir ofertas, multiplicadores, pagamentos e metas de contratos multianuais, acertos proporcionais em transições, indexação de receitas/contratos, juros de mora, projeção de receita e solvência.
 - Definir contabilização de compromissos e despesas obrigatórias para prevenir ultrapassagem de teto, classificação de despesas não listadas, custos de instalações, salários, desenvolvimento, fabricação, materiais, testes e reparações. Não reduzir arbitrariamente despesas obrigatórias já assumidas.
@@ -1705,6 +1705,54 @@ Valores salariais de referência em dólares da primeira temporada.
 - Os exemplos apresentados em F1000-030 não constituem aprovação individual, catálogo criado ou verificação de marcas. A criação do catálogo foi delegada; conteúdo concreto permanece pendente. Nomes novos das categorias ainda não definidos. Não copiar marcas, identidades pessoais ou traçados de referência; verificar originalidade, direitos e permissões antes de publicar. Nenhuma pesquisa de marcas, avaliação jurídica ou licença realizada nesta rodada.
 - Fase seguinte: F1000-031 auditoria e compatibilização do GDD, incluindo pendências matemáticas e operacionais; não declarar documento final antes da aprovação integral. Nenhuma programação iniciada.
 
+## F1000-031A — Auditoria e compatibilização operacional [APROVADO]
+### Decisões expressas
+- 031A.01: reservar margem do teto para despesas regulamentadas obrigatórias e compromissos assumidos até encerramento da temporada.
+- 031A.02: bloquear novos investimentos que excedam caixa disponível ou margem regulamentar após compromissos; distinguir reserva de despesa efetivamente realizada, sem dupla contagem.
+- 031A.03: metas dos investidores adaptadas ao grid conforme tabela aprovada abaixo.
+- 031A.04: valores de contratos vigentes fixos até vencimento; inflação aplicada às novas ofertas.
+- 031A.05: receita projetada para empréstimos considera apenas receitas contratuais garantidas da temporada, excluindo empréstimos e premiações futuras incertas.
+- 031A.06: limite de 30% da receita elegível calculado sobre saldo devedor agregado de empréstimos.
+- 031A.07: prazo de 90 dias de recuperação começa quando obrigação vencida deixa de ser paga, não por caixa zerado isoladamente.
+- 031A.08: jogador na categoria inicial tem carreira encerrada se não regularizar insolvência em 90 dias.
+- 031A.09: nas categorias superiores, priorizar rebaixamento financeiro no fim da temporada quando houver possibilidade de recuperação na inferior e substituição elegível; se inviável, encerrar carreira do jogador. Definir tratamento entre expiração do prazo e fechamento do ano.
+- 031A.10: adversários com insolvência persistente permanecem em recuperação supervisionada, reduzem despesas e reestruturam dívidas, sem capital gratuito nem falência definitiva.
+- 031A.11: priorizar equipes financeiramente inelegíveis sobre último colocado esportivo para rebaixamento, respeitando vagas e limite de uma promoção por transição.
+- 031A.12: desempate de promoção por pontos de acesso, melhor posição na última temporada, maior pontuação de construtores nessa temporada e identificador estável em último caso.
+- 031A.13: reserva financeira de promoção é caixa próprio livre de obrigações vencidas e compromissos imediatos, sem novos empréstimos para cumprir reserva.
+- 031A.14: disponibilizar imediatamente instalações adquiridas durante criação da equipe; proibir desenvolvimento/testes antes de iniciar calendário.
+- 031A.15: montagem inicial antes do calendário permitida, respeitando estoque e componentes necessários.
+- 031A.16: identificador único interno por unidade física, interface mostra apenas modelo e versão.
+- 031A.17: desenvolvimento e fabricação antecipados para temporada seguinte permitidos, com identificação de temporada de destino; proibir uso antecipado em sessões oficiais.
+- 031A.18: peças de temporadas encerradas permanecem para venda ou estudo quando elegível, proibido uso esportivo.
+- 031A.19: bloquear compras/operações que gerem excedente de almoxarifado; entregas contratuais aguardam capacidade.
+- 031A.20: impedir atividades simultâneas incompatíveis do mesmo profissional; respeitar departamento, capacidade e disponibilidade.
+- 031A.21: progresso de atividades por horas simuladas efetivamente transcorridas, inclusive dias de corrida e períodos gerenciais.
+- 031A.22: avanço de três dias interrompido em evento obrigatório; contar somente tempo efetivamente transcorrido.
+- 031A.23: quinta preparação; sexta dois treinos livres; sábado classificação; domingo corrida.
+- 031A.24: regulamento inicial temporadas 1–5, anúncio na temporada 5, aplicação na 6, repetindo ciclos quinquenais.
+- 031A.25: após classificação, bloquear alterações de desempenho, permitindo apenas substituições emergenciais regulamentares e ajustes necessários por segurança.
+- 031A.26: IA decide administração mensalmente; executa compromissos e decisões esportivas nas datas necessárias.
+- 031A.27: adversários controlam orçamento, materiais e capacidade produtiva agregados, sem estoque individual detalhado ou recursos ilimitados.
+- 031A.28: ao transitar de categoria, ativar simulação detalhada da nova categoria a partir dos estados agregados preservados, mantendo resultados e histórico.
+- 031A.29: save manual entre sessões e durante gerenciamento, nunca durante sessões esportivas ativas, mesmo pausadas. Autosave somente após corrida.
+- 031A.30: encerrar temporada em sequência consistente: classificação, premiações, multas, bônus, envelhecimento, transições, novos contratos e abertura da próxima temporada.
+- Observações: nenhuma.
+### Metas dos investidores
+| Perfil | F3000 (16 equipes) | F2000 (14) | F1000 (12) |
+| --- | ---: | ---: | ---: |
+| Conservador | 12º | 11º | 9º |
+| Moderado | 9º | 8º | 7º |
+| Competitivo | 6º | 5º | 5º |
+| Ambicioso | 3º | 3º | 2º |
+| Elite | 1º | 1º | 1º |
+### Conciliação e pendências
+- Decisões desta rodada prevalecem sobre propostas/pendências anteriores conflitantes. Não revogar regras de custos, capacidades, quotas, proibição de filas, validade de peças, redução técnica, proteção de saves ou dificuldade única.
+- Detalhar fórmulas e critérios de implementação: projeção de compromissos e reservas em caixa/teto, classificação das despesas restantes, rastreamento de origem do caixa próprio, recuperação de insolvência e elegibilidade após prazo, prioridade entre múltiplos insolventes, transições simultâneas e preenchimento de vagas, sem criar recursos gratuitos.
+- Definir reserva de espaço para devolução de peças e fabricação, inclusive estoque cheio e substituição emergencial; fila apenas de entregas contratuais aguardando espaço, não fila de fabricação.
+- Definir recursos/atributos iniciais, horário exato das sessões, atividades bloqueadas durante sessões, regras de segurança e troca de componentes, escalonamento de horas, calendário das revisões e cronologia da virada anual. Não permitir avanço de tempo gratuito na preparação inicial.
+- F1000-031B deve resolver critérios matemáticos pendentes e estabelecer equações iniciais verificáveis, respeitando parâmetros aprovados. F1000-031C revisará catálogos e pendências antes da aprovação integral. Não iniciar programação antes de aprovação integral.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -1728,7 +1776,7 @@ Valores salariais de referência em dólares da primeira temporada.
 | F1000-028 | Salvamento, continuidade, configurações e acessibilidade | APROVADO — 26 decisões; offline, 5 carreiras, saves locais |
 | F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | APROVADO — 211 decisões conceituais; testes e equações finais pendentes |
 | F1000-030 | Identidade autoral e avaliação de licenças | APROVADO — 25 decisões; catálogos e verificações ainda pendentes |
-| F1000-031 | Aprovação integral do GDD | ABERTO — auditoria e compatibilização pendentes |
+| F1000-031 | Aprovação integral do GDD | PARCIAL — 031A aprovado (30 decisões); 031B–C pendentes |
 | F1000-032 | Recorte de versões, tecnologia e plano de desenvolvimento | BLOQUEADO até aprovação integral |
 
 ## Referências de inspiração
@@ -1737,7 +1785,7 @@ Valores salariais de referência em dólares da primeira temporada.
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-031: auditoria e compatibilização do GDD; identificar conflitos, decisões superadas, parâmetros e fórmulas pendentes, aprovar resoluções antes da aprovação integral. Depois F1000-032 arquitetura e planejamento de versões. Catálogos delegados e verificação de ativos pendentes; não iniciar programação antes da aprovação integral. Não interpretar opções pré-selecionadas como aprovação.
+F1000-031B: compatibilização matemática de engenharia, progressão, economia e motor esportivo; resolver equações iniciais, unidades, limites, probabilidades e critérios de cálculo, com testes futuros. Depois 031C revisão final e aprovação integral; 032 planejamento técnico e versões. Catálogos e verificação de ativos pendentes. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -1808,3 +1856,5 @@ F1000-031: auditoria e compatibilização do GDD; identificar conflitos, decisõ
 - v0.34: F1000-029F aprovado (26 decisões, sem observações); Android 10, RAM do aparelho 4 GB, APK até 250 MB, RAM do jogo até 600 MB, 30/60 FPS, avanço até 3 s, corrida delegada até 5 s, carreira de 30 temporadas até 50 MB incluindo cópias, cinco perfis e investidores, 100+ simulações, testes até 100 temporadas, sementes reproduzíveis, três faixas Android, critérios de qualidade e aprovação de ajustes. F1000-029 concluído conceitualmente com 211 decisões; sem testes empíricos nem programação.
 
 - v0.35: F1000-030 aprovado (25 decisões); nome provisório Fórmula 1000, novas denominações fictícias das categorias, identidades inspiradas nas reais com diferenciação e verificação, países/cidades reais, 48 circuitos permanentes inspirados em reais com traçados próprios, 15 investidores/60 patrocinadores/12 fornecedores/15 fabricantes/3 pneus, catálogos separados e ativos próprios/licenciados. Catálogos, nomes definitivos e verificações pendentes; sem programação.
+
+- v0.36: F1000-031A aprovado (30 decisões, sem observações); reserva do teto e bloqueio de despesas, metas adaptadas, contratos fixos, empréstimos, insolvência e rebaixamento, preparação inicial, IDs internos, antecipação e validade de componentes, estoque, disponibilidade de profissionais, horas e calendário, parc fermé, IA agregada, saves e ordem anual. 031B–C pendentes; sem programação.
