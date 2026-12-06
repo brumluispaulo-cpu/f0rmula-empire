@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.3 | 06/12/2026 | Fase: concepção**
+**Versão 0.4 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.3 acumula as decisões aprovadas até F1000-011, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.4 acumula as decisões aprovadas até F1000-012, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -125,14 +125,42 @@ Menu principal; durante a partida: estrutura da empresa; quadro de funcionários
 PROPOSTA: painel inicial e calendário, caixa de mensagens, campeonato, finanças, mercado, estoque, telemetria e relatórios, configurações, ajuda. Corrida: mapa, classificação, gaps, voltas, clima, alertas, pneus, condição das peças, energia, combustível, fadiga e comandos.
 ABERTO: navegação, hierarquia, filtros, acessibilidade, resoluções, idiomas, controle de tempo e alertas.
 
-## F1000-011 — Registro de temas a definir integralmente
+## F1000-012 — Modo carreira [APROVADO]
+Decisões expressas do criador:
+- 012.01: criar uma equipe do zero; entrada obrigatória na Fórmula 3000.
+- 012.02: jogador é proprietário e diretor.
+- 012.03: escolher diferentes investidores iniciais.
+- 012.04: infraestrutura inicial variável conforme investimento inicial.
+- 012.05: personalização de nome, país, cores, logotipo e pintura dos carros.
+- 012.06: escolher país da sede, com vantagens e desvantagens.
+- 012.07: dificuldade única.
+- 012.08: reputação dinâmica conforme resultados e histórico.
+- 012.09: crise financeira permite empréstimos, venda de ativos e recuperação financeira.
+- 012.10: falência definitiva implica game over quando não houver possibilidade de recuperação.
+- 012.11: objetivos livres com metas de investidores e patrocinadores.
+- 012.12: pilotos e funcionários envelhecem, evoluem e se aposentam; novos profissionais surgem.
+- 012.13: tutorial interativo opcional.
+- 012.14: histórico completo de temporadas, pilotos, peças, resultados e finanças.
+- Carreira com temporadas ilimitadas (F1000-011).
+### Metas contratuais [DEFINIDO]
+Investidores e patrocinadores oferecem investimentos maiores de acordo com a posição que o jogador se compromete a alcançar no campeonato. Não cumprir a meta gera multa progressiva. A fórmula, teto, vencimento, frequência de cobrança, possibilidade de renegociação, tipos de investimento, contrapartidas e distinção entre investidores e patrocinadores serão discutidos no F1000-015. Não tratar exemplos de valores ou percentuais como definitivos.
+### Propostas ainda não aprovadas
+- Fluxo inicial: identidade, sede, investidores, infraestrutura, funcionários, pilotos, fornecimento, preparação do carro e pré-temporada.
+- Dificuldade emergente das condições iniciais e decisões, sem seletor de níveis.
+- Multa baseada na diferença entre posição prometida e alcançada, podendo também repercutir na reputação e nas ofertas futuras.
+- Modelo meramente ilustrativo de multa: min(80%, 2,5% × d × (d+1)), onde d = max(0, posição final - meta). Não aprovado; base e parâmetros sujeitos a discussão. 
+- Estados de saúde financeira, crise, insolvência e recuperação, com eventual rebaixamento antes de falência quando aplicável; gatilhos não definidos.
+- Escolher país/nacionalidade da equipe e localização da sede; decidir se são campos independentes em rodada futura.
+- ABERTO: valores e condições dos investidores, aquisição ou locação de imóveis, mapa de vantagens por país, critérios de reputação, limites de empréstimos, insolvência e falência, escopo do tutorial e formato do histórico. Definições detalhadas nos módulos correspondentes.
+
+## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
 | F1000-011 | Campeonato: hierarquia, acesso, categorias e equipes | APROVADO — 10 decisões; detalhes de vagas/rebaixamento em F1000-013 |
-| F1000-012 | Carreira, início da partida, objetivos, dificuldade e derrota | PARCIAL — entrada na F3000 e temporadas ilimitadas aprovadas |
+| F1000-012 | Carreira, início da partida, objetivos, dificuldade e derrota | APROVADO — 14 decisões; detalhes nos módulos correspondentes |
 | F1000-013 | Regulamento esportivo e técnico de cada categoria | PARCIAL — mudanças periódicas, promoção e rebaixamento definidos em princípio |
 | F1000-014 | Circuitos, calendário, setores e logística | ABERTO |
-| F1000-015 | Economia, receitas, patrocínios, despesas e orçamento | ABERTO |
+| F1000-015 | Economia, receitas, patrocínios, despesas e orçamento | PARCIAL — metas contratuais, investimento variável e multas progressivas definidos em princípio |
 | F1000-016 | Empresa, funcionários e instalações | PARCIAL |
 | F1000-017 | Pilotos, contratos, academia e evolução | PARCIAL |
 | F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL |
@@ -157,10 +185,12 @@ ABERTO: navegação, hierarquia, filtros, acessibilidade, resoluções, idiomas,
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-012: modo carreira — criação ou aquisição/gestão de equipe existente, capital e ativos iniciais, personalização, objetivos, reputação, dificuldade, crise financeira, continuidade/derrota e tutorial. Não reabrir entrada obrigatória na F3000 nem duração ilimitada. Em F1000-013 resolver vagas, rebaixamento e regulamento. Depois discutir separadamente componentes/atributos e infraestrutura/equipe. Não interpretar opções pré-selecionadas como aprovação.
+F1000-013: regulamento esportivo e técnico — vagas, promoção, rebaixamento, pontuação das corridas, fins de semana, diferenças entre categorias, mudanças de regras e mecanismos de preenchimento do grid. Manter decisões aprovadas. F1000-015 deverá detalhar investimentos e multas. Componentes/atributos e infraestrutura/equipe em rodadas separadas. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
 - v0.2: identidade fictícia de equipes e pilotos, promoção por 50 pontos de acesso (25/15/5), venda/estudo/estoque de componentes, fornecimento anual e ofertas de compósitos, mistura de classes na fabricação; separação das futuras rodadas de atributos e infraestrutura.
 
 - v0.3: F1000-011 aprovado integralmente (10 respostas, sem observações): hierarquia 3000/2000/1000; promoção opcional; pontos zerados; encerramento da participação anterior; rebaixamento por problemas financeiros/esportivos; início obrigatório na F3000; mesmas regras de promoção para IA; 12/14/16 equipes; temporadas ilimitadas; mudanças técnicas/esportivas periódicas. Critérios de vagas e rebaixamento ficam em F1000-013.
+
+- v0.4: F1000-012 aprovado (14 decisões), com observação expressa de investimentos vinculados à meta de posição e multa progressiva pelo descumprimento.
