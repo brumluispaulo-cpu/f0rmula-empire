@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.20 | 06/12/2026 | Fase: concepção**
+**Versão 0.21 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.20 acumula as decisões aprovadas até F1000-021, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.21 acumula as decisões aprovadas até F1000-022, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -37,11 +37,11 @@ Manager de automobilismo combinado com simulador estratégico de corridas. O jog
 
 ## F1000-004 — Corridas e estratégia [DEFINIDO/PENDENTE]
 ### Controles individuais
-Definir utilização de pneus, agressividade, consumo de combustível, uso de energia, estratégia de ultrapassagem; priorizar tentativa ou conservar. PROPOSTA: cinco níveis para cada controle de consumo/agressividade, três para prioridade de ultrapassagem, planos de boxes manuais ou pré-programados.
+F1000-018C e F1000-022 aprovam cinco níveis independentes de agressividade, pneus, combustível e energia por piloto (energia somente onde aplicável), prioridade de ultrapassagem agressiva/conservadora e comandos imediatos, inclusive em pausa.
 ### Modo ultrapassagem
 Quando o carro estiver até um segundo atrás do carro da frente, habilitar modo de ultrapassagem com energia adicional disponível para acelerar. O jogador poderá configurar aumento de agressividade, uso de pneus e combustível quando o modo entrar em ação; uso de energia também é um parâmetro estratégico. Não confundir capacidade de liberar energia com recarga ilimitada: origem, capacidade, recuperação, condições de ativação e encerramento ainda serão decididas.
 PROPOSTA: perfil normal e perfil de ultrapassagem separados por piloto, com retorno automático ao perfil normal quando o modo encerrar.
-ABERTO: pontos de detecção, zonas de ativação, duração, defesa, tráfego, vácuo, ar sujo, retardatários, ordens de equipe, regras de combustível e energia, limites de risco, IA e equações de ultrapassagem.
+F1000-022 aprova ativação automática até 1 segundo, duração fixa por ativação, possibilidade em qualquer setor, defesa automática, ausência de vácuo, redução fixa por ar sujo, ordens de equipe e passagem facilitada por retardatários. Duração exata, reativação, alcance e magnitude de efeitos e equações pendentes.
 ### Pneus
 DEFINIDO: regras inspiradas nos pneus da F1. Referência operacional: macio (vermelho), médio (amarelo), duro (branco), intermediário (verde), chuva intensa (azul); regra geral de dois compostos diferentes de pista seca quando não utilizados pneus de chuva/intermediários. Exceções, estoque, alocações, devoluções e regras por categoria ainda a detalhar. PROPOSTA: temperatura, pressão, desgaste, faixa ideal, histórico por jogo de pneus, perda de ritmo, aquecimento, aderência e risco de falhas.
 ### Clima
@@ -319,7 +319,7 @@ A observação original F1000-015 dizia todos os contratos; a decisão posterior
 - 017.12: salário mensal e bônus por desempenho.
 - 017.13: rescisão antecipada mediante multa.
 - 017.14: contratar pilotos de equipes rivais mediante rescisão quando aplicável.
-- 017.15: reserva pode substituir titulares; F1000-021.12 restringe treinos livres oficiais aos titulares. Participação do reserva em testes de pré-temporada pendente.
+- 017.15: reserva pode substituir titulares; F1000-021.12 restringe treinos livres oficiais aos titulares e F1000-022 confirma substituição para todo o final de semana, assumindo temporariamente posição titular. Testes de pré-temporada pendentes.
 - 017.16: lesões por acidentes e períodos de recuperação.
 - 017.17: fadiga durante corrida influenciada por agressividade, resistência física, clima e circuito.
 - 017.18: recuperação progressiva entre corridas conforme descanso e treinamento.
@@ -805,7 +805,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - 021.09: classificação em tempo real pausável, aceleração ou simulação completa.
 - 021.10: velocidades 1x, 2x, 4x, 8x.
 - 021.11: somente três programas de treino: configuração, classificação e corrida; coleta de dados de pneus, combustível, energia e componentes integrada a esses programas, sem programas adicionais.
-- 021.12: somente titulares nos treinos livres. Revoga autorização genérica anterior de reserva nos treinos (017.15) para treinos livres oficiais; reserva continua substituto de titular, participação em testes de pré-temporada a definir.
+- 021.12: somente titulares nos treinos livres; F1000-022 esclarece que reserva inscrito como substituto para o final de semana inteiro assume posição titular, sem alternância por sessão. Testes de pré-temporada pendentes.
 - 021.13: alterações de configuração durante treinos permitidas com carro nos boxes.
 - 021.14: apresentar estimativa percentual de conhecimento do acerto.
 - 021.15: acerto ideal varia por piloto, carro, circuito e clima.
@@ -830,6 +830,51 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - Definir quotas de pneus e regras de devolução/uso em F1000-023; lock de acerto após classificação conforme 020.26.
 - Definir operação de avanço de três dias em interrupções, progresso de projetos por tempo transcorrido, eventos simultâneos e calendário.
 
+## F1000-022 — Motor de simulação das corridas [APROVADO]
+### Decisões expressas do criador
+- 022.01: calcular continuamente desempenho e posição de todos os carros.
+- 022.02: cada um dos cinco setores tem exigências técnicas próprias; sem subdivisões internas adicionais.
+- 022.03: ritmo combina atributos do carro e piloto, configuração, clima, estratégia e condições atuais.
+- 022.04: pequenas variações controladas entre voltas, influenciadas pela consistência.
+- 022.05: velocidades 1x, 2x, 4x e 8x.
+- 022.06: permitir pausar a qualquer momento e alterar estratégias.
+- 022.07: permitir delegar corrida inteira à equipe.
+- 022.08: cinco níveis independentes de agressividade por piloto.
+- 022.09: cinco níveis independentes de utilização de pneus por piloto.
+- 022.10: largada depende de reflexos, tração, pneus e condições da pista.
+- 022.11: modo ultrapassagem disponível até um segundo do carro à frente, respeitando recursos e condições.
+- 022.12: ativação automática quando elegível, conforme estratégia definida pelo jogador; não exigir acionamento manual.
+- 022.13: prioridade agressiva ou conservadora por piloto.
+- 022.14: configurar agressividade, pneus, combustível e energia durante o modo; energia somente nas categorias que possuem ERS.
+- 022.15: ultrapassagem possível em qualquer setor, dificuldade variável por características.
+- 022.16: duração fixa por ativação; tempo e intervalo de reativação pendentes.
+- 022.17: defesa automática pelo piloto.
+- 022.18: não simular vácuo aerodinâmico.
+- 022.19: ar sujo aplica redução fixa de desempenho ao seguir outro carro; distância de incidência e percentual pendentes, sem atributo próprio de resistência.
+- 022.20: erros influenciados por concentração, consistência, agressividade, fadiga e clima.
+- 022.21: erros podem causar perda de tempo, posições, desgaste adicional ou acidentes.
+- 022.22: fadiga acumulada progressivamente conforme esforço reduz desempenho.
+- 022.23: recuperação parcial da fadiga durante condução conservadora.
+- 022.24: retardatários facilitam passagem de carros que estejam dando volta.
+- 022.25: ordens de equipe para trocar posições, preservar posição ou liberar disputa.
+- 022.26: pilotos executam automaticamente ordens válidas.
+- 022.27: adversários seguem mesmas regras, recursos, atributos e controles estratégicos.
+- 022.28: sem bônus artificiais para aproximar adversários do jogador.
+- 022.29: comandos estratégicos aplicados imediatamente.
+- 022.30: informações de posições, diferenças, tempos, setores, pneus, combustível, energia e ocorrências.
+- 022.31: permitir configurar pausa automática em ocorrências importantes.
+- 022.32: carros representados por pontos coloridos identificados no mapa 2D.
+- 022.33: mostrar cinco setores, boxes, posições e sentido da corrida.
+- 022.34: destacar somente a volta mais rápida geral; manter dados de tempos pessoais e setores nos relatórios aprovados, sem exigir destaques individuais na corrida.
+### Observação adicional aprovada
+Substituição pelo reserva vale para todo o final de semana, não apenas uma sessão. O reserva assume temporariamente a posição titular e quota restante do carro; pode participar dos treinos como substituto inscrito para o final de semana inteiro, sem alternância por sessão. Proposta: substituição normal definida antes do primeiro treino livre; definir tratamento de indisponibilidade inesperada após o início do evento, inclusive lesões, e participação nos testes de pré-temporada. Pontos individuais do substituto seguem resultados próprios; detalhar elegibilidade.
+### Pendências
+- Equações, pesos dos atributos por setor, frequência de atualização, variabilidade controlada, posição contínua e conflitos entre carros. Velocidade de reprodução não altera resultados físicos (proposta).
+- Definir duração e intervalo de reativação do modo ultrapassagem, retorno aos controles normais, elegibilidade após perda de distância, limite adicional de energia/potência, recarga e consumo; F3000 usa potência extra do motor, F2000/F1000 ERS, respeitando limites.
+- Definir percentual e alcance do ar sujo, probabilidade de disputa, defesa, fadiga/recuperação, largada, erros e acidentes; sem vácuo nem bônus artificiais.
+- Definir ordens válidas e execução quando segura, pausas configuráveis, comportamento de retardatários, controle de boxes, penalidades e falhas; detalhar em F1000-023/024/025.
+- Dados e protótipos ilustrativos não aprovam equações ou interface final.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -844,7 +889,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 | F1000-019 | Materiais, estoque, fornecedores e mercado | APROVADO — 34 decisões; tabelas e conciliação confirmadas em 020.01–03 |
 | F1000-020 | Construção, acerto, homologação e manutenção de carros | APROVADO — 30 decisões; parâmetros e exceções pendentes |
 | F1000-021 | Treinos, classificação e preparação de corrida | APROVADO — 30 decisões; parâmetros operacionais pendentes |
-| F1000-022 | Simulação de ritmo, ultrapassagens, defesa e IA | PARCIAL |
+| F1000-022 | Simulação de ritmo, ultrapassagens, defesa e IA | APROVADO — 34 decisões e substituição por fim de semana; parâmetros pendentes |
 | F1000-023 | Pneus, combustível, energia, clima, desgaste e fadiga | PARCIAL |
 | F1000-024 | Pit stops, acidentes, direção de prova e penalidades | ABERTO |
 | F1000-025 | IA de adversários, estratégia e evolução do universo | ABERTO |
@@ -862,7 +907,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-022: motor de simulação de corrida, cálculo de ritmo por cinco setores, atributos técnicos e de pilotos, largada, tráfego, ultrapassagem e defesa, comportamento e comandos, tempo real pausável e aceleração; depois F1000-023: pneus, combustível, energia e clima. Não interpretar opções pré-selecionadas como aprovação.
+F1000-023: pneus, combustível, energia, clima, desgaste e fadiga; definir quotas, temperaturas, efeitos, consumo, recarga, duração de ultrapassagem, riscos e parâmetros. Depois F1000-024. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -903,3 +948,5 @@ F1000-022: motor de simulação de corrida, cálculo de ritmo por cinco setores,
 - v0.19: F1000-020 aprovado (30 decisões, sem observações), tabelas de materiais/almoxarifado e cancelamento confirmados, perda de 20% dos atributos técnicos também no rebaixamento, montagem manual, garagem 1/3/4/5, fabricação compartilhando serviços, sem fila, configuração bloqueada após classificação, relatórios simplificados. Identificação interna de unidades e excedente de peças no fim de temporada explicitados como interpretação/pendência.
 
 - v0.20: F1000-021 aprovado (30 decisões); observação final substitui três treinos de 60 minutos por dois de 35; classificação Q1/Q2/Q3, sem sprint, três programas, somente titulares nos treinos livres, velocidades 1/2/4/8x, sem acidentes em treinos/classificação, clima e desgaste em sessões, delegação opcional e histórico.
+
+- v0.21: F1000-022 aprovado (34 decisões); cálculo contínuo, cinco setores, comandos imediatos, ativação automática de ultrapassagem com duração fixa, defesa automática, sem vácuo ou bônus artificial, ar sujo com redução fixa, fadiga recuperável, ordens de equipe e destaque exclusivo da volta mais rápida geral. Observação: reserva substitui titular por todo o fim de semana.
