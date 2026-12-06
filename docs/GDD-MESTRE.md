@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.4 | 06/12/2026 | Fase: concepção**
+**Versão 0.5 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.4 acumula as decisões aprovadas até F1000-012, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.5 acumula as decisões aprovadas até F1000-013, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -15,7 +15,7 @@ Manager de automobilismo combinado com simulador estratégico de corridas. O jog
 - Equipes e pilotos fictícios inspirados nos reais, com nomes e identidades suficientemente distintos. O criador delegou a criação dos nomes. Não há nomes definitivos aprovados. Não tratar pequenas alterações de nomes como garantia jurídica; marcas, símbolos, pinturas, circuitos e demais identidades requerem avaliação de originalidade/licenças. Não há liberação jurídica.
 - Calendário semelhante ao da Fórmula 1; regras inspiradas nela, sem obrigação de reproduzir cada edição.
 - Quantidade aprovada: F1000 = 12 equipes; F2000 = 14; F3000 = 16; total 42. Projeção, assumindo dois titulares e um reserva em todas as equipes: 84 carros e 126 pilotos contratados (não inclui promessas e desempregados).
-- ABERTO: regras detalhadas de vagas, circuitos, calendário, pontos de corrida, premiações, regulamento técnico e frequência das mudanças regulatórias.
+- F1000-013 define pontuação, 24 corridas por categoria, condições de acesso, teto de gastos, ciclos regulamentares e liberação automática de componentes. Circuitos, calendário, premiações, limites numéricos e detalhes de implementação conceitual continuam abertos.
 
 ### Acesso esportivo entre categorias [DEFINIDO]
 - Ao final de cada temporada: campeão de construtores recebe 25 pontos de acesso; segundo lugar recebe 15; terceiro recebe 5; demais recebem zero (inferência direta da tabela fornecida).
@@ -25,8 +25,7 @@ Manager de automobilismo combinado com simulador estratégico de corridas. O jog
 - Rebaixamento por problemas financeiros ou esportivos; critérios objetivos ainda a definir.
 - Equipes adversárias controladas pela IA seguem as mesmas regras de promoção.
 - A carreira começa obrigatoriamente na Fórmula 3000, com temporadas ilimitadas. Regulamentos técnicos e esportivos mudam periodicamente.
-- ABERTO (F1000-013): momento da efetivação da promoção, disponibilidade e preenchimento de vagas, critérios de rebaixamento, tratamento dos pontos após rebaixamento, requisitos financeiros/técnicos adicionais, prioridade entre elegíveis, substituição de equipes, manutenção do número de equipes e calendário de mudanças regulatórias.
-- PROPOSTA: atingir 50 pontos concede elegibilidade esportiva; se não houver vaga, a equipe permanece na categoria atual conservando a pontuação. Não aprovada.
+- F1000-013 complementa as regras de acesso: promoção opcional com pontos, vaga (inclusive aberta por rebaixamento), capacidade financeira e infraestrutura mínima; prioridade pela maior pontuação acumulada; último colocado pode descer; rebaixamento financeiro com prazo de recuperação e requisitos mínimos; pontos zerados ao descer. A proposta anterior de depender exclusivamente de uma vaga já aberta foi superada.
 
 ## F1000-003 — Calendário e progressão [DEFINIDO]
 - No manager, avanço de três dias por turno.
@@ -91,7 +90,7 @@ Atributos transversais propostos: confiabilidade, durabilidade, peso, custo e co
 - Projetos levam tempo e destinam-se à temporada vigente ou seguinte.
 - PROPOSTA: pesquisa -> definição do objetivo técnico -> projeto -> simulação/testes -> revisão -> liberação -> fabricação -> controle de qualidade -> estoque -> instalação -> avaliação em pista. Não é fluxo aprovado.
 - PROPOSTA: centros especializados por família (aerodinâmica, motor, transmissão, híbrido, chassi, suspensão e freios/refrigeração), contratação de engenheiros especializados, capacidade simultânea de projetos e produção, testes que reduzam incerteza sem garantir sucesso.
-- ABERTO: custos, prazos, níveis de centros, capacidade, dependências, estoques, unidades sobressalentes, reparos, falhas de fabricação, terceirização, mercado de fornecedores e contratos, efeitos de testes e regras de homologação.
+- ABERTO: custos, prazos, níveis de centros, capacidade, dependências, estoques, unidades sobressalentes, reparos, falhas de fabricação, terceirização, mercado de fornecedores e contratos, efeitos de testes e detalhes de validação automática de compatibilidade regulamentar (sem homologação manual, conforme F1000-013).
 
 ### Destinação de peças fabricadas [DEFINIDO]
 - Vender para gerar receita.
@@ -153,13 +152,47 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 - Escolher país/nacionalidade da equipe e localização da sede; decidir se são campos independentes em rodada futura.
 - ABERTO: valores e condições dos investidores, aquisição ou locação de imóveis, mapa de vantagens por país, critérios de reputação, limites de empréstimos, insolvência e falência, escopo do tutorial e formato do histórico. Definições detalhadas nos módulos correspondentes.
 
+## F1000-013 — Regulamentos esportivos e técnicos [APROVADO]
+### Decisões expressas do criador
+- 013.01: mesmos componentes básicos nas três categorias, com tecnologias adicionais nas categorias superiores.
+- 013.02: 24 corridas por temporada em cada categoria (72 corridas anuais no universo).
+- 013.03: pontuação por corrida para as posições 1 a 10: 25, 18, 15, 12, 10, 8, 6, 4, 2, 1.
+- 013.04: 1 ponto adicional por volta mais rápida independentemente da posição final.
+- 013.05: campeonatos de pilotos e construtores independentes em cada categoria.
+- 013.06: equipe habilitada pode subir, provocando rebaixamento esportivo de outra equipe.
+- 013.07: prioridade entre equipes que alcançarem 50 pontos: maior pontuação de acesso acumulada.
+- 013.08: último colocado poderá ser rebaixado quando houver equipe elegível à promoção.
+- 013.09: rebaixamento financeiro combina prazo de recuperação e requisitos financeiros mínimos.
+- 013.10: pontos de acesso zeram após rebaixamento à categoria inferior.
+- 013.11: cada categoria possui teto de gastos regulamentar.
+- 013.12: grandes mudanças regulamentares em intervalos fixos de cinco temporadas.
+- 013.13: mudanças técnicas anunciadas com uma temporada de antecedência.
+- 013.14: peças incompatíveis poderão ser adaptadas mediante novos projetos ou impedidas de competir e destinadas à venda/estudo quando aplicável, conforme mudança regulamentar.
+- 013.15: promoção exige pontos, vaga, capacidade financeira e infraestrutura mínima. A vaga poderá ser aberta pela troca com equipe rebaixada, conforme 013.06 e 013.08.
+- 013.16: equipes que encerram atividades são substituídas prioritariamente por equipes existentes; novas equipes surgem quando necessário.
+- 013.17: componentes fabricados são automaticamente liberados; não há etapa separada de homologação manual.
+- 013.18: não permitir infrações regulamentares.
+- Observações adicionais do criador: nenhuma.
+### Interpretações e propostas não aprovadas
+- Contabilizar o ponto de volta mais rápida também para o campeonato de construtores. Com essa hipótese e sem pontos adicionais, máximos de 624 pontos por piloto e 1.056 por equipe em 24 corridas; 102 pontos distribuídos por corrida.
+- Manter quantitativos aprovados (F3000: 16; F2000: 14; F1000: 12) mediante trocas de vagas. Avaliar as promoções/rebaixamentos na transição de temporada; não está definida a quantidade máxima de trocas nem o tratamento de várias promoções simultâneas.
+- Primeiro ciclo: temporadas 1–5 com o regulamento inicial; anúncio na temporada 5 e novo regulamento na temporada 6; próximo anúncio na 10 e mudança na 11. Marco inicial da contagem ainda a confirmar.
+- Validar automaticamente projetos, instalações e despesas sujeitas ao teto antes de executar operações incompatíveis. Componente legal fabricado fica imediatamente liberado. Não confundir liberação automática com permissão de usar peças incompatíveis. Não há sistema de trapaça regulamentar planejado. Alcance da proibição sobre incidentes, erros de pilotos, limites de pista e penalidades esportivas deverá ser confirmado em F1000-024.
+### Pendências de implementação conceitual
+- Diferenças tecnológicas concretas, limites e peças por categoria (F1000-018/020).
+- Valores e escopo do teto, requisitos de solvência, prazo para recuperação, ativos/infraestrutura mínimos por categoria (F1000-015/016).
+- Desempate em pontos de acesso, número de vagas/trocas por transição, prioridade entre rebaixamentos financeiros e esportivos, reposição no último nível e procedimento quando nenhuma equipe cumprir os requisitos.
+- Pontuação em empates, abandono, desclassificação, corrida interrompida, volta rápida por piloto não classificado, critérios de desempate de campeonatos; formato de fins de semana e eventuais sprints (F1000-021/024). Premiações financeiras (F1000-015).
+- Escopo e início dos ciclos regulatórios; regras para adaptação, venda e estudo de componentes incompatíveis.
+- Não reabrir decisões aprovadas sem solicitação do criador.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
-| F1000-011 | Campeonato: hierarquia, acesso, categorias e equipes | APROVADO — 10 decisões; detalhes de vagas/rebaixamento em F1000-013 |
+| F1000-011 | Campeonato: hierarquia, acesso, categorias e equipes | APROVADO — 10 decisões, complementadas no F1000-013 |
 | F1000-012 | Carreira, início da partida, objetivos, dificuldade e derrota | APROVADO — 14 decisões; detalhes nos módulos correspondentes |
-| F1000-013 | Regulamento esportivo e técnico de cada categoria | PARCIAL — mudanças periódicas, promoção e rebaixamento definidos em princípio |
-| F1000-014 | Circuitos, calendário, setores e logística | ABERTO |
+| F1000-013 | Regulamento esportivo e técnico de cada categoria | APROVADO — 18 decisões; parâmetros operacionais pendentes |
+| F1000-014 | Circuitos, calendário, setores e logística | PARCIAL — 24 corridas por categoria aprovadas |
 | F1000-015 | Economia, receitas, patrocínios, despesas e orçamento | PARCIAL — metas contratuais, investimento variável e multas progressivas definidos em princípio |
 | F1000-016 | Empresa, funcionários e instalações | PARCIAL |
 | F1000-017 | Pilotos, contratos, academia e evolução | PARCIAL |
@@ -185,7 +218,7 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-013: regulamento esportivo e técnico — vagas, promoção, rebaixamento, pontuação das corridas, fins de semana, diferenças entre categorias, mudanças de regras e mecanismos de preenchimento do grid. Manter decisões aprovadas. F1000-015 deverá detalhar investimentos e multas. Componentes/atributos e infraestrutura/equipe em rodadas separadas. Não interpretar opções pré-selecionadas como aprovação.
+F1000-014: circuitos e calendário — 24 corridas por categoria, identidade e traçados, características técnicas, setores, clima regional, variação de calendário, logística e visualização. Manter decisões aprovadas. F1000-015 deverá detalhar investimentos, multas e teto de gastos. Componentes/atributos e infraestrutura/equipe em rodadas separadas. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -194,3 +227,5 @@ F1000-013: regulamento esportivo e técnico — vagas, promoção, rebaixamento,
 - v0.3: F1000-011 aprovado integralmente (10 respostas, sem observações): hierarquia 3000/2000/1000; promoção opcional; pontos zerados; encerramento da participação anterior; rebaixamento por problemas financeiros/esportivos; início obrigatório na F3000; mesmas regras de promoção para IA; 12/14/16 equipes; temporadas ilimitadas; mudanças técnicas/esportivas periódicas. Critérios de vagas e rebaixamento ficam em F1000-013.
 
 - v0.4: F1000-012 aprovado (14 decisões), com observação expressa de investimentos vinculados à meta de posição e multa progressiva pelo descumprimento.
+
+- v0.5: F1000-013 aprovado (18 decisões, sem observações); novas regras de pontuação, tecnologia, promoção/rebaixamento, teto de gastos, ciclos regulamentares e liberação automática. Interpretações e parâmetros ainda em aberto identificados separadamente.
