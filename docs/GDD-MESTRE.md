@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.13 | 06/12/2026 | Fase: concepção**
+**Versão 0.14 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.13 acumula as decisões aprovadas até F1000-018C, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.14 acumula as decisões aprovadas até F1000-018D, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -75,11 +75,11 @@ Atributos são medidas que descrevem o efeito técnico de cada projeto, e não a
 | Turbo | 5 atributos oficiais em F1000-018C: pressão, eficiência de compressão, tempo de resposta, resistência térmica, geração de calor |
 | Câmbio | 6 atributos oficiais em F1000-018C: tempo de troca, eficiência de transmissão, capacidade de torque, precisão, resistência térmica, geração de calor |
 | Escapamento | 4 atributos oficiais em F1000-018C: fluxo de gases, contrapressão, dissipação e resistência térmicas |
-| Chassi | massa, rigidez, estabilidade |
-| Suspensão dianteira | aderência, estabilidade em frenagem, controle de pneus |
-| Suspensão traseira | tração, estabilidade, controle de pneus |
-| Freios | potência de frenagem, resistência térmica, modulação |
-| Radiadores | capacidade de refrigeração, arrasto, massa |
+| Chassi | 3 atributos oficiais em F1000-018D: distribuição de peso, estabilidade estrutural, absorção de vibrações |
+| Suspensão dianteira | 6 atributos oficiais em F1000-018D: aderência mecânica, estabilidade em frenagens, precisão de direção, absorção de irregularidades, conservação dos pneus, controle da altura dianteira |
+| Suspensão traseira | 6 atributos oficiais em F1000-018D: aderência mecânica, eficiência de tração, estabilidade traseira, absorção de irregularidades, conservação dos pneus, controle da altura traseira |
+| Freios | 4 atributos oficiais em F1000-018D: eficiência e precisão de frenagem, resistência térmica, geração de calor |
+| Radiadores | 4 atributos oficiais em F1000-018D: eficiência de refrigeração, capacidade de dissipação térmica, eficiência de circulação, resistência térmica |
 Atributos comuns aprovados em F1000-018A.1: confiabilidade, durabilidade, peso, condição física, complexidade, custo individual e quilometragem; sem nota geral, qualidade construtiva ou geração tecnológica. Escala 0–100 para atributos qualitativos e unidades físicas reais. Distinguir projeto/versão, unidade fabricada, condição atual e homologação. Escalas e fórmulas ainda abertas. Proposta: desempenho final emerge da combinação de peças, acerto, piloto, pista e condições ambientais, não apenas de uma nota média.
 
 ## F1000-006 — Pesquisa, engenharia e fabricação [DEFINIDO/PENDENTE]
@@ -384,7 +384,7 @@ Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanec
 - F1000-018A.1: atributos comuns, prioridades e regras de reparação/biblioteca — concluído.
 - F1000-018B: aerodinâmica e carroceria (5 tipos) — concluído.
 - F1000-018C: unidade de potência e transmissão (5 tipos) — concluído.
-- F1000-018D: chassi, suspensões, freios e radiadores (5 tipos).
+- F1000-018D: chassi, suspensões, freios e radiadores (5 tipos) — concluído.
 - F1000-018E: tecnologias adicionais por categoria.
 - F1000-018F: capacidades, testes, fabricação e evolução tecnológica.
 
@@ -459,7 +459,7 @@ As listas finais expressas pelo criador substituem as alternativas de sete atrib
 ### Pendências e propostas
 - Definir faixas de velocidade, equações de contribuição de cada atributo, influência de arrasto, vento, ar sujo, altura e ajustes das asas, limites e resolução dos controles, compromissos entre prioridades e diferenças tecnológicas por categoria.
 - Evitar duplicidade de efeitos entre eficiência, pressão e arrasto. Simular contribuições independentes e agregar para relatório/teste do carro completo; integração no supercomputador não cria bônus de compatibilidade. Refrigeração recebe efeitos dos componentes aprovados.
-- Substituição definitiva de versão confirmada em F1000-018C.29–30. Definir sincronização nos dois carros, sobressalentes, estoque e projetos durante temporada.
+- Substituição definitiva de versão confirmada em F1000-018C.29–30; F1000-018D.27–28 aprova introdução gradual por carro e reposição emergencial com versões substituídas da temporada atual. Critérios de emergência pendentes.
 - Definir condições, efeitos e substituição após dano ou falha; não permitir reparação dessas peças. Manter elegibilidade de venda/estudo conforme regras anteriores.
 - Definir quotas e custos de testes em F1000-018F; geometria low-poly é representação visual, não obrigação de executar simulação CFD real (proposta).
 
@@ -502,17 +502,65 @@ Aplicar atributos comuns de F1000-018A.1, sem nota geral. ERS e bateria constitu
 - 018C.26: escapamento não reparável.
 - 018C.27: limitar quantidade de unidades utilizadas por piloto por temporada; quotas e quais tipos são abrangidos ainda a definir.
 - 018C.28: testes da unidade de potência via supercomputador; não criar instalação específica adicional para testes de motores.
-- 018C.29: permitir substituir definitivamente versão ativa por projeto novo durante a temporada, sem alternar versões por circuito nem retornar a versões substituídas.
+- 018C.29: permitir substituir definitivamente versão ativa por projeto novo durante a temporada, sem alternar versões por circuito. F1000-018D.27–28 permite atualização gradual por carro e exceção de reposição emergencial.
 - 018C.30: aplicar regra de atualização definitiva a todos os componentes do carro. Resolve pendência de F1000-018B.10.
 - 018C.31: geometria low-poly varia conforme evolução e características do projeto.
 - Sem observações adicionais.
 ### Consolidação e pendências
 - Reparáveis seguem F1000-018A.1: máximo duas reparações por unidade, recuperação de 15–20% da condição perdida, redução permanente de confiabilidade, custo e tempo. Não reparar ERS/bateria, escapamento nem as cinco peças aerodinâmicas.
-- Uma versão ativa por tipo de componente, com substituição definitiva permitida. Definir se ativação é simultânea nos dois carros, momento de ativação, disponibilidade de sobressalentes e destino de unidades substituídas (proposta: venda ou estudo quando elegível), tratamento de unidades em fabricação e de projetos ainda em desenvolvimento. Não limitar quantidade de atualizações por inferência.
+- Uma versão ativa por tipo de componente em cada carro, com atualização gradual entre os dois carros e reposição emergencial de versão substituída (F1000-018D.27–28). Definir emergência, retorno à versão atual, estoques, projetos e fabricação em curso. Não limitar quantidade de atualizações por inferência.
 - Definir configurações, marchas, valores físicos e limites regulamentares por categoria (F1000-018E), incluindo presença de turbo/híbrido, quotas de unidades por piloto, contagem de primeira utilização e troca em caso de dano/lesão, reparos, regras preventivas quando quota esgotada. Não presumir punição ou permitir infração.
 - Definir equações de potência, torque, combustível, energia, temperatura geral e falhas, evitando dupla contagem entre motor, turbo, câmbio e escapamento. Energia adicional de ultrapassagem deve respeitar limites e regras ainda a detalhar (origem, consumo, duração, recarga, frequência e disponibilidade por categoria); não pressupor energia ilimitada.
 - Definir capacidade de tanque, reserva inicial, efeitos de combustível, cinco níveis de controle, limites térmicos e efeitos de superaquecimento, comportamento de falhas e consequências, em F1000-020/022/023/024. Quotas e custos de simulação em F1000-018F.
 - Interface e valores apresentados na rodada são meramente conceituais, não parâmetros técnicos aprovados.
+
+## F1000-018D — Chassi, suspensões, freios e radiadores [APROVADO]
+### Atributos específicos oficiais (23; escala 0–100)
+| Componente | Atributos |
+| --- | --- |
+| Chassi (3) | Distribuição de peso; estabilidade estrutural; absorção de vibrações |
+| Suspensão dianteira (6) | Aderência mecânica; estabilidade em frenagens; precisão de direção; absorção de irregularidades; conservação dos pneus; controle da altura dianteira |
+| Suspensão traseira (6) | Aderência mecânica; eficiência de tração; estabilidade traseira; absorção de irregularidades; conservação dos pneus; controle da altura traseira |
+| Freios (4) | Eficiência de frenagem; precisão de frenagem; resistência térmica; geração de calor |
+| Radiadores (4) | Eficiência de refrigeração; capacidade de dissipação térmica; eficiência de circulação; resistência térmica |
+As observações finais do criador substituem as listas de cinco atributos do chassi e freios originalmente selecionadas em 018D.01 e 018D.04. Não criar rigidez estrutural ou resistência a impactos como atributos específicos do chassi, nem dissipação térmica dos freios. Atributos comuns permanecem aplicáveis. Total consolidado de atributos específicos dos 15 tipos básicos: 25 aerodinâmica/carroceria + 29 unidade de potência/transmissão + 23 estrutura = 77.
+### Decisões expressas do criador
+- 018D.01: três atributos de chassi, conforme observação final.
+- 018D.02: seis atributos da suspensão dianteira.
+- 018D.03: seis atributos da suspensão traseira.
+- 018D.04: quatro atributos dos freios, conforme observação final.
+- 018D.05: quatro atributos dos radiadores.
+- 018D.06: contribuições independentes ao desempenho final, sem compatibilidade entre componentes.
+- 018D.07: não estabelecer peso mínimo.
+- 018D.08: não permitir lastro. A parte da alternativa que menciona atender a peso mínimo fica superada pela observação expressa "Não terá peso mínimo". Peso continua influenciando desempenho, mas não existe piso regulamentar.
+- 018D.09: distribuição de peso fixa conforme componentes instalados.
+- 018D.10: rigidez das suspensões fixa após fabricação; não criar controle de acerto de rigidez.
+- 018D.11: somente um ajuste geral de altura do carro.
+- 018D.12: distribuição de frenagem ajustável somente antes da corrida.
+- 018D.13: abertura de refrigeração ajustável antes da corrida, afetando refrigeração e arrasto.
+- 018D.14: não simular temperatura dos freios.
+- 018D.15: monitorar temperaturas dos pneus dianteiros e traseiros separadamente.
+- 018D.16: registrar desgaste dos pneus dianteiros e traseiros separadamente.
+- 018D.17: superaquecimento dos freios reduz eficiência de frenagem e aumenta risco de falhas. Conciliar com 018D.14; proposta de cálculo abstrato de sobrecarga térmica sem temperatura em graus ou estado de temperatura individual, a confirmar.
+- 018D.18: falhas de suspensão parciais e totais.
+- 018D.19: falhas dos freios podem reduzir eficiência ou causar falha total.
+- 018D.20: falhas dos radiadores reduzem refrigeração e elevam temperatura geral da unidade de potência.
+- 018D.21: chassi não reparável.
+- 018D.22: suspensão dianteira reparável conforme regras gerais.
+- 018D.23: suspensão traseira reparável conforme regras gerais.
+- 018D.24: freios não reparáveis.
+- 018D.25: radiadores reparáveis conforme regras gerais.
+- 018D.26: atributos do chassi não influenciam lesões de pilotos; lesões por acidentes continuam aprovadas em F1000-017.
+- 018D.27: introdução gradual da nova versão nos dois carros, sem retorno voluntário a versões substituídas em cada carro.
+- 018D.28: unidades de versões substituídas podem ser utilizadas como reposição emergencial; exceção específica à regra geral de não retornar a versões antigas (018C.29–30), sem autorizar alternância por circuito.
+- 018D.29: salvar configurações específicas por circuito e piloto.
+- 018D.30: engenheiros e pilotos fornecem recomendações de configuração baseadas em atributos e treinos.
+- 018D.31: geometria low-poly varia conforme características e evolução de projetos.
+### Consolidação e pendências
+- Seis tipos reparáveis: motor, turbo, câmbio, suspensão dianteira, suspensão traseira e radiadores. Nove não reparáveis: cinco aerodinâmicos/carroceria, ERS/bateria, escapamento, chassi e freios. Aplicar a regra geral de até duas reparações, recuperar 15–20% da condição perdida e reduzir confiabilidade permanentemente.
+- Acertos aprovados: inclinação das asas dianteira/traseira, altura geral, distribuição de frenagem e abertura de refrigeração antes da corrida; não ajustar distribuição de peso, rigidez de suspensão, relações de marcha nem limite de rotações. Definir limites, unidades, efeitos, tempos e momento de bloqueio. Não criar atributo novo de rigidez de suspensão sem aprovação.
+- Definir condição objetiva de emergência, retorno à versão mais recente quando disponível, contagem de quotas de unidades, duração e registro de exceções. Peças de temporadas anteriores continuam proibidas para uso conforme 018A.1.21; reposição emergencial não revoga essa regra por inferência.
+- Definir equações dos 23 atributos, cálculo de sobrecarga térmica dos freios sem simular temperatura, efeitos de falhas, desgaste/temperatura de pneus por eixo, parâmetros de refrigeração, configurações salvas e recomendações. Valores e interfaces ilustrativos não constituem decisões aprovadas.
 
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
@@ -524,7 +572,7 @@ Aplicar atributos comuns de F1000-018A.1, sem nota geral. ERS e bateria constitu
 | F1000-015 | Economia, receitas, patrocínios, despesas e orçamento | APROVADO — 26 decisões e regra de encerramento de contratos na promoção; parâmetros financeiros pendentes |
 | F1000-016 | Empresa, funcionários e instalações | APROVADO — 30 decisões, observações de setor e sede; capacidades e cargos pendentes |
 | F1000-017 | Pilotos, contratos, academia e evolução | APROVADO — 30 decisões; parâmetros operacionais e balanceamento pendentes |
-| F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL — 018A, 018A.1, 018B e 018C: 103 decisões; estrutura, tecnologias, capacidades e parâmetros pendentes |
+| F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL — 018A, 018A.1, 018B, 018C e 018D: 134 decisões; tecnologias, capacidades e parâmetros pendentes |
 | F1000-019 | Materiais, estoque, fornecedores e mercado | PARCIAL |
 | F1000-020 | Construção, acerto, homologação e manutenção de carros | PARCIAL |
 | F1000-021 | Treinos, classificação e preparação de corrida | ABERTO |
@@ -546,7 +594,7 @@ Aplicar atributos comuns de F1000-018A.1, sem nota geral. ERS e bateria constitu
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-018D: definir atributos específicos de chassi, suspensões dianteira e traseira, freios e radiadores, unidades, efeitos e reparabilidade. Depois F1000-018E–F. A regra de atualização definitiva de versões para todos os componentes foi aprovada em F1000-018C. Não interpretar opções pré-selecionadas como aprovação. Manter todas as decisões anteriores.
+F1000-018E: tecnologias e limites regulamentares por categoria, configurações de motor, marchas, presença de turbo/híbrido, quotas de unidades por piloto e regras de elegibilidade. Sem peso mínimo ou lastro. Depois F1000-018F: capacidades, testes, fabricação e evolução tecnológica. Esclarecer sobrecarga térmica dos freios e emergência nas reposições. Não interpretar opções pré-selecionadas como aprovação. Manter todas as decisões anteriores.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -573,3 +621,5 @@ F1000-018D: definir atributos específicos de chassi, suspensões dianteira e tr
 - v0.12: F1000-018B aprovado (22 decisões), com listas finais de 5 atributos da asa dianteira e 6 do assoalho. Total 25 atributos específicos; contribuições independentes, uma versão por temporada, nenhuma reparação de peças aerodinâmicas, testes de túnel apenas no carro completo e simulação individual/integrada por supercomputação. Atualização definitiva de versão durante temporada permanece em aberto.
 
 - v0.13: F1000-018C aprovado (31 decisões, sem observações); 29 atributos específicos, cinco níveis independentes de combustível/energia, temperatura geral, reparação de motor/turbo/câmbio, limites de unidades por piloto e substituição definitiva de versões em todos os componentes.
+
+- v0.14: F1000-018D aprovado (31 decisões); três atributos de chassi e quatro de freios conforme observações finais, total 23 nesta família e 77 nos 15 componentes. Sem peso mínimo/lastro, temperatura de pneus por eixo, sem temperatura de freios, seis tipos reparáveis no total, atualização gradual por carro e reposição emergencial. Conciliação de sobrecarga térmica e critérios de emergência pendentes.
