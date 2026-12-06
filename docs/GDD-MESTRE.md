@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.10 | 06/12/2026 | Fase: concepção**
+**Versão 0.11 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.10 acumula as decisões aprovadas até F1000-018A, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.11 acumula as decisões aprovadas até F1000-018A.1, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -80,7 +80,7 @@ Atributos são medidas que descrevem o efeito técnico de cada projeto, e não a
 | Suspensão traseira | tração, estabilidade, controle de pneus |
 | Freios | potência de frenagem, resistência térmica, modulação |
 | Radiadores | capacidade de refrigeração, arrasto, massa |
-Atributos transversais ainda propostos, não aprovados; discutir individualmente em F1000-018A.1. F1000-018A aprovou escala 0–100 para atributos qualitativos, unidades físicas reais e ausência de nota geral. Distinguir projeto/versão, unidade fabricada, condição atual e homologação. Escalas e fórmulas ainda abertas. Proposta: desempenho final emerge da combinação de peças, acerto, piloto, pista e condições ambientais, não apenas de uma nota média.
+Atributos comuns aprovados em F1000-018A.1: confiabilidade, durabilidade, peso, condição física, complexidade, custo individual e quilometragem; sem nota geral, qualidade construtiva ou geração tecnológica. Escala 0–100 para atributos qualitativos e unidades físicas reais. Distinguir projeto/versão, unidade fabricada, condição atual e homologação. Escalas e fórmulas ainda abertas. Proposta: desempenho final emerge da combinação de peças, acerto, piloto, pista e condições ambientais, não apenas de uma nota média.
 
 ## F1000-006 — Pesquisa, engenharia e fabricação [DEFINIDO/PENDENTE]
 - Pesquisa própria só com centro de pesquisa habilitado para a peça.
@@ -352,7 +352,7 @@ Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanec
 - 018A.01: cada desenvolvimento gera somente uma peça física.
 - 018A.02: permitir fabricar novas unidades de projetos existentes.
 - 018A.03: unidades do mesmo projeto podem apresentar atributos diferentes.
-- 018A.04: discutir cada atributo comum separadamente; os oito atributos anteriormente sugeridos não foram aprovados em conjunto.
+- 018A.04: discutir cada atributo comum separadamente; discussão concluída em F1000-018A.1, que define os atributos oficiais.
 - 018A.05: atributos qualitativos de 0 a 100 e unidades reais para peso, potência e demais grandezas físicas.
 - 018A.06: não possuir nota geral de qualidade; avaliar atributos individuais.
 - 018A.07: distribuir 100 pontos entre objetivos técnicos.
@@ -370,23 +370,58 @@ Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanec
 - 018A.19: apenas componentes fabricados pela própria equipe podem ser estudados; componentes comprados de fabricantes externos não são elegíveis.
 - 018A.20: desmontagem não recupera materiais, somente experiência.
 - 018A.21: permitir fabricação em lotes de várias unidades do mesmo projeto.
-- 018A.22: observação final "Projetos antigos - manter só do ano" substitui a alternativa selecionada de biblioteca completa de projetos reproduzíveis. Biblioteca de produção limitada ao ano.
+- 018A.22: observação final "Projetos antigos - manter só do ano" substitui a alternativa selecionada de biblioteca completa de projetos reproduzíveis. Biblioteca de produção limitada ao ano e aos projetos destinados à temporada seguinte, conforme F1000-018A.1.20.
 - 018A.23: preservar experiência dos engenheiros mesmo quando projetos se tornam obsoletos.
-- 018A.24: reparação de determinadas peças mediante custo e tempo; observação final "Reparação de componentes - permitido, mas repara só 15 a 20". Unidade e regra de aplicação ainda não explicitadas.
+- 018A.24: reparação de determinadas peças mediante custo e tempo; observação final "Reparação de componentes - permitido, mas repara só 15 a 20". F1000-018A.1 esclareceu: 15–20% da condição perdida, até duas reparações por unidade e redução permanente de confiabilidade.
 - 018A.25: dados técnicos de componentes adversários estimados por observação e desempenho.
 ### Interpretações propostas, a confirmar
 - Cada desenvolvimento concluído gera um registro de projeto e uma unidade física inicial; reproduções posteriores usam o projeto sem reiniciar o desenvolvimento. Definir momento e custo da primeira fabricação, consumo de materiais e capacidade fabril. Não confundir unidade inicial com lote.
-- Biblioteca de fabricação mantém projetos da temporada atual e preserva os destinados à temporada seguinte, para compatibilizar 018A.10 e 018A.22; projetos de temporadas encerradas permanecem apenas em histórico não reproduzível, conforme histórico completo aprovado. Definir transição, peças antigas já fabricadas e revisões de projetos anteriores.
-- Interpretar reparação de 15 a 20 como recuperação de 15 a 20 pontos percentuais de condição física por reparação, limitada a 100; unidade ainda a confirmar. Proposta: limite de reparações por unidade e não alterar atributos originais de engenharia. Definir elegibilidade, custo, prazo, condição mínima e efeitos sobre confiabilidade/durabilidade.
+- Biblioteca da temporada atual e seguinte confirmada em 018A.1.20; anteriores apenas no histórico. Peças físicas de temporadas anteriores não utilizáveis, com desvalorização na venda/estudo.
+- Interpretação anterior de pontos percentuais fixos foi superada: reparar 15–20% da condição perdida, máximo duas vezes, com redução permanente de confiabilidade. Ver 018A.1.
 - Cancelamento: definir percentuais e quais recursos ainda podem ser recuperados; tempo decorrido não é restituível (proposta).
-- Não impor nota geral de qualidade nem escala genérica única; definir separadamente qualidade de fabricação (se usada, sem agregar atributos), confiabilidade, durabilidade, peso, condição, complexidade, custo e geração tecnológica; atributos específicos serão discutidos por família. Definir os objetivos que recebem os 100 pontos, efeitos e limites.
+- Não impor nota geral, qualidade construtiva ou geração tecnológica; atributos comuns definidos em 018A.1. Objetivos elegíveis serão definidos por componente; 100 pontos podem ser concentrados em um único atributo.
 ### Próximas sub-rodadas
-- F1000-018A.1: atributos comuns, prioridades e regras de reparação/biblioteca.
+- F1000-018A.1: atributos comuns, prioridades e regras de reparação/biblioteca — concluído.
 - F1000-018B: aerodinâmica e carroceria (5 tipos).
 - F1000-018C: unidade de potência e transmissão (5 tipos).
 - F1000-018D: chassi, suspensões, freios e radiadores (5 tipos).
 - F1000-018E: tecnologias adicionais por categoria.
 - F1000-018F: capacidades, testes, fabricação e evolução tecnológica.
+
+## F1000-018A.1 — Atributos comuns e vida útil [APROVADO]
+- 018A.1.01: excluir qualidade construtiva; efeitos dos materiais diretamente nos atributos individuais.
+- 018A.1.02: confiabilidade 0–100 influencia risco de falhas.
+- 018A.1.03: durabilidade 0–100 influencia velocidade do desgaste.
+- 018A.1.04: peso individual em kg.
+- 018A.1.05: condição física individual de 0 a 100%.
+- 018A.1.06: complexidade de fabricação 0–100 influencia custo e prazo.
+- 018A.1.07: custo registrado individualmente por unidade.
+- 018A.1.08: identificar projeto por ano, código e revisão; sem atributo de geração tecnológica. Número de série individual mantido.
+- 018A.1.09: registrar quilômetros percorridos por cada unidade física.
+- 018A.1.10: desempenho permanece igual até ocorrer uma falha; não reduzir desempenho gradualmente por desgaste. Falhas e indisponibilidade a detalhar.
+- 018A.1.11: desgaste influenciado pelo circuito, configurações, condução, clima e durabilidade. Abrasividade do asfalto continua uniforme entre circuitos.
+- 018A.1.12: toda peça nova começa com 100% de condição.
+- 018A.1.13: cada reparação recupera entre 15% e 20% da condição perdida, não pontos percentuais fixos. Fórmula: condição posterior = condição anterior + (100 - condição anterior) × taxa de recuperação, taxa entre 0,15 e 0,20.
+- 018A.1.14: máximo de duas reparações por unidade.
+- 018A.1.15: reparação reduz permanentemente a confiabilidade, além de recuperar condição. Penalidade exata a definir.
+- 018A.1.16: condição zerada impede utilização; estudo permitido quando elegível. Não recuperar peça zerada por reparação (interpretação da opção selecionada em oposição à alternativa de reparação).
+- 018A.1.17: venda de componentes usados permitida, valor proporcional ao desgaste.
+- 018A.1.18: estudo de peças próprias independentemente da condição; peças compradas de fabricantes continuam inelegíveis ao estudo.
+- 018A.1.19: experiência de estudo depende da tecnologia da peça e do conhecimento atual do engenheiro.
+- 018A.1.20: biblioteca ativa conserva projetos da temporada atual e destinados à próxima; demais apenas no histórico, sem reprodução.
+- 018A.1.21: peças físicas de temporadas anteriores não podem ser utilizadas, apenas vendidas ou estudadas quando elegíveis, mesmo se tecnicamente compatíveis.
+- 018A.1.22: distribuir 100 pontos entre atributos específicos e comuns elegíveis de cada componente.
+- 018A.1.23: permitir concentrar todos os 100 pontos em um único atributo.
+- 018A.1.24: escolher desenvolvimento rápido, normal ou prolongado, com diferenças de custo e potencial técnico.
+- 018A.1.25: apresentar estimativas antes da fabricação; revelar atributos reais após fabricar.
+### Observação adicional aprovada
+Peças físicas de temporadas anteriores perdem de 30 a 50% do retorno financeiro na venda ou do bônus de experiência no estudo após a temporada. Aplicar somente a ações elegíveis; a fórmula de definição do percentual, relação com desgaste e eventual acúmulo por vários anos estão em aberto. Preservar projetos destinados à temporada seguinte; não invalidar prematuramente componentes destinados à próxima temporada (interpretação a confirmar quanto à fabricação antecipada).
+### Pendências
+- Fórmula de falha e relação entre condição, confiabilidade e utilização; proposta de risco crescente com desgaste, sem redução progressiva de desempenho. Definir consequências de falhas parciais/total.
+- Peças reparáveis, duração, custo, escolha da recuperação dentro de 15–20% e penalidade permanente de confiabilidade; sem confundir recuperação com restauração integral.
+- Preços de venda, curva de desgaste, regras de experiência e de desvalorização sazonal.
+- Atributos elegíveis por componente, efeito de prioridades e prazos, estimativas/testes e revelação pós-fabricação.
+- Não criar nota geral, atributo de qualidade construtiva nem de geração tecnológica. Tecnologia da peça para cálculo de estudo pode ser inferida de projeto/atributos, sem novo atributo de geração.
 
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
@@ -398,7 +433,7 @@ Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanec
 | F1000-015 | Economia, receitas, patrocínios, despesas e orçamento | APROVADO — 26 decisões e regra de encerramento de contratos na promoção; parâmetros financeiros pendentes |
 | F1000-016 | Empresa, funcionários e instalações | APROVADO — 30 decisões, observações de setor e sede; capacidades e cargos pendentes |
 | F1000-017 | Pilotos, contratos, academia e evolução | APROVADO — 30 decisões; parâmetros operacionais e balanceamento pendentes |
-| F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL — 018A: 25 decisões; atributos comuns e específicos, reparação e parâmetros pendentes |
+| F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL — 018A e 018A.1: 50 decisões; atributos específicos, tecnologias, capacidades e parâmetros pendentes |
 | F1000-019 | Materiais, estoque, fornecedores e mercado | PARCIAL |
 | F1000-020 | Construção, acerto, homologação e manutenção de carros | PARCIAL |
 | F1000-021 | Treinos, classificação e preparação de corrida | ABERTO |
@@ -420,7 +455,7 @@ Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanec
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-018A.1: discutir cada atributo comum separadamente, prioridades, reparação e biblioteca anual. Depois F1000-018B–F conforme famílias, tecnologias e capacidades. Não interpretar opções pré-selecionadas como aprovação. Manter todas as decisões anteriores.
+F1000-018B: definir atributos específicos de asa dianteira, asa traseira, assoalho, sidepods e cobertura do motor, unidades, efeitos e prioridades de desenvolvimento. Depois F1000-018C–F conforme famílias, tecnologias e capacidades. Não interpretar opções pré-selecionadas como aprovação. Manter todas as decisões anteriores.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -441,3 +476,5 @@ F1000-018A.1: discutir cada atributo comum separadamente, prioridades, reparaç�
 - v0.9: F1000-017 aprovado (30 decisões, sem observações), incluindo 16 atributos, potencial individual estimado, envelhecimento, contratos, lesões, fadiga e recuperação, experiência por pista, academia, competições juvenis, prioridade contratual, transferências e histórico.
 
 - v0.10: F1000-018A aprovado (25 decisões), com observações finais: projetos antigos apenas do ano; reparação de 15 a 20 (unidade a confirmar). Atributos comuns não aprovados em conjunto; serão discutidos individualmente. Estudo limitado a fabricação própria, sem recuperar materiais.
+
+- v0.11: F1000-018A.1 aprovado (25 decisões); atributos comuns, desempenho constante até falha, reparação de 15–20% da condição perdida (duas vezes, com perda de confiabilidade), biblioteca anual atual/próxima, proibição de utilizar peças de temporadas anteriores e redução de 30–50% no retorno de venda/estudo dessas peças.
