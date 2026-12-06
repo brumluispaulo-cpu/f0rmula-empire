@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.33 | 06/12/2026 | Fase: concepção**
+**Versão 0.34 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.33 acumula as decisões aprovadas até F1000-029E.2, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.34 acumula as decisões aprovadas até F1000-029F, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -1623,6 +1623,53 @@ Valores salariais de referência em dólares da primeira temporada.
 - Definir pit lane por circuito, tempo total perdido, serviço combinado de asa/pneus, erros, fila, confirmações, casos críticos, direção de prova, segurança, condições de encerramento das neutralizações, bandeira vermelha sem cancelamento de corrida, penalidades e classificação final. Intervalos aprovados são referências, não justificam relargada insegura.
 - Validar parâmetros em simulações e testes Android em 029F/032; não são medições nem implementação. Nenhuma programação iniciada.
 
+## F1000-029F — Validação, competitividade e otimização [APROVADO]
+### Decisões expressas
+- 029F.01: Android 10 como versão mínima.
+- 029F.02: aparelho com no mínimo 4 GB de RAM.
+- 029F.03: meta de APK de até 250 MB.
+- 029F.04: meta de consumo de RAM do aplicativo de até 600 MB em uso normal.
+- 029F.05: estabilidade prioritária em 30 FPS, opção de 60 FPS.
+- 029F.06: metas de inicialização até 5 s, carregamento de carreira até 3 s e salvamento até 2 s.
+- 029F.07: avanço gerencial de três dias em até 3 s como meta.
+- 029F.08: corrida delegada em até 5 s como meta, sem perda de precisão.
+- 029F.09: meta de até 50 MB por carreira de 30 temporadas, incluindo cópias de recuperação.
+- 029F.10: cinco perfis de teste: inexperiente, conservador, intermediário, experiente e especialista. Não são níveis selecionáveis de dificuldade.
+- 029F.11: alta competitividade sem níveis selecionáveis nem ajustes artificiais durante carreira.
+- 029F.12: testar os cinco investidores iniciais e estratégias de gastos variadas.
+- 029F.13: todos os investidores devem permitir iniciar equipe funcional, sem garantia de sucesso financeiro.
+- 029F.14: diferenças reais entre equipes, sem garantir vitórias ao jogador.
+- 029F.15: testes de 1, 5, 10, 30 e 100 temporadas.
+- 029F.16: pelo menos 100 simulações de temporadas completas, com condições iniciais variadas.
+- 029F.17: sementes reproduzíveis para investigar erros e resultados.
+- 029F.18: preservar passo de 0,5 segundo simulado, desacelerando apresentação quando necessário; não degradar precisão automaticamente.
+- 029F.19: corridas assistidas e delegadas da categoria atual utilizam mesmo motor e regras; delegadas sem renderização. Outras categorias mantêm modelo estatístico simplificado de 025.26.
+- 029F.20: testar aparelhos Android em pelo menos três faixas: básico, intermediário e avançado, respeitando requisitos mínimos.
+- 029F.21: testes contínuos de bateria/aquecimento de 30 e 60 minutos.
+- 029F.22: simular interrupções, corrupção de arquivos e recuperação de duas cópias.
+- 029F.23: dez critérios obrigatórios de qualidade abaixo.
+- 029F.24: centralizar parâmetros internos em tabelas configuráveis, não acessíveis ao jogador durante partida.
+- 029F.25: ajustes de balanceamento justificados por testes e aprovados pelo criador; não delegar alterações livres ao programador.
+- 029F.26: aprovação dos testes obrigatórios antes da liberação de cada versão.
+- Observações: nenhuma.
+### Dez critérios obrigatórios
+1. Sem vantagens artificiais para jogador ou IA.
+2. Nenhuma peça produzida fora dos limites regulamentares.
+3. Nenhuma duplicação indevida de dinheiro, materiais ou componentes.
+4. Resultados independentes de FPS 30/60.
+5. Resultados consistentes entre corridas delegadas e assistidas com decisões equivalentes e mesmo estado/aleatoriedade.
+6. Salvamentos resistentes a interrupções e corrupção, respeitando regras de recuperação e ausência de save em corrida.
+7. Promoções/rebaixamentos preservam quantidades regulamentares de equipes.
+8. Funcionamento integral offline.
+9. Evolução tecnológica sem crescimento ilimitado de atributos.
+10. Carreiras longas sem crescimento descontrolado de memória.
+### Validação futura e pendências
+- Metas de hardware e desempenho são requisitos de engenharia aprovados, não resultados medidos. Definir aparelhos de referência, metodologia de RAM, condições de medição, carga e critérios de aceite/reteste em 032.
+- Testar perfis e investidores variados: inexperiente com risco elevado, conservador com evolução lenta, intermediário com possibilidade de crescimento, experiente disputando vitórias/promoções, especialista competitivo sem domínio garantido. Não fixar temporada de vitória nem impor resultado por perfil. Definir métricas de competitividade e cobertura de cenários na especificação de testes.
+- Testes longos podem ser realizados em computador sem renderização, preservando regras e sementes; testes de compatibilidade, desempenho, bateria e aquecimento exigem Android real. Não presumir que simulação sem gráficos comprova metas móveis.
+- Validar economia, transições, regras, conservação de recursos, limites, determinismo, salvamento/migração, regressões, desempenho e armazenamento. Resolver fórmulas e inconsistências de concepção na auditoria F1000-031 e especificação técnica antes de implementar. Critérios por versão aplicáveis ao escopo aprovado, sem publicar com falhas críticas conhecidas.
+- F1000-029 totaliza 211 decisões aprovadas nas sete sub-rodadas (32+25+32+34+28+34+26). Balanceamento conceitual concluído; validação empírica e implementação não iniciadas.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -1644,7 +1691,7 @@ Valores salariais de referência em dólares da primeira temporada.
 | F1000-026 | Dados, telemetria, relatórios, histórico e análise | APROVADO — 30 decisões; relatórios essenciais, quatro módulos confirmados em 027.05 |
 | F1000-027 | Interface, experiência, estética e áudio | APROVADO — 28 decisões; Android inicial, paisagem, estilo videogame, baixo consumo |
 | F1000-028 | Salvamento, continuidade, configurações e acessibilidade | APROVADO — 26 decisões; offline, 5 carreiras, saves locais |
-| F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | PARCIAL — 029A–E.2 aprovados (185 decisões), 029F pendente |
+| F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | APROVADO — 211 decisões conceituais; testes e equações finais pendentes |
 | F1000-030 | Identidade autoral e avaliação de licenças | ABERTO |
 | F1000-031 | Aprovação integral do GDD | BLOQUEADO até concluir decisões |
 | F1000-032 | Recorte de versões, tecnologia e plano de desenvolvimento | BLOQUEADO até aprovação integral |
@@ -1655,7 +1702,7 @@ Valores salariais de referência em dólares da primeira temporada.
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-029F: validação integrada, metas de desempenho Android, cenários econômicos e esportivos, IA competitiva, testes de longa duração, integridade de saves e critérios de aceite. Depois 030 identidade/licenciamento, 031 revisão integral e 032 planejamento técnico. Não iniciar programação antes de aprovar o GDD; não interpretar opções pré-selecionadas como aprovação.
+F1000-030: identidade autoral do universo, equipes, pilotos, circuitos, fabricantes, patrocinadores, identidade visual e política de ativos originais/licenças. Depois F1000-031 auditoria, compatibilização e aprovação integral do GDD; F1000-032 arquitetura e planejamento de versões. Não iniciar programação antes da aprovação integral; não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -1722,3 +1769,5 @@ F1000-029F: validação integrada, metas de desempenho Android, cenários econô
 - v0.32: F1000-029E.1 aprovado (28 decisões, sem observações); índices e probabilidades de materiais, pesos de potencial, prioridades, modalidades, variação 3%, 1–5 engenheiros e redução máxima 30%, XP, revisão, tempos de montagem, reparação, arredondamento de materiais e prazos em horas. Equações finais e testes pendentes; sem programação.
 
 - v0.33: F1000-029E.2 aprovado (34 decisões, sem observações); pesos por setor, ciclo de 0,5 s, agressividade, pneus, combustível/densidade, ERS, ultrapassagens, fadiga, desgaste, falhas, temperaturas, água, quotas, pit stops, neutralizações e classificação. Parâmetros ajustáveis e validação pendente; sem programação.
+
+- v0.34: F1000-029F aprovado (26 decisões, sem observações); Android 10, RAM do aparelho 4 GB, APK até 250 MB, RAM do jogo até 600 MB, 30/60 FPS, avanço até 3 s, corrida delegada até 5 s, carreira de 30 temporadas até 50 MB incluindo cópias, cinco perfis e investidores, 100+ simulações, testes até 100 temporadas, sementes reproduzíveis, três faixas Android, critérios de qualidade e aprovação de ajustes. F1000-029 concluído conceitualmente com 211 decisões; sem testes empíricos nem programação.
