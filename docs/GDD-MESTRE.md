@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.29 | 06/12/2026 | Fase: concepção**
+**Versão 0.30 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.29 acumula as decisões aprovadas até F1000-029B, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.30 acumula as decisões aprovadas até F1000-029C, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -1313,6 +1313,84 @@ Almoxarifado limitado a nível 5. Demais instalações até nível 10. Melhorias
 - Definir progresso da construção, manutenção durante melhoria, regras de venda quando há funcionários/estoque dependentes e conciliação de recuperação financeira com instalações obrigatórias.
 - Validar viabilidade financeira, capacidades e prazos no balanceamento integrado; não iniciar programação.
 
+## F1000-029C — Balanceamento de engenharia, materiais e fabricação [APROVADO]
+### Decisões expressas
+- 029C.01: seis preços de materiais conforme tabela.
+- 029C.02: análise de desconhecido custa $5.000 por unidade e dura 3 dias.
+- 029C.03: análise revela qualidade definitiva antes da fabricação.
+- 029C.04: contratos anuais de materiais até 20% abaixo do preço de mercado, conforme oferta.
+- 029C.05: quantidades/qualidades variadas conforme fornecedor, reputação e valor contratado.
+- 029C.06: raros limitados a ofertas especiais e contratos específicos.
+- 029C.07–08: custos de desenvolvimento e fabricação conforme tabela, materiais cobrados separadamente.
+- 029C.09: multiplicadores de custos de desenvolvimento e fabricação F3000 1x, F2000 3x, F1000 8x.
+- 029C.10: preço unitário de material igual entre categorias; consumo conforme tabela aprovada em 019/020.
+- 029C.11–12: prazos de desenvolvimento/fabricação conforme tabela.
+- 029C.13: mesmos prazos-base entre categorias, variáveis por profissionais e complexidade.
+- 029C.14: desenvolvimento rápido 60% do prazo e 80% do custo de desenvolvimento normal, menor potencial.
+- 029C.15: prolongado 160% do prazo e 150% do custo de desenvolvimento normal, maior potencial.
+- 029C.16: desenvolvimento entrega projeto e primeira unidade; cobrar desenvolvimento, fabricação e materiais separadamente.
+- 029C.17: reprodução cobra somente fabricação e materiais, sem novo desenvolvimento.
+- 029C.18: pagamento integral no início de cada etapa.
+- 029C.19: cancelar desenvolvimento recupera 50% do valor correspondente à etapa ainda não executada.
+- 029C.20: cancelar fabricação recupera 50% do custo ainda não executado e dos materiais ainda não utilizados; conciliar débito integral inicial, devolução parcial e arredondamento das unidades discretas.
+- 029C.21: custos de testes conforme tabela.
+- 029C.22: supercomputador e túnel de vento 3 dias por teste; pista 1 dia conforme 018F.
+- 029C.23: preço externo de referência 150% do equivalente de fabricação + materiais médios da categoria, variável conforme atributos.
+- 029C.24: permitir compra imediata de componentes externos para montar primeiros carros antes do calendário.
+- 029C.25: reparação custa 25% do custo original de fabricação e materiais.
+- 029C.26: reparação dura 50% do prazo-base de fabricação, mínimo 1 dia.
+- 029C.27: perda permanente de cinco pontos de confiabilidade por reparação (limite inferior 0 pela escala aprovada).
+- 029C.28: venda de materiais a 70% do preço de mercado.
+- 029C.29: venda de componentes a 60% do custo de fabricação e materiais, multiplicado pela condição/100.
+- 029C.30: redução por obsolescência de 30% após primeira temporada encerrada, 40% após segunda, 50% a partir da terceira; faixas não cumulativas por interpretação. Conciliar com 018A.1, que também prevê redução de bônus de experiência no estudo; aplicação da mesma tabela ao estudo a confirmar.
+- 029C.31: estudo de componentes próprios dura 50% do prazo-base de desenvolvimento, consumindo definitivamente a unidade, sem recuperação de materiais.
+- 029C.32: estudo sem custo adicional, usando engenheiros contratados.
+- Observações: nenhuma.
+### Tabela de materiais (dólares, primeira temporada)
+| Classe | Preço unitário |
+| --- | ---: |
+| Desconhecido | 5.000 |
+| Baixa | 8.000 |
+| Média | 15.000 |
+| Alta | 25.000 |
+| Muito alta | 40.000 |
+| Raro | 70.000 |
+### Custos e prazos-base por componente
+Custos em dólares da primeira temporada, base 1x. ERS e turbo não disponíveis na F3000; seus valores-base servem para multiplicação nas categorias superiores. Materiais e salários não incluídos nos custos por etapa; salários são pagos pela folha, sem dupla cobrança.
+| Componente | Desenvolvimento normal | Fabricação unitária | Prazo desenvolvimento (dias) | Prazo fabricação (dias) |
+| --- | ---: | ---: | ---: | ---: |
+| Asa dianteira | 100.000 | 20.000 | 9 | 2 |
+| Asa traseira | 120.000 | 25.000 | 12 | 2 |
+| Assoalho | 200.000 | 40.000 | 15 | 3 |
+| Sidepods | 100.000 | 25.000 | 9 | 2 |
+| Cobertura do motor | 80.000 | 15.000 | 9 | 2 |
+| Motor | 350.000 | 80.000 | 24 | 5 |
+| ERS | 300.000 | 70.000 | 21 | 4 |
+| Turbo | 180.000 | 40.000 | 15 | 3 |
+| Câmbio | 200.000 | 50.000 | 18 | 4 |
+| Escapamento | 60.000 | 15.000 | 6 | 1 |
+| Chassi | 400.000 | 100.000 | 30 | 6 |
+| Suspensão dianteira | 120.000 | 25.000 | 12 | 2 |
+| Suspensão traseira | 120.000 | 25.000 | 12 | 2 |
+| Freios | 100.000 | 20.000 | 9 | 2 |
+| Radiador | 80.000 | 15.000 | 6 | 1 |
+### Testes técnicos
+| Teste | F3000 | F2000 | F1000 |
+| --- | ---: | ---: | ---: |
+| Supercomputador próprio | 10.000 | 30.000 | 80.000 |
+| Supercomputador externo | 25.000 | 75.000 | 200.000 |
+| Túnel de vento próprio | 20.000 | 60.000 | 160.000 |
+| Túnel de vento externo | 50.000 | 150.000 | 400.000 |
+| Pista | 40.000 | 120.000 | 320.000 |
+### Referências derivadas e pendências
+- Materiais médios por carro: 39/62/79 unidades, $585.000/$930.000/$1.185.000. Fabricação base por carro na categoria: $455.000/$1.695.000/$4.520.000. Compra externa de referência por carro: $1.560.000/$3.937.500/$8.557.500; dois carros $3.120.000/$7.875.000/$17.115.000. Não inclui sobressalentes, projetos, testes ou folha. Preços efetivos variam.
+- Estrutura obrigatória F3000 $1.400.000 + dois carros externos $3.120.000 = $4.520.000 de desembolso inicial de referência; saldo dos investidores $5,48/10,48/15,48/20,48/25,48 mi antes de demais receitas/despesas. Não comprova sustentabilidade anual.
+- Uma fábrica nível 1, sem modificadores, utiliza 34 dias de capacidade para conjunto F3000 e 68 para dois conjuntos, sem desenvolvimento. Compra externa inicial permite evitar esse gargalo; montagem e condições de preparação inicial ainda a definir.
+- Reparação mantém recuperação de 15–20% da condição perdida, máximo 2 por unidade e seis tipos elegíveis conforme 018A.1/018D. Não aplicar reparo a peças não autorizadas. Definir referência de custo para peças externas sem custo histórico próprio de fabricação.
+- Definir distribuição de qualidade de desconhecidos, influência de materiais e atributos dos engenheiros, potencial por modalidade, variações de atributos/complexidade e pesos por prioridade, custos de revisão antes da fabricação, disponibilidade de profissionais, tempos de montagem e substituição, análise simultânea e arredondamento de prazos. Não pressupor qualidade superior garantida.
+- Definir recuperação de materiais discretos, percentual de progresso e cancelamento, validade de peças de próxima temporada, desvalorização no estudo, orçamento e comprometimento de custos. Conciliar saldo/estoque/quotas antes de iniciar projetos, sem filas.
+- Testar viabilidade do orçamento e cronograma de uma temporada completa no balanceamento integrado. Nenhuma programação iniciada.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -1334,7 +1412,7 @@ Almoxarifado limitado a nível 5. Demais instalações até nível 10. Melhorias
 | F1000-026 | Dados, telemetria, relatórios, histórico e análise | APROVADO — 30 decisões; relatórios essenciais, quatro módulos confirmados em 027.05 |
 | F1000-027 | Interface, experiência, estética e áudio | APROVADO — 28 decisões; Android inicial, paisagem, estilo videogame, baixo consumo |
 | F1000-028 | Salvamento, continuidade, configurações e acessibilidade | APROVADO — 26 decisões; offline, 5 carreiras, saves locais |
-| F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | PARCIAL — 029A–B aprovados (57 decisões), 029C–F pendentes |
+| F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | PARCIAL — 029A–C aprovados (89 decisões), 029D–F pendentes |
 | F1000-030 | Identidade autoral e avaliação de licenças | ABERTO |
 | F1000-031 | Aprovação integral do GDD | BLOQUEADO até concluir decisões |
 | F1000-032 | Recorte de versões, tecnologia e plano de desenvolvimento | BLOQUEADO até aprovação integral |
@@ -1345,7 +1423,7 @@ Almoxarifado limitado a nível 5. Demais instalações até nível 10. Melhorias
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-029C: materiais, engenharia, desenvolvimento, fabricação, testes, mercado de peças e reparações; definir custos e prazos por componente e categoria, qualidade de materiais, fornecedores e viabilidade do primeiro carro. Depois 029D pilotos/progressão, 029E simulação esportiva, 029F validação e otimização. Não interpretar opções pré-selecionadas como aprovação.
+F1000-029D: pilotos, contratos, experiência, reputação, mercado e acesso; definir salários, bônus, formação, evolução, adaptação, requisitos financeiros e desempates de promoção. Depois 029E simulação esportiva/engenharia e 029F validação e otimização. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -1404,3 +1482,5 @@ F1000-029C: materiais, engenharia, desenvolvimento, fabricação, testes, mercad
 - v0.28: F1000-029A aprovado (32 decisões), tetos mantidos, cinco investidores iniciais, multas/bônus progressivos, sete espaços de patrocínio (um sidepods conforme observação), tabelas de receitas e custos de GP, inflação 3%, empréstimos, teto por natureza e recuperação financeira. Referências de capital F2000/F1000 e balanceamento integrado pendentes.
 
 - v0.29: F1000-029B aprovado (25 decisões); tabelas de instalações, melhorias, manutenção e salários, estrutura mínima por categoria, capacidades de pessoal, venda 60%, cancelamento 50% da parte não executada, demissão 25% dos salários restantes, investidores de referência x3/x8. Balanceamento integrado pendente.
+
+- v0.30: F1000-029C aprovado (32 decisões); preços de materiais, análise $5 mil/3 dias, custos e prazos por componente, multiplicadores 1/3/8, modalidades, pagamentos, cancelamentos, testes, compra externa inicial, reparações, venda, desvalorização e estudo. Referências derivadas de custos iniciais e pendências registradas; sem programação.
