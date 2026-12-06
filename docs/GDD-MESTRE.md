@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.8 | 06/12/2026 | Fase: concepção**
+**Versão 0.9 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.8 acumula as decisões aprovadas até F1000-016, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.9 acumula as decisões aprovadas até F1000-017, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -47,7 +47,7 @@ DEFINIDO: regras inspiradas nos pneus da F1. Referência operacional: macio (ver
 ### Clima
 DEFINIDO: papel estratégico central; F1000-014 aprovou clima regional/sazonal e evolução dinâmica de aderência, temperatura, borracha acumulada, água e secagem. Todos os circuitos têm cinco setores visíveis sem subdivisões internas e a mesma abrasividade do asfalto. PROPOSTA: previsão imperfeita, água/aderência por setor, temperatura ambiente/asfalto, vento e umidade. ABERTO: modelos, frequência, previsibilidade, visibilidade e impactos na direção de prova sem cancelamento/adiamento das corridas.
 ### Desgaste
-DEFINIDO: pneus, peças e piloto desgastam; agressividade contínua aumenta fadiga; confiabilidade determinada durante desenvolvimento. PROPOSTA: separar condição física da peça de sua confiabilidade intrínseca, condição do piloto de suas habilidades; associar fadiga a consistência, reação e risco de erro. ABERTO: recuperação, descanso, vida útil, substituições, penalidades e balanceamento.
+DEFINIDO: pneus, peças e piloto desgastam; agressividade contínua aumenta fadiga; confiabilidade determinada durante desenvolvimento. PROPOSTA: separar condição física da peça de sua confiabilidade intrínseca, condição do piloto de suas habilidades; associar fadiga a consistência, reação e risco de erro. F1000-017 define fadiga influenciada por agressividade, resistência física, clima e circuito, recuperação progressiva conforme descanso/treino e lesões por acidentes. ABERTO: fórmulas, vida útil das peças, substituições, penalidades e balanceamento.
 ### Fim de semana e direção de prova [ABERTO]
 Treinos livres, classificação, grid, voltas, largada, bandeiras, safety car/virtual, bandeira vermelha, acidentes, punições, limites de pista, pit lane, boxes, reabastecimento permitido ou não, encerramento, classificação e resultados. Regras específicas de cada categoria.
 
@@ -108,12 +108,9 @@ Cada peça consome uma quantidade específica de unidades de compósitos; o joga
 PROPOSTA: reservar materiais ao iniciar uma ordem, debitar na fabricação, impedir consumo acima do estoque, registrar composição por unidade produzida, permitir repetir uma receita; manter lotes, fornecedor, preço, quantidade, qualidade conhecida/desconhecida, propriedades específicas, prazo de entrega, rastreabilidade, inspeção e desperdício. Definir materiais aplicáveis a cada peça (compósitos não substituem metais e outros materiais em todos os componentes).
 ABERTO: escalas, probabilidades, disponibilidade, raridade, compra, inspeção, efeitos no desempenho/confiabilidade e relação entre materiais e engenharia.
 
-## F1000-008 — Pilotos e formação [DEFINIDO/PENDENTE]
-- Dois titulares e um reserva.
-- Jovens promessas são acompanhados ou financiados para futuras contratações.
-- Fadiga aumenta com agressividade.
-- PROPOSTA: atributos de ritmo, classificação, ultrapassagem, defesa, consistência, chuva, gestão de pneus/energia/combustível, feedback técnico, resistência física e potencial; contratos, salários, moral, idade, evolução, lesões e recuperação.
-- ABERTO: categorias de base simuladas, academias, direitos/preferência de contratação, custo e retorno do financiamento, visibilidade dos atributos, scouting, substituição do reserva, aposentadoria e geração de novos pilotos.
+## F1000-008 — Pilotos e formação [DEFINIDO; detalhado em F1000-017]
+- Dois titulares e um reserva; jovens promessas acompanhados ou financiados para futuras contratações.
+- F1000-017 aprova 16 atributos de 0 a 100 sem nível geral, potencial por atributo estimado, experiência, treinamento, envelhecimento, aposentadoria, contratos, lesões, recuperação e formação juvenil. Consultar a seção específica para regras atuais e pendências.
 
 ## F1000-009 — Empresa e pessoas [DEFINIDO/PENDENTE]
 Telas de estrutura empresarial e quadro de funcionários definidas. Engenheiros influenciam qualidade das peças.
@@ -306,6 +303,50 @@ A observação original F1000-015 dizia todos os contratos; a decisão posterior
 - Confirmar efeitos da promoção e rebaixamento sobre obrigações anteriores, empréstimos, contratos já vencidos e propostas de recontratação; não extinguir dívidas por inferência.
 - País da sede e nacionalidade são elementos de identidade, não vantagens econômicas, e sede não pode mudar. Nenhum sistema de custo de construção por país.
 
+## F1000-017 — Pilotos, contratos e formação de talentos [APROVADO]
+### Decisões expressas do criador
+- 017.01: aprovar os 16 atributos: velocidade (ritmo), classificação (volta rápida), consistência, ultrapassagem, defesa, frenagem, reflexos, controle de pneus, gestão de combustível, gestão de energia, desempenho na chuva, resistência física, concentração, feedback técnico, adaptabilidade e aprendizado.
+- 017.02: escala de 0 a 100 sem nível geral.
+- 017.03: potencial individual por atributo.
+- 017.04: potencial apresentado como estimativa.
+- 017.05: evolução mediante experiência em corridas, treinos e treinamento especializado.
+- 017.06: idade mínima de 18 anos para pilotos das categorias principais, sem idade máxima obrigatória; jovens promessas têm faixa específica conforme 017.23.
+- 017.07: aposentadoria individual influenciada por idade e desempenho.
+- 017.08: declínio progressivo dos atributos físicos com envelhecimento.
+- 017.09: não simular personalidade, moral ou satisfação.
+- 017.10: contratos de uma a cinco temporadas.
+- 017.11: apenas aceitar ou recusar propostas, sem contrapropostas.
+- 017.12: salário mensal e bônus por desempenho.
+- 017.13: rescisão antecipada mediante multa.
+- 017.14: contratar pilotos de equipes rivais mediante rescisão quando aplicável.
+- 017.15: reserva pode participar de treinos e substituir titulares.
+- 017.16: lesões por acidentes e períodos de recuperação.
+- 017.17: fadiga durante corrida influenciada por agressividade, resistência física, clima e circuito.
+- 017.18: recuperação progressiva entre corridas conforme descanso e treinamento.
+- 017.19: experiência individual de cada piloto em cada um dos 48 circuitos e nos novos circuitos.
+- 017.20: adaptação a novos carros e configurações.
+- 017.21: academia permite acompanhar e financiar jovens.
+- 017.22: quantidade de jovens financiados limitada pelo nível do centro de treinamento.
+- 017.23: jovens promessas de 16 a 23 anos.
+- 017.24: categorias juvenis simplificadas simuladas abaixo da F3000.
+- 017.25: prioridade contratual de contratação de pilotos financiados.
+- 017.26: compensação financeira pela transferência de pilotos financiados.
+- 017.27: jogador escolhe atributos prioritários do treinamento.
+- 017.28: novos pilotos fictícios gerados a cada temporada, com nacionalidades e características variadas.
+- 017.29: atributos dos adversários estimados com base em observação e dados históricos.
+- 017.30: histórico completo de equipes, corridas, vitórias, títulos, contratos e evolução.
+- Sem observações adicionais.
+### Regras consolidadas
+Dois titulares e um reserva por equipe do jogador; contratos de pilotos permanecem ativos na promoção (F1000-016). A faixa juvenil não autoriza ingresso nas três categorias principais antes dos 18 anos. A idade de 23 é o limite da faixa de jovens promessas, não de pilotos contratados; tratamento de financiados que ultrapassam essa idade ainda a definir. Somente pilotos acumulam experiência específica por circuito (F1000-014). A simulação juvenil é simplificada e não cria nova categoria jogável de gestão por inferência. Metas de investidores/patrocinadores exclusivamente de construtores não impedem bônus individuais de pilotos previstos em contrato.
+### Propostas e pendências
+- Separar atributos permanentes, potencial estimado por atributo, experiência por circuito, adaptação ao carro, fadiga e lesões como dados distintos. Curvas de evolução ilustrativas anteriores não são fórmulas aprovadas.
+- Definir atributos observáveis com precisão para pilotos próprios e incerteza dos adversários/potencial, mecanismos de observação, evolução, declínio, aposentadoria e geração de profissionais.
+- Definir custos de academia, vagas por nível do centro de treinamento, competições juvenis, regras de preferência, compensação, duração e encerramento de financiamento, inclusive ao atingir 24 anos.
+- Definir elegibilidade e momento da substituição de titulares/reserva, treinamento em sessões, substituições durante fim de semana, pontuação individual e histórico.
+- Definir prazos de recuperação, tipos e probabilidades de lesão, prevenção de sobrecarga e interação entre descanso e treino. Fadiga não é moral/satisfação.
+- Salários, bônus, multas, critérios de propostas e transferências; não presumir renovação automática, quantidade de sessões de treinamento ou limites por atributo além de 0–100.
+- Atributos de pilotos detalhados no motor de corrida em F1000-022/023; tabelas de custos e capacidades em F1000-015/016 e balanceamento F1000-029.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -315,7 +356,7 @@ A observação original F1000-015 dizia todos os contratos; a decisão posterior
 | F1000-014 | Circuitos, calendário, setores e logística | APROVADO — 18 decisões com correção expressa para 5 setores sem trechos |
 | F1000-015 | Economia, receitas, patrocínios, despesas e orçamento | APROVADO — 26 decisões e regra de encerramento de contratos na promoção; parâmetros financeiros pendentes |
 | F1000-016 | Empresa, funcionários e instalações | APROVADO — 30 decisões, observações de setor e sede; capacidades e cargos pendentes |
-| F1000-017 | Pilotos, contratos, academia e evolução | PARCIAL |
+| F1000-017 | Pilotos, contratos, academia e evolução | APROVADO — 30 decisões; parâmetros operacionais e balanceamento pendentes |
 | F1000-018 | Engenharia, atributos, pesquisa, testes e fabricação | PARCIAL |
 | F1000-019 | Materiais, estoque, fornecedores e mercado | PARCIAL |
 | F1000-020 | Construção, acerto, homologação e manutenção de carros | PARCIAL |
@@ -338,7 +379,7 @@ A observação original F1000-015 dizia todos os contratos; a decisão posterior
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-017: pilotos, contratos, academia e evolução; aprofundar atributos, contratação, reservas, experiência por circuito, jovens talentos e envelhecimento. Preservar contratos de pilotos na promoção. Posteriormente detalhar atribuições e capacidades empresariais e discutir componentes individualmente em F1000-018. Não interpretar opções pré-selecionadas como aprovação.
+F1000-018: engenharia, pesquisa, testes, fabricação e atributos de componentes. Dividir a discussão em sub-rodadas, começando pela estrutura comum dos atributos, ciclo de desenvolvimento, qualidade, diferenças entre projeto e unidade fabricada e testes; depois definir individualmente cada família e peça. Não interpretar opções pré-selecionadas como aprovação. Manter todas as decisões anteriores.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -355,3 +396,5 @@ F1000-017: pilotos, contratos, academia e evolução; aprofundar atributos, cont
 - v0.7: F1000-015 aprovado (26 decisões), com observação expressa de encerramento de todos os contratos na promoção, novas contratações e ausência de prejuízo por essa rescisão. Moeda dólar, um investidor, teto de $25/75/200 milhões, premiações, transmissão, empréstimo padronizado, impostos ausentes, ofertas sem contrapropostas e gestão financeira detalhada.
 
 - v0.8: F1000-016 aprovado (30 decisões); dez níveis de instalações, sete centros, seis departamentos, contratação por setor e alocação automática, atributos individuais sem nível geral, ausência de moral, patrimônio preservado, contratos de pessoal mantidos na promoção e sede fixa sem vantagens econômicas. Observações finais prevalecem sobre alternativas conflitantes.
+
+- v0.9: F1000-017 aprovado (30 decisões, sem observações), incluindo 16 atributos, potencial individual estimado, envelhecimento, contratos, lesões, fadiga e recuperação, experiência por pista, academia, competições juvenis, prioridade contratual, transferências e histórico.
