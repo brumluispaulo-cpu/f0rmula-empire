@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.23 | 06/12/2026 | Fase: concepção**
+**Versão 0.24 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.23 acumula as decisões aprovadas até F1000-024, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.24 acumula as decisões aprovadas até F1000-025, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -129,10 +129,10 @@ Decisões expressas do criador:
 - 012.04: infraestrutura inicial variável conforme investimento inicial.
 - 012.05: personalização de nome, país, cores, logotipo e pintura dos carros.
 - 012.06: escolher país da sede. A parte de vantagens/desvantagens foi revogada expressamente no F1000-016; escolha apenas identitária, sede fixa.
-- 012.07: dificuldade única.
+- 012.07: dificuldade única, com alta competitividade expressamente solicitada em F1000-025, sem bônus artificiais.
 - 012.08: reputação dinâmica conforme resultados e histórico.
 - 012.09: crise financeira permite empréstimos, venda de ativos e recuperação financeira.
-- 012.10: falência definitiva implica game over quando não houver possibilidade de recuperação.
+- 012.10: falência definitiva do jogador implica game over quando não houver possibilidade de recuperação. F1000-025.17 impede falência definitiva das equipes adversárias; recuperação a detalhar.
 - 012.11: objetivos livres com metas de investidores e patrocinadores.
 - 012.12: pilotos e funcionários envelhecem, evoluem e se aposentam; novos profissionais surgem.
 - 012.13: tutorial interativo opcional.
@@ -858,7 +858,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - 022.24: retardatários facilitam passagem de carros que estejam dando volta.
 - 022.25: ordens de equipe para trocar posições, preservar posição ou liberar disputa.
 - 022.26: pilotos executam automaticamente ordens válidas.
-- 022.27: adversários seguem mesmas regras, recursos, atributos e controles estratégicos.
+- 022.27: adversários seguem mesmas regras, recursos, atributos e controles estratégicos; F1000-025 aprova simplificação de estoque/material, administração mensal, outras categorias estatísticas e proteção contra falência definitiva.
 - 022.28: sem bônus artificiais para aproximar adversários do jogador.
 - 022.29: comandos estratégicos aplicados imediatamente.
 - 022.30: informações de posições, diferenças, tempos, setores, pneus, combustível, energia e ocorrências.
@@ -977,6 +977,52 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 - Definir procedimentos de penalidades após classificação/largada, ordenação de múltiplos penalizados, cumprimento no box, classificação com distância de 90%, desempate se precisão interna idêntica, elegibilidade de volta rápida e pontos de construtores.
 - Definir densidade do combustível, consumo, escolha de jogos secos, estoque de pré-temporada e parâmetros de desgaste no balanceamento. 
 
+## F1000-025 — Inteligência artificial, estratégia e evolução do universo [APROVADO]
+### Decisões expressas do criador
+- 025.01: equipes adversárias seguem as regras econômicas, técnicas e esportivas do jogador, com exceções de simplificação expressamente aprovadas abaixo.
+- 025.02: somente categoria atual recebe simulação detalhada; outras categorias recebem resultados estatísticos simplificados conforme 025.26.
+- 025.03: seis perfis administrativos de empresas: inovadora (pesquisa e tecnologia), conservadora (confiabilidade/finanças), agressiva (investimento e resultados imediatos), formadora (jovens e profissionais), comercial (receitas e contratos), equilibrada (distribuição de recursos). Não criar personalidades ou satisfação de profissionais.
+- 025.04: perfis podem mudar conforme situação financeira e resultados.
+- 025.05: investimentos variam por perfil, necessidades, metas e recursos; exemplos de percentuais não aprovados como regras.
+- 025.06: desenvolvimento de componentes individuais dos adversários seguindo mesmos processos do jogador.
+- 025.07: não simular estoques individuais dos adversários; simplificar fabricação/estoque sem eliminar desenvolvimento individual.
+- 025.08: adversários constroem, melhoram e vendem instalações conforme necessidades.
+- 025.09: mesmo mercado de funcionários do jogador.
+- 025.10: contratação de pilotos considera desempenho, atributos, potencial, salário, reputação e orçamento.
+- 025.11: adversários podem acompanhar, financiar e contratar jovens promessas.
+- 025.12: propostas concorrentes de várias equipes.
+- 025.13: profissionais consideram salário, duração contratual e reputação da equipe para escolher propostas.
+- 025.14: mesmas regras de investidores/patrocinadores, metas, multas e bônus.
+- 025.15: materiais dos adversários gerados automaticamente conforme orçamento; não exigir simulação individual de contratos de materiais, estoques ou compras. Preservar custos e limites econômicos.
+- 025.16: dificuldades financeiras, empréstimos, venda de ativos e tentativa de recuperação.
+- 025.17: impedir falência definitiva de adversários para preservar equipes existentes; exceção à falência definitiva do jogador (012.10). Mecanismo de recuperação quando insolvente ainda a definir; não presumir recursos ilimitados.
+- 025.18: criar empresas novas quando necessário para preencher vagas regulamentares; não gerar empresas sem vaga.
+- 025.19: mesmas regras de promoção e rebaixamento.
+- 025.20: aceitar promoção conforme capacidade financeira, infraestrutura e competitividade prevista.
+- 025.21: ascensão, decadência e recuperação natural ao longo da carreira.
+- 025.22: estratégias dinâmicas conforme pneus, combustível, energia, clima e situação de corrida.
+- 025.23: adversários reagem apenas a informações observáveis, sem acesso antecipado a estratégia do jogador.
+- 025.24: mesmas ordens de equipe disponíveis ao jogador.
+- 025.25: decisões imperfeitas conforme competência dos profissionais; não tornar adversários artificialmente fracos.
+- 025.26: corridas das outras categorias calculadas por modelo estatístico simplificado, sem motor contínuo.
+- 025.27: visualizar somente informações da categoria atual; não oferecer telas de acompanhamento das outras categorias. Dados necessários ao mercado compartilhado, transições e histórico preservados internamente.
+- 025.28: tabela de visibilidade aprovada: nome/identidade, resultados/títulos, pilotos e funcionários contratados, instalações e níveis, pneus em corrida são públicos; atributos de pilotos/componentes e situação financeira estimados; projetos em desenvolvimento e estratégia futura ocultos.
+- 025.29: preservar identidade original durante carreira, salvo encerramento definitivo; 025.17 impede falência adversária, portanto não presumir encerramentos como evento rotineiro.
+- 025.30: não comprar ou assumir outras equipes.
+- 025.31: decisões administrativas da IA somente uma vez por mês. Execução de compromissos, vencimentos, eventos esportivos, estratégias em corrida e processamento de consequências não devem esperar decisão administrativa mensal (conciliação operacional proposta).
+- 025.32: preservar histórico das empresas: resultados, títulos, pilotos, promoções, rebaixamentos e encerramentos quando aplicáveis.
+### Observação final e diretriz de projeto
+"Simplificar um pouco para diminuir consumo do hardware, sem atrapalhar competitividade, o jogo não deve ser fácil para o jogador, quero um de alta competitividade".
+- Alta competitividade como objetivo explícito da dificuldade única (012.07), sem vantagens artificiais, acesso a dados privados ou manipulação de resultados (022.28 e 025.23). Competência adversária deve decorrer de regras, atributos, recursos e decisões estratégicas.
+- Categoria atual: motor detalhado em sessões oficiais, componentes individuais, gestão econômica, mercado, infraestrutura, estratégias dinâmicas. Outras categorias: resultados e estados mínimos por modelo estatístico, sem posições contínuas, estoque detalhado ou visualização dedicada.
+- Proposta operacional: ao mudar de categoria, ativar simulação detalhada da nova categoria a partir de estado agregado coerente, preservando histórico e regras de acesso; desativar nível detalhado da anterior. Definir reconstrução consistente de componentes, quotas, orçamento e profissionais, sem vantagens ao jogador ou IA.
+- Proposta de controles agregados de materiais, custos e disponibilidade para adversários, mantendo limites de orçamento, capacidade fabril, desenvolvimento, utilização de componentes e reparações/quotas quando aplicáveis. Não conceder recursos ilimitados.
+### Pendências
+- Definir modelo agregado de recursos e fabricação, geração de estados e resultados estatísticos, frequência de processamento das outras categorias e transição sem incoerências.
+- Definir mecanismo de recuperação de adversários insolventes sem falência e sem financiamento ilimitado; tratamento de vagas, contratos, propostas e eventos entre decisões administrativas mensais.
+- Definir critérios objetivos de desempenho da IA, avaliação de promoção, escolha de contratos, pesos dos perfis, estratégias e calibração de alta competitividade.
+- Definir metas de desempenho, consumo de RAM/processamento, dispositivos alvo, testes de longo prazo e equivalência entre simulação delegada e assistida em F1000-029/032. Otimização é diretriz; não há medições ou implementação nesta fase.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -994,7 +1040,7 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 | F1000-022 | Simulação de ritmo, ultrapassagens, defesa e IA | APROVADO — 34 decisões e substituição por fim de semana; parâmetros pendentes |
 | F1000-023 | Pneus, combustível, energia, clima, desgaste e fadiga | APROVADO — 36 decisões; quotas e capacidades confirmadas em 024, balanceamento pendente |
 | F1000-024 | Pit stops, acidentes, direção de prova e penalidades | APROVADO — 36 decisões; colisão grave e lesões removidas, parâmetros operacionais pendentes |
-| F1000-025 | IA de adversários, estratégia e evolução do universo | ABERTO |
+| F1000-025 | IA de adversários, estratégia e evolução do universo | APROVADO — 32 decisões; alta competitividade e otimização, parâmetros pendentes |
 | F1000-026 | Dados, telemetria, relatórios, histórico e análise | PARCIAL |
 | F1000-027 | Interface, experiência, estética e áudio | PARCIAL |
 | F1000-028 | Salvamento, continuidade, configurações e acessibilidade | ABERTO |
@@ -1009,7 +1055,7 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-025: inteligência artificial das equipes adversárias, gestão financeira, desenvolvimento, contratos, estratégia, promoção/rebaixamento e evolução do universo. Depois F1000-026: dados e telemetria. Não interpretar opções pré-selecionadas como aprovação.
+F1000-026: dados, telemetria, estatísticas, relatórios e histórico; definir granularidade dos dados, visibilidade de adversários, retenção e simplificação de armazenamento, preservando regras de relatórios aprovadas. Depois F1000-027: visual, UX e áudio. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -1056,3 +1102,5 @@ F1000-025: inteligência artificial das equipes adversárias, gestão financeira
 - v0.22: F1000-023 aprovado (36 decisões), escolha de distribuição seca e quotas fixas de chuva/intermediários conforme interpretação da observação; quantidades pendentes. Combustível em litros com capacidades selecionadas em kg (conciliação pendente); modo ultrapassagem 15 s, uma vez por volta, ar sujo -2% até 1 s, previsão exata, água global, sem emborrachamento, fadiga 0–100 e alertas.
 
 - v0.23: F1000-024 aprovado (36 decisões); dez jogos secos livres + quatro intermediários + três chuva; combustível 90/110/130 L; pit stops com confirmação, trocas de pneus/asa dianteira, SC/VSC e seis bandeiras, penalidades, classificação a 90%, ponto de volta rápida para classificado; reserva antes do primeiro treino, testes de pré-temporada permitidos; sem lesões/mortes, categoria de colisão grave removida conforme interpretação explicitada.
+
+- v0.24: F1000-025 aprovado (32 decisões); categoria atual detalhada, demais estatísticas e sem visualização dedicada, seis perfis, recursos agregados sem estoque individual adversário, decisões administrativas mensais, sem falência adversária, mercado comum e alta competitividade sem bônus artificiais. Otimização de hardware como diretriz explícita, mecanismos agregados e recuperação financeira pendentes.
