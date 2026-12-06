@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.26 | 06/12/2026 | Fase: concepção**
+**Versão 0.27 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.26 acumula as decisões aprovadas até F1000-027, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.27 acumula as decisões aprovadas até F1000-028, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -1116,7 +1116,43 @@ Almoxarifado permanece restrito às quantidades atuais e manutenção à condiç
 - Proposta de abas Pista, Estratégia, Boxes e Telemetria na corrida, mantendo volta, posições dos pilotos próprios e alertas essenciais acessíveis entre telas. Confirmar organização, comportamento durante navegação/pausa e evitar esconder decisões urgentes. Protótipo visual não constitui interface final.
 - Definir biblioteca de logotipos, pinturas, retratos, modelos low-poly, representação visual por versões, identidade fictícia e critérios de licenciamento. Não pressupor uso de marcas, imagens ou sons reais.
 - Definir legibilidade em telas pequenas, responsividade, dimensionamento de alvos de toque, acessibilidade, localização dos textos/unidades, opções de áudio e desempenho.
-- Definir política de funcionamento offline, saves locais, interrupções do Android e preferências em F1000-028; requisitos mensuráveis de hardware e testes em F1000-029/032.
+- Funcionamento offline, saves locais, interrupções do Android e preferências aprovados em F1000-028; requisitos mensuráveis de hardware e testes em F1000-029/032.
+
+## F1000-028 — Salvamento, continuidade, configurações e gerenciamento de partidas [APROVADO]
+### Decisões expressas do criador
+- 028.01: seis opções no menu inicial: Continuar carreira, Nova carreira, Carregar partida, Configurações, Tutorial e Créditos.
+- 028.02: funcionamento integralmente offline.
+- 028.03: sem conta ou cadastro obrigatório.
+- 028.04: até cinco carreiras independentes.
+- 028.05: salvamento automático somente após cada corrida.
+- 028.06: salvamento manual em momentos seguros da partida.
+- 028.07: não salvar durante corridas; permitir antes e depois. Definir pontos seguros fora das corridas e durante demais sessões.
+- 028.08: pausar automaticamente a simulação quando aplicativo estiver em segundo plano.
+- 028.09: fechamento inesperado recupera último estado salvo válido.
+- 028.10: duas cópias automáticas de recuperação por carreira, além do estado principal.
+- 028.11: partidas exclusivamente dentro do aplicativo, sem importação/exportação de saves.
+- 028.12: salvamento local, sem sincronização em nuvem.
+- 028.13: preservar compatibilidade das carreiras existentes em atualizações sempre que possível.
+- 028.14: confirmar exclusão definitiva de carreira.
+- 028.15: não oferecer reinício de corrida em andamento.
+- 028.16: preservar estado de aleatoriedade ao salvar/carregar; repetir decisões e estados equivalentes não deve sortear novamente eventos por mero carregamento.
+- 028.17: um único nível gráfico otimizado.
+- 028.18: escolha de limite visual de 30 ou 60 FPS; frequência visual não deve alterar resultados da simulação.
+- 028.19: sem modo específico de economia de bateria.
+- 028.20: volumes independentes para motores, interface e alertas.
+- 028.21: alterar português brasileiro/inglês sem perder progresso.
+- 028.22: tamanho de texto pequeno, normal ou grande.
+- 028.23: somente notificações internas.
+- 028.24: tutorial interativo opcional, consultável novamente.
+- 028.25: confirmação de vendas, demissões, cancelamentos e exclusões irreversíveis.
+- 028.26: sem coleta de dados pessoais ou telemetria externa de utilização.
+- Observações: nenhuma.
+### Conciliação e pendências
+- A pausa em segundo plano mantém a sessão em memória enquanto o processo sobreviver. Se Android encerrar o processo ou ocorrer falha durante corrida, retornar ao último save válido; não criar autosave durante corrida para contornar 028.07. Sem botão de reinício. Informar possibilidade de perder progresso desde o último save, incluindo corrida inteira.
+- Proposta técnica: gravar atomicamente em armazenamento privado do aplicativo e rotacionar duas cópias de recuperação apenas em salvamentos válidos, com verificação de integridade e migração de esquema. Não pressupor checkpoint automático antes de cada corrida; recomendar salvamento manual antes da largada. Implementação e formato pendentes.
+- Saves locais sem exportação/nuvem não garantem recuperação após perda do dispositivo/desinstalação. Avaliar comportamento de backup automático do Android em conformidade com armazenamento exclusivamente local.
+- Definir pontos seguros para salvamento manual, tratamento de interrupções em treinos/classificação, recuperação de save inválido, configurações globais/por carreira e escopo do tutorial.
+- Definir metas mensuráveis de desempenho Android, requisitos mínimos, equilíbrio entre consumo e frequência visual, compatibilidade e testes de corrupção/migração em F1000-029/032. Nenhuma programação iniciada.
 
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
@@ -1138,7 +1174,7 @@ Almoxarifado permanece restrito às quantidades atuais e manutenção à condiç
 | F1000-025 | IA de adversários, estratégia e evolução do universo | APROVADO — 32 decisões; alta competitividade e otimização, parâmetros pendentes |
 | F1000-026 | Dados, telemetria, relatórios, histórico e análise | APROVADO — 30 decisões; relatórios essenciais, quatro módulos confirmados em 027.05 |
 | F1000-027 | Interface, experiência, estética e áudio | APROVADO — 28 decisões; Android inicial, paisagem, estilo videogame, baixo consumo |
-| F1000-028 | Salvamento, continuidade, configurações e acessibilidade | ABERTO |
+| F1000-028 | Salvamento, continuidade, configurações e acessibilidade | APROVADO — 26 decisões; offline, 5 carreiras, saves locais |
 | F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | ABERTO |
 | F1000-030 | Identidade autoral e avaliação de licenças | ABERTO |
 | F1000-031 | Aprovação integral do GDD | BLOQUEADO até concluir decisões |
@@ -1150,7 +1186,7 @@ Almoxarifado permanece restrito às quantidades atuais e manutenção à condiç
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-028: salvamento, continuidade, configurações e gerenciamento de partidas; definir offline, slots, salvamento automático, integridade/backup, pausa e retomada no Android, idioma, áudio e acessibilidade. Depois F1000-029: balanceamento e validação. Não interpretar opções pré-selecionadas como aprovação.
+F1000-029: balanceamento e validação, em sub-rodadas propostas: 029A economia, capital inicial, receitas, contratos, empréstimos e solvência; 029B instalações, salários e capacidades; 029C materiais, desenvolvimento, fabricação e reparação; 029D pilotos, experiência, mercado, reputação e acesso; 029E motor de corrida, atributos, pneus, combustível, energia, clima e incidentes; 029F calibração, IA, desempenho Android e critérios de qualidade. Ajustar divisão conforme necessidade, resolver pendências sem ampliar escopo. Depois F1000-030, 031 e 032; não iniciar programação antes da aprovação integral. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -1203,3 +1239,5 @@ F1000-028: salvamento, continuidade, configurações e gerenciamento de partidas
 - v0.25: F1000-026 aprovado (30 decisões); dados por volta/setor, sem nota geral, comparação adversária ou entre pilotos, atributos individuais, acertos e versões comparáveis, histórico resumido ao encerrar temporada, sem exportação, filtros por temporada e carregamento sob demanda. Observação: reduzir relatórios ao essencial; quatro módulos agrupados propostos, sem duplicação de telas.
 
 - v0.26: F1000-027 aprovado (28 decisões); Android como plataforma inicial, paisagem prioritária, visual estilizado de videogame, tema escuro e paleta aprovada, oito menus e quatro módulos de análise, low-poly com câmera fixa, personalização por biblioteca, mapa 2D com zoom, controles de corrida em várias telas, sons de motores simplificados, sem música, português brasileiro e inglês. Tecnologia e requisitos mínimos pendentes; sem programação.
+
+- v0.27: F1000-028 aprovado (26 decisões, sem observações); offline, sem cadastro, cinco carreiras, autosave apenas pós-corrida, manual em pontos seguros, sem save durante corrida, pausa em segundo plano, duas cópias de recuperação, sem exportação/nuvem, aleatoriedade preservada, nível gráfico único, 30/60 FPS, volumes separados, ajuste textual/idioma, tutorial e confirmação de ações irreversíveis, sem coleta externa. Pendências técnicas registradas.
