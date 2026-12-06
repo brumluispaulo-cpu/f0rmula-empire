@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.17 | 06/12/2026 | Fase: concepção**
+**Versão 0.18 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.17 acumula as decisões aprovadas até F1000-019, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.18 acumula as decisões aprovadas até F1000-019 e a revisão da capacidade do almoxarifado, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -266,7 +266,7 @@ A observação original F1000-015 dizia todos os contratos; a decisão posterior
 ### Decisões expressas do criador
 - 016.01: oito grupos de instalações: sede administrativa, fábrica de componentes, centros de pesquisa, túnel de vento, centro de supercomputação, almoxarifado, garagem/montagem e centro de treinamento.
 - 016.02: sete centros especializados: aerodinâmica (asas e assoalho); carroceria (sidepods e cobertura do motor); unidade de potência (motor, turbo, escapamento); híbrido (ERS/bateria); transmissão (câmbio); chassi e suspensão (monocoque e suspensões); sistemas auxiliares (freios e radiadores).
-- 016.03: dez níveis de instalações.
+- 016.03: dez níveis de instalações, exceto o almoxarifado, limitado a cinco níveis por decisão posterior expressa do criador.
 - 016.04: sem limite de nível por categoria, respeitando demais requisitos e limites regulamentares.
 - 016.05: construções e melhorias exigem dinheiro e tempo.
 - 016.06: várias construções simultâneas permitidas.
@@ -706,7 +706,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - 019.18: materiais sem validade, preservados entre temporadas.
 - 019.19: preservar estoque de materiais na promoção.
 - 019.20: capacidade de armazenamento única compartilhada por materiais e componentes.
-- 019.21: observação final "Capacidade do almoxarifado — Diminuir pela metade o que propôs". A proposta original era 250 unidades de materiais e 40 componentes por nível; interpretação de capacidade compartilhada abaixo, a confirmar.
+- 019.21: capacidade compartilhada reduzida pela metade; decisão complementar expressa: almoxarifado possui apenas cinco níveis, com capacidade máxima de 725 vagas no nível 5.
 - 019.22: peças instaladas nos carros não ocupam almoxarifado.
 - 019.23: bloquear novas compras e fabricação quando não houver espaço suficiente.
 - 019.24: excedente de entregas contratuais aguarda espaço no fornecedor.
@@ -720,7 +720,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - 019.32: exibir atributos reais dos componentes externos antes da compra.
 - 019.33: relatórios de estoque apresentam apenas quantidades atuais; não exigir histórico de movimentações na interface. Preservar registros mínimos necessários a custos, rastreabilidade e regras do jogo sem impor relatório adicional.
 - 019.34: alertas de estoque mínimo, capacidade máxima e falta de sobressalentes.
-### Propostas quantitativas — não aprovadas individualmente
+### Tabelas quantitativas e propostas (consumo por componente ainda não aprovado individualmente)
 | Componente | F3000 | F2000 | F1000 |
 | --- | --- | --- | --- |
 | Asa dianteira | 2 | 3 | 4 |
@@ -740,10 +740,10 @@ As observações finais substituem a progressão linear inicialmente selecionada
 | Radiadores | 1 | 2 | 3 |
 | Total por carro | 39 | 62 | 79 |
 | Total dois carros | 78 | 124 | 158 |
-- Capacidade compartilhada proposta: metade da soma das capacidades originais, (250 + 40) / 2 = 145 vagas por nível. Níveis 1–10: 145, 290, 435, 580, 725, 870, 1015, 1160, 1305, 1450. Uma unidade de material ou uma peça física ocupa uma vaga; peças instaladas não ocupam. Esta equivalência é interpretação/proposta, não decisão expressa do criador.
+- Capacidade compartilhada consolidada: 145 vagas por nível, somente níveis 1–5 (145, 290, 435, 580, 725). O máximo de cinco níveis e 725 vagas foi aprovado expressamente pelo criador; a progressão de 145 vagas segue a tabela anterior. Uma unidade de material ou uma peça física ocupa uma vaga (equivalência proposta); peças instaladas não ocupam vagas. As demais instalações mantêm dez níveis.
 - Conciliação 019.25/26 proposta: retirar todos os materiais do estoque disponível ao iniciar a fabricação (débito imediato), acompanhar consumo físico dentro da ordem e devolver somente fração dos ainda não utilizados ao cancelar; não duplicar recursos nem disponibilizar materiais comprometidos. Alternativamente tratar todo material como consumido no início, sem devolução, caso o criador revise 019.26.
 ### Pendências
-- Aprovar tabela de consumo e capacidade compartilhada, custo/tempo/quantidade por análise de materiais desconhecidos, método de revelação, probabilidades, efeito de misturas e classes, preços e venda.
+- Aprovar tabela de consumo e equivalência de ocupação por material/componente, custo/tempo/quantidade por análise de materiais desconhecidos, método de revelação, probabilidades, efeito de misturas e classes, preços e venda.
 - Definir critério de espaço livre considerando insumos debitados e vaga de saída reservada para produto acabado; não exceder capacidade em compras, fabricação ou cancelamento. Entregas contratuais pendentes permanecem no fornecedor; definir liberação e encerramento contratual, incluindo mudança de categoria.
 - Definir devolução parcial em cancelamento e momento de consumo físico; lote não ultrapassa vagas imediatas de fabricação (F1000-018F).
 - Determinar disponibilidade mensal, ofertas raras, fornecedores e fabricantes fictícios, valores e contratos. Compras avulsas externas não autorizam estudo de peças compradas, nem uso de versões ou peças de temporada proibidas.
@@ -780,7 +780,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-020: montagem, acerto, validação regulamentar automática e manutenção dos carros; incluir confirmação das tabelas de consumo e capacidade compartilhada e conciliação do cancelamento de fabricação. Depois F1000-021. Não interpretar opções pré-selecionadas como aprovação.
+F1000-020: montagem, acerto, validação regulamentar automática e manutenção dos carros; incluir confirmação da tabela de consumo, equivalência de ocupação e conciliação do cancelamento de fabricação; almoxarifado limitado a cinco níveis e 725 vagas. Depois F1000-021. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -814,4 +814,6 @@ F1000-020: montagem, acerto, validação regulamentar automática e manutenção
 
 - v0.16: F1000-018F aprovado (32 decisões), capacidades reduzidas conforme observações, máximo de quatro jovens, sem filas de fabricação, nível fabril/centro apenas capacidade, testes de pista de um dia, redução técnica de 20% na promoção, rebaixamento também com perda ainda sem percentual, tetos físicos e largada do final do grid por excedente de quota. F1000-018 consolidado com 194 decisões.
 
-- v0.17: F1000-019 aprovado (34 decisões), consumo reduzido aproximadamente pela metade e crescente por categoria, seis classes genéricas, análise de desconhecidos, fornecedor anual, mercado mensal, estoque compartilhado com capacidade reduzida pela metade, compra avulsa, alertas e relatório de quantidades. Tabelas numéricas e conciliação de cancelamento registradas como propostas.
+- v0.17: F1000-019 aprovado (34 decisões), consumo reduzido aproximadamente pela metade e crescente por categoria, seis classes genéricas, análise de desconhecidos, fornecedor anual, mercado mensal, estoque compartilhado com capacidade reduzida pela metade, compra avulsa, alertas e relatório de quantidades. Tabelas numéricas e conciliação de cancelamento registradas como propostas naquele momento.
+
+- v0.18: revisão expressa do almoxarifado: somente cinco níveis, capacidade máxima de 725 vagas compartilhadas; demais instalações mantêm dez níveis. Progressão de 145 vagas por nível mantida como interpretação da tabela anterior. F1000-020 continua aguardando aprovação.
