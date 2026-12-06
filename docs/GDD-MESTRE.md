@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.28 | 06/12/2026 | Fase: concepção**
+**Versão 0.29 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.28 acumula as decisões aprovadas até F1000-029A, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.29 acumula as decisões aprovadas até F1000-029B, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -1224,11 +1224,94 @@ Todos os valores em dólares do jogo, base da primeira temporada.
 | 9 | 20.000 | 60.000 | 160.000 |
 | 10 | 10.000 | 30.000 | 80.000 |
 ### Pendências e conciliação
-- A pergunta intermediária do criador sobre atingir o teto gerou proposta de multiplicar capital dos investidores F3000 por 3 na F2000 e por 8 na F1000. Não considerar aprovação automática: 029A.02 aprova a tabela inicial F3000 e 029A.04 ofertas variáveis nas temporadas seguintes. Metas de categorias superiores devem ser compatíveis com número de equipes. Confirmar referências para promoção e renovação.
+- F1000-029B.24 confirma referência de investidores multiplicada por 3 na F2000 e por 8 na F1000, adaptando metas aos grids. Fórmula de ofertas e metas superiores ainda a definir.
 - Receita bruta inicial F3000 com todos os sete espaços preenchidos e transmissão: $18,6/23,6/28,6/33,6/38,6 milhões conforme investidor, antes de custos, multas e premiações; calendário de pagamento pode variar. Capacidade efetiva de atingir teto depende de despesas fora do teto e compromissos. Validar no balanceamento integrado.
 - Definir ofertas, multiplicadores, pagamentos e metas de contratos multianuais, acertos proporcionais em transições, indexação de receitas/contratos, juros de mora, projeção de receita e solvência.
 - Definir contabilização de compromissos e despesas obrigatórias para prevenir ultrapassagem de teto, classificação de despesas não listadas, custos de instalações, salários, desenvolvimento, fabricação, materiais, testes e reparações. Não reduzir arbitrariamente despesas obrigatórias já assumidas.
 - Confirmar valores após testes de viabilidade/competitividade; nenhuma programação iniciada.
+
+## F1000-029B — Infraestrutura, funcionários e salários [APROVADO]
+### Decisões expressas
+- 029B.01–02: aprovar custos iniciais de instalações e centros de pesquisa conforme tabela.
+- 029B.03–04: aprovar multiplicadores incrementais e prazos por nível conforme tabela.
+- 029B.05: manutenção mensal = valor base vezes nível operacional.
+- 029B.06: estrutura inicial obrigatória: sede, fábrica, garagem e almoxarifado nível 1.
+- 029B.07: adquirir estrutura inicial com investimento recebido, disponível imediatamente antes do início do calendário.
+- 029B.08: jogador escolhe centros de pesquisa iniciais conforme orçamento.
+- 029B.09: novas construções pagas integralmente no início.
+- 029B.10: venda recupera 60% do investimento acumulado corrigido pela inflação; proposta operacional de correção de cada desembolso pela inflação desde sua data, sem dupla correção.
+- 029B.11: cancelamento recupera 50% da parcela de investimento correspondente à obra ainda não executada; critério de avanço físico pendente.
+- 029B.12: durante melhoria, manter capacidade e funcionamento do nível anterior.
+- 029B.13: promoção exige sede, fábrica, garagem e almoxarifado pelo menos nível 2 na F2000 e nível 3 na F1000.
+- 029B.14: quatro profissionais por nível da sede, compartilhados entre administração e comercial.
+- 029B.15: três funcionários por nível da fábrica.
+- 029B.16: seis profissionais por nível da garagem (operação esportiva).
+- 029B.17: dois profissionais por nível do centro de treinamento, máximo oito; limite separado de quatro jovens financiados.
+- 029B.18: salários mensais de referência conforme tabela.
+- 029B.19: cinco faixas calculadas a partir dos atributos relevantes à função, salários variáveis nas ofertas, sem nota geral exibida. Duas faixas adicionais interpoladas entre inicial/intermediário/especialista conforme proposta.
+- 029B.20: mesma referência salarial para habilidades equivalentes em qualquer categoria.
+- 029B.21: salários no primeiro dia de cada mês, proporcionais ao período contratado quando necessário.
+- 029B.22: multa de demissão antecipada = 25% dos salários restantes.
+- 029B.23: contratação de profissionais livres sem taxa, somente salário contratual.
+- 029B.24: capital de referência de investidores F3000 multiplicado por 3 na F2000 e por 8 na F1000; adaptar metas ao grid.
+- 029B.25: impedir venda de instalação obrigatória ou com atividades em andamento.
+- Observações: nenhuma.
+### Tabela inicial de instalações
+Valores em dólares, base da primeira temporada.
+| Instalação | Construção nível 1 | Manutenção mensal nível 1 |
+| --- | ---: | ---: |
+| Sede administrativa | 250.000 | 5.000 |
+| Fábrica | 650.000 | 12.000 |
+| Garagem | 350.000 | 8.000 |
+| Almoxarifado | 150.000 | 3.000 |
+| Túnel de vento | 1.200.000 | 20.000 |
+| Supercomputador | 900.000 | 15.000 |
+| Centro de treinamento | 200.000 | 4.000 |
+| Pesquisa: aerodinâmica | 350.000 | 6.000 |
+| Pesquisa: carroceria | 300.000 | 5.000 |
+| Pesquisa: unidade de potência | 500.000 | 8.000 |
+| Pesquisa: sistemas híbridos | 450.000 | 7.000 |
+| Pesquisa: transmissão | 300.000 | 5.000 |
+| Pesquisa: chassi e suspensão | 350.000 | 6.000 |
+| Pesquisa: sistemas auxiliares | 250.000 | 4.000 |
+| Nível | Custo incremental como percentual do preço base de nível 1 | Prazo em dias |
+| --- | ---: | ---: |
+| 1 | 100% | 15 |
+| 2 | 75% | 20 |
+| 3 | 100% | 25 |
+| 4 | 125% | 30 |
+| 5 | 150% | 40 |
+| 6 | 200% | 50 |
+| 7 | 250% | 60 |
+| 8 | 300% | 75 |
+| 9 | 400% | 90 |
+| 10 | 500% | 120 |
+
+Almoxarifado limitado a nível 5. Demais instalações até nível 10. Melhorias sequenciais, não preço total do nível; preço acumulado é soma das etapas. Construção inicial obrigatória imediata antes do calendário. Estrutura mínima (base sem inflação): F3000 $1,4 mi e $28 mil/mês; F2000 $2,45 mi e $56 mil/mês; F1000 $3,85 mi e $84 mil/mês. Capacidades máximas: sede 40, fábrica 30, garagem 60, 50 engenheiros por centro, 350 no conjunto de sete, oito profissionais de formação, quatro jovens, 725 vagas. Capacidades de serviços/projetos/testes permanecem conforme 018F/020 e quotas. Não obrigar contratação até o máximo.
+### Salários mensais de referência
+| Função | Inicial | Intermediário | Especialista |
+| --- | ---: | ---: | ---: |
+| Engenheiro | 4.000 | 10.000 | 25.000 |
+| Técnico de fabricação | 2.500 | 6.000 | 12.000 |
+| Mecânico | 2.500 | 6.000 | 12.000 |
+| Engenheiro de corrida | 5.000 | 12.000 | 30.000 |
+| Administrativo | 2.000 | 4.000 | 8.000 |
+| Comercial | 3.000 | 7.000 | 15.000 |
+| Desenvolvimento de pilotos | 3.000 | 8.000 | 18.000 |
+### Investidores de referência
+| Perfil | F3000 | F2000 | F1000 |
+| --- | ---: | ---: | ---: |
+| Conservador | 10.000.000 | 30.000.000 | 80.000.000 |
+| Moderado | 15.000.000 | 45.000.000 | 120.000.000 |
+| Competitivo | 20.000.000 | 60.000.000 | 160.000.000 |
+| Ambicioso | 25.000.000 | 75.000.000 | 200.000.000 |
+| Elite | 30.000.000 | 90.000.000 | 240.000.000 |
+### Pendências
+- Adaptar metas ao tamanho dos grids superiores, fórmula de variação por reputação/resultados, indexação e renovação de contratos.
+- Definir limiares dos atributos por faixa salarial, funções mínimas e alocação de pessoal por serviço/projeto, custo de contratar profissional de equipe rival, cálculo de salários proporcionais, multas e teto.
+- Definir se centros opcionais adquiridos na preparação inicial ficam disponíveis imediatamente, aquisição de níveis superiores e fluxo de montagem dos primeiros carros. Evitar desenvolvimento ilimitado antes de calendário.
+- Definir progresso da construção, manutenção durante melhoria, regras de venda quando há funcionários/estoque dependentes e conciliação de recuperação financeira com instalações obrigatórias.
+- Validar viabilidade financeira, capacidades e prazos no balanceamento integrado; não iniciar programação.
 
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
@@ -1251,7 +1334,7 @@ Todos os valores em dólares do jogo, base da primeira temporada.
 | F1000-026 | Dados, telemetria, relatórios, histórico e análise | APROVADO — 30 decisões; relatórios essenciais, quatro módulos confirmados em 027.05 |
 | F1000-027 | Interface, experiência, estética e áudio | APROVADO — 28 decisões; Android inicial, paisagem, estilo videogame, baixo consumo |
 | F1000-028 | Salvamento, continuidade, configurações e acessibilidade | APROVADO — 26 decisões; offline, 5 carreiras, saves locais |
-| F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | PARCIAL — 029A aprovado (32 decisões), 029B–F pendentes |
+| F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | PARCIAL — 029A–B aprovados (57 decisões), 029C–F pendentes |
 | F1000-030 | Identidade autoral e avaliação de licenças | ABERTO |
 | F1000-031 | Aprovação integral do GDD | BLOQUEADO até concluir decisões |
 | F1000-032 | Recorte de versões, tecnologia e plano de desenvolvimento | BLOQUEADO até aprovação integral |
@@ -1262,7 +1345,7 @@ Todos os valores em dólares do jogo, base da primeira temporada.
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-029B: instalações, salários, capacidades, custos de construção/melhoria/manutenção, venda de patrimônio, estrutura inicial e requisitos de acesso. Depois 029C materiais/engenharia/fabricação, 029D pilotos/progressão, 029E simulação esportiva, 029F validação e otimização. Confirmar referências de investidores nas categorias superiores e validar viabilidade econômica após custos. Não interpretar opções pré-selecionadas como aprovação.
+F1000-029C: materiais, engenharia, desenvolvimento, fabricação, testes, mercado de peças e reparações; definir custos e prazos por componente e categoria, qualidade de materiais, fornecedores e viabilidade do primeiro carro. Depois 029D pilotos/progressão, 029E simulação esportiva, 029F validação e otimização. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -1319,3 +1402,5 @@ F1000-029B: instalações, salários, capacidades, custos de construção/melhor
 - v0.27: F1000-028 aprovado (26 decisões, sem observações); offline, sem cadastro, cinco carreiras, autosave apenas pós-corrida, manual em pontos seguros, sem save durante corrida, pausa em segundo plano, duas cópias de recuperação, sem exportação/nuvem, aleatoriedade preservada, nível gráfico único, 30/60 FPS, volumes separados, ajuste textual/idioma, tutorial e confirmação de ações irreversíveis, sem coleta externa. Pendências técnicas registradas.
 
 - v0.28: F1000-029A aprovado (32 decisões), tetos mantidos, cinco investidores iniciais, multas/bônus progressivos, sete espaços de patrocínio (um sidepods conforme observação), tabelas de receitas e custos de GP, inflação 3%, empréstimos, teto por natureza e recuperação financeira. Referências de capital F2000/F1000 e balanceamento integrado pendentes.
+
+- v0.29: F1000-029B aprovado (25 decisões); tabelas de instalações, melhorias, manutenção e salários, estrutura mínima por categoria, capacidades de pessoal, venda 60%, cancelamento 50% da parte não executada, demissão 25% dos salários restantes, investidores de referência x3/x8. Balanceamento integrado pendente.
