@@ -1,14 +1,14 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.25 | 06/12/2026 | Fase: concepção**
+**Versão 0.26 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.25 acumula as decisões aprovadas até F1000-026, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.26 acumula as decisões aprovadas até F1000-027, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
-Manager de automobilismo combinado com simulador estratégico de corridas. O jogador gerencia a equipe, não pilota diretamente. Ênfase em decisões, engenharia, dados, comparação e consequências. Desenvolvimento visualizado com carros e peças 3D low-poly; corrida em mapa 2D da pista com pontos coloridos para os carros. Interface técnica, leve e analítica.
+Manager de automobilismo combinado com simulador estratégico de corridas. O jogador gerencia a equipe, não pilota diretamente. Ênfase em decisões, engenharia, dados, comparação e consequências. Desenvolvimento visualizado com carros e peças 3D low-poly; corrida em mapa 2D da pista com pontos coloridos para os carros. Interface estilizada de videogame, leve e analítica, tema escuro; plataforma inicial Android, paisagem prioritária (F1000-027).
 
 ## F1000-002 — Universo esportivo [DEFINIDO/PENDENTE]
 - Categorias: Fórmula 1000, Fórmula 2000, Fórmula 3000. Hierarquia APROVADA: Fórmula 3000 (entrada) -> Fórmula 2000 (intermediária) -> Fórmula 1000 (elite).
@@ -1068,17 +1068,55 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 | Ocorrências de corrida | Completo | Resumo |
 ### Observação final do criador
 "Reduzir Relatórios para diminuir escopo, deixar só essencial".
-Diretriz aprovada: simplificar relatórios e eliminar duplicidades sem comprometer informações essenciais ao gerenciamento e à corrida. Proposta de organização, não aprovação de novos requisitos: agrupar as oito áreas em quatro módulos de consulta, preferencialmente reutilizando telas existentes:
+Diretriz aprovada: simplificar relatórios e eliminar duplicidades sem comprometer informações essenciais ao gerenciamento e à corrida. Organização confirmada em F1000-027.05: agrupar as oito áreas em quatro módulos de consulta, preferencialmente reutilizando telas existentes:
 - Desempenho esportivo: dados individuais dos pilotos, telemetria, estratégia e resultados.
 - Engenharia: atributos individuais, comparação de versões, testes, custos e recomendações técnicas.
 - Gestão empresarial: finanças, infraestrutura e produtividade essencial.
 - Campeonato e histórico: classificações, resultados, recordes e resumos.
 Almoxarifado permanece restrito às quantidades atuais e manutenção à condição atual das peças; alertas aprovados mantidos. Não criar relatórios autônomos duplicando telas, nem introduzir exportações. Preservar relatório técnico pré-corrida, relatório pós-corrida e dados internos necessários a regras já aprovadas; apresentar de forma compacta. Gráficos/tabelas apenas onde úteis.
 ### Pendências
-- Confirmar organização simplificada das telas em F1000-027, campos mínimos e agregações de histórico, sem ampliar o escopo por inferência.
+- Organização simplificada das quatro áreas confirmada em F1000-027.05; definir campos mínimos e agregações de histórico, sem ampliar o escopo por inferência.
 - Definir granularidade exata por volta/setor, tratamento de dados ausentes, resumos e retenção de recordes; preservar fichas históricas sem reativar projetos obsoletos.
 - Definir critérios de recomendações técnicas sem notas gerais, indicadores derivados apresentados ou comparações adversárias; respeitar distinção entre análise e dados necessários ao mercado.
 - Definir metas mensuráveis de desempenho e armazenamento em balanceamento/planejamento técnico, ainda sem implementação.
+
+## F1000-027 — Identidade visual, interfaces, navegação e áudio [APROVADO]
+### Decisões expressas do criador
+- 027.01: interface estilizada de videogame, mantendo legibilidade e foco em gestão esportiva.
+- 027.02: tema escuro como padrão.
+- 027.03: paleta aprovada: fundo #111827, painéis #1f2937, destaque #2563eb, textos #e2e8f0, positivo #16a34a, crítico #dc2626.
+- 027.04: oito menus principais: Início (dashboard, calendário, notificações), Empresa (finanças, instalações, contratos), Pessoas (funcionários, pilotos, jovens), Engenharia (desenvolvimento, testes, fabricação), Garagem (montagem, acertos, manutenção), Mercado (materiais, componentes, contratações), Competição (sessões e campeonato), Análises (relatórios essenciais e histórico).
+- 027.05: agrupar oito áreas de análise em quatro módulos essenciais, confirmando proposta F1000-026: desempenho esportivo; engenharia; gestão empresarial; campeonato e histórico. Reutilizar telas, evitar relatórios duplicados.
+- 027.06: almoxarifado dentro de Engenharia.
+- 027.07: dashboard apresenta finanças, campeonato, próximo evento, pontos de acesso e pendências.
+- 027.08: menu lateral em telas largas e navegação compacta em telas menores.
+- 027.09: priorizar paisagem em dispositivos móveis.
+- 027.10: componentes low-poly com evolução visual conforme desenvolvimento.
+- 027.11: carro completo em modelo low-poly montado com componentes disponíveis.
+- 027.12: câmera fixa na visualização dos componentes; não exigir rotação/zoom interativo dos modelos.
+- 027.13: personalizar nome, logotipo, cores principais/secundárias e pintura simplificada.
+- 027.14: modelos de pintura predefinidos com cores personalizáveis.
+- 027.15: biblioteca de símbolos personalizáveis para logotipos, sem exigir importação de imagens.
+- 027.16: retratos estilizados e reutilizáveis de pilotos e funcionários.
+- 027.17: mapa de corrida em visão superior 2D fixa com aproximação (zoom).
+- 027.18: identificar carros na pista por cor da equipe e número do piloto.
+- 027.19: controles da corrida distribuídos em várias telas.
+- 027.20: animações mínimas, priorizando desempenho.
+- 027.21: central de notificações com prioridades.
+- 027.22: comunicação textual dos engenheiros durante corrida, sem áudio de rádio obrigatório.
+- 027.23: sons de motores simplificados por categoria.
+- 027.24: sons discretos de interface e alertas.
+- 027.25: não implementar música de fundo.
+- 027.26: textos e símbolos complementam cores nos indicadores.
+- 027.27: idiomas português brasileiro e inglês.
+- 027.28: baixo consumo de hardware, sem efeitos gráficos desnecessários.
+### Observação final
+"Inicialmente para Android". Android é a plataforma inicial expressamente aprovada; priorizar navegação por toque, paisagem e desempenho. Não presumir que outras plataformas estejam proibidas definitivamente. Versão mínima do Android, requisitos de hardware, tecnologia, publicação e escopo de versões serão definidos nas etapas próprias, sem iniciar programação.
+### Propostas e pendências
+- Proposta de abas Pista, Estratégia, Boxes e Telemetria na corrida, mantendo volta, posições dos pilotos próprios e alertas essenciais acessíveis entre telas. Confirmar organização, comportamento durante navegação/pausa e evitar esconder decisões urgentes. Protótipo visual não constitui interface final.
+- Definir biblioteca de logotipos, pinturas, retratos, modelos low-poly, representação visual por versões, identidade fictícia e critérios de licenciamento. Não pressupor uso de marcas, imagens ou sons reais.
+- Definir legibilidade em telas pequenas, responsividade, dimensionamento de alvos de toque, acessibilidade, localização dos textos/unidades, opções de áudio e desempenho.
+- Definir política de funcionamento offline, saves locais, interrupções do Android e preferências em F1000-028; requisitos mensuráveis de hardware e testes em F1000-029/032.
 
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
@@ -1098,8 +1136,8 @@ Almoxarifado permanece restrito às quantidades atuais e manutenção à condiç
 | F1000-023 | Pneus, combustível, energia, clima, desgaste e fadiga | APROVADO — 36 decisões; quotas e capacidades confirmadas em 024, balanceamento pendente |
 | F1000-024 | Pit stops, acidentes, direção de prova e penalidades | APROVADO — 36 decisões; colisão grave e lesões removidas, parâmetros operacionais pendentes |
 | F1000-025 | IA de adversários, estratégia e evolução do universo | APROVADO — 32 decisões; alta competitividade e otimização, parâmetros pendentes |
-| F1000-026 | Dados, telemetria, relatórios, histórico e análise | APROVADO — 30 decisões; relatórios essenciais, organização simplificada proposta |
-| F1000-027 | Interface, experiência, estética e áudio | PARCIAL |
+| F1000-026 | Dados, telemetria, relatórios, histórico e análise | APROVADO — 30 decisões; relatórios essenciais, quatro módulos confirmados em 027.05 |
+| F1000-027 | Interface, experiência, estética e áudio | APROVADO — 28 decisões; Android inicial, paisagem, estilo videogame, baixo consumo |
 | F1000-028 | Salvamento, continuidade, configurações e acessibilidade | ABERTO |
 | F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | ABERTO |
 | F1000-030 | Identidade autoral e avaliação de licenças | ABERTO |
@@ -1112,7 +1150,7 @@ Almoxarifado permanece restrito às quantidades atuais e manutenção à condiç
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-027: identidade visual, interfaces, navegação, acessibilidade visual e áudio; confirmar organização simplificada de relatórios e manter representação de corrida 2D com pontos, componentes low-poly e baixo consumo de hardware. Depois F1000-028: saves e configurações. Não interpretar opções pré-selecionadas como aprovação.
+F1000-028: salvamento, continuidade, configurações e gerenciamento de partidas; definir offline, slots, salvamento automático, integridade/backup, pausa e retomada no Android, idioma, áudio e acessibilidade. Depois F1000-029: balanceamento e validação. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -1163,3 +1201,5 @@ F1000-027: identidade visual, interfaces, navegação, acessibilidade visual e �
 - v0.24: F1000-025 aprovado (32 decisões); categoria atual detalhada, demais estatísticas e sem visualização dedicada, seis perfis, recursos agregados sem estoque individual adversário, decisões administrativas mensais, sem falência adversária, mercado comum e alta competitividade sem bônus artificiais. Otimização de hardware como diretriz explícita, mecanismos agregados e recuperação financeira pendentes.
 
 - v0.25: F1000-026 aprovado (30 decisões); dados por volta/setor, sem nota geral, comparação adversária ou entre pilotos, atributos individuais, acertos e versões comparáveis, histórico resumido ao encerrar temporada, sem exportação, filtros por temporada e carregamento sob demanda. Observação: reduzir relatórios ao essencial; quatro módulos agrupados propostos, sem duplicação de telas.
+
+- v0.26: F1000-027 aprovado (28 decisões); Android como plataforma inicial, paisagem prioritária, visual estilizado de videogame, tema escuro e paleta aprovada, oito menus e quatro módulos de análise, low-poly com câmera fixa, personalização por biblioteca, mapa 2D com zoom, controles de corrida em várias telas, sons de motores simplificados, sem música, português brasileiro e inglês. Tecnologia e requisitos mínimos pendentes; sem programação.
