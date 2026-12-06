@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.34 | 06/12/2026 | Fase: concepção**
+**Versão 0.35 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.34 acumula as decisões aprovadas até F1000-029F, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.35 acumula as decisões aprovadas até F1000-030, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -200,7 +200,7 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 - 014.13: todos os circuitos possuem a mesma abrasividade do asfalto. Não criar índice de abrasividade variável por circuito; outras condições podem causar diferenças de desgaste.
 - 014.14: logística e transporte simulados exclusivamente por custos fixos por corrida; não simular transporte, prazos ou rotas dependentes da sede/circuito.
 - 014.15: apenas pilotos acumulam experiência individual por circuito; não atribuir essa progressão a engenheiros.
-- 014.16: novos circuitos podem entrar no calendário ao longo da carreira.
+- 014.16: originalmente previa novos circuitos; substituída por 030.15, que fixa permanentemente os 48 circuitos iniciais. Revisão quinquenal pode trocar pistas no calendário dentro desse catálogo.
 - 014.17: corridas sempre realizadas nas datas previstas; não adiar ou cancelar provas.
 - 014.18: relatório técnico pré-corrida completo com características, histórico, clima e componentes recomendados.
 - Mantêm-se as 24 corridas anuais por categoria, aprovadas em F1000-013.
@@ -323,7 +323,7 @@ A observação original F1000-015 dizia todos os contratos; a decisão posterior
 - 017.16: lesões por acidentes e períodos de recuperação originalmente aprovados; revogados por F1000-024.17–18 e observação final. Sem lesões ou mortes.
 - 017.17: fadiga durante corrida influenciada por agressividade, resistência física, clima e circuito.
 - 017.18: recuperação progressiva entre corridas conforme descanso e treinamento.
-- 017.19: experiência individual de cada piloto em cada um dos 48 circuitos e nos novos circuitos.
+- 017.19: experiência individual de cada piloto em cada um dos 48 circuitos permanentes conforme 030.15.
 - 017.20: adaptação a novos carros e configurações.
 - 017.21: academia permite acompanhar e financiar jovens.
 - 017.22: quantidade de jovens financiados limitada pelo nível do centro de treinamento.
@@ -1670,6 +1670,41 @@ Valores salariais de referência em dólares da primeira temporada.
 - Validar economia, transições, regras, conservação de recursos, limites, determinismo, salvamento/migração, regressões, desempenho e armazenamento. Resolver fórmulas e inconsistências de concepção na auditoria F1000-031 e especificação técnica antes de implementar. Critérios por versão aplicáveis ao escopo aprovado, sem publicar com falhas críticas conhecidas.
 - F1000-029 totaliza 211 decisões aprovadas nas sete sub-rodadas (32+25+32+34+28+34+26). Balanceamento conceitual concluído; validação empírica e implementação não iniciadas.
 
+## F1000-030 — Identidade autoral e universo fictício [APROVADO]
+### Decisões expressas
+- 030.01: manter Fórmula 1000 como nome do projeto, sujeito a verificação antes de publicação.
+- 030.02: criar novas denominações fictícias para as três categorias. Até definição do catálogo, F3000/F2000/F1000 permanecem identificadores provisórios e referências das regras já aprovadas; não alterar hierarquia, valores ou tecnologias.
+- 030.03: utilizar nomes de equipes semelhantes aos de equipes reais, como inspiração; preservar caráter fictício e diferenciação suficiente, sujeito à verificação de propriedade intelectual.
+- 030.04: delegar ao ChatGPT a criação do catálogo completo de nomes fictícios.
+- 030.05: países reais e distribuição internacional diversificada das equipes.
+- 030.06: inspirar diretamente logotipos em equipes reais; elaborar desenhos próprios, sem reproduzir logotipos, símbolos ou marcas existentes sem autorização, em consonância com 030.23/25. Inspiração não equivale a autorização ou liberação jurídica.
+- 030.07: nomes de pilotos iniciais semelhantes aos de pilotos reais, com identidade fictícia distinta, sem reproduzir identidade individual real.
+- 030.08: retratos estilizados originais, sem reproduzir pessoas reais identificáveis.
+- 030.09: novos profissionais gerados por bibliotecas de nomes/sobrenomes por nacionalidade.
+- 030.10: histórico inicial resumido de equipes e principais pilotos.
+- 030.11: 48 circuitos fictícios com nomes e traçados próprios, inspirados em reais conforme observação final.
+- 030.12: países e cidades reais para circuitos fictícios.
+- 030.13: distribuição de circuitos por diferentes continentes.
+- 030.14: três calendários distintos de 24 corridas, compartilhando alguns dos 48 circuitos.
+- 030.15: manter permanentemente os 48 circuitos iniciais; não criar pistas novas durante carreira. Substitui 014.16 e referências a novos circuitos; preservar revisão quinquenal dos calendários escolhendo pistas existentes (conciliação com 014.04).
+- 030.16: 15 investidores fictícios iniciais.
+- 030.17: 60 patrocinadores fictícios de setores diversos.
+- 030.18: 12 fornecedores de materiais iniciais.
+- 030.19: cinco fabricantes externos por categoria, 15 no total.
+- 030.20: três fornecedores fictícios de pneus, um regulamentar por categoria.
+- 030.21: modelos low-poly próprios, diferenciados por categoria e componentes.
+- 030.22: sons de motores sintéticos originais ou ativos devidamente licenciados.
+- 030.23: apenas ativos próprios ou com licença compatível; registrar origem.
+- 030.24: catálogos de dados fictícios em documentos separados no GitHub.
+- 030.25: verificar nomes, marcas e ativos antes da publicação comercial.
+- Observação literal: "Circuitos - fictícios baseados nós reais cuidado com direitos autorais".
+### Dimensões e conciliação
+- 42 vagas de equipes (16/14/12), incluindo a empresa do jogador na categoria inicial; portanto 41 adversárias na partida inicial. 84 titulares e 42 reservas são quantidades de vagas do grid completo, sem contar profissionais livres/juvenis.
+- 48 circuitos permanentes, 72 GPs anuais no universo; cada circuito com cinco setores, clima geográfico/sazonal, comprimento, traçado original e exigências próprias. A revisão de calendário a cada cinco temporadas não amplia catálogo.
+- Catálogos separados devem identificar equipes, pilotos, histórico inicial, circuitos e calendários, empresas comerciais e fornecedores, modelos/pinturas/logotipos/retratos/sons e origem/licenças dos ativos. Proposta de IDs estáveis independentes de nomes e idioma, para compatibilidade dos saves e regras existentes.
+- Os exemplos apresentados em F1000-030 não constituem aprovação individual, catálogo criado ou verificação de marcas. A criação do catálogo foi delegada; conteúdo concreto permanece pendente. Nomes novos das categorias ainda não definidos. Não copiar marcas, identidades pessoais ou traçados de referência; verificar originalidade, direitos e permissões antes de publicar. Nenhuma pesquisa de marcas, avaliação jurídica ou licença realizada nesta rodada.
+- Fase seguinte: F1000-031 auditoria e compatibilização do GDD, incluindo pendências matemáticas e operacionais; não declarar documento final antes da aprovação integral. Nenhuma programação iniciada.
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
@@ -1692,8 +1727,8 @@ Valores salariais de referência em dólares da primeira temporada.
 | F1000-027 | Interface, experiência, estética e áudio | APROVADO — 28 decisões; Android inicial, paisagem, estilo videogame, baixo consumo |
 | F1000-028 | Salvamento, continuidade, configurações e acessibilidade | APROVADO — 26 decisões; offline, 5 carreiras, saves locais |
 | F1000-029 | Balanceamento, validação, desempenho e critérios de qualidade | APROVADO — 211 decisões conceituais; testes e equações finais pendentes |
-| F1000-030 | Identidade autoral e avaliação de licenças | ABERTO |
-| F1000-031 | Aprovação integral do GDD | BLOQUEADO até concluir decisões |
+| F1000-030 | Identidade autoral e avaliação de licenças | APROVADO — 25 decisões; catálogos e verificações ainda pendentes |
+| F1000-031 | Aprovação integral do GDD | ABERTO — auditoria e compatibilização pendentes |
 | F1000-032 | Recorte de versões, tecnologia e plano de desenvolvimento | BLOQUEADO até aprovação integral |
 
 ## Referências de inspiração
@@ -1702,7 +1737,7 @@ Valores salariais de referência em dólares da primeira temporada.
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-030: identidade autoral do universo, equipes, pilotos, circuitos, fabricantes, patrocinadores, identidade visual e política de ativos originais/licenças. Depois F1000-031 auditoria, compatibilização e aprovação integral do GDD; F1000-032 arquitetura e planejamento de versões. Não iniciar programação antes da aprovação integral; não interpretar opções pré-selecionadas como aprovação.
+F1000-031: auditoria e compatibilização do GDD; identificar conflitos, decisões superadas, parâmetros e fórmulas pendentes, aprovar resoluções antes da aprovação integral. Depois F1000-032 arquitetura e planejamento de versões. Catálogos delegados e verificação de ativos pendentes; não iniciar programação antes da aprovação integral. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -1771,3 +1806,5 @@ F1000-030: identidade autoral do universo, equipes, pilotos, circuitos, fabrican
 - v0.33: F1000-029E.2 aprovado (34 decisões, sem observações); pesos por setor, ciclo de 0,5 s, agressividade, pneus, combustível/densidade, ERS, ultrapassagens, fadiga, desgaste, falhas, temperaturas, água, quotas, pit stops, neutralizações e classificação. Parâmetros ajustáveis e validação pendente; sem programação.
 
 - v0.34: F1000-029F aprovado (26 decisões, sem observações); Android 10, RAM do aparelho 4 GB, APK até 250 MB, RAM do jogo até 600 MB, 30/60 FPS, avanço até 3 s, corrida delegada até 5 s, carreira de 30 temporadas até 50 MB incluindo cópias, cinco perfis e investidores, 100+ simulações, testes até 100 temporadas, sementes reproduzíveis, três faixas Android, critérios de qualidade e aprovação de ajustes. F1000-029 concluído conceitualmente com 211 decisões; sem testes empíricos nem programação.
+
+- v0.35: F1000-030 aprovado (25 decisões); nome provisório Fórmula 1000, novas denominações fictícias das categorias, identidades inspiradas nas reais com diferenciação e verificação, países/cidades reais, 48 circuitos permanentes inspirados em reais com traçados próprios, 15 investidores/60 patrocinadores/12 fornecedores/15 fabricantes/3 pneus, catálogos separados e ativos próprios/licenciados. Catálogos, nomes definitivos e verificações pendentes; sem programação.
