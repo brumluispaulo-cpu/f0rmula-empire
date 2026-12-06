@@ -1,10 +1,10 @@
 # FÓRMULA 1000 — Game Design Document (GDD)
-**Versão 0.5 | 06/12/2026 | Fase: concepção**
+**Versão 0.6 | 06/12/2026 | Fase: concepção**
 
 ## 0. Governança do projeto
 - Nenhum desenvolvimento, código, escolha definitiva de tecnologia ou recorte de versão será iniciado antes de concluir e aprovar o design integral.
 - Estados: DEFINIDO (decisão expressa do criador); PROPOSTA (aguarda aprovação); ABERTO (a discutir).
-- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.5 acumula as decisões aprovadas até F1000-013, não é especificação final.
+- O GDD é cumulativo e versionado. Cada alteração deverá preservar o histórico de decisões. A versão 0.6 acumula as decisões aprovadas até F1000-014, não é especificação final.
 - A primeira versão jogável será delimitada apenas após aprovação do escopo integral.
 
 ## F1000-001 — Visão e identidade [DEFINIDO]
@@ -32,7 +32,7 @@ Manager de automobilismo combinado com simulador estratégico de corridas. O jog
 - Começar o ano meses antes da primeira corrida para contratar, decidir e desenvolver o carro.
 - Projetos levam tempo; durante o ano é possível desenvolver peças para a temporada atual ou a próxima.
 - Na corrida, tempo real pausável.
-- PROPOSTA: janeiro e fevereiro de preparação, março a novembro de campeonato e dezembro de fechamento; datas exatas a validar.
+- DEFINIDO (F1000-014): pré-temporada inicia em 1º de janeiro; campeonato de março a dezembro, 24 corridas por categoria. Datas individuais ainda a definir.
 - ABERTO: tratamento de eventos dentro de turnos de três dias, pausas por eventos, aceleração de tempo nas sessões, calendário anual, transição de temporada, limites regulatórios de desenvolvimento antecipado.
 
 ## F1000-004 — Corridas e estratégia [DEFINIDO/PENDENTE]
@@ -45,7 +45,7 @@ ABERTO: pontos de detecção, zonas de ativação, duração, defesa, tráfego, 
 ### Pneus
 DEFINIDO: regras inspiradas nos pneus da F1. Referência operacional: macio (vermelho), médio (amarelo), duro (branco), intermediário (verde), chuva intensa (azul); regra geral de dois compostos diferentes de pista seca quando não utilizados pneus de chuva/intermediários. Exceções, estoque, alocações, devoluções e regras por categoria ainda a detalhar. PROPOSTA: temperatura, pressão, desgaste, faixa ideal, histórico por jogo de pneus, perda de ritmo, aquecimento, aderência e risco de falhas.
 ### Clima
-DEFINIDO: papel estratégico central. PROPOSTA: chuva dinâmica, previsão imperfeita, água/aderência por setor, secagem, temperatura ambiente/asfalto, vento e umidade. ABERTO: modelos, frequência, previsibilidade, diferenças regionais, visibilidade e impactos na direção de prova.
+DEFINIDO: papel estratégico central; F1000-014 aprovou clima regional/sazonal e evolução dinâmica de aderência, temperatura, borracha acumulada, água e secagem. Todos os circuitos têm cinco setores visíveis sem subdivisões internas e a mesma abrasividade do asfalto. PROPOSTA: previsão imperfeita, água/aderência por setor, temperatura ambiente/asfalto, vento e umidade. ABERTO: modelos, frequência, previsibilidade, visibilidade e impactos na direção de prova sem cancelamento/adiamento das corridas.
 ### Desgaste
 DEFINIDO: pneus, peças e piloto desgastam; agressividade contínua aumenta fadiga; confiabilidade determinada durante desenvolvimento. PROPOSTA: separar condição física da peça de sua confiabilidade intrínseca, condição do piloto de suas habilidades; associar fadiga a consistência, reação e risco de erro. ABERTO: recuperação, descanso, vida útil, substituições, penalidades e balanceamento.
 ### Fim de semana e direção de prova [ABERTO]
@@ -186,13 +186,47 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 - Escopo e início dos ciclos regulatórios; regras para adaptação, venda e estudo de componentes incompatíveis.
 - Não reabrir decisões aprovadas sem solicitação do criador.
 
+## F1000-014 — Circuitos, calendário, setores e logística [APROVADO]
+### Decisões expressas do criador
+- 014.01: circuitos fictícios inspirados em circuitos reais.
+- 014.02: categorias compartilham alguns circuitos, mas possuem calendários diferentes.
+- 014.03: 48 circuitos no universo inicial.
+- 014.04: alterações do calendário somente a cada cinco temporadas.
+- 014.05: campeonato de março a dezembro.
+- 014.06: pré-temporada começa em 1º de janeiro.
+- 014.07: distância aproximada de 305 km em todas as categorias, com exceções por circuito.
+- 014.08: **cinco setores visíveis, sem trechos/subdivisões internos em todos os circuitos**. A observação final expressa do criador substitui a opção selecionada anteriormente (três setores e múltiplos segmentos internos); esta opção está superada e não deverá orientar o design.
+- 014.09: atributos individuais detalhados por circuito.
+- 014.10: clima baseado na localização geográfica e época do ano.
+- 014.11: aderência, temperatura, borracha acumulada, água e secagem dinâmicas.
+- 014.12: corridas noturnas permitidas, com diferenças térmicas e climáticas.
+- 014.13: todos os circuitos possuem a mesma abrasividade do asfalto. Não criar índice de abrasividade variável por circuito; outras condições podem causar diferenças de desgaste.
+- 014.14: logística e transporte simulados exclusivamente por custos fixos por corrida; não simular transporte, prazos ou rotas dependentes da sede/circuito.
+- 014.15: apenas pilotos acumulam experiência individual por circuito; não atribuir essa progressão a engenheiros.
+- 014.16: novos circuitos podem entrar no calendário ao longo da carreira.
+- 014.17: corridas sempre realizadas nas datas previstas; não adiar ou cancelar provas.
+- 014.18: relatório técnico pré-corrida completo com características, histórico, clima e componentes recomendados.
+- Mantêm-se as 24 corridas anuais por categoria, aprovadas em F1000-013.
+### Interpretações e propostas (não são decisões adicionais aprovadas)
+- Introduzir novos circuitos no calendário nas revisões quinquenais, preservando 24 corridas por categoria. A quantidade de 48 é tratada como catálogo inicial; confirmar se constitui limite permanente ou se catálogo pode crescer.
+- A ficha técnica pode incluir extensão, voltas, curvas, exigência de potência/aerodinâmica/frenagem/suspensão/refrigeração, facilidade de ultrapassagem, risco climático e esforço físico; não incluir abrasividade diferenciada. Atribuir características e exigências a cada um dos cinco setores, sem entidades de segmentos internos; o desenho pode conter curvas e retas, mas não são subdivisões adicionais do modelo de setores.
+- Relatório comparativo por setor e volta com tempos e diferenças para referência, melhores tempos pessoais e adversários. A experiência do piloto influencia seu desempenho conforme mecânica a discutir.
+- Datas e calendário não sofrem alterações por clima extremo. Definir posteriormente como neutralizações ou interrupções de sessão funcionam sem cancelamento/adiamento de corrida (F1000-024); não presumir que correr em condições extremas é obrigatório em tempo integral.
+### Pendências
+- Catálogo dos 48 circuitos (nomes, países, traçados originais, comprimentos e atributos dos cinco setores), critérios de originalidade e avaliação de direitos.
+- Distribuição dos 24 eventos por categoria, datas, sobreposição de circuitos, janela de revisões e critérios para introduzir novos circuitos.
+- Critérios para número de voltas, arredondamento da distância e exceções; horários locais, corridas diurnas/noturnas.
+- Escala dos atributos dos circuitos/setores; modelo de clima regional e evolução das condições; experiência dos pilotos por pista (F1000-017/023).
+- Definir custo fixo de logística por corrida e se varia por categoria (F1000-015); benefícios/desvantagens da sede não deverão contrariar a logística fixa.
+- Conciliar avanço gerencial de três dias com datas obrigatórias de eventos; regras de fim de semana (F1000-021).
+
 ## Registro de temas a definir integralmente
 | ID | Tema | Estado |
 | --- | --- | --- |
 | F1000-011 | Campeonato: hierarquia, acesso, categorias e equipes | APROVADO — 10 decisões, complementadas no F1000-013 |
 | F1000-012 | Carreira, início da partida, objetivos, dificuldade e derrota | APROVADO — 14 decisões; detalhes nos módulos correspondentes |
 | F1000-013 | Regulamento esportivo e técnico de cada categoria | APROVADO — 18 decisões; parâmetros operacionais pendentes |
-| F1000-014 | Circuitos, calendário, setores e logística | PARCIAL — 24 corridas por categoria aprovadas |
+| F1000-014 | Circuitos, calendário, setores e logística | APROVADO — 18 decisões com correção expressa para 5 setores sem trechos |
 | F1000-015 | Economia, receitas, patrocínios, despesas e orçamento | PARCIAL — metas contratuais, investimento variável e multas progressivas definidos em princípio |
 | F1000-016 | Empresa, funcionários e instalações | PARCIAL |
 | F1000-017 | Pilotos, contratos, academia e evolução | PARCIAL |
@@ -218,7 +252,7 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 - INPI, análise de disponibilidade de sinal marcário: https://manualdemarcas.inpi.gov.br/projects/manual-de-marcas-3-edicao-6-revisao-20-08-2024/wiki/5%C2%B711_An%C3%A1lise_do_requisito_da_disponibilidade_do_sinal_marc%C3%A1rio
 
 ## Próxima rodada
-F1000-014: circuitos e calendário — 24 corridas por categoria, identidade e traçados, características técnicas, setores, clima regional, variação de calendário, logística e visualização. Manter decisões aprovadas. F1000-015 deverá detalhar investimentos, multas e teto de gastos. Componentes/atributos e infraestrutura/equipe em rodadas separadas. Não interpretar opções pré-selecionadas como aprovação.
+F1000-015: economia e gestão financeira — moeda, investidores, patrocinadores, metas e multas progressivas, receitas, premiações, despesas, custos fixos de logística por corrida, teto de gastos, crédito e recuperação financeira. Manter decisões aprovadas. Componentes/atributos e infraestrutura/equipe em rodadas separadas. Não interpretar opções pré-selecionadas como aprovação.
 
 ## Histórico de revisões
 - v0.1: conceito, categorias, tempo, corrida, peças, pesquisa, materiais, pilotos e telas.
@@ -229,3 +263,5 @@ F1000-014: circuitos e calendário — 24 corridas por categoria, identidade e t
 - v0.4: F1000-012 aprovado (14 decisões), com observação expressa de investimentos vinculados à meta de posição e multa progressiva pelo descumprimento.
 
 - v0.5: F1000-013 aprovado (18 decisões, sem observações); novas regras de pontuação, tecnologia, promoção/rebaixamento, teto de gastos, ciclos regulamentares e liberação automática. Interpretações e parâmetros ainda em aberto identificados separadamente.
+
+- v0.6: F1000-014 aprovado (18 decisões), com observação final que substitui 014.08: cinco setores visíveis sem trechos internos em todos os circuitos. Calendário março–dezembro, pré-temporada em janeiro, 48 circuitos, revisão quinquenal, clima dinâmico, abrasividade uniforme, logística fixa e experiência exclusiva dos pilotos.
