@@ -17,9 +17,28 @@ F1000_GRADLE_VERSION="8.11.1"
 # Checksums oficiais publicados em https://gradle.org/release-checksums/ (conferidos
 # em 07/12/2026): distribuição binária 8.11.1 e o gradle-wrapper.jar que o
 # template 4.7.2 traz (idêntico ao wrapper oficial das versões 6.8.2–7.0.2).
-# Sobrescrevíveis apenas para os testes das ferramentas (dependências simuladas).
-: "${F1000_GRADLE_DIST_SHA256:=f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6}"
-: "${F1000_GRADLE_WRAPPER_JAR_SHA256:=e996d452d2645e70c01c11143ca2d3742734a28da2bf61f25c82bdc288c9e637}"
+# Os checksums abaixo são sobrescrevíveis por variável de ambiente SOMENTE para os
+# testes das ferramentas (dependências simuladas); o manual não documenta esse
+# uso e o build registra em build-info.txt se algum valor difere do fixado.
+F1000_GRADLE_DIST_NAME="gradle-8.11.1-bin.zip"
+F1000_GRADLE_DIST_URL="https://services.gradle.org/distributions/gradle-8.11.1-bin.zip"
+F1000_PIN_GRADLE_DIST="f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6"
+F1000_PIN_GRADLE_WRAPPER_JAR="e996d452d2645e70c01c11143ca2d3742734a28da2bf61f25c82bdc288c9e637"
+: "${F1000_GRADLE_DIST_SHA256:=$F1000_PIN_GRADLE_DIST}"
+: "${F1000_GRADLE_WRAPPER_JAR_SHA256:=$F1000_PIN_GRADLE_WRAPPER_JAR}"
+# Godot 4.7.2-stable Linux x86_64: SHA-256 do binário extraído do zip oficial cujo
+# SHA-512 (SHA512-SUMS.txt; o mesmo do CI) foi conferido em 07/12/2026.
+F1000_PIN_GODOT_BIN="8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e"
+: "${F1000_GODOT_BIN_SHA256:=$F1000_PIN_GODOT_BIN}"
+# Arquivos Android do .tpz oficial (SHA-512 conferido): SHA-256 de cada um.
+F1000_PIN_TPL_SOURCE="a15416b528efb0a19a7d187e4d9f4e5336d0689144b111329fb4bd12c4447ad3"
+F1000_PIN_TPL_DEBUG="59e0073f0fa59f552684a861d8f4266b0b34b488a140d6657eac7dd70d1a0a0d"
+F1000_PIN_TPL_RELEASE="6d1bb2cfa126a1b1c87e064a35b3cbd181bef0ec784dec1efd1d64dffa8be6cb"
+F1000_PIN_TPL_VERSION="38885c88f75abbc797a1db7559719800279a00cfb9fa8b2e2868a7f6f84bad2e"
+: "${F1000_TPL_SOURCE_SHA256:=$F1000_PIN_TPL_SOURCE}"
+: "${F1000_TPL_DEBUG_SHA256:=$F1000_PIN_TPL_DEBUG}"
+: "${F1000_TPL_RELEASE_SHA256:=$F1000_PIN_TPL_RELEASE}"
+: "${F1000_TPL_VERSION_SHA256:=$F1000_PIN_TPL_VERSION}"
 F1000_COMPILE_SDK="36"
 F1000_TARGET_SDK="36"
 F1000_BUILD_TOOLS="36.1.0"
@@ -43,7 +62,7 @@ F1000_CATALOG_FILES=(manifest.json categories.json countries.json investor_profi
 F1000_EXPECTED_RECORDS=92
 
 # ---------------------------------------------------------------- caminhos (sobrescrevíveis)
-F1000_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+F1000_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 : "${ANDROID_WORK:=${HOME}/.cache/f1000-android}"
 : "${ANDROID_SDK_ROOT:=${ANDROID_HOME:-${ANDROID_WORK}/sdk}}"
 : "${GODOT_EXPORT_TEMPLATES:=${XDG_DATA_HOME:-${HOME}/.local/share}/godot/export_templates/${F1000_GODOT_VERSION}}"
@@ -139,4 +158,58 @@ f1000_expect() {
 		f1000_report "$1" FALTA "config $4" "\"$v\" (esperado \"$5\": $6)"
 		return 1
 	fi
+}
+
+# ---------------------------------------------------------------- caminhos físicos
+# Caminho físico absoluto, resolvendo symlinks mesmo de componentes inexistentes
+# (GNU realpath -m). Não cria nada.
+f1000_phys() { realpath -m -- "$1" 2>/dev/null; }
+
+# Verdadeiro se o caminho (existente ou não, com ou sem symlink) cai dentro do
+# repositório.
+f1000_inside_repo() {
+	local p
+	p="$(f1000_phys "$1")"
+	[ -n "$p" ] || return 0   # caminho irresolúvel: tratado como inseguro
+	case "$p/" in "$F1000_REPO_ROOT"/*) return 0 ;; esac
+	return 1
+}
+
+# ---------------------------------------------------------------- integridade
+f1000_sha256() { sha256sum -- "$1" 2>/dev/null | cut -d' ' -f1; }
+
+# Lista "rótulo|caminho|sha256 esperado" das entradas executadas ou lidas pelo
+# build, para conferência ANTES de qualquer execução.
+f1000_integrity_inputs() {
+	local gbin
+	gbin="$(command -v "$GODOT" 2>/dev/null || echo "$GODOT")"
+	printf '%s\n' \
+		"godot|$gbin|$F1000_GODOT_BIN_SHA256" \
+		"template android_source.zip|$GODOT_EXPORT_TEMPLATES/android_source.zip|$F1000_TPL_SOURCE_SHA256" \
+		"template android_debug.apk|$GODOT_EXPORT_TEMPLATES/android_debug.apk|$F1000_TPL_DEBUG_SHA256" \
+		"template android_release.apk|$GODOT_EXPORT_TEMPLATES/android_release.apk|$F1000_TPL_RELEASE_SHA256" \
+		"template version.txt|$GODOT_EXPORT_TEMPLATES/version.txt|$F1000_TPL_VERSION_SHA256" \
+		"gradle $F1000_GRADLE_DIST_NAME|$ANDROID_WORK/downloads/$F1000_GRADLE_DIST_NAME|$F1000_GRADLE_DIST_SHA256"
+}
+
+# Configuração do GRADLE_USER_HOME que o Gradle executaria ou aplicaria a todo
+# build (scripts de inicialização, propriedades globais). Imprime o que achar.
+f1000_gradle_home_injections() {
+	local g="$1" f
+	for f in init.gradle init.gradle.kts init.d gradle.properties; do
+		[ -e "$g/$f" ] && printf '%s\n' "$g/$f"
+	done
+	return 0
+}
+
+# Diferença entre um checksum em uso e o valor fixado (só nos testes).
+f1000_pin_overrides() {
+	local n
+	for n in GRADLE_DIST:F1000_GRADLE_DIST_SHA256 GRADLE_WRAPPER_JAR:F1000_GRADLE_WRAPPER_JAR_SHA256 \
+			GODOT_BIN:F1000_GODOT_BIN_SHA256 TPL_SOURCE:F1000_TPL_SOURCE_SHA256 TPL_DEBUG:F1000_TPL_DEBUG_SHA256 \
+			TPL_RELEASE:F1000_TPL_RELEASE_SHA256 TPL_VERSION:F1000_TPL_VERSION_SHA256; do
+		local pin="F1000_PIN_${n%%:*}" cur="${n#*:}"
+		[ "${!pin}" = "${!cur}" ] || printf '%s ' "${cur}"
+	done
+	return 0
 }

@@ -3,6 +3,8 @@
 # (Linux x86_64). Instala, FORA do repositório:
 #   - templates oficiais do Godot 4.7.2-stable (somente os arquivos Android),
 #     com SHA-512 conferido contra o valor oficial fixado;
+#   - distribuição do Gradle 8.11.1 exigida pelo template, com SHA-256 oficial
+#     conferido (o build a usa a partir daqui, nunca baixada pelo wrapper);
 #   - Android command-line tools oficiais, com SHA-256 e SHA-1 conferidos;
 #   - pacotes do SDK exigidos pelo template 4.7.2 (platform-tools,
 #     build-tools 36.1.0, platforms;android-36 e NDK 29.0.14206865), pelo
@@ -40,10 +42,11 @@ die() { echo "[$TAG] FALHA: $1"; echo "[$TAG] RESULTADO: FALHA"; exit 1; }
 step() { echo "[$TAG] $1"; }
 
 DL="$ANDROID_WORK/downloads"
+# Validação antes de qualquer escrita (inclui symlinks e diretórios inexistentes).
+for d in "$ANDROID_WORK" "$ANDROID_SDK_ROOT" "$GODOT_EXPORT_TEMPLATES"; do
+	f1000_inside_repo "$d" && die "$d não pode ficar dentro do repositório"
+done
 mkdir -p "$DL" || die "não foi possível criar $DL"
-case "$(cd "$DL" && pwd)/" in
-	"$F1000_REPO_ROOT"/*) die "ANDROID_WORK não pode ficar dentro do repositório ($ANDROID_WORK)" ;;
-esac
 
 # download URL DESTINO — baixa para .part e só renomeia após sucesso.
 download() {
@@ -53,21 +56,46 @@ download() {
 }
 
 # 1. Templates oficiais (somente Android) ----------------------------------
+# Confere cada arquivo instalado contra o SHA-256 fixado (derivado do .tpz oficial).
+templates_ok() {
+	local T="$1"
+	[ "$(f1000_sha256 "$T/android_source.zip")" = "$F1000_TPL_SOURCE_SHA256" ] \
+		&& [ "$(f1000_sha256 "$T/android_debug.apk")" = "$F1000_TPL_DEBUG_SHA256" ] \
+		&& [ "$(f1000_sha256 "$T/android_release.apk")" = "$F1000_TPL_RELEASE_SHA256" ] \
+		&& [ "$(f1000_sha256 "$T/version.txt")" = "$F1000_TPL_VERSION_SHA256" ]
+}
 install_templates() {
-	local T="$GODOT_EXPORT_TEMPLATES" tpz="$DL/$F1000_TPZ_NAME"
-	if [ -f "$T/version.txt" ] && [ "$(tr -d '\r\n' <"$T/version.txt")" = "$F1000_GODOT_VERSION" ] \
-			&& [ -s "$T/android_source.zip" ] && [ -s "$T/android_debug.apk" ] && [ -s "$T/android_release.apk" ]; then
-		step "templates $F1000_GODOT_VERSION já instalados em $T"
+	local T="$GODOT_EXPORT_TEMPLATES" tpz="$DL/$F1000_TPZ_NAME" f
+	if templates_ok "$T"; then
+		step "templates $F1000_GODOT_VERSION já instalados e conferidos (SHA-256) em $T"
 		return
 	fi
+	for f in android_source.zip android_debug.apk android_release.apk version.txt; do
+		[ -e "$T/$f" ] && die "$T/$f existe e difere do SHA-256 fixado; remova os arquivos Android de $T e execute de novo"
+	done
 	[ -s "$tpz" ] || download "https://github.com/godotengine/godot/releases/download/$F1000_GODOT_RELEASE/$F1000_TPZ_NAME" "$tpz"
 	step "conferindo SHA-512 de $F1000_TPZ_NAME"
 	echo "$F1000_TPZ_SHA512  $tpz" | sha512sum -c --status - || { rm -f "$tpz"; die "SHA-512 divergente em $F1000_TPZ_NAME (arquivo removido)"; }
 	mkdir -p "$T" || die "não foi possível criar $T"
 	unzip -o -j -q "$tpz" templates/android_debug.apk templates/android_release.apk \
 		templates/android_source.zip templates/version.txt -d "$T" || die "extração dos templates Android"
-	[ "$(tr -d '\r\n' <"$T/version.txt")" = "$F1000_GODOT_VERSION" ] || die "version.txt inesperado em $T"
-	step "templates Android instalados em $T"
+	templates_ok "$T" || die "templates extraídos não conferem com o SHA-256 fixado em $T"
+	step "templates Android instalados e conferidos em $T"
+}
+
+# 1b. Distribuição do Gradle usada pelo build (verificada ANTES de qualquer execução)
+install_gradle_dist() {
+	local z="$DL/$F1000_GRADLE_DIST_NAME"
+	if [ -s "$z" ] && [ "$(f1000_sha256 "$z")" = "$F1000_GRADLE_DIST_SHA256" ]; then
+		step "distribuição $F1000_GRADLE_DIST_NAME já presente e conferida"
+		return
+	fi
+	rm -f "$z"
+	download "$F1000_GRADLE_DIST_URL" "$z"
+	if [ "$(f1000_sha256 "$z")" != "$F1000_GRADLE_DIST_SHA256" ]; then
+		rm -f "$z"; die "SHA-256 divergente em $F1000_GRADLE_DIST_NAME (arquivo removido)"
+	fi
+	step "distribuição $F1000_GRADLE_DIST_NAME conferida (SHA-256 oficial)"
 }
 
 # 2. OpenJDK 17 (somente verificação) ----------------------------------------
@@ -112,7 +140,9 @@ install_sdk_packages() {
 		die "licenças do Android SDK não aceitas; nenhum pacote do SDK instalado"
 	fi
 	step "aceitando licenças do Android SDK (--accept-android-sdk-licenses)"
-	yes 2>/dev/null | "$sm" --sdk_root="$S" --licenses >"$ANDROID_WORK/sdkmanager-licenses.log" 2>&1 \
+	# `yes` termina por SIGPIPE quando o sdkmanager fecha a entrada; com pipefail isso
+	# não pode ser lido como falha do aceite.
+	{ yes 2>/dev/null || true; } | "$sm" --sdk_root="$S" --licenses >"$ANDROID_WORK/sdkmanager-licenses.log" 2>&1 \
 		|| die "sdkmanager --licenses (log: $ANDROID_WORK/sdkmanager-licenses.log)"
 	step "instalando ${pkgs[*]} (log: $log)"
 	"$sm" --sdk_root="$S" "${pkgs[@]}" >"$log" 2>&1 || { tail -20 "$log"; die "sdkmanager falhou (log completo: $log)"; }
@@ -121,6 +151,7 @@ install_sdk_packages() {
 
 install_templates
 if [ "$TEMPLATES_ONLY" = 0 ]; then
+	install_gradle_dist
 	check_jdk
 	install_cmdline_tools
 	install_sdk_packages

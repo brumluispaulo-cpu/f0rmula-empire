@@ -41,7 +41,7 @@ check_file() {  # item caminho
 }
 
 # 1. Ferramentas básicas do sistema.
-for t in bash tar unzip zip sha256sum timeout awk sed grep; do
+for t in bash tar unzip zip sha256sum timeout awk sed grep realpath; do
 	if command -v "$t" >/dev/null 2>&1; then ok "comando $t" "$(command -v "$t")"; else missing "comando $t" "não encontrado no PATH"; fi
 done
 
@@ -82,6 +82,23 @@ if [ -s "$T/android_source.zip" ] && command -v unzip >/dev/null 2>&1; then
 	else missing "template gradle-wrapper.jar" "SHA-256 $wj difere do oficial fixado"; pin_ok=0; fi
 	[ "$pin_ok" = 1 ] && ok "template versões" "AGP $F1000_AGP_VERSION, Gradle $F1000_GRADLE_VERSION, compileSdk $F1000_COMPILE_SDK, build-tools $F1000_BUILD_TOOLS, NDK $F1000_NDK, Java $F1000_JDK_MAJOR"
 fi
+
+# 3b. Integridade das entradas executadas/lidas pelo build (antes de qualquer execução).
+while IFS='|' read -r label path want; do
+	if [ ! -f "$path" ]; then
+		missing "integridade $label" "ausente: $path$([ "${label#gradle}" != "$label" ] && echo ' (rode tools/android/android_setup.sh)')"
+		continue
+	fi
+	got="$(f1000_sha256 "$path")"
+	if [ "$got" = "$want" ]; then ok "integridade $label" "SHA-256 $got"
+	else missing "integridade $label" "SHA-256 $got difere do fixado $want"; fi
+done < <(f1000_integrity_inputs)
+: "${GRADLE_USER_HOME:=$ANDROID_WORK/gradle}"
+inj="$(f1000_gradle_home_injections "$GRADLE_USER_HOME" | paste -sd, -)"
+if [ -z "$inj" ]; then ok "gradle user home" "$GRADLE_USER_HOME sem init scripts nem gradle.properties globais"
+else missing "gradle user home" "configuração que o Gradle aplicaria a todo build: $inj"; fi
+ov="$(f1000_pin_overrides)"
+[ -z "$ov" ] || warn "checksums" "valores fixados sobrescritos por variável (uso exclusivo dos testes): $ov"
 
 # 4. OpenJDK 17.
 if [ -z "$JAVA_HOME" ]; then
