@@ -1,6 +1,6 @@
 # DEV-004 — Relatório de implementação
 
-Status: CORREÇÕES DEV-004-C01 a C04 IMPLEMENTADAS — aguardando segunda auditoria técnica | Alvo: v0.1.0 | Data: 07/12/2026
+Status: APROVADO TECNICAMENTE (2ª auditoria, SHA `0e3fe1d`) — parecer em [DEV-004-AUDITORIA.md](DEV-004-AUDITORIA.md) | Alvo: v0.1.0 | Data: 07/12/2026
 
 > As seções 1–14 descrevem a entrega auditada (SHA `b0a5029`). As correções do parecer de auditoria (rodada 1) estão na §15, que prevalece onde houver diferença (contagens, §8 e pendências).
 Branch: `dev/004-catalogs-validation` | PR: nº 9 | Base: `main` @ `e3b5ee0534802e388028bf9e01b0cd9f89689012` (merge do PR nº 8, especificação DEV-004; PR nº 7 já integrado)
@@ -365,10 +365,12 @@ Os 220 testes são os 198 anteriores, preservados sem alteração nem enfraqueci
   - **Por que não foi alterado:** o parecer manda não alterar `PlainData` nem o escopo de saves.
   - **Situação nos catálogos:** o leitor já rejeita na raiz, e o parser só produz String.
   - **Proposta:** tratar no DEV-008 (saves), junto da R02.
+  - **Decisão (2ª auditoria):** postergação para o DEV-008 aprovada. O envelope genérico e os saves **não** estão resolvidos.
 - **R-DEV004-07:**
   - **O que é:** as etapas 2–4 do runner (`bootstrap_test.gd`, `run_tests.gd`, `validate_catalogs.gd`) não têm `timeout`. Um erro de execução em `_initialize()` trava o Godot até o limite do CI.
   - **Situação:** não há sucesso falso (o `quit(0)` não é alcançado), mas o CI fica preso. O `run_tests.gd` já tem a captura de erros do DEV-002-C04.
   - **Proposta:** acrescentar `timeout` ao runner por autorização.
+  - **Decisão (2ª auditoria):** programar no DEV-005, junto da revisão de R03/R05, sem ampliar o escopo agora.
 - **R-DEV004-01:** a mensagem "Unexpected NUL character" continua aparecendo na importação, inclusive nas cópias da etapa 5. Isso **não** significa ausência de mensagens no CI: o resumo do runner conta erros e avisos capturados durante os testes, não o log da importação. A mensagem não foi suprimida. A investigação continua prevista antes do DEV-010.
 - **Preservadas:** R-DEV004-02 a 05; P01–P06; R01–R07 (R02 só para catálogos; saves no DEV-008; R01/R03/R04/R05 no DEV-005); R-DEV003-01 a 04.
 
@@ -377,4 +379,15 @@ Os 220 testes são os 198 anteriores, preservados sem alteração nem enfraqueci
 - Nenhum dado aprovado alterado; arquitetura, GDD, paleta, cena principal e presets preservados.
 - Sem merge; DEV-005 não iniciado.
 - Aguardando a segunda auditoria do ChatGPT.
+
+### 15.11 Resultado da 2ª auditoria
+
+- **Resultado:** **aprovado tecnicamente** no SHA `0e3fe1d` ([comentário 7479289703](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/9#issuecomment-7479289703)). Registro completo em [DEV-004-AUDITORIA.md](DEV-004-AUDITORIA.md).
+- **Correções:** C01–C04 aceitas.
+- **Limites do que foi validado:**
+  - R02 está resolvida só para catálogos.
+  - O APK oficial/Gradle e o Android físico **não foram validados** e ficam para o DEV-010.
+  - As mensagens "Unexpected NUL" (R-DEV004-01) devem ser investigadas antes do DEV-010, sem supressão.
+- **Limitação do REF-001:** o SHA-256 do zip não foi reconferido nesta rodada. Em novas sessões, conferir o zip quando disponível.
+- **Escopo do commit seguinte:** é exclusivamente documental.
 
