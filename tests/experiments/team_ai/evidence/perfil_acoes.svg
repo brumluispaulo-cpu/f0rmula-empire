@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="490" role="img">
+<title>Ações aceitas por perfil vigente</title>
+<rect width="980" height="490" fill="#f8fafc"/>
+<g font-family="sans-serif">
+<text x="32" y="42" font-size="24" fill="#22344a" text-anchor="start">Ações aceitas por perfil vigente</text>
+<text x="32" y="67" font-size="14" fill="#54677e" text-anchor="start">Projetos, novos jovens financiados e patrocínios por 100 equipes-mês · todos os cenários</text>
+<text x="34" y="130" font-size="14" fill="#22344a" text-anchor="start">Inovadora</text>
+<rect x="174.00" y="111" width="72.13" height="26" fill="#20726a"/>
+<rect x="246.13" y="111" width="73.13" height="26" fill="#375c9f"/>
+<rect x="319.26" y="111" width="192.08" height="26" fill="#b4564c"/>
+<text x="519.3399364597872" y="129" font-size="14" fill="#22344a" text-anchor="start">22,4</text>
+<text x="34" y="182" font-size="14" fill="#22344a" text-anchor="start">Conservadora</text>
+<rect x="174.00" y="163" width="7.30" height="26" fill="#20726a"/>
+<rect x="181.30" y="163" width="181.27" height="26" fill="#375c9f"/>
+<rect x="362.57" y="163" width="158.82" height="26" fill="#b4564c"/>
+<text x="529.3953643719141" y="181" font-size="14" fill="#22344a" text-anchor="start">23,0</text>
+<text x="34" y="234" font-size="14" fill="#22344a" text-anchor="start">Agressiva</text>
+<rect x="174.00" y="215" width="397.90" height="26" fill="#20726a"/>
+<rect x="571.90" y="215" width="77.31" height="26" fill="#375c9f"/>
+<rect x="649.21" y="215" width="152.06" height="26" fill="#b4564c"/>
+<text x="809.2727272727273" y="233" font-size="14" fill="#22344a" text-anchor="start">41,6</text>
+<text x="34" y="286" font-size="14" fill="#22344a" text-anchor="start">Formadora</text>
+<rect x="174.00" y="267" width="78.81" height="26" fill="#20726a"/>
+<rect x="252.81" y="267" width="160.21" height="26" fill="#375c9f"/>
+<rect x="413.02" y="267" width="153.14" height="26" fill="#b4564c"/>
+<text x="574.1599244037582" y="285" font-size="14" fill="#22344a" text-anchor="start">26,0</text>
+<text x="34" y="338" font-size="14" fill="#22344a" text-anchor="start">Comercial</text>
+<rect x="174.00" y="319" width="152.73" height="26" fill="#20726a"/>
+<rect x="326.73" y="319" width="70.31" height="26" fill="#375c9f"/>
+<rect x="397.04" y="319" width="190.66" height="26" fill="#b4564c"/>
+<text x="595.6989187477607" y="337" font-size="14" fill="#22344a" text-anchor="start">27,4</text>
+<text x="34" y="390" font-size="14" fill="#22344a" text-anchor="start">Equilibrada</text>
+<rect x="174.00" y="371" width="45.02" height="26" fill="#20726a"/>
+<rect x="219.02" y="371" width="71.17" height="26" fill="#375c9f"/>
+<rect x="290.20" y="371" width="197.78" height="26" fill="#b4564c"/>
+<text x="495.97939743364213" y="389" font-size="14" fill="#22344a" text-anchor="start">20,8</text>
+<text x="176" y="458" font-size="14" fill="#20726a" text-anchor="start">Projetos</text>
+<text x="346" y="458" font-size="14" fill="#375c9f" text-anchor="start">Jovens</text>
+<text x="516" y="458" font-size="14" fill="#b4564c" text-anchor="start">Patrocínios</text>
+</g></svg>
