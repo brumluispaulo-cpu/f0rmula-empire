@@ -1,0 +1,70 @@
+# Referências técnicas externas
+
+Revisão 1.0 | 06/12/2026 | Decisão do criador após avaliação técnica do ChatGPT.
+
+**Este documento não é normativo.** As fontes normativas do Fórmula 1000 continuam sendo:
+
+- `GDD-MESTRE.md`
+- `GDD-CONSOLIDADO.md`
+- `REGISTRO-DE-DECISOES.md`
+- `ARQUITETURA-TECNICA.md`
+- `PLANO-DE-DESENVOLVIMENTO.md`
+- as especificações em `docs/entregas/`
+
+Uma referência externa nunca cria, altera ou interpreta regra de jogo, parâmetro, arquitetura ou fluxo.
+
+## REF-001 — Claude Code Game Studios 1.3.0
+
+**Decisão**: aprovada a **opção B, adoção seletiva como referência complementar**, com as ressalvas do parecer técnico do executor. As opções de instalação parcial (C) e total (D) foram rejeitadas.
+
+### Identificação
+
+| Campo | Valor |
+| --- | --- |
+| Projeto | Claude Code Game Studios (Donchitos) |
+| Origem | https://github.com/Donchitos/Claude-Code-Game-Studios |
+| Versão fixada | 1.3.0 (CHANGELOG: 2026-11-09) |
+| Arquivo recebido | `Claude-Code-Game-Studios-1.3.0.zip` (3.016.372 bytes, 794 arquivos), fornecido pelo criador em 06/12/2026 |
+| SHA-256 | `4e948fecedb11816dfa43b28b09730d2c9ab173c120dd510000de293faaadfd9` |
+| SHA-512 | `9c051ac12c334c692dc9b32b47f40bc51a6801921129f9ab094ed8c4c79c00f3c8b54462bbaa1f33c51740ab3fdfc8330497270cc9fd15693c694a09501aa3cf` |
+| Licença | MIT (Copyright (c) 2026 Donchitos) |
+
+### Recursos autorizados
+
+| Recurso | Caminho no pacote | Uso previsto |
+| --- | --- | --- |
+| `code-review` | `.claude/skills/code-review/SKILL.md` | Revisão complementar antes da auditoria |
+| `tech-debt` | `.claude/skills/tech-debt/SKILL.md` | Levantamento de dívida técnica ao fim das releases |
+| `perf-profile` | `.claude/skills/perf-profile/SKILL.md` | Metas do 029F (DEV-010, releases) |
+| `security-audit` | `.claude/skills/security-audit/SKILL.md` | Saves e validação de entrada (DEV-008) |
+| `localize` | `.claude/skills/localize/SKILL.md` | Traduções pt-BR e en (DEV-009) |
+| `ux-review` | `.claude/skills/ux-review/SKILL.md` | Telas e componentes (DEV-003, DEV-007) |
+| `godot-gdscript-specialist` | `.claude/agents/godot-gdscript-specialist.md` | Boas práticas de GDScript tipado |
+| `engine-reference/godot` | `docs/engine-reference/godot/` | Mudanças e APIs da 4.7; subordinada à documentação oficial |
+
+O executor pode consultar esses recursos por conta própria durante as entregas, conforme a pertinência.
+
+### Condições obrigatórias
+
+1. Não instalar o framework no repositório, nem completo nem parcialmente.
+2. Não executar hooks, scripts auxiliares ou automações do framework sem autorização específica.
+3. Preservar integralmente o GDD, a arquitetura, os parâmetros e o fluxo de desenvolvimento aprovados (032A.26).
+4. Não criar fontes normativas paralelas.
+5. Versão de referência fixada em 1.3.0, com origem e hash registrados acima. Usar outra versão exige novo registro.
+6. Os relatórios de entrega informam os recursos usados, os achados e as recomendações aplicadas.
+7. Recomendações técnicas precisam se apoiar em testes e evidências verificáveis.
+8. O uso não substitui a auditoria independente do ChatGPT.
+9. O uso não amplia o escopo das entregas sem autorização.
+10. Em caso de divergência técnica, a documentação oficial do Godot prevalece.
+
+### Ressalvas do parecer
+
+- O resultado entra como "Revisão complementar" no relatório da entrega ou em comentário no PR.
+- Achados fora do escopo da entrega viram pendência para decisão; o executor não os corrige por conta própria.
+- A referência de motor do pacote declara corte de conhecimento em maio de 2025. Ela vale como apoio e não substitui a documentação oficial do Godot 4.7.
+
+### Registro de uso
+
+| Data | Entrega | Recurso | Resultado | Onde |
+| --- | --- | --- | --- | --- |
+| 06/12/2026 | DEV-002 (PR nº 3) | `code-review`, `godot-gdscript-specialist`, `engine-reference/godot` | C01–C05 confirmadas por reprodução; observações novas R01–R07 registradas e **não aplicadas** | Comentário da revisão complementar no PR nº 3; `DEV-002-RELATORIO.md` §13.5 |
