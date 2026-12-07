@@ -1,8 +1,8 @@
 # DEV-003 — Relatório de implementação
 
-Status: CORREÇÕES DEV-003-C01 a C04 IMPLEMENTADAS — aguardando nova auditoria técnica | Alvo: v0.1.0 | Data: 06/12/2026 (correções: 07/12/2026)
+Status: APROVADO TECNICAMENTE (2ª auditoria, commit `1c079ae`) — parecer em [DEV-003-AUDITORIA.md](DEV-003-AUDITORIA.md) | Alvo: v0.1.0 | Data: 06/12/2026 (correções: 07/12/2026)
 
-> As seções 1–13 descrevem a entrega original (commit `61411a8`). As correções pedidas no parecer de auditoria do PR nº 6 estão na §14, que prevalece onde houver diferença (contagens, contratos alterados, evidências).
+> As seções 1–13 descrevem a entrega original (commit `61411a8`). As correções pedidas no parecer de auditoria do PR nº 6 estão na §14, que prevalece onde houver diferença (contagens, contratos alterados, evidências). O parecer final está na §15.
 Branch: `dev/003-ui-theme` | Base: `main` @ `24cc98f5bb7510424fb9a9e001b7646c446cc930` (merge do PR nº 5, especificação DEV-003)
 Executor: Claude | Especificação: [DEV-003.md](DEV-003.md) rev. 1.0 | Guia técnico: [SISTEMA-VISUAL.md](../SISTEMA-VISUAL.md)
 
@@ -288,3 +288,14 @@ Foram usadas como referência de revisão `code-review` e `godot-gdscript-specia
 
 Sem merge. DEV-004 não iniciado. O GDD, a paleta, a arquitetura, a cena principal e os requisitos Android não foram alterados. As pendências P01–P06, R01–R07 e R-DEV003-01 a 04 estão preservadas. Aguardando nova auditoria.
 
+## 15. Parecer final e providências (07/12/2026)
+
+- **2ª auditoria técnica do ChatGPT:** **APROVADO TECNICAMENTE** no commit `1c079aef3599d57e81ad521cd1804e36075ff32c` ([comentário 7477570412](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/6#issuecomment-7477570412)). C01–C04 aceitas. Registro completo: [DEV-003-AUDITORIA.md](DEV-003-AUDITORIA.md).
+- **CI do SHA auditado:** runs 47788894097 (PR) e 47788885389 (push) verdes. Smoke 12/12, 138/138 testes, 1.901 asserções, 0 erros fora de testes, 0 avisos.
+- **Observação do auditor sobre o C01:** a representação gráfica e o arredondamento textual de floats extremos continuam aproximados. A formatação se refina conforme a necessidade dos relatórios reais, sem bloquear a fundação.
+- **Android:** o APK interno da vitrine (§9) foi gerado sobre `61411a8` e não representa automaticamente o código corrigido. A validação física e o APK oficial (Gradle, minSdk 29) seguem obrigatórios até o DEV-010.
+- **Pendências preservadas:** P01–P06, R01–R07 e R-DEV003-01 a 04 (§12), sem implementação nesta entrega.
+- **Commit documental posterior ao auditado:** altera somente `docs/` (este relatório, `DEV-003-AUDITORIA.md` e o registro de uso em `REFERENCIAS-EXTERNAS.md`). Código, testes, cenas e configuração estão idênticos aos de `1c079ae`.
+- **Revisão complementar (REF-001) do commit documental:** não se aplica revisão de código, porque não há GDScript alterado. Recursos usados no DEV-003: §6 e §14.8.
+- **Integração:** por *merge commit*, após CI aprovado no commit documental e autorização operacional do criador (07/12/2026). O SHA do merge e o CI na `main` ficam registrados no PR nº 6.
+- O DEV-004 não foi iniciado e aguarda a especificação técnica do ChatGPT.
