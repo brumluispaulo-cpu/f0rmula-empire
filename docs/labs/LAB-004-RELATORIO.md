@@ -1,5 +1,7 @@
 # LAB-004 — Administração experimental das equipes adversárias
 
+A segunda rodada está registrada ao final. O conteúdo e os comandos abaixo até essa seção descrevem a rodada original em `a87b93c5603b52fc5c68566e1992906659d1fbef`. Para reproduzir a primeira rodada, use esse SHA. Os arquivos de evidência originais foram preservados.
+
 Base inicial da branch `lab/004-team-ai`: `9d0a78a421918d72885ea868a2e5f50331099d15` com [CI aprovado](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/actions/runs/47852908731). Implementação isolada em [tests/experiments/team_ai](../../tests/experiments/team_ai/).
 
 Referências normativas: [GDD consolidado](../GDD-CONSOLIDADO.md), [F1000-025.01–32 e 031A no Registro de Decisões](../REGISTRO-DE-DECISOES.md), [Arquitetura](../ARQUITETURA-TECNICA.md), [Contratos](../CONTRATOS-TECNICOS.md) e [Catálogos](../CATALOGOS.md). O [relatório do LAB-003](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/blob/9328941581733931ca81aec405ddf4cd8aab3588/docs/labs/LAB-003-RELATORIO.md) e o [parecer final](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/13#issuecomment-7487480374) orientaram a verificação de caixa e teto, a reserva após crédito, a separação entre custos aprovados e cenários e a exigência de diretório de evidências vazio. Os laboratórios anteriores seguem em suas branches.
@@ -87,3 +89,61 @@ Godot `4.7.2.stable.official.ed1daf0bf`, Linux 6.18.64 x86-64, AMD EPYC 9V74, li
 | 5 | 1.500 | 21,036 ms | 30,921 ms | 37,644 ms | 57,110 ms |
 | 10 | 3.000 | 21,462 ms | 26,656 ms | 32,589 ms | 74,150 ms |
 | 30 | 9.000 | 22,622 ms | 28,818 ms | 35,679 ms | 79,395 ms |
+
+## Segunda rodada
+
+O [parecer da rodada 1](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/16#issuecomment-7489032414) solicitou integridade financeira, publicação controlada de evidências e comparações com sementes pareadas. A branch mantém a base original `9d0a78a`. A base atual do PR, `409c827`, contém o DEV-005. A bateria e seu replay usaram a base original. Os testes específicos também foram executados num checkout separado sobre a base atual, copiando apenas os scripts do LAB-004. A mudança no RNG do DEV-005 afeta o retorno de `next_unit_float`; o laboratório usa `next_int`. [Teste na base atual](../../tests/experiments/team_ai/evidence/rodada2/testes-base-atual.log)
+
+### C01 — Integridade financeira
+
+Crédito, pagamento e obrigação rejeitam valores fora da faixa antes de alterar os saldos. O empréstimo só cria o passivo após confirmar o depósito. A venda só retira o ativo após confirmar o crédito. O vencimento da parcela verifica o total de juros e principal que entrará na fila antes de transferir o principal agendado para vencido. O pagamento de principal reduz o passivo, e a renegociação de prazo preserva esse saldo. Erros em lançamentos obrigatórios invalidam o ciclo e bloqueiam a publicação.
+
+O livro impõe o limite de 100 trilhões de centavos a saldo, dívida agregada, obrigações e acumuladores de fluxo. A verificação usa a diferença para o limite, evitando somar antes de validar. Equações de conservação somam até dois valores desse domínio, abaixo de int64. Proporções monetárias passam por `Money.apply_ratio`. Nos catálogos e horizontes suportados, preços, contratos e tetos são indexados em escala de um milhão, com o índice abaixo de 2,4 milhões no ano 30 e entradas anuais por equipe abaixo de 100 bilhões de centavos. O cálculo da parcela divide antes de multiplicar, com resto limitado à soma de até 24 fatores de desconto de escala 100 milhões. A capacidade usa, no máximo, cinco meses de colchão, 12 meses de folha e 24 GPs por temporada. A barreira de sanidade é técnica e distinta do teto.
+
+Cada CSV mensal inclui posições de abertura e fluxos suficientes para verificar conservação de caixa, principal, obrigações e teto. A supervisão continua usando a idade da **obrigação mais antiga ainda não paga**. No teste, quitar a primeira obrigação muda o vencimento de referência; quitar todas encerra a supervisão, e uma nova obrigação pode provocar reincidência sem mudar a identidade. Essa escolha é hipótese do laboratório, assim como as condições de renegociação, elegibilidade e o colchão de caixa.
+
+### C02 — Integridade das evidências
+
+A bateria grava em um diretório temporário irmão de um destino **novo**. Verifica escritas, fecha os quatro CSVs e calcula SHA-256 antes de escrever o manifesto. A publicação usa um único rename do diretório no mesmo pai. A falha intermediária induzida no runner sai com código 1 e deixa o caminho final ausente. Há testes de caminho inacessível, tentativa de sobrescrever coleção existente e aborto com dados já gravados. O rename torna o conjunto visível de uma vez no ambiente testado. O protótipo não testa durabilidade contra perda abrupta de energia.
+
+O analista exige o manifesto, verifica hashes, rejeita registros truncados e valida a cobertura da matriz. Confere a continuidade mensal de caixa, dívida, obrigações e teto e a correspondência com o histórico anual. Confere identidade, perfil, mês, dia, ação e status dos eventos. Reproduz mudanças de perfil, entradas e saídas de supervisão e contagem de produção a partir dos eventos. Confere a ordem das etapas de projetos e a exclusividade das contratações. A checagem se restringe aos fluxos e estados registrados e não reconstrói a contabilidade individual de cada contrato. Os testes negativos adulteram identidade, datas, perfis ou ações e verificam truncamento mesmo depois de atualizar o hash.
+
+### C03 — Pareamento
+
+Cinco sementes predefinidas mantêm também a mesma categoria ativa de cada par. Cada uma é repetida nos seis cenários. A primeira semente de cada cenário foi estendida a 30 temporadas, e as outras quatro chegam a 10. Os horizontes de 1, 5 e 10 são cortes das mesmas trajetórias. O cenário adicional aplica a política conservadora fixa a todo o grid. A referência usa os seis perfis e permite transições. Essa intervenção mede o efeito de uma política de mundo, incluindo concorrência entre equipes, em vez do efeito isolado de alterar uma equipe.
+
+Os fluxos esportivo e comercial continuam separados. Os sorteios de oferta são consumidos em ordem fixa por equipe-mês, inclusive quando o cenário bloqueia a oferta, e os candidatos regulares mantêm identificador por mês e vaga. As diferenças nos estados, nos graduados disponíveis e na competição afetam as decisões posteriores. A oferta de pessoal continua escassa e a classificação esportiva continua sintética.
+
+### Resultados medidos
+
+A rodada concluiu **30 mundos**, 5.040 ciclos, 206.640 equipes-mês, 17.220 registros anuais e 1.310.056 decisões ou eventos. Foram 14.856 contratações e 4.230 mudanças administrativas. Seis equipes-mundo do cenário de crise passaram pela supervisão e todas registraram ao menos uma regularização; duas reincidiram no conjunto da rodada. A decisão agressiva vigente aprovou 6.219 projetos em 28.512 equipes-mês, enquanto a conservadora aprovou 1.058 em 41.356. A formadora financiou 728 jovens em 7.427 equipes-mês. As exposições incluem mudanças de política; as tabelas por perfil inicial e vigente permanecem disponíveis.
+
+Comparação F3000 no ano 10. As medianas e médias abaixo usam 78 equipes pareadas dentro de cinco mundos por cenário, sempre contra a referência `semelhantes`. As 78 equipes não constituem sementes independentes.
+
+| Cenário | Diferença mediana de caixa (US$ mi nominais) | Diferença média de tecnologia (pontos do LAB) | Equipes com perfil vigente diferente |
+| --- | ---: | ---: | ---: |
+| Conservadora fixa | −6,025 | −8,23 | 78 |
+| Crise | −67,670 | −1,15 | 46 |
+| Recursos desiguais | −3,783 | +1,46 | 34 |
+| Perda de patrocínio | −14,043 | −0,56 | 41 |
+| Resultado fraco | +0,264 | −0,97 | 13 |
+
+A diferença mediana de tecnologia e dívida foi zero em todos os cenários neste corte. A dispersão tecnológica é visível nos pares individuais, inclusive 46 pares com diferença no cenário conservador fixo. O caixa sofre mais sob crise e ausência de patrocínio na amostra. As mudanças administrativas e os resultados de mercado dependem do limite de candidatos, dos pesos das ofertas e da classificação sintética. A extensão a 30 anos fornece uma trajetória pareada por cenário, com valor exploratório e sem extrapolação estatística.
+
+Em Linux x86-64, AMD EPYC 9V74, Godot `4.7.2.stable.official.ed1daf0bf`, o p95 mensal foi 48,641 ms nos mundos de 10 anos e 54,615 ms nas extensões de 30 anos. O replay completo foi concorrente com a medição. Os tempos de parede não integram a comparação determinística e não são referência Android. Decisões, estados mensais e histórico anual coincidiram **byte a byte** na reexecução dos 30 mundos. Passaram 8 testes Godot com 17.386 asserções, além dos 2 testes negativos do analista.
+
+### Reprodução e evidências da rodada 2
+
+```sh
+lab=tests/experiments/team_ai
+godot --headless --path . --script "$lab/run_lab.gd"
+python3 "$lab/test_analyze.py"
+# O caminho de saída deve ser novo e o pai deve existir.
+godot --headless --path . --script "$lab/run_lab.gd" -- --run /tmp/lab004-rodada2
+python3 "$lab/analyze.py" /tmp/lab004-rodada2 /tmp/lab004-rodada2-analise
+```
+
+- [Execução](../../tests/experiments/team_ai/evidence/rodada2/execucao.log) · [Replay](../../tests/experiments/team_ai/evidence/rodada2/replay.log) · [Testes](../../tests/experiments/team_ai/evidence/rodada2/testes.log) · [Negativos do analista](../../tests/experiments/team_ai/evidence/rodada2/analista.log) · [Publicação rejeitada](../../tests/experiments/team_ai/evidence/rodada2/publicacao-rejeitada.log)
+- [Decisões](../../tests/experiments/team_ai/evidence/rodada2/decisions.csv.gz) · [Estados](../../tests/experiments/team_ai/evidence/rodada2/monthly.csv.gz) · [Histórico](../../tests/experiments/team_ai/evidence/rodada2/history.csv.gz) · [Tempos](../../tests/experiments/team_ai/evidence/rodada2/timing.csv.gz) · [Manifesto](../../tests/experiments/team_ai/evidence/rodada2/complete.json)
+- [Comparação por par](../../tests/experiments/team_ai/evidence/rodada2/pareamento.csv) · [Evolução por perfil inicial](../../tests/experiments/team_ai/evidence/rodada2/evolucao_perfil_inicial.csv) · [Ações por perfil vigente](../../tests/experiments/team_ai/evidence/rodada2/por_perfil.csv) · [Conferência](../../tests/experiments/team_ai/evidence/rodada2/analise.log)
+- [Caixa](../../tests/experiments/team_ai/evidence/rodada2/caixa_por_cenario.svg) · [Tecnologia](../../tests/experiments/team_ai/evidence/rodada2/tecnologia_por_cenario.svg) · [Perfis](../../tests/experiments/team_ai/evidence/rodada2/perfil_acoes.svg)

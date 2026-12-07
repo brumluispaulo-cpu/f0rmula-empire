@@ -37,7 +37,7 @@ const PROFILES := [
 	["comercial", ["pesquisa", "academia", "fabrica", "projeto", "jovem"], 4, 120, 2],
 	["equilibrada", ["projeto", "jovem", "pesquisa", "academia", "fabrica"], 3, 110, 2],
 ]
-const SCENARIOS := ["semelhantes", "desiguais", "perda_patrocinio", "crise", "resultado_fraco"]
+const SCENARIOS := ["semelhantes", "desiguais", "perda_patrocinio", "crise", "resultado_fraco", "conservadora_fixa"]
 const WORK := {"pesquisa": "facility:research_aero", "academia": "facility:training_center",
 	"fabrica": "facility:factory"}
 const MANDATORY := ["facility:headquarters", "facility:factory", "facility:garage", "facility:warehouse"]

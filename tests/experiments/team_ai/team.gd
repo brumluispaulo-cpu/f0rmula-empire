@@ -38,6 +38,16 @@ var history: Array[Dictionary] = []
 var month_open := 0
 var credits := 0
 var debits := 0
+var debt_open := 0
+var overdue_open := 0
+var cap_open := 0
+var regulated_spent := 0
+var borrowed := 0
+var principal_paid := 0
+var billed := 0
+var settled := 0
+var financial_error := false
+var initial_profile := 0
 var investment := 0
 var event: Callable
 var _data: Dictionary
@@ -54,13 +64,14 @@ func setup(data: Dictionary, division: Dictionary, identity: String, policy: int
 	category = division
 	tier = category["tier"] - 1
 	profile = policy
+	initial_profile = policy
 	cap = category["annualCostCapCents"]
 	reputation = data["career_defaults"][0]["initialReputation"]
 	event = emit_event
 	var reference := investor_terms(funding)
 	investor = {"annual": reference["capitalCents"], "until": 12,
 		"target": reference["targetConstructorsPosition"], "profile": funding}
-	credit(investor["annual"])
+	_credit_required(investor["annual"])
 	var minimum: int = category["minimumCoreFacilityLevel"]
 	for facility in I.MANDATORY:
 		for level in range(1, minimum + 1):
@@ -111,43 +122,78 @@ func _add_level(key: String, cost: int) -> void:
 	assets[key]["basis"] += I.ratio(cost, 1_000_000, index)
 
 
-func credit(amount: int) -> void:
-	var balance := Int64.add(cash, amount)
-	if not balance.is_ok or amount < 0 or balance.value > I.MAX_MONEY:
-		push_error("Crédito fora do domínio do laboratório")
-		return
-	cash = balance.value
-	credits += amount
-
-
-func pay(amount: int, regulated: bool) -> bool:
-	if amount < 0 or amount > cash or (regulated and amount > cap - used):
+func credit(amount: int) -> bool:
+	if not _fits(cash, amount) or not _fits(credits, amount):
 		return false
-	cash -= amount
-	debits += amount
-	used += amount if regulated else 0
+	cash += amount
+	credits += amount
 	return true
 
 
-func bill(amount: int, regulated: bool, day: int, note: Dictionary = {}) -> void:
-	if amount == 0:
-		return
-	# Apropriação no vencimento. Nenhuma redução da obrigação ao entrar em atraso.
-	if regulated and amount > cap - used:
-		push_error("Reserva regulamentar insuficiente para compromisso")
-		return
-	used += amount if regulated else 0
-	arrears.append({"cents": amount, "day": day, "note": note})
+func _credit_required(amount: int) -> void:
+	if not credit(amount):
+		financial_error = true
+
+
+static func _fits(current: int, amount: int) -> bool:
+	# Todos os saldos e acumuladores monetários deste livro são não negativos.
+	return current >= 0 and amount >= 0 and current <= I.MAX_MONEY and amount <= I.MAX_MONEY - current
+
+
+func pay(amount: int, regulated: bool) -> bool:
+	if not _fits(debits, amount) or amount > cash or (regulated and not _can_regulate(amount)):
+		return false
+	cash -= amount
+	debits += amount
+	_regulate(amount if regulated else 0)
+	return true
+
+
+func _can_regulate(amount: int) -> bool:
+	return _fits(used, amount) and _fits(regulated_spent, amount) and amount <= cap - used
+
+
+func _regulate(amount: int) -> void:
+	used += amount
+	regulated_spent += amount
+
+
+func _can_bill(amount: int, regulated: bool, day: int) -> bool:
+	return day >= 0 and _fits(billed, amount) and _fits(overdue(), amount) \
+		and (not regulated or _can_regulate(amount))
+
+
+func bill(amount: int, regulated: bool, day: int, note: Dictionary = {}) -> bool:
+	if not _can_bill(amount, regulated, day):
+		return false
+	if not note.is_empty() and (typeof(note.get("overdue")) != TYPE_INT or note["overdue"] < amount):
+		return false
+	if amount > 0:
+		_regulate(amount if regulated else 0)
+		billed += amount
+		arrears.append({"cents": amount, "day": day, "note": note})
+	return true
+
+
+func _bill_required(amount: int, regulated: bool, day: int) -> void:
+	if not bill(amount, regulated, day):
+		financial_error = true
 
 
 func settle() -> void:
 	while cash > 0 and not arrears.is_empty():
 		var row := arrears[0]
 		var amount := mini(cash, row["cents"])
-		pay(amount, false)
+		var loan: Dictionary = row["note"]
+		if not _fits(settled, amount) or (not loan.is_empty() and
+				(not _fits(principal_paid, amount) or amount > loan["overdue"])) or not pay(amount, false):
+			financial_error = true
+			return
+		settled += amount
 		row["cents"] -= amount
-		if not row["note"].is_empty():
-			row["note"]["overdue"] -= amount
+		if not loan.is_empty():
+			loan["overdue"] -= amount
+			principal_paid += amount
 		if row["cents"] == 0:
 			arrears.pop_front()
 
@@ -238,6 +284,13 @@ func begin_month(absolute_month: int, day: int) -> void:
 	credits = 0
 	debits = 0
 	investment = 0
+	debt_open = debt()
+	overdue_open = overdue()
+	borrowed = 0
+	principal_paid = 0
+	billed = 0
+	settled = 0
+	regulated_spent = 0
 	var month := (absolute_month - 1) % 12 + 1
 	_future_months = 12 - month
 	if month == 1:
@@ -246,28 +299,33 @@ func begin_month(absolute_month: int, day: int) -> void:
 		cap = indexed(category["annualCostCapCents"])
 		used = 0
 		_future_gp = category["racesPerSeason"]
-		credit(economy(0))
+		_credit_required(economy(0))
 		if absolute_month > 1 and investor["until"] >= absolute_month:
-			credit(investor["annual"])
+			_credit_required(investor["annual"])
+	cap_open = used
 	careers = careers.filter(func(person: Dictionary) -> bool: return person["until"] >= absolute_month)
 	sponsor = sponsor.filter(func(contract: Dictionary) -> bool: return contract["until"] >= absolute_month)
 	for contract in sponsor:
-		credit(contract["monthly"])
+		_credit_required(contract["monthly"])
 	# Contratos juvenis são mensais nesta hipótese; suspende novos
 	# desembolsos de academia durante supervisão.
 	if supervised:
 		youth.clear()
 	var monthly := monthly_cost()
-	bill(monthly[0], true, day)
-	bill(monthly[1], false, day)
+	_bill_required(monthly[0], true, day)
+	_bill_required(monthly[1], false, day)
 	for loan in loans:
 		var interest := I.ratio(loan["scheduled"] + loan["overdue"], 1)
 		var principal: int = loan["scheduled"] if loan["months"] == 1 else 			mini(loan["scheduled"], maxi(0, loan["payment"] - interest))
+		if not _can_bill(interest + principal, false, day):
+			financial_error = true
+			return
 		loan["scheduled"] -= principal
 		loan["overdue"] += principal
 		loan["months"] = maxi(0, loan["months"] - 1)
-		bill(interest, false, day)
-		bill(principal, false, day, loan)
+		if not bill(interest, false, day) or not bill(principal, false, day, loan):
+			financial_error = true
+			return
 	settle()
 	loans = loans.filter(func(note: Dictionary) -> bool: return note["scheduled"] + note["overdue"] > 0)
 
@@ -389,8 +447,9 @@ func _sell_asset() -> String:
 		if buildings.any(func(work: Dictionary) -> bool: return work["key"] == key):
 			continue
 		var proceeds := I.ratio(indexed(assets[key]["basis"]), 60)
+		if not credit(proceeds):
+			return "credito_fora_da_faixa"
 		assets.erase(key)
-		credit(proceeds)
 		return ""
 	return "sem_ativo_ocioso_vendavel"
 
@@ -406,7 +465,9 @@ func _borrow(month: int) -> String:
 	var payment := installment_amount(principal, 12)
 	if service() + payment > I.ratio(guarantee, 25, 1200):
 		return "servico_divida"
-	credit(principal)
+	if not _fits(debt(), principal) or not _fits(borrowed, principal) or not credit(principal):
+		return "credito_fora_da_faixa"
+	borrowed += principal
 	loans.append({"scheduled": principal, "overdue": 0, "months": 12, "payment": payment, "restructured": false})
 	return ""
 
@@ -464,16 +525,16 @@ func complete(day: int) -> void:
 
 func gp(rank: int, day: int) -> void:
 	_future_gp -= 1
-	bill(indexed(economy(5)), true, day)
+	_bill_required(indexed(economy(5)), true, day)
 	var multiplier: int = I.MULTIPLIERS[tier]
 	for person in careers:
 		if person["role"] != "pilot" or person["seat"] >= 2:
 			continue
 		var position_index: int = rank * 2 - 2 + person["seat"]
 		if position_index < I.GP_PRIZES.size():
-			credit(I.GP_PRIZES[position_index] * 100 * multiplier)
+			_credit_required(I.GP_PRIZES[position_index] * 100 * multiplier)
 		if position_index <= 2:
-			bill(I.ratio(person["salary"], [30, 20, 10][position_index]), false, day)
+			_bill_required(I.ratio(person["salary"], [30, 20, 10][position_index]), false, day)
 
 
 func close_year(rank: int, year: int, day: int) -> void:
@@ -482,15 +543,15 @@ func close_year(rank: int, year: int, day: int) -> void:
 	if rank == 1:
 		for person in careers:
 			if person["role"] == "pilot" and person["seat"] < 2:
-				bill(person["salary"], false, day)
-	credit(economy(4) + I.ratio(economy(3) - economy(4), category["gridSize"] - rank, category["gridSize"] - 1))
+				_bill_required(person["salary"], false, day)
+	_credit_required(economy(4) + I.ratio(economy(3) - economy(4), category["gridSize"] - rank, category["gridSize"] - 1))
 	if investor["until"] >= year * 12:
 		var gap: int = rank - investor["target"]
 		var penalties := [0, 5, 10, 20, 30, 40, 50]
 		if gap > 0:
-			bill(I.ratio(investor["annual"], penalties[mini(gap, 6)]), false, day)
+			_bill_required(I.ratio(investor["annual"], penalties[mini(gap, 6)]), false, day)
 		elif gap < 0:
-			credit(I.ratio(investor["annual"], mini(-gap * 5, 25)))
+			_credit_required(I.ratio(investor["annual"], mini(-gap * 5, 25)))
 		misses = misses + 1 if gap > 0 else 0
 		reputation = clampi(reputation + (-3 if gap > 0 else (4 if gap < 0 else 2)), 0, 100)
 	else:
@@ -514,4 +575,6 @@ func recovery(day: int) -> void:
 
 
 func invariant(month: int) -> bool:
-	return cash == month_open + credits - debits and cash >= 0 and used >= 0 		and used + cap_reserved(month) <= cap and material_units >= 0 		and material_units <= level("facility:warehouse") * 145 and people("pilot") <= 3 		and projects.size() <= level("facility:factory")
+	return not financial_error and cash == month_open + credits - debits and cash >= 0 and used >= 0 \
+		and debt() == debt_open + borrowed - principal_paid \
+		and overdue() == overdue_open + billed - settled and used == cap_open + regulated_spent 		and used + cap_reserved(month) <= cap and material_units >= 0 		and material_units <= level("facility:warehouse") * 145 and people("pilot") <= 3 		and projects.size() <= level("facility:factory")

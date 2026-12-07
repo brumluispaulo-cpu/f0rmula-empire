@@ -18,6 +18,7 @@ var _sport: Rng
 var _market: Rng
 var _data: Dictionary
 var _scenario: String
+var _fixed_policy := false
 var _emit: Callable
 var _serial := 0
 var _graduates: Array[Dictionary] = []
@@ -36,6 +37,7 @@ func setup(data: Dictionary, public_config: Dictionary, emit_event: Callable, pr
 		return Result.failure(Result.INVALID_ARGUMENT)
 	_data = data
 	_scenario = public_config["scenario"]
+	_fixed_policy = _scenario == "conservadora_fixa"
 	player_tier = public_config["active_tier"]
 	_emit = emit_event
 	_profiles = profiles
@@ -51,7 +53,7 @@ func setup(data: Dictionary, public_config: Dictionary, emit_event: Callable, pr
 				funding = (i + tier) % 5
 			elif _scenario == "crise":
 				funding = 0
-			team.setup(data, division, "%d-%02d" % [tier + 1, i + 1], (i + tier) % profiles.size(), funding, _emit, profiles)
+			team.setup(data, division, "%d-%02d" % [tier + 1, i + 1], 1 if _fixed_policy else (i + tier) % profiles.size(), funding, _emit, profiles)
 			teams.append(team)
 	return Result.success()
 
@@ -128,6 +130,8 @@ func cycle(target_month: int) -> bool:
 
 
 func _change_profile(team: Team, date: int) -> void:
+	if _fixed_policy:
+		return
 	var choice := team.profile
 	if team.supervised or team.overdue() > 0:
 		choice = 1
@@ -144,15 +148,20 @@ func _change_profile(team: Team, date: int) -> void:
 
 func _negotiate(team: Team, year: int, date: int) -> void:
 	var crisis := _scenario == "crise"
+	# Consumo fixo por equipe-mês, inclusive quando a proposta está indisponível.
+	var investor_roll: int = _market.next_int(100).value
+	var sponsor_roll: int = _market.next_int(100).value
 	if (month - 1) % 12 == 0 and month > 1 and team.investor["until"] < month:
 		var chance := 74 if team.profile == 4 else 50
-		var available: bool = _market.next_int(100).value < chance and (not crisis or year >= 9)
+		var available: bool = investor_roll < chance and (not crisis or year >= 9)
 		if available:
 			var terms := team.investor_terms(team.investor["profile"])
 			var amount := I.ratio(team.indexed(terms["capitalCents"]), 750 + team.reputation * 5, 1000)
+			if not team.credit(amount):
+				team.financial_error = true
+				return
 			team.investor = {"annual": amount, "until": month + 11, "target": terms["targetConstructorsPosition"],
 				"profile": team.investor["profile"]}
-			team.credit(amount)
 			_emit.call(team, date, "investidor", "aceita", "contrato_anual_assinado", amount)
 		else:
 			_emit.call(team, date, "investidor", "recusada", "sem_oferta", 0)
@@ -163,7 +172,7 @@ func _negotiate(team: Team, year: int, date: int) -> void:
 		if not team.sponsor.any(func(contract: Dictionary) -> bool: return contract["slot"] == slot):
 			free_slot = slot
 			break
-	var roll: int = _market.next_int(100).value
+	var roll := sponsor_roll
 	var loss := (_scenario == "perda_patrocinio" and year >= 4) or (crisis and year < 9)
 	if free_slot < 0 or loss or roll >= (72 if team.profile == 4 else 42):
 		var reason := "espacos_ocupados" if free_slot < 0 else ("choque_sem_ofertas" if loss else "sem_oferta")
@@ -171,17 +180,19 @@ func _negotiate(team: Team, year: int, date: int) -> void:
 		return
 	var annual := I.ratio(team.indexed(team.economy(1 if free_slot == 0 else 2)), 750 + team.reputation * 5, 1000)
 	var monthly := I.ratio(annual, 1, 12)
+	if not team.credit(monthly):
+		team.financial_error = true
+		return
 	team.sponsor.append({"slot": free_slot, "monthly": monthly, "until": month + 11})
-	team.credit(monthly)
 	_emit.call(team, date, "patrocinio", "aceita", "espaco_" + str(free_slot), monthly)
 
 
 func _prepare_market() -> void:
 	candidates.clear()
 	for i in range(I.MONTHLY_OPEN_SLOTS * 2):
-		_serial += 1
+		var serial := (month - 1) * I.MONTHLY_OPEN_SLOTS * 2 + i + 1
 		var skill := 38 + int(_market.next_int(44).value)
-		candidates.append({"id": "mercado-%05d" % _serial, "serial": _serial,
+		candidates.append({"id": "mercado-%05d" % serial, "serial": serial,
 			"role": "pilot" if i < I.MONTHLY_OPEN_SLOTS else "engineer",
 			"estimate": skill, "potential_estimate": mini(99, skill + 10)})
 	for candidate in _graduates:
@@ -252,7 +263,7 @@ func _graduate(team: Team, date: int) -> void:
 		var person := team.youth[i]
 		if person["age"] >= 24:
 			_serial += 1
-			_graduates.append({"id": person["id"], "serial": _serial, "role": "pilot",
+			_graduates.append({"id": person["id"], "serial": 1_000_000 + _serial, "role": "pilot",
 				"estimate": person["skill"], "potential_estimate": person["potential"], "academy": team.id})
 			team.youth.remove_at(i)
 			_emit.call(team, date, "graduacao", "executada", person["id"], person["skill"])

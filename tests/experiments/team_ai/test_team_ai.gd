@@ -6,6 +6,7 @@ const Team := preload("res://tests/experiments/team_ai/team.gd")
 const Policy := preload("res://tests/experiments/team_ai/policy.gd")
 const Context := preload("res://tests/support/test_context.gd")
 const Result := preload("res://core/contracts/result.gd")
+const EvidenceSet := preload("res://tests/experiments/team_ai/evidence_set.gd")
 const PUBLIC := {"seed": 9803, "scenario": "semelhantes", "active_tier": 0}
 
 
@@ -162,3 +163,71 @@ func _team() -> Team:
 	var team := Team.new()
 	team.setup(data, data["categories"][0], "teste", 0, 2, _noop)
 	return team
+
+
+func test_rejected_credit_sale_and_obligation_are_atomic(t: Context) -> void:
+	var team := _team()
+	team.begin_month(1, 1)
+	t.eq(team.action("pesquisa", 1, 1), "", "cria ativo opcional")
+	team.complete(16)
+	var assets := team.assets.duplicate(true)
+	team.cash = I.MAX_MONEY
+	var before := team.credits
+	t.is_false(team.credit(1), "saldo no limite rejeita crédito")
+	t.is_false(team.credit(-1), "crédito negativo rejeitado")
+	t.eq(team.action("credito", 1, 17), "credito_fora_da_faixa", "não cria passivo sem depósito")
+	t.eq(team.debt(), 0, "dívida intacta")
+	t.eq(team.action("vender", 1, 17), "credito_fora_da_faixa", "venda sem crédito recusada")
+	t.eq(team.assets, assets, "ativo preservado")
+	t.eq(team.credits, before, "fluxo de receitas preservado")
+	var capped := team.used
+	t.is_false(team.bill(-1, true, 17), "obrigação negativa recusada")
+	t.eq(team.used, capped, "teto preservado")
+	t.eq(team.overdue(), 0, "fila preservada")
+	team.cash = 0
+	team.credits = I.MAX_MONEY
+	t.is_false(team.credit(1), "acumulado do período também é limitado")
+	t.eq(team.cash, 0, "crédito não altera caixa após falha de fluxo")
+
+
+func test_recurrence_and_earliest_unpaid_clock(t: Context) -> void:
+	var team := _team()
+	team.cash = 0
+	t.is_true(team.bill(100, false, 10), "primeira obrigação")
+	t.is_true(team.bill(300, false, 30), "segunda obrigação")
+	t.is_true(team.credit(100), "receita contratual de fixture")
+	team.recovery(100)
+	t.is_false(team.supervised, "quitação da obrigação mais antiga reinicia a referência")
+	team.recovery(120)
+	t.is_true(team.supervised, "segunda obrigação chega a 90 dias")
+	t.is_true(team.credit(300), "recuperação financiada por receita de fixture")
+	team.recovery(121)
+	t.is_false(team.supervised, "regime termina com fila vazia")
+	t.is_true(team.bill(200, false, 122), "novo vencimento")
+	team.recovery(212)
+	t.is_true(team.supervised, "reentrada possível sem substituir equipe")
+	t.eq(team.overdue(), 200, "obrigações remanescentes conservadas")
+	t.eq(team.cleared, 1, "uma regularização anterior")
+	t.eq(team.cash, 0, "sem entrada de caixa na reentrada")
+
+
+func test_evidence_abort_and_collision(t: Context) -> void:
+	var parent := ProjectSettings.globalize_path("user://stage-test-%d" % OS.get_process_id())
+	t.eq(DirAccess.make_dir_absolute(parent), OK, "prepara diretório de teste")
+	var publisher := EvidenceSet.new()
+	t.is_false(publisher.begin(parent.path_join("ausente/destino")), "abertura sem pai falha")
+	var destination := parent.path_join("saidas")
+	t.is_true(publisher.begin(destination), "abre staging sem publicar")
+	t.is_true(publisher.files["monthly"].store_line("linha parcial"), "escreve uma parte")
+	t.is_false(DirAccess.dir_exists_absolute(destination), "parcial invisível ao consumidor")
+	t.is_false(publisher.finish(false), "falha intermediária não publica")
+	t.is_false(DirAccess.dir_exists_absolute(destination), "diretório final ausente")
+	t.is_true(publisher.begin(destination), "reinício após limpeza")
+	t.is_true(publisher.finish(true), "publicação única com manifesto")
+	t.is_true(FileAccess.file_exists(destination.path_join("complete.json")), "manifesto presente")
+	t.is_false(publisher.begin(destination), "coleção anterior preservada")
+	for name in EvidenceSet.NAMES:
+		DirAccess.remove_absolute(destination.path_join(name + ".csv"))
+	DirAccess.remove_absolute(destination.path_join("complete.json"))
+	DirAccess.remove_absolute(destination)
+	DirAccess.remove_absolute(parent)
