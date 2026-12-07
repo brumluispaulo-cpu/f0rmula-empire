@@ -13,7 +13,16 @@ extends RefCounted
 ## Saída (dado simples, imutável por convenção, guardado FORA do estado):
 ## {catalogVersion, defaults{season, month, day, categoryId, reputation},
 ##  countryIds, symbolIds, liveryIds, initialInvestorIds, investorIds,
-##  creationOptions (DTO de get_creation_options)}.
+##  offers {investorId: oferta}, facilities {facilityId: dados + level1CostCents},
+##  facilityOrder, mandatoryFacilityIds, selectableFacilityIds,
+##  unavailableFacilityIds, creationOptions (DTO de get_creation_options)}.
+##
+## DEV-006 — recorte da compra inicial (029B.06–08, decisão de escopo
+## aprovada): as quatro obrigatórias em nível 1 mais a escolha explícita dos
+## sete centros de pesquisa em nível 1. As demais instalações do catálogo
+## (túnel de vento, supercomputador, centro de treinamento) ficam
+## "indisponíveis na criação" — não são removidas do catálogo e não viram
+## regra definitiva de construção.
 
 const Result := preload("res://core/contracts/result.gd")
 const Int64 := preload("res://core/domain/values/int64.gd")
@@ -24,6 +33,12 @@ const CatalogContentRules := preload("res://core/domain/catalogs/catalog_content
 
 const S := CatalogSchema
 const MONEY_SUFFIX := "Cents"
+const INITIAL_LEVEL := 1
+const PERCENT_BASE := 100
+## Centros de pesquisa selecionáveis na criação (recorte DEV-006 §1).
+const INITIAL_SELECTABLE_FACILITY_IDS: Array[String] = ["facility:research_aero", "facility:research_body",
+		"facility:research_power", "facility:research_hybrid", "facility:research_transmission",
+		"facility:research_chassis", "facility:research_auxiliary"]
 
 
 static func build(catalog_version: Variant, envelopes: Variant) -> Result:
@@ -115,7 +130,13 @@ static func _index(catalog_version: String, payloads: Dictionary) -> Result:
 	var offers := _initial_offers(payloads, entry_id)
 	if not offers.is_ok:
 		return offers
-	var options := _creation_options(catalog_version, payloads, entry, offers.value)
+	var facilities := _facility_index(payloads)
+	if not facilities.is_ok:
+		return facilities
+	var options := _creation_options(catalog_version, payloads, entry, offers.value, facilities.value)
+	var offer_map: Dictionary = {}
+	for o: Dictionary in offers.value:
+		offer_map[o["id"]] = o
 	return Result.success({
 		"catalogVersion": catalog_version,
 		"defaults": {
@@ -127,8 +148,50 @@ static func _index(catalog_version: String, payloads: Dictionary) -> Result:
 		"liveryIds": _ids(options["liveries"]),
 		"investorIds": _ids(_sorted(payloads[S.INVESTORS]["items"])),
 		"initialInvestorIds": _ids(offers.value),
+		"offers": offer_map,
+		"facilities": facilities.value["byId"],
+		"facilityOrder": facilities.value["order"],
+		"mandatoryFacilityIds": facilities.value["mandatory"],
+		"selectableFacilityIds": facilities.value["selectable"],
+		"unavailableFacilityIds": facilities.value["unavailable"],
 		"creationOptions": options,
 	})
+
+
+## Instalações por ID com custo de nível 1 (base × percentual do nível 1 / 100,
+## exato em int64) e classificação de disponibilidade na criação.
+static func _facility_index(payloads: Dictionary) -> Result:
+	var percent := -1
+	for lv: Dictionary in payloads[S.FACILITY_LEVELS]["items"]:
+		if lv["level"] == INITIAL_LEVEL:
+			percent = lv["incrementalBuildPercent"]
+	if percent < 1:
+		return _err(Result.INVALID_STATE, "initial_level_missing", S.FACILITY_LEVELS, "level")
+	var by_id: Dictionary = {}
+	var order: Array = []
+	var mandatory: Array = []
+	var selectable: Array = []
+	var unavailable: Array = []
+	for f: Dictionary in _sorted(payloads[S.FACILITIES]["items"]):
+		var product := Int64.multiply(f["baseBuildCents"], percent)
+		if not product.is_ok or product.value % PERCENT_BASE != 0:
+			return _err(Result.INVALID_STATE, "inexact_level_cost", S.FACILITIES, "baseBuildCents")
+		var id: String = f["id"]
+		by_id[id] = {"id": id, "order": f["order"], "namePtBr": f["namePtBr"], "nameEn": f["nameEn"],
+				"mandatoryCore": f["mandatoryCore"], "maxLevel": f["maxLevel"],
+				"baseBuildCents": f["baseBuildCents"], "baseMonthlyMaintenanceCents": f["baseMonthlyMaintenanceCents"],
+				"level1CostCents": product.value / PERCENT_BASE}
+		order.append(id)
+		if f["mandatoryCore"]:
+			mandatory.append(id)
+		elif INITIAL_SELECTABLE_FACILITY_IDS.has(id):
+			selectable.append(id)
+		else:
+			unavailable.append(id)
+	if selectable.size() != INITIAL_SELECTABLE_FACILITY_IDS.size():
+		return _err(Result.INVALID_STATE, "selectable_facility_missing", S.FACILITIES, "id")
+	return Result.success({"byId": by_id, "order": order, "mandatory": mandatory, "selectable": selectable,
+			"unavailable": unavailable})
 
 
 ## Ofertas iniciais (investidor com initialOfferProfileId) com capital e meta
@@ -166,7 +229,8 @@ static func _named(c: Dictionary, extra: Array) -> Dictionary:
 
 ## DTO de get_creation_options: só referências e custos base do catálogo
 ## (nada de compra, receita, contrato ou oferta aleatória).
-static func _creation_options(catalog_version: String, payloads: Dictionary, entry: Dictionary, offers: Array) -> Dictionary:
+static func _creation_options(catalog_version: String, payloads: Dictionary, entry: Dictionary, offers: Array,
+		facilities: Dictionary) -> Dictionary:
 	return {
 		"catalogVersion": catalog_version,
 		"entryCategory": _named(entry, ["annualCostCapCents", "minimumCoreFacilityLevel"]),
@@ -177,8 +241,21 @@ static func _creation_options(catalog_version: String, payloads: Dictionary, ent
 				func(c: Dictionary) -> Dictionary: return _named(c, ["patternKey", "colorSlots"])),
 		"initialInvestors": offers,
 		"facilities": _sorted(payloads[S.FACILITIES]["items"]).map(func(c: Dictionary) -> Dictionary:
-			return _named(c, ["maxLevel", "mandatoryCore", "baseBuildCents", "baseMonthlyMaintenanceCents"])),
+			var out := _named(c, ["maxLevel", "mandatoryCore", "baseBuildCents", "baseMonthlyMaintenanceCents"])
+			out["level1CostCents"] = facilities["byId"][c["id"]]["level1CostCents"]
+			out["availability"] = _availability(c["id"], facilities)
+			return out),
 	}
+
+
+## "mandatory" (incluída, imutável), "selectable" (centro de pesquisa
+## opcional) ou "unavailable" (fora da seleção inicial desta entrega).
+static func _availability(id: String, facilities: Dictionary) -> String:
+	if (facilities["mandatory"] as Array).has(id):
+		return "mandatory"
+	if (facilities["selectable"] as Array).has(id):
+		return "selectable"
+	return "unavailable"
 
 
 static func _err(code: String, reason: String, catalog_id: String, field: String) -> Result:

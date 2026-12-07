@@ -11,6 +11,7 @@ Ferramentas de desenvolvimento (fora do APK; nunca referenciadas pelo runtime).
 - `run_smoke.sh` — importação + smoke DEV-001 (mantido).
 - `dependency_checker.gd` — verificador de camadas, APIs proibidas, construção/carregamento dinâmico no runtime (DEV-005 / R05), referências inexistentes e ciclos (usado pelos testes T02 e DEV-005-T10).
 - `capture_ui_preview.sh` — capturas reais da vitrine DEV-003 (OpenGL/Compatibility; usa `xvfb-run` sem tela).
+- `capture_team_creation.sh` — capturas reais da tela de criação da equipe (DEV-006), a partir da prévia em `tests/fixtures/team_creation_preview/`.
 - `validate_catalogs.gd` — validação headless dos catálogos reais com o leitor de produção; imprime versão, contagens, IDs e resultado por catálogo (exit 0/1).
 - `verify_catalog_pck.sh` + `pck_catalog_check.gd` — trabalha numa cópia temporária e não altera o repositório.
   - Exporta só o PCK (`--export-pack`, sem APK) com cada um dos dois presets Android e lê os catálogos a partir dele num projeto vazio.

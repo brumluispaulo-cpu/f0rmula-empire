@@ -94,7 +94,9 @@ func test_dates_defaults_counter_and_phase(t) -> void:
 	_expect(t, index, func(s: Dictionary) -> void: s["categoryId"] = "category:f1", "setup_defaults_mismatch", "categoria editada")
 	_expect(t, index, func(s: Dictionary) -> void: s["nextEntitySequence"] = 0, "invalid_entity_sequence", "contador 0")
 	_expect(t, index, func(s: Dictionary) -> void: s["nextEntitySequence"] = 2, "setup_has_allocations", "setup com alocação confirmada")
-	_expect(t, index, func(s: Dictionary) -> void: s["phase"] = "team_created", "unsupported_phase", "fase team_created não funcional")
+	_expect(t, index, func(s: Dictionary) -> void: s["phase"] = "season_running", "unsupported_phase", "fase desconhecida")
+	# DEV-006: team_created passou a ser fase válida, mas só com o estado criado completo.
+	_expect(t, index, func(s: Dictionary) -> void: s["phase"] = "team_created", "created_has_draft", "team_created com rascunho")
 	_expect(t, index, func(s: Dictionary) -> void: s["catalogVersion"] = "1.0.1", "catalog_version_mismatch", "versão de catálogo divergente")
 	_expect(t, index, func(s: Dictionary) -> void: s["careerId"] = "team:1", "invalid_career_id", "careerId sem namespace")
 

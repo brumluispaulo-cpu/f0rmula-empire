@@ -1,6 +1,8 @@
 # Estado da carreira (DEV-005)
 
-Revisão 1.1 | 07/12/2026 (1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificação: [entregas/DEV-005.md](entregas/DEV-005.md)
+Revisão 2.1 | 07/12/2026 (2.1: correções C01–C03 da auditoria do DEV-006; 2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md)
+
+> As seções 1–7 descrevem a fundação do DEV-005. A §8 descreve o que o DEV-006 acrescentou (estado v2, fase `team_created`, cotação, confirmação, snapshot v2 e tela) e prevalece onde houver diferença.
 
 Fundação funcional de uma sessão de carreira **em memória**:
 
@@ -77,7 +79,7 @@ Não há ano civil nem data do dispositivo. A data é validada pelo mês, com fe
 - `season`, `month`, `day`, `categoryId` e `reputation` precisam ser iguais aos defaults e não são editáveis por comando.
 - `nextEntitySequence` precisa ser 1: o rascunho não aloca IDs.
 - `team` e `finance` são `null` e `facilities` é `[]`. Isso significa: sem equipe constituída, sem capital ou saldo (nem zero), sem instalações, sem calendário e sem resultado esportivo.
-- `phase` diferente de `setup_pending` é recusada: `team_created` não é aceita como se funcionasse.
+- No DEV-005, `phase` diferente de `setup_pending` era recusada. Desde o DEV-006, `team_created` também é válida, mas só com o estado criado completo e coerente (§8).
 - O DEV-006 preencherá `team`, `finance` e `facilities` atomicamente, com IDs alocados e dinheiro inteiro.
 
 **`careerId`.**
@@ -209,3 +211,162 @@ Uma falha não afeta nenhuma sessão viva. `CareerComposition.restore(snapshot)`
 - **Sorteio (C02).** `next_int(bound)` exige bound `int` ≥ 1 e um resultado em [0, bound); fora disso, INTERNAL_ERROR (`random_port_value_out_of_range`).
 - **Consultas.** Não recebem RNG e não alteram estado, sequência nem RNG.
 - **Desempenho (R01).** O estado mínimo real custa ~0,15 ms por comando e ~0,06 ms por consulta. Medições completas e próximos passos estão no [DEV-005-RELATORIO.md](entregas/DEV-005-RELATORIO.md) §6.
+
+## 8. Criação da equipe (DEV-006)
+
+Especificação: [entregas/DEV-006.md](entregas/DEV-006.md). Escopo aprovado pelo criador em 07/12/2026.
+
+### 8.1 Estado v2
+
+- **Rascunho:** ganhou `researchCenterIds`, um array **canônico** de IDs únicos de centros de pesquisa selecionáveis.
+  - A ordem é a autorada no catálogo; ordem diferente é recusada (`selection_not_canonical`), sem reordenação silenciosa.
+  - `[]` significa nenhum centro escolhido; `null` é recusado.
+  - Obrigatórias (`mandatory_facility_not_selectable`) e indisponíveis (`facility_unavailable_in_creation`) são recusadas.
+- **Recorte da compra inicial (029B.06–08):**
+  - as quatro obrigatórias em nível 1, sempre incluídas;
+  - mais a escolha dos sete centros `research_*` em nível 1;
+  - túnel de vento, supercomputador e centro de treinamento ficam **indisponíveis na criação**. Continuam no catálogo e isso não é regra definitiva de construção.
+- **Custo de nível 1:** `baseBuildCents × incrementalBuildPercent(nível 1) / 100`, exato em int64 (hoje 100%).
+- **Fase `team_created`** (forma normativa; chaves e tipos exatos):
+
+```
+draft: null
+team: {id: "team:1", name, countryId (sede fixa), primaryColor, secondaryColor, symbolId, liveryId,
+       categoryId, initialInvestor: {investorId, profileId, capitalCents, targetConstructorsPosition,
+       acceptedSeason, acceptedMonth, acceptedDay}}
+finance: {capitalReceivedCents, infrastructureCostCents, cashCents,
+          ledger: [{entry, kind, referenceId, amountCents, season, month, day}]}
+facilities: [{id: "facility_instance:<n>", facilityId, level: 1, costCents,
+              acquiredSeason, acquiredMonth, acquiredDay}]   (ordem autorada do catálogo)
+nextEntitySequence: 2 + quantidade de instalações
+```
+
+- **Livro-caixa (`ledger`):**
+  - a entrada 1 é `investor_capital` (`+capital`, referência ao investidor);
+  - depois vem uma `facility_purchase` por instalação (`−custo`, referência à instância);
+  - a soma das entradas é igual a `cashCents`.
+- **O que não existe:** transmissão, patrocínio, folha, empréstimo, juros ou manutenção cobrada.
+- **Instalações:** fora do teto de custos; não simulam teto consumido nem manutenção.
+- **Datas, categoria e reputação:** continuam iguais aos defaults (1/1, temporada 1, F3000, reputação 10). Não há avanço automático.
+- **Revalidação do estado criado, por reconstrução:**
+  1. a seleção (identidade, investidor e centros) é extraída do próprio estado e validada como rascunho;
+  2. ela passa pelo mesmo construtor da confirmação;
+  3. o resultado precisa ser **exatamente igual** ao estado (`ExactCompare`, tipos exatos).
+
+  Preço, saldo, capital, meta, IDs, níveis, contador, datas e livro-caixa falsificados são recusados (`team_state_mismatch`, com o caminho da primeira diferença).
+- **Limite:** uma edição coerente de identidade num snapshot (por exemplo, outro país válido) é indistinguível de uma criação legítima. A integridade física do snapshot é do DEV-008.
+
+### 8.2 Nome da equipe (resolve R-DEV005-01; revisado em C01)
+
+`core/domain/career/team_name_policy.gd`:
+
+- **Aceito:**
+  - 1 a 160 code points (limite técnico);
+  - qualquer alfabeto, inclusive RTL, sem controles bidi;
+  - acentos pré-compostos ou com marca combinante depois de uma base;
+  - emoji com seletor de variação, tom de pele, ZWJ e keycap;
+  - bandeiras por indicadores regionais e por sequência de tags (U+1F3F4 + tags + U+E007F);
+  - ZWJ/ZWNJ entre caracteres visíveis (persa, línguas índicas, sequências de emoji).
+- **Recusado:**
+  - espaços Unicode nas pontas ou nome só de espaços (`name_untrimmed`);
+  - controles C0/C1 e U+2028/2029 (`name_control_character`);
+  - surrogates isolados, não-caracteres e U+FFFD, que o Godot põe no lugar de sequências inválidas (`name_invalid_code_point`);
+  - formatos invisíveis, ignoráveis e bidi (`name_format_character`): U+00AD, U+034F, U+061C, U+115F/1160, U+17B4/17B5, U+180E, U+200B, U+200E/F, U+202A–E, U+2060–206F, U+2800, U+3164, U+FEFF, U+FFA0, U+FFF9–FFFC, U+1BCA0–3, U+1D173–A e U+E0001;
+  - ZWJ/ZWNJ nas pontas, repetidos, depois de espaço ou antes de algo que não seja caractere visível (`name_format_character`);
+  - nome sem nenhum caractere visível, só marcas, seletores, tags ou joiners (`name_no_visible_content`);
+  - marca combinante genérica ou seletor de variação sem base visível antes, e tag fora de uma sequência de bandeira (`name_misplaced_modifier`).
+- **Sem normalização:** o texto é guardado exatamente como digitado. Não há lista de nomes proibidos nem unicidade entre carreiras.
+- **Limites declarados da política Unicode.** A política reduz o spoofing invisível; não faz detecção universal de spoofing.
+  - As tabelas são próprias e puras, sem TextServer.
+  - As marcas combinantes cobertas são as dos blocos genéricos (U+0300–036F, 1AB0–1AFF, 1DC0–1DFF, 20D0–20FF, FE20–FE2F, 3099–309A). Sinais vocálicos de escritas específicas, como o devanágari, contam como visíveis, porque o renderizador os desenha mesmo isolados.
+  - Não detecta homóglifos entre escritas (ex.: "а" cirílico × "a" latino), code points não atribuídos, área de uso privado ou empilhamento excessivo de marcas.
+
+### 8.3 Cores
+
+`#RRGGBB` canônico, como no DEV-005. Avisos **não bloqueantes** (`color_advice.gd`):
+
+- `colors_identical`;
+- `colors_low_contrast`, quando a razão WCAG é menor que 3:1. É uma referência técnica de acessibilidade para gráficos, não regra de negócio.
+
+A legibilidade da interface não depende das cores do jogador.
+
+### 8.4 Comandos e consultas
+
+| Tipo | Fase | Efeito |
+| --- | --- | --- |
+| `career:set_draft` | setup | patch tudo-ou-nada, inclusive `researchCenterIds` |
+| `career:clear_draft` | setup | rascunho vazio (`researchCenterIds: []`) |
+| `career:get_creation_options` | setup | opções; as instalações trazem `availability` (`mandatory`, `selectable`, `unavailable`) e `level1CostCents` |
+| `career:get_creation_quote` | setup | cotação (abaixo); sem efeitos |
+| `career:confirm_creation` | setup | payload `{}`; constitui a equipe atomicamente |
+| `career:get_state` | ambas | estado confirmado (cópia) |
+
+**Cotação.** Traz:
+
+- identidade e investidor (`null` sem escolha, sem oferta fabricada);
+- `mandatoryFacilities`, `selectedFacilities`, `availableFacilities` e `unavailableFacilities` (esta com `reason`);
+- totais: `mandatoryTotalCents`, `optionalTotalCents` e `totalCostCents`;
+- `projectedCashCents` (`null` sem investidor);
+- `pending` (campos que faltam), `problems` (`insufficient_funds`, `cost_overflow`), `warnings` (cores) e `canConfirm`.
+
+Caixa zero é permitido; custo acima do capital bloqueia. Não há reserva mínima nem aviso de caixa baixo inventado.
+
+**Confirmação.** Recalcula tudo no domínio e não aceita nenhum valor do payload ou da UI. IDs são alocados na ordem equipe primeiro, depois instalações na ordem autorada. Não usa RNG.
+
+| Falha | Código e motivo |
+| --- | --- |
+| Payload não vazio | INVALID_ARGUMENT |
+| Rascunho incompleto | INVALID_STATE `creation_incomplete` (campo em `field`) |
+| Orçamento | INVALID_STATE `insufficient_funds` |
+| Estouro | OVERFLOW |
+| Repetição | INVALID_STATE `career_already_created` |
+| Sequência duplicada | CONFLICT |
+
+Em qualquer falha, nada muda (rollback da `ApplicationSession`).
+
+**Após a criação.** `set_draft`, `clear_draft`, `get_creation_options` e `get_creation_quote` devolvem INVALID_STATE (`career_already_created`). Nunca simulam uma segunda equipe.
+
+### 8.5 Snapshot v2
+
+- `schemaVersion: 2`.
+- **v1 (DEV-005) é aceito na restauração:**
+  1. o formato antigo é validado antes de converter: fase `setup_pending` e rascunho com exatamente as sete chaves v1;
+  2. a conversão em memória acrescenta só `researchCenterIds: []`;
+  3. o resultado passa pela validação v2 completa.
+- **Nova captura** sai sempre v2.
+- **Recusados:** v1 com campo v2, v1 com `team_created` e v2 sem o campo novo. Versão 3 ou outra desconhecida gera NOT_IMPLEMENTED.
+- **Incompatibilidade explícita de v1 (C02).** Um rascunho v1 cujo nome a regra do DEV-005 aceitava e a política atual (§8.2) recusa **não é limpo nem normalizado**. A restauração falha com `INVALID_STATE` e o contexto `{reason: "v1_name_incompatible", field: "state.draft.name", cause: <motivo da política>, action: "keep_snapshot_start_new_career"}`:
+  - o snapshot recebido não é alterado;
+  - a sessão em uso continua intacta;
+  - o texto do nome não aparece no diagnóstico.
+
+  Um nome que já era inválido em v1 mantém o motivo original. Rascunhos v1 conformes à política atual seguem compatíveis.
+- **Diagnósticos sem texto bruto (C02).**
+  - `unexpected_field` informa só o caminho do contêiner (`state`, `snapshot`…), nunca a chave recebida.
+  - Os caminhos de `ExactCompare` mostram só chaves que são identificadores ASCII simples (até 64 caracteres). As demais aparecem como `{key}`, ou `{<tipo>}` quando a chave não é String.
+
+### 8.6 R-DEV005-03
+
+- A `ApplicationSession` faz **cópia defensiva** imediata da captura de RNG anterior. Uma porta que devolve o próprio dicionário interno não altera mais a referência de rollback.
+- A comparação pós-rollback usa `ExactCompare`, com tipos exatos: `int` ≠ `float`, `String` ≠ `StringName`, tipo de chave incluído.
+- `CareerSession.restore` usa a mesma comparação.
+- Algoritmo e API pública inalterados; vetores dourados preservados.
+
+### 8.7 Tela
+
+`ui/screens/team_creation/`:
+
+- `team_creation_screen.gd`: a tela;
+- `team_creation_text.gd`: textos PT-BR com chaves `team_creation.*`;
+- `identity_preview.gd`: prévia 2D abstrata e original.
+
+**Uso e limites.** A tela recebe a sessão pronta por `setup(session)`. Não é cena de boot nem menu e não salva. Também não acessa persistência, RNG ou domínio, e não envia dinheiro, custos ou IDs. Fluxo: Identidade → Investidor → Infraestrutura → Resumo → equipe criada.
+
+**Falha de atualização (C03).** O sucesso de um comando e a releitura da tela são etapas separadas:
+
+- Se uma consulta falha depois de um comando aceito, a tela não usa dado parcial, marca `refresh_failed`, bloqueia a confirmação e mostra "Tentar novamente". Esse botão só relê a sessão; nenhum comando é repetido.
+- Enquanto a última releitura não for completa (estado, opções e cotação, ou o estado criado), a tela fica bloqueada: sem passo exibido, sem navegação, edição, limpeza ou confirmação, inclusive por diálogo aberto antes da falha. Só "Tentar novamente" fica ativo (resíduo de C03, rodada 2).
+- Depois de `career:confirm_creation` aceito, a trava de confirmação nunca é solta.
+- `team_created` só é emitido uma vez, com o estado recém-lido, quando uma consulta confirma a fase `team_created`. Leitura desatualizada conta como falha de atualização.
+
+**Prévia e capturas.** A prévia fica em `tests/fixtures/team_creation_preview/` e as capturas reais saem de `tools/capture_team_creation.sh` (ver o relatório).

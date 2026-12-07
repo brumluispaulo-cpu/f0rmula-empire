@@ -63,4 +63,29 @@ static func full_patch(opts: Dictionary) -> Dictionary:
 		"symbolId": opts["symbols"][1]["id"],
 		"liveryId": opts["liveries"][2]["id"],
 		"investorId": opts["initialInvestors"][4]["id"],
+		"researchCenterIds": [],  # DEV-006: seleção de centros (vazia = nenhum)
 	}
+
+
+## DEV-006: patch completo com investidor de índice `investor` e centros.
+static func ready_patch(opts: Dictionary, investor: int = 0, research: Array = []) -> Dictionary:
+	var p := full_patch(opts)
+	p["investorId"] = opts["initialInvestors"][investor]["id"]
+	p["researchCenterIds"] = research.duplicate()
+	return p
+
+
+static func quote(s: RefCounted) -> Dictionary:
+	return s.query(qry(CareerHandlers.QRY_GET_CREATION_QUOTE)).value
+
+
+static func confirm(s: RefCounted, sequence: int = 0) -> Result:
+	return s.execute(cmd(CareerHandlers.CMD_CONFIRM_CREATION, {}, sequence))
+
+
+## Sessão já com equipe criada (investidor `investor`, centros `research`).
+static func created_session(investor: int = 1, research: Array = ["facility:research_aero"], seed_value: int = SEED) -> RefCounted:
+	var s := session(seed_value)
+	set_draft(s, ready_patch(options(s), investor, research))
+	confirm(s)
+	return s
