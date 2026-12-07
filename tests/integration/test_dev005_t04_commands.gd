@@ -30,7 +30,7 @@ func test_clear_draft(t) -> void:
 	t.ok(r, "clear_draft")
 	var after := F.state(s)
 	for k in after["draft"]:
-		t.eq(after["draft"][k], null, "rascunho %s limpo" % k)
+		t.eq(after["draft"][k], [] if k == "researchCenterIds" else null, "rascunho %s limpo" % k)
 	for k in ["careerId", "season", "month", "day", "categoryId", "reputation", "nextEntitySequence", "team", "finance", "facilities"]:
 		t.eq(after[k], before[k], "clear_draft não altera %s" % k)
 	var seq: int = s.last_sequence()

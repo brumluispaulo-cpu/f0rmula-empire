@@ -13,6 +13,13 @@ var lying_restore: bool = false
 var forced_draw: Variant = null
 var on_capture: Callable = Callable()
 var on_restore: Callable = Callable()
+## R-DEV005-03: devolve SEMPRE o mesmo dicionário interno e o atualiza a cada
+## sorteio (porta defeituosa que vaza referência mutável).
+var shared_capture: bool = false
+var _shared: Dictionary = {}
+## R-DEV005-03: depois de restaurar, a captura troca o tipo do estado para float.
+var float_after_restore: bool = false
+var _restored_once: bool = false
 
 
 static func create(seed_value: int) -> RefCounted:
@@ -26,7 +33,20 @@ func capture_state() -> Dictionary:
 		on_capture.call()
 	if forced_capture != null:
 		return (forced_capture as Dictionary).duplicate(true)
+	if float_after_restore and _restored_once:
+		var c := inner.capture_state()
+		c["state"] = float(c["state"])
+		return c
+	if shared_capture:
+		_sync_shared()
+		return _shared
 	return inner.capture_state()
+
+
+func _sync_shared() -> void:
+	var c := inner.capture_state()
+	for k in c:
+		_shared[k] = c[k]
 
 
 func restore_state(snapshot: Dictionary) -> Result:
@@ -34,11 +54,17 @@ func restore_state(snapshot: Dictionary) -> Result:
 		on_restore.call()
 	if lying_restore:
 		return Result.success(snapshot.duplicate(true))
-	return inner.restore_state(snapshot)
+	_restored_once = true
+	var r := inner.restore_state(snapshot)
+	if shared_capture:
+		_sync_shared()
+	return r
 
 
 func next_int(bound: Variant) -> Result:
 	var r := inner.next_int(bound)
+	if shared_capture:
+		_sync_shared()
 	if r.is_ok and forced_draw != null:
 		return Result.success(forced_draw)
 	return r

@@ -26,6 +26,7 @@ const CareerHandlers := preload("res://core/application/career/career_handlers.g
 const CareerCatalogLoader := preload("res://core/application/career/career_catalog_loader.gd")
 const CareerState := preload("res://core/domain/career/career_state.gd")
 const CareerSnapshot := preload("res://core/domain/career/career_snapshot.gd")
+const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 
 var _app: ApplicationSession = null
 var _catalog_version: String = ""
@@ -66,7 +67,7 @@ static func restore(snapshot: Variant, reader: CatalogReaderPort, random: Random
 	if not restored.is_ok:
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "invalid_rng_snapshot", "field": "snapshot.payload.rng",
 				"cause": restored.code})
-	if random.capture_state() != payload["rng"]:
+	if not ExactCompare.equals(random.capture_state(), payload["rng"]):  # R-DEV005-03
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "random_restore_mismatch", "field": "random"})
 	return _assemble(index.value, payload["state"], payload["confirmedSequence"], random)
 

@@ -1,5 +1,10 @@
 extends RefCounted
-## Estado lógico da carreira, versão 1 (DEV-005 §2). Puro: sem IO.
+## Estado lógico da carreira, versão 2 (DEV-006; v1 = DEV-005). Puro: sem IO.
+##
+## v2 acrescenta ao rascunho `researchCenterIds` (array canônico de IDs únicos
+## de centros de pesquisa selecionáveis, na ordem autorada do catálogo; [] =
+## nenhum) e a fase `team_created`. Snapshots v1 (rascunho sem o campo) são
+## convertidos explicitamente em memória por CareerSnapshot (upgrade_v1_state).
 ##
 ## Forma normativa (chaves String, tipos exatos, nada além disto):
 ## {careerId: String, catalogVersion: String, phase: "setup_pending",
@@ -9,9 +14,10 @@ extends RefCounted
 ## draft = {name, countryId, primaryColor, secondaryColor, symbolId, liveryId,
 ##          investorId}, cada um null (escolha ainda não feita) ou valor válido.
 ##
-## Nesta versão só existe a fase de rascunho: team/finance ficam null e
-## facilities vazio até a criação confirmada (DEV-006). season/month/day/
-## categoryId/reputation são os defaults do catálogo e não são editáveis.
+## Fases: `setup_pending` (rascunho; team/finance null, facilities []) e
+## `team_created` (DEV-006: draft null; team, finance e facilities preenchidos
+## atomicamente pela confirmação). season/month/day/categoryId/reputation
+## são os defaults do catálogo e não são editáveis nesta entrega.
 ## O índice de catálogo (CareerCatalog) é recebido, nunca copiado no estado.
 ##
 ## Erros: Result {reason, field} — field é o caminho ("state.draft.name").
@@ -21,18 +27,32 @@ extends RefCounted
 const Result := preload("res://core/contracts/result.gd")
 const StableId := preload("res://core/domain/values/stable_id.gd")
 const PlainData := preload("res://core/domain/values/plain_data.gd")
+const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
+const TeamNamePolicy := preload("res://core/domain/career/team_name_policy.gd")
+const CareerCreation := preload("res://core/domain/career/career_creation.gd")
 
+const STATE_VERSION := 2
 const PHASE_SETUP_PENDING := "setup_pending"
+const PHASE_TEAM_CREATED := "team_created"
 const CAREER_NAMESPACE := "career"
 const INITIAL_ENTITY_SEQUENCE := 1
 ## Teto técnico provisório (não é a regra final de nome do DEV-006).
-const NAME_MAX_LENGTH := 160
+const NAME_MAX_LENGTH := TeamNamePolicy.MAX_LENGTH
 const DAYS_IN_MONTH: Array[int] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 const STATE_KEYS: Array[String] = ["careerId", "catalogVersion", "phase", "season", "month", "day", "categoryId",
 		"reputation", "nextEntitySequence", "draft", "team", "finance", "facilities"]
 const DRAFT_KEYS: Array[String] = ["name", "countryId", "primaryColor", "secondaryColor", "symbolId", "liveryId",
+		"investorId", "researchCenterIds"]
+const DRAFT_KEYS_V1: Array[String] = ["name", "countryId", "primaryColor", "secondaryColor", "symbolId", "liveryId",
 		"investorId"]
+const TEAM_KEYS: Array[String] = ["id", "name", "countryId", "primaryColor", "secondaryColor", "symbolId", "liveryId",
+		"categoryId", "initialInvestor"]
+const INVESTOR_KEYS: Array[String] = ["investorId", "profileId", "capitalCents", "targetConstructorsPosition",
+		"acceptedSeason", "acceptedMonth", "acceptedDay"]
+const FACILITY_KEYS: Array[String] = ["id", "facilityId", "level", "costCents", "acquiredSeason", "acquiredMonth",
+		"acquiredDay"]
+const FINANCE_KEYS: Array[String] = ["capitalReceivedCents", "infrastructureCostCents", "cashCents", "ledger"]
 
 static var _color_pattern: RegEx = RegEx.create_from_string("\\A#[0-9A-F]{6}\\z")
 
@@ -41,6 +61,7 @@ static func empty_draft() -> Dictionary:
 	var d: Dictionary = {}
 	for k in DRAFT_KEYS:
 		d[k] = null
+	d["researchCenterIds"] = []
 	return d
 
 
@@ -84,19 +105,31 @@ static func validate(state: Variant, index: Dictionary) -> Result:
 	var scalars := _check_scalars(s, index)
 	if not scalars.is_ok:
 		return scalars
-	var setup := _check_setup(s, index["defaults"])
+	var defaults := _check_defaults(s, index["defaults"])
+	if not defaults.is_ok:
+		return defaults
+	if s["phase"] == PHASE_TEAM_CREATED:
+		return _check_team_created(s, index)
+	var setup := _check_setup(s)
 	if not setup.is_ok:
 		return setup
-	if typeof(s["draft"]) != TYPE_DICTIONARY:
-		return _bad("wrong_type", "state.draft")
-	var draft := _exact_keys(s["draft"], DRAFT_KEYS, "state.draft")
+	var draft := _check_draft(s["draft"], index, "state.draft")
 	if not draft.is_ok:
 		return draft
-	for k: String in DRAFT_KEYS:
-		var field := validate_draft_value(k, s["draft"][k], index)
-		if not field.is_ok:
-			return Result.failure(Result.INVALID_STATE, {"reason": field.context["reason"], "field": "state.draft." + k})
 	return Result.success(state)
+
+
+static func _check_draft(draft: Variant, index: Dictionary, path: String) -> Result:
+	if typeof(draft) != TYPE_DICTIONARY:
+		return _bad("wrong_type", path)
+	var shape := _exact_keys(draft, DRAFT_KEYS, path)
+	if not shape.is_ok:
+		return shape
+	for k: String in DRAFT_KEYS:
+		var field := validate_draft_value(k, draft[k], index)
+		if not field.is_ok:
+			return Result.failure(Result.INVALID_STATE, {"reason": field.context["reason"], "field": path + "." + k})
+	return Result.success(null)
 
 
 ## Identidade, versão, fase, tipos exatos dos escalares, data e contador.
@@ -109,7 +142,7 @@ static func _check_scalars(s: Dictionary, index: Dictionary) -> Result:
 		return _bad("catalog_version_mismatch", "state.catalogVersion")
 	if typeof(s["phase"]) != TYPE_STRING:
 		return _bad("wrong_type", "state.phase")
-	if s["phase"] != PHASE_SETUP_PENDING:
+	if s["phase"] != PHASE_SETUP_PENDING and s["phase"] != PHASE_TEAM_CREATED:
 		return _bad("unsupported_phase", "state.phase")
 	for k in ["season", "month", "day", "reputation", "nextEntitySequence"]:
 		if typeof(s[k]) != TYPE_INT:
@@ -123,13 +156,18 @@ static func _check_scalars(s: Dictionary, index: Dictionary) -> Result:
 	return Result.success(null)
 
 
-## Na fase de rascunho: defaults intactos, sem alocações de ID, sem equipe,
-## finanças nem instalações (DEV-005 §2).
-static func _check_setup(s: Dictionary, defaults: Dictionary) -> Result:
-	for pair in [["season", "season"], ["month", "month"], ["day", "day"], ["categoryId", "categoryId"],
-			["reputation", "reputation"]]:
-		if s[pair[0]] != defaults[pair[1]]:
-			return _bad("setup_defaults_mismatch", "state." + pair[0])
+## Data, categoria e reputação continuam os defaults do catálogo nas duas
+## fases desta entrega (não há avanço de tempo nem alteração por confirmação).
+static func _check_defaults(s: Dictionary, defaults: Dictionary) -> Result:
+	for k in ["season", "month", "day", "categoryId", "reputation"]:
+		if s[k] != defaults[k]:
+			return _bad("setup_defaults_mismatch", "state." + k)
+	return Result.success(null)
+
+
+## Na fase de rascunho: sem alocações de ID, sem equipe, finanças nem
+## instalações (DEV-005 §2).
+static func _check_setup(s: Dictionary) -> Result:
 	if s["nextEntitySequence"] != INITIAL_ENTITY_SEQUENCE:
 		return _bad("setup_has_allocations", "state.nextEntitySequence")
 	if s["team"] != null:
@@ -141,14 +179,78 @@ static func _check_setup(s: Dictionary, defaults: Dictionary) -> Result:
 	return Result.success(null)
 
 
+## Fase team_created (DEV-006 §2): formas exatas e, depois, revalidação por
+## RECONSTRUÇÃO — a seleção é extraída do próprio estado (identidade,
+## investidor, centros), validada como rascunho e passada pelo mesmo
+## construtor da confirmação; o resultado tem de ser exatamente igual
+## (ExactCompare). Assim preço, saldo, meta, IDs, níveis, sede, contador e
+## livro-caixa falsificados não passam.
+static func _check_team_created(s: Dictionary, index: Dictionary) -> Result:
+	if s["draft"] != null:
+		return _bad("created_has_draft", "state.draft")
+	var shape := _check_created_shapes(s)
+	if not shape.is_ok:
+		return shape
+	var selection := CareerCreation.selection_of(s, index)
+	var draft := _check_draft(selection, index, "state.team")
+	if not draft.is_ok:
+		return draft
+	var base: Dictionary = s.duplicate(true)
+	base["phase"] = PHASE_SETUP_PENDING
+	base["draft"] = selection
+	base["team"] = null
+	base["finance"] = null
+	base["facilities"] = []
+	base["nextEntitySequence"] = INITIAL_ENTITY_SEQUENCE
+	var rebuilt := CareerCreation.build_team_state(base, index)
+	if not rebuilt.is_ok:
+		return Result.failure(Result.INVALID_STATE, {"reason": "team_state_unbuildable", "field": "state.team",
+				"cause": rebuilt.context.get("reason", "")})
+	var diff := ExactCompare.first_difference(rebuilt.value, s, "state")
+	if not diff.is_empty():
+		return _bad("team_state_mismatch", diff)
+	return Result.success(s)
+
+
+static func _check_created_shapes(s: Dictionary) -> Result:
+	for pair in [["team", TEAM_KEYS], ["finance", FINANCE_KEYS]]:
+		if typeof(s[pair[0]]) != TYPE_DICTIONARY:
+			return _bad("wrong_type", "state." + pair[0])
+		var r := _exact_keys(s[pair[0]], pair[1], "state." + pair[0])
+		if not r.is_ok:
+			return r
+	var inv: Variant = s["team"]["initialInvestor"]
+	if typeof(inv) != TYPE_DICTIONARY:
+		return _bad("wrong_type", "state.team.initialInvestor")
+	var inv_shape := _exact_keys(inv, INVESTOR_KEYS, "state.team.initialInvestor")
+	if not inv_shape.is_ok:
+		return inv_shape
+	if typeof(s["facilities"]) != TYPE_ARRAY:
+		return _bad("wrong_type", "state.facilities")
+	for i in (s["facilities"] as Array).size():
+		var f: Variant = s["facilities"][i]
+		if typeof(f) != TYPE_DICTIONARY:
+			return _bad("wrong_type", "state.facilities[%d]" % i)
+		var fs := _exact_keys(f, FACILITY_KEYS, "state.facilities[%d]" % i)
+		if not fs.is_ok:
+			return fs
+		if typeof(f["facilityId"]) != TYPE_STRING:
+			return _bad("wrong_type", "state.facilities[%d].facilityId" % i)
+	return Result.success(null)
+
+
 ## Valida um valor de rascunho (null limpa). Códigos: INVALID_ARGUMENT para
 ## formato, NOT_FOUND para referência inexistente.
 static func validate_draft_value(key: String, v: Variant, index: Dictionary) -> Result:
+	if key == "researchCenterIds":
+		return _check_selection(v, index)  # Array obrigatório; [] = nenhum (null não limpa)
 	if v == null:
 		return Result.success(null)
 	match key:
 		"name":
-			return _check_name(v)
+			return TeamNamePolicy.check(v)
+		"researchCenterIds":
+			return _check_selection(v, index)
 		"primaryColor", "secondaryColor":
 			if typeof(v) != TYPE_STRING or _color_pattern.search(v) == null:
 				return _arg("invalid_color")
@@ -169,20 +271,31 @@ static func validate_draft_value(key: String, v: Variant, index: Dictionary) -> 
 	return _arg("unknown_draft_field")
 
 
-static func _check_name(v: Variant) -> Result:
-	if typeof(v) != TYPE_STRING:
-		return _arg("wrong_type")
-	var s: String = v
-	if s.is_empty():
-		return _arg("empty_name")
-	if s.length() > NAME_MAX_LENGTH:
-		return _arg("name_too_long")
-	if s.strip_edges() != s:
-		return _arg("name_untrimmed")
-	for i in s.length():
-		var c := s.unicode_at(i)
-		if c < 0x20 or (c >= 0x7F and c <= 0x9F) or c == 0x2028 or c == 0x2029:
-			return _arg("name_control_character")
+## Seleção de centros: Array de IDs String únicos, todos selecionáveis na
+## criação (recorte DEV-006), na ordem canônica do catálogo. Obrigatórias
+## (já incluídas) e indisponíveis são recusadas. Sem reordenação silenciosa.
+static func _check_selection(v: Variant, index: Dictionary) -> Result:
+	if typeof(v) != TYPE_ARRAY:
+		return _arg("selection_not_array")
+	var selectable: Array = index["selectableFacilityIds"]
+	var last := -1
+	var seen := {}
+	for id in v:
+		if typeof(id) != TYPE_STRING:
+			return _arg("invalid_reference")
+		if seen.has(id):
+			return _arg("duplicate_selection")
+		seen[id] = true
+		if (index["mandatoryFacilityIds"] as Array).has(id):
+			return _arg("mandatory_facility_not_selectable")
+		if (index["unavailableFacilityIds"] as Array).has(id):
+			return _arg("facility_unavailable_in_creation")
+		var pos := selectable.find(id)
+		if pos < 0:
+			return Result.failure(Result.NOT_FOUND, {"reason": "unknown_reference"})
+		if pos < last:
+			return _arg("selection_not_canonical")
+		last = pos
 	return Result.success(v)
 
 
@@ -212,3 +325,27 @@ static func _bad(reason: String, field: String) -> Result:
 
 static func _arg(reason: String) -> Result:
 	return Result.failure(Result.INVALID_ARGUMENT, {"reason": reason})
+
+
+## Conversão explícita v1 -> v2 (snapshot do DEV-005). Valida o FORMATO
+## ANTIGO antes de converter: fase setup_pending e rascunho com exatamente as
+## sete chaves v1. Só acrescenta `researchCenterIds: []` (nenhuma seleção);
+## não inventa capital nem escolhas. O resultado passa depois pela validação
+## v2 completa.
+static func upgrade_v1_state(state: Variant) -> Result:
+	if typeof(state) != TYPE_DICTIONARY or not PlainData.validate(state).is_ok:
+		return _bad("state_not_plain", "state")
+	var shape := _exact_keys(state, STATE_KEYS, "state")
+	if not shape.is_ok:
+		return shape
+	if state["phase"] != PHASE_SETUP_PENDING:
+		return _bad("unsupported_phase", "state.phase")
+	if typeof(state["draft"]) != TYPE_DICTIONARY:
+		return _bad("wrong_type", "state.draft")
+	var draft_shape := _exact_keys(state["draft"], DRAFT_KEYS_V1, "state.draft")
+	if not draft_shape.is_ok:
+		return draft_shape
+	var out: Dictionary = (state as Dictionary).duplicate(true)
+	out["draft"]["researchCenterIds"] = []
+	return Result.success(out)
+

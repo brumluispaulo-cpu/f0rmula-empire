@@ -93,6 +93,7 @@ Erros de entrada esperados devolvem `Result`, sem crash. Uma falha não altera e
     - A guarda cobre a transação inteira e é liberada em todos os caminhos.
     - Um retorno interno malformado vira INTERNAL_ERROR (`session_internal_failure`).
   - **Rollback (DEV-005, C02)**: depois de `restore_state` com sucesso, a captura efetiva é comparada à anterior. Se divergir, a sessão bloqueia com `restore_result: "mismatch"`.
+    - **R-DEV005-03 (DEV-006)**: a captura anterior é copiada defensivamente logo após `capture_state`, e a comparação usa `ExactCompare` (`core/domain/values/exact_compare.gd`), com tipos exatos: `int` ≠ `float`, `String` ≠ `StringName`, tipo de chave incluído.
   - **`capture_snapshot() -> Result` (DEV-005)**:
     - devolve `{state, confirmedSequence, rng}` em cópias;
     - sessão bloqueada gera INVALID_STATE, e a recuperação vem por `recovery_info()`;
@@ -225,9 +226,9 @@ O formato abaixo é provado em fixture (`tests/fixtures/replay_fixture.gd`, test
 - **Addons de teste (GUT/GdUnit)**: violariam "sem dependências externas". Foi usado um runner próprio mínimo (`tests/run_tests.gd`).
 - **Dinheiro em float ou decimal de ponto flutuante**: proibido (032A.10).
 
-## 11. Carreira (DEV-005)
+## 11. Carreira (DEV-005 e DEV-006)
 
-O estado lógico v1, o rascunho, os comandos `career:set_draft` e `career:clear_draft`, as consultas `career:get_state` e `career:get_creation_options`, os IDs de entidades, o snapshot lógico em memória e a composição estão em [ESTADO-DA-CARREIRA.md](ESTADO-DA-CARREIRA.md).
+O estado lógico (v2 desde o DEV-006), o rascunho, a criação da equipe (`career:get_creation_quote` e `career:confirm_creation`), os comandos `career:set_draft` e `career:clear_draft`, as consultas `career:get_state` e `career:get_creation_options`, os IDs de entidades, o snapshot lógico em memória e a composição estão em [ESTADO-DA-CARREIRA.md](ESTADO-DA-CARREIRA.md).
 
 **Runner (DEV-005 / R-DEV004-07).** `tools/run_tests.sh` executa cada etapa Godot por `tools/run_stage.sh`:
 
@@ -246,4 +247,3 @@ O estado lógico v1, o rascunho, os comandos `career:set_draft` e `career:clear_
   - diretório de log indisponível;
   - falha do `tee` (os dois status do pipe são conferidos);
   - log ausente ou vazio.
-

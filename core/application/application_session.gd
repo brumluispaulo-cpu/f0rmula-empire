@@ -31,6 +31,7 @@ const PlainData := preload("res://core/domain/values/plain_data.gd")
 const CommandDispatcher := preload("res://core/application/command_dispatcher.gd")
 const Int64 := preload("res://core/domain/values/int64.gd")
 const DrawScope := preload("res://core/application/draw_scope.gd")
+const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 
 var _state: Dictionary = {}
 var _last_sequence: int = 0
@@ -110,9 +111,12 @@ func _execute_guarded(command: Command) -> Result:
 	var handler := _dispatcher.command_handler(command.type)
 	if not handler.is_ok:
 		return handler
-	var random_before: Variant = _random.capture_state()
-	if typeof(random_before) != TYPE_DICTIONARY or not PlainData.validate(random_before).is_ok:
+	var captured: Variant = _random.capture_state()
+	if typeof(captured) != TYPE_DICTIONARY or not PlainData.validate(captured).is_ok:
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "random_capture_invalid"})
+	# R-DEV005-03: cópia defensiva imediata — uma porta defeituosa que devolva
+	# o próprio dicionário interno não altera a referência de rollback.
+	var random_before: Dictionary = (captured as Dictionary).duplicate(true)
 	var scope := DrawScope.open(_random)
 	var context := {"state": _state.duplicate(true), "random": scope}
 	var outcome: Variant = (handler.value as Callable).call(context, command)
@@ -171,7 +175,8 @@ func _rollback(random_before: Dictionary, original: Result) -> Result:
 			# DEV-005-C02: sucesso declarado não basta; a captura efetiva precisa
 			# ser igual à anterior, senão a sessão bloqueia.
 			var after: Variant = _random.capture_state()
-			if typeof(after) == TYPE_DICTIONARY and after == random_before:
+			# R-DEV005-03: igualdade estrutural com tipos exatos (int ≠ float).
+			if typeof(after) == TYPE_DICTIONARY and ExactCompare.equals(after, random_before):
 				return original
 			restore_result = "mismatch"
 	_blocked = true

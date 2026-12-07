@@ -32,7 +32,8 @@ func test_setup_has_no_resources(t) -> void:
 	t.eq(st["finance"], null, "sem finanças/capital/saldo")
 	t.eq(st["facilities"], [], "sem instalações")
 	for k in st["draft"]:
-		t.eq(st["draft"][k], null, "rascunho %s não escolhido (null, sem dado fictício)" % k)
+		# DEV-006: researchCenterIds é array canônico; [] = nenhuma escolha.
+		t.eq(st["draft"][k], [] if k == "researchCenterIds" else null, "rascunho %s não escolhido (sem dado fictício)" % k)
 	t.eq(st.keys().size(), 13, "nenhum campo de calendário, resultado esportivo ou ativo")
 	for absent in ["calendar", "results", "cash", "balance", "contracts", "drivers", "cars"]:
 		t.is_false(st.has(absent), "sem %s" % absent)
