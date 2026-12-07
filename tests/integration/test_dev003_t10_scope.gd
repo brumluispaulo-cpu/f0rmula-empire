@@ -32,20 +32,53 @@ func test_ui_dependencies_and_purity(t) -> void:
 	t.eq(Checker.check(sources), [] as Array[String], "verificador DEV-002 sem violações")
 	var ui_files := 0
 	for path: String in sources:
-		# ui/composition/ é a camada de composição (DEV-005 §2), não componente de
-		# interface: suas regras ficam no verificador (camada ui.composition) e no
-		# DEV-004-T10. Ajuste mínimo registrado no DEV-005-RELATORIO.
-		if not path.begins_with("res://ui/") or path.begins_with("res://ui/composition/"):
+		# Exceção (DEV-005 §2 e parecer DEV-005 rodada 1): SOMENTE o script de
+		# composição autorizado, por caminho exato — não o diretório. Qualquer
+		# outro arquivo em ui/composition/ segue as regras de componente.
+		if not path.begins_with("res://ui/") or is_composition_exempt(path):
 			continue
 		ui_files += 1
 		for ref in Checker.references(sources[path]):
-			t.is_true(ref.begins_with("res://ui/") or ref.begins_with("res://core/contracts") or ref.begins_with("res://core/application"),
-					"%s só depende de ui/contratos/aplicação (%s)" % [path, ref])
+			t.is_true(_ref_allowed(ref), "%s só depende de ui/contratos/aplicação (%s)" % [path, ref])
 		var code := Checker.strip_comments(sources[path])
-		t.is_false(code.contains("_process(") or code.contains("_physics_process("), "%s sem trabalho por frame" % path)
-		t.is_false(code.contains("persistence") or code.contains("simulation/") or code.contains("Money") or code.contains("ApplicationSession"),
-				"%s sem regras/serviços de domínio" % path)
+		t.is_false(_has_frame_work(code), "%s sem trabalho por frame" % path)
+		t.is_false(_has_domain_terms(code), "%s sem regras/serviços de domínio" % path)
 	t.is_true(ui_files >= 16, "arquivos de UI analisados: %d" % ui_files)
+
+
+const AUTHORIZED_COMPOSITION := "res://ui/composition/career_composition.gd"
+
+
+static func is_composition_exempt(path: String) -> bool:
+	return path == AUTHORIZED_COMPOSITION
+
+
+static func _ref_allowed(ref: String) -> bool:
+	return ref.begins_with("res://ui/") or ref.begins_with("res://core/contracts") or ref.begins_with("res://core/application")
+
+
+static func _has_frame_work(code: String) -> bool:
+	return code.contains("_process(") or code.contains("_physics_process(")
+
+
+static func _has_domain_terms(code: String) -> bool:
+	return code.contains("persistence") or code.contains("simulation/") or code.contains("Money") or code.contains("ApplicationSession")
+
+
+## Mesmas regras do laço acima, para um arquivo isolado (teste negativo).
+static func ui_component_problems(path: String, src: String) -> Array[String]:
+	var out: Array[String] = []
+	if is_composition_exempt(path):
+		return out
+	for ref in Checker.references(src):
+		if not _ref_allowed(ref):
+			out.append("%s depende de %s" % [path, ref])
+	var code := Checker.strip_comments(src)
+	if _has_frame_work(code):
+		out.append("%s com trabalho por frame" % path)
+	if _has_domain_terms(code):
+		out.append("%s com regras/serviços de domínio" % path)
+	return out
 
 
 func test_ui_contains_only_scripts_no_third_party_assets(t) -> void:

@@ -1,6 +1,8 @@
 # DEV-005 — Relatório de entrega: Estado central da carreira
 
-Status: IMPLEMENTADO — aguardando auditoria técnica do ChatGPT | Alvo: v0.1.0 | Data: 07/12/2026
+Status: CORREÇÕES DEV-005-C01 a C03 IMPLEMENTADAS — aguardando segunda auditoria técnica | Alvo: v0.1.0 | Data: 07/12/2026
+
+> As seções 1–12 descrevem a entrega auditada (SHA `816368e`). As correções da 1ª auditoria estão na §13, que prevalece onde houver diferença (contagens, contratos e pendências).
 Branch: `dev/005-career-state` | Base: `main` @ `9d0a78a` (especificação integrada; PR nº 11) | Executor: Claude
 
 ## 1. Resumo
@@ -280,3 +282,125 @@ Depois de restaurar, a suíte voltou a 284/284.
 ## 12. CI
 
 Registrado no PR após o push (SHA e runs).
+
+## 13. Correções da auditoria técnica (DEV-005-C01 a C03, rodada 1)
+
+Origem: parecer no PR nº 14 (comentário 7487899511), sobre o SHA `816368e`. Mesma branch e mesmo PR. GDD, parâmetros, catálogos, TEC-001 e LABs não foram alterados.
+
+### 13.1 Método e reprodução
+
+1. Testes de regressão novos: `tests/integration/test_dev005_c01_c02_atomicity_rng.gd` (10 testes) e `tests/integration/test_dev005_c03_runner_t10.gd` (5). Fake nova: `tests/fixtures/career/probe_random_source.gd`, um pm48271-v1 real que permite forçar:
+   - captura inválida, na criação ou depois;
+   - restauração mentirosa;
+   - sorteio fora de faixa;
+   - callbacks durante a captura e a restauração.
+2. **Reprodução** sobre os arquivos de `816368e`, com os testes finais: **14 falhas** (13 testes novos e 1 colateral).
+   - O caso mais grave: um callback na captura do RNG reentrou em `execute` **recursivamente**. Foram 1.359 execuções aninhadas com sorteios confirmados, e o estouro de pilha ainda derrubou um teste não relacionado (`test_dev003_t02_theme::test_components_do_not_mutate_shared_theme`).
+3. Correções aplicadas e suíte reexecutada.
+4. Mutação: cada correção revertida isoladamente e mutações direcionadas (§13.6).
+
+### 13.2 C01 — atomicidade e reentrância
+
+- **Causa:** `_busy` era liberada logo depois do manipulador, antes do validador, do commit/rollback e da conferência do RNG. Consulta e captura de snapshot também não protegiam os callbacks da porta.
+- **Correção (`ApplicationSession`):**
+  - `execute`, `query` e `capture_snapshot` marcam a guarda, delegam a `_execute_guarded`, `_query_guarded` e `_capture_guarded` e liberam a guarda em seguida, em todos os caminhos;
+  - a guarda cobre captura do RNG, manipulador, validador, commit/rollback, restauração e conferência do RNG;
+  - um erro de script interno faz a chamada devolver `null`; o chamador continua e converte o retorno em INTERNAL_ERROR (`session_internal_failure`).
+- **Testes:**
+  - validador reentrante tentando `execute`, `query` e `capture_snapshot`, no caminho de sucesso e no de falha do validador: tudo recusado com `reentrant_call`, sequência 1 (sem commit duplo), um único sorteio e RNG avançado uma vez;
+  - callbacks da porta na captura (`execute` e `capture_snapshot`) e na restauração (rollback): recusados;
+  - desbloqueio normal depois de cada caso.
+
+### 13.3 C02 — RNG, snapshots e rollback
+
+| Ponto da auditoria | Correção |
+| --- | --- |
+| `check_rng` não validava a faixa | `CareerSnapshot.check_rng` exige `state` em [`RNG_STATE_MIN`, `RNG_STATE_MAX`] = [1, 2147483646]. A igualdade com `Rng.STATE_MIN`/`STATE_MAX` é conferida em teste, porque o domínio não pode importar `simulation/`. Efeito: a porta é recusada na criação com estado 0, −5, 2147483647 ou 1.0 |
+| `capture_snapshot` da carreira só encapsulava | `CareerSession` guarda o índice (imutável) e **revalida o snapshot montado** (`CareerSnapshot.validate`). Inválido gera INTERNAL_ERROR (`snapshot_invalid`), inclusive quando a fonte passa a capturar estado inválido ou outro algoritmo depois da abertura |
+| `_rollback` confiava no sucesso de `restore_state` | Depois do sucesso, `capture_state()` precisa ser **igual** à captura anterior. Se divergir, a sessão bloqueia (`restore_result: "mismatch"`, com `expected_random_state`). `CareerSession.restore` já conferia e foi testado com restauração mentirosa |
+| `DrawScope.next_int` sem intervalo | Bound `int` ≥ 1 é verificado antes de chamar a fonte (INVALID_ARGUMENT). Um sucesso fora de [0, bound) gera INTERNAL_ERROR (`random_port_value_out_of_range`). O comando que recebe o erro faz rollback (RNG restaurado, nada confirmado) |
+
+Os vetores dourados foram preservados: seed 1 (`48271, 182605794, 1291394886, 1914720637, 2078669041`) e `next_int` pelo escopo com o mesmo valor. A fonte concreta não é exposta.
+
+### 13.4 C03 — runner e evidência
+
+- **`tools/run_stage.sh`:**
+  - confere os **dois** status do pipe; falha do `tee` gera "falha ao gravar o log da etapa";
+  - exige log regular e não vazio;
+  - valida antes de executar: diretório de log (cria, confere se existe e se é gravável), modo (`scan` ou `captured`, senão "modo inválido") e timeout numérico;
+  - tudo isso vale também para o marcador `-` e para comando com código 0.
+- **Refatoração:** a lógica foi separada em `_stage_inputs_ok` e `_stage_evidence_ok` (`code-review`: função de até 40 linhas).
+- **Defeito adicional encontrado pelos testes novos:** o nome do log era gerado com `echo | tr`, e a quebra de linha virava `_` (`import_.log`). Corrigido com `printf '%s'`; o controle positivo confere `probe.log`.
+- **Testes:**
+  - `tee` para `/dev/full` (ENOSPC) com marcador `-` e com marcador real: reprova;
+  - diretório cujo pai é um arquivo: reprova sem chegar a executar o comando;
+  - modo `scna` e timeout `abc`: reprovam;
+  - controles positivos: log gravado aprova, e o modo `captured` tolera os erros intencionais da suíte.
+- **Achado de motor (registrado no teste):** com captura de saída, o `OS.execute` do Godot 4.7.2 passa o comando por um shell externo. Esse shell expande `$VAR` antes do `bash -c`, e uma tentativa intermediária do teste criou `/probe.log`. Os testes passaram a gravar o script em arquivo e executá-lo sem interpolação.
+- **Não alterados:** workflow e `tools/android/`.
+
+### 13.5 Exceção do DEV-003-T10
+
+- **Restrição:** a exceção vale para o caminho **exato** `res://ui/composition/career_composition.gd` (`is_composition_exempt`), não para o diretório.
+- **Regras compartilhadas:** as regras do laço foram extraídas em funções estáticas (`_ref_allowed`, `_has_frame_work`, `_has_domain_terms`, `ui_component_problems`), usadas pelo laço real e pelo teste negativo. As asserções do teste antigo ficaram iguais.
+- **Teste negativo:**
+  - `ui/composition/rogue.gd`, `ui/composition/sub/career_composition.gd`, `career_composition.gd.bak` e `ui/components/career_composition.gd` não são isentos;
+  - um `rogue.gd` em `ui/composition/` que referencia o leitor de persistência é reprovado;
+  - o script autorizado continua aceito.
+
+### 13.6 Mutações
+
+| ID | Mutação | Testes que falharam |
+| --- | --- | --- |
+| R0 | Todos os arquivos corrigidos de volta ao `816368e` | 14 (13 novos e 1 colateral) |
+| R1 | `application_session.gd` de `816368e` | 5 (C01 ×3, rollback mentiroso e colateral) |
+| R2 | `draw_scope.gd` de `816368e` | 1 (sorteio fora de faixa) |
+| R3 | `career_snapshot.gd` de `816368e` | 3 (faixa, porta inválida na criação e após abertura) |
+| R4 | `career_session.gd` de `816368e` | 1 (snapshot sem revalidação) |
+| R5 | `run_stage.sh` de `816368e` | 4 (C03) |
+| R6 | `test_dev003_t10_scope.gd` de `816368e` | 1 (exceção restrita) |
+| M8 | Guarda liberada logo após o manipulador (cenário exato da auditoria) | 4 (C01 ×3 e colateral) |
+| M9 | Rollback sem conferir a captura | 1 |
+| M10 | Status do `tee` ignorado (repetida depois da refatoração) | 1 |
+| M11 | Captura de carreira sem revalidação | 1 |
+
+Todos os arquivos foram restaurados e a suíte voltou a 298/298.
+
+### 13.7 Resultados
+
+```
+[runner] OK: etapa 'import' | 'smoke' | 'tests' | 'catalogs'
+[tests] RESUMO: 48 arquivos, 298 testes, 298 aprovados, 0 falhos, 4801 asserções, 0 erros fora de testes, 0 avisos
+[pck] verify_catalog_pck.sh: SUCESSO
+== tools/run_tests.sh: SUCESSO
+```
+
+- **Testes:** 298 = os 284 da rodada 1, **com contagem de asserções idêntica teste a teste** (4.707), mais **14 novos (94 asserções)**. Os 220 testes anteriores ao DEV-005 continuam incluídos.
+- **CI:** o SHA final e os runs estão registrados no PR.
+
+### 13.8 Revisão complementar (REF-001)
+
+- **`code-review`:** as funções alteradas ficaram com até 30 linhas; o `run_stage.sh` foi dividido em três funções.
+- **`security-audit`** (categoria 1, aplicada ao snapshot lógico; categoria 3, entrada):
+  - a faixa do RNG passou a ser validada na fronteira (C02);
+  - uma restauração mentirosa é detectada;
+  - não surgiram achados novos. R-DEV005-01 e 02 foram mantidas nos prazos (DEV-006 e DEV-008).
+- **`godot-gdscript-specialist`:** tipagem dos retornos guardados (`Variant` → `_guarded_result`).
+- **`engine-reference/godot`:** a referência do pacote só registra mudança em `OS.execute_with_pipe` e não documenta a passagem por shell do `OS.execute` com captura. O comportamento foi verificado por sondagem no binário 4.7.2 (§13.4).
+- **Limitação:** o SHA-256 do zip do CCGS não foi reconferido nesta rodada (zip indisponível). Nenhum hook foi executado.
+
+### 13.9 Limitações e pendências
+
+- **Validações que continuam fora desta rodada:**
+  - o build release não foi executado (a ausência de dependência de assert é provada por teste direto e pela varredura do T08);
+  - o Android físico e o APK oficial ficam para o DEV-010.
+- **Novas pendências:** nenhuma.
+- **Preservadas:**
+  - R-DEV005-01 (DEV-006) e R-DEV005-02 (DEV-008);
+  - R02 e R-DEV004-06 (DEV-008);
+  - P01–P06;
+  - R06/R07;
+  - R-DEV003-01 a 04;
+  - R-DEV004-01 a 05.
+- **Ambiente:** os links `/probe.log` e `/probe2.log` (para `/dev/full`) ficaram na raiz do contêiner efêmero desta sessão, criados pela tentativa intermediária do teste e pela sondagem do `OS.execute`. Não está no repositório.
+

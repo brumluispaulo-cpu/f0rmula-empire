@@ -4,6 +4,7 @@ Ferramentas de desenvolvimento (fora do APK; nunca referenciadas pelo runtime).
 
 - `run_tests.sh` — importação headless + smoke DEV-001 + testes + validação dos catálogos reais + verificação do PCK (DEV-004). É o script executado pelo CI. Variável `GODOT` aponta para o binário 4.7.2-stable.
   - Cada etapa Godot passa por `run_stage.sh` (DEV-005 / R-DEV004-07): timeout configurável, exigência de código 0 e de marcador de sucesso, detecção de `SCRIPT ERROR` inesperado e logs completos.
+  - Desde a correção C03, também reprovam: falha do `tee`, log ausente ou vazio, diretório de log indisponível e modo ou timeout inválidos.
   - O teste T12 do DEV-005 prova essas proteções com o Godot falso `tests/fixtures/runner/fake_godot.sh`.
 - `benchmark/` — benchmark R01 do DEV-005: `session_benchmark.gd` (cenários) e `run_session_benchmark.gd` (entrada).
   - Uso: `godot --headless --path . --script res://tools/benchmark/run_session_benchmark.gd -- 100`.

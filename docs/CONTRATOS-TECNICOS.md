@@ -81,6 +81,7 @@ Erros de entrada esperados devolvem `Result`, sem crash. Uma falha não altera e
     - expõe só `next_int(bound) -> Result` e `next_unit_float() -> Result`, sem `capture`, `restore`, `next_state` nem getter da fonte;
     - a sessão chama `close()` logo depois do retorno do manipulador, antes de avaliá-lo, em todo caminho;
     - um invólucro retido devolve INVALID_STATE (`draw_scope_closed`) sem consumir nada;
+    - `next_int` exige bound `int` ≥ 1 (senão INVALID_ARGUMENT) e um resultado em [0, bound); `next_unit_float`, um resultado em [0, 1). Fora disso: INTERNAL_ERROR (`random_port_value_out_of_range`), DEV-005-C02;
     - não é sandbox: o GDScript não tem campos privados.
   - Manipulador de consulta: `func(state_copy, query) -> Result`. O valor de sucesso é um DTO simples. A consulta não recebe RNG.
 - **ApplicationSession** (`core/application/application_session.gd`). `create(initial_state, dispatcher, random, confirmed_sequence = 0, validator = Callable()) -> Result`.
@@ -88,7 +89,10 @@ Erros de entrada esperados devolvem `Result`, sem crash. Uma falha não altera e
     - `Callable(state) -> Result` opcional, aplicado na criação e antes de confirmar cada comando;
     - vazio mantém o comportamento técnico do DEV-002; a carreira sempre injeta o seu;
     - falha do validador significa rollback, sem commit parcial.
-  - **Reentrância (DEV-005)**: `execute`, `query` e `capture_snapshot` chamados de dentro de um manipulador devolvem INVALID_STATE (`reentrant_call`).
+  - **Reentrância (DEV-005, C01)**: `execute`, `query` e `capture_snapshot` chamados durante uma operação em curso devolvem INVALID_STATE (`reentrant_call`), sem consumir RNG. Isso vale para chamadas vindas do manipulador, do validador ou de callbacks das portas (captura ou restauração do RNG).
+    - A guarda cobre a transação inteira e é liberada em todos os caminhos.
+    - Um retorno interno malformado vira INTERNAL_ERROR (`session_internal_failure`).
+  - **Rollback (DEV-005, C02)**: depois de `restore_state` com sucesso, a captura efetiva é comparada à anterior. Se divergir, a sessão bloqueia com `restore_result: "mismatch"`.
   - **`capture_snapshot() -> Result` (DEV-005)**:
     - devolve `{state, confirmedSequence, rng}` em cópias;
     - sessão bloqueada gera INVALID_STATE, e a recuperação vem por `recovery_info()`;
@@ -236,4 +240,10 @@ O estado lógico v1, o rascunho, os comandos `career:set_draft` e `career:clear_
   - nas etapas `scan` (importação, smoke e catálogos), nenhum `SCRIPT ERROR`.
 - **Suíte de testes** (modo `captured`): ela conta os próprios erros pelo Logger (DEV-002-C04). Os erros intencionais dos autotestes aparecem no log e não reprovam; o critério é o marcador `[tests] RESULTADO: SUCESSO`.
 - **Logs** completos são mostrados e guardados. Nada é suprimido (R-DEV004-01 continua aberto).
+- **Evidência (DEV-005-C03).** Reprovam também, inclusive com marcador `-` e comando com código 0:
+  - modo diferente de `scan`/`captured`;
+  - timeout não numérico;
+  - diretório de log indisponível;
+  - falha do `tee` (os dois status do pipe são conferidos);
+  - log ausente ou vazio.
 

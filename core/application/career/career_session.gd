@@ -29,6 +29,7 @@ const CareerSnapshot := preload("res://core/domain/career/career_snapshot.gd")
 
 var _app: ApplicationSession = null
 var _catalog_version: String = ""
+var _index: Dictionary = {}  # imutável por convenção; usado para revalidar snapshots
 
 
 static func create(reader: CatalogReaderPort, random: RandomSourcePort, career_id: Variant) -> Result:
@@ -78,6 +79,7 @@ static func _assemble(index: Dictionary, state: Dictionary, sequence: int, rando
 	var session := new()
 	session._app = app.value
 	session._catalog_version = index["catalogVersion"]
+	session._index = index
 	return Result.success(session)
 
 
@@ -103,11 +105,19 @@ func query(q: Query) -> Result:
 
 
 ## Snapshot lógico (§5). Sessão bloqueada ou chamada reentrante: INVALID_STATE.
+## DEV-005-C02: o snapshot montado é revalidado integralmente (inclusive a
+## faixa do RNG) antes de sair; inválido -> INTERNAL_ERROR, nunca um snapshot
+## "normal" que depois não restauraria.
 func capture_snapshot() -> Result:
 	var captured := _app.capture_snapshot()
 	if not captured.is_ok:
 		return captured
-	return Result.success(CareerSnapshot.build(captured.value))
+	var snapshot := CareerSnapshot.build(captured.value)
+	var checked := CareerSnapshot.validate(snapshot, _index)
+	if not checked.is_ok:
+		return Result.failure(Result.INTERNAL_ERROR, {"reason": "snapshot_invalid",
+				"cause": checked.context.get("reason", ""), "field": checked.context.get("field", "")})
+	return Result.success(checked.value)
 
 
 func last_sequence() -> int:

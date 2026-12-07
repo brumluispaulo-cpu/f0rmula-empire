@@ -14,8 +14,11 @@ extends RefCounted
 ##    · R03: Result malformado de manipulador ou da porta é INTERNAL_ERROR.
 ##    · Validador de estado opcional (Callable(state) -> Result) aplicado na
 ##      criação e antes de confirmar cada comando; a carreira sempre injeta o seu.
-##    · Reentrância: execute/query/capture_snapshot chamados de dentro de um
-##      manipulador devolvem INVALID_STATE (`reentrant_call`) sem consumir RNG.
+##    · Reentrância: execute/query/capture_snapshot chamados durante uma
+##      operação em curso — manipulador, validador ou callback de porta (captura
+##      ou restauração do RNG) — devolvem INVALID_STATE (`reentrant_call`) sem
+##      consumir RNG (C01: a guarda cobre a transação inteira).
+##    · Rollback confere a captura efetivamente restaurada (C02).
 ##    · capture_snapshot() -> Result verificado; sessão bloqueada não produz
 ##      snapshot normal (INVALID_STATE) e expõe recovery_info().
 ## Dependências injetadas (dispatcher, fonte aleatória, validador); nenhuma é criada aqui.
@@ -83,6 +86,17 @@ func execute(command: Command) -> Result:
 		return _reentrant_failure()
 	if _blocked:
 		return _blocked_failure()
+	# DEV-005-C01: a guarda cobre a transação inteira (captura do RNG,
+	# manipulador, validador, commit/rollback e callbacks das portas) e é
+	# liberada em todos os caminhos — um erro de script dentro de _execute_guarded
+	# faz a chamada devolver null e a execução continua aqui.
+	_busy = true
+	var r: Variant = _execute_guarded(command)
+	_busy = false
+	return _guarded_result(r)
+
+
+func _execute_guarded(command: Command) -> Result:
 	var valid := Command.validate(command)  # DEV-002-C05: revalida na fronteira
 	if not valid.is_ok:
 		return valid
@@ -101,12 +115,18 @@ func execute(command: Command) -> Result:
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "random_capture_invalid"})
 	var scope := DrawScope.open(_random)
 	var context := {"state": _state.duplicate(true), "random": scope}
-	_busy = true
 	var outcome: Variant = (handler.value as Callable).call(context, command)
-	_busy = false
 	scope.close()  # R04: fechado antes de avaliar o retorno, em todo caminho
 	context.clear()
 	return _commit_or_rollback(outcome, random_before, expected, command.type)
+
+
+## Resultado de uma operação guardada: Result malformado ou null (erro de
+## script interno) vira INTERNAL_ERROR explícito.
+static func _guarded_result(r: Variant) -> Result:
+	if Result.is_wellformed(r):
+		return r
+	return Result.failure(Result.INTERNAL_ERROR, {"reason": "session_internal_failure"})
 
 
 ## Avalia o retorno do manipulador (já com o escopo de sorteio fechado):
@@ -144,14 +164,22 @@ func is_blocked() -> bool:
 ## a sessão e devolve INTERNAL_ERROR explícito (DEV-002-C02).
 func _rollback(random_before: Dictionary, original: Result) -> Result:
 	var restored: Variant = _random.restore_state(random_before.duplicate(true))
-	if Result.is_wellformed(restored) and restored.is_ok:
-		return original
+	var restore_result := "malformed"
+	if Result.is_wellformed(restored):
+		restore_result = restored.code
+		if restored.is_ok:
+			# DEV-005-C02: sucesso declarado não basta; a captura efetiva precisa
+			# ser igual à anterior, senão a sessão bloqueia.
+			var after: Variant = _random.capture_state()
+			if typeof(after) == TYPE_DICTIONARY and after == random_before:
+				return original
+			restore_result = "mismatch"
 	_blocked = true
 	_blocked_context = {
 		"reason": "random_rollback_failed",
 		"original_code": original.code,
 		"original_context": original.context.duplicate(true),
-		"restore_result": restored.code if Result.is_wellformed(restored) else "malformed",
+		"restore_result": restore_result,
 		"expected_random_state": random_before.duplicate(true),
 	}
 	return Result.failure(Result.INTERNAL_ERROR, _blocked_context)
@@ -166,15 +194,20 @@ func query(q: Query) -> Result:
 		return _reentrant_failure()
 	if _blocked:
 		return _blocked_failure()
+	_busy = true  # DEV-005-C01: guarda durante toda a consulta
+	var r: Variant = _query_guarded(q)
+	_busy = false
+	return _guarded_result(r)
+
+
+func _query_guarded(q: Query) -> Result:
 	var valid := Query.validate(q)  # DEV-002-C05
 	if not valid.is_ok:
 		return valid
 	var handler := _dispatcher.query_handler(q.type)
 	if not handler.is_ok:
 		return handler
-	_busy = true
 	var outcome: Variant = (handler.value as Callable).call(_state.duplicate(true), q)
-	_busy = false
 	if outcome == null:
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "handler_returned_null", "type": q.type})
 	if not Result.is_wellformed(outcome):
@@ -194,6 +227,13 @@ func capture_snapshot() -> Result:
 		return _reentrant_failure()
 	if _blocked:
 		return _blocked_failure()
+	_busy = true  # DEV-005-C01: callbacks da porta durante a captura não reentram
+	var r: Variant = _capture_guarded()
+	_busy = false
+	return _guarded_result(r)
+
+
+func _capture_guarded() -> Result:
 	var rng: Variant = _random.capture_state()
 	if typeof(rng) != TYPE_DICTIONARY or not PlainData.validate(rng).is_ok:
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "random_capture_invalid"})

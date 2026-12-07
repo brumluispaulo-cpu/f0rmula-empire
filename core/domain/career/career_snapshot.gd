@@ -10,8 +10,8 @@ extends RefCounted
 ## validate() confere tudo antes de qualquer uso e devolve uma CÓPIA
 ## defensiva. Códigos: forma/tipo do envelope INVALID_ARGUMENT; versão não
 ## suportada NOT_IMPLEMENTED; estado incoerente com o catálogo INVALID_STATE
-## (via CareerState). A faixa do valor de RNG é validada pela própria fonte
-## na restauração (restore_state), na instância nova.
+## (via CareerState). O estado de RNG é validado na faixa do contrato
+## [1, 2147483646] (DEV-005-C02) e de novo pela própria fonte ao restaurar.
 
 const Result := preload("res://core/contracts/result.gd")
 const PlainData := preload("res://core/domain/values/plain_data.gd")
@@ -20,6 +20,10 @@ const CareerState := preload("res://core/domain/career/career_state.gd")
 const SCHEMA_VERSION := 1
 const RNG_SCHEMA_VERSION := 1
 const RNG_ALGORITHM := "pm48271-v1"
+## Faixa do estado do pm48271-v1 (contrato; espelha simulation/rng_pm48271.gd,
+## que o domínio não pode importar — igualdade conferida em teste).
+const RNG_STATE_MIN := 1
+const RNG_STATE_MAX := 2147483646
 
 const ENVELOPE_KEYS: Array[String] = ["schemaVersion", "payload"]
 const PAYLOAD_KEYS: Array[String] = ["state", "confirmedSequence", "rng"]
@@ -72,6 +76,8 @@ static func check_rng(rng: Variant) -> Result:
 		return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "unsupported_rng_schema_version", "field": "snapshot.payload.rng.schemaVersion"})
 	if rng["algorithm"] != RNG_ALGORITHM:
 		return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "unsupported_rng_algorithm", "field": "snapshot.payload.rng.algorithm"})
+	if rng["state"] < RNG_STATE_MIN or rng["state"] > RNG_STATE_MAX:
+		return _arg("rng_state_out_of_range", "snapshot.payload.rng.state")
 	return Result.success(null)
 
 

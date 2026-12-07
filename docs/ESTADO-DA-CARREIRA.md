@@ -1,6 +1,6 @@
 # Estado da carreira (DEV-005)
 
-Revisão 1.0 | 07/12/2026 | v0.1.0 | Especificação: [entregas/DEV-005.md](entregas/DEV-005.md)
+Revisão 1.1 | 07/12/2026 (1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificação: [entregas/DEV-005.md](entregas/DEV-005.md)
 
 Fundação funcional de uma sessão de carreira **em memória**:
 
@@ -115,7 +115,7 @@ O contexto traz `field` com o caminho (ex.: `state.draft.name`), sem copiar valo
 | Erro de leitura | código da porta | `catalog_read_failed` |
 | Conteúdo incoerente | INVALID_STATE | — |
 
-- **Fonte aleatória.** Precisa capturar um estado no formato `{schemaVersion: 1, algorithm: "pm48271-v1", state: int}`. A porta base (`{}`) é recusada. Criar a sessão não consome RNG.
+- **Fonte aleatória.** Precisa capturar um estado no formato `{schemaVersion: 1, algorithm: "pm48271-v1", state: int}`, com `state` na faixa do contrato **[1, 2147483646]** (C02). A porta base (`{}`) e estados 0, negativos ou ≥ 2147483647 são recusados. Criar a sessão não consome RNG.
 - **Composição real.** `CareerComposition.create_new(career_id, seed)`:
   - recebe uma seed inteira explícita em [1, 2147483646], sem seed por relógio nem default silencioso (a seed do jogador é decisão do DEV-006);
   - abre o leitor com `open_default`;
@@ -176,7 +176,7 @@ Sequência, conflito, rollback, overflow e adulteração seguem o DEV-002 (CONTR
 
 **Escopo.** Não é o formato físico de save: não tem JSON, arquivo, slot, hash, data real nem estado gráfico. A representação física de int64, as migrações e as cópias são do DEV-008. `catalogVersion` fica dentro de `state`.
 
-**Captura.** `CareerSession.capture_snapshot()` devolve uma cópia defensiva.
+**Captura.** `CareerSession.capture_snapshot()` devolve uma cópia defensiva. Desde a correção C02, o snapshot montado é **revalidado integralmente** antes de sair, inclusive a faixa do RNG e o estado contra o catálogo. Se a fonte passar a capturar um estado inválido depois da abertura, o resultado é INTERNAL_ERROR (`snapshot_invalid`), nunca um snapshot normal que depois não restauraria.
 
 - Em sessão **bloqueada** por falha de rollback (DEV-002-C02), devolve INVALID_STATE (`session_blocked`), nunca um snapshot normal enganoso.
 - A recuperação técnica é `recovery_info()`, com estado, sequência e `expectedRandomState`, sem auto-save.
@@ -188,8 +188,9 @@ Sequência, conflito, rollback, overflow e adulteração seguem o DEV-002 (CONTR
    - versões: snapshot ou RNG com versão desconhecida, ou algoritmo diferente, geram NOT_IMPLEMENTED;
    - forma: erro de forma gera INVALID_ARGUMENT;
    - sequência ≥ 0;
+   - estado de RNG em [1, 2147483646] (C02);
    - estado contra o catálogo injetado.
-2. Restaura a fonte aleatória nova e confere a captura.
+2. Restaura a fonte aleatória nova e confere a captura efetiva: uma restauração "bem-sucedida" que não restaura gera INTERNAL_ERROR (`random_restore_mismatch`).
 3. Só então cria a sessão.
 
 Uma falha não afeta nenhuma sessão viva. `CareerComposition.restore(snapshot)` usa um leitor e um RNG novos.
@@ -198,6 +199,13 @@ Uma falha não afeta nenhuma sessão viva. `CareerComposition.restore(snapshot)`
 
 ## 7. Limites e decisões técnicas
 
-- **Reentrância.** `execute`, `query` e `capture_snapshot` chamados de dentro de um manipulador devolvem INVALID_STATE (`reentrant_call`) e não consomem RNG.
+- **Reentrância (C01).** A guarda cobre a operação **inteira**:
+  - no `execute`: captura do RNG, manipulador, validador, commit/rollback, restauração e conferência do RNG;
+  - no `query`: a consulta inteira;
+  - no `capture_snapshot`: a captura, inclusive a da porta.
+
+  Qualquer chamada a `execute`, `query` ou `capture_snapshot` vinda de manipulador, validador ou callback de porta devolve INVALID_STATE (`reentrant_call`). Ela não consome RNG e não causa commit duplo. A guarda é liberada em todos os caminhos; um erro de script interno vira INTERNAL_ERROR (`session_internal_failure`).
+- **Rollback verificado (C02).** Depois de `restore_state`, a captura efetiva precisa ser igual à anterior. Se divergir, a sessão bloqueia (`restore_result: mismatch`).
+- **Sorteio (C02).** `next_int(bound)` exige bound `int` ≥ 1 e um resultado em [0, bound); fora disso, INTERNAL_ERROR (`random_port_value_out_of_range`).
 - **Consultas.** Não recebem RNG e não alteram estado, sequência nem RNG.
 - **Desempenho (R01).** O estado mínimo real custa ~0,15 ms por comando e ~0,06 ms por consulta. Medições completas e próximos passos estão no [DEV-005-RELATORIO.md](entregas/DEV-005-RELATORIO.md) §6.
