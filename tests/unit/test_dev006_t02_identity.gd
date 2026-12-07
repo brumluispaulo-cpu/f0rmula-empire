@@ -42,6 +42,50 @@ func test_invalid_names(t) -> void:
 	t.ok(F.set_draft(s, {"name": null}), "null limpa o nome")
 
 
+## C01 (auditoria rodada 1): nomes sem conteúdo renderizável, formatos
+## invisíveis e modificadores fora de contexto são recusados; nomes
+## internacionais com marcas, emoji, seletores, ZWJ e bandeiras continuam.
+func test_c01_invisible_and_modifier_context(t) -> void:
+	var cases := [
+		["\u00ad", "name_format_character"], ["Au\u00adrora", "name_format_character"],
+		["\u034f", "name_format_character"], ["A\u034fB", "name_format_character"],
+		["\u2800", "name_format_character"], ["\u17b4", "name_format_character"],
+		["\u2065", "name_format_character"], ["\u206a", "name_format_character"],
+		["A\ufffcB", "name_format_character"], ["\U01d173A", "name_format_character"],
+		["\U0e0001", "name_format_character"],
+		["\ufe0f", "name_no_visible_content"], ["\ufe0f\ufe0f", "name_no_visible_content"],
+		["\u0301", "name_no_visible_content"], ["\u0301\u0302\u0303", "name_no_visible_content"],
+		["\u20e3", "name_no_visible_content"], ["\U0e0100", "name_no_visible_content"],
+		["\U0e0067\U0e007f", "name_no_visible_content"], ["\u180b", "name_no_visible_content"],
+		["\u0301Aurora", "name_misplaced_modifier"], ["\ufe0fAurora", "name_misplaced_modifier"],
+		["A \u0301B", "name_misplaced_modifier"], ["Aurora\U0e0067\U0e007f", "name_misplaced_modifier"],
+		["\U01f3f4\U0e0067", "name_misplaced_modifier"], ["A\U0e007f", "name_misplaced_modifier"],
+		["A\u200d B", "name_format_character"], ["A \u200dB", "name_format_character"],
+		["A\u200d\u0301", "name_format_character"],
+		["A" + String.chr(0xD800) + "B", "name_invalid_code_point"], ["A\ufffdB", "name_invalid_code_point"],
+		["A\ufdd0", "name_invalid_code_point"],
+		["A\uffff", "name_invalid_code_point"],
+	]
+	var s := F.session()
+	for c in cases:
+		var label := (c[0] as String).c_escape()
+		var r := NamePolicy.check(c[0])
+		t.fails(r, Result.INVALID_ARGUMENT, "C01 recusa %s" % label)
+		t.eq(r.context.get("reason"), c[1], "C01 motivo de %s" % label)
+		var rs := F.set_draft(s, {"name": c[0]})
+		t.fails(rs, Result.INVALID_ARGUMENT, "C01 sessão recusa %s" % label)
+		t.eq(rs.context.keys(), ["reason", "field"], "C01 diagnóstico sem o texto bruto")
+	t.eq(F.state(s)["draft"]["name"], null, "nenhum nome recusado ficou no rascunho")
+	var valid := ["Cafe\u0301 Racing", "Vie\u0323\u0302t Nam", "\u2764\ufe0f Racing", "\u2764\ufe0f\u200d\U01f525",
+			"\U01f44d\U01f3fd Equipe", "\U01f468\u200d\U01f469\u200d\U01f467", "1\ufe0f\u20e3 Time", "\U01f1e7\U01f1f7 Brasil",
+			"\U01f3f4\U0e0067\U0e0062\U0e0065\U0e006e\U0e0067\U0e007f Lions", "टीम भारत", "स्\u200dत्री", "ทีมไทย", "צוות ירושלים",
+			"팀 서울", "车队 上海", "\u1828\u180b", "が\u3099"]
+	for n: String in valid:
+		t.ok(NamePolicy.check(n), "C01 válido: %s" % n.c_escape())
+		t.ok(F.set_draft(s, {"name": n}), "C01 sessão aceita: %s" % n.c_escape())
+		t.eq(F.state(s)["draft"]["name"], n, "C01 guardado sem normalização: %s" % n.c_escape())
+
+
 func test_references_and_colors(t) -> void:
 	var s := F.session()
 	var o := F.options(s)

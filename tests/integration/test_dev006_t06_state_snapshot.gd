@@ -7,6 +7,7 @@ extends RefCounted
 const Result := preload("res://core/contracts/result.gd")
 const CareerSession := preload("res://core/application/career/career_session.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
+const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 
 
 func _restore(snap: Variant) -> Result:
@@ -53,6 +54,63 @@ func test_v1_snapshot_upgraded_explicitly(t) -> void:
 	var v3: Dictionary = s.capture_snapshot().value.duplicate(true)
 	v3["schemaVersion"] = 3
 	t.fails(_restore(v3), Result.NOT_IMPLEMENTED, "versão desconhecida")
+
+
+## C02: rascunho v1 que a regra do DEV-005 aceitava e a política atual recusa
+## é incompatibilidade EXPLÍCITA — sem limpar, sem normalizar, snapshot
+## original intacto, motivo acionável e diagnóstico sem o texto bruto.
+func test_c02_v1_name_incompatible_is_explicit(t) -> void:
+	var s := F.session()
+	F.set_draft(s, {"name": "Legado", "countryId": "country:br"})
+	var base: Dictionary = s.capture_snapshot().value.duplicate(true)
+	base["schemaVersion"] = 1
+	base["payload"]["state"]["draft"].erase("researchCenterIds")
+	var cases := [["Au\u200brora", "name_format_character"], ["\u202eAurora", "name_format_character"],
+			["\u00a0Equipe", "name_untrimmed"], ["\u00ad", "name_format_character"],
+			["\ufe0f", "name_no_visible_content"], ["\u0301Aurora", "name_misplaced_modifier"],
+			["A\u200d B", "name_format_character"]]
+	for c in cases:
+		var label := (c[0] as String).c_escape()
+		var v1 := base.duplicate(true)
+		v1["payload"]["state"]["draft"]["name"] = c[0]
+		var before := v1.duplicate(true)
+		var r := _restore(v1)
+		t.fails(r, Result.INVALID_STATE, "v1 incompatível recusado: %s" % label)
+		t.eq(r.context.get("reason"), "v1_name_incompatible", "motivo explícito: %s" % label)
+		t.eq(r.context.get("cause"), c[1], "causa da política: %s" % label)
+		t.eq(r.context.get("field"), "state.draft.name", "campo: %s" % label)
+		t.eq(r.context.get("action"), "keep_snapshot_start_new_career", "ação sugerida: %s" % label)
+		t.eq(r.context.keys(), ["reason", "field", "cause", "action"], "sem texto bruto no diagnóstico: %s" % label)
+		t.is_true(ExactCompare.equals(v1, before), "snapshot original não alterado: %s" % label)
+	var old_invalid := base.duplicate(true)
+	old_invalid["payload"]["state"]["draft"]["name"] = "Eq\u0007uipe"
+	var ri := _restore(old_invalid)
+	t.eq(ri.context.get("reason"), "name_control_character", "nome já inválido em v1 mantém o motivo original")
+	t.ok(_restore(base), "v1 conforme à política atual continua compatível")
+	t.eq(s.capture_snapshot().value["payload"]["state"]["draft"]["name"], "Legado", "sessão existente intacta")
+
+
+## C02: caminhos de diagnóstico não ecoam chave arbitrária recebida.
+func test_c02_diagnostic_paths_have_no_raw_keys(t) -> void:
+	var evil := "\u202eevil\u0007key"
+	t.eq(ExactCompare.first_difference({evil: 1}, {"a": 1}), "$.{key}", "chave String não segura vira {key}")
+	t.eq(ExactCompare.first_difference({7: 1}, {"a": 1}), "$.{int}", "chave não String vira {tipo}")
+	t.eq(ExactCompare.first_difference({"team": {"name": 1}}, {"team": {"name": 2}}), "$.team.name", "chave segura preservada")
+	t.eq(ExactCompare.first_difference({"k".repeat(65): 1}, {"a": 1}), "$.{key}", "chave longa demais")
+	var s := F.session()
+	var snap: Dictionary = s.capture_snapshot().value.duplicate(true)
+	snap["payload"]["state"][evil] = 1
+	var r := _restore(snap)
+	t.eq([r.context.get("reason"), r.context.get("field")], ["unexpected_field", "state"], "campo extra sem ecoar a chave")
+	var env: Dictionary = s.capture_snapshot().value.duplicate(true)
+	env[evil] = 1
+	r = _restore(env)
+	t.eq([r.context.get("reason"), r.context.get("field")], ["unexpected_field", "snapshot"], "envelope sem ecoar a chave")
+	var created: Dictionary = F.created_session().capture_snapshot().value.duplicate(true)
+	created["payload"]["state"]["finance"]["ledger"][0][evil] = 1
+	r = _restore(created)
+	t.fails(r, Result.INVALID_STATE, "livro-caixa com chave extra recusado")
+	t.is_false(str(r.context).contains("evil"), "diagnóstico do estado criado sem a chave bruta: %s" % str(r.context).c_escape())
 
 
 func test_created_state_forgeries_rejected(t) -> void:

@@ -11,6 +11,8 @@ const UiButton := preload("res://ui/components/ui_button.gd")
 const Screen := preload("res://ui/screens/team_creation/team_creation_screen.gd")
 const Preview := preload("res://ui/screens/team_creation/identity_preview.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
+const Flaky := preload("res://tests/fixtures/career/flaky_session.gd")
+const H := preload("res://core/application/career/career_handlers.gd")
 
 
 func _open(size: Vector2i = Vector2i(1280, 720), profile: int = Tokens.Profile.NORMAL) -> Array:
@@ -167,3 +169,145 @@ func test_preview_and_layouts(t) -> void:
 		var previews := Harness.find_all(screen, "Control").filter(func(c): return c is Preview)
 		t.is_true(previews.size() >= 2, "%s: prévia simbólica presente" % spec[0])
 		h.dispose()
+
+
+## C03: tela sobre a sessão instável (consultas que falham sob comando).
+func _open_flaky(prepare: Callable = Callable()) -> Array:
+	var h = Harness.create(Vector2i(1280, 720), Tokens.Profile.NORMAL)
+	var inner := F.session()
+	if prepare.is_valid():
+		prepare.call(inner)
+	var flaky := Flaky.new(inner)
+	var screen := Screen.new()
+	h.host.add_child(screen)
+	screen.setup(flaky)
+	await h.settle(6)
+	return [h, screen, inner, flaky]
+
+
+func _badge_text(screen: Screen) -> String:
+	return screen.error_badge.text if screen.error_badge.visible else ""
+
+
+## C03: comando de criação aceito, consulta seguinte falha. Sem sucesso falso,
+## sem estado antigo, sem nova constituição por retry; recuperável.
+func test_c03_confirm_accepted_refresh_fails_then_recovers(t) -> void:
+	var o: Array = await _open_flaky(func(s) -> void: F.set_draft(s, F.ready_patch(F.options(s), 0)))
+	var h = o[0]
+	var screen: Screen = o[1]
+	var inner = o[2]
+	var flaky = o[3]
+	var emitted: Array = []
+	screen.team_created.connect(func(st: Dictionary) -> void: emitted.append(st))
+	screen.go_to_step(Screen.Step.SUMMARY)
+	await h.settle(3)
+	flaky.fail_queries_after = H.CMD_CONFIRM_CREATION
+	screen.confirm_button.activated.emit()
+	await h.settle(2)
+	screen.dialog.confirm_button.activated.emit()
+	await h.settle(3)
+	t.eq(F.state(inner)["phase"], "team_created", "comando aceito pela sessão")
+	t.eq(emitted.size(), 0, "sem team_created enquanto a leitura falha")
+	t.is_false(screen.is_created(), "tela não finge estado criado com dado antigo")
+	t.is_true(screen.refresh_failed, "falha de atualização separada do sucesso do comando")
+	t.is_true(screen.retry_button.visible, "Tentar novamente visível")
+	t.is_true(_badge_text(screen).contains("atualizar"), "motivo visível: %s" % _badge_text(screen))
+	t.is_true(screen.confirm_button == null or screen.confirm_button.disabled, "confirmação bloqueada")
+	if screen.confirm_button != null:
+		screen.confirm_button.activated.emit()
+	await h.settle(2)
+	t.is_false(screen.dialog.is_open(), "nenhum novo diálogo de criação")
+	screen._dialog_action = "confirm"
+	screen._on_dialog_confirmed()
+	screen._confirm_once()
+	screen.retry_button.activated.emit()
+	await h.settle(3)
+	t.eq(flaky.executed.get(H.CMD_CONFIRM_CREATION), 1, "retry e reentradas não repetem a constituição")
+	t.eq(screen.confirm_requests, 1, "uma única requisição de criação")
+	t.eq(emitted.size(), 0, "retry com falha persistente: ainda sem sucesso")
+	flaky.heal()
+	screen.retry_button.activated.emit()
+	await h.settle(3)
+	t.is_true(screen.is_created(), "recuperada: tela mostra a equipe criada")
+	t.is_false(screen.retry_button.visible, "retry some após recuperar")
+	t.is_false(screen.error_badge.visible, "aviso de atualização some")
+	t.eq(emitted.size(), 1, "team_created emitido uma vez, após leitura confirmada")
+	t.eq(emitted[0] if emitted.size() > 0 else null, F.state(inner), "sinal com o estado recém-lido")
+	screen.retry_button.activated.emit()
+	await h.settle(2)
+	t.eq(emitted.size(), 1, "sem emissão repetida")
+	t.eq(flaky.executed.get(H.CMD_CONFIRM_CREATION), 1, "ainda um único comando de criação")
+	h.dispose()
+
+
+## C03: leitura que não reflete o comando aceito (estado antigo) não vira sucesso.
+func test_c03_stale_read_after_confirm_is_not_success(t) -> void:
+	var o: Array = await _open_flaky(func(s) -> void: F.set_draft(s, F.ready_patch(F.options(s), 1)))
+	var h = o[0]
+	var screen: Screen = o[1]
+	var inner = o[2]
+	var flaky = o[3]
+	var emitted: Array = []
+	screen.team_created.connect(func(st: Dictionary) -> void: emitted.append(st))
+	flaky.stale_state = F.state(inner)
+	screen.go_to_step(Screen.Step.SUMMARY)
+	await h.settle(3)
+	screen._dialog_action = "confirm"
+	screen._on_dialog_confirmed()
+	await h.settle(3)
+	t.eq(F.state(inner)["phase"], "team_created", "comando aceito")
+	t.eq(emitted.size(), 0, "estado antigo não emite sucesso")
+	t.is_true(screen.refresh_failed and screen.retry_button.visible, "inconsistência tratada como falha de atualização")
+	flaky.heal()
+	screen.retry_button.activated.emit()
+	await h.settle(3)
+	t.eq(emitted.size(), 1, "sucesso após leitura coerente")
+	t.eq(flaky.executed.get(H.CMD_CONFIRM_CREATION), 1, "um único comando")
+	h.dispose()
+
+
+## C03: patch aceito com consulta seguinte falhando — sem acesso a .value de
+## falha, sem erro de script, tela recuperável e sem dado parcial.
+func test_c03_patch_accepted_refresh_fails(t) -> void:
+	var o: Array = await _open_flaky()
+	var h = o[0]
+	var screen: Screen = o[1]
+	var inner = o[2]
+	var flaky = o[3]
+	for failing in [H.QRY_GET_CREATION_QUOTE, H.QRY_GET_STATE]:
+		flaky.failing_queries = [failing] as Array[String]
+		var country := "Brasil" if failing == H.QRY_GET_CREATION_QUOTE else "Argentina"
+		var b := _button(screen, country)
+		t.is_true(b != null, "botão %s" % country)
+		if b == null:
+			continue
+		await _press(h, b)
+		t.eq(F.state(inner)["draft"]["countryId"], "country:%s" % ("br" if failing == H.QRY_GET_CREATION_QUOTE else "ar"),
+				"comando aplicado (%s falhando)" % failing)
+		t.is_true(screen.refresh_failed and screen.retry_button.visible, "falha de atualização visível (%s)" % failing)
+		t.is_true(_badge_text(screen).contains("atualizar"), "motivo (%s)" % failing)
+		flaky.heal()
+		screen.retry_button.activated.emit()
+		await h.settle(3)
+		t.is_false(screen.refresh_failed, "recuperada (%s)" % failing)
+		t.eq(screen.draft()["countryId"], F.state(inner)["draft"]["countryId"], "tela relida da sessão (%s)" % failing)
+	h.dispose()
+
+
+## C03: falha já na abertura (opções) — retry recupera sem dado inventado.
+func test_c03_setup_refresh_failure_recoverable(t) -> void:
+	var h = Harness.create(Vector2i(1280, 720), Tokens.Profile.NORMAL)
+	var flaky := Flaky.new(F.session())
+	flaky.failing_queries = [H.QRY_GET_CREATION_OPTIONS] as Array[String]
+	var screen := Screen.new()
+	h.host.add_child(screen)
+	screen.setup(flaky)
+	await h.settle(4)
+	t.is_true(screen.refresh_failed and screen.retry_button.visible, "falha de abertura recuperável")
+	t.is_true(screen.options.is_empty(), "sem opções inventadas")
+	flaky.heal()
+	screen.retry_button.activated.emit()
+	await h.settle(4)
+	t.is_false(screen.refresh_failed, "recuperada")
+	t.is_true(_button(screen, "Brasil") != null, "identidade renderizada com opções reais")
+	h.dispose()

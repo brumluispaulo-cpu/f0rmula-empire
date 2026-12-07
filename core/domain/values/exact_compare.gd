@@ -7,8 +7,16 @@ extends RefCounted
 ## Array ≠ Packed*), as mesmas chaves (com o mesmo tipo) e os mesmos valores.
 ## A ordem das chaves de Dictionary não importa; a de Array importa.
 ## Puro: sem IO. Profundidade limitada (dados cíclicos não terminam iguais).
+##
+## O caminho devolvido pode chegar a diagnósticos públicos, então nunca
+## carrega texto bruto de chave (C02, auditoria DEV-006): chave String que
+## não seja identificador ASCII simples (até 64 caracteres) vira "{key}",
+## e chave de outro tipo vira "{<tipo>}". Valores nunca entram no caminho.
 
 const MAX_DEPTH := 64
+const MAX_KEY_LENGTH := 64
+
+static var _safe_key: RegEx = RegEx.create_from_string("\\A[A-Za-z_][A-Za-z0-9_]*\\z")
 
 
 static func equals(a: Variant, b: Variant) -> bool:
@@ -28,9 +36,10 @@ static func first_difference(a: Variant, b: Variant, path: String = "$", depth: 
 			if da.size() != db.size():
 				return path
 			for k in da.keys():
+				var child := "%s.%s" % [path, path_key(k)]
 				if not _has_exact_key(db, k):
-					return "%s.%s" % [path, str(k)]
-				var diff := first_difference(da[k], db[k], "%s.%s" % [path, str(k)], depth + 1)
+					return child
+				var diff := first_difference(da[k], db[k], child, depth + 1)
 				if not diff.is_empty():
 					return diff
 			return ""
@@ -56,3 +65,12 @@ static func _has_exact_key(d: Dictionary, k: Variant) -> bool:
 		if typeof(key) == typeof(k) and key == k:
 			return true
 	return false
+
+
+## Rótulo seguro de uma chave para caminhos de diagnóstico.
+static func path_key(k: Variant) -> String:
+	if typeof(k) == TYPE_STRING and (k as String).length() <= MAX_KEY_LENGTH and _safe_key.search(k) != null:
+		return k
+	if typeof(k) == TYPE_STRING:
+		return "{key}"
+	return "{%s}" % type_string(typeof(k))

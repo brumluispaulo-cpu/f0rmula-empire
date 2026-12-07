@@ -96,7 +96,7 @@ static func _exact(d: Dictionary, keys: Array[String], path: String) -> Result:
 		if typeof(k) != TYPE_STRING:
 			return _arg("key_not_string", path)
 		if not keys.has(k):
-			return _arg("unexpected_field", "%s.%s" % [path, k])
+			return _arg("unexpected_field", path)  # sem ecoar a chave recebida (C02)
 	for k in keys:
 		if not d.has(k):
 			return _arg("missing_field", "%s.%s" % [path, k])

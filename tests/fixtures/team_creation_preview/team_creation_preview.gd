@@ -10,7 +10,8 @@ extends Control
 ##     --insets=E,T,D,B --base=LxA --scroll=end --capture=/caminho.png --frames=N
 ## Cenários: identity_empty, identity_filled, investor, infrastructure,
 ##   summary_incomplete, summary_ready, summary_long_name, confirm_dialog,
-##   clear_dialog, created.
+##   clear_dialog, created, name_rejected (C01), refresh_failed (C03: criação
+##   aceita e leitura seguinte falhando, via FlakySession de tests/).
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
@@ -19,6 +20,7 @@ const Composition := preload("res://ui/composition/career_composition.gd")
 const Screen := preload("res://ui/screens/team_creation/team_creation_screen.gd")
 const Command := preload("res://core/contracts/command.gd")
 const H := preload("res://core/application/career/career_handlers.gd")
+const Flaky := preload("res://tests/fixtures/career/flaky_session.gd")
 
 const PREVIEW_CAREER_ID := "career:preview"
 const PREVIEW_SEED := 20261207
@@ -46,6 +48,8 @@ func _ready() -> void:
 	if _args.has("insets"):
 		var p: PackedStringArray = str(_args["insets"]).split(",")
 		screen.set_insets(SafeArea.from_logical(p[0].to_float(), p[1].to_float(), p[2].to_float(), p[3].to_float()))
+	if _args.get("scenario", "") == "refresh_failed":
+		session = Flaky.new(session)
 	screen.setup(session)
 	show_scenario(screen, _args.get("scenario", "identity_empty"))
 	if _args.has("capture"):
@@ -63,7 +67,7 @@ static func prepare(s, scenario: String) -> void:
 		return
 	_apply_patch(s, {"name": "Equipe Aurora", "countryId": opts["countries"][0]["id"], "primaryColor": "#0E7490",
 			"secondaryColor": "#FDE68A", "symbolId": opts["symbols"][3]["id"], "liveryId": opts["liveries"][1]["id"]})
-	if scenario in ["identity_filled", "investor"]:
+	if scenario in ["identity_filled", "investor", "name_rejected"]:
 		return
 	if scenario == "summary_incomplete":
 		_apply_patch(s, {"countryId": null, "secondaryColor": null})
@@ -87,6 +91,15 @@ static func show_scenario(screen: Screen, scenario: String) -> void:
 			screen._on_confirm_pressed()
 		"clear_dialog":
 			screen._on_clear()
+		"name_rejected":
+			# Nome só com seletor de variação (sem conteúdo visível): recusado.
+			screen.name_field.input.text = "\ufe0f"
+			screen.name_field.input.text_changed.emit("\ufe0f")
+		"refresh_failed":
+			screen.go_to_step(Screen.Step.SUMMARY)
+			screen.session.fail_queries_after = H.CMD_CONFIRM_CREATION
+			screen._on_confirm_pressed()
+			screen.dialog.confirm_button.activated.emit()
 		"created":
 			# Fluxo real pela tela: Resumo -> Criar equipe -> diálogo -> confirmar.
 			screen.go_to_step(Screen.Step.SUMMARY)

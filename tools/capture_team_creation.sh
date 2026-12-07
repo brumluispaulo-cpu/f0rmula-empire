@@ -27,3 +27,5 @@ shot DEV-006-07-confirmacao-1280x720.png 1280x720 --scenario=confirm_dialog
 shot DEV-006-08-equipe-criada-1280x720.png 1280x720 --scenario=created
 shot DEV-006-09-texto-grande-960x540.png 960x540 --base=960x540 --profile=large --scenario=summary_ready --scroll=end
 shot DEV-006-10-limpar-safe-area-1600x720.png 1600x720 --base=1600x720 --insets=48,16,24,16 --scenario=clear_dialog
+shot DEV-006-11-nome-sem-conteudo-visivel-1280x720.png 1280x720 --scenario=name_rejected
+shot DEV-006-12-falha-atualizacao-recuperavel-1280x720.png 1280x720 --scenario=refresh_failed

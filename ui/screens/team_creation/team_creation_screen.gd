@@ -44,6 +44,9 @@ var step_box: VBoxContainer
 var back_button: UiButton
 var next_button: UiButton
 var clear_button: UiButton
+## Visível só quando a atualização da tela falhou (C03): relê da sessão sem
+## repetir nenhum comando.
+var retry_button: UiButton
 var confirm_button: UiButton = null
 var name_field: UiField = null
 var color_fields: Dictionary = {}
@@ -54,6 +57,13 @@ var quote: Dictionary = {}
 var state: Dictionary = {}
 var confirm_requests: int = 0
 var _confirming := false
+## C03: a confirmação foi aceita pela sessão. A trava nunca é solta depois
+## disso — nenhum retry pode constituir a equipe de novo.
+var _created_confirmed := false
+var _created_notified := false
+## C03: a última leitura da sessão falhou; os dados exibidos podem estar
+## desatualizados e a confirmação fica bloqueada até reler com sucesso.
+var refresh_failed := false
 var _dialog_action := ""
 var _insets: Dictionary = {}
 
@@ -94,27 +104,48 @@ func _execute(type: String, payload: Dictionary = {}) -> Result:
 	return session.execute(Command.create(type, payload).value)
 
 
-func _reload() -> void:
+## Relê estado (e, antes da criação, opções e cotação) da sessão. Qualquer
+## consulta que falhe marca `refresh_failed` e mostra "Tentar novamente";
+## nenhum dado parcial é aplicado. Devolve true se a tela ficou atualizada.
+func _reload() -> bool:
 	var st := _query(H.QRY_GET_STATE)
 	if not st.is_ok:
-		_show_error(st)
-		return
+		return _refresh_failed()
+	if _created_confirmed and st.value.get("phase") != "team_created":
+		return _refresh_failed()  # comando aceito, mas a leitura não o reflete
+	var new_options := options
+	var new_quote := {}
+	if st.value.get("phase") != "team_created":
+		if new_options.is_empty():
+			var o := _query(H.QRY_GET_CREATION_OPTIONS)
+			if not o.is_ok:
+				return _refresh_failed()
+			new_options = o.value
+		var q := _query(H.QRY_GET_CREATION_QUOTE)
+		if not q.is_ok:
+			return _refresh_failed()
+		new_quote = q.value
 	state = st.value
-	if is_created():
-		_render()
-		return
-	if options.is_empty():
-		var o := _query(H.QRY_GET_CREATION_OPTIONS)
-		if not o.is_ok:
-			_show_error(o)
-			return
-		options = o.value
-	var q := _query(H.QRY_GET_CREATION_QUOTE)
-	if not q.is_ok:
-		_show_error(q)
-		return
-	quote = q.value
+	options = new_options
+	quote = new_quote
+	if refresh_failed:
+		_clear_error()  # só o aviso de atualização; erros de comando permanecem
+	refresh_failed = false
+	retry_button.visible = false
 	_render()
+	if _created_confirmed and not _created_notified:
+		_created_notified = true
+		team_created.emit(state.duplicate(true))  # só com o estado recém-lido
+	return true
+
+
+func _refresh_failed() -> bool:
+	refresh_failed = true
+	_show_error(Result.failure(Result.INTERNAL_ERROR, {"reason": "refresh_failed"}))
+	retry_button.visible = true
+	if confirm_button != null:
+		confirm_button.disabled = true
+	return false
 
 
 ## Aplica um patch ao rascunho; `rerender` reconstrói o passo (desligado para
@@ -122,9 +153,17 @@ func _reload() -> void:
 func _apply(patch: Dictionary, rerender: bool = true) -> Result:
 	var r := _execute(H.CMD_SET_DRAFT, patch)
 	if r.is_ok:
+		var st := _query(H.QRY_GET_STATE)
+		var q := _query(H.QRY_GET_CREATION_QUOTE) if st.is_ok else st
+		if not st.is_ok or not q.is_ok:
+			_refresh_failed()  # o comando valeu; só a tela ficou para trás
+			return r
+		state = st.value
+		quote = q.value
+		if refresh_failed:
+			_reload()
+			return r
 		_clear_error()
-		state = _query(H.QRY_GET_STATE).value
-		quote = _query(H.QRY_GET_CREATION_QUOTE).value
 		if rerender:
 			_render()
 		else:
@@ -172,6 +211,9 @@ func _build() -> void:
 	back_button = _footer_button("team_creation.back", UiButton.Variant.SECONDARY, func() -> void: go_to_step(maxi(0, step - 1)))
 	next_button = _footer_button("team_creation.next", UiButton.Variant.PRIMARY, func() -> void: go_to_step(mini(Step.SUMMARY, step + 1)))
 	clear_button = _footer_button("team_creation.clear", UiButton.Variant.CRITICAL, _on_clear)
+	retry_button = _footer_button("team_creation.retry", UiButton.Variant.PRIMARY, func() -> void: _reload())
+	retry_button.name = "RetryButton"
+	retry_button.visible = false
 	dialog = UiDialog.new()
 	add_child(dialog)
 	dialog.confirmed.connect(_on_dialog_confirmed)
@@ -449,7 +491,7 @@ func _render_summary() -> void:
 	confirm_button.name = "ConfirmButton"
 	confirm_button.variant = UiButton.Variant.PRIMARY
 	confirm_button.text = Text.t("team_creation.confirm")
-	confirm_button.disabled = not quote["canConfirm"] or _confirming
+	confirm_button.disabled = not quote["canConfirm"] or _confirming or refresh_failed
 	confirm_button.disabled_reason = _blocking_reason()
 	confirm_button.activated.connect(_on_confirm_pressed)
 	step_box.add_child(confirm_button)
@@ -547,7 +589,7 @@ func _on_clear() -> void:
 
 
 func _on_confirm_pressed() -> void:
-	if _confirming or not quote.get("canConfirm", false):
+	if _confirming or _created_confirmed or refresh_failed or not quote.get("canConfirm", false):
 		return
 	_dialog_action = "confirm"
 	dialog.open(Text.t("team_creation.confirm_title"), Text.t("team_creation.confirm_message"),
@@ -567,9 +609,12 @@ func _on_dialog_confirmed() -> void:
 
 
 ## Uma única confirmação: a trava é armada antes do comando e só é solta se
-## ele falhar (a tela mostra o motivo e permite corrigir).
+## o COMANDO falhar (a tela mostra o motivo e permite corrigir). Se o comando
+## foi aceito, a trava fica armada para sempre; `team_created` só é emitido
+## quando uma leitura da sessão confirma a fase team_created (C03). Se essa
+## leitura falhar, a tela oferece "Tentar novamente", que só relê.
 func _confirm_once() -> void:
-	if _confirming:
+	if _confirming or _created_confirmed:
 		return
 	_confirming = true
 	confirm_requests += 1
@@ -581,8 +626,8 @@ func _confirm_once() -> void:
 		_show_error(r)
 		_reload()
 		return
+	_created_confirmed = true
 	_reload()
-	team_created.emit(state.duplicate(true))
 
 
 func _show_error(r: Result) -> void:

@@ -1,6 +1,6 @@
 # Estado da carreira (DEV-005)
 
-Revisão 2.0 | 07/12/2026 (2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md)
+Revisão 2.1 | 07/12/2026 (2.1: correções C01–C03 da auditoria do DEV-006; 2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md)
 
 > As seções 1–7 descrevem a fundação do DEV-005. A §8 descreve o que o DEV-006 acrescentou (estado v2, fase `team_created`, cotação, confirmação, snapshot v2 e tela) e prevalece onde houver diferença.
 
@@ -256,16 +256,30 @@ nextEntitySequence: 2 + quantidade de instalações
   Preço, saldo, capital, meta, IDs, níveis, contador, datas e livro-caixa falsificados são recusados (`team_state_mismatch`, com o caminho da primeira diferença).
 - **Limite:** uma edição coerente de identidade num snapshot (por exemplo, outro país válido) é indistinguível de uma criação legítima. A integridade física do snapshot é do DEV-008.
 
-### 8.2 Nome da equipe (resolve R-DEV005-01)
+### 8.2 Nome da equipe (resolve R-DEV005-01; revisado em C01)
 
 `core/domain/career/team_name_policy.gd`:
 
-- **Aceito:** 1 a 160 code points (limite técnico), qualquer alfabeto, acentos e emoji. ZWJ e ZWNJ são aceitos entre caracteres (persa, línguas índicas, sequências de emoji).
+- **Aceito:**
+  - 1 a 160 code points (limite técnico);
+  - qualquer alfabeto, inclusive RTL, sem controles bidi;
+  - acentos pré-compostos ou com marca combinante depois de uma base;
+  - emoji com seletor de variação, tom de pele, ZWJ e keycap;
+  - bandeiras por indicadores regionais e por sequência de tags (U+1F3F4 + tags + U+E007F);
+  - ZWJ/ZWNJ entre caracteres visíveis (persa, línguas índicas, sequências de emoji).
 - **Recusado:**
   - espaços Unicode nas pontas ou nome só de espaços (`name_untrimmed`);
   - controles C0/C1 e U+2028/2029 (`name_control_character`);
-  - controles bidirecionais e formatos invisíveis (U+061C, U+200B, U+200E/F, U+202A–E, U+2060–4, U+2066–9, U+FEFF, U+180E, fillers Hangul, U+FFF9–B), e ZWJ/ZWNJ nas pontas ou repetidos (`name_format_character`).
+  - surrogates isolados, não-caracteres e U+FFFD, que o Godot põe no lugar de sequências inválidas (`name_invalid_code_point`);
+  - formatos invisíveis, ignoráveis e bidi (`name_format_character`): U+00AD, U+034F, U+061C, U+115F/1160, U+17B4/17B5, U+180E, U+200B, U+200E/F, U+202A–E, U+2060–206F, U+2800, U+3164, U+FEFF, U+FFA0, U+FFF9–FFFC, U+1BCA0–3, U+1D173–A e U+E0001;
+  - ZWJ/ZWNJ nas pontas, repetidos, depois de espaço ou antes de algo que não seja caractere visível (`name_format_character`);
+  - nome sem nenhum caractere visível, só marcas, seletores, tags ou joiners (`name_no_visible_content`);
+  - marca combinante genérica ou seletor de variação sem base visível antes, e tag fora de uma sequência de bandeira (`name_misplaced_modifier`).
 - **Sem normalização:** o texto é guardado exatamente como digitado. Não há lista de nomes proibidos nem unicidade entre carreiras.
+- **Limites declarados da política Unicode.** A política reduz o spoofing invisível; não faz detecção universal de spoofing.
+  - As tabelas são próprias e puras, sem TextServer.
+  - As marcas combinantes cobertas são as dos blocos genéricos (U+0300–036F, 1AB0–1AFF, 1DC0–1DFF, 20D0–20FF, FE20–FE2F, 3099–309A). Sinais vocálicos de escritas específicas, como o devanágari, contam como visíveis, porque o renderizador os desenha mesmo isolados.
+  - Não detecta homóglifos entre escritas (ex.: "а" cirílico × "a" latino), code points não atribuídos, área de uso privado ou empilhamento excessivo de marcas.
 
 ### 8.3 Cores
 
@@ -321,6 +335,15 @@ Em qualquer falha, nada muda (rollback da `ApplicationSession`).
   3. o resultado passa pela validação v2 completa.
 - **Nova captura** sai sempre v2.
 - **Recusados:** v1 com campo v2, v1 com `team_created` e v2 sem o campo novo. Versão 3 ou outra desconhecida gera NOT_IMPLEMENTED.
+- **Incompatibilidade explícita de v1 (C02).** Um rascunho v1 cujo nome a regra do DEV-005 aceitava e a política atual (§8.2) recusa **não é limpo nem normalizado**. A restauração falha com `INVALID_STATE` e o contexto `{reason: "v1_name_incompatible", field: "state.draft.name", cause: <motivo da política>, action: "keep_snapshot_start_new_career"}`:
+  - o snapshot recebido não é alterado;
+  - a sessão em uso continua intacta;
+  - o texto do nome não aparece no diagnóstico.
+
+  Um nome que já era inválido em v1 mantém o motivo original. Rascunhos v1 conformes à política atual seguem compatíveis.
+- **Diagnósticos sem texto bruto (C02).**
+  - `unexpected_field` informa só o caminho do contêiner (`state`, `snapshot`…), nunca a chave recebida.
+  - Os caminhos de `ExactCompare` mostram só chaves que são identificadores ASCII simples (até 64 caracteres). As demais aparecem como `{key}`, ou `{<tipo>}` quando a chave não é String.
 
 ### 8.6 R-DEV005-03
 
@@ -338,5 +361,11 @@ Em qualquer falha, nada muda (rollback da `ApplicationSession`).
 - `identity_preview.gd`: prévia 2D abstrata e original.
 
 **Uso e limites.** A tela recebe a sessão pronta por `setup(session)`. Não é cena de boot nem menu e não salva. Também não acessa persistência, RNG ou domínio, e não envia dinheiro, custos ou IDs. Fluxo: Identidade → Investidor → Infraestrutura → Resumo → equipe criada.
+
+**Falha de atualização (C03).** O sucesso de um comando e a releitura da tela são etapas separadas:
+
+- Se uma consulta falha depois de um comando aceito, a tela não usa dado parcial, marca `refresh_failed`, bloqueia a confirmação e mostra "Tentar novamente". Esse botão só relê a sessão; nenhum comando é repetido.
+- Depois de `career:confirm_creation` aceito, a trava de confirmação nunca é solta.
+- `team_created` só é emitido uma vez, com o estado recém-lido, quando uma consulta confirma a fase `team_created`. Leitura desatualizada conta como falha de atualização.
 
 **Prévia e capturas.** A prévia fica em `tests/fixtures/team_creation_preview/` e as capturas reais saem de `tools/capture_team_creation.sh` (ver o relatório).
