@@ -1,7 +1,7 @@
 # DEV-004 — Relatório de implementação
 
 Status: IMPLEMENTADO — aguardando auditoria técnica do ChatGPT | Alvo: v0.1.0 | Data: 07/12/2026
-Branch: `dev/004-catalogs-validation` | Base: `main` @ `e3b5ee0534802e388028bf9e01b0cd9f89689012` (merge do PR nº 8, especificação DEV-004; PR nº 7 já integrado)
+Branch: `dev/004-catalogs-validation` | PR: nº 9 | Base: `main` @ `e3b5ee0534802e388028bf9e01b0cd9f89689012` (merge do PR nº 8, especificação DEV-004; PR nº 7 já integrado)
 Executor: Claude | Especificação: [DEV-004.md](DEV-004.md) rev. 1.0 | Formato e conteúdo: [CATALOGOS.md](../CATALOGOS.md)
 
 Não foram alterados GDD, paleta, cena principal (`ui/boot/`), presets Android (`export_presets.cfg`), requisitos, `core/application`, `simulation/`, UI e as assinaturas de `CatalogReaderPort`, `Result`, `SchemaEnvelope`, `StableId`, `Money` e `PlainData`. Também não foram implementados criação de carreira ou equipe, telas, sorteio, caixa inicial, ofertas, construção, progressão, saves, equipes adversárias, circuitos, patrocinadores, fornecedores, peças nem assets. O DEV-005 não foi iniciado.
