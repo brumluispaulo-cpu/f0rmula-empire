@@ -1,6 +1,10 @@
 extends RefCounted
 ## Executa os métodos test_* de um script de teste e devolve o resultado de cada
-## um. Um teste é aprovado somente se: (1) executou ao menos uma asserção,
+## um. Cada teste é AGUARDADO (`await`): testes que esperam frames (layout de
+## Containers, DEV-003) terminam antes do próximo começar — nada fica assíncrono
+## em segundo plano. Testes síncronos continuam funcionando igual. Como
+## `run_script` é uma corrotina, quem a chama deve usar `await`.
+## Um teste é aprovado somente se: (1) executou ao menos uma asserção,
 ## (2) nenhuma asserção falhou e (3) nenhum erro de execução foi registrado
 ## durante ele (DEV-002-C04). Erros ao carregar/instanciar a suíte também reprovam.
 
@@ -26,7 +30,7 @@ static func run_script(path: String, capture) -> Array:
 			methods.append(n)
 	methods.sort()
 	for method in methods:
-		results.append(_run_one(script, path, method, capture))
+		results.append(await _run_one(script, path, method, capture))
 	return results
 
 
@@ -34,7 +38,7 @@ static func _run_one(script: GDScript, path: String, method: String, capture) ->
 	var ctx := TestContext.new()
 	var scope: int = capture.begin_scope()
 	var suite: Object = script.new()
-	suite.call(method, ctx)
+	await suite.call(method, ctx)
 	var errors: Array = capture.end_scope(scope)
 	var failures: Array[String] = ctx.failures.duplicate()
 	if ctx.assertions == 0:
