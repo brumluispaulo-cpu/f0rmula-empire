@@ -155,3 +155,41 @@ func test_rejects_invalid_sectors_pits_and_files(t: Context) -> void:
 	t.fails(Geometry.parse("null"), Result.INVALID_ARGUMENT, "raiz não é objeto")
 	t.fails(Geometry.parse(" ".repeat(Geometry.MAX_JSON_BYTES + 1)), Result.INVALID_ARGUMENT, "arquivo excede limite")
 	t.fails(Geometry.load_json("res://nao_existe_lab002.json"), Result.NOT_FOUND, "arquivo ausente")
+
+
+func test_json_syntax_and_decimal_geometry(t: Context) -> void:
+	var invalid := [
+		'{"name":1,"name":2}',
+		'{"name":1,"n\\u0061me":2}',
+		'{"pit":{"é":1,"\\u00e9":2}}',
+		'{"a":[{"x":1,"x":2}]}',
+		'{"x":1,}',
+		'{"x":[1,]}',
+		'{"x":1}garbage',
+		'{"x":1} {"x":2}',
+		'{"x":[1',
+		'{"x":01}',
+		'{"x":1.}',
+		'{"x":"a\\q"}',
+	]
+	for source in invalid:
+		t.fails(Geometry.parse(source), Result.INVALID_ARGUMENT, source)
+	t.fails(Geometry.parse('{"x":"' + String.chr(9) + '"}'), Result.INVALID_ARGUMENT, "controle sem escape")
+	t.fails(Geometry.parse('{"x":' + '['.repeat(40) + '0' + ']'.repeat(40) + '}'),
+		Result.INVALID_ARGUMENT, "aninhamento excessivo")
+
+	var parsed := Geometry.parse('{"value":-1.25e+1,"a":{"x":1},"b":{"x":2},"n":"açúcar 😀"}')
+	t.ok(parsed, "expoente, Unicode e mesma chave em objetos distintos")
+	if parsed.is_ok:
+		t.eq(parsed.value["value"], -12.5, "preserva parte decimal e expoente")
+	var original: Geometry = Fixtures.make(0, Fixtures.DEFAULT_SEED).value
+	var document := original.document()
+	document["loop_m"][1][0] += 0.25
+	var modified := Geometry.build(document, 32, true)
+	t.ok(modified, "constrói geometria com ponto fracionário")
+	if modified.is_ok:
+		var decoded := Geometry.parse(modified.value.json_text())
+		t.ok(decoded, "JSON de geometria fracionária")
+		if decoded.is_ok:
+			t.eq(decoded.value["loop_m"][1][0], document["loop_m"][1][0], "round-trip fracionário")
+			t.ok(Geometry.build(decoded.value), "reimporta geometria fracionária")

@@ -5,6 +5,8 @@ extends RefCounted
 const Result := preload("res://core/contracts/result.gd")
 const Int64 := preload("res://core/domain/values/int64.gd")
 
+const JsonSyntax := preload("res://tests/experiments/circuit_designer/circuit_json_syntax.gd")
+
 const SCHEMA_VERSION := 1
 const SECTOR_COUNT := 5
 const REFERENCE_STEPS := 128
@@ -27,6 +29,9 @@ var _length_mm: int
 static func parse(text: String) -> Result:
 	if text.to_utf8_buffer().size() > MAX_JSON_BYTES:
 		return _invalid("arquivo excede 64 KiB")
+	var syntax_error := JsonSyntax.validate(text)
+	if not syntax_error.is_empty():
+		return _invalid(syntax_error)
 	var json := JSON.new()
 	if json.parse(text) != OK or typeof(json.data) != TYPE_DICTIONARY:
 		return _invalid("JSON inválido na linha %d" % json.get_error_line())
@@ -40,9 +45,11 @@ static func load_json(path: String) -> Result:
 	if file.get_length() > MAX_JSON_BYTES:
 		return _invalid("arquivo excede 64 KiB")
 	var bytes := file.get_buffer(file.get_length())
+	if not JsonSyntax.valid_utf8(bytes):
+		return _invalid("arquivo deve usar UTF-8 válido")
 	var source := bytes.get_string_from_utf8()
 	if source.to_utf8_buffer() != bytes:
-		return _invalid("arquivo deve usar UTF-8 válido")
+		return _invalid("arquivo alterado durante a decodificação UTF-8")
 	return parse(source)
 
 
