@@ -1,0 +1,33 @@
+[android-tests] caso: doctor: ambiente simulado completo
+[android-tests] caso: doctor: dependências ausentes
+[android-tests] caso: doctor: versões erradas (Godot 4.6, JDK 11, template com build-tools 35)
+[android-tests] caso: doctor: gradle-wrapper.jar do template diferente do oficial
+[android-tests] caso: doctor: JDK 21 é aviso, não falta
+[android-tests] caso: doctor: JDK com versão ilegível e binário não executável
+[android-tests] caso: doctor: configuração inválida do preset e do projeto
+[android-tests] caso: doctor: argumento inválido
+[android-tests] caso: build: ambiente incompleto interrompe antes do Godot
+[android-tests] caso: build: preset inválido interrompe antes do Godot
+[android-tests] caso: build: falha de compilação (Godot/Gradle com erro)
+[android-tests] caso: build: exportação sem Gradle
+[android-tests] caso: build: Gradle sem APK
+[android-tests] caso: build: tempo esgotado
+[android-tests] caso: build: distribuição do Gradle adulterada
+[android-tests] caso: build: distribuição do Gradle ausente para conferência
+[android-tests] caso: build: APK gerado mas inválido
+[android-tests] caso: build: diretórios dentro do repositório e argumentos
+[android-tests] caso: verify: uso e arquivos inválidos
+[android-tests] caso: setup: licenças não aceitas não instalam nada no SDK
+[android-tests] caso: setup: JDK ausente ou errado
+[android-tests] caso: setup: download corrompido é recusado e removido
+[android-tests] caso: device: adb ausente, nenhum aparelho, vários aparelhos
+[android-tests] caso: device: aparelho incompatível e falhas de instalação/abertura
+[android-tests] caso: device: abertura simulada bem-sucedida em Android 10
+[android-tests] caso: ferramentas: shellcheck (se disponível) e modo de execução
+[android-tests] caso: integração: template oficial android_debug.apk é recusado
+[android-tests] caso: integração: APK mínimo com permissão INTERNET, retrato e minSdk 24 (aapt2 link)
+[android-tests] caso: integração: APK real conforme
+[android-tests] caso: integração: APK com catálogo adulterado
+[android-tests] caso: integração: APK com ABI extra (x86_64)
+[android-tests] RESUMO: 31 casos, 149 verificações, 149 aprovadas, 0 falhas
+[android-tests] RESULTADO: SUCESSO
