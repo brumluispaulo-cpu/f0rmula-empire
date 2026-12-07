@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:countries",
+    "items": [
+      {
+        "id": "country:br",
+        "order": 1,
+        "namePtBr": "Brasil",
+        "nameEn": "Brazil",
+        "isoAlpha2": "BR"
+      },
+      {
+        "id": "country:ar",
+        "order": 2,
+        "namePtBr": "Argentina",
+        "nameEn": "Argentina",
+        "isoAlpha2": "AR"
+      },
+      {
+        "id": "country:cl",
+        "order": 3,
+        "namePtBr": "Chile",
+        "nameEn": "Chile",
+        "isoAlpha2": "CL"
+      },
+      {
+        "id": "country:co",
+        "order": 4,
+        "namePtBr": "Colômbia",
+        "nameEn": "Colombia",
+        "isoAlpha2": "CO"
+      },
+      {
+        "id": "country:mx",
+        "order": 5,
+        "namePtBr": "México",
+        "nameEn": "Mexico",
+        "isoAlpha2": "MX"
+      },
+      {
+        "id": "country:us",
+        "order": 6,
+        "namePtBr": "Estados Unidos",
+        "nameEn": "United States",
+        "isoAlpha2": "US"
+      },
+      {
+        "id": "country:ca",
+        "order": 7,
+        "namePtBr": "Canadá",
+        "nameEn": "Canada",
+        "isoAlpha2": "CA"
+      },
+      {
+        "id": "country:gb",
+        "order": 8,
+        "namePtBr": "Reino Unido",
+        "nameEn": "United Kingdom",
+        "isoAlpha2": "GB"
+      },
+      {
+        "id": "country:ie",
+        "order": 9,
+        "namePtBr": "Irlanda",
+        "nameEn": "Ireland",
+        "isoAlpha2": "IE"
+      },
+      {
+        "id": "country:fr",
+        "order": 10,
+        "namePtBr": "França",
+        "nameEn": "France",
+        "isoAlpha2": "FR"
+      },
+      {
+        "id": "country:es",
+        "order": 11,
+        "namePtBr": "Espanha",
+        "nameEn": "Spain",
+        "isoAlpha2": "ES"
+      },
+      {
+        "id": "country:pt",
+        "order": 12,
+        "namePtBr": "Portugal",
+        "nameEn": "Portugal",
+        "isoAlpha2": "PT"
+      },
+      {
+        "id": "country:it",
+        "order": 13,
+        "namePtBr": "Itália",
+        "nameEn": "Italy",
+        "isoAlpha2": "IT"
+      },
+      {
+        "id": "country:de",
+        "order": 14,
+        "namePtBr": "Alemanha",
+        "nameEn": "Germany",
+        "isoAlpha2": "DE"
+      },
+      {
+        "id": "country:nl",
+        "order": 15,
+        "namePtBr": "Países Baixos",
+        "nameEn": "Netherlands",
+        "isoAlpha2": "NL"
+      },
+      {
+        "id": "country:be",
+        "order": 16,
+        "namePtBr": "Bélgica",
+        "nameEn": "Belgium",
+        "isoAlpha2": "BE"
+      },
+      {
+        "id": "country:ch",
+        "order": 17,
+        "namePtBr": "Suíça",
+        "nameEn": "Switzerland",
+        "isoAlpha2": "CH"
+      },
+      {
+        "id": "country:at",
+        "order": 18,
+        "namePtBr": "Áustria",
+        "nameEn": "Austria",
+        "isoAlpha2": "AT"
+      },
+      {
+        "id": "country:se",
+        "order": 19,
+        "namePtBr": "Suécia",
+        "nameEn": "Sweden",
+        "isoAlpha2": "SE"
+      },
+      {
+        "id": "country:fi",
+        "order": 20,
+        "namePtBr": "Finlândia",
+        "nameEn": "Finland",
+        "isoAlpha2": "FI"
+      },
+      {
+        "id": "country:no",
+        "order": 21,
+        "namePtBr": "Noruega",
+        "nameEn": "Norway",
+        "isoAlpha2": "NO"
+      },
+      {
+        "id": "country:dk",
+        "order": 22,
+        "namePtBr": "Dinamarca",
+        "nameEn": "Denmark",
+        "isoAlpha2": "DK"
+      },
+      {
+        "id": "country:pl",
+        "order": 23,
+        "namePtBr": "Polônia",
+        "nameEn": "Poland",
+        "isoAlpha2": "PL"
+      },
+      {
+        "id": "country:cz",
+        "order": 24,
+        "namePtBr": "República Tcheca",
+        "nameEn": "Czech Republic",
+        "isoAlpha2": "CZ"
+      },
+      {
+        "id": "country:jp",
+        "order": 25,
+        "namePtBr": "Japão",
+        "nameEn": "Japan",
+        "isoAlpha2": "JP"
+      },
+      {
+        "id": "country:kr",
+        "order": 26,
+        "namePtBr": "Coreia do Sul",
+        "nameEn": "South Korea",
+        "isoAlpha2": "KR"
+      },
+      {
+        "id": "country:cn",
+        "order": 27,
+        "namePtBr": "China",
+        "nameEn": "China",
+        "isoAlpha2": "CN"
+      },
+      {
+        "id": "country:in",
+        "order": 28,
+        "namePtBr": "Índia",
+        "nameEn": "India",
+        "isoAlpha2": "IN"
+      },
+      {
+        "id": "country:au",
+        "order": 29,
+        "namePtBr": "Austrália",
+        "nameEn": "Australia",
+        "isoAlpha2": "AU"
+      },
+      {
+        "id": "country:nz",
+        "order": 30,
+        "namePtBr": "Nova Zelândia",
+        "nameEn": "New Zealand",
+        "isoAlpha2": "NZ"
+      },
+      {
+        "id": "country:za",
+        "order": 31,
+        "namePtBr": "África do Sul",
+        "nameEn": "South Africa",
+        "isoAlpha2": "ZA"
+      },
+      {
+        "id": "country:ae",
+        "order": 32,
+        "namePtBr": "Emirados Árabes Unidos",
+        "nameEn": "United Arab Emirates",
+        "isoAlpha2": "AE"
+      }
+    ]
+  }
+}

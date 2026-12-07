@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogVersion": "1.0.0",
+    "entries": [
+      {
+        "catalogId": "catalog:categories",
+        "file": "categories.json",
+        "schemaVersion": 1
+      },
+      {
+        "catalogId": "catalog:countries",
+        "file": "countries.json",
+        "schemaVersion": 1
+      },
+      {
+        "catalogId": "catalog:investor_profiles",
+        "file": "investor_profiles.json",
+        "schemaVersion": 1
+      },
+      {
+        "catalogId": "catalog:investors",
+        "file": "investors.json",
+        "schemaVersion": 1
+      },
+      {
+        "catalogId": "catalog:facilities",
+        "file": "facilities.json",
+        "schemaVersion": 1
+      },
+      {
+        "catalogId": "catalog:facility_levels",
+        "file": "facility_levels.json",
+        "schemaVersion": 1
+      },
+      {
+        "catalogId": "catalog:identity_symbols",
+        "file": "identity_symbols.json",
+        "schemaVersion": 1
+      },
+      {
+        "catalogId": "catalog:livery_templates",
+        "file": "livery_templates.json",
+        "schemaVersion": 1
+      },
+      {
+        "catalogId": "catalog:career_defaults",
+        "file": "career_defaults.json",
+        "schemaVersion": 1
+      }
+    ]
+  }
+}

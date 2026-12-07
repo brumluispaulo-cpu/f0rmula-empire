@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:investors",
+    "items": [
+      {
+        "id": "investor:arvenor",
+        "order": 1,
+        "namePtBr": "Arvenor Capital",
+        "nameEn": "Arvenor Capital",
+        "initialOfferProfileId": "investor_profile:conservative"
+      },
+      {
+        "id": "investor:velmora",
+        "order": 2,
+        "namePtBr": "Velmora Participações",
+        "nameEn": "Velmora Participações",
+        "initialOfferProfileId": "investor_profile:moderate"
+      },
+      {
+        "id": "investor:torvian",
+        "order": 3,
+        "namePtBr": "Torvian Ventures",
+        "nameEn": "Torvian Ventures",
+        "initialOfferProfileId": "investor_profile:competitive"
+      },
+      {
+        "id": "investor:naverix",
+        "order": 4,
+        "namePtBr": "Naverix Investimentos",
+        "nameEn": "Naverix Investimentos",
+        "initialOfferProfileId": "investor_profile:ambitious"
+      },
+      {
+        "id": "investor:orvantis",
+        "order": 5,
+        "namePtBr": "Orvantis Capital",
+        "nameEn": "Orvantis Capital",
+        "initialOfferProfileId": "investor_profile:elite"
+      },
+      {
+        "id": "investor:selvarin",
+        "order": 6,
+        "namePtBr": "Selvarin Capital",
+        "nameEn": "Selvarin Capital",
+        "initialOfferProfileId": null
+      },
+      {
+        "id": "investor:merovex",
+        "order": 7,
+        "namePtBr": "Merovex Partners",
+        "nameEn": "Merovex Partners",
+        "initialOfferProfileId": null
+      },
+      {
+        "id": "investor:caldorin",
+        "order": 8,
+        "namePtBr": "Caldorin Investimentos",
+        "nameEn": "Caldorin Investimentos",
+        "initialOfferProfileId": null
+      },
+      {
+        "id": "investor:bravelyn",
+        "order": 9,
+        "namePtBr": "Bravelyn Holdings",
+        "nameEn": "Bravelyn Holdings",
+        "initialOfferProfileId": null
+      },
+      {
+        "id": "investor:alveriq",
+        "order": 10,
+        "namePtBr": "Alveriq Ventures",
+        "nameEn": "Alveriq Ventures",
+        "initialOfferProfileId": null
+      },
+      {
+        "id": "investor:novarven",
+        "order": 11,
+        "namePtBr": "Novarven Partners",
+        "nameEn": "Novarven Partners",
+        "initialOfferProfileId": null
+      },
+      {
+        "id": "investor:quintorel",
+        "order": 12,
+        "namePtBr": "Quintorel Capital",
+        "nameEn": "Quintorel Capital",
+        "initialOfferProfileId": null
+      },
+      {
+        "id": "investor:dravessa",
+        "order": 13,
+        "namePtBr": "Dravessa Participações",
+        "nameEn": "Dravessa Participações",
+        "initialOfferProfileId": null
+      },
+      {
+        "id": "investor:veridorn",
+        "order": 14,
+        "namePtBr": "Veridorn Investments",
+        "nameEn": "Veridorn Investments",
+        "initialOfferProfileId": null
+      },
+      {
+        "id": "investor:lorvatek",
+        "order": 15,
+        "namePtBr": "Lorvatek Holdings",
+        "nameEn": "Lorvatek Holdings",
+        "initialOfferProfileId": null
+      }
+    ]
+  }
+}

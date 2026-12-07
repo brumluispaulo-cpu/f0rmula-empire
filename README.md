@@ -2,11 +2,11 @@
 
 Manager de automobilismo estratégico para Android (nome de trabalho). Design, decisões e plano em [`docs/`](docs/).
 
-Estado atual: **DEV-003 — tema e componentes reutilizáveis** (sem gameplay), sobre DEV-001/002. Sistema visual: [`docs/SISTEMA-VISUAL.md`](docs/SISTEMA-VISUAL.md). Entregas em [`docs/entregas/`](docs/entregas/). Arquitetura e contratos: [`docs/CONTRATOS-TECNICOS.md`](docs/CONTRATOS-TECNICOS.md). Convenções: [`docs/PADROES-DE-CODIGO.md`](docs/PADROES-DE-CODIGO.md).
+Estado atual: **DEV-004 — catálogos mínimos e validação** (sem gameplay), sobre DEV-001/002/003. Catálogos: [`docs/CATALOGOS.md`](docs/CATALOGOS.md). Sistema visual: [`docs/SISTEMA-VISUAL.md`](docs/SISTEMA-VISUAL.md). Entregas em [`docs/entregas/`](docs/entregas/). Arquitetura e contratos: [`docs/CONTRATOS-TECNICOS.md`](docs/CONTRATOS-TECNICOS.md). Convenções: [`docs/PADROES-DE-CODIGO.md`](docs/PADROES-DE-CODIGO.md).
 
 ## Camadas
 
-`core/` (contratos, valores, aplicação) ← `simulation/` (RNG determinístico, relógio lógico de 500 ms). `ui/` (tema, componentes e layout responsivo) usa apenas contratos e aplicação. `modules/`, `persistence/`, `data/`, `localization/` e `assets/` estão reservados para entregas futuras. As dependências são verificadas automaticamente (`tools/dependency_checker.gd`).
+`core/` (contratos, valores, aplicação) ← `simulation/` (RNG determinístico, relógio lógico de 500 ms). `ui/` (tema, componentes e layout responsivo) usa apenas contratos e aplicação. `data/catalogs/v1/` guarda os catálogos JSON do DEV-004, lidos por `persistence/catalogs/` (adaptador somente leitura, sem saves). `modules/`, `localization/`, `assets/` e o restante de `persistence/` estão reservados para entregas futuras. As dependências são verificadas automaticamente (`tools/dependency_checker.gd`).
 
 ## Toolchain
 
@@ -29,7 +29,7 @@ godot --path . --editor        # abre o editor
 ## Testes headless
 
 ```bash
-GODOT=/caminho/do/binario tools/run_tests.sh      # importação + smoke DEV-001 + testes DEV-002
+GODOT=/caminho/do/binario tools/run_tests.sh      # importação + smoke + testes + catálogos + PCK
 # ou etapa por etapa:
 godot --headless --path . --editor --import --quit
 godot --headless --path . --script res://tests/smoke/bootstrap_test.gd   # exit 0 = sucesso

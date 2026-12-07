@@ -15,7 +15,7 @@ core/contracts/                   command, query, schema_envelope, ports/*
 core/application/      simulation/    rng_pm48271 (implementa random_source_port), logical_clock
         ^
 ui/ (contratos + aplicação)    ui/composition/ (futuro: único ponto que instancia adaptadores)
-modules/, persistence/: dependem só de core (result, domain, contracts); vazios no DEV-002
+modules/, persistence/: dependem só de core (result, domain, contracts); vazios no DEV-002 (persistence/catalogs/: leitor de catálogos do DEV-004)
 tests/, tools/: podem depender de tudo; nunca são referenciados pelo runtime
 ```
 
@@ -83,7 +83,19 @@ São definidas em `core/contracts/ports/`. Adaptadores são injetados e nunca in
 | SnapshotStorePort | `read_snapshot(slot_id: String) -> Result` | cópia do envelope | INVALID_ARGUMENT, NOT_FOUND, INVALID_STATE, NOT_IMPLEMENTED | o chamador recebe uma cópia própria |
 | RandomSourcePort | `capture_state() -> Dictionary`, `restore_state(Dictionary) -> Result`, `next_int(bound) -> Result`, `next_unit_float() -> float` | ver §7 | INVALID_ARGUMENT, NOT_IMPLEMENTED | o estado capturado é uma cópia |
 
-As implementações de produção são: leitor de catálogo no DEV-004 e armazenamento no DEV-008.
+As implementações de produção são o leitor de catálogo (DEV-004, abaixo) e o armazenamento (DEV-008).
+
+**Leitor de catálogo de produção (DEV-004)**: `persistence/catalogs/catalog_file_reader.gd`, que estende `CatalogReaderPort` sem alterar a assinatura da porta, de `Result`, de `SchemaEnvelope`, de `StableId` nem de `Money`.
+
+- **Abertura:** `open_default() -> Result` lê o manifest e os nove arquivos da allowlist em `res://data/catalogs/v1/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
+- **Falhas na abertura:** `INVALID_STATE` (arquivo ausente, corrompido ou grande demais, tipo, faixa, referência ou manifest incoerente) ou `NOT_IMPLEMENTED` (versão de esquema positiva desconhecida). Nunca há leitor parcial, e um leitor já publicado é imutável.
+- **Fonte de teste:** `open_with_source(source)` aceita uma fonte com `read_bytes(file_name, max_bytes) -> Result`. Fontes alternativas existem só em `tests/fixtures/catalogs/`, e a UI não recebe caminhos.
+- **`read_catalog(catalog_id)`:** contrato da porta, com cópia profunda própria. `INVALID_ARGUMENT` para ID inválido e `NOT_FOUND` para catálogo inexistente.
+- **Extras documentados:** `get_record(catalog_id, record_id) -> Result` (cópia; `INVALID_ARGUMENT` ou `NOT_FOUND`), `catalog_version() -> String` e `catalog_ids() -> Array[String]`. Nenhum consumidor é obrigado a usar o adaptador concreto.
+- **Diagnóstico:** `{reason, catalogId, recordId, field, file}`, sem conteúdo do arquivo.
+- **Divisão de camadas:** a validação de esquema e de referências é pura e fica em `core/domain/catalogs/`. O JSON e o IO ficam no adaptador.
+
+Formato, esquemas e conteúdo: [CATALOGOS.md](CATALOGOS.md).
 
 ## 5. IDs estáveis e envelope de esquema
 
@@ -122,7 +134,14 @@ As implementações de produção são: leitor de catálogo no DEV-004 e armazen
   Nenhuma política econômica universal foi escolhida. Juros, inflação e tetos não foram implementados.
 - **Int64** (`core/domain/values/int64.gd`): `add`, `subtract`, `multiply` e `negate` detectam overflow antes da operação, já que o `int` do GDScript transborda silenciosamente. Também há texto canônico: `to_canonical_string` e `parse_canonical_string` (sem `+`, zeros à esquerda ou `-0`; faixa estrita).
 - **Atributos contínuos**: float de dupla precisão. NaN e Inf são rejeitados nas fronteiras (dados simples). Não há arredondamento interno sem regra explícita (031B.01).
-- **Risco JSON**: o parser JSON do Godot converte números em float. Valores acima de 2^53 − 1 perdem precisão; isso foi demonstrado no teste T06 com 2^53 + 1. Valores int64 fora da faixa exata devem ser serializados como **texto decimal canônico** e validados estritamente. O schema definitivo será definido no DEV-004/008.
+- **Risco JSON**: o parser JSON do Godot converte números em float. Valores acima de 2^53 − 1 perdem precisão; isso foi demonstrado no teste T06 com 2^53 + 1. Valores int64 fora da faixa exata devem ser serializados como **texto decimal canônico** e validados estritamente.
+- **DEV-002-R02, resolvida somente para catálogos (DEV-004)**:
+  - **Decodificador:** os catálogos usam um decodificador JSON estrito próprio (`persistence/catalogs/strict_json_parser.gd`), e não `JSON.parse`. Ele rejeita chave duplicada, vírgula final, comentários, `-0`, zeros à esquerda, fração e expoente, inteiro acima de 2^53 − 1, controles crus e UTF-8 inválido.
+  - **Chaves:** são sempre String, e a fronteira lógica de catálogo rejeita chave `int` ou `StringName` sem coerção.
+  - **Inteiros pequenos:** número JSON canônico.
+  - **Dinheiro:** string decimal canônica de int64 em centavos, decodificada por `Int64.parse_canonical_string` e `Money.from_cents` e devolvida como `int`.
+  - **PlainData:** o `PlainData` genérico do DEV-002 não mudou.
+  - **Saves:** a regra de chaves e o formato **ainda não estão resolvidos para saves**, o que continua no DEV-008.
 
 ## 7. RNG determinístico — pm48271-v1
 

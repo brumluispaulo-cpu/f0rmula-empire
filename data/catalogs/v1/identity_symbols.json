@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:identity_symbols",
+    "items": [
+      {
+        "id": "symbol:chevron",
+        "order": 1,
+        "namePtBr": "Chevron",
+        "nameEn": "Chevron",
+        "geometryKey": "chevron",
+        "colorSlots": [
+          "primary",
+          "secondary"
+        ]
+      },
+      {
+        "id": "symbol:diamond",
+        "order": 2,
+        "namePtBr": "Losango",
+        "nameEn": "Diamond",
+        "geometryKey": "diamond",
+        "colorSlots": [
+          "primary",
+          "secondary"
+        ]
+      },
+      {
+        "id": "symbol:hexagon",
+        "order": 3,
+        "namePtBr": "Hexágono",
+        "nameEn": "Hexagon",
+        "geometryKey": "hexagon",
+        "colorSlots": [
+          "primary",
+          "secondary"
+        ]
+      },
+      {
+        "id": "symbol:orbit",
+        "order": 4,
+        "namePtBr": "Órbita",
+        "nameEn": "Orbit",
+        "geometryKey": "orbit",
+        "colorSlots": [
+          "primary",
+          "secondary"
+        ]
+      },
+      {
+        "id": "symbol:wing",
+        "order": 5,
+        "namePtBr": "Asa",
+        "nameEn": "Wing",
+        "geometryKey": "wing",
+        "colorSlots": [
+          "primary",
+          "secondary"
+        ]
+      },
+      {
+        "id": "symbol:bolt",
+        "order": 6,
+        "namePtBr": "Raio",
+        "nameEn": "Bolt",
+        "geometryKey": "bolt",
+        "colorSlots": [
+          "primary",
+          "secondary"
+        ]
+      },
+      {
+        "id": "symbol:shield",
+        "order": 7,
+        "namePtBr": "Escudo",
+        "nameEn": "Shield",
+        "geometryKey": "shield",
+        "colorSlots": [
+          "primary",
+          "secondary"
+        ]
+      },
+      {
+        "id": "symbol:apex",
+        "order": 8,
+        "namePtBr": "Ápice",
+        "nameEn": "Apex",
+        "geometryKey": "apex",
+        "colorSlots": [
+          "primary",
+          "secondary"
+        ]
+      }
+    ]
+  }
+}
