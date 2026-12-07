@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LAB-002 | Godot 4.7.2-stable (official)
+PASS test_circuit::test_32_poses_and_density_accuracy (1503 asserções)
+PASS test_circuit::test_distance_position_and_orientation (5 asserções)
+PASS test_circuit::test_five_sector_crossings_and_lap_seam (60 asserções)
+PASS test_circuit::test_import_export_and_generation (22 asserções)
+PASS test_circuit::test_rejects_invalid_loops_and_coordinates (9 asserções)
+PASS test_circuit::test_rejects_invalid_sectors_pits_and_files (19 asserções)
+6 testes, 0 falhas, 1618 asserções

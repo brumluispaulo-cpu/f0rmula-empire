@@ -1,0 +1,307 @@
+4.7.2.stable.official.ed1daf0bf
+== [1/3] importação headless
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "_sock == -1" is true. Returning: FAILED
+   at: _inet_open (drivers/unix/net_socket_unix.cpp:288)
+ERROR: Condition "err != OK" is true. Returning: ERR_CANT_CREATE
+   at: listen (core/io/tcp_server.cpp:56)
+Unable to open Android 'build-tools' directory.
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (3 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+ERROR: Condition "_sock == -1" is true. Returning: FAILED
+   at: _inet_open (drivers/unix/net_socket_unix.cpp:288)
+ERROR: Condition "err != OK" is true. Returning: ERR_CANT_CREATE
+   at: listen (core/io/tcp_server.cpp:56)
+== [2/3] smoke DEV-001
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[smoke] Godot 4.7.2-stable (official)
+[smoke] OK   motor é 4.7.2-stable
+[smoke] OK   nome de trabalho = Fórmula 1000
+[smoke] OK   cena principal = res://ui/boot/boot.tscn
+[smoke] OK   renderizador desktop = Compatibility
+[smoke] OK   renderizador mobile = Compatibility
+[smoke] OK   orientação = paisagem
+[smoke] OK   viewport base = 1280x720
+[smoke] OK   cena raiz carrega
+[smoke] OK   cena raiz instancia como Control
+[smoke] OK   cena raiz está na árvore
+[smoke] OK   cena expõe get_status_text()
+[smoke] OK   texto de estado = "Fórmula 1000 — DEV-001 / Fundação em desenvolvimento" (obtido: "Fórmula 1000 — DEV-001 / Fundação em desenvolvimento")
+[smoke] RESULTADO: SUCESSO
+== [3/3] testes DEV-002 (unit + integration)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[tests] Godot 4.7.2-stable (official)
+[tests] PASS test_c01_c02_session_guards::test_c01_last_valid_sequence_before_max (4 asserções)
+[tests] PASS test_c01_c02_session_guards::test_c01_sequence_at_int64_max_is_rejected_without_changes (5 asserções)
+[tests] PASS test_c01_c02_session_guards::test_c02_failed_rng_restore_blocks_session (10 asserções)
+[tests] PASS test_c01_c02_session_guards::test_c02_recovery_by_new_session_from_snapshot (4 asserções)
+[tests] PASS test_c01_c02_session_guards::test_c02_rollback_paths_all_checked (9 asserções)
+[tests] PASS test_c01_c02_session_guards::test_c02_successful_restore_keeps_session_usable (4 asserções)
+[tests] PASS test_c05_contract_integrity::test_command_fields_cannot_be_changed_after_creation (5 asserções)
+[tests] PASS test_c05_contract_integrity::test_mutating_to_registered_type_is_also_rejected (2 asserções)
+[tests] PASS test_c05_contract_integrity::test_private_payload_tampering_is_revalidated (2 asserções)
+[tests] PASS test_c05_contract_integrity::test_query_fields_protected_and_revalidated (4 asserções)
+[tests] PASS test_c05_contract_integrity::test_raw_objects_without_create_are_rejected (5 asserções)
+[tests] PASS test_c05_contract_integrity::test_validate_functions (4 asserções)
+[tests] PASS test_dev003_c01_c04::test_c01_chart_normalized_coordinates_finite (10 asserções)
+[tests] PASS test_dev003_c01_c04::test_c01_chart_preserves_original_values (3 asserções)
+[tests] PASS test_dev003_c01_c04::test_c01_chart_range_keeps_double_precision (4 asserções)
+[tests] PASS test_dev003_c01_c04::test_c01_chart_rejects_non_representable_range (4 asserções)
+[tests] PASS test_dev003_c01_c04::test_c01_progress_compares_ints_exactly (6 asserções)
+[tests] PASS test_dev003_c01_c04::test_c01_progress_mixed_non_representable_rejected (8 asserções)
+[tests] PASS test_dev003_c01_c04::test_c02_sort_icon_has_reserved_space (96 asserções)
+[tests] PASS test_dev003_c01_c04::test_c03_dialog_in_shell_uses_shell_insets (2 asserções)
+[tests] PASS test_dev003_c01_c04::test_c03_dialog_respects_safe_area_and_resizing (23 asserções)
+[tests] PASS test_dev003_c01_c04::test_c04_compact_nav_words_fit_when_nav_scrolls (28 asserções)
+[tests] PASS test_dev003_c01_c04::test_c04_nav_not_rebuilt_without_mode_change (9 asserções)
+[tests] PASS test_dev003_t03_buttons::test_disabled_never_emits_and_shows_reason (9 asserções)
+[tests] PASS test_dev003_t03_buttons::test_keyboard_activation_with_focus (3 asserções)
+[tests] PASS test_dev003_t03_buttons::test_real_mouse_click_emits_once (2 asserções)
+[tests] PASS test_dev003_t03_buttons::test_same_frame_double_activation_guard (1 asserções)
+[tests] PASS test_dev003_t03_buttons::test_touch_target_and_text_not_collapsed (4 asserções)
+[tests] PASS test_dev003_t03_buttons::test_variants_map_to_theme (3 asserções)
+[tests] PASS test_dev003_t04_cards_status::test_badge_never_color_only (11 asserções)
+[tests] PASS test_dev003_t04_cards_status::test_card_texts_and_slots (6 asserções)
+[tests] PASS test_dev003_t04_cards_status::test_content_states (10 asserções)
+[tests] PASS test_dev003_t04_cards_status::test_progress_states (36 asserções)
+[tests] PASS test_dev003_t05_form_modal::test_click_outside_does_not_confirm (3 asserções)
+[tests] PASS test_dev003_t05_form_modal::test_enter_on_initial_focus_cancels (1 asserções)
+[tests] PASS test_dev003_t05_form_modal::test_explicit_confirm_once (2 asserções)
+[tests] PASS test_dev003_t05_form_modal::test_field_edit_error_disabled (9 asserções)
+[tests] PASS test_dev003_t05_form_modal::test_initial_focus_is_cancel_and_escape_cancels (4 asserções)
+[tests] PASS test_dev003_t05_form_modal::test_keyboard_focus_is_trapped_in_dialog (2 asserções)
+[tests] PASS test_dev003_t05_form_modal::test_long_message_fits_or_scrolls (4 asserções)
+[tests] PASS test_dev003_t06_table_chart::test_chart_cases (21 asserções)
+[tests] PASS test_dev003_t06_table_chart::test_chart_draws_in_tree (2 asserções)
+[tests] PASS test_dev003_t06_table_chart::test_contained_scroll (5 asserções)
+[tests] PASS test_dev003_t06_table_chart::test_sort_is_intent_only (8 asserções)
+[tests] PASS test_dev003_t06_table_chart::test_zero_one_many_rows (6 asserções)
+[tests] PASS test_dev003_t07_responsive::test_asymmetric_safe_area (69 asserções)
+[tests] PASS test_dev003_t07_responsive::test_card_grid_columns (5 asserções)
+[tests] PASS test_dev003_t07_responsive::test_matrix_normal_profile (95 asserções)
+[tests] PASS test_dev003_t07_responsive::test_resize_switches_mode_without_duplication_or_per_frame_work (6 asserções)
+[tests] PASS test_dev003_t07_responsive::test_safe_area_conversion (9 asserções)
+[tests] PASS test_dev003_t07_responsive::test_threshold_plus_minus_one (95 asserções)
+[tests] PASS test_dev003_t08_text_language::test_demo_english_is_expanded (2 asserções)
+[tests] PASS test_dev003_t08_text_language::test_font_has_portuguese_glyphs (1 asserções)
+[tests] PASS test_dev003_t08_text_language::test_profile_change_keeps_component_state (11 asserções)
+[tests] PASS test_dev003_t08_text_language::test_profiles_and_languages_matrix (402 asserções)
+[tests] PASS test_dev003_t10_scope::test_preview_isolated_from_runtime (39 asserções)
+[tests] PASS test_dev003_t10_scope::test_ui_contains_only_scripts_no_third_party_assets (1 asserções)
+[tests] PASS test_dev003_t10_scope::test_ui_dependencies_and_purity (82 asserções)
+[tests] PASS test_dev003_t10_scope::test_visual_evidence_present (14 asserções)
+[tests] PASS test_t03_t04_command_query::test_catalog_port_contract_with_fake (5 asserções)
+[tests] PASS test_t03_t04_command_query::test_command_creation_validation (7 asserções)
+[tests] PASS test_t03_t04_command_query::test_command_payload_isolation (2 asserções)
+[tests] PASS test_t03_t04_command_query::test_dispatcher_registration (4 asserções)
+[tests] PASS test_t03_t04_command_query::test_dto_isolation_nested (5 asserções)
+[tests] PASS test_t03_t04_command_query::test_initial_state_isolation_and_validation (4 asserções)
+[tests] PASS test_t03_t04_command_query::test_invalid_commands_do_not_change_anything (10 asserções)
+[tests] PASS test_t03_t04_command_query::test_ports_base_are_not_implemented (3 asserções)
+[tests] PASS test_t03_t04_command_query::test_query_has_no_side_effects (9 asserções)
+[tests] PASS test_t03_t04_command_query::test_snapshot_port_contract_with_fake (8 asserções)
+[tests] PASS test_t03_t04_command_query::test_valid_command_changes_state_exactly_once (8 asserções)
+[tests] PASS test_t09_replay::test_batch_sizes_equivalent (4 asserções)
+[tests] PASS test_t09_replay::test_command_order_is_explicit (2 asserções)
+[tests] PASS test_t09_replay::test_different_seed_differs (1 asserções)
+[tests] PASS test_t09_replay::test_intermediate_restore_continues_identically (9 asserções)
+[tests] PASS test_t09_replay::test_invalid_record_rejected (2 asserções)
+[tests] PASS test_t09_replay::test_same_inputs_same_outputs (6 asserções)
+[tests] PASS test_t11_scope_regression::test_android_presets_preserved (13 asserções)
+[tests] PASS test_t11_scope_regression::test_boot_scene_unchanged (2 asserções)
+[tests] PASS test_t11_scope_regression::test_future_layers_have_no_business_code (5 asserções)
+[tests] PASS test_t11_scope_regression::test_no_autoloads_or_addons (2 asserções)
+[tests] PASS test_t11_scope_regression::test_no_network_or_secrets_in_sources (2 asserções)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+[tests] PASS test_c03_strict_validation::test_command_and_query_types_strict (3 asserções)
+[tests] PASS test_c03_strict_validation::test_int64_text_rejects_line_endings_and_extras (15 asserções)
+[tests] PASS test_c03_strict_validation::test_money_rejects_line_endings_and_extras (15 asserções)
+[tests] PASS test_c03_strict_validation::test_stable_id_rejects_line_endings_and_extras (13 asserções)
+SCRIPT ERROR: Invalid access to property or key 'chave_inexistente_intencional' on a base object of type 'Dictionary'.
+          at: test_error_after_passing_assertion (res://tests/fixtures/runner_probe_suite.gd:11)
+          GDScript backtrace (most recent call first):
+              [0] test_error_after_passing_assertion (res://tests/fixtures/runner_probe_suite.gd:11)
+              [1] _run_one (res://tests/support/suite_runner.gd:41)
+              [2] run_script (res://tests/support/suite_runner.gd:33)
+              [3] test_errors_do_not_leak_between_tests (res://tests/unit/test_c04_runner_errors.gd:43)
+              [4] _run_one (res://tests/support/suite_runner.gd:41)
+              [5] run_script (res://tests/support/suite_runner.gd:33)
+              [6] _initialize (res://tests/run_tests.gd:22)
+              [7] run_script (res://tests/support/suite_runner.gd:34)
+              [8] _run_one (res://tests/support/suite_runner.gd:48)
+              [9] test_profiles_and_languages_matrix (res://tests/integration/test_dev003_t08_text_language.gd:79)
+              [10] settle (res://tests/support/ui_harness.gd:36)
+SCRIPT ERROR: Out of bounds get index '5' (on base: 'Array')
+          at: test_error_before_any_assertion (res://tests/fixtures/runner_probe_suite.gd:17)
+          GDScript backtrace (most recent call first):
+              [0] test_error_before_any_assertion (res://tests/fixtures/runner_probe_suite.gd:17)
+              [1] _run_one (res://tests/support/suite_runner.gd:41)
+              [2] run_script (res://tests/support/suite_runner.gd:33)
+              [3] test_errors_do_not_leak_between_tests (res://tests/unit/test_c04_runner_errors.gd:43)
+              [4] _run_one (res://tests/support/suite_runner.gd:41)
+              [5] run_script (res://tests/support/suite_runner.gd:33)
+              [6] _initialize (res://tests/run_tests.gd:22)
+              [7] run_script (res://tests/support/suite_runner.gd:34)
+              [8] _run_one (res://tests/support/suite_runner.gd:48)
+              [9] test_profiles_and_languages_matrix (res://tests/integration/test_dev003_t08_text_language.gd:79)
+              [10] settle (res://tests/support/ui_harness.gd:36)
+ERROR: push_error intencional do autoteste do runner
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] test_push_error_after_assertion (res://tests/fixtures/runner_probe_suite.gd:23)
+       [1] _run_one (res://tests/support/suite_runner.gd:41)
+       [2] run_script (res://tests/support/suite_runner.gd:33)
+       [3] test_errors_do_not_leak_between_tests (res://tests/unit/test_c04_runner_errors.gd:43)
+       [4] _run_one (res://tests/support/suite_runner.gd:41)
+       [5] run_script (res://tests/support/suite_runner.gd:33)
+       [6] _initialize (res://tests/run_tests.gd:22)
+       [7] run_script (res://tests/support/suite_runner.gd:34)
+       [8] _run_one (res://tests/support/suite_runner.gd:48)
+       [9] test_profiles_and_languages_matrix (res://tests/integration/test_dev003_t08_text_language.gd:79)
+       [10] settle (res://tests/support/ui_harness.gd:36)
+ERROR: Attempt to open script 'res://tests/fixtures/__inexistente__.gd' resulted in error 'File not found'.
+   at: load_source_code (modules/gdscript/gdscript.cpp:1139)
+   GDScript backtrace (most recent call first):
+       [0] run_script (res://tests/support/suite_runner.gd:18)
+       [1] test_missing_suite_fails (res://tests/unit/test_c04_runner_errors.gd:51)
+       [2] _run_one (res://tests/support/suite_runner.gd:41)
+       [3] run_script (res://tests/support/suite_runner.gd:33)
+       [4] _initialize (res://tests/run_tests.gd:22)
+       [5] run_script (res://tests/support/suite_runner.gd:34)
+       [6] _run_one (res://tests/support/suite_runner.gd:48)
+       [7] test_profiles_and_languages_matrix (res://tests/integration/test_dev003_t08_text_language.gd:79)
+       [8] settle (res://tests/support/ui_harness.gd:36)
+ERROR: Failed loading resource: res://tests/fixtures/__inexistente__.gd.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] run_script (res://tests/support/suite_runner.gd:18)
+       [1] test_missing_suite_fails (res://tests/unit/test_c04_runner_errors.gd:51)
+       [2] _run_one (res://tests/support/suite_runner.gd:41)
+       [3] run_script (res://tests/support/suite_runner.gd:33)
+       [4] _initialize (res://tests/run_tests.gd:22)
+       [5] run_script (res://tests/support/suite_runner.gd:34)
+       [6] _run_one (res://tests/support/suite_runner.gd:48)
+       [7] test_profiles_and_languages_matrix (res://tests/integration/test_dev003_t08_text_language.gd:79)
+       [8] settle (res://tests/support/ui_harness.gd:36)
+[tests] (os SCRIPT ERROR a seguir são intencionais: autoteste do runner, C04)
+SCRIPT ERROR: Invalid access to property or key 'chave_inexistente_intencional' on a base object of type 'Dictionary'.
+          at: test_error_after_passing_assertion (res://tests/fixtures/runner_probe_suite.gd:11)
+          GDScript backtrace (most recent call first):
+              [0] test_error_after_passing_assertion (res://tests/fixtures/runner_probe_suite.gd:11)
+              [1] _run_one (res://tests/support/suite_runner.gd:41)
+              [2] run_script (res://tests/support/suite_runner.gd:33)
+              [3] test_runtime_errors_fail_the_test (res://tests/unit/test_c04_runner_errors.gd:26)
+              [4] _run_one (res://tests/support/suite_runner.gd:41)
+              [5] run_script (res://tests/support/suite_runner.gd:33)
+              [6] _initialize (res://tests/run_tests.gd:22)
+              [7] run_script (res://tests/support/suite_runner.gd:34)
+              [8] _run_one (res://tests/support/suite_runner.gd:48)
+              [9] test_profiles_and_languages_matrix (res://tests/integration/test_dev003_t08_text_language.gd:79)
+              [10] settle (res://tests/support/ui_harness.gd:36)
+SCRIPT ERROR: Out of bounds get index '5' (on base: 'Array')
+          at: test_error_before_any_assertion (res://tests/fixtures/runner_probe_suite.gd:17)
+          GDScript backtrace (most recent call first):
+              [0] test_error_before_any_assertion (res://tests/fixtures/runner_probe_suite.gd:17)
+              [1] _run_one (res://tests/support/suite_runner.gd:41)
+              [2] run_script (res://tests/support/suite_runner.gd:33)
+              [3] test_runtime_errors_fail_the_test (res://tests/unit/test_c04_runner_errors.gd:26)
+              [4] _run_one (res://tests/support/suite_runner.gd:41)
+              [5] run_script (res://tests/support/suite_runner.gd:33)
+              [6] _initialize (res://tests/run_tests.gd:22)
+              [7] run_script (res://tests/support/suite_runner.gd:34)
+              [8] _run_one (res://tests/support/suite_runner.gd:48)
+              [9] test_profiles_and_languages_matrix (res://tests/integration/test_dev003_t08_text_language.gd:79)
+              [10] settle (res://tests/support/ui_harness.gd:36)
+ERROR: push_error intencional do autoteste do runner
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] test_push_error_after_assertion (res://tests/fixtures/runner_probe_suite.gd:23)
+       [1] _run_one (res://tests/support/suite_runner.gd:41)
+       [2] run_script (res://tests/support/suite_runner.gd:33)
+       [3] test_runtime_errors_fail_the_test (res://tests/unit/test_c04_runner_errors.gd:26)
+       [4] _run_one (res://tests/support/suite_runner.gd:41)
+       [5] run_script (res://tests/support/suite_runner.gd:33)
+       [6] _initialize (res://tests/run_tests.gd:22)
+       [7] run_script (res://tests/support/suite_runner.gd:34)
+       [8] _run_one (res://tests/support/suite_runner.gd:48)
+       [9] test_profiles_and_languages_matrix (res://tests/integration/test_dev003_t08_text_language.gd:79)
+       [10] settle (res://tests/support/ui_harness.gd:36)
+[tests] PASS test_c04_runner_errors::test_errors_do_not_leak_between_tests (1 asserções)
+[tests] PASS test_c04_runner_errors::test_missing_suite_fails (2 asserções)
+[tests] PASS test_c04_runner_errors::test_runtime_errors_fail_the_test (8 asserções)
+[tests] PASS test_dev003_t02_theme::test_components_do_not_mutate_shared_theme (3 asserções)
+[tests] PASS test_dev003_t02_theme::test_contrast_formula_and_spec_values (6 asserções)
+[tests] PASS test_dev003_t02_theme::test_font_profiles (25 asserções)
+[tests] PASS test_dev003_t02_theme::test_normative_palette_exact (6 asserções)
+[tests] PASS test_dev003_t02_theme::test_profile_change_is_local_and_inherited (4 asserções)
+[tests] PASS test_dev003_t02_theme::test_real_pairs_meet_thresholds (33 asserções)
+[tests] PASS test_dev003_t02_theme::test_theme_cache_and_invalid_profile (3 asserções)
+[tests] PASS test_dev003_t02_theme::test_theme_uses_palette (13 asserções)
+[tests] PASS test_t02_dependencies::test_core_and_simulation_are_scanned (1 asserções)
+[tests] PASS test_t02_dependencies::test_detects_application_to_simulation (1 asserções)
+[tests] PASS test_t02_dependencies::test_detects_cycle (1 asserções)
+[tests] PASS test_t02_dependencies::test_detects_forbidden_api (1 asserções)
+[tests] PASS test_t02_dependencies::test_detects_forbidden_layer_dependency (2 asserções)
+[tests] PASS test_t02_dependencies::test_detects_missing_reference (1 asserções)
+[tests] PASS test_t02_dependencies::test_detects_module_to_module_and_runtime_to_tests (1 asserções)
+[tests] PASS test_t02_dependencies::test_project_has_no_violations (2 asserções)
+[tests] PASS test_t05_ids_envelope::test_envelope_invalid_versions (11 asserções)
+[tests] PASS test_t05_ids_envelope::test_envelope_valid (4 asserções)
+[tests] PASS test_t05_ids_envelope::test_id_comparison_is_exact_and_case_sensitive (5 asserções)
+[tests] PASS test_t05_ids_envelope::test_identity_survives_display_name_change (4 asserções)
+[tests] PASS test_t05_ids_envelope::test_invalid_ids_rejected (17 asserções)
+[tests] PASS test_t05_ids_envelope::test_rejected_envelope_is_not_modified (1 asserções)
+[tests] PASS test_t05_ids_envelope::test_valid_ids (6 asserções)
+[tests] PASS test_t06_money::test_add_subtract_overflow (12 asserções)
+[tests] PASS test_t06_money::test_format_round_trip (25 asserções)
+[tests] PASS test_t06_money::test_from_cents (7 asserções)
+[tests] PASS test_t06_money::test_int64_multiply_limits (11 asserções)
+[tests] PASS test_t06_money::test_int64_textual_preservation (20 asserções)
+[tests] PASS test_t06_money::test_parse_exact_conversions (26 asserções)
+[tests] PASS test_t06_money::test_parse_overflow (3 asserções)
+[tests] PASS test_t06_money::test_parse_rejects_invalid (15 asserções)
+[tests] PASS test_t06_money::test_ratio_errors (6 asserções)
+[tests] PASS test_t06_money::test_ratio_rounding_negative (18 asserções)
+[tests] PASS test_t06_money::test_ratio_rounding_positive (18 asserções)
+[tests] PASS test_t07_rng::test_bounds_inclusive (104 asserções)
+[tests] PASS test_t07_rng::test_capture_restore (4 asserções)
+[tests] PASS test_t07_rng::test_golden_vector_seed_1 (2 asserções)
+[tests] PASS test_t07_rng::test_invalid_bound_does_not_mutate (7 asserções)
+[tests] PASS test_t07_rng::test_rejection_sampling_discards_biased_tail (5 asserções)
+[tests] PASS test_t07_rng::test_restore_invalid_does_not_mutate (9 asserções)
+[tests] PASS test_t07_rng::test_same_seed_same_sequence (3 asserções)
+[tests] PASS test_t07_rng::test_seed_limits (10 asserções)
+[tests] PASS test_t07_rng::test_unit_float_range (5 asserções)
+[tests] PASS test_t08_logical_clock::test_batches_are_equivalent (2 asserções)
+[tests] PASS test_t08_logical_clock::test_invalid_inputs_do_not_change (6 asserções)
+[tests] PASS test_t08_logical_clock::test_overflow_rejected (7 asserções)
+[tests] PASS test_t08_logical_clock::test_pause_generates_no_ticks (4 asserções)
+[tests] PASS test_t08_logical_clock::test_restore_validation (6 asserções)
+[tests] PASS test_t08_logical_clock::test_tick_is_500_ms (9 asserções)
+[tests] PASS test_t08_logical_clock::test_zero_ticks_is_noop (2 asserções)
+[tests] RESUMO: 21 arquivos, 138 testes, 138 aprovados, 0 falhos, 1901 asserções, 0 erros fora de testes, 0 avisos
+[tests] RESULTADO: SUCESSO
+== tools/run_tests.sh: SUCESSO
