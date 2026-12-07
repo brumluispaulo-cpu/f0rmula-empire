@@ -1035,6 +1035,41 @@ EOF2
 	else
 		echo "[android-tests] F1000_TEST_APK não definido: casos com APK real PULADOS"
 	fi
+	# TEC-002: APK real da prévia (F1000_TEST_PREVIEW_APK) e verificações cruzadas.
+	if [ -n "${F1000_TEST_PREVIEW_APK:-}" ]; then
+		begin "integração TEC-002: APK real da prévia conforme no perfil tec002-preview"
+		F1000_BUILD_PROFILE=tec002-preview ireal "$TMP/o" "$V" "$F1000_TEST_PREVIEW_APK"
+		check "saída 0" eq "$RC" 0
+		check "CONFORME" has "$TMP/o" "RESULTADO: CONFORME"
+		check "pacote da prévia" has "$TMP/o" "OK       pacote: dev.formula1000.tec002preview"
+		check "prévia presente" has "$TMP/o" "OK       prévia: res://preview/tec002_dev006/preview_main.tscn presente"
+		check "feature no project.binary" has "$TMP/o" "OK       feature: tec002_preview"
+
+		begin "integração TEC-002: APK da prévia recusado no perfil oficial (bootstrap)"
+		F1000_BUILD_PROFILE='' ireal "$TMP/o" "$V" "$F1000_TEST_PREVIEW_APK"
+		check "saída 1" eq "$RC" 1
+		check "pacote recusado" has "$TMP/o" 'FALHA    pacote: "dev.formula1000.tec002preview"'
+
+		begin "integração TEC-002: APK do bootstrap recusado no perfil tec002-preview"
+		if [ -n "${F1000_TEST_APK:-}" ]; then
+			F1000_BUILD_PROFILE=tec002-preview ireal "$TMP/o" "$V" "$F1000_TEST_APK"
+			check "saída 1" eq "$RC" 1
+			check "pacote recusado" has "$TMP/o" 'FALHA    pacote: "dev.formula1000.bootstrap"'
+			check "prévia ausente" has "$TMP/o" "FALHA    prévia: res://preview/tec002_dev006/preview_main.tscn ausente"
+			check "feature ausente" has "$TMP/o" "FALHA    feature: tec002_preview ausente"
+		fi
+
+		begin "integração TEC-002: APK da prévia com os testes da prévia injetados é recusado"
+		mkdir -p "$TMP/pt/assets/preview/tec002_dev006/tests"
+		cp "$F1000_TEST_PREVIEW_APK" "$TMP/pt.apk"
+		printf 'x' >"$TMP/pt/assets/preview/tec002_dev006/tests/injetado.gd"
+		(cd "$TMP/pt" && zip -q "$TMP/pt.apk" assets/preview/tec002_dev006/tests/injetado.gd)
+		F1000_BUILD_PROFILE=tec002-preview ireal "$TMP/o" "$V" "$TMP/pt.apk"
+		check "saída 1" eq "$RC" 1
+		check "testes da prévia recusados" has "$TMP/o" "FALHA    prévia: testes da prévia dentro do APK"
+	else
+		echo "[android-tests] F1000_TEST_PREVIEW_APK não definido: casos TEC-002 com APK real PULADOS"
+	fi
 	[ -x "$BT/apksigner" ] || echo "[android-tests] build-tools reais ausentes"
 else
 	echo "[android-tests] parte 2 (integração com SDK real) PULADA: defina F1000_ANDROID_INTEGRATION=1"

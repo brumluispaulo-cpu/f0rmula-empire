@@ -117,6 +117,17 @@ func test_safe_area_respected(t) -> void:
 	h.dispose()
 
 
+func test_insets_before_entering_tree(t) -> void:
+	var h = Harness.create(Vector2i(1280, 720))
+	var p = PreviewScene.instantiate()
+	p.set_insets_override(SafeArea.from_logical(30, 10, 20, 5))  # antes de _ready: sem erro
+	h.host.add_child(p)
+	await h.settle(6)
+	t.eq(p.safe_margin.get_theme_constant("margin_left"), 30, "margem guardada aplicada no _ready")
+	t.eq(p.safe_margin.get_theme_constant("margin_top"), 10, "margem superior aplicada")
+	h.dispose()
+
+
 func test_configuration_isolated(t) -> void:
 	t.eq(ProjectSettings.get_setting("application/run/main_scene"), "res://ui/boot/boot.tscn", "sem a feature, a cena principal continua o boot")
 	var proj := FileAccess.get_file_as_string("res://project.godot")

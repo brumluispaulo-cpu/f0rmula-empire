@@ -62,6 +62,8 @@ func set_insets_override(insets: Dictionary) -> void:
 
 
 func _apply_insets() -> void:
+	if safe_margin == null:
+		return  # ainda não montada: _ready aplica a margem guardada
 	var m: Dictionary = _insets_override if _insets_override != null else SafeArea.from_display()
 	for side in ["left", "top", "right", "bottom"]:
 		safe_margin.add_theme_constant_override("margin_" + side, int(ceil(float(m[side]))))
