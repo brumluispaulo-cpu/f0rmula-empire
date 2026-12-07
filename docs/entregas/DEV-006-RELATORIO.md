@@ -1,6 +1,6 @@
 # DEV-006 — Relatório de entrega: Criação da equipe
 
-Status: C01 e C02 APROVADAS (rodada 2); RESÍDUO DE C03 CORRIGIDO (§13) — aguardando auditoria do ChatGPT | Alvo: v0.1.0 | Data: 07/12/2026
+Status: **APROVADO TECNICAMENTE** (auditoria ChatGPT, rodada 3, SHA `1e43f21`; ver [DEV-006-AUDITORIA.md](DEV-006-AUDITORIA.md)) — merge autorizado pelo criador após o CI documental final | Alvo: v0.1.0 | Data: 07/12/2026
 Branch: `dev/006-team-creation` | Base: `main` @ `f4955ad` (especificação integrada; PR nº 17) | Executor: Claude
 
 ## 1. Resumo
@@ -392,3 +392,13 @@ Uma guarda extra em `_render` resultou em mutante equivalente (já coberta pelas
 **REF-001:** `code-review` e `ux-review`, lidos como texto. Confirmaram que só a ação de recuperação fica ativa durante a falha, com motivo textual. O SHA-256 do zip não foi reconferido.
 
 **Preservado:** C01, C02, R-DEV006-01/02/03 e as pendências do DEV-008 e do DEV-010. O CI no SHA final está registrado no PR.
+
+## 14. Aprovação técnica final
+
+A auditoria do ChatGPT, rodada 3 ([comentário 7497285123](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/19#issuecomment-7497285123)), **aprovou tecnicamente** o DEV-006 no SHA `1e43f210d8aaa5ed846d4c1f3d6942bfc51417e5`, com o CI do PR 47925882899 em success.
+
+- C01, C02 e C03 foram aceitas.
+- O criador autorizou o merge após o CI documental final, sem novas alterações de código.
+- O parecer, as ressalvas e as pendências preservadas estão em [DEV-006-AUDITORIA.md](DEV-006-AUDITORIA.md).
+- Os limites da política Unicode, R-DEV006-01/02/03, o DEV-008, o DEV-010 e as pendências Android seguem abertos.
+- O DEV-007 só começa depois da especificação própria.
