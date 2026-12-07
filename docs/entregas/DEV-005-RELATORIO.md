@@ -1,6 +1,6 @@
 # DEV-005 — Relatório de entrega: Estado central da carreira
 
-Status: CORREÇÕES DEV-005-C01 a C03 IMPLEMENTADAS — aguardando segunda auditoria técnica | Alvo: v0.1.0 | Data: 07/12/2026
+Status: APROVADO TECNICAMENTE (2ª auditoria, SHA `e70a683`) — parecer em [DEV-005-AUDITORIA.md](DEV-005-AUDITORIA.md) | Alvo: v0.1.0 | Data: 07/12/2026
 
 > As seções 1–12 descrevem a entrega auditada (SHA `816368e`). As correções da 1ª auditoria estão na §13, que prevalece onde houver diferença (contagens, contratos e pendências).
 Branch: `dev/005-career-state` | Base: `main` @ `9d0a78a` (especificação integrada; PR nº 11) | Executor: Claude
@@ -403,4 +403,13 @@ Todos os arquivos foram restaurados e a suíte voltou a 298/298.
   - R-DEV003-01 a 04;
   - R-DEV004-01 a 05.
 - **Ambiente:** os links `/probe.log` e `/probe2.log` (para `/dev/full`) ficaram na raiz do contêiner efêmero desta sessão, criados pela tentativa intermediária do teste e pela sondagem do `OS.execute`. Não está no repositório.
+
+### 13.10 Resultado da 2ª auditoria
+
+- **Resultado:** **aprovado tecnicamente no escopo DEV-005** no SHA `e70a683` ([comentário 7489030033](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/14#issuecomment-7489030033)). Registro completo em [DEV-005-AUDITORIA.md](DEV-005-AUDITORIA.md).
+- **Correções:** C01, C02 e C03 aceitas, além da exceção do DEV-003-T10 restrita ao caminho exato.
+- **Nova pendência futura, não implementada:** **R-DEV005-03**, igualdade estrutural com tipos exatos da captura de RNG e cópia defensiva da captura anterior em portas defeituosas.
+- **Ressalva:** a proteção contra acidentes não é sandbox.
+- **Pendências preservadas:** R-DEV005-01 e 02 e as demais da tabela da auditoria.
+- **Escopo do commit seguinte:** é exclusivamente documental.
 
