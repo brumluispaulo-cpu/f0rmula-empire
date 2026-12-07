@@ -3,7 +3,7 @@
 **Status:** IMPLEMENTADO, aguardando auditoria técnica do ChatGPT.
 **Entrega:** TEC-001 (linha técnica independente).
 **Data:** 07/12/2026.
-**Branch:** `tech/001-android-build`. **PR:** a registrar.
+**Branch:** `tech/001-android-build`. **PR:** nº 15.
 **Base:** `main` @ `f5d7b13352fa63e5e2623bd9a77bd230f449146e`, merge do PR nº 9; CI da `main` verde, run 47814048671.
 **Executor:** Claude (Claude Code, sessão na nuvem).
 **Pendência tratada:** DEV-001-P01, exportação Android com Gradle e minSdk 29 ([DEV-001-AUDITORIA.md](../entregas/DEV-001-AUDITORIA.md)).
