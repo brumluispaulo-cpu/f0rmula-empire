@@ -1,6 +1,7 @@
 # DEV-002 — Relatório de implementação
 
-Status: **CORREÇÕES C01–C05 IMPLEMENTADAS — aguardando nova auditoria técnica** | Alvo: v0.1.0 | Data: 06/12/2026
+Status: **APROVADO TECNICAMENTE** na 2ª auditoria do ChatGPT (commit auditado `f696058`, parecer em [DEV-002-AUDITORIA.md](DEV-002-AUDITORIA.md)) | Alvo: v0.1.0 | Data: 06/12/2026
+Status anteriores: IMPLEMENTADO (`7d271e4`) → CORREÇÕES SOLICITADAS (1ª auditoria) → CORREÇÕES C01–C05 IMPLEMENTADAS (`f696058`)
 Histórico: entrega original `7d271e4` → auditoria do ChatGPT (correções solicitadas, merge não autorizado) → correções nesta mesma branch e PR (§13). As seções 1–12 registram a entrega original e foram mantidas.
 Branch: `dev/002-modular-architecture` | Base: `main` @ `286f74a5e52c361c96369063a35b5d027e71d365` (merge do PR nº 2, especificação DEV-002)
 Executor: Claude | Especificação: [DEV-002.md](DEV-002.md) rev. 1.0
@@ -233,7 +234,25 @@ O GDD, os parâmetros, os requisitos Android, a arquitetura, a cena DEV-001, os 
 - **Recursos usados**: skill `code-review`, agente `godot-gdscript-specialist` e `engine-reference/godot`. Referência fixada: CCGS 1.3.0, SHA-256 `4e948fecedb11816dfa43b28b09730d2c9ab173c120dd510000de293faaadfd9`.
 - **Conferência com a documentação oficial**: o comportamento de `assert` (só em builds de debug) foi conferido na documentação oficial do Godot. A API `Logger` foi verificada empiricamente no 4.7.2.
 - **Achados**: registrados no PR nº 3, no comentário da revisão complementar. A parte A confirmou C01–C05 por reprodução. A parte B trouxe as observações novas R01–R07: desempenho das cópias de estado (medir no DEV-005), chaves int em JSON (DEV-004/008), `assert` como guarda, RNG no contexto do manipulador, formas dinâmicas no verificador, tamanho de funções e `@abstract`.
-- **Recomendações aplicadas**: nenhuma das R01–R07, por estarem fora do escopo autorizado. Aguardam decisão.
+- **Recomendações aplicadas**: nenhuma das R01–R07, por estarem fora do escopo autorizado. A decisão da auditoria, com prazos, está em §14.
 - **Desvio do roteiro da skill**: o revisor de motor independente (subagente) não foi iniciado. A independência é garantida pela auditoria do ChatGPT.
 - **Escopo**: a revisão não substitui a auditoria do ChatGPT.
+
+## 14. Parecer final e encaminhamentos
+
+A 2ª auditoria do ChatGPT **aprovou tecnicamente** o DEV-002 no commit `f696058`: 83/83 testes, 632 asserções, smoke 12/12, CI aprovado, C01–C05 aceitas e escopo preservado. O parecer completo está em [DEV-002-AUDITORIA.md](DEV-002-AUDITORIA.md).
+
+Encaminhamentos das observações da revisão complementar. **Nenhuma foi implementada nesta entrega.**
+
+| ID | Encaminhamento | Prazo |
+| --- | --- | --- |
+| R01 | Medir desempenho (cópias de estado) contra o 029F.07 | DEV-005 |
+| R02 | Resolver compatibilidade JSON (chaves `int`/`StringName`) | DEV-004 e DEV-008 |
+| R03 | Eliminar dependência de `assert` em validações de produção | Até DEV-005 |
+| R04 | Proteger o consumo do RNG pelos manipuladores | DEV-005 |
+| R05 | Aprimorar o verificador de dependências (formas dinâmicas) | DEV-005 |
+| R06 | Tamanho e complexidade de funções | Melhoria contínua |
+| R07 | `@abstract` nas portas | Avaliação futura, sem obrigatoriedade |
+
+As pendências P01–P06 do DEV-001 continuam preservadas (§11).
 
