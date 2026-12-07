@@ -29,7 +29,14 @@ static func catalog_data() -> Result:
 		var read := reader.read_catalog("catalog:" + name)
 		if not read.is_ok:
 			return read
-		data[name] = read.value["payload"]["items"]
+		var items: Array = read.value["payload"]["items"]
+		for row in items:
+			var records: Array = row.get("categoryReferences", [row])
+			for record in records:
+				for field in record:
+					if field.ends_with("Cents") and (record[field] < 0 or record[field] > 25_000_000_000):
+						return Result.failure(Result.OVERFLOW, {"reason": "catalog_money_outside_lab_domain", "field": field})
+		data[name] = items
 	return Result.success(data)
 
 

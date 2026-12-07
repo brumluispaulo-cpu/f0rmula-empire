@@ -8,8 +8,8 @@ const Rules := preload("res://tests/experiments/economic_balance/economic_rules.
 
 const COLUMNS := ["investment", "sponsor", "tv", "race_prize", "championship", "investor_bonus",
 	"construction", "maintenance", "staff_in", "staff_out", "pilot_pay", "gp",
-	"project", "investor_fine", "interest", "loan_in", "principal_due", "principal_paid", "interest_paid", "paid"]
-const IN_CAP := ["staff_in", "gp", "project"]
+	"project", "components", "extra_staff", "external", "investor_fine", "interest", "loan_in", "principal_due", "principal_paid", "interest_paid", "paid"]
+const IN_CAP := ["staff_in", "gp", "project", "components", "extra_staff", "external"]
 
 var cash := 0
 var consumed := 0
@@ -53,21 +53,37 @@ func due(kind: String, amount: int, day: int, note: Dictionary = {}) -> Result:
 	return Result.success()
 
 
-func settle() -> void:
+func settle() -> Result:
+	var remaining := mini(cash, _overdue)
+	if remaining == 0:
+		return Result.success()
+	var totals := {"paid": remaining, "principal_paid": 0, "interest_paid": 0}
+	for bill in obligations:
+		if remaining == 0:
+			break
+		var paid := mini(remaining, bill["amount"])
+		remaining -= paid
+		if bill["kind"] == "principal_due":
+			totals["principal_paid"] += paid
+		elif bill["kind"] == "interest":
+			totals["interest_paid"] += paid
+	for field in totals:
+		var checked := Int64.add(flows.get(field, 0), totals[field])
+		if not checked.is_ok:
+			return checked
+		totals[field] = checked.value
 	while cash > 0 and not obligations.is_empty():
 		var bill := obligations[0]
 		var paid := mini(cash, bill["amount"])
 		cash -= paid
 		_overdue -= paid
 		bill["amount"] -= paid
-		flows["paid"] = flows.get("paid", 0) + paid
 		if bill["kind"] == "principal_due":
 			bill["note"]["overdue"] -= paid
-			flows["principal_paid"] = flows.get("principal_paid", 0) + paid
-		if bill["kind"] == "interest":
-			flows["interest_paid"] = flows.get("interest_paid", 0) + paid
 		if bill["amount"] == 0:
 			obligations.pop_front()
+	flows.merge(totals, true)
+	return Result.success()
 
 
 func overdue() -> int:

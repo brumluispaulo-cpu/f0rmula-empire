@@ -15,7 +15,9 @@ const DISCOUNT_SCALE := 100_000_000
 ## Somente para quantias do cenário limitadas pelo orquestrador.
 static func ratio(amount: int, numerator: int, denominator: int = 100) -> int:
 	var result := Money.apply_ratio(amount, numerator, denominator, ROUND)
-	assert(result.is_ok, "proporção monetária fora da faixa do laboratório")
+	if not result.is_ok:
+		push_error("proporção monetária fora da faixa: " + result.code)
+		return 0
 	return result.value
 
 
@@ -27,7 +29,7 @@ static func investor_adjustment(annual: int, target: int, position: int) -> int:
 
 
 static func championship(top: int, last: int, grid: int, position: int) -> int:
-	return top - ratio(top - last, position - 1, grid - 1)
+	return last + ratio(top - last, grid - position, grid - 1)
 
 
 static func credit_limit(guaranteed: int) -> int:
@@ -58,10 +60,11 @@ static func payment(principal: int, months: int) -> Result:
 	return Result.success(maxi(1, whole * DISCOUNT_SCALE + ratio(remainder, DISCOUNT_SCALE, annuity)))
 
 
-static func loan(principal: int, months: int) -> Dictionary:
+static func loan(principal: int, months: int) -> Result:
 	var fixed := payment(principal, months)
-	assert(fixed.is_ok)
-	return {"scheduled": principal, "overdue": 0, "months": months, "fixed": fixed.value}
+	if not fixed.is_ok:
+		return fixed
+	return Result.success({"scheduled": principal, "overdue": 0, "months": months, "fixed": fixed.value})
 
 
 ## O principal vencido continua no saldo até o caixa quitar a obrigação.

@@ -1,5 +1,7 @@
 # LAB-003 — Balanceamento econômico experimental
 
+A segunda rodada está documentada no fim deste relatório. Os resultados, gráficos e CSVs da primeira rodada foram preservados integralmente para comparação.
+
 Execução em 7 de dezembro de 2026 a partir da `main` `f5d7b13352fa63e5e2623bd9a77bd230f449146e`, com [CI da base aprovado](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/actions/runs/47814048671). A implementação e as evidências estão em [tests/experiments/economic_balance](../../tests/experiments/economic_balance/). F2000 e F1000 são cenários financeiros isolados, com a infraestrutura mínima da categoria comprada com o contrato selecionado.
 
 ## Fontes e tratamento contábil
@@ -55,7 +57,7 @@ Os CSVs versionados usam gzip. `gzip -dc ARQUIVO.csv.gz` devolve o CSV original.
 
 Nas linhas mensais e anuais, `opening_cash`, `cash`, `debt`, `overdue`, `facility_assets`, capacidades de investimento e consumos/reservas de teto são posições. As colunas de receita, despesa, pagamentos e principal são fluxos do período. `paid` inclui todo pagamento de obrigação, inclusive principal. `year/month/day` localizam o corte. A posição de construtores é registrada apenas ao concluir o ano. `goal_state` vale 1 para meta cumprida, −1 para meta descumprida e 0 até a avaliação ou na ausência de contrato. `expired_day` é −1 até a expiração. Nos checkpoints posteriores à expiração, mantém-se o último estado. Valores de caixa são nominais.
 
-## Resultados do cenário-base
+## Resultados históricos do cenário-base (rodada 1)
 
 Foram concluídas 1.050 trajetórias experimentais em 96,7 s de processamento e escrita. A análise conferiu 180.000 registros mensais da base, 25.203 registros anuais e 1.800 checkpoints. Conferiu também conservação de caixa, principal e obrigações por período, compatibilidade dos totais mensais com os anuais e respeito ao teto com reserva. Os 7 testes automatizados passaram com 475 asserções. Uma segunda execução produziu os três CSVs idênticos byte a byte no mesmo ambiente.
 
@@ -97,7 +99,7 @@ No ano 10, o caixa mediano abaixo é o da F3000, em US$ milhões. Metas e expira
 | Experiente | 167,46 | 137 / 284 | 0 / 30 |
 | Especialista | 164,71 | 179 / 289 | 3 / 30 |
 
-## Sensibilidade e insolvência
+## Sensibilidade e insolvência históricas (rodada 1)
 
 Medianas da **diferença pareada de caixa** no ano 10 em US$ milhões nominais. Cada célula compara 50 sementes com as correspondentes da base. O choque combinado usa ausência de patrocínios e de novas ofertas de investidor depois do contrato inicial.
 
@@ -120,3 +122,79 @@ O choque exercitou crédito em 25 trajetórias, com os três prazos representado
 2. Calibrar uma cesta operacional representativa por categoria, incluindo componentes e piloto, e medir caixa livre depois de compromissos anuais. O uso observado do teto no cenário-base indica baixa pressão neste recorte. A margem potencial de expansão depende das despesas ainda ausentes.
 3. Reavaliar o cumprimento de metas depois de relacionar gastos, qualidade e resultados esportivos. O efeito sintético da estratégia é direto no escore. Avaliar estratégia de custos e qualidade esportiva em fatores independentes.
 4. Modelar frequência e duração de choques comerciais plausíveis, saídas ao fim de contratos, capacidade bancária, quitação e caminhos de recuperação. Avaliar também reestruturação nas categorias superiores, sem usar as expirações do laboratório como previsão de rebaixamento.
+
+## Segunda rodada de auditoria
+
+O [parecer da primeira rodada](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/13#issuecomment-7487165401) foi emitido sobre `e50ddfdcf94b137aa345c5098debf81defecdfcd`, criado da base `f5d7b13`. A base atual do PR é `9d0a78a421918d72885ea868a2e5f50331099d15`. A diferença entre as bases contém somente a especificação documental do DEV-005. A validação econômica usou Godot 4.7.2 estável no Linux x86-64 em AMD EPYC 9V74. O [CI final](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/13/checks) executa a regressão padrão. O LAB específico roda pelos comandos abaixo.
+
+### C01 — Integridade contábil e limites
+
+A liquidação calcula e verifica os acumulados do período antes de alterar caixa, fila ou principal. O teste paga `INT64_MAX`, recebe um centavo em outra rubrica e tenta uma segunda liquidação. Ela devolve `OVERFLOW` com o centavo ainda em caixa e a segunda obrigação intacta. Crédito, registro da obrigação e a criação de empréstimo devolvem falhas explícitas. A trajetória interrompe a bateria em erro contábil. A bateria escreve em arquivos temporários e os publica após as verificações, incluindo erros de execução no Godot. O teste da bateria injeta configuração inválida e comprova saída 1 sem CSV final.
+
+O domínio do laboratório é fechado aos dados validados do catálogo atual com campo monetário atômico de até 25 bilhões de centavos, cinco políticas declaradas, 100 temporadas, sementes que comportam o deslocamento do segundo fluxo e hipóteses com tipo e faixa definidos em código. Probabilidades ficam entre 0 e 100, prazos de contrato entre 1 e 5, custo opcional em até 200% da referência, demanda em até 95% do teto e os níveis da obra hipotética em até 3. O limite de principal por contrato é de 1 trilhão de centavos.
+
+Para a prova dos intermediários, o maior índice até o ano 100 é inferior a 20 milhões na escala de 1 milhão. O campo monetário atômico multiplicado por esse índice fica abaixo de `5 × 10^17`. O maior multiplicador de nível aplicado a um custo de construção no cenário é 100%, pois os únicos níveis construídos são 1–3. O maior teto anual indexado fica abaixo de `4 × 10^11` centavos. Demanda de projeto e cesta é calculada com denominador de 10.000 e permanece abaixo de dois tetos por ano. Pelas tabelas reais, o total anual de aporte, bônus, patrocínios, transmissão e prêmios fica abaixo de `2 × 10^12`; há no máximo quatro originações no mês de projeto, cada uma limitada pelo menor entre 30% anual agregado e a lacuna do gasto. Mesmo usando `6 × 10^12` como limite conservador de entradas por temporada, o caixa e os acumulados em 100 temporadas ficam abaixo de `6 × 10^14`. O cálculo de caixa real decompõe quociente e resto antes de multiplicar por 1 milhão. Na anuidade, o resto é inferior a 36 vezes a escala de `10^8`, e o produto correspondente fica abaixo de `3,6 × 10^17`. A verificação de proporções emite erro de execução se alguma hipótese escapar desses limites.
+
+O analista recusa `python -O` e confere continuidade dos períodos, conservação de caixa, dívida e obrigações, limite do teto, identidade e unicidade dos checkpoints, cobertura da matriz pareada e correspondência dos checkpoints com o ano concluído ou terminal. O CSV de grupos expõe caixa nominal e real, pico de teto, bloqueios, dívida e expiração por categoria, investidor e estratégia.
+
+### C02 — Reservas, obras e arredondamento
+
+A contratação passa a recalcular o colchão incluindo as novas parcelas, e a liquidação antecipada libera apenas serviço já eliminado. Cada gasto opcional atualiza a margem antes do próximo. Uma obra opcional precisa cobrir preço e aumento no colchão de manutenção e folha. A compra inicial verifica o total das quatro instalações antes de começar, com o aporte disponível antes da transmissão. Uma obra só entra no patrimônio após o pagamento integral. O teste combina gasto regulado, uma segunda despesa e uma obra no mesmo mês.
+
+O prazo de recuperação continua contando a idade da **obrigação mais antiga ainda aberta**. Assim, quitar a mais antiga e manter outra aberta pode deslocar a data-limite. Um relógio contínuo de inadimplência seria outra hipótese a avaliar. Na premiação linear, o empate de meio centavo arredonda o valor final para cima, o que equivale a somar o acréscimo arredondado ao prêmio mínimo. O teste cobre o meio centavo e as duas extremidades.
+
+### C03 — Sensibilidade de custos
+
+Os cenários de 60%, 80% e 95% são **metas de demanda regulada** para o ano. O motor subtrai o consumo incorrido e a reserva compulsória antes de pedir despesas opcionais. Caixa, novas parcelas e teto podem bloquear parte dessa demanda. A cesta isolada pede componentes (12% do teto), folha adicional de engenharia/operação (5%) e serviços externos (3%) como despesas opcionais e reguladas. A cesta integra a meta no cenário de 95% com choque. A variante sem renovação encerra os aportes depois da oferta inicial e mantém as demais hipóteses-base. O choque combinado une demanda de 95%, cesta e ausência de patrocínios ou novas ofertas de investidor. Cada comparação usa 150 trajetórias pareadas no ano 10.
+
+O caixa real usa o próprio índice da trajetória, com poder de compra do ano 1. No checkpoint de uma trajetória expirada, nominal e real ficam congelados no ano alcançado. A coluna `peak_cap_bp` mede o maior consumo efetivo até o checkpoint, em pontos-base. `cumulative_blocked` soma despesa opcional solicitada e recusada, tanto por margem regulamentar quanto por caixa. A análise usa a mediana de diferenças pareadas e agrupa dívida e expirações sem assumir que os grupos esgotaram todos os cenários plausíveis.
+
+### Reprodução e arquivos
+
+```sh
+lab=tests/experiments/economic_balance
+mkdir -p /tmp/lab003-rodada2
+godot --headless --path . --script "$lab/run_lab.gd"
+godot --headless --path . --script "$lab/run_lab.gd" -- --run /tmp/lab003-rodada2
+python3 "$lab/summarize.py" /tmp/lab003-rodada2 /tmp/lab003-rodada2
+```
+
+- [Testes da rodada 2](../../tests/experiments/economic_balance/evidence/rodada2/testes.log) · [Bateria rejeitada](../../tests/experiments/economic_balance/evidence/rodada2/bateria-rejeitada.log) · [Execução](../../tests/experiments/economic_balance/evidence/rodada2/execucao.log) · [Replay e hashes](../../tests/experiments/economic_balance/evidence/rodada2/replay.log)
+- [Mensal base](../../tests/experiments/economic_balance/evidence/rodada2/monthly.csv.gz) · [Anual completo](../../tests/experiments/economic_balance/evidence/rodada2/annual.csv.gz) · [Checkpoints](../../tests/experiments/economic_balance/evidence/rodada2/checkpoints.csv.gz) · [Resumo por grupo](../../tests/experiments/economic_balance/evidence/rodada2/grupos.csv) · [Análise](../../tests/experiments/economic_balance/evidence/rodada2/analise.log)
+- [Caixa nominal](../../tests/experiments/economic_balance/evidence/rodada2/caixa_por_categoria.svg) · [Caixa real](../../tests/experiments/economic_balance/evidence/rodada2/caixa_real.svg) · [Sensibilidade F3000](../../tests/experiments/economic_balance/evidence/rodada2/sensibilidade_f3000.svg)
+
+### Resultados medidos da rodada 2
+
+A bateria registrou **1.950 trajetórias**, 180.000 meses, 31.655 anos completos ou parciais e 2.700 checkpoints. Foram 157,5 s de processamento e escrita no ambiente descrito, com uma segunda execução concorrente para o replay. Os três CSVs brutos coincidiram byte a byte. **11 testes e 501 asserções** passaram no Godot. O [teste negativo do analista](../../tests/experiments/economic_balance/evidence/rodada2/analista-rejeitado.log) confirmou saída 1 para modo otimizado e para checkpoint duplicado, com diretório de resultados vazio.
+
+As 150 trajetórias-base chegaram ao ano 100 sem dívida ou expiração, com pico de consumo efetivo de 35,72%. Os resultados nominais da base coincidem com os da rodada 1. A tabela mostra o caixa mediano nominal / real em milhões de dólares.
+
+| Ano | F3000 | F2000 | F1000 |
+| ---: | ---: | ---: | ---: |
+| 1 | 12,89 / 12,89 | 45,15 / 45,15 | 138,60 / 138,60 |
+| 5 | 75,67 / 67,24 | 236,00 / 209,68 | 737,89 / 655,60 |
+| 10 | 151,25 / 115,92 | 495,16 / 379,50 | 1.445,52 / 1.107,87 |
+| 30 | 586,65 / 248,94 | 1.963,75 / 833,31 | 5.608,61 / 2.379,99 |
+| 100 | 5.976,42 / 320,30 | 21.314,56 / 1.142,33 | 58.560,62 / 3.138,49 |
+
+| Cenário no ano 10 | Caixa F3000 nominal / real (US$ mi) | Mediana do pico do teto F3000 | Bloqueado acumulado mediano F3000 (US$ mi) | Trajetórias com empréstimo / 150 | Expirações F3000 / F2000 / F1000 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Base | 151,25 / 115,92 | 26,65% | 0,00 | 0 | 0 / 0 / 0 |
+| Demanda 60% | 37,34 / 28,62 | 60,56% | 0,00 | 27 | 13 / 5 / 4 |
+| Demanda 80% | 0,00 / 0,00 | 80,39% | 0,30 | 55 | 33 / 27 / 20 |
+| Demanda 95% | 0,00 / 0,00 | 94,89% | 3,77 | 78 | 43 / 37 / 30 |
+| Cesta adicional | 93,93 / 71,99 | 46,65% | 0,00 | 1 | 0 / 0 / 0 |
+| Sem renovação de aporte | 55,18 / 42,29 | 26,65% | 0,00 | 0 | 0 / 0 / 0 |
+| Comercial e custos altos | 0,00 / 0,00 | 91,08% | 5,86 | 94 | 50 / 50 / 48 |
+
+Cada categoria tem 50 trajetórias por cenário. O pico efetivo pode superar a demanda alvo se a folha ou a manutenção de reserva mudar depois do mês de projeto. O teto regulamentar continua valendo integralmente. No cenário de demanda de 95%, o principal captado nas três categorias somou US$ 1.336,12 mi. No choque com custos altos, somou US$ 1.070,70 mi. A ausência isolada de renovação do aporte derrubou o caixa real mediano da F3000 de US$ 115,92 mi para US$ 42,29 mi, com os patrocínios ainda possíveis. O choque comercial original preservou 29 expirações até o ano 10 e 141 até o ano 30. A correção do colchão atua onde há crédito ou novas obrigações opcionais; a comparação de fluxos completos permanece disponível nos CSVs de ambas as rodadas.
+
+| Investidor | Caixa base nominal / real no ano 10 (US$ mi, três categorias) | Expirações na base / 30 | Expirações no choque com custos / 30 | Dívida máxima no choque com custos (US$ mi) |
+| --- | ---: | ---: | ---: | ---: |
+| Conservador | 441,81 / 338,61 | 0 | 30 | 28,13 |
+| Moderado | 534,68 / 409,78 | 0 | 30 | 39,85 |
+| Competitivo | 502,62 / 385,22 | 0 | 30 | 14,62 |
+| Ambicioso | 505,95 / 387,77 | 0 | 29 | 40,53 |
+| Elite | 590,24 / 452,37 | 0 | 29 | 0,21 |
+
+A comparação de investidores combina dez trajetórias por categoria e perfil. A dívida máxima é o saldo em aberto no checkpoint, não o total de empréstimos concedidos. O CSV por grupo detalha também os resultados por estratégia. O contraste entre base e choque mostra que a sustentabilidade depende da recorrência de receitas e da escala do gasto opcional. Para a próxima avaliação econômica, usar cestas calibradas por categoria e testar intervalos mais estreitos entre demanda de 60% e 80% com mais sementes por célula. Os níveis de demanda, custos adicionais e multiplicadores desta rodada são hipóteses de teste.

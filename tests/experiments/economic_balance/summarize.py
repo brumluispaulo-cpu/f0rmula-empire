@@ -11,7 +11,7 @@ from pathlib import Path
 IDENTITY = ("category", "investor_profile", "strategy", "seed")
 REVENUE = ("investment", "sponsor", "tv", "race_prize", "championship", "investor_bonus")
 EXPENSE = ("construction", "maintenance", "staff_in", "staff_out", "pilot_pay", "gp",
-           "project", "investor_fine", "interest")
+           "project", "components", "extra_staff", "external", "investor_fine", "interest")
 COLORS = {"category:f3000": "#176c63", "category:f2000": "#3468ad", "category:f1000": "#8b4582"}
 SENSITIVITY_LABELS = {
     "sem_patrocinio": "Sem patrocínio",
@@ -20,7 +20,16 @@ SENSITIVITY_LABELS = {
     "projetos_caros": "Projetos +75%",
     "receitas_publicas_indexadas": "Receitas públicas indexadas",
     "choque_comercial": "Choque comercial combinado",
+    "demanda_60": "Demanda de 60% do teto",
+    "demanda_80": "Demanda de 80% do teto",
+    "demanda_95": "Demanda de 95% do teto",
+    "cesta_adicional": "Cesta adicional",
+    "sem_renovacao_aporte": "Sem renovação de aporte",
+    "custos_e_choque": "Custos altos e choque comercial",
 }
+
+EXPECTED = {"base": {1, 5, 10, 30, 100}, **{case: {10} for case in SENSITIVITY_LABELS}}
+EXPECTED["choque_comercial"].add(30)
 
 
 def rows(folder, name):
@@ -54,11 +63,26 @@ def verify_frames(folder, name):
     totals = defaultdict(Counter)
     loans = Counter()
     previous = {}
+    periods = {}
+    frames = {}
     count = 0
     max_cap_basis_points = 0
     for row in rows(folder, name):
         count += 1
         key = (row["scenario"], *identity(row))
+        year, month = int(row["year"]), int(row["month"])
+        period = year if name == "annual" else (year - 1) * 12 + month
+        assert period == periods.get(key, 0) + 1, (key, period)
+        periods[key] = period
+        assert key[0] in EXPECTED and 1 <= year <= max(EXPECTED[key[0]]) and 1 <= month <= 12, row
+        assert int(row["price_index"]) >= 1_000_000
+        cash, index = int(row["cash"]), int(row["price_index"])
+        assert int(row["real_cash"]) == (cash * 1_000_000 + index // 2) // index
+        optional = sum(int(row[field]) for field in ("project", "components", "extra_staff", "external"))
+        assert 0 <= int(row["blocked"]) <= int(row["demand"])
+        assert int(row["demand"]) - int(row["blocked"]) == optional
+        if name == "annual":
+            frames[key, year] = row
         value = {field: int(row[field]) for field in (
             *REVENUE, *EXPENSE, "opening_cash", "cash", "loan_in", "paid", "debt", "principal_paid",
             "cap", "cap_used", "cap_reserved", "interest_paid", "overdue",
@@ -79,7 +103,7 @@ def verify_frames(folder, name):
                      interest_paid=value["interest_paid"], loan_in=value["loan_in"])
         if value["loan_in"]:
             loans[key] += value["loan_in"]
-    return count, totals, loans, max_cap_basis_points
+    return count, totals, loans, max_cap_basis_points, frames
 
 
 def chart_start(width, height, title, subtitle):
@@ -99,13 +123,13 @@ def finish(path, elements):
     path.write_text("\n".join([*elements, "</g>", "</svg>"]) + "\n", encoding="utf-8")
 
 
-def cash_chart(out, base):
-    title = "Caixa nominal mediano por categoria"
+def cash_chart(out, base, real=False):
+    title = "Caixa real mediano por categoria" if real else "Caixa nominal mediano por categoria"
     parts = chart_start(920, 490, title, "Base experimental · US$ milhões · escalas logarítmicas · 50 trajetórias por categoria")
     lower, upper = 10, 100000
     horizons = [1, 5, 10, 30, 100]
     x_list = [110 + 350 * math.log10(year) for year in horizons]
-    values = {cat: [median([cents(row, "cash") for row in base[h] if row["category"] == cat])
+    values = {cat: [median([cents(row, "real_cash" if real else "cash") for row in base[h] if row["category"] == cat])
                     / 100_000_000 for h in horizons] for cat in COLORS}
 
     def y_coord(millions_value):
@@ -127,15 +151,16 @@ def cash_chart(out, base):
         for x, y in points:
             parts.append(f'<circle cx="{x}" cy="{y:.2f}" r="5" fill="{color}"/>')
         parts.append(label(560 + index * 95, 89, cat.split(":")[-1].upper(), 14, color=color))
-    finish(out / "caixa_por_categoria.svg", parts)
+    finish(out / ("caixa_real.svg" if real else "caixa_por_categoria.svg"), parts)
 
 
 def sensitivity_chart(out, sensitivity):
     title = "Sensibilidade do caixa na F3000"
-    parts = chart_start(940, 405, title, "Mediana das diferenças pareadas no ano 10 · US$ milhões nominais · 50 sementes")
+    height = 140 + len(sensitivity) * 44
+    parts = chart_start(940, height, title, "Mediana das diferenças pareadas no ano 10 · US$ milhões nominais · 50 sementes")
     scale = max(abs(value) for value in sensitivity.values()) / 100_000_000
     center = 650
-    parts.append(f'<line x1="{center}" y1="91" x2="{center}" y2="369" stroke="#52637a" stroke-width="1"/>')
+    parts.append(f'<line x1="{center}" y1="91" x2="{center}" y2="{height - 36}" stroke="#52637a" stroke-width="1"/>')
     for index, (case, amount) in enumerate(sensitivity.items()):
         y = 108 + index * 44
         width = 300 * (amount / 100_000_000) / max(1, scale)
@@ -147,18 +172,82 @@ def sensitivity_chart(out, sensitivity):
     finish(out / "sensibilidade_f3000.svg", parts)
 
 
-def summarize(folder, output):
-    monthly_count, monthly_totals, _, _ = verify_frames(folder, "monthly")
-    annual_count, totals, loans, cap_max = verify_frames(folder, "annual")
-    assert all(totals[key] == value for key, value in monthly_totals.items())
-    base = defaultdict(list)
-    variants = defaultdict(list)
+def verify_checkpoints(folder, annual):
+    base, variants = defaultdict(list), defaultdict(list)
+    keys = set()
+    cohorts = defaultdict(set)
+    terminal = {}
+    for (key, year), row in annual.items():
+        if int(row["expired_day"]) >= 0:
+            assert key not in terminal
+            terminal[key] = year
+    rollup = defaultdict(lambda: [0, 0])
+    for (key, year), row in annual.items():
+        assert year <= terminal.get(key, max(EXPECTED[key[0]]))
+        stats = rollup[key]
+        stats[0] = max(stats[0], int(row["cap_used"]) * 10000 // int(row["cap"]))
+        stats[1] += int(row["blocked"])
+        row["_peak_cap_bp"], row["_blocked"] = map(str, stats)
     for row in rows(folder, "checkpoints"):
-        horizon = int(row["horizon"])
-        group = base[horizon] if row["scenario"] == "base" else variants[row["scenario"], horizon]
+        case, horizon = row["scenario"], int(row["horizon"])
+        key = (case, *identity(row))
+        assert horizon in EXPECTED.get(case, set()) and (key, horizon) not in keys, row
+        keys.add((key, horizon))
+        end = min(horizon, terminal.get(key, horizon))
+        observed = annual[key, end]
+        assert int(row["year_reached"]) == end and row["month_reached"] == observed["month"]
+        assert end < horizon or int(observed["expired_day"]) >= 0 or observed["month"] == "12"
+        for field in ("cash", "real_cash", "price_index", "debt", "overdue", "facility_assets", "cap", "cap_used",
+                      "cash_capacity", "project_capacity", "expired_day"):
+            assert row[field] == observed[field], (key, field)
+        assert row["peak_cap_bp"] == observed["_peak_cap_bp"] and row["cumulative_blocked"] == observed["_blocked"]
+        expected = ("insolvente_90d" if int(observed["expired_day"]) >= 0 else
+                    "recuperacao" if int(observed["overdue"]) else "regular")
+        assert row["status"] == expected
+        cohorts[case, horizon].add(identity(row))
+        group = base[horizon] if case == "base" else variants[case, horizon]
         group.append(row)
+    reference = cohorts["base", 1]
+    cells = Counter(subject[:3] for subject in reference)
+    assert len(reference) == 150 and len(cells) == 75 and set(cells.values()) == {2}
+    assert len({x[0] for x in cells}) == 3 and len({x[1] for x in cells}) == len({x[2] for x in cells}) == 5
+    assert set(cohorts) == {(case, h) for case, horizons in EXPECTED.items() for h in horizons}
+    assert all(cohort == reference for cohort in cohorts.values())
+    assert {key for key, _ in annual} == {(case, *subject) for case in EXPECTED for subject in reference}
+    return base, variants
+
+
+def group_metrics(output, base, variants):
+    path = output / "grupos.csv"
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(["scenario", "horizon", "dimension", "group", "n", "cash_median_cents",
+                         "real_cash_median_cents", "peak_cap_bp_median", "blocked_median_cents",
+                         "debt_median_cents", "debt_max_cents", "with_debt", "expired"])
+        scenarios = {( "base", horizon): group for horizon, group in base.items()}
+        scenarios.update(variants)
+        for (case, horizon), group in scenarios.items():
+            for dimension in ("category", "investor_profile", "strategy"):
+                for value in sorted({row[dimension] for row in group}):
+                    selected = [row for row in group if row[dimension] == value]
+                    medians = [median([cents(row, key) for row in selected]) for key in (
+                        "cash", "real_cash", "peak_cap_bp", "cumulative_blocked", "debt")]
+                    debts = [cents(row, "debt") for row in selected]
+                    writer.writerow([case, horizon, dimension, value, len(selected), *medians,
+                                     max(debts), sum(debt > 0 for debt in debts),
+                                     sum(row["status"] == "insolvente_90d" for row in selected)])
+
+
+def summarize(folder, output):
+    if not __debug__:
+        raise SystemExit("Validação do LAB-003 exige Python sem -O / PYTHONOPTIMIZE.")
+    monthly_count, monthly_totals, _, _, _ = verify_frames(folder, "monthly")
+    annual_count, totals, loans, cap_max, annual = verify_frames(folder, "annual")
+    assert set(monthly_totals) == {key for key in totals if key[0] == "base"}
+    assert all(totals[key] == value for key, value in monthly_totals.items())
+    base, variants = verify_checkpoints(folder, annual)
     checkpoints = sum(map(len, base.values())) + sum(map(len, variants.values()))
-    assert len(base) == 5 and all(len(group) == 150 for group in [*base.values(), *variants.values()])
+    group_metrics(output, base, variants)
     print(f"CSV verificado: {monthly_count} meses, {annual_count} anos, {checkpoints} checkpoints")
     print(f"Maior consumo efetivo do teto (base): {cap_max / 100:.2f}%")
     print(f"Trajetórias base com crédito: {sum(key[0] == 'base' for key in loans)}")
@@ -188,6 +277,7 @@ def summarize(folder, output):
         if horizon == 10:
             graph_values[case] = effects["category:f3000"]
     cash_chart(output, base)
+    cash_chart(output, base, real=True)
     sensitivity_chart(output, graph_values)
 
 

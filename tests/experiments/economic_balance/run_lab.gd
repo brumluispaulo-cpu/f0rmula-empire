@@ -11,15 +11,18 @@ const SuiteRunner := preload("res://tests/support/suite_runner.gd")
 const ID_FIELDS := ["scenario", "category", "investor_profile", "initial_investor", "strategy", "seed"]
 const FRAME_FIELDS := ["year", "month", "day", "opening_cash", "cash", "cap", "cap_used", "cap_reserved",
 	"facility_assets", "debt", "overdue", "oldest_due_day", "expired_day", "cash_capacity", "project_capacity",
-	"guaranteed_revenue", "races", "constructors_position", "investor_target", "goal_state", "reputation"]
+	"guaranteed_revenue", "price_index", "real_cash", "demand", "blocked", "races", "constructors_position", "investor_target", "goal_state", "reputation"]
 const CHECKPOINT_FIELDS := ["horizon", "year_reached", "month_reached", "status", "cash", "debt", "overdue",
-	"facility_assets", "cash_capacity", "project_capacity", "goals_evaluated", "goals_met", "expired_day"]
+	"facility_assets", "cash_capacity", "project_capacity", "goals_evaluated", "goals_met", "expired_day", "price_index", "real_cash", "cap", "cap_used", "peak_cap_bp", "cumulative_blocked"]
 const SENSITIVITY_YEARS := 10
 
 var _data: Dictionary
 var _monthly: FileAccess
 var _annual: FileAccess
 var _checkpoints: FileAccess
+var _capture
+var _peak_cap_bp := 0
+var _cumulative_blocked := 0
 
 
 func _initialize() -> void:
@@ -28,6 +31,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var capture = ErrorCapture.install()
+	_capture = capture
 	var args := OS.get_cmdline_user_args()
 	var passed := false
 	print("LAB-003 | Godot ", Engine.get_version_info().string)
@@ -65,9 +69,9 @@ func _batch(output: String) -> bool:
 		printerr(opened)
 		return false
 	_data = opened.value
-	_monthly = FileAccess.open(output.path_join("monthly.csv"), FileAccess.WRITE)
-	_annual = FileAccess.open(output.path_join("annual.csv"), FileAccess.WRITE)
-	_checkpoints = FileAccess.open(output.path_join("checkpoints.csv"), FileAccess.WRITE)
+	_monthly = FileAccess.open(output.path_join("monthly.csv.partial"), FileAccess.WRITE)
+	_annual = FileAccess.open(output.path_join("annual.csv.partial"), FileAccess.WRITE)
+	_checkpoints = FileAccess.open(output.path_join("checkpoints.csv.partial"), FileAccess.WRITE)
 	if _monthly == null or _annual == null or _checkpoints == null:
 		printerr("Diretório de saída inacessível")
 		return false
@@ -76,16 +80,35 @@ func _batch(output: String) -> bool:
 	_annual.store_csv_line(heading)
 	_checkpoints.store_csv_line(PackedStringArray(ID_FIELDS + CHECKPOINT_FIELDS))
 	var start := Time.get_ticks_msec()
-	var count := _scenario("base", H.BASE, H.HORIZONS)
-	for variant in H.SENSITIVITY:
+	var scenarios := {"base": {}}
+	scenarios.merge(H.SENSITIVITY)
+	scenarios.merge(H.COST_CASES)
+	scenarios["choque_comercial"] = H.STRESS
+	var count := 0
+	var ok := true
+	for name in scenarios:
 		var values := H.BASE.duplicate()
-		values.merge(H.SENSITIVITY[variant], true)
-		count += _scenario(variant, values, [SENSITIVITY_YEARS])
-	var stress := H.BASE.duplicate()
-	stress.merge(H.STRESS, true)
-	count += _scenario("choque_comercial", stress, [SENSITIVITY_YEARS, H.STRESS_YEARS])
-	print("Trajetórias: %d | tempo de processamento e saída: %d ms" % [count, Time.get_ticks_msec() - start])
-	return _monthly.get_error() == OK and _annual.get_error() == OK and _checkpoints.get_error() == OK
+		values.merge(scenarios[name], true)
+		var horizons: Array = H.HORIZONS if name == "base" else (
+			[SENSITIVITY_YEARS, H.STRESS_YEARS] if name == "choque_comercial" else [SENSITIVITY_YEARS])
+		var ran := _scenario(name, values, horizons)
+		if ran < 0 or not _capture.global_errors().is_empty():
+			ok = false
+			break
+		count += ran
+	ok = ok and _monthly.get_error() == OK and _annual.get_error() == OK and _checkpoints.get_error() == OK
+	_monthly.close()
+	_annual.close()
+	_checkpoints.close()
+	for name in ["monthly", "annual", "checkpoints"]:
+		var path: String = output.path_join(name + ".csv")
+		if ok and DirAccess.rename_absolute(path + ".partial", path) != OK:
+			return false
+		if not ok:
+			DirAccess.remove_absolute(path + ".partial")
+	if ok:
+		print("Trajetórias: %d | tempo de processamento e saída: %d ms" % [count, Time.get_ticks_msec() - start])
+	return ok
 
 
 func _scenario(scenario: String, assumptions: Dictionary, horizons: Array) -> int:
@@ -96,41 +119,57 @@ func _scenario(scenario: String, assumptions: Dictionary, horizons: Array) -> in
 				for repeat in range(H.REPLICATES):
 					var seed_value := H.FIRST_SEED + ran * 1049
 					var trajectory := Trajectory.new()
-					trajectory.configure(_data, category, profile, strategy, assumptions, seed_value)
+					var initialized := trajectory.configure(_data, category, profile, strategy, assumptions, seed_value)
+					if not initialized.is_ok:
+						printerr(initialized)
+						return -1
 					var id := [scenario, trajectory.category["id"], trajectory.profile["id"], trajectory.investor_id, strategy["id"], seed_value]
-					_trajectory(trajectory, id, horizons, scenario == "base")
+					if not _trajectory(trajectory, id, horizons, scenario == "base"):
+						return -1
 					ran += 1
 	print("%s: %d trajetórias, horizonte máximo %d" % [scenario, ran, horizons[-1]])
 	return ran
 
 
-func _trajectory(track: Trajectory, id: Array, horizons: Array, record_monthly: bool) -> void:
+func _trajectory(track: Trajectory, id: Array, horizons: Array, record_monthly: bool) -> bool:
+	_peak_cap_bp = 0
+	_cumulative_blocked = 0
 	for year in range(1, int(horizons[-1]) + 1):
 		var annual := {}
 		var opening := track.book.cash
 		for month in range(1, 13):
 			var month_opening := track.book.cash
 			var survived := track.month(year, month)
+			if track.failure != null:
+				printerr(id, " ", year, "/", month, " ", track.failure)
+				return false
+			@warning_ignore("integer_division")
+			_peak_cap_bp = maxi(_peak_cap_bp, track.book.consumed * 10_000 / track.cap)
+			_cumulative_blocked += track.blocked
+			annual["demand"] = annual.get("demand", 0) + track.demand
+			annual["blocked"] = annual.get("blocked", 0) + track.blocked
 			for key in track.book.flows:
 				annual[key] = annual.get(key, 0) + track.book.flows[key]
 			if record_monthly:
-				_frame(_monthly, id, track, year, month, month_opening, track.book.flows)
+				_frame(_monthly, id, track, year, month, month_opening, track.book.flows, track.demand, track.blocked)
 			if not survived or month == 12:
-				_frame(_annual, id, track, year, month, opening, annual)
+				_frame(_annual, id, track, year, month, opening, annual, annual["demand"], annual["blocked"])
 				if not survived:
 					for horizon in horizons:
 						if horizon >= year:
 							_checkpoint(id, track, horizon, year, month, "insolvente_90d")
-					return
+					return true
 				if year in horizons:
 					var status := "recuperacao" if track.book.oldest() >= 0 else "regular"
 					_checkpoint(id, track, year, year, month, status)
 
+	return true
 
-func _frame(file: FileAccess, id: Array, track: Trajectory, year: int, month: int, opening: int, flows: Dictionary) -> void:
+
+func _frame(file: FileAccess, id: Array, track: Trajectory, year: int, month: int, opening: int, flows: Dictionary, demand: int, blocked: int) -> void:
 	var row := id + [year, month, track.current_day(), opening, track.book.cash, track.cap, track.book.consumed,
 		track.reserve_cap, track.gross_assets, track.debt(), track.book.overdue(), track.book.oldest(),
-		track.expired_day, track.cash_capacity, track.project_capacity, track.guaranteed, track.races,
+		track.expired_day, track.cash_capacity, track.project_capacity, track.guaranteed, track.price_index(), track.real_cash(), demand, blocked, track.races,
 		track.position if month == 12 and track.expired_day < 0 else 0, track.target(), track.goal_state, track.reputation]
 	for column in Ledger.COLUMNS:
 		row.append(flows.get(column, 0))
@@ -140,7 +179,8 @@ func _frame(file: FileAccess, id: Array, track: Trajectory, year: int, month: in
 func _checkpoint(id: Array, track: Trajectory, horizon: int, year: int, month: int, status: String) -> void:
 	_write(_checkpoints, id + [horizon, year, month, status, track.book.cash, track.debt(),
 		track.book.overdue(), track.gross_assets, track.cash_capacity, track.project_capacity,
-		track.goals_evaluated, track.goals_met, track.expired_day])
+		track.goals_evaluated, track.goals_met, track.expired_day, track.price_index(), track.real_cash(),
+		track.cap, track.book.consumed, _peak_cap_bp, _cumulative_blocked])
 
 
 func _write(file: FileAccess, values: Array) -> void:

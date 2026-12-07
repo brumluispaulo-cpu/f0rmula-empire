@@ -89,7 +89,7 @@ func test_terms_aggregate_credit_amortization_and_early_payment(t: Context) -> v
 	t.eq(track.book.flows["principal_paid"], 300_000, "somente saldo antecipado")
 	t.eq(track.book.flows.get("interest", 0), 0, "sem juros futuros na antecipação")
 	for term in Rules.TERMS:
-		var note := Rules.loan(1_000_000, term)
+		var note: Dictionary = Rules.loan(1_000_000, term).value
 		var principal := 0
 		var interest := 0
 		for installment in range(term):
@@ -102,7 +102,7 @@ func test_terms_aggregate_credit_amortization_and_early_payment(t: Context) -> v
 		t.eq(note["scheduled"], 0, "amortização completa ao vencer")
 		t.eq(principal, 1_000_000, "conservação do principal")
 		t.is_true(interest > 10_000, "contrato integral acumula juros acima do primeiro mês")
-	var unpaid := Rules.loan(1_000_000, 12)
+	var unpaid: Dictionary = Rules.loan(1_000_000, 12).value
 	var bill := Rules.installment(unpaid)
 	t.eq(unpaid["scheduled"] + unpaid["overdue"], 1_000_000, "vencimento sem pagamento preserva dívida")
 	t.eq(Rules.installment(unpaid)["interest"], bill["interest"], "juros sobre saldo ainda em aberto")
@@ -172,3 +172,61 @@ func _new(data: Dictionary, tier: int, config: Dictionary = H.BASE) -> Track:
 	var track := Track.new()
 	track.configure(data, tier, 0, H.STRATEGIES[2], H.BASE if config.is_empty() else config, 123456)
 	return track
+
+
+func test_settlement_overflow_does_not_move_second_payment(t: Context) -> void:
+	var book := Ledger.new()
+	t.ok(book.credit("tv", Int64.MAX), "primeiro crédito")
+	t.ok(book.due("staff_out", Int64.MAX, 1), "primeira obrigação")
+	t.ok(book.settle(), "primeira liquidação")
+	t.ok(book.credit("sponsor", 1), "outro tipo de receita permite novo crédito")
+	t.ok(book.due("maintenance", 1, 1), "outra obrigação ainda cabe")
+	t.fails(book.settle(), Result.OVERFLOW, "total periódico de pagamentos excederia int64")
+	t.eq(book.cash, 1, "caixa do segundo pagamento intacto")
+	t.eq(book.overdue(), 1, "obrigação do segundo pagamento intacta")
+	t.eq(book.flows["paid"], Int64.MAX, "total pago intacto")
+
+
+func test_config_and_initial_funding(t: Context) -> void:
+	var data: Dictionary = Inputs.catalog_data().value
+	var config := H.BASE.duplicate()
+	config["facility_month"] = 13
+	t.fails(Track.new().configure(data, 0, 0, H.STRATEGIES[0], config, 1),
+		Result.INVALID_ARGUMENT, "mês fora da faixa")
+	t.fails(Track.new().configure(data, 0, 0, H.STRATEGIES[0], H.BASE, Int64.MAX),
+		Result.INVALID_ARGUMENT, "semente inválida antes da soma")
+	t.fails(Rules.loan(100, 18), Result.INVALID_ARGUMENT, "prazo fora da faixa")
+	var track := _new(data, 0)
+	track._funding = track._funding.duplicate()
+	track._funding["capitalCents"] = 1
+	t.is_false(track.month(1, 1), "capital insuficiente antes da transmissão")
+	t.fails(track.failure, Result.INVALID_STATE, "falha explícita de configuração financeira")
+	t.eq(track.gross_assets, 0, "sem ativo fictício")
+	t.eq(track.book.cash, 1, "sem pagamento parcial de instalações")
+
+
+func test_updated_reserve_and_sequential_optional_expenses(t: Context) -> void:
+	var track := _new(Inputs.catalog_data().value, 0)
+	t.is_true(track.month(1, 1), "primeiro mês")
+	var before := track.cash_capacity
+	var principal := 12_000_000
+	track._open_loan(principal, 24)
+	t.eq(track.debt(), principal, "empréstimo aceito")
+	var service: int = Rules.payment(principal, 24).value
+	t.eq(track.cash_capacity, before + principal - service * track.strategy["reserve"], "colchão reserva parcelas novas")
+	track.guaranteed = 0
+	var available := track.cash_capacity
+	track._spend_regulated("components", available + 1, 32)
+	t.eq(track.cash_capacity, 0, "primeira despesa usa somente caixa livre")
+	var cash := track.book.cash
+	track._spend_regulated("external", 100, 32)
+	track._facility_project(32)
+	t.eq(track.book.cash, cash, "segunda despesa e obra respeitam colchão no mesmo mês")
+	t.eq(track.blocked, 101, "registra demanda recusada")
+	t.eq(track._facilities["facility:research_aero"]["ready"], -1, "obra sem caixa não inicia")
+
+
+func test_championship_ties_round_final_value(t: Context) -> void:
+	t.eq(Rules.championship(3, 2, 3, 2), 3, "2,5 arredondado sobre o prêmio final")
+	t.eq(Rules.championship(3, 2, 3, 1), 3, "campeão")
+	t.eq(Rules.championship(3, 2, 3, 3), 2, "último")

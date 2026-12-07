@@ -8,6 +8,10 @@ const Rng := preload("res://simulation/rng_pm48271.gd")
 const Result := preload("res://core/contracts/result.gd")
 
 var book := Ledger.new()
+var failure: Result
+var demand := 0
+var blocked := 0
+var _month := 0
 var category: Dictionary
 var profile: Dictionary
 var investor_id: String
@@ -43,7 +47,10 @@ var _funding: Dictionary
 
 
 func configure(data: Dictionary, category_index: int, profile_index: int,
-		policy: Dictionary, hypothesis: Dictionary, seed_value: int) -> void:
+		policy: Dictionary, hypothesis: Dictionary, seed_value: int) -> Result:
+	if not H.valid(hypothesis) or policy not in H.STRATEGIES or category_index not in range(3) \
+			or profile_index not in range(5) or seed_value < 1 or seed_value > Rng.STATE_MAX - 1_000_000:
+		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "trajectory_configuration"})
 	category = data["categories"][category_index]
 	profile = data["investor_profiles"][profile_index]
 	for investor in data["investors"]:
@@ -53,7 +60,7 @@ func configure(data: Dictionary, category_index: int, profile_index: int,
 	nominal = Inputs.category_economy(category["tier"])
 	reputation = data["career_defaults"][0]["initialReputation"]
 	strategy = policy
-	assumptions = hypothesis
+	assumptions = hypothesis.duplicate()
 	_levels = data["facility_levels"]
 	for facility in data["facilities"]:
 		_facilities[facility["id"]] = {"record": facility, "level": 0, "ready": -1}
@@ -65,6 +72,18 @@ func configure(data: Dictionary, category_index: int, profile_index: int,
 	_sponsors.resize(7)
 	for slot in range(7):
 		_sponsors[slot] = {"annual": 0, "ends": 0, "monthly": true}
+
+	return Result.success()
+
+
+func price_index() -> int:
+	return _index
+
+
+func real_cash() -> int:
+	@warning_ignore("integer_division")
+	var whole := book.cash / _index
+	return whole * 1_000_000 + Rules.ratio(book.cash % _index, 1_000_000, _index)
 
 
 func current_day() -> int:
@@ -83,6 +102,13 @@ func debt() -> int:
 
 
 func month(year: int, month_number: int) -> bool:
+	if failure != null or _commercial == null or expired_day >= 0 or year < 1 or year > 100 \
+			or year != _year + int(_month in [0, 12]) or month_number != _month % 12 + 1:
+		failure = Result.failure(Result.INVALID_STATE, {"reason": "trajectory_period"}) if failure == null else failure
+		return false
+	_month = month_number
+	demand = 0
+	blocked = 0
 	book.reset_period()
 	if month_number == 1:
 		_open_year(year)
@@ -110,7 +136,9 @@ func month(year: int, month_number: int) -> bool:
 				_close_year(date)
 		else:
 			_race(date)
-		book.settle()
+		_settle()
+		if failure != null:
+			return false
 		if book.expired(date):
 			expired_day = date
 			_day = date
@@ -170,6 +198,8 @@ func _open_month(month_number: int, day: int) -> void:
 		_credit("investment", _investor["annual"])
 		if _year == 1:
 			_buy_initial_core(day)
+			if failure != null:
+				return
 		_credit("tv", _tv())
 	for sponsor in _sponsors:
 		var annual: int = sponsor["annual"]
@@ -188,11 +218,11 @@ func _open_month(month_number: int, day: int) -> void:
 		var bill := Rules.installment(note)
 		_due("interest", bill["interest"], day)
 		_due("principal_due", bill["principal"], day, note)
-	book.settle()
+	_settle()
 	_notes = _notes.filter(func(note: Dictionary) -> bool: return note["scheduled"] + note["overdue"] > 0)
 	_update_capacity(month_number)
 	if month_number == assumptions["project_year_month"]:
-		_project(day)
+		_projects(day)
 	if month_number == assumptions["facility_month"]:
 		_facility_project(day)
 	if month_number == 12 and strategy["early_pay"]:
@@ -231,6 +261,14 @@ func _close_year(day: int) -> void:
 
 
 func _buy_initial_core(day: int) -> void:
+	var total := 0
+	for facility in _facilities.values():
+		if facility["record"]["mandatoryCore"]:
+			for level in range(1, category["minimumCoreFacilityLevel"] + 1):
+				total += _build_cost(facility, level)
+	if book.cash < total or not book.obligations.is_empty():
+		failure = Result.failure(Result.INVALID_STATE, {"reason": "initial_facilities_unfunded"})
+		return
 	for facility in _facilities.values():
 		if facility["record"]["mandatoryCore"]:
 			for level in range(1, category["minimumCoreFacilityLevel"] + 1):
@@ -239,8 +277,12 @@ func _buy_initial_core(day: int) -> void:
 
 func _build(facility: Dictionary, level: int, day: int, immediate: bool) -> void:
 	var cost := _build_cost(facility, level)
+	if failure != null or cost > book.cash or not book.obligations.is_empty():
+		return
 	_due("construction", cost, day)
-	book.settle()
+	_settle()
+	if failure != null:
+		return
 	gross_assets += cost
 	if immediate:
 		facility["level"] = level
@@ -262,10 +304,13 @@ func _complete_works(day: int) -> void:
 func _facility_project(day: int) -> void:
 	var research: Dictionary = _facilities["facility:research_aero"]
 	var next := int(research["level"]) + 1
-	if next <= mini(assumptions["facility_max_level"], research["record"]["maxLevel"]) 			and research["ready"] < 0 and _build_cost(research, next) <= cash_capacity \
+	var extra_staff := int(strategy["engineers"]) * _wages[5] if next == 1 else 0
+	var extra_reserve := int(strategy["reserve"]) * (_indexed(research["record"]["baseMonthlyMaintenanceCents"]) + extra_staff)
+	if next <= mini(assumptions["facility_max_level"], research["record"]["maxLevel"]) 			and research["ready"] < 0 and _build_cost(research, next) + extra_reserve <= cash_capacity \
 			and (next > 1 or Rules.available_cap(cap, book.consumed, reserve_cap) >=
 				(12 - assumptions["facility_month"]) * int(strategy["engineers"]) * _wages[5]):
 		_build(research, next, day, false)
+		_update_capacity(_month)
 
 
 func _payroll() -> Array[int]:
@@ -296,19 +341,40 @@ func _update_capacity(month_number: int) -> void:
 	reserve_cap = (12 - month_number) * (payroll[0] + next_staff) + (category["racesPerSeason"] - races) * gp
 	@warning_ignore("integer_division")
 	var monthly_gp := gp * int(category["racesPerSeason"]) / 12
-	var reserve_cash := int(strategy["reserve"]) * (payroll[0] + payroll[1] + payroll[2] + _maintenance() + monthly_gp + _scheduled_service())
+	var pending_maintenance := _indexed(research["record"]["baseMonthlyMaintenanceCents"]) if research["ready"] >= 0 else 0
+	var reserve_cash := int(strategy["reserve"]) * (payroll[0] + payroll[1] + payroll[2] + next_staff
+		+ _maintenance() + pending_maintenance + monthly_gp + _scheduled_service())
 	cash_capacity = maxi(0, book.cash - reserve_cash) if book.obligations.is_empty() else 0
 	project_capacity = mini(cash_capacity, Rules.available_cap(cap, book.consumed, reserve_cap))
 
 
-func _project(day: int) -> void:
-	var target_budget := Rules.ratio(Rules.ratio(cap, strategy["project_bp"], 10_000), assumptions["project_scale_pct"])
-	var cost := mini(target_budget, Rules.available_cap(cap, book.consumed, reserve_cap))
-	if cost > cash_capacity and book.obligations.is_empty():
-		_open_loan(cost - cash_capacity, strategy["term"])
-	cost = mini(cost, cash_capacity)
-	_due("project", cost, day)
-	book.settle()
+func _projects(day: int) -> void:
+	var mandatory := book.consumed + reserve_cap
+	var requested := Rules.ratio(Rules.ratio(cap, strategy["project_bp"], 10_000), assumptions["project_scale_pct"])
+	if assumptions["demand_bp"] > 0:
+		requested = maxi(0, Rules.ratio(cap, assumptions["demand_bp"], 10_000) - mandatory)
+	var basket := {
+		"components": Rules.ratio(cap, assumptions["components_bp"], 10_000),
+		"extra_staff": Rules.ratio(cap, assumptions["extra_staff_bp"], 10_000),
+		"external": Rules.ratio(cap, assumptions["external_bp"], 10_000),
+	}
+	var basket_total: int = basket["components"] + basket["extra_staff"] + basket["external"]
+	# A cesta faz parte da meta quando esta existe, e é adicional no cenário isolado.
+	basket["project"] = maxi(0, requested - basket_total) if assumptions["demand_bp"] > 0 else requested
+	for kind in basket:
+		_spend_regulated(kind, basket[kind], day)
+
+
+func _spend_regulated(kind: String, requested: int, day: int) -> void:
+	var permitted := mini(requested, Rules.available_cap(cap, book.consumed, reserve_cap))
+	if permitted > cash_capacity and book.obligations.is_empty():
+		_open_loan(permitted - cash_capacity, strategy["term"])
+	var actual := mini(permitted, cash_capacity)
+	demand += requested
+	blocked += requested - actual
+	_due(kind, actual, day)
+	_settle()
+	_update_capacity(_month)
 
 
 func _open_loan(request: int, months: int) -> void:
@@ -317,13 +383,14 @@ func _open_loan(request: int, months: int) -> void:
 	var principal := mini(request, maxi(0, Rules.credit_limit(guaranteed) - debt()))
 	if principal <= 0:
 		return
-	var proposed := Rules.payment(principal, months)
+	var proposed := Rules.loan(principal, months)
 	var limit := Rules.ratio(guaranteed, assumptions["service_share_pct"], 1200)
-	if not proposed.is_ok or _scheduled_service() + int(proposed.value) > limit:
+	if not proposed.is_ok or _scheduled_service() + int(proposed.value["fixed"]) > limit:
 		return
 	_credit("loan_in", principal)
-	_notes.append(Rules.loan(principal, months))
-	cash_capacity += principal
+	if failure == null:
+		_notes.append(proposed.value)
+		_update_capacity(_month)
 
 
 func _early_pay(day: int) -> void:
@@ -334,15 +401,17 @@ func _early_pay(day: int) -> void:
 		note["scheduled"] = 0
 		note["overdue"] += amount
 		_due("principal_due", amount, day, note)
-		book.settle()
-		cash_capacity -= amount
+		_settle()
+		_update_capacity(_month)
 	_notes = _notes.filter(func(note: Dictionary) -> bool: return note["scheduled"] + note["overdue"] > 0)
+	_update_capacity(_month)
 
 
 func _scheduled_service() -> int:
 	var total := 0
 	for note in _notes:
-		total += note["fixed"]
+		if note["scheduled"] > 0:
+			total += note["fixed"]
 	return total
 
 
@@ -367,10 +436,20 @@ func _draw(rng: Rng, bound: int) -> int:
 
 
 func _credit(kind: String, amount: int) -> void:
-	var posted := book.credit(kind, amount)
-	assert(posted.is_ok, "overflow de caixa")
+	if failure == null:
+		_record(book.credit(kind, amount))
 
 
 func _due(kind: String, amount: int, day: int, note: Dictionary = {}) -> void:
-	var posted := book.due(kind, amount, day, note)
-	assert(posted.is_ok, "obrigação fora dos limites monetários")
+	if failure == null:
+		_record(book.due(kind, amount, day, note))
+
+
+func _settle() -> void:
+	if failure == null:
+		_record(book.settle())
+
+
+func _record(result: Result) -> void:
+	if not result.is_ok:
+		failure = result
