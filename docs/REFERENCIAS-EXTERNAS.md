@@ -68,3 +68,4 @@ O executor pode consultar esses recursos por conta própria durante as entregas,
 | Data | Entrega | Recurso | Resultado | Onde |
 | --- | --- | --- | --- | --- |
 | 06/12/2026 | DEV-002 (PR nº 3) | `code-review`, `godot-gdscript-specialist`, `engine-reference/godot` | C01–C05 confirmadas por reprodução; observações novas R01–R07 registradas e **não aplicadas** | Comentário da revisão complementar no PR nº 3; `DEV-002-RELATORIO.md` §13.5 |
+| 06–07/12/2026 | DEV-003 (PR nº 6) | `ux-review`, `code-review`, `godot-gdscript-specialist`, `engine-reference/godot` | Diálogo sem foco preso encontrado e corrigido com teste; opacidade literal convertida em token; recomendações R-DEV003-01 a 04 registradas e **não aplicadas**; nas correções C01–C04, consulta de `ScrollContainer` confirmada no binário 4.7.2 | `DEV-003-RELATORIO.md` §6 e §14.8 |

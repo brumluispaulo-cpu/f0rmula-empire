@@ -2,11 +2,11 @@
 
 Manager de automobilismo estratégico para Android (nome de trabalho). Design, decisões e plano em [`docs/`](docs/).
 
-Estado atual: **DEV-002 — arquitetura modular e padrões** (sem gameplay), sobre a base do DEV-001. Entregas em [`docs/entregas/`](docs/entregas/). Arquitetura e contratos: [`docs/CONTRATOS-TECNICOS.md`](docs/CONTRATOS-TECNICOS.md). Convenções: [`docs/PADROES-DE-CODIGO.md`](docs/PADROES-DE-CODIGO.md).
+Estado atual: **DEV-003 — tema e componentes reutilizáveis** (sem gameplay), sobre DEV-001/002. Sistema visual: [`docs/SISTEMA-VISUAL.md`](docs/SISTEMA-VISUAL.md). Entregas em [`docs/entregas/`](docs/entregas/). Arquitetura e contratos: [`docs/CONTRATOS-TECNICOS.md`](docs/CONTRATOS-TECNICOS.md). Convenções: [`docs/PADROES-DE-CODIGO.md`](docs/PADROES-DE-CODIGO.md).
 
 ## Camadas
 
-`core/` (contratos, valores, aplicação) ← `simulation/` (RNG determinístico, relógio lógico de 500 ms). `ui/` usa apenas contratos e aplicação. `modules/`, `persistence/`, `data/`, `localization/` e `assets/` estão reservados para entregas futuras. As dependências são verificadas automaticamente (`tools/dependency_checker.gd`).
+`core/` (contratos, valores, aplicação) ← `simulation/` (RNG determinístico, relógio lógico de 500 ms). `ui/` (tema, componentes e layout responsivo) usa apenas contratos e aplicação. `modules/`, `persistence/`, `data/`, `localization/` e `assets/` estão reservados para entregas futuras. As dependências são verificadas automaticamente (`tools/dependency_checker.gd`).
 
 ## Toolchain
 
@@ -37,6 +37,13 @@ godot --headless --path . --script res://tests/run_tests.gd              # exit 
 ```
 
 O workflow `.github/workflows/smoke.yml` (job `smoke`) executa `tools/run_tests.sh` no GitHub Actions.
+
+## Vitrine de componentes (DEV-003, somente teste)
+
+```bash
+godot --path . --resolution 1600x720 res://tests/fixtures/ui_preview/ui_preview.tscn
+GODOT=godot tools/capture_ui_preview.sh docs/entregas/evidencias   # capturas reais
+```
 
 ## Exportar APK Android (debug)
 

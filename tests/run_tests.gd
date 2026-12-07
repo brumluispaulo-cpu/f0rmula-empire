@@ -19,7 +19,7 @@ func _initialize() -> void:
 	var passed := 0
 	var total_assertions := 0
 	for path in files:
-		for r: Dictionary in SuiteRunner.run_script(path, capture):
+		for r: Dictionary in await SuiteRunner.run_script(path, capture):
 			total += 1
 			total_assertions += r["assertions"]
 			if r["passed"]:
