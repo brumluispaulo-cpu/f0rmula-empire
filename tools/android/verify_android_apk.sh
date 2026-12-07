@@ -138,9 +138,11 @@ dev="$(cd "$WORK/x/assets" && find tests tools docs .github -type f 2>/dev/null 
 if [ -z "$dev" ]; then ok "conteúdo" "sem tests/, tools/, docs/ ou .github/"; else bad "conteúdo" "arquivos de desenvolvimento no APK: $dev"; fi
 
 # 6. Leitura dos catálogos com o leitor de produção, a partir do APK ---------------
-GODOT_BIN="$(command -v "$GODOT" 2>/dev/null || true)"
-if [ -z "$GODOT_BIN" ]; then
+# Só a cópia conferida do Godot é executada (nunca o binário externo).
+if [ -z "$(command -v "$GODOT" 2>/dev/null)" ]; then
 	bad "leitor" "GODOT não encontrado: leitura dos $F1000_EXPECTED_RECORDS registros não verificada"
+elif ! GODOT_BIN="$(f1000_verified_godot "$WORK")"; then
+	bad "leitor" "SHA-256 do Godot difere do fixado: binário NÃO executado; leitura dos registros não verificada"
 else
 	(cd "$WORK/x/assets" && zip -qr -X "$WORK/assets.zip" .) || bad "leitor" "não foi possível empacotar assets/"
 	mkdir -p "$WORK/mount"

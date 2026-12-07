@@ -57,7 +57,8 @@ run() {
 		GRADLE_USER_HOME="${T_GUH:-${T_WORK:-$FAKE/work}/gradle}" F1000_ADB_TIMEOUT="${T_ADBT:-10}" F1000_ADB_INSTALL_TIMEOUT="${T_ADBIT:-20}" \
 		FAKE_CP_FAIL="${T_CP_FAIL:-}" FAKE_CP_CORRUPT="${T_CP_CORRUPT:-}" FAKE_SHA_FAIL="${T_SHA_FAIL:-}" \
 		FAKE_TOUCH="${T_TOUCH:-}" FAKE_VERIFY_MODE="${T_VERIFY:-ok}" FAKE_ADB_STATE="$FAKE/adbstate" \
-		FAKE_DEV_APK="$TMP/dev.apk" \
+		FAKE_DEV_APK="$TMP/dev.apk" FAKE_SED_FAIL="${T_SED_FAIL:-}" FAKE_SHA_CWD_FAIL="${T_SHA_CWD_FAIL:-}" \
+		FAKE_DOCTOR_SECRET="${T_DOCTOR_SECRET:-}" \
 		"$@" >"$out" 2>&1
 	RC=$?
 }
@@ -161,7 +162,15 @@ EOF
 if [ -n "\${FAKE_SHA_FAIL:-}" ]; then
 	for a in "\$@"; do case "\$a" in *"\$FAKE_SHA_FAIL"*) echo "0000000000000000000000000000000000000000000000000000000000000000  \$a"; exit 0 ;; esac; done
 fi
+if [ -n "\${FAKE_SHA_CWD_FAIL:-}" ] && [ "\$PWD" = "\$FAKE_SHA_CWD_FAIL" ]; then
+	for a in "\$@"; do [ "\$a" = -c ] && { echo "sha256sum simulado: FAILED"; exit 1; }; done
+fi
 exec "$(command -v sha256sum)" "\$@"
+EOF
+	cat >"$FAKEBIN/sed" <<EOF
+#!/usr/bin/env bash
+if [ -n "\${FAKE_SED_FAIL:-}" ]; then for a in "\$@"; do [ "\$a" = -i ] && { echo "sed simulado: falha" >&2; exit 1; }; done; fi
+exec "$(command -v sed)" "\$@"
 EOF
 	chmod +x "$FAKEBIN"/*
 }
@@ -296,6 +305,7 @@ cat >"$RB_ROOT/tools/android/verify_android_apk.sh" <<'EOV'
 #!/usr/bin/env bash
 echo "verify $*" >>"$FAKE_LOG"
 s="$(sha256sum "$1" | cut -d' ' -f1)"
+echo "Picked up _JAVA_OPTIONS: -Dhttps.proxyPassword=segredo-verificador"
 case "${FAKE_VERIFY_MODE:-ok}" in
 	ok) echo "[android-apk] OK       sha256: $s"; echo "[android-apk] RESULTADO: CONFORME" ;;
 	fail) echo "[android-apk] FALHA    minSdk: \"24\""; echo "[android-apk] RESULTADO: NAO CONFORME (1 falha(s))"; exit 1 ;;
@@ -305,6 +315,14 @@ esac
 exit 0
 EOV
 chmod +x "$RB_ROOT/tools/android/verify_android_apk.sh"
+# Diagnóstico com uma linha de opções da JVM (segredo simulado) antes do real.
+mv "$RB_ROOT/tools/android/android_doctor.sh" "$RB_ROOT/tools/android/android_doctor.real.sh"
+cat >"$RB_ROOT/tools/android/android_doctor.sh" <<'EOD'
+#!/usr/bin/env bash
+[ -n "${FAKE_DOCTOR_SECRET:-}" ] && echo "Picked up JAVA_TOOL_OPTIONS: -Dhttps.proxyPassword=$FAKE_DOCTOR_SECRET"
+exec "$(dirname "$0")/android_doctor.real.sh" "$@"
+EOD
+chmod +x "$RB_ROOT/tools/android/android_doctor.sh"
 git -C "$RB_ROOT" init -q
 git -C "$RB_ROOT" add -A
 git -C "$RB_ROOT" -c user.name=teste -c user.email=teste@exemplo.invalid commit -qm "fonte de teste"
@@ -498,6 +516,49 @@ mutate "$REPO/export_presets.cfg" "$TMP/presets.cfg" 'gradle_build/min_sdk="29"'
 T_PRESETS="$TMP/presets.cfg" run "$TMP/o" "$RB" --no-network-check --out "$OUTS/preset"
 failcase 3 preset
 check "min_sdk relatado" has "$TMP/o" "FALTA    config gradle_build/min_sdk"
+
+begin "rodada 3 — C01: Godot adulterado nunca é executado, nem para diagnóstico"
+cp "$FAKE/godot" "$TMP/godot.bak"
+printf '#!/usr/bin/env bash\ntouch "%s"\nexec "%s" "$@"\n' "$TMP/EXECUTADO" "$TMP/godot.bak" >"$FAKE/godot"
+rm -f "$TMP/EXECUTADO"
+run "$TMP/o" "$D" --no-network
+check "diagnóstico: saída 1" eq "$RC" 1
+check "diagnóstico: binário não executado" test ! -e "$TMP/EXECUTADO"
+check "diagnóstico: relatado" has "$TMP/o" "binário NÃO executado"
+run "$TMP/o" "$RB" --no-network-check --out "$OUTS/r3-godot"
+check "build: saída 3" eq "$RC" 3
+check "build: binário não executado" test ! -e "$TMP/EXECUTADO"
+cp "$TMP/godot.bak" "$FAKE/godot"
+run "$TMP/o" "$D" --no-network
+check "Godot conferido: cópia executada, saída 0" eq "$RC" 0
+check "Godot conferido: versão lida da cópia" has "$TMP/o" "cópia conferida executada"
+
+begin "rodada 3 — C02: opções da JVM do diagnóstico e do verificador redigidas antes de exibir"
+T_DOCTOR_SECRET=segredo-diagnostico T_VERIFY=fail run "$TMP/o" "$RB" --no-network-check --out "$OUTS/r3-seg"
+check "saída 5" eq "$RC" 5
+check "console sem segredo do diagnóstico" hasnt "$TMP/o" "segredo-diagnostico"
+check "console sem segredo do verificador" hasnt "$TMP/o" "segredo-verificador"
+check "logs publicados sem segredos" test -z "$(grep -rl 'segredo-' "$OUTS/r3-seg")"
+check "marcador no diagnóstico publicado" has "$OUTS/r3-seg/logs/01-doctor.log" "[omitido"
+T_DOCTOR_SECRET=segredo-diagnostico run "$TMP/o" "$RB" --no-network-check --out "$OUTS/r3-seg-ok"
+check "sucesso: saída 0" eq "$RC" 0
+check "sucesso: console sem segredos" hasnt "$TMP/o" "segredo-"
+check "sucesso: logs sem segredos" test -z "$(grep -rl 'segredo-' "$OUTS/r3-seg-ok")"
+
+begin "rodada 3 — C02: redação impossível falha fechada (nada exibido nem publicado)"
+T_SED_FAIL=1 T_DOCTOR_SECRET=segredo-diagnostico run "$TMP/o" "$RB" --no-network-check --out "$OUTS/r3-sed"
+failcase 7 r3-sed
+check "console sem segredo" hasnt "$TMP/o" "segredo-"
+check "motivo registrado" has "$OUTS/r3-sed/RESULTADO.txt" "redação dos logs falhou"
+check "logs descartados" test ! -e "$OUTS/r3-sed/logs"
+
+begin "rodada 3 — C02: SHA256SUMS divergente depois de publicar invalida a saída"
+T_SHA_CWD_FAIL="$OUTS/r3-pos" run "$TMP/o" "$RB" --no-network-check --out "$OUTS/r3-pos"
+check "saída 7" eq "$RC" 7
+check "sem APK" noapk "$OUTS/r3-pos"
+check "RESULTADO=FALHA" has "$OUTS/r3-pos/RESULTADO.txt" "RESULTADO=FALHA"
+check "nada de SUCESSO" hasnt "$OUTS/r3-pos/RESULTADO.txt" "SUCESSO"
+check "sem restos" noleft
 
 begin "build: argumentos"
 run "$TMP/o" "$RB" --zzz
@@ -717,7 +778,9 @@ check "APK instalado diferente: saída 1" eq "$RC" 1
 check "SHA no aparelho relatado" has "$TMP/o" "FALHA    apk instalado"
 devrun nosha
 check "sha256sum ausente no aparelho: saída 0 com aviso" eq "$RC" 0
-check "aviso do SHA" has "$TMP/o" "AVISO    apk instalado"
+check "aviso do SHA" has "$TMP/o" "AVISO    apk instalado: SHA-256 do APK instalado NÃO comprovado"
+check "identidade não comprovada separada da abertura" has "$TMP/o" "identidade do APK instalado NÃO comprovada"
+check "resultado: identidade não comprovada" has "$DEVOUT/evidencia/resultado.txt" "identidade_apk_instalado=nao_comprovada"
 
 begin "device: abertura — processo novo, antigo, tardio, que morre, logcat inválido (C03)"
 devrun crash
@@ -784,6 +847,7 @@ check "SHA do APK instalado" has "$TMP/o" "OK       apk instalado"
 check "registro do aparelho" has "$DEVOUT/evidencia/aparelho.txt" "api=29"
 check "aparelho anonimizado" has "$DEVOUT/evidencia/aparelho.txt" "aparelho=aparelho-"
 check "resultado registrado" has "$DEVOUT/evidencia/resultado.txt" "resultado=ABERTURA OK"
+check "identidade comprovada" has "$DEVOUT/evidencia/resultado.txt" "identidade_apk_instalado=comprovada"
 check "captura" test -s "$DEVOUT/evidencia/tela.png"
 
 begin "ferramentas: shellcheck (se disponível) e modo de execução"
@@ -868,6 +932,15 @@ EOF2
 		check "CONFORME" has "$TMP/o" "RESULTADO: CONFORME"
 		ireal "$TMP/o" "$V" "$F1000_TEST_APK" --expect-sha256 0000
 		check "SHA-256 esperado divergente: saída 1" eq "$RC" 1
+
+		begin "integração: verificador nunca executa um Godot adulterado (C01, rodada 3)"
+		# shellcheck disable=SC2031  # GODOT do ambiente (o subshell anterior não o altera)
+		printf '#!/usr/bin/env bash\ntouch "%s"\nexec "%s" "$@"\n' "$TMP/EXEC-VERIFY" "$(command -v "$GODOT")" >"$TMP/godot-adulterado"
+		chmod +x "$TMP/godot-adulterado"
+		GODOT="$TMP/godot-adulterado" ireal "$TMP/o" "$V" "$F1000_TEST_APK"
+		check "saída 1" eq "$RC" 1
+		check "leitor recusado" has "$TMP/o" "binário NÃO executado"
+		check "binário adulterado não executado" test ! -e "$TMP/EXEC-VERIFY"
 
 		begin "integração: APK com catálogo adulterado"
 		mkdir -p "$TMP/mut/assets/data/catalogs/v1"

@@ -73,15 +73,31 @@ PUBLISHED=0
 # Linhas "Picked up JAVA_TOOL_OPTIONS/_JAVA_OPTIONS/JDK_JAVA_OPTIONS" repetem
 # variáveis do ambiente (proxy e, em alguns ambientes, credenciais): são
 # trocadas por um marcador em todo log antes de exibir ou publicar.
+# Falha fechada: código 1 se algum arquivo não puder ser redigido ou se restar
+# alguma dessas linhas; nesse caso nenhum log é exibido nem publicado.
+JVM_OPTS_RE='^Picked up (JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAVA_OPTIONS):'
 redact_logs() {
 	[ -n "${L:-}" ] && [ -d "$L" ] || return 0
-	find "$L" -type f -exec sed -i -E \
-		's/^(Picked up (JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAVA_OPTIONS)):.*/\1: [omitido pelo build_android_apk.sh: variável do ambiente]/' {} +
+	local f
+	while IFS= read -r -d '' f; do
+		sed -i -E 's/^(Picked up (JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAVA_OPTIONS)):.*/\1: [omitido pelo build_android_apk.sh: variável do ambiente]/' "$f" || return 1
+	done < <(find "$L" -type f -print0)
+	! grep -rqE "$JVM_OPTS_RE -?[^[]" "$L"
+}
+show_log() {  # arquivo — exibe sem as linhas OK/INFO, só depois de redigir (falha fechada)
+	redact_logs || fail 7 "redação dos logs falhou (nenhum log exibido nem publicado)"
+	grep -vE "$2" "$1"
 }
 # Antes de existir staging, nada é escrito. Depois, a falha publica só logs.
+REDACT_OK=1
 fail() {  # código mensagem [logs...]
 	local code="$1" msg="$2"; shift 2
-	redact_logs
+	if [ "$REDACT_OK" = 1 ] && ! redact_logs; then
+		REDACT_OK=0
+		msg="$msg; redação dos logs falhou: logs descartados"
+		[ -n "${L:-}" ] && rm -rf -- "$L"
+		set --
+	fi
 	echo "[$TAG] FALHA: $msg"
 	for log in "$@"; do
 		[ -f "$log" ] || continue
@@ -145,7 +161,7 @@ L="$STAGE/logs"
 echo "[$TAG] diagnóstico do ambiente"
 "$(dirname "$0")/android_doctor.sh" "${DOCTOR_ARGS[@]}" >"$L/01-doctor.log" 2>&1
 dcode=$?
-grep -vE '^\[android-doctor\] (OK|INFO) ' "$L/01-doctor.log"
+show_log "$L/01-doctor.log" '^\[android-doctor\] (OK|INFO) '
 [ "$dcode" -eq 0 ] || fail 3 "ambiente incompleto ou configuração inválida (ver FALTA acima)"
 
 # ------------------------------------------------------------------ 3. integridade antes da execução (C01)
@@ -261,16 +277,15 @@ grep -qE "Downloading https?://" "$LOG" && fail 7 "o wrapper baixou uma distribu
 echo "[$TAG] Gradle: BUILD SUCCESSFUL em ${ELAPSED}s, distribuição local conferida"
 
 # ------------------------------------------------------------------ 7. verificação
-"$(dirname "$0")/verify_android_apk.sh" "$RUN/$APK_NAME" >"$L/05-verify.log" 2>&1
+GODOT="$GODOT_BIN" "$(dirname "$0")/verify_android_apk.sh" "$RUN/$APK_NAME" >"$L/05-verify.log" 2>&1
 vcode=$?
-grep -vE '^\[android-apk\] OK ' "$L/05-verify.log"
+show_log "$L/05-verify.log" '^\[android-apk\] OK '
 [ "$vcode" -eq 0 ] || fail 5 "APK gerado, mas NÃO CONFORME (não publicado)" "$L/05-verify.log"
 grep -q "^\[android-apk\] RESULTADO: CONFORME$" "$L/05-verify.log" || fail 5 "verificação sem linha final de conformidade" "$L/05-verify.log"
 
 # ------------------------------------------------------------------ 8. montagem, conferência e publicação (C02)
 AFTER="$(repo_snapshot)"
-redact_logs || fail 7 "redação dos logs"
-grep -rqE '^Picked up (JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAVA_OPTIONS): -' "$L" && fail 7 "log com opções da JVM não redigidas"
+redact_logs || fail 7 "redação dos logs falhou"
 [ "$BEFORE" = "$AFTER" ] || fail 6 "o repositório mudou durante a compilação (estado, conteúdo ou diretórios gerados)"
 cp -- "$RUN/$APK_NAME" "$STAGE/$APK_NAME" || fail 7 "cópia do APK para o staging"
 APK_SHA="$(f1000_sha256 "$STAGE/$APK_NAME")"
@@ -305,7 +320,21 @@ mv -- "$RUN/SHA256SUMS" "$STAGE/SHA256SUMS" || fail 7 "SHA256SUMS no staging"
 [ -e "$OUT" ] && fail 2 "a saída passou a existir durante a compilação: $OUT"
 mv -T "$STAGE" "$OUT" || fail 7 "publicação em $OUT"
 PUBLISHED=1
-(cd "$OUT" && sha256sum --quiet -c SHA256SUMS) || { echo "[$TAG] FALHA: SHA256SUMS não confere após publicar em $OUT"; echo "[$TAG] RESULTADO: FALHA (código 7)"; exit 7; }
+# Conferência depois de publicar: se falhar, a saída (criada por esta execução)
+# deixa de ser um sucesso — APK e somas removidos e RESULTADO=FALHA; se nem isso
+# for possível, ela é renomeada para *.INVALIDO-*; em último caso, apagada.
+if ! (cd "$OUT" && sha256sum --quiet -c SHA256SUMS) >/dev/null 2>&1; then
+	echo "[$TAG] FALHA: SHA256SUMS não confere após publicar em $OUT"
+	if rm -f -- "$OUT/$APK_NAME" "$OUT/$APK_NAME.sha256" "$OUT/SHA256SUMS" \
+		&& printf 'RESULTADO=FALHA\ncodigo=7\nmotivo=SHA256SUMS não conferiu depois da publicação\napk=removido\n' >"$OUT/RESULTADO.txt"; then
+		echo "[$TAG] saída invalidada: APK removido e RESULTADO=FALHA em $OUT"
+	elif mv -T "$OUT" "$OUT.INVALIDO-$STAMP-$$" 2>/dev/null; then
+		echo "[$TAG] saída invalidada: renomeada para $OUT.INVALIDO-$STAMP-$$"
+	else
+		rm -rf -- "$OUT"; echo "[$TAG] saída invalidada: $OUT apagada"
+	fi
+	echo "[$TAG] RESULTADO: FALHA (código 7)"; exit 7
+fi
 echo "[$TAG] APK: $OUT/$APK_NAME"
 echo "[$TAG] SHA-256: $APK_SHA"
 echo "[$TAG] fonte: commit $COMMIT (árvore $TREE), manifesto $SRC_DIGEST"

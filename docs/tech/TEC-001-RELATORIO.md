@@ -1,6 +1,6 @@
 # TEC-001 — Infraestrutura de compilação e exportação Android: relatório
 
-**Status:** IMPLEMENTADO; rodada 2 (correções C01, C02 e C03 do parecer de 07/12/2026) concluída, aguardando nova auditoria técnica do ChatGPT. A rodada 2 está no §14; as seções 1 a 13 descrevem a rodada 1 e foram atualizadas onde a rodada 2 as altera.
+**Status:** IMPLEMENTADO; rodadas 2 (§14) e 3 (§15, resíduos do segundo parecer) concluídas, aguardando auditoria final do ChatGPT. As seções 1 a 13 descrevem a rodada 1 e foram atualizadas onde as rodadas seguintes as alteram.
 **Entrega:** TEC-001 (linha técnica independente).
 **Data:** 07/12/2026.
 **Branch:** `tech/001-android-build`. **PR:** nº 15.
@@ -55,7 +55,7 @@
 | --- | --- |
 | Arquivo | `formula1000-dev-debug-gradle.apk` (disponibilizado separadamente; não versionado) |
 | SHA-256 | Rodada 2 (vigente): `2431a1d1237dd11d47ac859b168a5d5422acec3ba63c32388d8723988f5c7da9`. Rodada 1: `2d845349356c05a60ef7b7f4a447ea6358eb3456e19a72dca66b91f2fe084333` |
-| Tamanho | Rodada 2: 83.966.106 bytes (meta ≤ 250 MB; 33,6 % da meta). Rodada 1: 83.933.347 bytes; a diferença vem do conteúdo do DEV-005 e DEV-006 incorporado pelo merge da `main` |
+| Tamanho | Rodada 2: 83.966.106 bytes (meta ≤ 250 MB; 33,6 % da meta). Rodada 1: 83.933.347 bytes; a diferença vem do conteúdo da `main` incorporado pelo merge (implementação do DEV-005; do DEV-006, a `main` em `f4955ad` traz só a especificação, PR nº 17) |
 | Pacote / versão | `dev.formula1000.bootstrap`, versionName `0.0.1-dev.1`, versionCode 1 (identificador provisório preservado) |
 | minSdk / targetSdk / compileSdk | **29** / 36 / 36 |
 | Arquitetura | `lib/arm64-v8a/` apenas (`libgodot_android.so`, `libc++_shared.so`) |
@@ -229,7 +229,7 @@ Os recursos do CCGS 1.3.0 foram lidos como texto em `/root/ccgs-1.3.0-ref`, fora
 
 ## 14. Rodada 2 — correções do parecer de auditoria (C01, C02, C03)
 
-Parecer: [comentário 7489031161 do PR nº 15](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/15#issuecomment-7489031161), sobre o SHA `89f8116`. Correções no mesmo PR: commit `430e370` (ferramentas e manual), `62320d4` (relatório e evidências) e `acb4fb5`, merge da `main` na branch. O merge foi necessário porque a `main` avançou (DEV-005 e DEV-006) e o PR tinha conflito no registro de uso do REF-001, o que impedia o CI de `pull_request`; o conflito foi resolvido mantendo as linhas das duas linhas de trabalho. Nenhum arquivo do DEV-005 ou do DEV-006 foi alterado pelo TEC-001. Evidências: [`evidencias/TEC-001/rodada-2/`](evidencias/TEC-001/rodada-2/).
+Parecer: [comentário 7489031161 do PR nº 15](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/15#issuecomment-7489031161), sobre o SHA `89f8116`. Correções no mesmo PR: commit `430e370` (ferramentas e manual), `62320d4` (relatório e evidências) e `acb4fb5`, merge da `main` na branch. O merge foi necessário porque a `main` avançou (implementação do DEV-005 e especificação do DEV-006, PR nº 17; a implementação do DEV-006 não está na `main`) e o PR tinha conflito no registro de uso do REF-001, o que impedia o CI de `pull_request`; o conflito foi resolvido mantendo as linhas das duas linhas de trabalho. Nenhum arquivo do DEV-005 nem da especificação do DEV-006 foi alterado pelo TEC-001. Evidências: [`evidencias/TEC-001/rodada-2/`](evidencias/TEC-001/rodada-2/).
 
 ### 14.1 Ferramentas alteradas
 
@@ -280,7 +280,7 @@ Testes com adb simulado: log indisponível, log vazio e log fora do formato; `ad
 
 ### 14.5 APK da rodada 2
 
-- Gerado por `build_android_apk.sh` a partir do commit `acb4fb5ad3b4e8ea6b68d8800b07a0269d94f8a7` (cabeça do PR, com a `main` incorporada), árvore limpa. Ele contém o conteúdo de produção que está na `main` hoje (inclusive DEV-005 e DEV-006); o TEC-001 não altera esse conteúdo.
+- Gerado por `build_android_apk.sh` a partir do commit `acb4fb5ad3b4e8ea6b68d8800b07a0269d94f8a7` (cabeça do PR, com a `main` incorporada), árvore limpa. Ele contém o conteúdo de produção da `main` em `f4955ad` (inclusive a implementação do DEV-005; do DEV-006 há só a especificação, que não entra no APK); o TEC-001 não altera esse conteúdo.
 - SHA-256 `2431a1d1237dd11d47ac859b168a5d5422acec3ba63c32388d8723988f5c7da9`, 83.966.106 bytes.
 - Um primeiro APK da rodada 2, gerado de `430e370` antes do merge (`f3373635…6292`), foi substituído por este e não deve ser usado.
 - `verify_android_apk.sh`: CONFORME (minSdk 29, targetSdk 36, só arm64-v8a, nenhuma permissão, paisagem, `gl_compatibility`, páginas de 16 KB, catálogos idênticos, 92 registros lidos do APK).
@@ -307,3 +307,50 @@ Recursos lidos como texto em `/root/ccgs-1.3.0-ref`, sem instalar o framework ne
 | `engine-reference/godot` | Exportação Android do 4.7 | O fluxo sem `--install-android-build-template` usa o template já instalado em `android/build` com `android/.build_version` igual à versão do editor, como a documentação oficial 4.7 descreve para builds Gradle; validado pelo build real |
 | `godot-gdscript-specialist` | Não aplicado | Nenhum GDScript criado ou alterado |
 
+## 15. Rodada 3 — resíduos do segundo parecer (C01, C02) e ajustes documentais
+
+Parecer: [comentário 7491510682 do PR nº 15](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/15#issuecomment-7491510682), sobre o SHA `94abff8`. Só ferramentas (`tools/android/`) e documentação mudaram; o código, o preset e a fonte de produção não mudaram. Por isso o APK **não foi regenerado**: o APK vigente continua o `2431a1d1…7da9` (§14.5). Evidências: [`evidencias/TEC-001/rodada-3/`](evidencias/TEC-001/rodada-3/).
+
+### 15.1 C01 residual — nenhum binário do Godot é executado sem conferência
+
+| Ponto | Correção |
+| --- | --- |
+| `android_doctor.sh` executava `GODOT --version` antes de conferir a integridade | Nova função `f1000_verified_godot`: copia o binário para um diretório temporário (fora do repositório), confere o SHA-256 da **cópia** e só então a executa. Binário divergente vira FALTA com "binário NÃO executado" |
+| O verificador voltava ao binário externo | `verify_android_apk.sh` usa a mesma função (cópia conferida no seu diretório temporário); o build passa a ele o Godot conferido da execução |
+| Teste negativo | Executável adulterado que criaria um marcador se executado: o marcador não aparece no diagnóstico, no build (código 3) nem no verificador (caso de integração). Mutação R3-M01 detectada |
+
+PROP-06 (cache Maven confiável) segue como limitação explícita, sem mudança.
+
+### 15.2 C02 residual — redação antes de qualquer exibição e saída inválida nunca fica como sucesso
+
+| Ponto | Correção |
+| --- | --- |
+| Diagnóstico e verificador exibidos antes da redação | Toda exibição passa por `show_log`, que redige todos os logs antes de mostrar qualquer linha |
+| `fail` ignorava erro de redação | Redação com falha fechada: se algum arquivo não puder ser redigido ou restar uma linha de opções da JVM, nenhum log é exibido nem publicado; a saída recebe só `RESULTADO.txt` (FALHA, com o motivo "redação dos logs falhou") |
+| `SHA256SUMS` divergente depois de publicar deixava APK e `RESULTADO=SUCESSO` | A saída, criada pela própria execução, é invalidada: APK, `.sha256` e `SHA256SUMS` removidos e `RESULTADO=FALHA`; se isso falhar, ela é renomeada para `*.INVALIDO-*`; em último caso, apagada. Saída preexistente continua recusada sem ser tocada |
+| Testes | Segredo simulado no diagnóstico e no verificador (sucesso e falha): ausente do console e dos logs publicados; `sed` simulado que falha: código 7, sem segredo e sem logs; `sha256sum -c` simulado que falha só na saída publicada: código 7, sem APK, `RESULTADO=FALHA`. Mutações R3-M02 a R3-M04 detectadas |
+
+**Hipóteses registradas.**
+- **Ambiente confiável:** quem executa e o sistema local não são adversários durante a execução. As conferências detectam entradas adulteradas antes do uso, mas não protegem contra um processo com os mesmos privilégios alterando arquivos entre a conferência e o uso dentro do diretório privado da execução.
+- **Sem garantia de durabilidade elétrica:** a publicação é atômica em relação a outras execuções (rename no mesmo sistema de arquivos), mas o script não força a gravação no disco (`fsync`). Uma queda de energia logo após a publicação pode deixar a saída incompleta; nesse caso, `sha256sum -c SHA256SUMS` na saída a denuncia.
+
+### 15.3 C03 — ajuste de texto, sem ampliar o escopo
+
+- Quando o aparelho não oferece `sha256sum`, o script diz "SHA-256 do APK instalado NÃO comprovado" e, se a abertura passar, informa à parte que a identidade do binário não foi comprovada.
+- O `evidencia/resultado.txt` traz `identidade_apk_instalado=comprovada|nao_comprovada`, separado de `resultado=ABERTURA OK`. Mutação R3-M05 detectada.
+- A robustez do C03 foi comprovada **só com adb simulado**. Não houve teste físico; a validação física continua pendente (P01 parcial, P05 e P06 pendentes).
+
+### 15.4 Regressões direcionadas
+
+- Suíte das ferramentas com integração (SDK, JDK e Godot reais, APK `2431a1d1…7da9`): **42 casos, 382 verificações, 382 aprovadas** ([log](evidencias/TEC-001/rodada-3/tool-tests.log)); só a parte simulada: 35 casos, 348 verificações. Shellcheck limpo.
+- Mutações direcionadas R3-M01 a R3-M05: todas detectadas ([tabela](evidencias/TEC-001/rodada-3/mutacoes-ferramentas.md)).
+- Diagnóstico real: `PRONTO`, com a versão lida da cópia conferida do Godot.
+- `tools/run_tests.sh` não foi refeito localmente porque nenhum arquivo coberto por ele mudou; o CI do PR o executa.
+
+### 15.5 Revisão complementar (REF-001), rodada 3
+
+`code-review` e `security-audit` lidos como texto, aplicados só aos trechos alterados: execução apenas de binário conferido, redação com falha fechada e invalidação da saída. `engine-reference/godot` e `godot-gdscript-specialist`: não aplicáveis (nenhuma API do motor nem GDScript mudou).
+
+### 15.6 Inalterados
+
+PROP-01 a 04 e PROP-06 seguem como propostas. DEV-001-P01 continua parcial; P05 e P06 pendentes. Não foram alterados GDD, presets, `project.godot`, `.gitignore`, workflows nem código de produção. Sem merge e sem TEC-002.

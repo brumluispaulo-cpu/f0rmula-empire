@@ -45,14 +45,20 @@ for t in bash tar unzip zip sha256sum timeout awk sed grep realpath; do
 	if command -v "$t" >/dev/null 2>&1; then ok "comando $t" "$(command -v "$t")"; else missing "comando $t" "não encontrado no PATH"; fi
 done
 
-# 2. Godot 4.7.2-stable.
-GODOT_BIN="$(command -v "$GODOT" 2>/dev/null || true)"
-if [ -z "$GODOT_BIN" ]; then
+# 2. Godot 4.7.2-stable. Nunca executa o binário externo: copia para um
+# diretório temporário (fora do repositório), confere o SHA-256 da cópia e só
+# então executa a cópia para ler a versão.
+GODOT_SRC="$(command -v "$GODOT" 2>/dev/null || true)"
+DTMP="$(mktemp -d "${TMPDIR:-/tmp}/f1000-doctor.XXXXXX")" || { echo "[$TAG] não foi possível criar diretório temporário"; exit 1; }
+trap 'rm -rf "$DTMP"' EXIT
+if [ -z "$GODOT_SRC" ]; then
 	missing "godot" "binário não encontrado (GODOT=$(printf '%s' "$GODOT" | f1000_sanitize))"
+elif ! GODOT_BIN="$(f1000_verified_godot "$DTMP")"; then
+	missing "godot" "SHA-256 de $GODOT_SRC difere do fixado ou cópia impossível: binário NÃO executado"
 else
 	gv="$(timeout 60 "$GODOT_BIN" --headless --version 2>/dev/null | tail -1 | f1000_sanitize)"
 	case "$gv" in
-		"$F1000_GODOT_VERSION".*) ok "godot" "$gv ($GODOT_BIN)" ;;
+		"$F1000_GODOT_VERSION".*) ok "godot" "$gv ($GODOT_SRC, cópia conferida executada)" ;;
 		*) missing "godot" "versão \"$gv\" (esperado $F1000_GODOT_VERSION.*)" ;;
 	esac
 fi

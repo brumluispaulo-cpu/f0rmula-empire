@@ -79,7 +79,8 @@ finish() {
 	echo "[$TAG] evidência anonimizada (versionável): $EV"
 	echo "[$TAG] registros brutos (NÃO versionar: serial, outros apps): $PV"
 	if [ "$FAILS" -eq 0 ]; then
-		printf 'resultado=ABERTURA OK\napk_sha256=%s\n' "$APK_SHA" >"$EV/resultado.txt"
+		printf 'resultado=ABERTURA OK\nidentidade_apk_instalado=%s\napk_sha256=%s\n' "${IDENT:-nao_comprovada}" "$APK_SHA" >"$EV/resultado.txt"
+		[ "${IDENT:-}" = comprovada ] || echo "[$TAG] identidade do APK instalado NÃO comprovada: a abertura foi aprovada, a verificação do binário não"
 		echo "[$TAG] RESULTADO: ABERTURA OK"; exit 0
 	fi
 	printf 'resultado=FALHA\nfase=%s\nfalhas=%s\napk_sha256=%s\n' "$PHASE" "$FAILS" "$APK_SHA" >"$EV/resultado.txt"
@@ -146,8 +147,9 @@ if [ "$rc" -eq 0 ] && printf '%s\n' "$PMP" | grep -q '^package:'; then ok "pacot
 else bad "pacote" "$PKG não encontrado após a instalação (código $rc)"; finish; fi
 BASE="$(printf '%s\n' "$PMP" | sed -n 's/^package://p' | grep -m1 'base\.apk$')"
 DEV_SHA="$(adbq "$TMO" shell sha256sum "$BASE" 2>/dev/null | tr -d '\r' | cut -d' ' -f1)"
-if [ -z "$BASE" ] || ! printf '%s' "$DEV_SHA" | grep -qxE '[0-9a-f]{64}'; then warn "apk instalado" "SHA-256 no aparelho indisponível (sha256sum ausente ou sem acesso)"
-elif [ "$DEV_SHA" = "$APK_SHA" ]; then ok "apk instalado" "SHA-256 no aparelho igual ao do arquivo ($APK_SHA)"
+IDENT="nao_comprovada"
+if [ -z "$BASE" ] || ! printf '%s' "$DEV_SHA" | grep -qxE '[0-9a-f]{64}'; then warn "apk instalado" "SHA-256 do APK instalado NÃO comprovado (sha256sum ausente ou sem acesso no aparelho): a identidade do binário instalado não foi verificada"
+elif [ "$DEV_SHA" = "$APK_SHA" ]; then IDENT="comprovada"; ok "apk instalado" "SHA-256 no aparelho igual ao do arquivo ($APK_SHA)"
 else bad "apk instalado" "SHA-256 no aparelho $DEV_SHA difere do arquivo $APK_SHA"; finish; fi
 
 # ------------------------------------------------------------------ fase 2: abertura

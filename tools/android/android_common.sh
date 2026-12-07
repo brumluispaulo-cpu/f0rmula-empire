@@ -192,6 +192,21 @@ f1000_integrity_inputs() {
 		"gradle $F1000_GRADLE_DIST_NAME|$ANDROID_WORK/downloads/$F1000_GRADLE_DIST_NAME|$F1000_GRADLE_DIST_SHA256"
 }
 
+# Cópia conferida do Godot: copia o binário de $GODOT para DIR/godot, confere o
+# SHA-256 da CÓPIA contra o fixado e só então a torna executável. Imprime o
+# caminho da cópia; código 1 (sem nada executar) se ausente ou divergente.
+f1000_verified_godot() {  # DIR
+	local src dst="$1/godot" got
+	src="$(command -v "$GODOT" 2>/dev/null)" || return 1
+	[ -f "$src" ] || return 1
+	cp -- "$src" "$dst" 2>/dev/null || return 1
+	chmod 600 "$dst" || return 1
+	got="$(f1000_sha256 "$dst")"
+	[ -n "$got" ] && [ "$got" = "$F1000_GODOT_BIN_SHA256" ] || { rm -f -- "$dst"; return 1; }
+	chmod 700 "$dst" || return 1
+	printf '%s' "$dst"
+}
+
 # Configuração do GRADLE_USER_HOME que o Gradle executaria ou aplicaria a todo
 # build (scripts de inicialização, propriedades globais). Imprime o que achar.
 f1000_gradle_home_injections() {

@@ -1,6 +1,6 @@
 # Manual — compilação e teste do APK Android (Gradle, API 29)
 
-Revisão 1.1 | 07/12/2026 (1.1: correções C01, C02 e C03 da auditoria do PR nº 15) | Origem: TEC-001 ([relatório](TEC-001-RELATORIO.md)) | Ferramentas: [`tools/android/`](../../tools/android/README.md)
+Revisão 1.2 | 07/12/2026 (1.1: correções C01, C02 e C03 da auditoria do PR nº 15; 1.2: resíduos do segundo parecer) | Origem: TEC-001 ([relatório](TEC-001-RELATORIO.md)) | Ferramentas: [`tools/android/`](../../tools/android/README.md)
 
 Este manual é operacional. Os requisitos do APK vêm do [`export_presets.cfg`](../../export_presets.cfg), de [`DEV-001-RELATORIO.md`](../entregas/DEV-001-RELATORIO.md) e de [`DEV-001-AUDITORIA.md`](../entregas/DEV-001-AUDITORIA.md) (P01, P05 e P06). Em divergência, aqueles documentos prevalecem.
 
@@ -92,6 +92,14 @@ Recursos de rede exigidos na primeira compilação. Depois, o cache do Gradle e 
 
 Os diretórios temporários são apagados ao final (`--keep-work` preserva o de execução, para diagnóstico).
 
+**Godot só conferido.** Nem o diagnóstico nem o verificador executam o binário de `GODOT` diretamente: executam uma cópia temporária cujo SHA-256 foi conferido.
+
+**Logs.** As linhas de opções da JVM (`Picked up JAVA_TOOL_OPTIONS`…) são redigidas antes de qualquer exibição ou publicação. Se a redação falhar, nenhum log é exibido nem publicado.
+
+**Saída inválida.** Se o `SHA256SUMS` não conferir depois da publicação, a saída perde o APK e recebe `RESULTADO=FALHA` (ou é renomeada para `*.INVALIDO-*`).
+
+**Hipóteses.** Ambiente confiável durante a execução; sem garantia de durabilidade em queda de energia (sem `fsync`): confira a saída com `sha256sum -c SHA256SUMS` antes de usar.
+
 ## 3. Windows
 
 As ferramentas são scripts Bash. Há dois caminhos.
@@ -141,7 +149,7 @@ tools/android/device_smoke_test.sh "$ANDROID_WORK/out/<data>/formula1000-dev-deb
 ```
 
 O script tem duas fases com resultado próprio (`FALHA NA INSTALACAO` ou `FALHA NA ABERTURA`):
-1. **Instalação:** API ≥ 29 e `arm64-v8a`; `adb install -r` com código 0 e `Success`; pacote presente (`pm path`); SHA-256 do `base.apk` instalado igual ao do arquivo (aviso, não falha, se o aparelho não tiver `sha256sum`).
+1. **Instalação:** API ≥ 29 e `arm64-v8a`; `adb install -r` com código 0 e `Success`; pacote presente (`pm path`); SHA-256 do `base.apk` instalado igual ao do arquivo. Se o aparelho não tiver `sha256sum`, o script avisa que a identidade do APK instalado **não foi comprovada**; a abertura pode ser aprovada, mas `evidencia/resultado.txt` registra `identidade_apk_instalado=nao_comprovada`.
 2. **Abertura:**
    - `am force-stop` e confirmação de que não resta processo antigo;
    - horário do aparelho (T0) lido **antes** da abertura;
