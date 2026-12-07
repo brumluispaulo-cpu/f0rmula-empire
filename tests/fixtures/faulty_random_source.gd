@@ -26,6 +26,6 @@ func next_int(bound: Variant) -> Result:
 	return Result.success(_position % bound)
 
 
-func next_unit_float() -> float:
+func next_unit_float() -> Result:
 	_position += 1
-	return 0.5
+	return Result.success(0.5)

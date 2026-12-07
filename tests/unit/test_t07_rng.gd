@@ -127,11 +127,11 @@ func test_restore_invalid_does_not_mutate(t) -> void:
 
 func test_unit_float_range(t) -> void:
 	var rng = Rng.create(1).value
-	t.eq(rng.next_unit_float(), 48270.0 / 2147483646.0, "decimal a partir do mesmo estado")
+	t.ok_value(rng.next_unit_float(), 48270.0 / 2147483646.0, "decimal a partir do mesmo estado")
 	var r = Rng.create(31337).value
 	var ok := true
 	for i in 5000:
-		var f: float = r.next_unit_float()
+		var f: float = r.next_unit_float().value
 		if f < 0.0 or f >= 1.0:
 			ok = false
 	t.is_true(ok, "5000 valores em [0, 1)")
@@ -139,6 +139,6 @@ func test_unit_float_range(t) -> void:
 	var top = Rng.create(1).value
 	# 247665088 * 48271 ≡ 2147483646 (mód 2147483647): o próximo estado é o máximo.
 	t.ok(top.restore_state({"schemaVersion": 1, "algorithm": "pm48271-v1", "state": 247665088}), "estado preparado")
-	var f_top: float = top.next_unit_float()
+	var f_top: float = top.next_unit_float().value
 	t.eq(top.capture_state()["state"], 2147483646, "atingiu o estado máximo")
 	t.is_true(f_top < 1.0 and f_top == 2147483645.0 / 2147483646.0, "maior saída possível < 1")

@@ -3,8 +3,13 @@
 Ferramentas de desenvolvimento (fora do APK; nunca referenciadas pelo runtime).
 
 - `run_tests.sh` — importação headless + smoke DEV-001 + testes + validação dos catálogos reais + verificação do PCK (DEV-004). É o script executado pelo CI. Variável `GODOT` aponta para o binário 4.7.2-stable.
+  - Cada etapa Godot passa por `run_stage.sh` (DEV-005 / R-DEV004-07): timeout configurável, exigência de código 0 e de marcador de sucesso, detecção de `SCRIPT ERROR` inesperado e logs completos.
+  - Desde a correção C03, também reprovam: falha do `tee`, log ausente ou vazio, diretório de log indisponível e modo ou timeout inválidos.
+  - O teste T12 do DEV-005 prova essas proteções com o Godot falso `tests/fixtures/runner/fake_godot.sh`.
+- `benchmark/` — benchmark R01 do DEV-005: `session_benchmark.gd` (cenários) e `run_session_benchmark.gd` (entrada).
+  - Uso: `godot --headless --path . --script res://tools/benchmark/run_session_benchmark.gd -- 100`.
 - `run_smoke.sh` — importação + smoke DEV-001 (mantido).
-- `dependency_checker.gd` — verificador de camadas, APIs proibidas, referências inexistentes e ciclos (usado pelo teste T02).
+- `dependency_checker.gd` — verificador de camadas, APIs proibidas, construção/carregamento dinâmico no runtime (DEV-005 / R05), referências inexistentes e ciclos (usado pelos testes T02 e DEV-005-T10).
 - `capture_ui_preview.sh` — capturas reais da vitrine DEV-003 (OpenGL/Compatibility; usa `xvfb-run` sem tela).
 - `validate_catalogs.gd` — validação headless dos catálogos reais com o leitor de produção; imprime versão, contagens, IDs e resultado por catálogo (exit 0/1).
 - `verify_catalog_pck.sh` + `pck_catalog_check.gd` — trabalha numa cópia temporária e não altera o repositório.
