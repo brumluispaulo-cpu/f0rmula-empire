@@ -13,6 +13,7 @@ const EVIDENCE := [
 	["DEV-003-04-modal-foco-estados-1280x720.png", Vector2i(1280, 720)],
 	["DEV-003-05-tabela-grafico-estresse-960x540.png", Vector2i(960, 540)],
 	["DEV-003-06-ingles-longo-safe-area-1600x720.png", Vector2i(1600, 720)],
+	["DEV-003-08-modal-estresse-safe-area-960x540.png", Vector2i(960, 540)],
 ]
 
 

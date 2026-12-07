@@ -25,3 +25,4 @@ shot DEV-003-05-tabela-grafico-estresse-960x540.png 960x540 --base=960x540 --scr
 shot DEV-003-05b-grafico-estresse-960x540.png 960x540 --base=960x540 --scroll=chart
 shot DEV-003-06-ingles-longo-safe-area-1600x720.png 1600x720 --lang=en --insets=48,16,24,16
 shot DEV-003-07-largo-texto-pequeno-1920x1080.png 1920x1080 --base=1920x1080 --profile=small
+shot DEV-003-08-modal-estresse-safe-area-960x540.png 960x540 --base=960x540 --profile=large --lang=en --insets=48,16,24,16 --dialog

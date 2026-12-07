@@ -3,7 +3,9 @@ extends VBoxContainer
 ## Recebe valor e limite do chamador. Estados explícitos:
 ##  - VALID: limite finito > 0 e valor finito em [0, limite];
 ##  - NO_DATA: valor ou limite ausente (null) — não inventa zero;
-##  - INVALID: limite <= 0 (protege divisão por zero), NaN/Inf ou valor fora da faixa.
+##  - INVALID: limite <= 0 (protege divisão por zero), NaN/Inf, valor fora da faixa
+##    ou int não representável em float quando misturado com float (DEV-003-C01).
+## Inteiros são comparados exatamente; os valores originais são preservados no texto.
 ## Não arredonda nem corrige o valor de domínio: o percentual é só apresentação.
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
@@ -74,21 +76,37 @@ func set_values(value: Variant, limit: Variant) -> State:
 	return state
 
 
-## Fração em [0, 1] quando VALID; -1.0 caso contrário.
+## Fração em [0, 1] quando VALID; -1.0 caso contrário. Sempre finita.
 func fraction() -> float:
 	if state != State.VALID:
 		return -1.0
-	return float(_value) / float(_limit)
+	return clampf(float(_value) / float(_limit), 0.0, 1.0)
 
 
+## Maior inteiro com conversão exata para float de dupla precisão (2^53).
+const MAX_EXACT_INT_IN_FLOAT := 9007199254740992
+
+
+## Classificação sem perda de precisão (DEV-003-C01):
+##  - int x int: comparação EXATA em int64 (antes de qualquer conversão);
+##  - int x float: o int precisa ser exatamente representável em float
+##    (|int| <= 2^53), senão a entrada é rejeitada como não representável;
+##  - float x float: finitos.
 static func classify(value: Variant, limit: Variant) -> State:
 	if value == null or limit == null:
 		return State.NO_DATA
 	if not _is_number(value) or not _is_number(limit):
 		return State.INVALID
+	if typeof(value) == TYPE_INT and typeof(limit) == TYPE_INT:
+		var vi: int = value
+		var li: int = limit
+		return State.VALID if li > 0 and vi >= 0 and vi <= li else State.INVALID
+	for x in [value, limit]:
+		if typeof(x) == TYPE_INT and absi(x) > MAX_EXACT_INT_IN_FLOAT:
+			return State.INVALID
 	var v := float(value)
 	var l := float(limit)
-	if is_nan(v) or is_nan(l) or is_inf(v) or is_inf(l):
+	if not is_finite(v) or not is_finite(l):
 		return State.INVALID
 	if l <= 0.0 or v < 0.0 or v > l:
 		return State.INVALID
@@ -108,7 +126,7 @@ func _refresh() -> void:
 	var suffix := "" if unit.is_empty() else " " + unit
 	match state:
 		State.VALID:
-			var f := float(_value) / float(_limit)
+			var f := fraction()
 			bar.value = f
 			bar.modulate = Color.WHITE
 			value_label.text = "%s / %s%s (%d%%)" % [_fmt(_value), _fmt(_limit), suffix, roundi(f * 100.0)]

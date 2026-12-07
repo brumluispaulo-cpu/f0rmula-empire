@@ -116,18 +116,28 @@ func _header_cell(c: Dictionary) -> Control:
 		panel.add_child(l)
 		return panel
 	var b := Button.new()
-	b.theme_type_variation = ThemeFactory.BUTTON_TABLE_HEADER
+	b.theme_type_variation = ThemeFactory.BUTTON_TABLE_HEADER_END if align_end else ThemeFactory.BUTTON_TABLE_HEADER
 	b.text = c.get("title", "")
 	b.alignment = HORIZONTAL_ALIGNMENT_RIGHT if align_end else HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = min_size
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.focus_mode = Control.FOCUS_ALL
-	var icon := UiIcon.new(UiIcon.Kind.NONE, Tokens.TEXT, 16)
+	# Ícone dentro da margem reservada pelo Theme no lado oposto ao alinhamento do
+	# título (DEV-003-C02): nunca sobrepõe o texto nem sai do cabeçalho.
+	var icon := UiIcon.new(UiIcon.Kind.NONE, Tokens.TEXT, Tokens.TABLE_SORT_ICON)
 	b.add_child(icon)
-	# Filho de controle não-contêiner: posicionado pelo tamanho mínimo (senão fica 0x0).
-	icon.set_anchors_and_offsets_preset(
-			Control.PRESET_CENTER_RIGHT if not align_end else Control.PRESET_CENTER_LEFT,
-			Control.PRESET_MODE_MINSIZE, Tokens.SPACE_S)
+	var side := float(Tokens.SPACE_S)
+	var half := Tokens.TABLE_SORT_ICON * 0.5
+	if align_end:
+		icon.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+		icon.offset_left = side
+		icon.offset_right = side + Tokens.TABLE_SORT_ICON
+	else:
+		icon.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+		icon.offset_left = -side - Tokens.TABLE_SORT_ICON
+		icon.offset_right = -side
+	icon.offset_top = -half
+	icon.offset_bottom = half
 	_header_icons[id] = icon
 	b.pressed.connect(_on_header_pressed.bind(id))
 	b.accessibility_name = b.text

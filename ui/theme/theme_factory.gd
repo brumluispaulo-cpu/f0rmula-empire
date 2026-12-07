@@ -23,7 +23,8 @@ const BUTTON_PRIMARY := &"PrimaryButton"
 const BUTTON_SECONDARY := &"SecondaryButton"
 const BUTTON_CRITICAL := &"CriticalButton"
 const BUTTON_NAV := &"NavButton"
-const BUTTON_TABLE_HEADER := &"TableHeaderButton"
+const BUTTON_TABLE_HEADER := &"TableHeaderButton"        # coluna à esquerda: ícone à direita
+const BUTTON_TABLE_HEADER_END := &"TableHeaderButtonEnd"  # coluna à direita: ícone à esquerda
 const PANEL_CARD := &"CardPanel"
 const PANEL_DIALOG := &"DialogPanel"
 const PANEL_SCREEN := &"ScreenPanel"
@@ -119,10 +120,20 @@ static func _build(p: Tokens.Profile) -> Theme:
 	_button_variation(t, BUTTON_TABLE_HEADER)
 	_button_styles(t, BUTTON_TABLE_HEADER, Tokens.SURFACE_ELEVATED, Tokens.SURFACE_HOVER, Tokens.BACKGROUND, Tokens.TEXT, pad_s, pad_s, 0)
 	# Cabeçalho ordenável: sem borda interna (não essencial); ordenação indicada por
-	# ícone e foco por anel.
+	# ícone e foco por anel. O lado do ícone recebe margem própria
+	# (ícone + espaço) para que o título nunca o sobreponha (DEV-003-C02).
+	var icon_room := pad_s + Tokens.TABLE_SORT_ICON + Tokens.SPACE_XS
+	_button_variation(t, BUTTON_TABLE_HEADER_END)
 	for state in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
 		var hb := (t.get_stylebox(state, BUTTON_TABLE_HEADER) as StyleBoxFlat)
 		hb.set_border_width_all(0)
+		var end_box := hb.duplicate() as StyleBoxFlat
+		hb.content_margin_right = icon_room
+		end_box.content_margin_left = icon_room
+		t.set_stylebox(state, BUTTON_TABLE_HEADER_END, end_box)
+	t.set_stylebox(&"focus", BUTTON_TABLE_HEADER_END, _focus_box(0))
+	for color_name in t.get_color_list(BUTTON_TABLE_HEADER):
+		t.set_color(color_name, BUTTON_TABLE_HEADER_END, t.get_color(color_name, BUTTON_TABLE_HEADER))
 
 	# Campos
 	t.set_stylebox(&"normal", &"LineEdit", _box(Tokens.BACKGROUND, Tokens.BORDER, pad_m))

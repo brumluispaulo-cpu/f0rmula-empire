@@ -7,28 +7,43 @@ extends Control
 ##  - foco preso no diálogo enquanto aberto (Tab/Shift+Tab/setas circulam entre
 ##    Cancelar e Confirmar; nada atrás da sobreposição recebe foco);
 ##  - foco restaurado para o controle que estava focado antes de abrir.
+## Área segura (DEV-003-C03): o painel fica dentro da área útil (tela menos
+## margens seguras e margem externa). Título e mensagem ficam numa área rolável
+## cuja altura é limitada ao espaço disponível, de modo que as AÇÕES permanecem
+## sempre visíveis, inclusive com textos extensos, perfil grande, margens
+## assimétricas e redimensionamento com o diálogo aberto.
 ## Não executa venda, demissão ou exclusão real: só emite a decisão.
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
 const UiButton := preload("res://ui/components/ui_button.gd")
+const SafeArea := preload("res://ui/layout/safe_area.gd")
 
 signal confirmed
 signal cancelled
 
+## Largura máxima do painel (unidades lógicas); menor se a área útil for menor.
+const PANEL_MAX_WIDTH := 640
+## Altura máxima da área de texto como fração da altura visível (acima disso, rola).
+const MESSAGE_MAX_HEIGHT_RATIO := 0.4
+
 var dim: ColorRect
+var safe_margin: MarginContainer
 var panel: PanelContainer
+var column: VBoxContainer
+## Área rolável com título e mensagem (nome mantido do DEV-003 original).
+var message_scroll: ScrollContainer
+var text_box: VBoxContainer
 var title_label: Label
 var message_label: Label
+var actions: HFlowContainer
 var cancel_button: UiButton
 var confirm_button: UiButton
 
-## Altura máxima da área de mensagem (fração da altura visível); acima disso, rola.
-const MESSAGE_MAX_HEIGHT_RATIO := 0.4
-
-var message_scroll: ScrollContainer
+var _insets: Dictionary = SafeArea.zero()
 var _resolved: bool = true
 var _return_focus: Control = null
+var _fit_pending: bool = false
 
 
 func _init() -> void:
@@ -40,34 +55,43 @@ func _init() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP  # absorve toques fora sem ação
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
+	safe_margin = MarginContainer.new()
+	safe_margin.name = "SafeMargin"
+	safe_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	safe_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(safe_margin)
 	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
+	safe_margin.add_child(center)
 	panel = PanelContainer.new()
 	panel.theme_type_variation = ThemeFactory.PANEL_DIALOG
-	panel.custom_minimum_size = Vector2(480, 0)
 	center.add_child(panel)
-	var column := VBoxContainer.new()
+	column = VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", Tokens.SPACE_L)
 	panel.add_child(column)
+	message_scroll = ScrollContainer.new()
+	message_scroll.name = "TextScroll"
+	message_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(message_scroll)
+	text_box = VBoxContainer.new()
+	text_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_box.add_theme_constant_override(&"separation", Tokens.SPACE_M)
+	text_box.resized.connect(_queue_fit)
+	message_scroll.add_child(text_box)
 	title_label = Label.new()
 	title_label.theme_type_variation = ThemeFactory.LABEL_SECTION
 	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(title_label)
-	message_scroll = ScrollContainer.new()
-	message_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.add_child(message_scroll)
+	text_box.add_child(title_label)
 	message_label = Label.new()
 	message_label.theme_type_variation = ThemeFactory.LABEL_BODY
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	message_label.resized.connect(_fit_message)
-	message_scroll.add_child(message_label)
-	var actions := HFlowContainer.new()
+	text_box.add_child(message_label)
+	actions = HFlowContainer.new()
 	actions.alignment = FlowContainer.ALIGNMENT_END
 	actions.add_theme_constant_override(&"h_separation", Tokens.SPACE_M)
 	actions.add_theme_constant_override(&"v_separation", Tokens.SPACE_M)
+	actions.resized.connect(_queue_fit)
 	column.add_child(actions)
 	cancel_button = UiButton.new()
 	cancel_button.variant = UiButton.Variant.SECONDARY
@@ -78,6 +102,51 @@ func _init() -> void:
 	confirm_button.activated.connect(_on_confirm)
 	actions.add_child(confirm_button)
 	_trap_focus()
+	resized.connect(_queue_fit)
+	_apply_insets()
+
+
+## Margens seguras em unidades lógicas (dicionário de SafeArea).
+func set_insets(insets: Dictionary) -> void:
+	_insets = insets.duplicate()
+	_apply_insets()
+
+
+## Abre o diálogo. `destructive` usa a variante crítica no botão de confirmar.
+func open(title: String, message: String, confirm_text: String, cancel_text: String, destructive: bool = true) -> void:
+	title_label.text = title
+	message_label.text = message
+	confirm_button.text = confirm_text
+	cancel_button.text = cancel_text
+	confirm_button.variant = UiButton.Variant.CRITICAL if destructive else UiButton.Variant.PRIMARY
+	var vp := get_viewport()
+	_return_focus = vp.gui_get_focus_owner() if vp != null else null
+	_resolved = false
+	visible = true
+	panel.accessibility_name = title
+	message_scroll.scroll_vertical = 0
+	_queue_fit()
+	cancel_button.button.grab_focus.call_deferred()
+
+
+func is_open() -> bool:
+	return visible and not _resolved
+
+
+func cancel() -> void:
+	if _resolved:
+		return
+	_resolved = true
+	_close()
+	cancelled.emit()
+
+
+## Área útil (unidades lógicas) disponível para o painel.
+func usable_rect() -> Rect2:
+	var outer := float(Tokens.SPACE_L)
+	var pos := Vector2(_insets["left"] + outer, _insets["top"] + outer)
+	var end := size - Vector2(_insets["right"] + outer, _insets["bottom"] + outer)
+	return Rect2(pos, (end - pos).max(Vector2.ZERO))
 
 
 ## Prende o foco de teclado nos dois botões do diálogo (ciclo fechado).
@@ -95,42 +164,38 @@ func _trap_focus() -> void:
 		from.focus_neighbor_bottom = from.get_path_to(from)
 
 
-## Abre o diálogo. `destructive` usa a variante crítica no botão de confirmar.
-func open(title: String, message: String, confirm_text: String, cancel_text: String, destructive: bool = true) -> void:
-	title_label.text = title
-	message_label.text = message
-	confirm_button.text = confirm_text
-	cancel_button.text = cancel_text
-	confirm_button.variant = UiButton.Variant.CRITICAL if destructive else UiButton.Variant.PRIMARY
-	var vp := get_viewport()
-	_return_focus = vp.gui_get_focus_owner() if vp != null else null
-	_resolved = false
-	visible = true
-	panel.accessibility_name = title
-	_fit_message.call_deferred()
-	cancel_button.button.grab_focus.call_deferred()
+func _apply_insets() -> void:
+	var outer := Tokens.SPACE_L
+	safe_margin.add_theme_constant_override(&"margin_left", int(_insets["left"]) + outer)
+	safe_margin.add_theme_constant_override(&"margin_top", int(_insets["top"]) + outer)
+	safe_margin.add_theme_constant_override(&"margin_right", int(_insets["right"]) + outer)
+	safe_margin.add_theme_constant_override(&"margin_bottom", int(_insets["bottom"]) + outer)
+	_queue_fit()
 
 
-## A área de mensagem acompanha a altura do texto (até MESSAGE_MAX_HEIGHT_RATIO
-## da altura visível); acima disso a mensagem rola dentro do diálogo.
-func _fit_message() -> void:
-	if message_label == null or not is_inside_tree():
+## Recalcula largura do painel e altura da área de texto quando tamanho,
+## margens ou conteúdo mudam (adiado e agrupado; nunca por frame).
+func _queue_fit() -> void:
+	if _fit_pending:
 		return
-	var limit := get_viewport_rect().size.y * MESSAGE_MAX_HEIGHT_RATIO
-	var needed := message_label.get_minimum_size().y
-	message_scroll.custom_minimum_size.y = minf(needed, limit)
+	_fit_pending = true
+	_fit.call_deferred()
 
 
-func is_open() -> bool:
-	return visible and not _resolved
-
-
-func cancel() -> void:
-	if _resolved:
+func _fit() -> void:
+	_fit_pending = false
+	if not is_inside_tree():
 		return
-	_resolved = true
-	_close()
-	cancelled.emit()
+	var area := usable_rect()
+	panel.custom_minimum_size.x = minf(PANEL_MAX_WIDTH, area.size.x)
+	var box := panel.get_theme_stylebox(&"panel")
+	var chrome := (box.get_margin(SIDE_TOP) + box.get_margin(SIDE_BOTTOM)) if box != null else 0.0
+	var gap := float(column.get_theme_constant(&"separation"))
+	var actions_h := maxf(actions.get_combined_minimum_size().y, actions.size.y)
+	var room := area.size.y - chrome - gap - actions_h
+	var cap := minf(room, get_viewport_rect().size.y * MESSAGE_MAX_HEIGHT_RATIO)
+	var needed := text_box.get_combined_minimum_size().y
+	message_scroll.custom_minimum_size.y = maxf(minf(needed, cap), 0.0)
 
 
 func _on_confirm() -> void:

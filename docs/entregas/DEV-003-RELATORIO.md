@@ -1,6 +1,8 @@
 # DEV-003 — Relatório de implementação
 
-Status: IMPLEMENTADO — aguardando auditoria técnica | Alvo: v0.1.0 | Data: 06/12/2026
+Status: CORREÇÕES DEV-003-C01 a C04 IMPLEMENTADAS — aguardando nova auditoria técnica | Alvo: v0.1.0 | Data: 06/12/2026 (correções: 07/12/2026)
+
+> As seções 1–13 descrevem a entrega original (commit `61411a8`). As correções pedidas no parecer de auditoria do PR nº 6 estão na §14, que prevalece onde houver diferença (contagens, contratos alterados, evidências).
 Branch: `dev/003-ui-theme` | Base: `main` @ `24cc98f5bb7510424fb9a9e001b7646c446cc930` (merge do PR nº 5, especificação DEV-003)
 Executor: Claude | Especificação: [DEV-003.md](DEV-003.md) rev. 1.0 | Guia técnico: [SISTEMA-VISUAL.md](../SISTEMA-VISUAL.md)
 
@@ -211,3 +213,78 @@ As capturas desktop por software provam o layout e a renderização Compatibilit
 - Cena principal, presets, GDD, paleta e arquitetura não foram alterados.
 - O DEV-004 não foi iniciado.
 - Não haverá merge antes da auditoria técnica do ChatGPT e da autorização operacional do criador.
+
+## 14. Correções da auditoria técnica (DEV-003-C01 a C04)
+
+Origem: parecer registrado no PR nº 6 (comentário 7477166066). Recomendações R-DEV003-01 a R-DEV003-04 **não** implementadas, conforme o parecer. Ausência de teste em Android físico: aceita provisoriamente até o DEV-010.
+
+### 14.1 Método
+
+1. Testes de reprodução escritos primeiro em `tests/integration/test_dev003_c01_c04.gd`, executados sobre o código de `61411a8`: **9 testes falharam**, reproduzindo os quatro defeitos.
+2. Correções aplicadas; suíte completa reexecutada.
+3. Mutação: cada correção revertida isoladamente (arquivos de `61411a8`) e a suíte reexecutada; o teste da correção deve falhar (§14.4).
+
+### 14.2 Esperado × obtido
+
+| ID | Esperado (parecer) | Obtido antes | Correção | Status |
+|---|---|---|---|---|
+| C01 | Gráfico e progresso sem perda de precisão; amplitude zero e estouro tratados; coordenadas finitas; comparação exata de inteiros; valores originais preservados; não representáveis rejeitados | `value_range` devolvia `Vector2` (float32): 16777217 virava 16777216; `[DBL_MAX, -DBL_MAX]` gerava amplitude infinita e coordenadas NaN; progresso comparava int via float | `ui_simple_chart.gd`: faixa e normalização em `PackedFloat64Array`; amplitude não finita ou ≤ 0 → estado INVÁLIDO ou faixa unitária; nova `static func normalized()` com coordenadas limitadas a [0,1]; o canvas desenha só valores normalizados e mantém os originais. `ui_progress.gd`: int × int comparado exatamente; int acima de 2^53 misturado com float → INVÁLIDO; floats checados com `is_finite` | CORRIGIDO |
+| C02 | Indicador de ordenação com espaço reservado; títulos longos; alinhamento à esquerda e à direita; 3 perfis; as duas direções | Ícone sobreposto ao texto em cabeçalhos longos e ausente da área visível em colunas alinhadas à direita | Token `TABLE_SORT_ICON = 16`; `TableHeaderButton` reserva `pad + 16 + SPACE_XS` na margem direita; nova variação `TableHeaderButtonEnd` reserva à esquerda; o ícone é ancorado dentro dessa margem | CORRIGIDO |
+| C03 | Diálogo dentro da área segura com margens assimétricas, textos longos, 960x540, perfil grande e redimensionamento com o diálogo aberto; foco preservado | Painel centralizado no viewport inteiro, ignorando as margens; texto longo empurrava as ações para fora da tela | `ui_confirm_dialog.gd` reestruturado: fundo → margem segura (insets + SPACE_L) → painel com largura ≤ 640 e ≤ área útil → mensagem com rolagem própria (≤ 40% da altura) + ações; `set_insets()`/`usable_rect()`; reajuste adiado e coalescido a cada redimensionamento. Armadilha de foco, foco inicial em Cancelar, Esc cancelando, confirmação única e restauração de foco mantidos | CORRIGIDO |
+| C04 | Navegação sem reconstrução quando o modo não muda; identidade dos nós, seleção e foco preservados | Cada `resize` recriava os filhos de todos os itens | `ui_nav_rail.gd`: estrutura fixa por item criada uma vez; `set_compact` e o setter `compact` retornam cedo sem mudança de modo; a troca de modo só alterna orientação, separação, legenda, alinhamento e variação | CORRIGIDO |
+
+### 14.3 Defeito adicional encontrado na evidência atualizada (escopo do C04 — shell)
+
+A nova captura 08 (960x540, perfil grande, inglês, margens 48/16/24/16) mostrou "Demo A" quebrado no meio da palavra ("Dem / o A"). Causa: a navegação compacta transbordava na vertical e a barra de rolagem de 12 px reduzia a área dos itens de 80 para 68 px. Correção em `ui_responsive_shell.gd`: `nav_scroll.vertical_scroll_mode = SCROLL_MODE_RESERVE` e largura da região = token (232/80) + `SCROLLBAR_THICKNESS`, exposta em `nav_width_for(mode)`. A área dos itens fica sempre com 232/80 px. Teste novo: `test_c04_compact_nav_words_fit_when_nav_scrolls` (960x540 e 960x400 com rolagem forçada, pt e en: área estável e nenhuma palavra da legenda mais larga que o rótulo).
+
+### 14.4 Mutação (cada correção revertida isoladamente)
+
+| Revertido | Testes que falharam |
+|---|---|
+| C01 (`ui_progress.gd`, `ui_simple_chart.gd`) | 6: os 5 testes C01 de precisão, faixa, coordenadas e progresso, mais T06 (contrato antigo) |
+| C02 (`ui_table.gd`, `theme_factory.gd`, `ui_tokens.gd`) | `test_c02_sort_icon_has_reserved_space` |
+| C03 (`ui_confirm_dialog.gd`) | 8, entre eles os dois testes C03 |
+| C04 (`ui_nav_rail.gd`) | `test_c04_nav_not_rebuilt_without_mode_change` |
+| Reserva da barra (`ui_responsive_shell.gd`) | `test_c04_compact_nav_words_fit_when_nav_scrolls` |
+
+Todos os arquivos foram restaurados e a suíte completa voltou a passar.
+
+### 14.5 Contratos de teste alterados (justificativa)
+
+- `test_dev003_t06_table_chart.gd`: 3 asserções passaram a comparar `PackedFloat64Array` em vez de `Vector2`. Isso é exigido pelo C01: `Vector2` é float32 e era a causa da perda de precisão. Os valores esperados não mudaram.
+- `test_dev003_t07_responsive.gd`: a largura esperada da navegação passou a usar `Shell.nav_width_for(mode)` (token + barra reservada), pela correção da §14.3. A área dos itens continua sendo exatamente o token, e o teste novo verifica isso.
+- `test_dev003_t10_scope.gd`: a captura 08 foi incluída na lista de evidências obrigatórias.
+
+Nenhum dos 127 testes anteriores foi removido ou enfraquecido.
+
+### 14.6 Resultados
+
+```
+[smoke] RESULTADO: SUCESSO (12/12)
+[tests] RESUMO: 21 arquivos, 138 testes, 138 aprovados, 0 falhos, 1901 asserções, 0 erros fora de testes, 0 avisos
+```
+
+Os 138 testes são os 127 originais mais 11 novos em `test_dev003_c01_c04.gd`. O CI no SHA final está registrado no PR.
+
+### 14.7 Evidências regeneradas (SHA-256, 16 primeiros caracteres)
+
+| Arquivo | Hash | Observação |
+|---|---|---|
+| DEV-003-01-largo-normal-1600x720.png | 1791cbacad75f7b2 | navegação + reserva da barra |
+| DEV-003-02-compacto-normal-1280x720.png | 2b0b0e37f3a02569 | idem |
+| DEV-003-03-compacto-texto-grande-1280x720.png | 647d4537ce1843b5 | legendas "Demo A–D" quebram só entre palavras |
+| DEV-003-04-modal-foco-estados-1280x720.png | 21be883818f7b81f | diálogo na nova estrutura |
+| DEV-003-05-tabela-grafico-estresse-960x540.png | f6174a461d1309a2 | seta de ordenação visível ao lado de "Código" |
+| DEV-003-05b-grafico-estresse-960x540.png | 2b3d4a09b214aa93 | gráfico normalizado em double |
+| DEV-003-06-ingles-longo-safe-area-1600x720.png | a79e3fa07ecf9223 | — |
+| DEV-003-07-largo-texto-pequeno-1920x1080.png | 7e44cd1e64a31082 | — |
+| DEV-003-08-modal-estresse-safe-area-960x540.png | b4197af623172d6e | **nova**: diálogo com texto longo dentro da área segura assimétrica, perfil grande, 960x540 |
+
+### 14.8 Recursos complementares (REF-001) nas correções
+
+Foram usadas como referência de revisão `code-review` e `godot-gdscript-specialist`, além de `engine-reference/godot` (modos de `ScrollContainer`). A existência de `SCROLL_MODE_RESERVE` foi confirmada por sondagem no binário 4.7.2. Nada foi instalado e nenhum hook ou script foi executado.
+
+### 14.9 Confirmações
+
+Sem merge. DEV-004 não iniciado. O GDD, a paleta, a arquitetura, a cena principal e os requisitos Android não foram alterados. As pendências P01–P06, R01–R07 e R-DEV003-01 a 04 estão preservadas. Aguardando nova auditoria.
+

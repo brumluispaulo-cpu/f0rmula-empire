@@ -48,6 +48,8 @@ const RADIUS := 8
 const BORDER_WIDTH := 1
 const FOCUS_WIDTH := 2
 const SCROLLBAR_THICKNESS := 12
+## Indicador de ordenação da tabela (espaço próprio reservado no cabeçalho).
+const TABLE_SORT_ICON := 16
 
 # --- Alvos de toque (unidades lógicas; meta física ~48 dp aferida no DEV-010) ---
 const TOUCH_TARGET_PRIMARY := 64

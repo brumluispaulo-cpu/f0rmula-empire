@@ -94,6 +94,7 @@ func _build() -> void:
 	_build_footer()
 	dialog = UiDialog.new()
 	add_child(dialog)
+	dialog.set_insets(insets)  # DEV-003-C03: diálogo respeita as margens seguras
 	_update_env.call_deferred()
 	if _args.has("dialog"):
 		_open_dialog.call_deferred()
@@ -156,6 +157,7 @@ func _build_header() -> void:
 		var real := SafeArea.from_display()
 		insets = SafeArea.from_logical(48, 16, 24, 16) if insets == real else real
 		shell.set_insets(insets)
+		dialog.set_insets(insets)
 		_update_env())
 	controls.add_child(insets_b)
 	var dialog_b := UiButton.new()

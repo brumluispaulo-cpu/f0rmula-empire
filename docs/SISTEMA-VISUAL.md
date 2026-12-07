@@ -112,7 +112,7 @@ Esses cálculos não constituem certificação de acessibilidade.
 ## 5. Layout responsivo (027.08/09)
 
 - **Área útil:** tamanho lógico menos as margens seguras e as margens externas (16 por lado).
-- **Modo largo:** área útil ≥ 1440 de largura e ≥ 640 de altura, com navegação de 232. **Modo compacto:** abaixo disso, com navegação de 80 (ícone + rótulo curto). Exemplo: o viewport 1440x720 é compacto (área útil 1408).
+- **Modo largo:** área útil ≥ 1440 de largura e ≥ 640 de altura, com área de itens de navegação de 232. **Modo compacto:** abaixo disso, com área de itens de 80 (ícone + rótulo curto). Nos dois modos há mais 12 reservados para a barra de rolagem da navegação, para que a largura dos itens não mude quando ela aparece (DEV-003-C04). Exemplo: o viewport 1440x720 é compacto (área útil 1408).
 - **Regiões:** cabeçalho e rodapé (ações) fixos; conteúdo com rolagem vertical. A tabela rola horizontal e verticalmente dentro de si.
 - **Cards:** 1 a 3 colunas (`ui_card_grid.gd`, mínimo de 320 por coluna).
 - **Margens seguras (`ui/layout/safe_area.gd`):**

@@ -4,7 +4,8 @@ extends VBoxContainer
 ## `item_selected(id)`. Não define destinos nem rotas reais (DEV-007).
 ## Modo largo: ícone + rótulo completo em linha. Modo compacto: ícone com o
 ## rótulo curto visível abaixo (sem depender de hover); o rótulo completo é o
-## nome acessível do item.
+## nome acessível do item. Mudanças de tamanho sem mudança de modo não alteram a
+## árvore; mudança de modo preserva nós, seleção e foco (DEV-003-C04).
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
@@ -14,6 +15,10 @@ signal item_selected(id: String)
 
 
 ## Item: Button nativo (foco, toque, estados do Theme) com conteúdo composto.
+## Estrutura fixa criada uma única vez (DEV-003-C04): Button > MarginContainer >
+## BoxContainer > [ícone, legenda]. A troca de modo só alterna a orientação do
+## BoxContainer e o texto da legenda — nenhum nó é recriado, e a seleção e o foco
+## do Button permanecem.
 class NavItem extends Button:
 	var item_id: String = ""
 	var full_label: String = ""
@@ -22,6 +27,8 @@ class NavItem extends Button:
 	var caption: Label
 	var _box: BoxContainer
 	var _margin: MarginContainer
+	var _mode_applied: bool = false
+	var _compact: bool = false
 
 	func _init(id: String, label: String, short: String, icon_kind: int) -> void:
 		item_id = id
@@ -38,29 +45,33 @@ class NavItem extends Button:
 		for side in [&"margin_left", &"margin_right", &"margin_top", &"margin_bottom"]:
 			_margin.add_theme_constant_override(side, Tokens.SPACE_S)
 		add_child(_margin)
+		_box = BoxContainer.new()
+		_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_box.alignment = BoxContainer.ALIGNMENT_CENTER
+		_margin.add_child(_box)
 		icon_view = UiIcon.new(icon_kind, Tokens.TEXT, 22)
+		icon_view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_box.add_child(icon_view)
 		caption = Label.new()
 		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_box.add_child(caption)
 		_margin.minimum_size_changed.connect(_fit)
 
+	func is_compact() -> bool:
+		return _compact
+
+	## Aplica o modo; sem efeito se o modo já estiver aplicado.
 	func set_compact(compact: bool) -> void:
-		if _box != null:
-			_box.remove_child(icon_view)
-			_box.remove_child(caption)
-			_margin.remove_child(_box)
-			_box.queue_free()
-		_box = VBoxContainer.new() if compact else HBoxContainer.new()
-		_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if _mode_applied and compact == _compact:
+			return
+		_mode_applied = true
+		_compact = compact
+		_box.vertical = compact
 		_box.add_theme_constant_override(&"separation", Tokens.SPACE_XS if compact else Tokens.SPACE_M)
-		_box.alignment = BoxContainer.ALIGNMENT_CENTER
-		_margin.add_child(_box)
-		icon_view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		_box.add_child(icon_view)
-		_box.add_child(caption)
 		caption.text = short_label if compact else full_label
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if compact else HORIZONTAL_ALIGNMENT_LEFT
-		caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		caption.theme_type_variation = ThemeFactory.LABEL_AUX if compact else ThemeFactory.LABEL_BODY
 		_fit()
 
@@ -70,8 +81,11 @@ class NavItem extends Button:
 			maxf(inner.x, Tokens.TOUCH_TARGET_PRIMARY), maxf(inner.y, Tokens.TOUCH_TARGET_PRIMARY))
 
 
+## Sem efeito quando o valor não muda (o shell propaga o modo a cada recálculo).
 var compact: bool = false:
 	set(value):
+		if compact == value:
+			return
 		compact = value
 		_apply_mode()
 

@@ -46,7 +46,7 @@ static func check_layout(t, p: Control, size: Vector2i, label: String) -> int:
 	t.is_true(shell.content.size.x <= shell.content_scroll.size.x + 0.5,
 			"%s: sem estouro horizontal da página (%s <= %s)" % [label, shell.content.size.x, shell.content_scroll.size.x])
 	var nav_w := Harness.rect(shell.nav_scroll).size.x
-	var want := Tokens.NAV_WIDTH_COMPACT if shell.is_compact() else Tokens.NAV_WIDTH_WIDE
+	var want := Shell.nav_width_for(Shell.Mode.COMPACT if shell.is_compact() else Shell.Mode.WIDE)
 	t.is_true(absf(nav_w - want) <= 1.0, "%s: navegação %s (%s)" % [label, want, nav_w])
 	for b: Button in Harness.find_all(shell.footer, "Button"):
 		t.is_true(Harness.contains(vp, Harness.rect(b)), "%s: ação do rodapé acessível" % label)

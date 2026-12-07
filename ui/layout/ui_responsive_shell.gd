@@ -4,8 +4,8 @@ extends Control
 ## (ações). Sem menu ou rota reais: o chamador preenche os slots.
 ##  - Margens seguras aplicadas antes do cálculo (área útil em unidades lógicas).
 ##  - Modo LARGO quando largura útil >= Tokens.WIDE_MIN_WIDTH e altura útil
-##    >= Tokens.WIDE_MIN_HEIGHT; COMPACTO abaixo. Navegação lateral larga
-##    (~232) ou compacta (~80).
+##    >= Tokens.WIDE_MIN_HEIGHT; COMPACTO abaixo. Área dos itens de navegação
+##    larga (232) ou compacta (80), mais a barra de rolagem sempre reservada.
 ##  - Recalcula apenas em mudança de tamanho, de margens ou de perfil de texto
 ##    (sinais/notificações), nunca por frame; não recria nós ao trocar de modo.
 
@@ -55,6 +55,9 @@ func _init() -> void:
 	nav_scroll = ScrollContainer.new()
 	nav_scroll.name = "NavigationScroll"
 	nav_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# Espaço da barra sempre reservado (DEV-003-C04): a largura útil dos itens não
+	# muda quando a navegação passa a rolar (ex.: 960x540 com texto grande).
+	nav_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	body.add_child(nav_scroll)
 	navigation = VBoxContainer.new()
 	navigation.name = "Navigation"
@@ -101,6 +104,12 @@ func usable_size() -> Vector2:
 		size.y - _insets["top"] - _insets["bottom"] - outer)
 
 
+## Largura da região de navegação: área dos itens (token) + barra reservada.
+static func nav_width_for(m: Mode) -> int:
+	var items := Tokens.NAV_WIDTH_WIDE if m == Mode.WIDE else Tokens.NAV_WIDTH_COMPACT
+	return items + Tokens.SCROLLBAR_THICKNESS
+
+
 static func mode_for(usable: Vector2) -> Mode:
 	if usable.x >= Tokens.WIDE_MIN_WIDTH and usable.y >= Tokens.WIDE_MIN_HEIGHT:
 		return Mode.WIDE
@@ -136,8 +145,7 @@ func _update_layout() -> void:
 		return
 	_layout_count += 1
 	var new_mode := mode_for(usable_size())
-	var width := Tokens.NAV_WIDTH_WIDE if new_mode == Mode.WIDE else Tokens.NAV_WIDTH_COMPACT
-	nav_scroll.custom_minimum_size = Vector2(width, 0)
+	nav_scroll.custom_minimum_size = Vector2(nav_width_for(new_mode), 0)
 	var changed := new_mode != mode
 	mode = new_mode
 	for child in navigation.get_children():
