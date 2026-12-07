@@ -36,7 +36,15 @@ As regras abaixo são verificadas por `tools/dependency_checker.gd` (teste T02):
 
 O verificador também barra outras três situações. Primeiro, ciclos entre arquivos. Segundo, referências `res://` a `.gd`/`.tscn` inexistentes. Terceiro, nas camadas puras (core e simulation), o uso de APIs de cena, entrada, tempo, IO, rede, renderização, threads e aleatoriedade global: `Node`, `Control`, `SceneTree`, `Input`, `Timer`, `FileAccess`, `DirAccess`, `HTTPRequest`, `RenderingServer`, `DisplayServer`, `OS`, `Time`, `Engine`, `JSON`, `load`, `randi`/`randf`/`randomize`/`seed`, `RandomNumberGenerator`, `Thread` etc. O uso de `preload` é permitido.
 
-A cena de abertura do DEV-001 não instancia serviços. O primeiro ponto de composição real (`ui/composition/`) será criado quando houver um serviço de produção a injetar (DEV-005/007). Nenhum serviço fictício foi criado.
+A cena de abertura do DEV-001 não instancia serviços. O primeiro ponto de composição real é `ui/composition/career_composition.gd` (DEV-005). Ele não é chamado no boot nem por telas e é o único que conhece o leitor de produção e o RNG concreto.
+
+**Construção dinâmica (DEV-005 / R05).** Em todas as camadas de runtime (`core/*`, `simulation`, `modules`, `persistence`, `ui`, `ui/composition`), o verificador barra:
+
+- `ClassDB`, `Expression`, `GDScript`, `ResourceLoader`, `load`, `load_threaded_request`, `set_script`;
+- `str_to_var`, `bytes_to_var_with_objects`, `dict_to_inst`, `inst_to_dict`, `instance_from_id`, `Engine.get_singleton` e `get_script().new`;
+- chamadas indiretas óbvias por nome em string: `Callable(x, "load")` e `call`, `callv`, `call_deferred` ou `callp` com `"load"`, `"instantiate"`, `"set_script"`, `"new"`, `"execute"`, `"parse"` e similares, inclusive `&"nome"`.
+
+Comentários e strings (inclusive multilinha `"""..."""`) não geram falso positivo. `preload` estático e chamadas `handler.call(ctx, cmd)` continuam permitidos. `tests/` e `tools/` não são afetados. **Limite:** não é sandbox. Nomes montados em tempo de execução (ex.: `"lo" + "ad"`) não são detectáveis estaticamente.
 
 ## 2. Result
 
@@ -53,7 +61,14 @@ A cena de abertura do DEV-001 não instancia serviços. O primeiro ponto de comp
 | INTERNAL_ERROR | violação de contrato por um manipulador (ex.: estado não simples) |
 | OVERFLOW | operação int64 ou contador que transbordaria |
 
-Erros de entrada esperados devolvem `Result`, sem crash. Uma falha não altera estado, sequência nem RNG. Erros de programação (asserções, erros de script) não são capturados nem ocultados.
+Erros de entrada esperados devolvem `Result`, sem crash. Uma falha não altera estado, sequência nem RNG. Erros de programação (erros de script) não são capturados nem ocultados.
+
+**Sem `assert` como guarda (DEV-005 / R03).**
+
+- `Result.failure` com código `OK` ou desconhecido devolve INTERNAL_ERROR com `{reason: "invalid_result_code", requested_code}`. Não há assert, que some em release.
+- `Result.is_wellformed(v)` confere script, código conhecido, `is_ok` coerente com o código e os tipos de `context` e `message_key`.
+- Nas fronteiras (manipuladores, validador, portas de catálogo e RNG, restauração do RNG), um Result malformado vira INTERNAL_ERROR (`handler_malformed_result`, `validator_malformed_result`, `catalog_port_malformed_result`, `random_port_malformed_result`).
+- O código de runtime não contém `assert(` (verificado pelo T08 do DEV-005).
 
 ## 3. Comandos, consultas e sessão
 
@@ -61,9 +76,27 @@ Erros de entrada esperados devolvem `Result`, sem crash. Uma falha não altera e
 - **Query** (`core/contracts/query.gd`). `Query.create(type, params = {}) -> Result`. `params()` devolve uma cópia.
 - **Integridade (DEV-002-C05).** `type` e `sequence` são somente leitura depois da criação. Uma escrita é ignorada e marca o objeto como adulterado (`is_tampered()`). Como o GDScript não tem campos privados, a sessão revalida todo comando e toda consulta com `Command.validate` e `Query.validate`. Essas funções recusam com INVALID_ARGUMENT: objeto nulo, objeto de outro script, objeto adulterado, objeto criado com `new()` sem `create` e campos internos inválidos.
 - **CommandDispatcher** (`core/application/command_dispatcher.gd`) faz roteamento por tipo. `register_command(type, Callable)` e `register_query(type, Callable)`. Um registro duplicado gera CONFLICT.
-  - Manipulador de comando: `func(context, command) -> Result`. O `context` é `{"state": cópia de trabalho, "random": RandomSourcePort}`. O valor de sucesso é o novo estado (Dictionary simples). O manipulador precisa ser determinístico.
+  - Manipulador de comando: `func(context, command) -> Result`. O `context` é `{"state": cópia de trabalho, "random": DrawScope}`. O valor de sucesso é o novo estado (Dictionary simples). O manipulador precisa ser determinístico.
+  - **DrawScope (DEV-005 / R04)** (`core/application/draw_scope.gd`):
+    - expõe só `next_int(bound) -> Result` e `next_unit_float() -> Result`, sem `capture`, `restore`, `next_state` nem getter da fonte;
+    - a sessão chama `close()` logo depois do retorno do manipulador, antes de avaliá-lo, em todo caminho;
+    - um invólucro retido devolve INVALID_STATE (`draw_scope_closed`) sem consumir nada;
+    - `next_int` exige bound `int` ≥ 1 (senão INVALID_ARGUMENT) e um resultado em [0, bound); `next_unit_float`, um resultado em [0, 1). Fora disso: INTERNAL_ERROR (`random_port_value_out_of_range`), DEV-005-C02;
+    - não é sandbox: o GDScript não tem campos privados.
   - Manipulador de consulta: `func(state_copy, query) -> Result`. O valor de sucesso é um DTO simples. A consulta não recebe RNG.
-- **ApplicationSession** (`core/application/application_session.gd`). `create(initial_state, dispatcher, random, confirmed_sequence = 0) -> Result`.
+- **ApplicationSession** (`core/application/application_session.gd`). `create(initial_state, dispatcher, random, confirmed_sequence = 0, validator = Callable()) -> Result`.
+  - **Validador (DEV-005)**:
+    - `Callable(state) -> Result` opcional, aplicado na criação e antes de confirmar cada comando;
+    - vazio mantém o comportamento técnico do DEV-002; a carreira sempre injeta o seu;
+    - falha do validador significa rollback, sem commit parcial.
+  - **Reentrância (DEV-005, C01)**: `execute`, `query` e `capture_snapshot` chamados durante uma operação em curso devolvem INVALID_STATE (`reentrant_call`), sem consumir RNG. Isso vale para chamadas vindas do manipulador, do validador ou de callbacks das portas (captura ou restauração do RNG).
+    - A guarda cobre a transação inteira e é liberada em todos os caminhos.
+    - Um retorno interno malformado vira INTERNAL_ERROR (`session_internal_failure`).
+  - **Rollback (DEV-005, C02)**: depois de `restore_state` com sucesso, a captura efetiva é comparada à anterior. Se divergir, a sessão bloqueia com `restore_result: "mismatch"`.
+  - **`capture_snapshot() -> Result` (DEV-005)**:
+    - devolve `{state, confirmedSequence, rng}` em cópias;
+    - sessão bloqueada gera INVALID_STATE, e a recuperação vem por `recovery_info()`;
+    - `snapshot()` continua existindo como cópia técnica do estado, para a recuperação do DEV-002.
   - `execute(command)`: revalida o comando e executa sobre uma cópia. Em sucesso, confirma o estado e avança a sequência uma vez. Em qualquer falha, restaura o RNG capturado e descarta a cópia.
   - **Sequência (DEV-002-C01)**: a próxima sequência é calculada com soma int64 verificada. Com `last_sequence = INT64_MAX`, o comando recebe OVERFLOW sem alterar estado, sequência ou RNG.
   - **Rollback verificado (DEV-002-C02)**: o resultado de `restore_state` é verificado em todos os caminhos de falha (manipulador com erro, retorno nulo, estado não simples). Se a restauração falhar, `execute` devolve INTERNAL_ERROR (`reason: random_rollback_failed`, com `original_code` e `expected_random_state`) e a sessão fica **bloqueada** (`is_blocked()`). Daí em diante, `execute` e `query` devolvem INVALID_STATE (`session_blocked`). O estado e a sequência confirmados continuam íntegros. Recuperação segura: criar uma nova sessão com `snapshot()` e `last_sequence()` e uma fonte aleatória restaurada para `expected_random_state`.
@@ -78,10 +111,10 @@ São definidas em `core/contracts/ports/`. Adaptadores são injetados e nunca in
 
 | Porta | Assinatura | Sucesso | Erros | Propriedade dos dados |
 | --- | --- | --- | --- | --- |
-| CatalogReaderPort | `read_catalog(catalog_id: String) -> Result` | envelope `{schemaVersion, payload}` validado | INVALID_ARGUMENT, NOT_FOUND, INVALID_STATE, NOT_IMPLEMENTED | o chamador recebe uma cópia própria |
+| CatalogReaderPort | `read_catalog(catalog_id: String) -> Result`; `catalog_version() -> String` (DEV-005; base `""`, que não é versão válida) | envelope `{schemaVersion, payload}` validado | INVALID_ARGUMENT, NOT_FOUND, INVALID_STATE, NOT_IMPLEMENTED | o chamador recebe uma cópia própria |
 | SnapshotStorePort | `write_snapshot(slot_id: String, envelope: Dictionary) -> Result` | `slot_id` | INVALID_ARGUMENT, INTERNAL_ERROR, NOT_IMPLEMENTED; escrita tudo-ou-nada | a porta guarda uma cópia |
 | SnapshotStorePort | `read_snapshot(slot_id: String) -> Result` | cópia do envelope | INVALID_ARGUMENT, NOT_FOUND, INVALID_STATE, NOT_IMPLEMENTED | o chamador recebe uma cópia própria |
-| RandomSourcePort | `capture_state() -> Dictionary`, `restore_state(Dictionary) -> Result`, `next_int(bound) -> Result`, `next_unit_float() -> float` | ver §7 | INVALID_ARGUMENT, NOT_IMPLEMENTED | o estado capturado é uma cópia |
+| RandomSourcePort | `capture_state() -> Dictionary`, `restore_state(Dictionary) -> Result`, `next_int(bound) -> Result`, `next_unit_float() -> Result` (DEV-005 / R03; antes `float`) | ver §7 | INVALID_ARGUMENT, NOT_IMPLEMENTED (a base devolve NOT_IMPLEMENTED, nunca um 0 falso) | o estado capturado é uma cópia |
 
 As implementações de produção são o leitor de catálogo (DEV-004, abaixo) e o armazenamento (DEV-008).
 
@@ -151,7 +184,7 @@ Formato, esquemas e conteúdo: [CATALOGOS.md](CATALOGOS.md).
 - **Seed**: inteiro em [1, 2147483646]. Zero, negativo, valor ≥ módulo ou tipo não inteiro gera INVALID_ARGUMENT. A seed nunca é substituída silenciosamente.
 - **Vetor dourado (seed 1)**: `48271, 182605794, 1291394886, 1914720637, 2078669041`, conferido por cálculo independente. Seed máxima 2147483646: primeiro valor `2147435376`.
 - **`next_int(bound)`**: aceita bound inteiro em [1, 2147483646]. Usa amostragem por rejeição sobre `x = state − 1` (domínio 0..2147483645), com `limit = 2147483646 − (2147483646 mod bound)`. Aceita `x < limit` e devolve `x mod bound`, sem viés de módulo. Um bound inválido falha sem consumir estado.
-- **`next_unit_float()`**: um avanço, `(state − 1) / 2147483646`, em [0, 1).
+- **`next_unit_float()`**: um avanço, `(state − 1) / 2147483646`, em [0, 1). Desde o DEV-005 devolve `Result.success(float)`; o valor e o consumo não mudaram.
 - **Estado capturável**: `{"schemaVersion": 1, "algorithm": "pm48271-v1", "state": int}`. `restore_state` valida tudo antes de alterar.
 - **Limitações**: não é criptográfico. Não promete independência estatística entre seeds adjacentes. A escolha estatística, o consumo e a segregação de streams serão avaliados antes do motor esportivo. Não são usados `randi`, `randf`, `randomize`, relógio, FPS nem hash de plataforma. Não há threads nesta entrega.
 
@@ -191,3 +224,26 @@ O formato abaixo é provado em fixture (`tests/fixtures/replay_fixture.gd`, test
 - **`RandomNumberGenerator` do Godot (PCG32)**: o algoritmo interno não é contratual entre versões do motor. Por isso foi descartado em favor do pm48271-v1, versionado e verificável.
 - **Addons de teste (GUT/GdUnit)**: violariam "sem dependências externas". Foi usado um runner próprio mínimo (`tests/run_tests.gd`).
 - **Dinheiro em float ou decimal de ponto flutuante**: proibido (032A.10).
+
+## 11. Carreira (DEV-005)
+
+O estado lógico v1, o rascunho, os comandos `career:set_draft` e `career:clear_draft`, as consultas `career:get_state` e `career:get_creation_options`, os IDs de entidades, o snapshot lógico em memória e a composição estão em [ESTADO-DA-CARREIRA.md](ESTADO-DA-CARREIRA.md).
+
+**Runner (DEV-005 / R-DEV004-07).** `tools/run_tests.sh` executa cada etapa Godot por `tools/run_stage.sh`:
+
+- **Timeouts configuráveis:**
+  - `RUN_TIMEOUT_IMPORT` 600 s, `RUN_TIMEOUT_SMOKE` 180 s, `RUN_TIMEOUT_TESTS` 1200 s e `RUN_TIMEOUT_CATALOGS` 180 s;
+  - a etapa 5 mantém o `PCK_STEP_TIMEOUT`.
+- **Critério de aprovação** de cada etapa:
+  - código 0;
+  - marcador de sucesso como última linha de resultado;
+  - nas etapas `scan` (importação, smoke e catálogos), nenhum `SCRIPT ERROR`.
+- **Suíte de testes** (modo `captured`): ela conta os próprios erros pelo Logger (DEV-002-C04). Os erros intencionais dos autotestes aparecem no log e não reprovam; o critério é o marcador `[tests] RESULTADO: SUCESSO`.
+- **Logs** completos são mostrados e guardados. Nada é suprimido (R-DEV004-01 continua aberto).
+- **Evidência (DEV-005-C03).** Reprovam também, inclusive com marcador `-` e comando com código 0:
+  - modo diferente de `scan`/`captured`;
+  - timeout não numérico;
+  - diretório de log indisponível;
+  - falha do `tee` (os dois status do pipe são conferidos);
+  - log ausente ou vazio.
+
