@@ -84,3 +84,41 @@ Os conjuntos `full` e `replay` foram publicados por renomeação do staging em s
 - Recomenda-se explicitar no contrato de carreira as coincidências de gates e quitações, o limite do turno após confirmação, o tratamento de fins de ano, os horários locais e o significado do encerramento de uma obrigação sob supervisão. As fixtures atuais servem para testar essas escolhas.
 - O snapshot é uma estrutura em memória e o JSON é somente representação de evidência. Projetar uma versão persistida exige codec int64, migração, política de armazenamento e recuperação próprios. O publicador cobre falhas de escrita e destinos preexistentes em execução de escritor único, sem garantias de durabilidade contra perda de energia ou coordenação entre processos concorrentes.
 - O motor recebe eventos registrados pelo chamador e expõe avanço, confirmação, pausa, retomada, conclusão, consulta e snapshot. Definir portas de calendário, atividades, economia e sessões antes de integrar a lógica à carreira. A prova de conceito mantém decisões financeiras, desempenho de carros e regras oficiais fora da execução.
+
+## Segunda rodada — Correções do parecer técnico
+
+A primeira rodada permanece no SHA `4efcfaac0ac29d219ca797067649e8593bcf02ff`, com seus CSVs, gráficos, benchmarks e logs preservados. A auditoria foi seletiva e estática, sem execução independente ou recontagem integral pelo auditor. As correções permanecem no PR #18. [Parecer integral](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/18#issuecomment-7495449216)
+
+### C01 — Agenda e transições de obrigações
+
+A inserção monta uma fila candidata em memória, ordena por instante, prioridade e ID e percorre as transições futuras antes de efetivar o lote. Inserção e restore usam a mesma verificação prospectiva. Execução, reconstrução do histórico e validação prospectiva compartilham a regra de transição de obrigações. A recuperação explícita é cotejada por obrigação e prazo. O motor recusa quitação duplicada em um mesmo lote ou entre lotes, recuperação fora do prazo e excedentes de capacidade antes de alterar a fila. A quitação exatamente no prazo mantém precedência sobre a recuperação; uma nova obrigação pode usar o mesmo token depois da extinção da anterior.
+
+O ID de uma conclusão cancelada permanece reservado. O limite de 2.048 eventos por segundo simulado inclui os já consumidos naquele instante. Os testes fazem roundtrip logo após comandos válidos, verificam a capacidade exata e preservam o snapshot anterior após recusa.
+
+### C02 — Evidência de restore estrito
+
+O restore valida dados simples e tipos exatos antes de comparar, reconstruir ou copiar. A validação rejeita equivalências coercivas, chaves inesperadas, valores não simples e ciclos por limite de profundidade. O histórico é reconstituído com controle de fase, duração esportiva, sinais, obrigações, recursos e limites. Datas esportivas cujo fim excede int64 são recusadas tanto na fila quanto no histórico. Um evento automático após o fim lógico é rejeitado ao ler o próprio evento, antes de processar o fim da sessão. Tentativas de restore inválido mantêm íntegro o estado ativo, pausado ou concluído. Ao agendar durante sessão ativa ou pausada, o motor recusa outro gate anterior ao fim lógico.
+
+Os limites explícitos são 300.000 IDs de evento por carreira, 25.000 atividades, 1.024 obrigações simultâneas e 1.200.000 registros no histórico. A inclusão de um lote tem custo de ordenação O((P + M) log(P + M)) e agora também percorre a fila candidata, O(P + M), com cópia de trabalho das obrigações. A inclusão de atividade ainda copia superficialmente o mapa de atividades para projetar a conclusão. Snapshots continuam em memória e crescem com o histórico.
+
+### C03 — Oráculo independente e mutações reais
+
+A referência por varredura passou a comparar uma agenda delimitada de 91 dias com uma sessão, gates, três obrigações e duas atividades, uma delas ainda em andamento no horizonte. Foram comparados instante, histórico, sinais, obrigações e progresso individual sob partições de 72 horas e 14.399 segundos. Os controles de adulteração de saída da primeira rodada continuam na suíte como testes do oráculo.
+
+Sete mutações reais foram aplicadas uma a uma a uma cópia temporária do motor. O ensaio exige uma falha de asserção no teste esperado e não aceita erro de script como evidência. Foram detectados salto de vencimento, avanço além do gate, evento duplicado, troca de prioridade, overflow aceito, avanço em pausa e progresso incorreto. O mesmo código passou antes e depois das mutações, com SHA-256 idêntico. [Resumo e logs das mutações](../../tests/experiments/calendar_engine/evidence/round-2/logs)
+
+```sh
+lab=tests/experiments/calendar_engine
+destino="$(mktemp -d)"
+python3 "$lab/mutate.py" "$destino/mutacoes"
+evidence="$lab/evidence"
+python3 "$lab/analyze.py" "$evidence/round-2/full" --replay "$evidence/round-2/replay" --original "$evidence"
+```
+
+### Verificação da rodada
+
+- Godot 4.7.2 estável em Linux headless, com 13 métodos experimentais, 518 asserções e zero falhas. A mesma suíte passou sobre uma cópia destacada da `main` em `688f55bf85f9a194487c5f0ea11d2ce33c02e94e`.
+- A bateria completa repete as dez trajetórias e os cinco horizontes. Os arquivos lógicos `runs.csv`, `seasons.csv` e `events.csv` coincidem byte a byte com os originais na bateria inteira e no replay selecionado. Permanecem 1.000 temporadas, 456.390 eventos, 120.500 gates, 72.000 GPs e 50 checkpoints. Cada conjunto preserva seu próprio manifesto; medições de parede ficam fora dessa comparação.
+- A nova execução levou 77,354 s de parede e atingiu 471.912 KiB de RSS. As medianas dos percentis por temporada (p50/p95/p99) foram 20/31/66 µs na carga normal e 20/34/61 µs no estresse. Na comparação de um ano, o cursor levou 17.043 µs e a varredura, 528.774 µs. O host também executava verificações da rodada; a comparação de tempos entre rodadas é descritiva.
+- Os snapshots de aproximadamente 6,5 a 7,6 MB e os perfis de RSS e latência são resultados do experimento Linux. Os horários locais, a semana anual, as durações esportivas e os desempates permanecem como hipóteses registradas.
+- A regressão oficial teve 298/298 testes e 4.801 asserções na branch e na cópia da `main`. Os logs completos, o controle negativo dos PCKs, os CSVs de comparação e os gráficos da rodada estão nas [evidências da segunda rodada](../../tests/experiments/calendar_engine/evidence/round-2). O resultado remoto é publicado pelo [workflow tests](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/actions?query=branch%3Alab%2F005-calendar-engine).

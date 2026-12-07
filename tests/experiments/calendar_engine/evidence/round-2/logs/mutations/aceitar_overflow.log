@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LAB-005 | Godot 4.7.2-stable (official)
+PASS test_calendar::test_c01_agenda_prospectiva (131 asserções)
+PASS test_calendar::test_c02_restore_estrito (53 asserções)
+PASS test_calendar::test_c03_oraculo_com_obrigacoes_e_atividades (24 asserções)
+PASS test_calendar::test_t01_datas (69 asserções)
+PASS test_calendar::test_t02_gates (70 asserções)
+PASS test_calendar::test_t03_agenda (20 asserções)
+PASS test_calendar::test_t04_atividades (18 asserções)
+PASS test_calendar::test_t05_sessoes (24 asserções)
+PASS test_calendar::test_t06_calendarios (24 asserções)
+PASS test_calendar::test_t07_obrigacoes (8 asserções)
+FAIL test_calendar::test_t08_restore_rollback (45 asserções)
+PASS test_calendar::test_t09_particoes_mutacoes (19 asserções)
+PASS test_calendar::test_t11_publicacao_negativa (13 asserções)
+13 testes, 1 falhas, 518 asserções
+Overflow de avanço

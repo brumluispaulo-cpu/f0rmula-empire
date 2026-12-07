@@ -194,6 +194,13 @@ def compare_replay(full, replay):
     print("PASS replay byte a byte: runs, seasons e events (semente 91037, 5 temporadas, normal e estresse)")
 
 
+def compare_original(original_root, round_two, mode):
+    original = read_set(original_root / mode)
+    for name in ("runs", "seasons", "events"):
+        require(original[name] == round_two[name], f"{mode}: divergência com a primeira rodada em {name}")
+    print(f"PASS {mode} da rodada 2 idêntico à rodada 1: runs, seasons e events")
+
+
 def chart(path, title, unit, groups):
     width, row_height, pad = 840, 42, 185
     height = 115 + row_height * len(groups)
@@ -274,13 +281,18 @@ def main():
     parser.add_argument("evidence", type=Path)
     parser.add_argument("--replay", type=Path)
     parser.add_argument("--graphs", type=Path)
+    parser.add_argument("--original", type=Path, help="evidências da primeira rodada contendo full e replay")
     args = parser.parse_args()
     full = read_set(args.evidence)
     stats = validate(full)
+    if args.original:
+        compare_original(args.original, full, "full")
     print("PASS manifesto e cobertura: 10 trajetórias, 1.000 temporadas, 50 checkpoints")
     if args.replay:
         replay = read_set(args.replay)
         validate(replay, replay=True)
+        if args.original:
+            compare_original(args.original, replay, "replay")
         compare_replay(full, replay)
         negative_tests(args.replay, replay)
     if args.graphs:

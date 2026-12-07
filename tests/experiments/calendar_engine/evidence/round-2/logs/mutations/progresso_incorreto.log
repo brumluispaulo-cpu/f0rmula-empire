@@ -1,0 +1,103 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LAB-005 | Godot 4.7.2-stable (official)
+PASS test_calendar::test_c01_agenda_prospectiva (131 asserções)
+PASS test_calendar::test_c02_restore_estrito (53 asserções)
+FAIL test_calendar::test_c03_oraculo_com_obrigacoes_e_atividades (24 asserções)
+PASS test_calendar::test_t01_datas (69 asserções)
+FAIL test_calendar::test_t02_gates (70 asserções)
+PASS test_calendar::test_t03_agenda (20 asserções)
+FAIL test_calendar::test_t04_atividades (18 asserções)
+PASS test_calendar::test_t05_sessoes (24 asserções)
+PASS test_calendar::test_t06_calendarios (24 asserções)
+PASS test_calendar::test_t07_obrigacoes (8 asserções)
+PASS test_calendar::test_t08_restore_rollback (45 asserções)
+FAIL test_calendar::test_t09_particoes_mutacoes (19 asserções)
+PASS test_calendar::test_t11_publicacao_negativa (13 asserções)
+13 testes, 4 falhas, 518 asserções
+Progresso individual para curta — esperado: 1200 (int), obtido: 1201 (int)
+Progresso individual para longa — esperado: 7862400 (int), obtido: 7862401 (int)
+Progresso individual para curta — esperado: 1200 (int), obtido: 1201 (int)
+Progresso individual para longa — esperado: 7862400 (int), obtido: 7862401 (int)
+Progresso pela duração efetiva — esperado: 0 (int), obtido: 1 (int)
+Progresso pela duração efetiva — esperado: 25 (int), obtido: 26 (int)
+Progresso pela duração efetiva — esperado: 259200 (int), obtido: 259201 (int)
+Progresso pela duração efetiva — esperado: 259200 (int), obtido: 259201 (int)
+Relógio imóvel — esperado: 0 (int), obtido: 1 (int)
+Sem progresso retroativo — esperado: 0 (int), obtido: 1 (int)
+Cancelamento congela — esperado: 1300 (int), obtido: 1301 (int)
+Montagem termina — esperado: 5400 (int), obtido: 5401 (int)
+Duração longa exata — esperado: 31536040 (int), obtido: 31536041 (int)
+Resultado íntegro — esperado: {
+"gate_at": 500,
+"now": 1500,
+"overflow_accepted": false,
+"paused_elapsed": 0,
+"progress": 500,
+"trace": [["calendario", 0, 1], ["evento", 500, {
+"at": 500,
+"data": {
+"activity": "o"
+},
+"id": "fim/o",
+"kind": "conclusao"
+}], ["evento", 500, {
+"at": 500,
+"data": {
+"obligation": "ob"
+},
+"id": "a",
+"kind": "vencimento"
+}], ["evento", 500, {
+"at": 500,
+"data": {},
+"id": "b",
+"kind": "rivais"
+}], ["evento", 500, {
+"at": 500,
+"data": {},
+"id": "g",
+"kind": "gate"
+}], ["confirmacao", 500, "g"], ["evento", 1000, {
+"at": 1000,
+"data": {},
+"id": "f",
+"kind": "automatico"
+}]]
+} (Dictionary), obtido: {
+"gate_at": 500,
+"now": 1500,
+"overflow_accepted": false,
+"paused_elapsed": 0,
+"progress": 501,
+"trace": [["calendario", 0, 1], ["evento", 500, {
+"at": 500,
+"data": {
+"activity": "o"
+},
+"id": "fim/o",
+"kind": "conclusao"
+}], ["evento", 500, {
+"at": 500,
+"data": {
+"obligation": "ob"
+},
+"id": "a",
+"kind": "vencimento"
+}], ["evento", 500, {
+"at": 500,
+"data": {},
+"id": "b",
+"kind": "rivais"
+}], ["evento", 500, {
+"at": 500,
+"data": {},
+"id": "g",
+"kind": "gate"
+}], ["confirmacao", 500, "g"], ["evento", 1000, {
+"at": 1000,
+"data": {},
+"id": "f",
+"kind": "automatico"
+}]]
+} (Dictionary)

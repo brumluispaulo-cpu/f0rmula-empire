@@ -78,10 +78,15 @@ func test_t03_agenda(ctx) -> void:
 	var overflow: Array[Dictionary] = []
 	for index in range(C.LIMIT_SAME_SECOND + 1):
 		overflow.append(C.event("auto/%04d" % index, 2, "automatico"))
-	ctx.ok(crowded.add_events(overflow), "Lote usado para exceder o limite por segundo")
-	var pending := crowded.snapshot()
-	ctx.is_false(crowded.advance_turn().is_ok, "Limite por instante")
-	ctx.eq(crowded.snapshot(), pending, "Limite não consome prefixo da agenda")
+	var empty := crowded.snapshot()
+	ctx.is_false(crowded.add_events(overflow).is_ok, "Limite por instante na inserção")
+	ctx.eq(crowded.snapshot(), empty, "Lote não entra parcialmente")
+	ctx.ok(crowded.add_events(overflow.slice(0, C.LIMIT_SAME_SECOND)), "Capacidade exata")
+	ctx.ok(crowded.advance_interval(2), "Consumir capacidade")
+	var consumed := crowded.snapshot()
+	ctx.is_false(crowded.add_events([overflow[-1]]).is_ok, "Limite já consumido no mesmo segundo")
+	ctx.eq(crowded.snapshot(), consumed, "Limite cumulativo")
+	_roundtrip(ctx, crowded)
 
 
 func test_t04_atividades(ctx) -> void:
@@ -282,6 +287,173 @@ func test_t09_particoes_mutacoes(ctx) -> void:
 			_:
 				artificial[mutation] += 1
 		ctx.is_false(artificial == expected, "Oráculo rejeita saída mutada: " + mutation)
+
+
+func test_c01_agenda_prospectiva(ctx) -> void:
+	var engine := C.new()
+	_roundtrip(ctx, engine)
+	_accepted(ctx, engine, engine.start_calendar(2), "Início")
+	var due := 10
+	var deadline := due + 90 * D.DAY
+	var debt := {"obligation": "contrato"}
+	var payment := C.event("pago", deadline, "quitacao", debt)
+	var invalid := [C.event("devido", due, "vencimento", debt), payment,
+		C.event("pago-novamente", deadline + 1, "quitacao", debt)]
+	var before := engine.snapshot()
+	ctx.is_false(engine.add_events(invalid).is_ok, "Duas quitações no mesmo lote")
+	ctx.eq(engine.snapshot(), before, "Rollback de lote inválido")
+	invalid.pop_back()
+	invalid.append(C.event("prazo-adulterado", deadline - 1, "recuperacao", debt))
+	ctx.is_false(engine.add_events(invalid).is_ok, "Recuperação antes de 90 dias")
+	ctx.eq(engine.snapshot(), before, "Prazo rejeitado atomicamente")
+	var rows := [C.event("devido", due, "vencimento", debt), payment,
+		C.event("fim-prazo", deadline, "recuperacao", debt),
+		C.event("nova-fatura", deadline + 1, "vencimento", debt)]
+	_accepted(ctx, engine, engine.add_events(rows), "Igualdade no prazo e reincidência com mesmo token")
+	var reverse := C.new()
+	_accepted(ctx, reverse, reverse.start_calendar(2), "Início invertido")
+	rows.reverse()
+	_accepted(ctx, reverse, reverse.add_events(rows), "Mesmo lote invertido")
+	ctx.eq(reverse.snapshot(), engine.snapshot(), "Ordem de inserção não muda resultado")
+	before = engine.snapshot()
+	ctx.is_false(engine.add_events([C.event("duplo", deadline - 1, "quitacao", debt)]).is_ok, "Duplicata entre lotes")
+	ctx.eq(engine.snapshot(), before, "Segunda quitação não altera agenda")
+	_accepted(ctx, engine, engine.advance_interval(due), "Vencimento")
+	while engine.now < deadline + 1:
+		var advanced := engine.advance_interval(mini(D.TURN, deadline + 1 - engine.now))
+		_accepted(ctx, engine, advanced, "Avançar até reincidência")
+		if not advanced.is_ok:
+			return
+	ctx.eq(engine.snapshot()["obligations"]["contrato"]["due"], deadline + 1, "Reincidência só após extinção da anterior")
+	_accepted(ctx, engine, engine.start_activity("obra", "obra", "r", 15), "Reservar ID da conclusão")
+	_accepted(ctx, engine, engine.cancel_activity("obra"), "Cancelar")
+	before = engine.snapshot()
+	ctx.is_false(engine.add_events([C.event("fim/obra", engine.now + 1, "folha")]).is_ok, "ID cancelado segue reservado")
+	ctx.eq(engine.snapshot(), before, "Recusa mantém ID reservado")
+	var capacity := _new()
+	var bills: Array[Dictionary] = []
+	for index in range(C.MAX_OBLIGATIONS + 1):
+		bills.append(C.event("f/%04d" % index, index, "vencimento", {"obligation": "f-%04d" % index}))
+	before = capacity.snapshot()
+	ctx.is_false(capacity.add_events(bills).is_ok, "Capacidade futura de obrigações")
+	ctx.eq(capacity.snapshot(), before, "Capacidade não causa commit parcial")
+	_accepted(ctx, capacity, capacity.add_events(bills.slice(0, C.MAX_OBLIGATIONS)), "Capacidade exata de obrigações futuras")
+
+
+func test_c02_restore_estrito(ctx) -> void:
+	var engine := _new()
+	var sport := {"duration": 5, "category": 1, "gp": 1, "track": 1}
+	_accepted(ctx, engine, engine.start_activity("obra", "obra", "r", 20), "Obra")
+	_accepted(ctx, engine, engine.add_events([C.event("f", 1, "vencimento", {"obligation": "f"}),
+		C.event("race", 7, "corrida", sport)]), "Agenda")
+	_accepted(ctx, engine, engine.advance_turn(), "Gate")
+	_accepted(ctx, engine, engine.resolve_gate("race"), "Sessão")
+	_accepted(ctx, engine, engine.pause_session(), "Pausa")
+	var baseline := engine.snapshot()
+	ctx.is_true(baseline["obligations"].has("f"), "Obrigação de controle registrada")
+	if not baseline["obligations"].has("f"):
+		return
+	var invalid := []
+	var bad := baseline.duplicate(true)
+	bad["gate"]["at"] = 7.0
+	invalid.append(bad)
+	bad = baseline.duplicate(true)
+	bad["activities"]["obra"]["kind"] = &"obra"
+	invalid.append(bad)
+	bad = baseline.duplicate(true)
+	bad["activities"]["obra"]["stopped"] = false
+	invalid.append(bad)
+	bad = baseline.duplicate(true)
+	bad["obligations"]["f"]["paid"] = 0
+	invalid.append(bad)
+	bad = baseline.duplicate(true)
+	bad.erase("phase")
+	bad[&"phase"] = "pausada"
+	invalid.append(bad)
+	bad = baseline.duplicate(true)
+	bad["activities"]["obra"]["extra"] = true
+	invalid.append(bad)
+	bad = baseline.duplicate(true)
+	bad["gate"]["data"]["duration"] = Callable()
+	invalid.append(bad)
+	bad = baseline.duplicate(true)
+	bad["signals"] = [PackedStringArray(["autosave"])]
+	invalid.append(bad)
+	bad = baseline.duplicate(true)
+	bad["queue"].append(C.event("muito-tarde", MAX - 2, "corrida", sport))
+	invalid.append(bad)
+	bad = baseline.duplicate(true)
+	bad["queue"].push_front(C.event("gate-incompativel", 10, "gate"))
+	invalid.append(bad)
+	bad = baseline.duplicate(true)
+	var cycle := []
+	cycle.append(cycle)
+	bad["history"].append(cycle)
+	bad["sequence"] += 1
+	invalid.append(bad)
+	for index in range(invalid.size()):
+		ctx.is_false(engine.restore(invalid[index]).is_ok, "Restore inválido %d" % index)
+		ctx.eq(engine.snapshot(), baseline, "Sessão pausada preservada")
+	cycle.clear()
+	ctx.is_false(engine.add_events([C.event("gate-incompativel", 10, "gate")]).is_ok, "Inserção em sessão pausada")
+	ctx.eq(engine.snapshot(), baseline, "Inserção preserva sessão pausada")
+	_accepted(ctx, engine, engine.resume_session(), "Retomar após recusas")
+	_accepted(ctx, engine, engine.finish_session(5), "Concluir após recusas")
+	var completed := engine.snapshot()
+	bad = completed.duplicate(true)
+	var late := C.event("late", 13, "folha")
+	bad["history"].insert(bad["history"].size() - 1, ["evento", 13, late])
+	bad["sequence"] += 1
+	bad["now"] = 13
+	var late_result := engine.restore(bad)
+	ctx.is_false(late_result.is_ok, "Automático depois do fim lógico de sessão")
+	ctx.eq(late_result.context.get("reason"), "snapshot_evento", "Rejeição no evento, antes de ler fim_sessao")
+	ctx.eq(engine.snapshot(), completed, "Sessão concluída preservada")
+	bad = completed.duplicate(true)
+	bad["signals"][0][0] = &"autosave"
+	ctx.is_false(engine.restore(bad).is_ok, "Tipo do sinal")
+	ctx.eq(engine.snapshot(), completed, "Sinais preservados")
+	var distant := _new().snapshot()
+	var overflowing := C.event("race-muito-tarde", MAX - 2, "corrida", sport)
+	distant["history"].append(["evento", MAX - 2, overflowing])
+	distant["sequence"] += 1
+	distant["now"] = MAX - 2
+	distant["season"] = D.decode(MAX - 2).value[0]
+	distant["phase"] = "gate"
+	distant["gate"] = overflowing
+	ctx.is_false(engine.restore(distant).is_ok, "Sessão no histórico excede int64")
+	ctx.eq(engine.snapshot(), completed, "Overflow não altera sessão receptora")
+
+
+func _accepted(ctx, engine: C, result, message: String) -> void:
+	ctx.ok(result, message)
+	_roundtrip(ctx, engine)
+
+
+func test_c03_oraculo_com_obrigacoes_e_atividades(ctx) -> void:
+	var sport := {"duration": 200, "category": 1, "gp": 1, "track": 1}
+	var horizon := 91 * D.DAY
+	var activity := [{"id": "curta", "kind": "obra", "resource": "r1", "duration": 1200},
+		{"id": "longa", "kind": "pesquisa", "resource": "r2", "duration": 92 * D.DAY}]
+	var rows := [C.event("race", 1100, "corrida", sport), C.event("gate", 1300, "gate"),
+		C.event("leaf", 1150, "folha"), C.event("rival", 1150, "rivais")]
+	rows.append_array(F.obligation("pontual", 1150, 1150 + 90 * D.DAY))
+	rows.append_array(F.obligation("vencida", 1200))
+	rows.append_array(F.obligation("tardia", 1250, 1251 + 90 * D.DAY))
+	var reference := R.new().run(rows, horizon, 5 * 3600 + 11, 1, activity)
+	for quantum in [D.TURN, 14399]:
+		var engine := _new()
+		ctx.ok(engine.add_events(rows), "Agenda com obrigações")
+		for work in activity:
+			ctx.ok(engine.start_activity(work["id"], work["kind"], work["resource"], work["duration"]), "Atividade")
+		_drive(ctx, engine, horizon, quantum)
+		var actual := engine.snapshot()
+		for key in ["now", "history", "signals", "obligations"]:
+			ctx.eq(actual[key], reference[key], "Oráculo independente: " + key)
+		for work in activity:
+			var id: String = work["id"]
+			ctx.eq(engine.progress(id), reference["progress"][id], "Progresso individual para " + id)
+		_roundtrip(ctx, engine)
 
 
 func test_t11_publicacao_negativa(ctx) -> void:

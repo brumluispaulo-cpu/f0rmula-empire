@@ -9,7 +9,8 @@ const SCHEMA := 1
 const MAX_EVENTS := 300_000
 const MAX_ACTIVITIES := 25_000
 const MAX_OBLIGATIONS := 1024
-const LIMIT_SAME_SECOND:= 2048
+const LIMIT_SAME_SECOND := 2048
+const MAX_HISTORY := MAX_EVENTS * 4
 const YEAR_STEPS := ["classificacao_anual", "premiacoes", "multas", "bonus", "envelhecimento", "transicoes", "contratos", "abertura"]
 const KINDS := {
 	"conclusao": 10, "vencimento": 20, "quitacao": 21, "recuperacao": 22,
@@ -29,6 +30,7 @@ var _gate := {}
 var _queue: Array[Dictionary] = []
 var _cursor := 0
 var _frontier := {}
+var _frontier_count := 0
 var _ids: Dictionary = {}
 var _activities: Dictionary = {}
 var _active_resources: Dictionary = {}
@@ -75,11 +77,11 @@ static func _reference_data(kind: String, data: Dictionary) -> bool:
 
 
 static func valid_event(row: Variant) -> bool:
-	if typeof(row) != TYPE_DICTIONARY or row.size() != 4 or not _identifier(row.get("id")) \
+	if typeof(row) != TYPE_DICTIONARY or row.size() != 4 or not _string_keys(row) or not _identifier(row.get("id")) \
 			or typeof(row.get("kind")) != TYPE_STRING or not KINDS.has(row["kind"]) \
 			or typeof(row.get("at")) != TYPE_INT or row["at"] < 0 or typeof(row.get("data")) != TYPE_DICTIONARY:
 		return false
-	return _reference_data(row["kind"], row["data"])
+	return _string_keys(row["data"]) and _reference_data(row["kind"], row["data"])
 
 
 func add_events(rows: Array) -> Result:
@@ -87,71 +89,56 @@ func add_events(rows: Array) -> Result:
 
 
 func _add_events(input: Array, new_activities: Dictionary) -> Result:
+	if input.is_empty():
+		return Result.success()
+	if input.size() > MAX_EVENTS - _ids.size():
+		return _invalid("capacidade_eventos")
 	var rows := input.duplicate()
+	var pending: Array[Dictionary] = _queue.slice(_cursor)
 	var recoveries := {}
-	for row in _queue.slice(_cursor):
+	for row in pending:
 		if row["kind"] == "recuperacao":
-			recoveries[row["data"]["obligation"]] = true
+			recoveries[[row["data"]["obligation"], row["at"]]] = true
 	for row in input:
 		if not valid_event(row):
 			return _invalid("evento_invalido")
-		if row["kind"] == "recuperacao":
-			var debt: String = row["data"]["obligation"]
-			if recoveries.has(debt) or _obligations.get(debt, {}).get("expired", false):
-				return _invalid("recuperacao_duplicada")
-			recoveries[debt] = true
-	for row in input:
 		if row["kind"] in SPORTS and not Int64.add(row["at"], row["data"]["duration"]).is_ok:
 			return Result.failure(Result.OVERFLOW)
-		if row["kind"] == "vencimento" and not recoveries.has(row["data"]["obligation"]):
+		if row["kind"] == "recuperacao":
+			recoveries[[row["data"]["obligation"], row["at"]]] = true
+	for row in input:
+		if row["kind"] == "vencimento":
 			var deadline := Int64.add(row["at"], 90 * Date.DAY)
 			if not deadline.is_ok:
 				return deadline
-			rows.append(event("prazo/" + row["id"], deadline.value, "recuperacao", row["data"]))
-	if _ids.size() + rows.size() > MAX_EVENTS:
+			if not recoveries.has([row["data"]["obligation"], deadline.value]):
+				rows.append(event("prazo/" + row["id"], deadline.value, "recuperacao", row["data"]))
+	if rows.size() > MAX_EVENTS - _ids.size():
 		return _invalid("capacidade_eventos")
 	var added := {}
-	var bills := {}
-	for row in _queue.slice(_cursor):
-		if row["kind"] == "vencimento":
-			bills[row["data"]["obligation"]] = row["at"]
 	for row in rows:
-		if not valid_event(row) or row["at"] < now or _ids.has(row["id"]) or added.has(row["id"]) \
-				or (not _frontier.is_empty() and not precedes(_frontier, row)):
-			return _invalid("evento_invalido_passado_ou_duplicado")
-		if row["kind"] == "vencimento":
-			var debt: String = row["data"]["obligation"]
-			if bills.has(debt) or _obligations.has(debt):
-				return _invalid("obrigacao_duplicada")
-			bills[debt] = row["at"]
+		if not valid_event(row) or _ids.has(row["id"]) or added.has(row["id"]):
+			return _invalid("evento_invalido_ou_duplicado")
+		if row["kind"] == "conclusao" and not new_activities.has(row["data"]["activity"]):
+			return _invalid("atividade_inexistente")
 		added[row["id"]] = true
-	for row in rows:
-		var data: Dictionary = row["data"]
-		if row["kind"] == "conclusao":
-			var id: String = data["activity"]
-			if not new_activities.has(id) or row["id"] != "fim/" + id or row["at"] != new_activities[id]["end"]:
-				return _invalid("atividade_inexistente")
-		elif row["kind"] in ["quitacao", "recuperacao"]:
-			var debt: String = data["obligation"]
-			var due: int = bills.get(debt, _obligations.get(debt, {}).get("due", -1))
-			if due < 0 or row["at"] < due:
-				return _invalid("obrigacao_inexistente")
-			var deadline := Int64.add(due, 90 * Date.DAY)
-			if row["kind"] == "recuperacao" and (not deadline.is_ok or row["at"] != deadline.value):
-				return _invalid("prazo_recuperacao")
-	if not rows.is_empty():
-		var pending: Array[Dictionary] = _queue.slice(_cursor)
-		for row in rows:
-			pending.append(row.duplicate(true))
-		pending.sort_custom(precedes)
-		_queue = pending
-		_cursor = 0
-		_ids.merge(added)
+		pending.append(row.duplicate(true))
+	pending.sort_custom(precedes)
+	var projected := _activities.duplicate() if not new_activities.is_empty() else _activities
+	if not new_activities.is_empty():
+		projected.merge(new_activities)
+	var checked := _validate_pending(pending, now, _frontier, _frontier_count, _obligations,
+		projected, _active_resources.size() + new_activities.size(), active_category, _locked_session_end())
+	if not checked.is_ok:
+		return checked
+	_queue = pending
+	_cursor = 0
+	_ids.merge(added)
 	return Result.success()
 
 
 func start_calendar(category: Variant) -> Result:
-	if phase != "pre_inicio" or typeof(category) != TYPE_INT or category not in [1, 2, 3]:
+	if _history.size() >= MAX_HISTORY or phase != "pre_inicio" or typeof(category) != TYPE_INT or category not in [1, 2, 3]:
 		return _invalid("inicio_invalido")
 	active_category = category
 	_history.append(["calendario", 0, category])
@@ -160,7 +147,7 @@ func start_calendar(category: Variant) -> Result:
 
 
 func start_activity(id: String, kind: String, resource: String, duration: Variant) -> Result:
-	if not _identifier(id) or not _identifier(resource) or kind not in ACTIVITY_KINDS \
+	if _history.size() >= MAX_HISTORY or not _identifier(id) or not _identifier(resource) or kind not in ACTIVITY_KINDS \
 			or typeof(duration) != TYPE_INT or duration <= 0 or _activities.has(id) \
 			or _activities.size() >= MAX_ACTIVITIES or _active_resources.has(resource) \
 			or (phase != "gerenciamento" and not (phase == "pre_inicio" and kind == "montagem")):
@@ -180,7 +167,7 @@ func start_activity(id: String, kind: String, resource: String, duration: Varian
 
 
 func cancel_activity(id: String) -> Result:
-	if phase != "gerenciamento" or not _activities.has(id) or _activities[id]["status"] != "ativa":
+	if _history.size() >= MAX_HISTORY or phase != "gerenciamento" or not _activities.has(id) or _activities[id]["status"] != "ativa":
 		return _invalid("cancelamento_invalido")
 	var activity: Dictionary = _activities[id]
 	var pending: Array[Dictionary] = _queue.slice(_cursor)
@@ -224,7 +211,7 @@ func advance_interval(duration: Variant) -> Result:
 
 
 func resolve_gate(id: String) -> Result:
-	if phase != "gate" or _gate["id"] != id:
+	if _history.size() >= MAX_HISTORY or phase != "gate" or _gate["id"] != id:
 		return _invalid("gate_invalido")
 	var duration: int = _gate["data"].get("duration", 0)
 	if duration > 0:
@@ -233,7 +220,7 @@ func resolve_gate(id: String) -> Result:
 			return end
 		var index := _cursor
 		while index < _queue.size() and _queue[index]["at"] < end.value:
-			if _is_gate(_queue[index]):
+			if _is_gate(_queue[index], active_category):
 				return _invalid("gate_incompativel_com_sessao")
 			index += 1
 	_history.append(["confirmacao", now, id])
@@ -246,7 +233,7 @@ func resolve_gate(id: String) -> Result:
 
 
 func pause_session() -> Result:
-	if phase != "sessao":
+	if _history.size() >= MAX_HISTORY or phase != "sessao":
 		return _invalid("sessao_invalida")
 	phase = "pausada"
 	_history.append(["pausa", now, _gate["id"]])
@@ -254,7 +241,7 @@ func pause_session() -> Result:
 
 
 func resume_session() -> Result:
-	if phase != "pausada":
+	if _history.size() >= MAX_HISTORY or phase != "pausada":
 		return _invalid("sessao_invalida")
 	phase = "sessao"
 	_history.append(["retomada", now, _gate["id"]])
@@ -270,9 +257,13 @@ func finish_session(duration: Variant) -> Result:
 	return _step(end.value, true)
 
 
-func _is_gate(row: Dictionary) -> bool:
+static func _is_gate(row: Dictionary, category: int) -> bool:
 	return row["kind"] in ["gate", "gate_anual"] \
-		or (row["kind"] in SPORTS and row["data"]["category"] == active_category)
+		or (row["kind"] in SPORTS and row["data"]["category"] == category)
+
+
+func _locked_session_end() -> int:
+	return now + int(_gate["data"]["duration"]) if phase in ["sessao", "pausada"] else -1
 
 
 func _step(limit: int, sport: bool) -> Result:
@@ -282,14 +273,14 @@ func _step(limit: int, sport: bool) -> Result:
 	var obligations := _obligations.duplicate(true)
 	var next_gate := {}
 	var reached := limit
-	var prev := -1
-	var count := 0
+	var prev: int = _frontier.get("at", -1)
+	var count := _frontier_count
 	var rescheduled := {}
 	while cursor < _queue.size():
 		var row := _queue[cursor]
 		if row["at"] > limit:
 			break
-		var blocked := _is_gate(row)
+		var blocked := _is_gate(row, active_category)
 		if blocked and sport:
 			if row["at"] == limit:
 				break
@@ -314,34 +305,20 @@ func _step(limit: int, sport: bool) -> Result:
 				if not _activities.has(id) or _activities[id]["status"] != "ativa":
 					return _invalid("conclusao_inconsistente")
 				changed_activities[id] = row["at"]
-			"vencimento":
-				if obligations.size() >= MAX_OBLIGATIONS or obligations.has(data["obligation"]):
-					return _invalid("limite_ou_duplicidade_de_obrigacoes")
-				obligations[data["obligation"]] = {"due": row["at"], "paid": false, "expired": false}
-			"quitacao":
-				if not obligations.has(data["obligation"]) or obligations[data["obligation"]]["paid"]:
-					return _invalid("quitacao_inconsistente")
-				if obligations[data["obligation"]]["expired"]:
-					obligations.erase(data["obligation"])
-				else:
-					obligations[data["obligation"]]["paid"] = true
-			"recuperacao":
-				if not obligations.has(data["obligation"]):
-					return _invalid("recuperacao_inconsistente")
-				var debt: Dictionary = obligations[data["obligation"]]
-				if debt["expired"]:
-					return _invalid("recuperacao_duplicada")
-				debt["expired"] = true
-				if not debt["paid"]:
+			"vencimento", "quitacao", "recuperacao":
+				var transition := _apply_debt(obligations, row)
+				if not transition.is_ok:
+					return transition
+				if transition.value:
 					staged.append(["supervisao", row["at"], data["obligation"]])
-				else:
-					obligations.erase(data["obligation"])
 		staged.append(["evento", row["at"], row])
 		cursor += 1
 		if blocked:
 			next_gate = row
 			reached = row["at"]
 			break
+	if _history.size() + staged.size() + int(sport) > MAX_HISTORY:
+		return _invalid("capacidade_historico")
 	for id in changed_activities:
 		var activity: Dictionary = _activities[id]
 		activity["status"] = "concluida"
@@ -350,6 +327,7 @@ func _step(limit: int, sport: bool) -> Result:
 	_obligations = obligations
 	if cursor > _cursor:
 		_frontier = _queue[cursor - 1]
+		_frontier_count = count
 	_cursor = cursor
 	now = reached
 	_history.append_array(staged)
@@ -370,7 +348,7 @@ func snapshot() -> Dictionary:
 
 
 func restore(external: Variant) -> Result:
-	if typeof(external) != TYPE_DICTIONARY or external.size() != 12:
+	if typeof(external) != TYPE_DICTIONARY or external.size() != 12 or not _string_keys(external):
 		return _invalid("snapshot_formato")
 	var state: Dictionary = external
 	for key in ["schema", "season", "now", "category", "sequence"]:
@@ -382,17 +360,39 @@ func restore(external: Variant) -> Result:
 	for key in ["queue", "history", "signals"]:
 		if typeof(state.get(key)) != TYPE_ARRAY:
 			return _invalid("snapshot_tipo")
-	if state["schema"] != SCHEMA or state["category"] not in [1, 2, 3] or state["now"] < 0 \
+	if typeof(state.get("phase")) != TYPE_STRING or not state["phase"] in ["pre_inicio", "gerenciamento", "gate", "sessao", "pausada"] \
+			or state["schema"] != SCHEMA or state["category"] not in [1, 2, 3] or state["now"] < 0 \
 			or state["season"] != Date.decode(state["now"]).value[0] \
-			or state["sequence"] != state["history"].size() or state["sequence"] > MAX_EVENTS * 4 \
+			or state["sequence"] != state["history"].size() or state["sequence"] > MAX_HISTORY \
 			or state["queue"].size() > MAX_EVENTS or state["activities"].size() > MAX_ACTIVITIES \
-			or state["obligations"].size() > MAX_OBLIGATIONS:
+			or state["obligations"].size() > MAX_OBLIGATIONS or state["signals"].size() > MAX_EVENTS:
 		return _invalid("snapshot_limite_ou_versao")
+	# A profundidade é fixa e as coleções externas já têm limites. Um ciclo
+	# chega ao limite sem ser comparado ou copiado recursivamente.
+	if not _plain_record(state["gate"], 2):
+		return _invalid("snapshot_dados")
+	for map_key in ["activities", "obligations"]:
+		if not _string_keys(state[map_key]):
+			return _invalid("snapshot_dados")
+		for record in state[map_key].values():
+			if not _plain_record(record, 1):
+				return _invalid("snapshot_dados")
+	for section in ["queue", "history", "signals"]:
+		for record in state[section]:
+			if not _plain_record(record, 3):
+				return _invalid("snapshot_dados")
 	var rebuilt := _validate_journal(state)
 	if not rebuilt.is_ok:
 		return rebuilt
 	var rec: Dictionary = rebuilt.value
-	var checked_queue := _validate_pending(state["queue"], state["now"], rec)
+	if rec["ids"].size() + state["queue"].size() > MAX_EVENTS:
+		return _invalid("snapshot_capacidade_eventos")
+	for row in state["queue"]:
+		if not valid_event(row) or rec["ids"].has(row["id"]):
+			return _invalid("snapshot_evento_ou_id")
+		rec["ids"][row["id"]] = true
+	var checked_queue := _validate_pending(state["queue"], state["now"], rec["last"], rec["count"],
+		rec["obligations"], rec["activities"], rec["resources"].size(), state["category"], rec["session_end"])
 	if not checked_queue.is_ok:
 		return checked_queue
 	var copy := state.duplicate(true)
@@ -408,6 +408,7 @@ func restore(external: Variant) -> Result:
 	_queue.assign(copy["queue"])
 	_ids = rec["ids"]
 	_frontier = rec["last"].duplicate(true)
+	_frontier_count = rec["count"]
 	_cursor = 0
 	return Result.success()
 
@@ -423,6 +424,9 @@ func _validate_journal(state: Dictionary) -> Result:
 	var prior := 0
 	var pending_supervision := ""
 	var last_event := {}
+	var count := 0
+	var session_end := -1
+	var session_work := false
 	for entry in state["history"]:
 		if typeof(entry) != TYPE_ARRAY or entry.size() < 3 or typeof(entry[0]) != TYPE_STRING \
 				or typeof(entry[1]) != TYPE_INT or entry[1] < prior or entry[1] > state["now"]:
@@ -437,16 +441,18 @@ func _validate_journal(state: Dictionary) -> Result:
 					return _invalid("snapshot_calendario")
 				role = "gerenciamento"
 			"inicio":
-				if entry.size() != 6 or not _identifier(entry[2]) or entry[3] not in ACTIVITY_KINDS \
+				if entry.size() != 6 or not _identifier(entry[2]) or typeof(entry[3]) != TYPE_STRING or entry[3] not in ACTIVITY_KINDS \
 						or not _identifier(entry[4]) or typeof(entry[5]) != TYPE_INT or entry[5] <= prior \
-						or activities.has(entry[2]) or resources.has(entry[4]) \
+						or activities.has(entry[2]) or resources.has(entry[4]) or activities.size() >= MAX_ACTIVITIES \
+						or ids.has("fim/" + entry[2]) or not _identifier("fim/" + entry[2]) \
 						or (role != "gerenciamento" and not (role == "pre_inicio" and entry[3] == "montagem" and prior == 0)):
 					return _invalid("snapshot_inicio")
 				activities[entry[2]] = {"kind": entry[3], "resource": entry[4], "start": prior,
 					"end": entry[5], "status": "ativa", "stopped": -1}
 				resources[entry[4]] = entry[2]
 			"cancelamento":
-				if entry.size() != 3 or not activities.has(entry[2]) or role != "gerenciamento":
+				if entry.size() != 3 or not _identifier(entry[2]) or not activities.has(entry[2]) \
+						or role != "gerenciamento" or ids.has("fim/" + entry[2]):
 					return _invalid("snapshot_cancelamento")
 				var activity: Dictionary = activities[entry[2]]
 				if activity["status"] != "ativa" or prior >= activity["end"]:
@@ -462,13 +468,20 @@ func _validate_journal(state: Dictionary) -> Result:
 				pending_supervision = entry[2]
 			"evento":
 				if entry.size() != 3 or not valid_event(entry[2]) or entry[2]["at"] != prior \
-						or ids.has(entry[2]["id"]) or role in ["pre_inicio", "gate", "pausada"]:
+						or ids.has(entry[2]["id"]) or role in ["pre_inicio", "gate", "pausada"] \
+						or (role == "sessao" and prior > session_end):
 					return _invalid("snapshot_evento")
+				session_work = session_work or role == "sessao"
 				var row: Dictionary = entry[2]
 				var kind: String = row["kind"]
 				var data: Dictionary = row["data"]
 				if (not last_event.is_empty() and not precedes(last_event, row)) or kind in ["falha_teste", "ciclo_teste"]:
 					return _invalid("snapshot_ordem_eventos")
+				if kind in SPORTS and not Int64.add(prior, data["duration"]).is_ok:
+					return _invalid("snapshot_overflow_esportivo")
+				count = count + 1 if last_event.get("at") == prior else 1
+				if count > LIMIT_SAME_SECOND:
+					return _invalid("snapshot_limite_mesmo_instante")
 				last_event = row
 				ids[row["id"]] = true
 				if kind == "conclusao":
@@ -479,110 +492,164 @@ func _validate_journal(state: Dictionary) -> Result:
 					activity["status"] = "concluida"
 					activity["stopped"] = prior
 					resources.erase(activity["resource"])
-				elif kind == "vencimento":
-					if obligations.has(data["obligation"]) or obligations.size() >= MAX_OBLIGATIONS:
-						return _invalid("snapshot_obrigacao")
-					obligations[data["obligation"]] = {"due": prior, "paid": false, "expired": false}
-				elif kind == "quitacao":
-					if not obligations.has(data["obligation"]) or obligations[data["obligation"]]["paid"]:
-						return _invalid("snapshot_quitacao")
-					if obligations[data["obligation"]]["expired"]:
-						obligations.erase(data["obligation"])
-					else:
-						obligations[data["obligation"]]["paid"] = true
-				elif kind == "recuperacao":
-					var debt: Dictionary = obligations.get(data["obligation"], {})
-					if not _valid_deadline(debt, prior) or debt["expired"] or (not debt["paid"] and pending_supervision != data["obligation"]) \
-							or (debt["paid"] and not pending_supervision.is_empty()):
-						return _invalid("snapshot_recuperacao")
+				elif kind in ["vencimento", "quitacao", "recuperacao"]:
+					var transition := _apply_debt(obligations, row)
+					if not transition.is_ok or (kind == "recuperacao" and
+							pending_supervision != (data["obligation"] if transition.value else "")):
+						return _invalid("snapshot_transicao_obrigacao")
 					pending_supervision = ""
-					if debt["paid"]:
-						obligations.erase(data["obligation"])
-					else:
-						debt["expired"] = true
-				if kind in ["gate", "gate_anual"] or (kind in SPORTS and data["category"] == state["category"]):
+				if _is_gate(row, state["category"]):
 					if role != "gerenciamento":
 						return _invalid("snapshot_gate")
 					role = "gate"
 					current_gate = row
+					session_end = prior + int(data.get("duration", 0))
 			"confirmacao", "pausa", "retomada", "fim_sessao":
 				if entry.size() != 3 or not _identifier(entry[2]) or current_gate.get("id") != entry[2]:
 					return _invalid("snapshot_comando")
 				var duration: int = current_gate["data"].get("duration", 0)
 				if entry[0] == "fim_sessao":
-					if role != "sessao" or prior - current_gate["at"] != duration:
+					if role != "sessao" or prior != session_end:
 						return _invalid("snapshot_fim")
 					if current_gate["kind"] == "corrida":
 						autosaves.append(["autosave", prior, entry[2]])
 					current_gate = {}
+					session_work = false
 					role = "gerenciamento"
 				else:
 					var needed: String = {"confirmacao": "gate", "pausa": "sessao", "retomada": "pausada"}[entry[0]]
-					if role != needed or prior != current_gate["at"]:
+					if session_work or role != needed or prior != current_gate["at"]:
 						return _invalid("snapshot_comando")
 					role = "pausada" if entry[0] == "pausa" else ("sessao" if duration > 0 else "gerenciamento")
 					if role == "gerenciamento":
 						current_gate = {}
 			_:
 				return _invalid("snapshot_registro")
-	if not pending_supervision.is_empty() or role != state.get("phase") or current_gate != state["gate"] \
-			or activities != state["activities"] or obligations != state["obligations"] or autosaves != state["signals"] \
-			or (role == "pre_inicio" and state["now"] != 0) \
+	if session_work or not pending_supervision.is_empty() or role != state.get("phase") or not _same_plain(current_gate, state["gate"]) \
+			or not _same_plain(activities, state["activities"]) or not _same_plain(obligations, state["obligations"]) \
+			or not _same_plain(autosaves, state["signals"]) \
+			or (role == "pre_inicio" and (state["now"] != 0 or state["category"] != 1)) \
 			or (not current_gate.is_empty() and current_gate["at"] != state["now"]):
 		return _invalid("snapshot_estado_divergente")
-	return Result.success({"ids": ids, "resources": resources, "activities": activities, "obligations": obligations, "last": last_event})
+	return Result.success({"ids": ids, "resources": resources, "activities": activities,
+		"obligations": obligations, "last": last_event, "count": count,
+		"session_end": session_end if role in ["sessao", "pausada"] else -1})
 
 
-func _validate_pending(rows: Array, instant: int, rec: Dictionary) -> Result:
-	var ids: Dictionary = rec["ids"]
-	var previous: Dictionary = rec["last"]
-	var bills: Dictionary = rec["obligations"].duplicate(true)
+static func _validate_pending(rows: Array, instant: int, previous: Dictionary, count: int,
+		obligations: Dictionary, activities: Dictionary, active_count: int, category: int,
+		session_end: int) -> Result:
+	var bills := obligations.duplicate(true)
 	var ends := {}
-	var deadline_required := {}
-	for key in bills:
-		if not bills[key]["expired"]:
-			deadline_required[key] = true
 	for row in rows:
-		if not valid_event(row) or ids.has(row["id"]) or row["at"] < instant \
-				or (not previous.is_empty() and not precedes(previous, row)):
-			return _invalid("snapshot_fila")
+		var at: int = row["at"]
+		if at < instant or (not previous.is_empty() and not precedes(previous, row)):
+			return _invalid("evento_passado_ou_fora_de_ordem")
+		count = count + 1 if previous.get("at") == at else 1
+		if count > LIMIT_SAME_SECOND:
+			return _invalid("limite_mesmo_instante")
 		previous = row
-		ids[row["id"]] = true
-		var key: String = row["data"].get("obligation", "")
-		match row["kind"]:
-			"vencimento":
-				if bills.has(key):
-					return _invalid("snapshot_obrigacao")
-				bills[key] = {"due": row["at"], "paid": false, "expired": false}
-				deadline_required[key] = true
-			"quitacao":
-				if not bills.has(key) or bills[key]["paid"]:
-					return _invalid("snapshot_quitacao")
-				if bills[key]["expired"]:
-					bills.erase(key)
-				else:
-					bills[key]["paid"] = true
-			"recuperacao":
-				var debt: Dictionary = bills.get(key, {})
-				if not _valid_deadline(debt, row["at"]) or debt["expired"] or not deadline_required.erase(key):
-					return _invalid("snapshot_recuperacao")
-				if debt["paid"]:
-					bills.erase(key)
-				else:
-					debt["expired"] = true
+		var kind: String = row["kind"]
+		if at < session_end and _is_gate(row, category):
+			return _invalid("gate_incompativel_com_sessao")
+		if kind in SPORTS and not Int64.add(at, row["data"]["duration"]).is_ok:
+			return Result.failure(Result.OVERFLOW)
+		match kind:
+			"vencimento", "quitacao", "recuperacao":
+				var transition := _apply_debt(bills, row)
+				if not transition.is_ok:
+					return transition
 			"conclusao":
 				var id: String = row["data"]["activity"]
-				var activity: Dictionary = rec["activities"].get(id, {})
-				if activity.get("status") != "ativa" or activity["end"] != row["at"] or row["id"] != "fim/" + id:
+				var activity: Dictionary = activities.get(id, {})
+				if activity.get("status") != "ativa" or activity["end"] != at or row["id"] != "fim/" + id or ends.has(id):
 					return _invalid("snapshot_conclusao")
 				ends[id] = true
-	if not deadline_required.is_empty() or ids.size() > MAX_EVENTS or ends.size() != rec["resources"].size():
-		return _invalid("snapshot_limite_ou_atividade_sem_fim")
+	for debt in bills.values():
+		if not debt["expired"]:
+			return _invalid("obrigacao_sem_prazo")
+	if ends.size() != active_count:
+		return _invalid("atividade_sem_conclusao")
 	return Result.success()
 
 
-static func _valid_deadline(debt: Dictionary, at: int) -> bool:
-	return debt.has("due") and at >= debt["due"] and at - int(debt["due"]) == 90 * Date.DAY
+static func _apply_debt(bills: Dictionary, row: Dictionary) -> Result:
+	var key: String = row["data"]["obligation"]
+	var debt: Dictionary = bills.get(key, {})
+	var at: int = row["at"]
+	match row["kind"]:
+		"vencimento":
+			if not debt.is_empty() or bills.size() >= MAX_OBLIGATIONS:
+				return _invalid("limite_ou_duplicidade_de_obrigacoes")
+			bills[key] = {"due": at, "paid": false, "expired": false}
+		"quitacao":
+			if debt.is_empty() or debt["paid"]:
+				return _invalid("quitacao_inconsistente")
+			if debt["expired"]:
+				bills.erase(key)
+			else:
+				debt["paid"] = true
+		"recuperacao":
+			if debt.is_empty() or debt["expired"] or at - int(debt["due"]) != 90 * Date.DAY:
+				return _invalid("prazo_recuperacao")
+			if debt["paid"]:
+				bills.erase(key)
+			else:
+				debt["expired"] = true
+				return Result.success(true)
+	return Result.success(false)
+
+
+static func _string_keys(record: Dictionary) -> bool:
+	for key in record:
+		if typeof(key) != TYPE_STRING or key.length() > 112:
+			return false
+	return true
+
+
+static func _plain_record(value: Variant, depth: int) -> bool:
+	match typeof(value):
+		TYPE_STRING:
+			return value.length() <= 112
+		TYPE_BOOL, TYPE_INT:
+			return true
+		TYPE_ARRAY:
+			if depth == 0 or value.size() > 12:
+				return false
+			for item in value:
+				if not _plain_record(item, depth - 1):
+					return false
+		TYPE_DICTIONARY:
+			if depth == 0 or value.size() > 12 or not _string_keys(value):
+				return false
+			for item in value.values():
+				if not _plain_record(item, depth - 1):
+					return false
+		_:
+			return false
+	return true
+
+
+# As chaves já são String, e ambos os lados têm profundidade limitada.
+static func _same_plain(actual: Variant, expected: Variant) -> bool:
+	if typeof(actual) != typeof(expected):
+		return false
+	match typeof(actual):
+		TYPE_ARRAY:
+			if actual.size() != expected.size():
+				return false
+			for index in range(actual.size()):
+				if not _same_plain(actual[index], expected[index]):
+					return false
+		TYPE_DICTIONARY:
+			if actual.size() != expected.size():
+				return false
+			for key in actual:
+				if not expected.has(key) or not _same_plain(actual[key], expected[key]):
+					return false
+		_:
+			return actual == expected
+	return true
 
 
 func journal_size() -> int:
