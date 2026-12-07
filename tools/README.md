@@ -1,5 +1,7 @@
 # tools/
 
-Scripts de desenvolvimento (não entram no APK).
+Ferramentas de desenvolvimento (fora do APK; nunca referenciadas pelo runtime).
 
-- `run_smoke.sh` — importação headless + smoke test do DEV-001. Variável `GODOT` aponta para o binário 4.7.2-stable.
+- `run_tests.sh` — importação headless + smoke DEV-001 + testes DEV-002. É o script executado pelo CI. Variável `GODOT` aponta para o binário 4.7.2-stable.
+- `run_smoke.sh` — importação + smoke DEV-001 (mantido).
+- `dependency_checker.gd` — verificador de camadas, APIs proibidas, referências inexistentes e ciclos (usado pelo teste T02).
