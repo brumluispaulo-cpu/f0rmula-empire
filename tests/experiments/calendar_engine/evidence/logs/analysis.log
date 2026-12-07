@@ -1,0 +1,11 @@
+PASS manifesto e cobertura: 10 trajetórias, 1.000 temporadas, 50 checkpoints
+PASS replay byte a byte: runs, seasons e events (semente 91037, 5 temporadas, normal e estresse)
+PASS evidência rejeitada: truncamento com manifesto original
+PASS evidência rejeitada: ID inválido
+PASS evidência rejeitada: data inválida
+PASS evidência rejeitada: categoria inválida
+PASS evidência rejeitada: evento ausente
+PASS evidência rejeitada: contagem incompleta
+PASS evidência rejeitada: estado inválido
+carga=0 eventos=204445 latências=[('p50', 19), ('p95', 30), ('p99', 63)] máximo_us=3990 snapshot_bytes=6517390..6517515
+carga=1 eventos=251945 latências=[('p50', 19), ('p95', 35), ('p99', 73)] máximo_us=2760 snapshot_bytes=7600962..7601087
