@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="405" viewBox="0 0 940 405" role="img">
+<title>Sensibilidade do caixa na F3000</title>
+<desc>Mediana das diferenças pareadas no ano 10 · US$ milhões nominais · 50 sementes</desc>
+<rect width="940" height="405" fill="#f8fafc"/>
+<g font-family="sans-serif" fill="#1c2b40">
+<text x="32" y="42" font-size="24" text-anchor="start" fill="#1c2b40">Sensibilidade do caixa na F3000</text>
+<text x="32" y="66" font-size="13" text-anchor="start" fill="#46576c">Mediana das diferenças pareadas no ano 10 · US$ milhões nominais · 50 sementes</text>
+<line x1="650" y1="91" x2="650" y2="369" stroke="#52637a" stroke-width="1"/>
+<text x="32" y="124" font-size="14" text-anchor="start" fill="#1c2b40">Sem patrocínio</text>
+<rect x="558.09" y="108" width="91.91" height="22" rx="3" fill="#a54b49"/>
+<text x="905" y="124" font-size="13" text-anchor="end" fill="#1c2b40">-40,4</text>
+<text x="32" y="168" font-size="14" text-anchor="start" fill="#1c2b40">Renovação 45%</text>
+<rect x="596.99" y="152" width="53.01" height="22" rx="3" fill="#a54b49"/>
+<text x="905" y="168" font-size="13" text-anchor="end" fill="#1c2b40">-23,3</text>
+<text x="32" y="212" font-size="14" text-anchor="start" fill="#1c2b40">Aportes a 35%</text>
+<rect x="511.51" y="196" width="138.49" height="22" rx="3" fill="#a54b49"/>
+<text x="905" y="212" font-size="13" text-anchor="end" fill="#1c2b40">-60,8</text>
+<text x="32" y="256" font-size="14" text-anchor="start" fill="#1c2b40">Projetos +75%</text>
+<rect x="571.71" y="240" width="78.29" height="22" rx="3" fill="#a54b49"/>
+<text x="905" y="256" font-size="13" text-anchor="end" fill="#1c2b40">-34,4</text>
+<text x="32" y="300" font-size="14" text-anchor="start" fill="#1c2b40">Receitas públicas indexadas</text>
+<rect x="650.00" y="284" width="15.60" height="22" rx="3" fill="#14746a"/>
+<text x="905" y="300" font-size="13" text-anchor="end" fill="#1c2b40">+6,9</text>
+<text x="32" y="344" font-size="14" text-anchor="start" fill="#1c2b40">Choque comercial combinado</text>
+<rect x="350.00" y="328" width="300.00" height="22" rx="3" fill="#a54b49"/>
+<text x="905" y="344" font-size="13" text-anchor="end" fill="#1c2b40">-131,8</text>
+</g>
+</svg>
