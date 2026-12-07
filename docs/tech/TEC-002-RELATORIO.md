@@ -1,6 +1,6 @@
 # TEC-002 — Relatório: APK experimental de validação do DEV-006
 
-Revisão 1.0 | 07/12/2026 | Branch `tech/002-dev006-preview`, criada a partir de `docs/tec-002-spec` (`5652a42`, especificação [`TEC-002.md`](TEC-002.md), base `main` `11b3e56`) | Status: **ENTREGUE PARA AUDITORIA** (sem merge)
+Revisão 1.0 | 07/12/2026 | Branch `tech/002-dev006-preview`, criada a partir de `docs/tec-002-spec` (`5652a42`, especificação [`TEC-002.md`](TEC-002.md), base `main` `11b3e56`) | Status: **APROVADO TECNICAMENTE como prévia experimental para teste físico** (parecer do ChatGPT de 07/12/2026, §11). Sem merge; aguardando o teste físico (P01, P02) e a especificação do TEC-003
 
 **Resumo**
 - **Entrega:** um APK de teste instalável que abre direto na tela **real** de criação da equipe (DEV-006), numa sessão nova só em memória, com a faixa "TESTE DEV-006 — sem salvamento".
@@ -161,3 +161,28 @@ Recursos lidos como texto em `/root/ccgs-1.3.0-ref/` (fora do repositório; nenh
 | TEC-002-P04 | Nit R2 (`_build()` longo) | Criador, se quiser exigir |
 
 Lembrete de isolamento: esta branch (`preview/`, o preset 2, o override em `project.godot` e o perfil em `tools/android`) **nunca deve ser integrada à `main`**. A especificação proíbe integrar a entrada e a configuração experimental ao runtime definitivo.
+
+## 11. Aprovação técnica e ressalvas
+
+O parecer do ChatGPT no PR nº 23 ([comentário 7498134466](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/23#issuecomment-7498134466), 07/12/2026) aprovou tecnicamente o TEC-002 **como prévia experimental para teste físico, sem merge**. Ele foi emitido sobre o SHA `9ced99d`, com o CI do PR 47932473473 aprovado. O auditor confirmou que o diff depois da fonte do APK (`7d58bf6`) se restringe a documentação e evidências.
+
+**O APK aprovado é o mesmo entregue.** Nada foi recompilado, porque a fonte não mudou desde `7d58bf6`:
+- `formula1000-tec002-preview-debug.apk`;
+- SHA-256 `2d2beda055e92eab455bac27a8af213caf2892299605ab014f01f7867e84fe72`;
+- 84.023.429 bytes.
+
+O arquivo exato e o `.sha256` foram reenviados diretamente ao criador depois do parecer, com o hash conferido antes do envio.
+
+Ressalvas do parecer, preservadas sem alteração:
+
+| ID | Ressalva |
+| --- | --- |
+| TEC-002-R01 | A conferência da feature no verificador procura uma string em `project.binary`. Isso não prova sozinho qual cena abre de fato. A prova por PCK no desktop (§4) também **não substitui** o Android. |
+| TEC-002-R02 | Os testes da prévia ficam fora do verificador de arquitetura oficial e rodam separadamente (`run_preview_tests.gd`), não no CI. |
+| TEC-002-R03 | Nesta branch, os presets oficiais (0 e 1, `all_resources`) também empacotariam `preview/`, mesmo com a cena inativa. **Não usar esta branch para distribuir os presets oficiais.** O isolamento definitivo é não integrar a branch. |
+| TEC-002-R04 | O auditor não examinou o binário do APK nem as capturas, e não reexecutou SDK nem Godot. A entrega do arquivo ao criador é declarada pelo executor, não confirmada pelo auditor. |
+
+As pendências TEC-002-P01 e P02 continuam abertas até o teste físico; P03 e P04 continuam preservadas.
+
+O resultado físico só será registrado quando o criador enviá-lo. Um eventual bloqueio será corrigido numa rodada própria. Não houve release nem merge, e o TEC-003 não foi iniciado.
+
