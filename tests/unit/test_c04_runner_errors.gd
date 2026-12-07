@@ -23,7 +23,7 @@ func test_runtime_errors_fail_the_test(t) -> void:
 	if ErrorCapture.active == null:
 		return
 	print("[tests] (os SCRIPT ERROR a seguir são intencionais: autoteste do runner, C04)")
-	var results := SuiteRunner.run_script(PROBE, ErrorCapture.active)
+	var results: Array = await SuiteRunner.run_script(PROBE, ErrorCapture.active)
 	var r := _by_name(results)
 	t.eq(r.size(), 4, "quatro testes de prova executados")
 	t.is_false(r["test_error_after_passing_assertion"]["passed"], "erro após asserção aprovada => FAIL")
@@ -40,7 +40,7 @@ func test_errors_do_not_leak_between_tests(t) -> void:
 	if ErrorCapture.active == null:
 		t.is_true(false, "captura não instalada")
 		return
-	var results := SuiteRunner.run_script(PROBE, ErrorCapture.active)
+	var results: Array = await SuiteRunner.run_script(PROBE, ErrorCapture.active)
 	t.is_true(_by_name(results)["test_clean"]["passed"], "erro de um teste não contamina o seguinte")
 
 
@@ -48,6 +48,6 @@ func test_missing_suite_fails(t) -> void:
 	if ErrorCapture.active == null:
 		t.is_true(false, "captura não instalada")
 		return
-	var results := SuiteRunner.run_script("res://tests/fixtures/" + "__inexistente__.gd", ErrorCapture.active)
+	var results: Array = await SuiteRunner.run_script("res://tests/fixtures/" + "__inexistente__.gd", ErrorCapture.active)
 	t.eq(results.size(), 1, "um resultado")
 	t.is_false(results[0]["passed"], "suíte inexistente => FAIL")

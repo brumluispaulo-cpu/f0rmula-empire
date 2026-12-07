@@ -1,0 +1,82 @@
+extends RefCounted
+## DEV-003 T10 — arquitetura e escopo: UI sem regras de domínio nem dependências
+## proibidas, vitrine fora do runtime e dos APKs, cena principal e presets
+## preservados, sem trabalho por frame, sem ativos de terceiros, evidências reais.
+
+const Checker := preload("res://tools/dependency_checker.gd")
+
+const UI_DIRS := ["res://ui/theme", "res://ui/components", "res://ui/layout"]
+const EVIDENCE := [
+	["DEV-003-01-largo-normal-1600x720.png", Vector2i(1600, 720)],
+	["DEV-003-02-compacto-normal-1280x720.png", Vector2i(1280, 720)],
+	["DEV-003-03-compacto-texto-grande-1280x720.png", Vector2i(1280, 720)],
+	["DEV-003-04-modal-foco-estados-1280x720.png", Vector2i(1280, 720)],
+	["DEV-003-05-tabela-grafico-estresse-960x540.png", Vector2i(960, 540)],
+	["DEV-003-06-ingles-longo-safe-area-1600x720.png", Vector2i(1600, 720)],
+	["DEV-003-08-modal-estresse-safe-area-960x540.png", Vector2i(960, 540)],
+]
+
+
+func _files(dir_path: String, out: Array) -> void:
+	var d := DirAccess.open(dir_path)
+	if d == null:
+		return
+	for f in d.get_files():
+		out.append(dir_path.path_join(f))
+	for sub in d.get_directories():
+		_files(dir_path.path_join(sub), out)
+
+
+func test_ui_dependencies_and_purity(t) -> void:
+	var sources := Checker.collect_project_sources()
+	t.eq(Checker.check(sources), [] as Array[String], "verificador DEV-002 sem violações")
+	var ui_files := 0
+	for path: String in sources:
+		if not path.begins_with("res://ui/"):
+			continue
+		ui_files += 1
+		for ref in Checker.references(sources[path]):
+			t.is_true(ref.begins_with("res://ui/") or ref.begins_with("res://core/contracts") or ref.begins_with("res://core/application"),
+					"%s só depende de ui/contratos/aplicação (%s)" % [path, ref])
+		var code := Checker.strip_comments(sources[path])
+		t.is_false(code.contains("_process(") or code.contains("_physics_process("), "%s sem trabalho por frame" % path)
+		t.is_false(code.contains("persistence") or code.contains("simulation/") or code.contains("Money") or code.contains("ApplicationSession"),
+				"%s sem regras/serviços de domínio" % path)
+	t.is_true(ui_files >= 16, "arquivos de UI analisados: %d" % ui_files)
+
+
+func test_ui_contains_only_scripts_no_third_party_assets(t) -> void:
+	var files: Array = []
+	for d in UI_DIRS:
+		_files(d, files)
+	var others: Array = []
+	for f: String in files:
+		if not (f.ends_with(".gd") or f.ends_with(".gd.uid")):
+			others.append(f)
+	t.eq(others, [], "ui/ só com scripts próprios (sem fontes, imagens ou marcas externas)")
+
+
+func test_preview_isolated_from_runtime(t) -> void:
+	var sources := Checker.collect_project_sources()
+	for path: String in sources:
+		if path.begins_with("res://tests/") or path.begins_with("res://tools/"):
+			continue
+		t.is_false((sources[path] as String).contains("ui_preview"), "%s não referencia a vitrine" % path)
+	t.eq(ProjectSettings.get_setting("application/run/main_scene"), "res://ui/boot/boot.tscn", "cena principal DEV-001 preservada")
+	var cfg := ConfigFile.new()
+	cfg.load("res://export_presets.cfg")
+	for section in ["preset.0", "preset.1"]:
+		t.is_true(str(cfg.get_value(section, "exclude_filter")).contains("tests/*"), "%s exclui tests/* (vitrine fora do APK)" % section)
+	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "29", "P01: preset API 29 preservado")
+	var boot := FileAccess.get_file_as_string("res://ui/boot/boot.gd")
+	t.is_false(boot.contains("theme") or boot.contains("preview"), "cena de abertura DEV-001 não alterada para o DEV-003")
+
+
+func test_visual_evidence_present(t) -> void:
+	var dir := ProjectSettings.globalize_path("res://docs/entregas/evidencias")
+	for e in EVIDENCE:
+		var path := dir.path_join(e[0])
+		var img := Image.load_from_file(path)
+		t.is_true(img != null and not img.is_empty(), "evidência real presente: %s" % e[0])
+		if img != null and not img.is_empty():
+			t.eq(img.get_size(), e[1], "resolução registrada de %s" % e[0])
