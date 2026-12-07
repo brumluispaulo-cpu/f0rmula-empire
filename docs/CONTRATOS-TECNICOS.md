@@ -1,0 +1,174 @@
+# Contratos técnicos
+
+Revisão 1.0 | 06/12/2026 | Origem: DEV-002 | Fonte normativa: ARQUITETURA-TECNICA.md, 032A.04–14, 029E.2.03, 029F.17–19, 031B.01.
+Este documento descreve contratos técnicos. Ele não cria regras de jogo, econômicas ou esportivas.
+
+## 1. Camadas e direção das dependências
+
+```
+core/contracts/result.gd          (base, sem dependências)
+        ^
+core/domain/values/               int64, money, stable_id, plain_data
+        ^
+core/contracts/                   command, query, schema_envelope, ports/*
+        ^                 ^
+core/application/      simulation/    rng_pm48271 (implementa random_source_port), logical_clock
+        ^
+ui/ (contratos + aplicação)    ui/composition/ (futuro: único ponto que instancia adaptadores)
+modules/, persistence/: dependem só de core (result, domain, contracts); vazios no DEV-002
+tests/, tools/: podem depender de tudo; nunca são referenciados pelo runtime
+```
+
+As regras abaixo são verificadas por `tools/dependency_checker.gd` (teste T02):
+
+| Camada | Pode depender de |
+| --- | --- |
+| core.result | — |
+| core.domain | core.result |
+| core.contracts | core.result, core.domain |
+| core.application | core.result, core.domain, core.contracts |
+| simulation | core.result, core.domain, core.contracts |
+| modules | core.result, core.domain, core.contracts. Um módulo não acessa outro módulo concreto |
+| persistence | core.result, core.domain, core.contracts |
+| ui | core.result, core.contracts, core.application |
+| ui.composition | todas as camadas de runtime (ponto de composição) |
+| tests, tools | qualquer camada |
+
+O verificador também barra outras três situações. Primeiro, ciclos entre arquivos. Segundo, referências `res://` a `.gd`/`.tscn` inexistentes. Terceiro, nas camadas puras (core e simulation), o uso de APIs de cena, entrada, tempo, IO, rede, renderização, threads e aleatoriedade global: `Node`, `Control`, `SceneTree`, `Input`, `Timer`, `FileAccess`, `DirAccess`, `HTTPRequest`, `RenderingServer`, `DisplayServer`, `OS`, `Time`, `Engine`, `JSON`, `load`, `randi`/`randf`/`randomize`/`seed`, `RandomNumberGenerator`, `Thread` etc. O uso de `preload` é permitido.
+
+A cena de abertura do DEV-001 não instancia serviços. O primeiro ponto de composição real (`ui/composition/`) será criado quando houver um serviço de produção a injetar (DEV-005/007). Nenhum serviço fictício foi criado.
+
+## 2. Result
+
+`core/contracts/result.gd`. Campos: `is_ok: bool`, `code: String`, `value: Variant`, `context: Dictionary` (técnico) e `message_key: String` (chave de tradução futura, DEV-009).
+
+| Código | Uso |
+| --- | --- |
+| OK | sucesso |
+| INVALID_ARGUMENT | entrada inválida (tipo, formato, faixa, divisor zero) |
+| NOT_FOUND | recurso inexistente (slot, catálogo) |
+| INVALID_STATE | operação incompatível com o estado atual (ex.: relógio pausado) |
+| CONFLICT | sequência lógica fora de ordem, registro duplicado |
+| NOT_IMPLEMENTED | tipo de comando/consulta sem manipulador, versão de esquema desconhecida, porta sem implementação |
+| INTERNAL_ERROR | violação de contrato por um manipulador (ex.: estado não simples) |
+| OVERFLOW | operação int64 ou contador que transbordaria |
+
+Erros de entrada esperados devolvem `Result`, sem crash. Uma falha não altera estado, sequência nem RNG. Erros de programação (asserções, erros de script) não são capturados nem ocultados.
+
+## 3. Comandos, consultas e sessão
+
+- **Command** (`core/contracts/command.gd`). `Command.create(type, payload = {}, sequence = 0) -> Result`. O `type` é um StableId. O `payload` é um Dictionary de dados simples, copiado na criação. `sequence` 0 = atribuída pela sessão; ≥ 1 = precisa ser a próxima sequência esperada. `payload()` devolve uma cópia.
+- **Query** (`core/contracts/query.gd`). `Query.create(type, params = {}) -> Result`. `params()` devolve uma cópia.
+- **Integridade (DEV-002-C05).** `type` e `sequence` são somente leitura depois da criação. Uma escrita é ignorada e marca o objeto como adulterado (`is_tampered()`). Como o GDScript não tem campos privados, a sessão revalida todo comando e toda consulta com `Command.validate` e `Query.validate`. Essas funções recusam com INVALID_ARGUMENT: objeto nulo, objeto de outro script, objeto adulterado, objeto criado com `new()` sem `create` e campos internos inválidos.
+- **CommandDispatcher** (`core/application/command_dispatcher.gd`) faz roteamento por tipo. `register_command(type, Callable)` e `register_query(type, Callable)`. Um registro duplicado gera CONFLICT.
+  - Manipulador de comando: `func(context, command) -> Result`. O `context` é `{"state": cópia de trabalho, "random": RandomSourcePort}`. O valor de sucesso é o novo estado (Dictionary simples). O manipulador precisa ser determinístico.
+  - Manipulador de consulta: `func(state_copy, query) -> Result`. O valor de sucesso é um DTO simples. A consulta não recebe RNG.
+- **ApplicationSession** (`core/application/application_session.gd`). `create(initial_state, dispatcher, random, confirmed_sequence = 0) -> Result`.
+  - `execute(command)`: revalida o comando e executa sobre uma cópia. Em sucesso, confirma o estado e avança a sequência uma vez. Em qualquer falha, restaura o RNG capturado e descarta a cópia.
+  - **Sequência (DEV-002-C01)**: a próxima sequência é calculada com soma int64 verificada. Com `last_sequence = INT64_MAX`, o comando recebe OVERFLOW sem alterar estado, sequência ou RNG.
+  - **Rollback verificado (DEV-002-C02)**: o resultado de `restore_state` é verificado em todos os caminhos de falha (manipulador com erro, retorno nulo, estado não simples). Se a restauração falhar, `execute` devolve INTERNAL_ERROR (`reason: random_rollback_failed`, com `original_code` e `expected_random_state`) e a sessão fica **bloqueada** (`is_blocked()`). Daí em diante, `execute` e `query` devolvem INVALID_STATE (`session_blocked`). O estado e a sequência confirmados continuam íntegros. Recuperação segura: criar uma nova sessão com `snapshot()` e `last_sequence()` e uma fonte aleatória restaurada para `expected_random_state`.
+  - `query(q)`: entrega uma cópia ao manipulador e devolve a cópia do DTO validado.
+  - `snapshot()`: devolve uma cópia profunda.
+  - Nenhum `Node` ou objeto interno é devolvido.
+- **Dados simples** (`core/domain/values/plain_data.gd`): null, bool, int, float finito, String, StringName e Array/Dictionary destes. As chaves podem ser String, StringName ou int. São proibidos Object, Callable, NaN e Inf. Isso garante cópias profundas sem referências mutáveis compartilhadas.
+
+## 4. Portas
+
+São definidas em `core/contracts/ports/`. Adaptadores são injetados e nunca instanciados no domínio. As classes base respondem NOT_IMPLEMENTED. As fakes existem somente em `tests/fixtures/`.
+
+| Porta | Assinatura | Sucesso | Erros | Propriedade dos dados |
+| --- | --- | --- | --- | --- |
+| CatalogReaderPort | `read_catalog(catalog_id: String) -> Result` | envelope `{schemaVersion, payload}` validado | INVALID_ARGUMENT, NOT_FOUND, INVALID_STATE, NOT_IMPLEMENTED | o chamador recebe uma cópia própria |
+| SnapshotStorePort | `write_snapshot(slot_id: String, envelope: Dictionary) -> Result` | `slot_id` | INVALID_ARGUMENT, INTERNAL_ERROR, NOT_IMPLEMENTED; escrita tudo-ou-nada | a porta guarda uma cópia |
+| SnapshotStorePort | `read_snapshot(slot_id: String) -> Result` | cópia do envelope | INVALID_ARGUMENT, NOT_FOUND, INVALID_STATE, NOT_IMPLEMENTED | o chamador recebe uma cópia própria |
+| RandomSourcePort | `capture_state() -> Dictionary`, `restore_state(Dictionary) -> Result`, `next_int(bound) -> Result`, `next_unit_float() -> float` | ver §7 | INVALID_ARGUMENT, NOT_IMPLEMENTED | o estado capturado é uma cópia |
+
+As implementações de produção são: leitor de catálogo no DEV-004 e armazenamento no DEV-008.
+
+## 5. IDs estáveis e envelope de esquema
+
+- **Âncoras absolutas (DEV-002-C03)**: as validações por expressão regular (StableId, `Money.parse_decimal` e `Int64.parse_canonical_string`) usam `\A … \z`. Com `$`, o PCRE2 aceitaria uma quebra de linha final. LF, CRLF, CR, espaços, tabulações e NUL são rejeitados no início, no meio e no fim.
+- **StableId** (`core/domain/values/stable_id.gd`):
+  - String não vazia, com até 128 caracteres.
+  - Segmentos `[A-Za-z0-9][A-Za-z0-9_.-]*`, separados por `:` (namespace).
+  - Sensível a maiúsculas/minúsculas e opaco: a comparação é exata (`equals`), sem normalização.
+  - Nunca vem de índice de lista, relógio ou aleatoriedade, e é independente do nome exibido.
+  - IDs de catálogo são autorados (DEV-004). IDs de entidades de carreira usarão um contador persistível (DEV-005).
+- **SchemaEnvelope** (`core/contracts/schema_envelope.gd`): formato `{"schemaVersion": int > 0, "payload": Dictionary simples}`, sem campos extras.
+  - Versão ausente, não inteira, zero ou negativa gera INVALID_ARGUMENT.
+  - Versão fora da lista suportada pelo leitor gera NOT_IMPLEMENTED.
+  - O envelope de entrada nunca é modificado nem descartado.
+  - `schemaVersion` não se confunde com a versão do app (SemVer) nem com a do GDD.
+  - Migrações e formato de save definitivo ficam para o DEV-008.
+
+## 6. Números
+
+- **Dinheiro**: int64 em centavos do dólar do jogo (032A.10), nunca float.
+  - `Money.from_cents(v, allow_negative)` aceita somente int; até `1.0` é rejeitado.
+  - `Money.parse_decimal(text, allow_negative)` aceita o formato técnico `[-]dígitos[.d|.dd]`, com ponto como separador. Rejeita `+`, espaços, vírgula, expoente e 3ª casa decimal. A conversão é exata em toda a faixa int64.
+  - `Money.to_decimal_string(cents)` produz o texto canônico com duas casas. A localização para o jogador é da UI (DEV-009).
+  - `Money.add` e `Money.subtract` têm verificação de overflow.
+  - `Money.apply_ratio(amount, numerator, denominator, rounding)` calcula `amount × numerator ÷ denominator`. O produto intermediário é verificado e o denominador zero é rejeitado.
+- **Políticas de arredondamento**: sempre informadas por quem chama, sem padrão.
+
+  | Política | Comportamento |
+  | --- | --- |
+  | `TRUNCATE` | em direção a zero |
+  | `FLOOR` | em direção a −∞ |
+  | `CEIL` | em direção a +∞ |
+  | `HALF_AWAY_FROM_ZERO` | mais próximo; empate se afasta de zero |
+  | `HALF_EVEN` | mais próximo; empate vai para o par |
+
+  Nenhuma política econômica universal foi escolhida. Juros, inflação e tetos não foram implementados.
+- **Int64** (`core/domain/values/int64.gd`): `add`, `subtract`, `multiply` e `negate` detectam overflow antes da operação, já que o `int` do GDScript transborda silenciosamente. Também há texto canônico: `to_canonical_string` e `parse_canonical_string` (sem `+`, zeros à esquerda ou `-0`; faixa estrita).
+- **Atributos contínuos**: float de dupla precisão. NaN e Inf são rejeitados nas fronteiras (dados simples). Não há arredondamento interno sem regra explícita (031B.01).
+- **Risco JSON**: o parser JSON do Godot converte números em float. Valores acima de 2^53 − 1 perdem precisão; isso foi demonstrado no teste T06 com 2^53 + 1. Valores int64 fora da faixa exata devem ser serializados como **texto decimal canônico** e validados estritamente. O schema definitivo será definido no DEV-004/008.
+
+## 7. RNG determinístico — pm48271-v1
+
+`simulation/rng_pm48271.gd` implementa RandomSourcePort. É uma proposta técnica delegada (DEV-002 §6).
+
+- **Algoritmo**: Park–Miller com multiplicador 48271 e módulo 2147483647. A recorrência é `state' = state × 48271 mod 2147483647`, com o estado em [1, 2147483646]. O produto é menor que 2^47, então a aritmética int64 é exata em qualquer plataforma.
+- **Seed**: inteiro em [1, 2147483646]. Zero, negativo, valor ≥ módulo ou tipo não inteiro gera INVALID_ARGUMENT. A seed nunca é substituída silenciosamente.
+- **Vetor dourado (seed 1)**: `48271, 182605794, 1291394886, 1914720637, 2078669041`, conferido por cálculo independente. Seed máxima 2147483646: primeiro valor `2147435376`.
+- **`next_int(bound)`**: aceita bound inteiro em [1, 2147483646]. Usa amostragem por rejeição sobre `x = state − 1` (domínio 0..2147483645), com `limit = 2147483646 − (2147483646 mod bound)`. Aceita `x < limit` e devolve `x mod bound`, sem viés de módulo. Um bound inválido falha sem consumir estado.
+- **`next_unit_float()`**: um avanço, `(state − 1) / 2147483646`, em [0, 1).
+- **Estado capturável**: `{"schemaVersion": 1, "algorithm": "pm48271-v1", "state": int}`. `restore_state` valida tudo antes de alterar.
+- **Limitações**: não é criptográfico. Não promete independência estatística entre seeds adjacentes. A escolha estatística, o consumo e a segregação de streams serão avaliados antes do motor esportivo. Não são usados `randi`, `randf`, `randomize`, relógio, FPS nem hash de plataforma. Não há threads nesta entrega.
+
+## 8. Relógio lógico
+
+`simulation/logical_clock.gd`:
+
+- Contador inteiro de ticks ≥ 0. **1 tick = 500 ms simulados** (029E.2.03, 029F.18).
+- `advance(count)` aceita somente int ≥ 0; 0 não faz nada. Rejeita negativo, float, texto e nulo (INVALID_ARGUMENT).
+- `MAX_TICKS = INT64_MAX ÷ 500`: assim `simulated_ms()` sempre cabe em int64. Passar desse limite gera OVERFLOW sem alteração.
+- Pausado, o relógio não gera ticks (INVALID_STATE).
+- Não usa delta gráfico, FPS nem relógio de parede. Velocidade (1/2/4/8x) e delegação decidem **quantos** ticks pedir, nunca o tamanho do tick. O mesmo contrato servirá aos motores assistido e delegado.
+- Estado capturável: `{"schemaVersion": 1, "ticks": int, "paused": bool}`.
+
+## 9. Registro técnico de replay
+
+O formato abaixo é provado em fixture (`tests/fixtures/replay_fixture.gd`, teste T09):
+
+```
+{
+  "schemaVersion": 1,
+  "rng": {"algorithm": "pm48271-v1", "seed": int},
+  "commands": [{"tick": int, "sequence": int, "type": String, "payload": Dictionary}],
+  "endTick": int
+}
+```
+
+- **Ordem de processamento**: explícita por `(tick, sequence)`. Não depende da ordem do array, da iteração de dicionários, do escalonamento de tarefas, do relógio ou do FPS.
+- **Estado final observável**: estado da sessão, estado do RNG, estado do relógio e resultado por comando.
+- **O que T09 prova**: mesma seed e mesmos comandos produzem o mesmo resultado, com qualquer tamanho de lote de avanço (1, 2, 3, 7, 100). A restauração intermediária, com estado, RNG, relógio e `confirmed_sequence`, continua de forma idêntica.
+- **O que não se afirma**: equivalência de corrida real, nem determinismo de float entre plataformas. O motor esportivo terá especificação própria.
+
+## 10. Opções descartadas
+
+- **Autoload global, service locator, barramento universal de eventos e ECS**: proibidos pela especificação e desnecessários.
+- **`class_name` em todos os scripts**: evitado para não criar nomes globais. Usa-se `preload` em constantes.
+- **`RandomNumberGenerator` do Godot (PCG32)**: o algoritmo interno não é contratual entre versões do motor. Por isso foi descartado em favor do pm48271-v1, versionado e verificável.
+- **Addons de teste (GUT/GdUnit)**: violariam "sem dependências externas". Foi usado um runner próprio mínimo (`tests/run_tests.gd`).
+- **Dinheiro em float ou decimal de ponto flutuante**: proibido (032A.10).

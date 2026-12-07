@@ -1,0 +1,91 @@
+extends RefCounted
+## T11 — regressão de escopo e segurança: cena DEV-001 intacta, sem autoloads,
+## addons, rede ou segredos; presets Android preservados; camadas futuras sem
+## código de negócio.
+
+const BOOT_SCENE := "res://ui/boot/boot.tscn"
+const EXPECTED_STATUS := "Fórmula 1000 — DEV-001 / Fundação em desenvolvimento"
+
+
+func test_boot_scene_unchanged(t) -> void:
+	var packed: PackedScene = load(BOOT_SCENE)
+	var root: Node = packed.instantiate()
+	var names: Array[String] = []
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		names.append(n.name)
+		for c in n.get_children():
+			stack.append(c)
+	names.sort()
+	t.eq(names, ["Background", "Boot", "Center", "StatusLabel"] as Array[String], "nós da cena DEV-001")
+	t.eq((root.get_node("Center/StatusLabel") as Label).text, EXPECTED_STATUS, "texto de estado")
+	root.free()
+
+
+func test_no_autoloads_or_addons(t) -> void:
+	var autoloads := 0
+	for p in ProjectSettings.get_property_list():
+		if (p["name"] as String).begins_with("autoload/"):
+			autoloads += 1
+	t.eq(autoloads, 0, "nenhum autoload global")
+	t.is_false(DirAccess.dir_exists_absolute("res://addons"), "nenhum addon")
+
+
+func test_android_presets_preserved(t) -> void:
+	var cfg := ConfigFile.new()
+	t.eq(cfg.load("res://export_presets.cfg"), OK, "presets carregam")
+	t.eq(cfg.get_value("preset.0", "name"), "Android Debug (Gradle, API 29)", "preset de referência")
+	t.eq(cfg.get_value("preset.0.options", "gradle_build/use_gradle_build"), true, "Gradle ativo")
+	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "29", "min SDK 29 (P01 preservada)")
+	t.eq(cfg.get_value("preset.1", "name"), "Android Debug (template, teste rapido)", "preset interno")
+	for section in ["preset.0.options", "preset.1.options"]:
+		t.eq(cfg.get_value(section, "architectures/arm64-v8a"), true, "%s arm64" % section)
+		for key in cfg.get_section_keys(section):
+			if key.begins_with("permissions/"):
+				t.eq(cfg.get_value(section, key), false, "%s %s desativada" % [section, key])
+			if key.contains("password") or key.contains("keystore"):
+				t.eq(str(cfg.get_value(section, key)), "", "%s %s sem segredo" % [section, key])
+
+
+func test_no_network_or_secrets_in_sources(t) -> void:
+	var net := RegEx.create_from_string("\\b(HTTPRequest|HTTPClient|WebSocketPeer|StreamPeerTCP|PacketPeerUDP|ENetMultiplayerPeer|Firebase)\\b")
+	var secret := RegEx.create_from_string("(BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})")
+	var files := _runtime_files("res://")
+	t.is_true(files.size() > 0, "arquivos de runtime analisados: %d" % files.size())
+	var hits: Array[String] = []
+	for f in files:
+		var src := FileAccess.get_file_as_string(f)
+		if net.search(src) != null or secret.search(src) != null:
+			hits.append(f)
+	t.eq(hits, [] as Array[String], "sem rede/segredos no runtime")
+
+
+func test_future_layers_have_no_business_code(t) -> void:
+	for d in ["res://modules", "res://persistence", "res://data", "res://localization", "res://assets"]:
+		var files := _all_files(d)
+		t.eq(files, [d.path_join("README.md")] as Array[String], "%s contém apenas README" % d)
+
+
+func _runtime_files(root: String) -> Array[String]:
+	var out: Array[String] = []
+	for d in ["core", "simulation", "modules", "persistence", "ui", "data", "localization", "assets"]:
+		for f in _all_files(root.path_join(d)):
+			if f.ends_with(".gd") or f.ends_with(".tscn") or f.ends_with(".json") or f.ends_with(".cfg"):
+				out.append(f)
+	out.append("res://project.godot")
+	return out
+
+
+func _all_files(dir_path: String) -> Array[String]:
+	var out: Array[String] = []
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		return out
+	for f in dir.get_files():
+		if not f.ends_with(".uid") and not f.ends_with(".import"):
+			out.append(dir_path.path_join(f))
+	for sub in dir.get_directories():
+		out.append_array(_all_files(dir_path.path_join(sub)))
+	out.sort()
+	return out
