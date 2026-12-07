@@ -13,11 +13,19 @@ Este documento descreve o formato e o conteúdo dos catálogos estáticos versio
 | Leitor | `persistence/catalogs/catalog_file_reader.gd` (`open_default()`), implementa `CatalogReaderPort` |
 | Validação pura | `core/domain/catalogs/catalog_schema.gd` (esquemas e decodificação) e `catalog_set_validator.gd` (referências e regras do conjunto) |
 | JSON estrito | `persistence/catalogs/strict_json_parser.gd` |
-| Ferramenta | `tools/validate_catalogs.gd` (etapa 4 do runner/CI) e `tools/verify_catalog_pck.sh` (etapa 5: leitura a partir do PCK exportado) |
+| Ferramenta | `tools/validate_catalogs.gd` (etapa 4 do runner/CI) e `tools/verify_catalog_pck.sh` (etapa 5: PCK exportado com os dois presets Android, leitura a partir dele, tipo e valor conferidos e controle negativo) |
 
 ### Versões
 
 - **`catalogVersion`** (`"1.0.0"`, SemVer técnica, no manifest): versão do conteúdo do conjunto. É independente da versão do app, do GDD e do `schemaVersion`. Não substitui a identidade estável dos registros.
+- **Invariantes por versão de conteúdo** (`core/domain/catalogs/catalog_content_rules.gd`): só é publicada uma `catalogVersion` com invariantes registradas. Para a 1.0.0, elas são:
+  - contagens 3/32/5/15/14/10/8/4/1;
+  - exatamente as quatro instalações obrigatórias (`headquarters`, `factory`, `garage`, `warehouse`), sem extras;
+  - `maxLevel` 5 no almoxarifado e 10 nas demais;
+  - entrada `category:f3000`;
+  - cinco ofertas iniciais, uma por perfil.
+
+  Uma versão sem invariantes registradas gera `NOT_IMPLEMENTED` (`unsupported_catalog_version`), então trocar o texto do manifest não contorna a validação. O esquema genérico continua separado e reutilizável. Nomes e preços não são repetidos no código: eles ficam nos testes golden.
 - **`schemaVersion`** (`1`, inteiro, em cada arquivo e em cada entrada do manifest): versão do formato. As duas precisam coincidir. Versão positiva desconhecida gera `NOT_IMPLEMENTED`. Ausente, zero, negativa, fracionária ou de tipo errado gera `INVALID_STATE`. Não há migração (DEV-008): o dado incompatível é preservado e o erro é devolvido.
 
 ## 2. Formato físico e formato lógico
@@ -40,7 +48,7 @@ Retorno do leitor (lógico): `{"schemaVersion": 1 (int), "payload": {"catalogId"
 
 | Tipo | No arquivo | No retorno lógico |
 | --- | --- | --- |
-| Inteiro pequeno (`order`, `tier`, níveis, dias, mês, posição, percentual) | número JSON inteiro canônico: sem fração, sem expoente, sem `-0`, sem zero à esquerda, \|n\| ≤ 2^53 − 1 | `int` (TYPE_INT) |
+| Inteiro pequeno (`order`, `tier`, níveis, dias, mês, posição, percentual) | número JSON inteiro canônico: sem fração, sem expoente, sem `-0`, sem zero à esquerda, sem `+`, −(2^53 − 1) ≤ n ≤ 2^53 − 1 (comparação direta nos dois sinais) | `int` (TYPE_INT) |
 | Dinheiro (todo campo terminado em `Cents`) | **string** decimal canônica de int64 em centavos (`"2500000000"` = US$ 25 mi) | `int` (TYPE_INT), int64 exato |
 | Texto (nomes, IDs, enums, ISO) | string JSON | `String` |
 | Booleano | `true`/`false` | `bool` |
@@ -50,7 +58,7 @@ Regras do JSON estrito (DEV-004 §3), implementadas sem `JSON.parse`, que no God
 
 - **Bytes:** UTF-8 válido, sem BOM.
 - **Sintaxe:** nada de comentários, vírgula final, aspas simples, NaN/Infinity ou conteúdo depois do valor raiz.
-- **Chaves:** sempre String, sem duplicatas, comparadas depois de desfazer os escapes.
+- **Chaves:** sempre String, sem duplicatas, comparadas depois de desfazer os escapes. Nas APIs que recebem `Dictionary` (`CatalogSchema.decode_payload`, `CatalogManifest.decode` e suas entradas, `CatalogSetValidator.validate`), chave `StringName` ou `int` é rejeitada (`key_not_string`) sem coerção. No Godot 4.7, `&"a" == "a"` e o `Dictionary` trata as duas formas como a mesma chave, então comparar o texto não basta.
 - **Strings:** sem caracteres de controle crus, `\u0000` ou surrogates desemparelhados.
 - **Números:** só inteiros canônicos; decimal ou expoente é rejeitado.
 - **Dinheiro:** não aceita número JSON, `+`, `-0`, zeros à esquerda, separadores, espaços, casas decimais nem overflow. Valores negativos ou zero são rejeitados, porque todo campo monetário desta versão é positivo.
@@ -64,7 +72,7 @@ Regras do JSON estrito (DEV-004 §3), implementadas sem `JSON.parse`, que no God
 | Aninhamento | 32 níveis |
 | Elementos por array / registros por catálogo | 10.000 |
 | Membros por objeto | 256 |
-| String bruta | 4.096 bytes UTF-8 |
+| String (chave ou valor) | 4.096 bytes **brutos** do arquivo entre as aspas; as aspas delimitadoras não contam. Cada escape conta o que ocupa no arquivo: 2 bytes (`\n`), 6 (`\u00e9`) ou 12 (par surrogate) |
 | Nome de exibição | 1–160 caracteres; sem espaço nas pontas; sem C0, DEL, C1, U+2028 ou U+2029. Acentos válidos |
 | ID | `StableId` (até 128), exatamente `prefixo:slug`, com slug em `[a-z0-9][a-z0-9_]*` |
 | `order` | 1–10.000, único no catálogo |
@@ -174,5 +182,6 @@ Os catálogos pendentes não existem como arquivos vazios nem como placeholders 
 
 1. A mudança de valor ou nome precisa de revisão aprovada (o executor não decide).
 2. Alterar o JSON e, se mudou conteúdo, subir `catalogVersion` (SemVer). IDs existentes não mudam sem migração explícita.
+   Registrar a nova versão e suas invariantes em `catalog_content_rules.gd` na mesma revisão. Sem isso, o leitor recusa o conjunto com `unsupported_catalog_version`.
 3. Atualizar os testes golden e este documento.
 4. Rodar `tools/run_tests.sh`: as etapas 4 e 5 validam os catálogos reais e o pacote exportado.

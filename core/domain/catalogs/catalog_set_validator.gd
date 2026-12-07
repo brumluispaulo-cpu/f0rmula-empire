@@ -20,9 +20,11 @@ const S := CatalogSchema
 
 
 static func validate(payloads: Dictionary) -> Result:
-	for catalog_id in payloads.keys():
-		if not CatalogSchema.is_known_catalog(str(catalog_id)):
-			return _err("unknown_catalog", str(catalog_id), "", "")
+	if not CatalogSchema.has_only_string_keys(payloads):
+		return _err("key_not_string", "", "", "")
+	for catalog_id: String in payloads.keys():
+		if not CatalogSchema.is_known_catalog(catalog_id):
+			return _err("unknown_catalog", catalog_id, "", "")
 	for catalog_id in CatalogSchema.CATALOG_IDS:
 		if not payloads.has(catalog_id):
 			return _err("missing_catalog", catalog_id, "", "")

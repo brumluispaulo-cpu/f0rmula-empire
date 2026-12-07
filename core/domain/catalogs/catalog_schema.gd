@@ -208,6 +208,16 @@ static func check_record_id(id: Variant, prefix: String) -> String:
 	return ""
 
 
+## true se todas as chaves de `d` são String (TYPE_STRING). StringName e int
+## são rejeitados sem coerção: no Godot 4.7 `&"a" == "a"` e o Dictionary trata
+## as duas formas como a mesma chave, então comparar não basta (DEV-004-C03).
+static func has_only_string_keys(d: Dictionary) -> bool:
+	for key in d.keys():
+		if typeof(key) != TYPE_STRING:
+			return false
+	return true
+
+
 ## Decodifica e valida o payload de um catálogo. Não altera a entrada.
 static func decode_payload(catalog_id: String, payload: Variant) -> Result:
 	if not SCHEMAS.has(catalog_id):
@@ -215,6 +225,8 @@ static func decode_payload(catalog_id: String, payload: Variant) -> Result:
 	if typeof(payload) != TYPE_DICTIONARY:
 		return _err("payload_not_object", catalog_id, "", "payload")
 	var p: Dictionary = payload
+	if not has_only_string_keys(p):
+		return _err("key_not_string", catalog_id, "", "payload")
 	for key in p.keys():
 		if key != "catalogId" and key != "items":
 			return _err("unexpected_field", catalog_id, "", "payload.%s" % _safe_key(key))

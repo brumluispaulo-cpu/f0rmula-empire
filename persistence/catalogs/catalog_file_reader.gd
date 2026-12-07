@@ -3,7 +3,8 @@ extends "res://core/contracts/ports/catalog_reader_port.gd"
 ## Adaptador de IO somente leitura; não implementa saves (DEV-008).
 ##
 ## Uso: open_default() -> Result. Carrega o manifest e os nove catálogos da
-## allowlist, valida tudo (JSON estrito, envelope, esquema, referências) e só
+## allowlist, valida tudo (JSON estrito, envelope, esquema, referências e
+## invariantes da versão de conteúdo) e só
 ## então devolve um leitor. Qualquer falha reprova o conjunto inteiro: nunca há
 ## leitor parcial. Um leitor já publicado é imutável: não relê arquivos, não
 ## escreve e não é afetado por aberturas posteriores que falhem.
@@ -12,8 +13,9 @@ extends "res://core/contracts/ports/catalog_reader_port.gd"
 ##   read_catalog / get_record: INVALID_ARGUMENT (ID inválido), NOT_FOUND
 ##   (catálogo ou registro inexistente). Sucesso devolve cópia profunda.
 ##   open_*: INVALID_STATE (arquivo ausente/corrompido/grande demais, tipo,
-##   faixa, referência ou manifest incoerente), NOT_IMPLEMENTED (versão de
-##   esquema positiva desconhecida).
+##   faixa, referência, invariante do conjunto inicial ou manifest incoerente),
+##   NOT_IMPLEMENTED (versão de esquema positiva desconhecida ou versão de
+##   conteúdo sem invariantes registradas em CatalogContentRules).
 ## Diagnóstico: {"reason", "catalogId", "recordId", "field", "file"}, sem
 ## copiar conteúdo do arquivo.
 
@@ -21,6 +23,7 @@ const SchemaEnvelope := preload("res://core/contracts/schema_envelope.gd")
 const StableId := preload("res://core/domain/values/stable_id.gd")
 const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
 const CatalogSetValidator := preload("res://core/domain/catalogs/catalog_set_validator.gd")
+const CatalogContentRules := preload("res://core/domain/catalogs/catalog_content_rules.gd")
 const CatalogManifest := preload("res://persistence/catalogs/catalog_manifest.gd")
 const StrictJsonParser := preload("res://persistence/catalogs/strict_json_parser.gd")
 const ResCatalogSource := preload("res://persistence/catalogs/res_catalog_source.gd")
@@ -53,6 +56,10 @@ static func open_with_source(source: Object) -> Result:
 	var set_check := CatalogSetValidator.validate(payloads.value)
 	if not set_check.is_ok:
 		return _with_file(set_check, CatalogManifest.CATALOG_FILES.get(set_check.context.get("catalogId", ""), ""))
+	var content_check := CatalogContentRules.validate(files.value["catalogVersion"], payloads.value)
+	if not content_check.is_ok:
+		var cid: String = content_check.context.get("catalogId", "")
+		return _with_file(content_check, CatalogManifest.CATALOG_FILES.get(cid, CatalogManifest.MANIFEST_FILE))
 	return _publish(payloads.value, files.value["catalogVersion"])
 
 
@@ -170,6 +177,8 @@ static func _decode_document(bytes: PackedByteArray, file_name: String, catalog_
 		var r := _fail(Result.INVALID_STATE, parsed.context["reason"], catalog_id, "", file_name)
 		r.context["offset"] = parsed.context.get("offset", -1)
 		return r
+	if typeof(parsed.value) == TYPE_DICTIONARY and not CatalogSchema.has_only_string_keys(parsed.value):
+		return _fail(Result.INVALID_STATE, "key_not_string", catalog_id, "envelope", file_name)
 	var env := SchemaEnvelope.validate(parsed.value, supported)
 	if not env.is_ok:
 		var code := Result.NOT_IMPLEMENTED if env.code == Result.NOT_IMPLEMENTED else Result.INVALID_STATE

@@ -12,10 +12,14 @@ extends RefCounted
 ## - Gramática RFC 8259, sem extensões: nada de comentários, vírgula final,
 ##   aspas simples, NaN/Infinity, nem conteúdo depois do valor raiz.
 ## - Números: apenas inteiros canônicos (`-?(0|[1-9][0-9]*)`), sem fração,
-##   expoente nem `-0`, com |n| <= 2^53 - 1. Resultado TYPE_INT exato.
+##   expoente nem `-0`, com -(2^53 - 1) <= n <= 2^53 - 1 (comparação direta,
+##   sem módulo). Sinal `+` não é aceito. Resultado TYPE_INT exato.
 ##   Valores monetários usam string decimal (validada pelo esquema), não número.
 ## - Strings: escapes padrão; `\u0000` e surrogates desemparelhados rejeitados;
-##   caracteres de controle crus (< 0x20) rejeitados.
+##   caracteres de controle crus (< 0x20) rejeitados. Limite `max_string_bytes`
+##   em bytes BRUTOS do documento entre as aspas (as aspas delimitadoras não
+##   contam): cada escape conta os bytes que ocupa no arquivo (2, 6 ou 12).
+##   Vale para chaves e valores.
 ## - Objetos: chaves String; duplicata (comparada depois de desfazer os escapes)
 ##   rejeitada. A ordem do documento é preservada.
 ## - Limites técnicos verificados antes de alocar ou recursar.
@@ -32,7 +36,7 @@ const DEFAULT_LIMITS: Dictionary = {
 	"max_depth": 32,              # níveis de aninhamento
 	"max_array_items": 10000,     # elementos por array (registros por catálogo)
 	"max_object_members": 256,    # membros por objeto
-	"max_string_bytes": 4096,     # bytes UTF-8 de uma string
+	"max_string_bytes": 4096,     # bytes brutos de uma string, sem as aspas
 }
 
 const _QUOTE := 0x22
@@ -230,7 +234,9 @@ func _number() -> Variant:
 		_pos = start
 		return _fail("negative_zero")
 	var parsed := Int64.parse_canonical_string(text)
-	if not parsed.is_ok or absi(parsed.value) > MAX_SAFE_INTEGER:
+	# Comparação direta nos dois sinais (DEV-004-C01): absi(INT64_MIN) transborda
+	# e continuaria negativo, escapando de um teste por módulo.
+	if not parsed.is_ok or parsed.value < -MAX_SAFE_INTEGER or parsed.value > MAX_SAFE_INTEGER:
 		_pos = start
 		return _fail("integer_out_of_safe_range")
 	return parsed.value
@@ -253,11 +259,17 @@ func _string() -> Variant:
 			return _fail("control_character")
 		if c == _BACKSLASH:
 			out += _bytes.slice(chunk_start, _pos).get_string_from_utf8()
+			var escape_start := _pos
 			var escaped: Variant = _escape()
 			if not _error.is_empty():
 				return null
+			# Bytes brutos realmente consumidos (DEV-004-C02): 2 para escapes
+			# simples, 6 para \uXXXX e 12 para um par surrogate.
+			total_bytes += _pos - escape_start
+			if total_bytes > int(_limits["max_string_bytes"]):
+				_pos = escape_start
+				return _fail("string_too_long")
 			out += escaped
-			total_bytes += 2
 			chunk_start = _pos
 		elif c < 0x80:
 			_pos += 1

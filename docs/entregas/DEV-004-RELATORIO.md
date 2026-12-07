@@ -1,6 +1,8 @@
 # DEV-004 — Relatório de implementação
 
-Status: IMPLEMENTADO — aguardando auditoria técnica do ChatGPT | Alvo: v0.1.0 | Data: 07/12/2026
+Status: CORREÇÕES DEV-004-C01 a C04 IMPLEMENTADAS — aguardando segunda auditoria técnica | Alvo: v0.1.0 | Data: 07/12/2026
+
+> As seções 1–14 descrevem a entrega auditada (SHA `b0a5029`). As correções do parecer de auditoria (rodada 1) estão na §15, que prevalece onde houver diferença (contagens, §8 e pendências).
 Branch: `dev/004-catalogs-validation` | PR: nº 9 | Base: `main` @ `e3b5ee0534802e388028bf9e01b0cd9f89689012` (merge do PR nº 8, especificação DEV-004; PR nº 7 já integrado)
 Executor: Claude | Especificação: [DEV-004.md](DEV-004.md) rev. 1.0 | Formato e conteúdo: [CATALOGOS.md](../CATALOGOS.md)
 
@@ -144,11 +146,12 @@ Nenhum outro teste anterior foi alterado.
   - `tools/verify_catalog_pck.sh` copia o projeto para uma pasta temporária e importa.
   - Em seguida executa `--export-pack "Android Debug (template, teste rapido)"`. Exportar só o PCK não exige templates nem SDK.
   - Por fim monta o PCK num projeto vazio (`ProjectSettings.load_resource_pack`) e executa `open_default()` a partir dele.
-  - Resultado: os 10 JSON estão presentes, o leitor abre com **92 registros** e a versão 1.0.0, `annualCostCapCents` chega como `int`, e os testes não estão no pacote.
+  - Resultado na entrega original: os 10 JSON estavam presentes, o leitor abria com **92 registros** e a versão 1.0.0, e os testes não estavam no pacote.
+  - **Correção (C04):** a afirmação de que `annualCostCapCents` chegava como `int` não era verificada pela ferramenta. Agora é verificada por tipo e valor, e o processo foi estendido aos dois presets, com controle negativo. Ver §15.4.
   - O passo é a etapa 5 do runner e do CI, então se repete em todo SHA.
 - **Presets:** **nenhuma alteração** foi necessária. `export_filter="all_resources"` já inclui `.json`, porque o motor reconhece `json` como recurso (`JSON`, verificado no T10), e os filtros de exclusão não alcançam `data/`.
 - **Referência oficial:** a documentação de `FileAccess.file_exists` (4.7.2) adverte que recursos *importados* não levam o arquivo-fonte ao pacote. O `.json` não é importado (não gera `.import`), e o teste de PCK confirma `file_exists == true`.
-- **Limites:** nenhum APK foi gerado (fora do escopo). A leitura dentro de um APK em aparelho físico fica para o DEV-010 (R-DEV004-03). O PCK do preset Android é o mesmo conteúdo que vai no APK, mas isso não substitui o teste no aparelho.
+- **Limites:** nenhum APK foi gerado (fora do escopo). O PCK do preset Gradle (API 29) foi exportado com `--export-pack`, mas isso **não valida o APK Gradle**: build Gradle, minSdk 29 e instalação ficam para o DEV-010. A leitura dentro de um APK em aparelho físico fica para o DEV-010 (R-DEV004-03). O PCK do preset Android é o mesmo conteúdo que vai no APK, mas isso não substitui o teste no aparelho.
 
 ## 9. Segurança e limites
 
@@ -219,3 +222,159 @@ Recursos do Claude Code Game Studios 1.3.0 lidos como texto, fora do repositóri
 - GDD, paleta, cena principal, presets, núcleo de aplicação e UI não foram alterados.
 - O DEV-005 não foi iniciado.
 - Não há merge antes da auditoria técnica do ChatGPT registrada no PR e da autorização do criador.
+
+## 15. Correções da auditoria técnica (DEV-004-C01 a C04, rodada 1)
+
+Origem: parecer registrado no PR nº 9 (comentário 7478585727), sobre o SHA auditado `b0a5029`. Correções feitas na mesma branch e no mesmo PR. Arquitetura e dados aprovados preservados: **nenhum JSON de `data/` foi alterado**.
+
+### 15.1 Método
+
+1. Os testes de regressão foram escritos primeiro e executados sobre `b0a5029`: **15 testes falharam**, reproduzindo C01, C02 e C03. Um deles terminou em **erro de execução**: chave `int` no payload gerava `Invalid operands 'int' and 'String'` em `decode_payload`.
+2. As correções foram aplicadas e a suíte completa reexecutada.
+3. Mutação: cada correção foi revertida isoladamente e o teste correspondente falhou em todos os casos (§15.6).
+
+Arquivos novos de teste: `tests/unit/test_dev004_c01_c02_parser.gd` (9 testes), `tests/integration/test_dev004_c03_content_rules.gd` (10 testes) e `tests/integration/test_dev004_c04_pck_tooling.gd` (3 testes).
+
+### 15.2 C01 — limite negativo do parser
+
+- **Reprodução:** `-9223372036854775808` (INT64_MIN) era **aceito**, porque `absi(INT64_MIN)` transborda e continua negativo. Isso valia para valor isolado, em array e em objeto. No leitor real, o valor era barrado só depois, pelo esquema (`out_of_range`), e não pelo parser.
+- **Correção:** depois de confirmar `parsed.is_ok`, comparação direta `n < -MAX_SAFE_INTEGER or n > MAX_SAFE_INTEGER`, sem módulo.
+- **Testes:**
+  - rejeitados: ±2^53, ±(2^53+1), INT64_MIN, INT64_MIN+1, INT64_MAX, INT64_MAX+1, INT64_MIN−1 e tokens de 20 dígitos, isolados, em array e em objeto;
+  - aceitos com valor e tipo exatos: ±(2^53−1), ±(2^53−2), 0 e ±1;
+  - `+` rejeitado;
+  - no caminho real do leitor (`career_defaults.json`), o parser rejeita com `integer_out_of_safe_range`.
+- Dinheiro textual int64 continua exato e separado (T05 inalterado e aprovado).
+
+### 15.3 C02 — limite de bytes em strings escapadas
+
+- **Reprodução:** cada escape somava 2 bytes, mas `\uXXXX` consome 6 e um par surrogate, 12. Strings com 4.097 a 4.104 bytes brutos eram aceitas, em valores e em chaves. No arquivo real `countries.json`, um nome com 683 `\u0041` (4.098 bytes) passava pelo parser e só caía no limite de nome do esquema.
+- **Correção:** o parser conta a diferença real do cursor (`_pos - escape_start`) e verifica o limite **antes** de acrescentar o conteúdo decodificado.
+- **Contrato documentado:** 4.096 bytes brutos entre as aspas; **as aspas delimitadoras não contam**. A regra vale para chaves e valores (comentário do parser e `docs/CATALOGOS.md`).
+- **Testes:** limites ±1 com ASCII, UTF-8 de 2 e 4 bytes, escape simples, escape Unicode, par surrogate e mistura dos cinco. Também cobrem chaves, o valor decodificado de escapes válidos e o arquivo real mutado (`string_too_long` em `countries.json`).
+
+### 15.4 C03 — invariantes do conjunto inicial e chaves String
+
+**Reprodução, todas aceitas antes da correção:**
+
+- sede com `mandatoryCore=false`;
+- `wind_tunnel` obrigatória;
+- almoxarifado com `maxLevel` 6;
+- fábrica com `maxLevel` 9;
+- perfil `elite` e sua oferta removidos juntos;
+- país, símbolo ou pintura removidos;
+- entrada movida de forma coerente para `category:f2000` (categoria e defaults);
+- `catalogVersion` trocada para 1.0.1, 2.0.0 ou 0.9.0;
+- chaves `StringName` no payload, no registro, no manifest, nas entradas do manifest e no conjunto do validador.
+
+**Correção:**
+
+- **Novo módulo puro `core/domain/catalogs/catalog_content_rules.gd`**, chamado pelo leitor depois do `CatalogSetValidator` e antes de publicar. Para a versão 1.0.0, verifica:
+  - contagens 3/32/5/15/14/10/8/4/1;
+  - conjunto exato das quatro instalações obrigatórias;
+  - `maxLevel` 5 no almoxarifado e 10 nas demais;
+  - entrada `category:f3000`;
+  - cinco ofertas iniciais.
+
+  A regra genérica de uma oferta por perfil continua no validador. Nomes e preços não são duplicados: ficam nos testes golden. O esquema genérico (`catalog_schema.gd`) e o validador referencial não foram estreitados.
+- **Política de versão:** só versões registradas em `RULES` são publicadas. Outra versão gera `NOT_IMPLEMENTED`/`unsupported_catalog_version` (arquivo `manifest.json`). O teste prova que trocar a versão não publica um conjunto incoerente. Uma extensão futura aprovada entra registrando sua versão e suas invariantes na mesma revisão.
+- **Chaves:** `CatalogSchema.has_only_string_keys` (`typeof == TYPE_STRING`) passou a valer em:
+  - `decode_payload`;
+  - `CatalogManifest.decode` (payload e cada entrada);
+  - `CatalogSetValidator.validate`;
+  - a raiz do documento no leitor (defensivo, porque o parser só produz String).
+
+  Os registros já eram verificados em `_decode_object`. Motivo do erro: `key_not_string`, sem coerção. Probe no binário 4.7.2: `{&"a": 1, "a": 2}` não compila ("Key already used"), ou seja, String e StringName colidem como chave.
+- **Falha atômica:** todas as mutações entram pelo leitor real (`open_with_source`), e o resultado é falha do conjunto inteiro (nenhum leitor publicado). O controle `test_c03_unmodified_set_still_opens` prova que reserializar sem alterar mantém o conjunto válido.
+- **Não alterados:** `PlainData` e `SchemaEnvelope` (DEV-002, genéricos e usados por saves). Ver R-DEV004-06.
+
+### 15.5 C04 — evidência e robustez do PCK
+
+- **Reprodução:**
+  - `pck_catalog_check.gd` não verificava tipo nem valor;
+  - `verify_catalog_pck.sh` mandava importação e exportação para `/dev/null`, filtrava a saída com `grep` e exportava só um preset.
+  - **Achado adicional por mutação:** um erro de execução dentro da checagem abortava apenas `_check()`, e o `_initialize()` continuava, imprimia `RESULTADO: SUCESSO` e saía com **0**. Era um **sucesso falso**, reproduzido (mutação M4).
+  - Um erro de execução em `_initialize()` deixa o Godot sem `quit()`, ou seja, travado.
+- **Correção em `tools/pck_catalog_check.gd`:**
+  - confere versão 1.0.0, 92 registros, `category:f3000.annualCostCapCents` com `TYPE_INT` e valor 2500000000, e cinco ofertas;
+  - confere a ausência de `tests/run_tests.gd`, das fixtures de catálogo, de um teste DEV-004, de `tools/pck_catalog_check.gd`, `validate_catalogs.gd`, `verify_catalog_pck.sh` e `docs/CATALOGOS.md`;
+  - tem **controle positivo**: a mesma checagem precisa enxergar scripts de runtime no pacote, para a ausência não ser vazia;
+  - usa o marcador `_completed`, que só vira `true` no fim da checagem; sem ele, a checagem falha.
+- **Correção em `tools/verify_catalog_pck.sh`:**
+  - exporta **os dois presets** (`Android Debug (Gradle, API 29)` e `Android Debug (template, teste rapido)`) com `--export-pack` e lê cada PCK;
+  - guarda os logs completos e os imprime em qualquer falha;
+  - o sucesso exige saída 0, a linha final de sucesso e nenhum `SCRIPT ERROR`;
+  - cada chamada ao Godot tem `timeout`;
+  - roda um **controle negativo** no CI: teto alterado para 2500000001 numa cópia, e a checagem precisa falhar exatamente por esse motivo.
+- **Mutações da verificação do pacote, todas com exit 1:**
+
+| ID | Mutação | Resultado |
+|---|---|---|
+| M1 | Checagem de valor desativada | Controle negativo acusou: "a checagem aprovou um pacote com valor alterado" |
+| M2 | Erro de parse no script de checagem | Falha com log completo (`SCRIPT ERROR: Parse Error`) |
+| M3 | Preset incluindo `tests/` e excluindo `livery_templates.json` | "ausente no PCK: livery_templates.json" e "arquivo de desenvolvimento incluído no PCK" (4 arquivos) |
+| M4 | Erro de execução no meio da checagem | Antes do marcador: pego pela guarda `SCRIPT ERROR`. Com o marcador: "checagem interrompida por erro de execução" |
+
+- **Gradle API 29:** o `--export-pack` funcionou neste ambiente para o preset Gradle sem gerar APK. Isso valida **apenas o conteúdo do PCK**, não o build Gradle nem a instalação. O APK continua pendente para o DEV-010 (P05/P06, R-DEV004-03).
+- **Guarda estática:** `test_dev004_c04_pck_tooling.gd` impede que a ferramenta volte a descartar logs, perder um preset, o controle negativo ou a checagem de tipo e valor.
+
+### 15.6 Mutação das correções C01–C03 (cada uma revertida isoladamente)
+
+| Revertido | Testes que falharam |
+|---|---|
+| C01 (`absi` de volta) | `test_c01_negative_extremes_rejected`, `test_c01_reader_rejects_int64_min_in_real_path` |
+| C02 (`+= 2` de volta) | `test_c02_escape_edges`, `_keys_limited_too`, `_mixed_edges_and_decoded_value`, `_reader_rejects_escaped_long_string_in_real_file` |
+| C03 invariantes (chamada no leitor desligada) | 6 testes C03 (instalações, níveis, perfil e oferta, contagens, entrada e versão) |
+| C03 chaves (`has_only_string_keys` sempre `true`) | 3 testes de chaves (payload, manifest e validador) |
+| C03 regra de almoxarifado alterada para 10 | 24 testes (o conjunto real deixa de abrir; golden, T02, T06, T08, T12 e C03) |
+
+Todos os arquivos foram restaurados e a suíte completa voltou a passar.
+
+### 15.7 Resultados
+
+```
+[smoke] RESULTADO: SUCESSO
+[tests] RESUMO: 34 arquivos, 220 testes, 220 aprovados, 0 falhos, 3333 asserções, 0 erros fora de testes, 0 avisos
+[catalogs] RESULTADO: SUCESSO
+[pck] preset: Android Debug (Gradle, API 29) (somente PCK, sem APK)
+[pck] category:f3000.annualCostCapCents = 2500000000 (TYPE_INT)
+[pck] leitor a partir do PCK: catalogVersion 1.0.0, 92 registros, 5 ofertas iniciais
+[pck] RESULTADO: SUCESSO
+[pck] preset: Android Debug (template, teste rapido) (somente PCK, sem APK)
+[pck] ... (idem)
+[pck] controle negativo: falha detectada pelo motivo esperado
+[pck] verify_catalog_pck.sh: SUCESSO
+```
+
+Os 220 testes são os 198 anteriores, preservados sem alteração nem enfraquecimento, mais 22 novos. O CI no SHA final está registrado no PR.
+
+### 15.8 Revisão complementar (REF-001) das correções
+
+- **Recursos:** `code-review`, `security-audit` (categoria 3, validação de entrada e limites numéricos), `godot-gdscript-specialist` e `engine-reference/godot`, lidos como texto.
+- **Origem dos recursos:** cópia extraída nesta sessão, fora do repositório. O zip original não está mais no disco da sessão, então o SHA-256 não foi reconferido nesta rodada (limitação registrada).
+- **Achados:**
+  - **Aplicado:** o sucesso falso por erro de execução na checagem do PCK (marcador `_completed` mais guarda `SCRIPT ERROR` mais `timeout`), encontrado ao aplicar o critério de testabilidade (`code-review`, fase 7) à ferramenta.
+  - **Aplicado:** a ausência no PCK ganhou controle positivo, para não ser uma verificação vazia.
+  - **Verificado no binário:** a colisão String × StringName como chave de `Dictionary` (a referência do pacote não cobre o tema). As funções novas são tipadas e têm menos de 40 linhas.
+- **Não aplicados (fora do escopo, para decisão):** R-DEV004-06 e R-DEV004-07 (§15.9).
+
+### 15.9 Pendências novas e preservadas
+
+- **R-DEV004-06:**
+  - **O que é:** `SchemaEnvelope.validate` (DEV-002, genérico) aceita chaves `StringName` no envelope e no payload.
+  - **Por que não foi alterado:** o parecer manda não alterar `PlainData` nem o escopo de saves.
+  - **Situação nos catálogos:** o leitor já rejeita na raiz, e o parser só produz String.
+  - **Proposta:** tratar no DEV-008 (saves), junto da R02.
+- **R-DEV004-07:**
+  - **O que é:** as etapas 2–4 do runner (`bootstrap_test.gd`, `run_tests.gd`, `validate_catalogs.gd`) não têm `timeout`. Um erro de execução em `_initialize()` trava o Godot até o limite do CI.
+  - **Situação:** não há sucesso falso (o `quit(0)` não é alcançado), mas o CI fica preso. O `run_tests.gd` já tem a captura de erros do DEV-002-C04.
+  - **Proposta:** acrescentar `timeout` ao runner por autorização.
+- **R-DEV004-01:** a mensagem "Unexpected NUL character" continua aparecendo na importação, inclusive nas cópias da etapa 5. Isso **não** significa ausência de mensagens no CI: o resumo do runner conta erros e avisos capturados durante os testes, não o log da importação. A mensagem não foi suprimida. A investigação continua prevista antes do DEV-010.
+- **Preservadas:** R-DEV004-02 a 05; P01–P06; R01–R07 (R02 só para catálogos; saves no DEV-008; R01/R03/R04/R05 no DEV-005); R-DEV003-01 a 04.
+
+### 15.10 Confirmações
+
+- Nenhum dado aprovado alterado; arquitetura, GDD, paleta, cena principal e presets preservados.
+- Sem merge; DEV-005 não iniciado.
+- Aguardando a segunda auditoria do ChatGPT.
+

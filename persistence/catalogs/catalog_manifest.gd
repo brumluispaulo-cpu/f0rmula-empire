@@ -77,6 +77,8 @@ static func decode(payload: Variant) -> Result:
 	if typeof(payload) != TYPE_DICTIONARY:
 		return _err("payload_not_object", "", "payload")
 	var p: Dictionary = payload
+	if not CatalogSchema.has_only_string_keys(p):
+		return _err("key_not_string", "", "payload")
 	for key in p.keys():
 		if key != "catalogVersion" and key != "entries":
 			return _err("unexpected_field", "", "payload")
@@ -94,6 +96,8 @@ static func decode(payload: Variant) -> Result:
 		if typeof(entries[i]) != TYPE_DICTIONARY:
 			return _err("entry_not_object", "", path)
 		var e: Dictionary = entries[i]
+		if not CatalogSchema.has_only_string_keys(e):
+			return _err("key_not_string", "", path)
 		if e.size() != 3 or not e.has("catalogId") or not e.has("file") or not e.has("schemaVersion"):
 			return _err("entry_fields", "", path)
 		var id: Variant = e["catalogId"]
