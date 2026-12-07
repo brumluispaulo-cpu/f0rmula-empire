@@ -1,0 +1,6 @@
+[android-build] diagnóstico do ambiente
+[android-doctor] FALTA    gradle user home: configuração que o Gradle aplicaria a todo build: /root/android-work/gradle/init.d
+[android-doctor] RESULTADO: INCOMPLETO (1 item(ns) em FALTA; ver docs/tech/ANDROID-BUILD-MANUAL.md)
+[android-build] FALHA: ambiente incompleto ou configuração inválida (ver FALTA acima)
+[android-build] logs da execução com falha: /root/android-work/out/neg-init/logs/ (sem APK)
+[android-build] RESULTADO: FALHA (código 3)

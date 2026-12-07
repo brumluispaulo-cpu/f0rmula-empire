@@ -1,0 +1,9 @@
+data_utc=20261207T155746Z
+godot=4.7.2.stable.official.ed1daf0bf
+java=openjdk version "17.0.21.1" 2026-11-17
+android_sdk=/root/android-work/sdk
+build_tools=36.1.0 platform=android-36 ndk=29.0.14206865 agp=8.6.1 gradle=8.11.1
+preset=Android Debug (Gradle, API 29)
+commit=f5d7b13352fa63e5e2623bd9a77bd230f449146e
+apk=formula1000-dev-debug-gradle.apk bytes=83933347 sha256=2d845349356c05a60ef7b7f4a447ea6358eb3456e19a72dca66b91f2fe084333
+gradle_seconds=10

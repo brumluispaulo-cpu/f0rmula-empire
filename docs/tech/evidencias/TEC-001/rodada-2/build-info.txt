@@ -1,0 +1,15 @@
+resultado=SUCESSO
+data_utc=20261207T174748Z
+commit=acb4fb5ad3b4e8ea6b68d8800b07a0269d94f8a7
+arvore=limpa
+fonte_manifesto_sha256=5b15f256900a77fef1380d3cc080fe75bc404537a23af40524b3e31d57417845  (source-manifest.sha256: SHA-256 de cada arquivo compilado)
+godot=4.7.2.stable.official.ed1daf0bf sha256=8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e
+java=openjdk version "17.0.21.1" 2026-11-17
+android_sdk=/root/android-work/sdk
+build_tools=36.1.0 platform=android-36 ndk=29.0.14206865 agp=8.6.1 gradle=8.11.1
+gradle_dist_sha256=f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6 gradle_wrapper_jar_sha256=e996d452d2645e70c01c11143ca2d3742734a28da2bf61f25c82bdc288c9e637
+template_android_source_sha256=a15416b528efb0a19a7d187e4d9f4e5336d0689144b111329fb4bd12c4447ad3
+checksums_sobrescritos=
+preset=Android Debug (Gradle, API 29)
+apk=formula1000-dev-debug-gradle.apk bytes=83966106 sha256=2431a1d1237dd11d47ac859b168a5d5422acec3ba63c32388d8723988f5c7da9
+gradle_segundos=33
