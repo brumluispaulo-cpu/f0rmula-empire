@@ -1,0 +1,25 @@
+TEC-002.1 — teste de mutação do diagnóstico (07/12/2026, commit e5bcf0a)
+Cada mutação é aplicada sozinha ao código commitado, a suíte da prévia roda e o arquivo é restaurado (git checkout).
+Detectada = a suíte falha. Histórico: no commit 93f304d, M10, M12 e M15 sobreviviam; os testes foram reforçados (bf01852).
+M16–M19 cobrem as correções da revisão complementar (e46db7f, bd5f3e0, e5bcf0a).
+Remover o flush após cada evento não é detectável por teste neste ambiente (o efeito só aparece numa queda real do processo).
+
+M01 | campo livre gravado sem omissão | DETECTADA rc=1; 16 testes, 14 aprovados, 2 falhos, 454 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_full_flow_recorded_without_personal_data, test_tec002_diagnostics::test_session_proxy_is_transparent
+M02 | redação de textos do jogador desligada | DETECTADA rc=1; 16 testes, 15 aprovados, 1 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_logger_captures_warnings_and_exceptions
+M03 | diagnóstico liberado fora da prévia | DETECTADA rc=1; 16 testes, 13 aprovados, 3 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_restricted_to_test_build, test_tec002_preview::test_full_flow_then_restart_with_confirmation, test_tec002_preview::test_starts_real_empty_session_with_banner
+M04 | rotação sem apagar arquivos antigos | DETECTADA rc=1; 16 testes, 15 aprovados, 1 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_storage_limits
+M05 | sem limite de tamanho por linha | DETECTADA rc=1; 16 testes, 15 aprovados, 1 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_storage_limits
+M06 | limpeza sem confirmação | DETECTADA rc=1; 16 testes, 15 aprovados, 1 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_clear_requires_confirmation
+M07 | sem limite de registros por minuto | DETECTADA rc=1; 16 testes, 15 aprovados, 1 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_logger_captures_warnings_and_exceptions
+M08 | identificador do aparelho coletado | DETECTADA rc=1; 16 testes, 14 aprovados, 2 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_full_flow_recorded_without_personal_data, test_tec002_diagnostics::test_no_network_identifiers_or_production_reference
+M09 | ZIP sem eventos.txt | DETECTADA rc=1; 16 testes, 15 aprovados, 1 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_zip_report_contents
+M10 | fechamento inesperado não detectado | DETECTADA rc=1; 16 testes, 15 aprovados, 1 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_unexpected_close_preserved_and_detected
+M11 | proxy da sessão altera o resultado | DETECTADA rc=1; 16 testes, 14 aprovados, 2 falhos, 458 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_full_flow_recorded_without_personal_data, test_tec002_diagnostics::test_session_proxy_is_transparent
+M12 | rótulo de botão sem redação | DETECTADA rc=1; 16 testes, 15 aprovados, 1 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_logger_captures_warnings_and_exceptions
+M13 | campo editado grava o texto | DETECTADA rc=1; 16 testes, 15 aprovados, 1 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_full_flow_recorded_without_personal_data
+M14 | logger sem redação do detalhe | DETECTADA rc=1; 16 testes, 15 aprovados, 1 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_logger_captures_warnings_and_exceptions
+M15 | logger grava mensagens comuns (print) | DETECTADA rc=1; 16 testes, 15 aprovados, 1 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_logger_captures_warnings_and_exceptions
+M16 | logger com trava própria (impasse possível) | DETECTADA rc=1; 16 testes, 15 aprovados, 1 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_logger_captures_warnings_and_exceptions
+M17 | sem proteção contra gravação aninhada | DETECTADA rc=1; 16 testes, 15 aprovados, 1 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_logger_captures_warnings_and_exceptions
+M18 | falha de gravação ignorada | DETECTADA rc=1; 16 testes, 15 aprovados, 1 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_storage_limits
+M19 | intermediários acumulados a cada reinício | DETECTADA rc=1; 16 testes, 15 aprovados, 1 falhos, 467 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_full_flow_recorded_without_personal_data
