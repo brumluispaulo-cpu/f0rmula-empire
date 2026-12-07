@@ -35,6 +35,15 @@ var _file: FileAccess = null
 var _file_index := 0
 var _seq := 0
 var _mutex := Mutex.new()
+var _writing := false
+## Gravações aninhadas descartadas (um erro do motor durante uma gravação).
+var dropped_nested := 0
+
+
+## Trava única do diagnóstico, compartilhada com o logger: uma só ordem de
+## travamento entre threads, sem risco de impasse (deadlock).
+func lock_object() -> Mutex:
+	return _mutex
 
 
 func open(path: String = DEFAULT_DIR) -> bool:
@@ -59,6 +68,13 @@ func open(path: String = DEFAULT_DIR) -> bool:
 ## Grava um evento. Nunca lança erro para o chamador; falhas desligam o registro.
 func append(kind: String, data: Dictionary = {}) -> void:
 	_mutex.lock()
+	if _writing:
+		# Erro do motor emitido no meio desta gravação, na mesma thread:
+		# gravar agora intercalaria linhas. Só conta.
+		dropped_nested += 1
+		_mutex.unlock()
+		return
+	_writing = true
 	if enabled:
 		_seq += 1
 		var ev := {"seq": _seq, "abertura": launch_number, "t_ms": Time.get_ticks_msec(),
@@ -72,6 +88,7 @@ func append(kind: String, data: Dictionary = {}) -> void:
 		if _file != null:
 			_file.store_line(line)
 			_file.flush()
+	_writing = false
 	_mutex.unlock()
 
 

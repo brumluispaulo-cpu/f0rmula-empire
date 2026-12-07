@@ -2,9 +2,10 @@ extends Logger
 ## TEC-002.1 — captura de erros, avisos e exceções do motor e do GDScript para
 ## o diagnóstico local (só na prévia). Registrado com OS.add_logger.
 ##
-## Chamado por várias threads (documentação do Godot 4.7, Logger): protegido por
-## Mutex; uma chamada que ocorra enquanto outra está gravando é descartada e
-## contada, para evitar recursão (um erro ao gravar geraria outro registro).
+## Chamado por várias threads (documentação do Godot 4.7, Logger): usa a mesma
+## trava do armazenamento (uma só ordem de travamento, sem impasse); uma chamada
+## que ocorra enquanto outra está gravando é descartada e contada, para evitar
+## recursão (um erro ao gravar geraria outro registro).
 ## Limite de MAX_PER_MINUTE registros por minuto; o excedente é só contado.
 ## Mensagens comuns (print) não são registradas; só as de erro (stderr).
 ## Todo texto passa pela redação de privacidade antes de gravar.
@@ -25,6 +26,8 @@ var _window_count := 0
 
 
 func setup(diag_store, diag_privacy) -> void:
+	# Chamado antes de OS.add_logger: ainda não há chamadas concorrentes.
+	_mutex = diag_store.lock_object()
 	store = diag_store
 	privacy = diag_privacy
 

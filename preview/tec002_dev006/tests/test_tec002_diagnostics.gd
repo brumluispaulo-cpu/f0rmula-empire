@@ -248,6 +248,27 @@ func test_logger_captures_warnings_and_exceptions(t) -> void:
 		d.logger._log_error("f", "res://x.gd", i, "erro em massa", "", false, Logger.ERROR_TYPE_ERROR, [] as Array[ScriptBacktrace])
 	t.is_true(d.logger.suppressed > 0, "limite por minuto contém enxurrada de erros (%d suprimidos)" % d.logger.suppressed)
 	t.is_true(_of(_events(dir), "erro").size() <= Diagnostics.DiagLogger.MAX_PER_MINUTE, "no máximo %d por minuto" % Diagnostics.DiagLogger.MAX_PER_MINUTE)
+	# Uma só trava entre logger e armazenamento (sem impasse entre threads).
+	t.is_true(d.logger._mutex == d.store.lock_object(), "logger usa a trava do armazenamento")
+	var antes := _events(dir).size()
+	d.store._writing = true  # simula um erro do motor no meio de uma gravação
+	d.store.append("aninhado", {})
+	d.store._writing = false
+	t.eq(d.store.dropped_nested, 1, "gravação aninhada descartada e contada")
+	t.eq(_events(dir).size(), antes, "nenhuma linha intercalada")
+	# Logger chamado de outra thread enquanto a principal grava.
+	d.logger._window_count = 0
+	var worker := Thread.new()
+	worker.start(func():
+		for i in 40:
+			d.logger._log_error("f", "res://thread.gd", i, "erro na thread", "", false, Logger.ERROR_TYPE_ERROR, [] as Array[ScriptBacktrace]))
+	for i in 40:
+		d.store.append("principal", {"i": i})
+	worker.wait_to_finish()
+	var data: Dictionary = d.store.read_events()
+	t.eq(data["linhas_invalidas"], 0, "gravação concorrente sem linhas corrompidas")
+	t.eq(_of(data["eventos"], "principal").size(), 40, "eventos da thread principal completos")
+	t.eq(data["eventos"].filter(func(e): return e["tipo"] == "erro" and str(e["dados"]["arquivo"]) == "res://thread.gd").size(), 40, "erros da outra thread completos")
 	var logger = d.logger
 	h.dispose()
 	await Harness.tree().process_frame
