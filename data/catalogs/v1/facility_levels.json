@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:facility_levels",
+    "items": [
+      {
+        "id": "facility_level:1",
+        "level": 1,
+        "incrementalBuildPercent": 100,
+        "buildDays": 15
+      },
+      {
+        "id": "facility_level:2",
+        "level": 2,
+        "incrementalBuildPercent": 75,
+        "buildDays": 20
+      },
+      {
+        "id": "facility_level:3",
+        "level": 3,
+        "incrementalBuildPercent": 100,
+        "buildDays": 25
+      },
+      {
+        "id": "facility_level:4",
+        "level": 4,
+        "incrementalBuildPercent": 125,
+        "buildDays": 30
+      },
+      {
+        "id": "facility_level:5",
+        "level": 5,
+        "incrementalBuildPercent": 150,
+        "buildDays": 40
+      },
+      {
+        "id": "facility_level:6",
+        "level": 6,
+        "incrementalBuildPercent": 200,
+        "buildDays": 50
+      },
+      {
+        "id": "facility_level:7",
+        "level": 7,
+        "incrementalBuildPercent": 250,
+        "buildDays": 60
+      },
+      {
+        "id": "facility_level:8",
+        "level": 8,
+        "incrementalBuildPercent": 300,
+        "buildDays": 75
+      },
+      {
+        "id": "facility_level:9",
+        "level": 9,
+        "incrementalBuildPercent": 400,
+        "buildDays": 90
+      },
+      {
+        "id": "facility_level:10",
+        "level": 10,
+        "incrementalBuildPercent": 500,
+        "buildDays": 120
+      }
+    ]
+  }
+}

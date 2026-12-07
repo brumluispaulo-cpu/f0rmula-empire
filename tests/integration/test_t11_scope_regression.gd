@@ -61,10 +61,42 @@ func test_no_network_or_secrets_in_sources(t) -> void:
 	t.eq(hits, [] as Array[String], "sem rede/segredos no runtime")
 
 
+## Exceções autorizadas pelo DEV-004 §1–2, em allowlist exata: catálogos JSON
+## em data/catalogs/v1/ e o adaptador de leitura em persistence/catalogs/
+## (sem saves). Qualquer outro arquivo nessas pastas reprova.
+const DEV004_ALLOWED: Dictionary = {
+	"res://data": [
+		"res://data/README.md",
+		"res://data/catalogs/v1/career_defaults.json",
+		"res://data/catalogs/v1/categories.json",
+		"res://data/catalogs/v1/countries.json",
+		"res://data/catalogs/v1/facilities.json",
+		"res://data/catalogs/v1/facility_levels.json",
+		"res://data/catalogs/v1/identity_symbols.json",
+		"res://data/catalogs/v1/investor_profiles.json",
+		"res://data/catalogs/v1/investors.json",
+		"res://data/catalogs/v1/livery_templates.json",
+		"res://data/catalogs/v1/manifest.json",
+	],
+	"res://persistence": [
+		"res://persistence/README.md",
+		"res://persistence/catalogs/catalog_file_reader.gd",
+		"res://persistence/catalogs/catalog_manifest.gd",
+		"res://persistence/catalogs/res_catalog_source.gd",
+		"res://persistence/catalogs/strict_json_parser.gd",
+	],
+}
+
+
 func test_future_layers_have_no_business_code(t) -> void:
-	for d in ["res://modules", "res://persistence", "res://data", "res://localization", "res://assets"]:
+	for d in ["res://modules", "res://localization", "res://assets"]:
 		var files := _all_files(d)
 		t.eq(files, [d.path_join("README.md")] as Array[String], "%s contém apenas README" % d)
+	for d: String in DEV004_ALLOWED:
+		var expected: Array[String] = []
+		expected.assign(DEV004_ALLOWED[d])
+		expected.sort()
+		t.eq(_all_files(d), expected, "%s contém apenas a allowlist do DEV-004" % d)
 
 
 func _runtime_files(root: String) -> Array[String]:

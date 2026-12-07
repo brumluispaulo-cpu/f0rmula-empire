@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:categories",
+    "items": [
+      {
+        "id": "category:f3000",
+        "order": 1,
+        "namePtBr": "Fórmula Horizonte",
+        "nameEn": "Horizon Formula",
+        "tier": 1,
+        "gridSize": 16,
+        "titularSlotsPerTeam": 2,
+        "reserveSlotsPerTeam": 1,
+        "carsPerTeam": 2,
+        "racesPerSeason": 24,
+        "minimumCoreFacilityLevel": 1,
+        "annualCostCapCents": "2500000000",
+        "entryCategory": true
+      },
+      {
+        "id": "category:f2000",
+        "order": 2,
+        "namePtBr": "Fórmula Vetor",
+        "nameEn": "Vector Formula",
+        "tier": 2,
+        "gridSize": 14,
+        "titularSlotsPerTeam": 2,
+        "reserveSlotsPerTeam": 1,
+        "carsPerTeam": 2,
+        "racesPerSeason": 24,
+        "minimumCoreFacilityLevel": 2,
+        "annualCostCapCents": "7500000000",
+        "entryCategory": false
+      },
+      {
+        "id": "category:f1000",
+        "order": 3,
+        "namePtBr": "Fórmula Vértice",
+        "nameEn": "Vertex Formula",
+        "tier": 3,
+        "gridSize": 12,
+        "titularSlotsPerTeam": 2,
+        "reserveSlotsPerTeam": 1,
+        "carsPerTeam": 2,
+        "racesPerSeason": 24,
+        "minimumCoreFacilityLevel": 3,
+        "annualCostCapCents": "20000000000",
+        "entryCategory": false
+      }
+    ]
+  }
+}
