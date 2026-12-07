@@ -228,7 +228,22 @@ func test_logger_captures_warnings_and_exceptions(t) -> void:
 	var exc := _of(ev, "excecao")
 	t.eq(exc.size(), 1, "exceção de script registrada")
 	t.eq(int(exc[0]["dados"]["linha"]), 42, "arquivo e linha da exceção")
-	t.is_false(_all_text(dir).contains(SECRET_NAME), "nenhum texto livre nas mensagens do motor")
+	# Saída comum (print) não é registrada; só mensagens de erro.
+	d.logger._log_message("saida comum de teste\n", false)
+	d.logger._log_message("falha de teste\n", true)
+	var msgs := _of(_events(dir), "mensagem_erro").map(func(e): return str(e["dados"]["texto"]))
+	t.is_false(msgs.any(func(m): return m.contains("saida comum")), "saída comum (print) não registrada")
+	t.is_true(msgs.any(func(m): return m.contains("falha de teste")), "mensagem de erro registrada")
+	# Rótulo de botão com texto do jogador é redigido na ação registrada.
+	var b := Button.new()
+	b.text = "Equipe " + SECRET_NAME
+	h.host.add_child(b)
+	await h.settle(2)
+	b.pressed.emit()
+	await h.settle(3)
+	var acoes := _of(_events(dir), "acao").map(func(e): return str(e["dados"]["controle"]))
+	t.is_true(acoes.any(func(a): return a.contains(Privacy.REDACTED)), "rótulo do botão redigido: %s" % [acoes])
+	t.is_false(_all_text(dir).contains(SECRET_NAME), "nenhum texto livre nas mensagens do motor nem nos rótulos")
 	for i in 80:
 		d.logger._log_error("f", "res://x.gd", i, "erro em massa", "", false, Logger.ERROR_TYPE_ERROR, [] as Array[ScriptBacktrace])
 	t.is_true(d.logger.suppressed > 0, "limite por minuto contém enxurrada de erros (%d suprimidos)" % d.logger.suppressed)
@@ -272,6 +287,19 @@ func test_unexpected_close_preserved_and_detected(t) -> void:
 	s4.open(dir)
 	t.eq(s4.previous_launch.get("encerramento_limpo"), true, "encerramento limpo reconhecido")
 	s4.close()
+	# O diagnóstico, ao iniciar depois de uma queda, registra o ocorrido.
+	var s5 := Store.new()
+	s5.open(dir)
+	s5 = null  # nova queda, sem encerramento
+	var h = Harness.create(Vector2i(640, 360))
+	var d := Diagnostics.new()
+	h.host.add_child(d)
+	t.is_true(d.start(dir, null), "diagnóstico iniciado após a queda")
+	var aviso := _of(_events(dir), "abertura_anterior_sem_encerramento")
+	t.eq(aviso.size(), 1, "abertura anterior sem encerramento registrada no início")
+	t.is_true(aviso.size() == 1 and str(aviso[0]["dados"]["interpretacao"]).contains("inesperado"), "com a interpretação do ocorrido")
+	h.dispose()
+	await Harness.tree().process_frame
 
 
 func test_storage_limits(t) -> void:
