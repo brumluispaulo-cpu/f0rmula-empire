@@ -10,6 +10,8 @@ config/name="Fórmula 1000"
 config/description="Fórmula 1000 — DEV-001 / Fundação em desenvolvimento"
 config/version="0.0.1-dev.1"
 run/main_scene="res://ui/boot/boot.tscn"
+; TEC-002 (só na branch experimental): com a feature de exportação tec002_preview a cena principal é a prévia do DEV-006.
+run/main_scene.tec002_preview="res://preview/tec002_dev006/preview_main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]

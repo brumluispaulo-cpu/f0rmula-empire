@@ -136,6 +136,17 @@ extra="$(find "$WORK/x/assets/data/catalogs/v1" -type f 2>/dev/null | wc -l)"
 [ "$cat_bad" = 0 ] && ok "catálogos" "${#F1000_CATALOG_FILES[@]} arquivos idênticos aos do repositório"
 dev="$(cd "$WORK/x/assets" && find tests tools docs .github -type f 2>/dev/null | head -5 | paste -sd, -)"
 if [ -z "$dev" ]; then ok "conteúdo" "sem tests/, tools/, docs/ ou .github/"; else bad "conteúdo" "arquivos de desenvolvimento no APK: $dev"; fi
+# TEC-002 (perfil tec002-preview): a prévia tem de estar no APK, ativada pela
+# feature, e sem os testes dela.
+if [ -n "$F1000_PREVIEW_SCENE" ]; then
+	pdir="$WORK/x/assets/$(dirname "${F1000_PREVIEW_SCENE#res://}")"
+	pname="$(basename "$F1000_PREVIEW_SCENE")"
+	if [ -f "$pdir/$pname" ] || [ -f "$pdir/$pname.remap" ]; then ok "prévia" "$F1000_PREVIEW_SCENE presente"
+	else bad "prévia" "$F1000_PREVIEW_SCENE ausente no APK"; fi
+	if [ -e "$pdir/tests" ]; then bad "prévia" "testes da prévia dentro do APK"; else ok "prévia" "sem os testes da prévia"; fi
+	if grep -aq "$F1000_PRESET_FEATURES" "$WORK/x/assets/project.binary" 2>/dev/null; then ok "feature" "$F1000_PRESET_FEATURES em project.binary"
+	else bad "feature" "$F1000_PRESET_FEATURES ausente de project.binary (a prévia não seria a cena principal)"; fi
+fi
 
 # 6. Leitura dos catálogos com o leitor de produção, a partir do APK ---------------
 # Só a cópia conferida do Godot é executada (nunca o binário externo).
