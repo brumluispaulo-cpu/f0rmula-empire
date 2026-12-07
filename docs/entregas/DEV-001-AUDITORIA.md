@@ -27,6 +27,7 @@ Diff, configurações, conformidade com o escopo do DEV-001 e resultado do GitHu
 | DEV-001-P03 | targetSdk 36 herdado do template 4.7.2 | Baixa | Confirmar contra os requisitos de distribuição vigentes | Antes de qualquer distribuição (1.0.0) |
 | DEV-001-P04 | applicationId provisório `dev.formula1000.bootstrap` | Baixa | Definir e verificar o identificador definitivo, com aprovação do criador | Antes de qualquer distribuição (1.0.0) |
 | DEV-001-P05 | Testes nas três faixas Android do 029F.20 | Média | Repetir abertura com o APK minSdk 29 em aparelhos básico, intermediário e avançado | Até DEV-010 (APK da fundação) |
+| DEV-001-P06 | Validação específica em Android 10 (API 29) | Alta | O APK oficial (minSdk 29, item P01) precisa ser instalado e aberto em um aparelho ou emulador com **Android 10 / API 29**, o mínimo aprovado. Registrar aparelho, build do sistema e resultado. Este item deve constar da especificação e do aceite do DEV-010 | DEV-010 (determinação do criador, 06/12/2026) |
 
 ## Providências antes do merge
 
@@ -42,6 +43,9 @@ Diff, configurações, conformidade com o escopo do DEV-001 e resultado do GitHu
 | Executar novamente o CI após o commit documental | Ver o PR |
 
 ## Autorização de merge
+
+Autorização operacional do criador (06/12/2026): merge do PR nº 1 na `main` com *merge commit*, conforme o procedimento de proteção. Pendências preservadas. A validação em Android 10 (API 29) entra no DEV-010 (P06).
+
 
 O merge está tecnicamente autorizado, condicionado a três pontos: providências concluídas, CI aprovado no novo commit e autorização operacional do criador. Depois do merge, verificar a `main` e informar SHA do merge, resultado final do CI, documentos atualizados, pendências registradas e estado do repositório.
 
