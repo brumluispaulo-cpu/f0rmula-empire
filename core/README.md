@@ -9,6 +9,8 @@ Núcleo de domínio independente de cenas, Input, FPS, tempo de parede e armazen
 | `domain/values/` | `int64.gd` (aritmética verificada e texto canônico), `money.gd` (centavos e arredondamento explícito), `stable_id.gd` (IDs estáveis), `plain_data.gd` (dados simples e cópia profunda) |
 | `contracts/` | `command.gd`, `query.gd`, `schema_envelope.gd` |
 | `contracts/ports/` | `catalog_reader_port.gd` (DEV-004), `snapshot_store_port.gd` (DEV-008), `random_source_port.gd` |
-| `application/` | `command_dispatcher.gd` (roteamento por tipo), `application_session.gd` (execução atômica de comandos e consultas sem efeitos) |
+| `application/` | `command_dispatcher.gd` (roteamento por tipo), `application_session.gd` (execução atômica de comandos e consultas sem efeitos; validador injetado, reentrância e snapshot verificado no DEV-005), `draw_scope.gd` (sorteio com escopo, R04) |
+| `domain/career/` | DEV-005: `career_state.gd` (estado v1 e rascunho), `career_catalog.gd` (índice do catálogo), `entity_id_allocator.gd` (IDs de entidades), `career_snapshot.gd` (snapshot lógico). Puro |
+| `application/career/` | DEV-005: `career_session.gd` (fachada), `career_handlers.gd` (comandos e consultas), `career_catalog_loader.gd` (leitura pela porta) |
 
-Sem regras de jogo: estado de carreira no DEV-005 e saves no DEV-008. A validação dos catálogos (DEV-004) verifica formato e coerência dos dados, sem aplicar regras econômicas.
+O estado de carreira (DEV-005) está documentado em [`docs/ESTADO-DA-CARREIRA.md`](../docs/ESTADO-DA-CARREIRA.md). Saves ficam no DEV-008. A validação dos catálogos (DEV-004) verifica formato e coerência dos dados, sem aplicar regras econômicas.

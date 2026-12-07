@@ -30,6 +30,19 @@ const ALLOWED: Dictionary = {
 ## Camadas que não podem usar APIs de cena, IO, tempo, rede, renderização ou
 ## aleatoriedade global.
 const PURE_LAYERS: Array[String] = ["core.result", "core.domain", "core.contracts", "core.application", "simulation"]
+## Camadas de runtime (exportadas no app). Nelas vale a proibição de
+## construção/carregamento dinâmico (DEV-005 / R05), além das regras acima.
+const RUNTIME_LAYERS: Array[String] = ["core.result", "core.domain", "core.contracts", "core.application",
+		"simulation", "modules", "persistence", "ui", "ui.composition"]
+
+## R05 — APIs de construção/carregamento dinâmico de código ou recursos.
+## Procurado no código sem comentários e sem strings.
+const DYNAMIC_API_PATTERN := "\\b(ClassDB|Expression|GDScript|ResourceLoader|load|load_threaded_request|set_script|str_to_var|bytes_to_var_with_objects|dict_to_inst|inst_to_dict|instance_from_id)\\b|\\bEngine\\s*\\.\\s*get_singleton\\b|\\bget_script\\s*\\(\\s*\\)\\s*\\.\\s*new\\b"
+## R05 — chamada indireta óbvia por nome em string: Callable(x, "load"),
+## obj.call("instantiate"), callv/call_deferred/callp com nome proibido
+## (inclusive &"nome"). Procurado no código sem comentários, COM strings.
+const DYNAMIC_INDIRECT_PATTERN := "(?:\\.\\s*(?:call|callv|call_deferred|callp)|\\bCallable)\\s*\\([^\\n]*?&?[\"'](load|load_threaded_request|instantiate|set_script|new|execute|parse|get_singleton|str_to_var|dict_to_inst)[\"']"
+
 const FORBIDDEN_API_PATTERN := "\\b(Node|Node2D|Node3D|Control|CanvasItem|SceneTree|Input|Timer|FileAccess|DirAccess|HTTPRequest|HTTPClient|StreamPeerTCP|PacketPeerUDP|WebSocketPeer|RenderingServer|DisplayServer|OS|Time|Engine|JSON|ResourceLoader|ResourceSaver|load|get_tree|randf|randi|randf_range|randi_range|randfn|randomize|seed|RandomNumberGenerator|Thread|Mutex|Semaphore|WorkerThreadPool)\\b"
 
 
@@ -72,9 +85,20 @@ static func _collect(dir_path: String, out: Dictionary) -> void:
 		_collect(dir_path.path_join(d), out)
 
 
+## Esvazia strings multilinha """...""" preservando as quebras de linha (para
+## que '#' ou código dentro delas não confundam as demais etapas).
+static func strip_multiline_strings(src: String) -> String:
+	var re := RegEx.create_from_string("\"\"\"[\\s\\S]*?\"\"\"")
+	var out := src
+	for m in re.search_all(src):
+		var body := m.get_string()
+		out = out.replace(body, "\"\"\"" + "\n".repeat(body.count("\n")) + "\"\"\"")
+	return out
+
+
 ## Remove comentários (# até o fim da linha, fora de strings).
 static func strip_comments(src: String) -> String:
-	var lines := src.split("\n")
+	var lines := strip_multiline_strings(src).split("\n")
 	var out: PackedStringArray = []
 	for line in lines:
 		var in_str := ""
@@ -118,6 +142,8 @@ static func check(sources: Dictionary) -> Array[String]:
 	var violations: Array[String] = []
 	var graph: Dictionary = {}
 	var api_re := RegEx.create_from_string(FORBIDDEN_API_PATTERN)
+	var dyn_re := RegEx.create_from_string(DYNAMIC_API_PATTERN)
+	var indirect_re := RegEx.create_from_string(DYNAMIC_INDIRECT_PATTERN)
 	var paths: Array = sources.keys()
 	paths.sort()
 	for path: String in paths:
@@ -142,6 +168,8 @@ static func check(sources: Dictionary) -> Array[String]:
 			var code := strip_strings(strip_comments(src))
 			for m in api_re.search_all(code):
 				violations.append("%s [%s]: API proibida '%s'" % [path, layer, m.get_string()])
+		if RUNTIME_LAYERS.has(layer) and path.ends_with(".gd"):
+			violations.append_array(dynamic_violations(path, layer, src, dyn_re, indirect_re))
 	for cycle in find_cycles(graph):
 		violations.append("ciclo: %s" % " -> ".join(cycle))
 	return violations
@@ -187,3 +215,24 @@ static func _dfs(n: String, graph: Dictionary, color: Dictionary, stack: Array[S
 			cycles.append(cyc)
 	stack.pop_back()
 	color[n] = 2
+
+
+## R05: construção/carregamento dinâmico em camada de runtime. `load` já era
+## proibido nas camadas puras pela regra de APIs; aqui a proibição vale para
+## todo o runtime e cobre também chamadas indiretas por nome em string.
+## Não é sandbox: código pode montar nomes em tempo de execução (ex.: "lo" +
+## "ad") e isso não é detectável estaticamente. Ver CONTRATOS-TECNICOS.md.
+static func dynamic_violations(path: String, layer: String, src: String, dyn_re: RegEx, indirect_re: RegEx) -> Array[String]:
+	var out: Array[String] = []
+	var no_comments := strip_comments(src)
+	var code := strip_strings(no_comments)
+	var pure := PURE_LAYERS.has(layer)
+	for m in dyn_re.search_all(code):
+		var name := m.get_string()
+		if pure and (name == "load" or name == "ResourceLoader"):
+			continue  # já reportado pela regra de APIs das camadas puras
+		out.append("%s [%s]: construção/carregamento dinâmico proibido '%s'" % [path, layer, name])
+	for m in indirect_re.search_all(no_comments):
+		out.append("%s [%s]: chamada dinâmica indireta proibida '%s'" % [path, layer, m.get_string(1)])
+	return out
+

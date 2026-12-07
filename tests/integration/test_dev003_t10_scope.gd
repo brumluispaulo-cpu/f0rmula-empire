@@ -32,7 +32,10 @@ func test_ui_dependencies_and_purity(t) -> void:
 	t.eq(Checker.check(sources), [] as Array[String], "verificador DEV-002 sem violações")
 	var ui_files := 0
 	for path: String in sources:
-		if not path.begins_with("res://ui/"):
+		# ui/composition/ é a camada de composição (DEV-005 §2), não componente de
+		# interface: suas regras ficam no verificador (camada ui.composition) e no
+		# DEV-004-T10. Ajuste mínimo registrado no DEV-005-RELATORIO.
+		if not path.begins_with("res://ui/") or path.begins_with("res://ui/composition/"):
 			continue
 		ui_files += 1
 		for ref in Checker.references(sources[path]):

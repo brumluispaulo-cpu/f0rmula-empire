@@ -34,6 +34,12 @@ func test_layers_and_dependencies(t) -> void:
 					"%s não depende de ui/simulação/testes/módulos (%s)" % [f, d])
 
 
+## Ajuste autorizado pelo DEV-005 §7 (T10): a composição de catálogo passa a
+## existir SOMENTE no script autorizado de ui/composition/, que não é usado no
+## boot nem por telas. O restante da UI continua sem composição de catálogo.
+const AUTHORIZED_COMPOSITION := "res://ui/composition/career_composition.gd"
+
+
 func test_runtime_does_not_use_tests_or_ui_composition(t) -> void:
 	var sources := Checker.collect_project_sources()
 	for path: String in sources:
@@ -41,8 +47,15 @@ func test_runtime_does_not_use_tests_or_ui_composition(t) -> void:
 			continue
 		for d in Checker.references(sources[path]):
 			t.is_false(d.begins_with("res://tests/"), "%s não referencia testes" % path)
-		if path.begins_with("res://ui/"):
+			if path != AUTHORIZED_COMPOSITION:
+				t.is_false(d == AUTHORIZED_COMPOSITION, "%s não usa a composição (boot/telas fora do escopo)" % path)
+		if path.begins_with("res://ui/") and path != AUTHORIZED_COMPOSITION:
 			t.is_false((sources[path] as String).contains("persistence/catalogs"), "%s: nenhuma composição de catálogo na UI nesta etapa" % path)
+	var composition_files: Array = []
+	for path: String in sources:
+		if path.begins_with("res://ui/composition/"):
+			composition_files.append(path)
+	t.eq(composition_files, [AUTHORIZED_COMPOSITION], "ui/composition contém apenas o script autorizado")
 
 
 func test_export_configuration_includes_catalogs(t) -> void:

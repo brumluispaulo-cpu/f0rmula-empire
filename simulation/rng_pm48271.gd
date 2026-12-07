@@ -53,8 +53,9 @@ func next_int(bound: Variant) -> Result:
 
 
 ## Decimal em [0, 1) a partir de um único avanço: (state - 1) / 2147483646.
-func next_unit_float() -> float:
-	return float(next_state() - 1) / float(RAW_RANGE)
+## Contrato de porta em Result desde o DEV-005 (R03); valor e consumo inalterados.
+func next_unit_float() -> Result:
+	return Result.success(float(next_state() - 1) / float(RAW_RANGE))
 
 
 func capture_state() -> Dictionary:
