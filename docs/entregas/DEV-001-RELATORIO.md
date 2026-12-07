@@ -1,6 +1,7 @@
 # DEV-001 — Relatório de implementação
 
-Status: IMPLEMENTADO PARCIALMENTE — aguardando auditoria técnica | Alvo: v0.1.0 | Data: 06/12/2026
+Status: **APROVADO COM RESSALVAS** pela auditoria técnica de 06/12/2026 (commit auditado `2377db9`, parecer em [DEV-001-AUDITORIA.md](DEV-001-AUDITORIA.md)) | Alvo: v0.1.0 | Data: 06/12/2026
+Status original na entrega: IMPLEMENTADO PARCIALMENTE — aguardando auditoria técnica
 Branch: `dev/001-godot-bootstrap` | Base: `main` @ `16ffd0778cb9c43befa3c294189025dd50454350`
 Executor: Claude. Nenhuma alteração no GDD, no registro de decisões ou em parâmetros aprovados.
 
@@ -60,6 +61,9 @@ Observação: o certificado que assinou o APK de debug é a chave de debug padr�
 - A07 — registrado no PR (diff, commit, link). Sem merge na main.
 
 ## Pendências e riscos
+
+A auditoria formalizou as pendências, com critérios de resolução e prazos, como DEV-001-P01 a P05 em [DEV-001-AUDITORIA.md](DEV-001-AUDITORIA.md). Correspondência: item 1 → P01 (prioridade alta, obrigatória até DEV-010); item 2 → P01/P05; item 3 → P02 ([procedimento manual](../PROCEDIMENTO-PROTECAO-MAIN.md)); item 4 → P03; item 5 → P04. O APK minSdk 24 está autorizado só para testes internos e não é o APK oficial da fundação. Lista original:
+
 
 1. Exportar o preset `Android Debug (Gradle, API 29)` num ambiente com o SDK oficial e internet. Confirmar minSdk 29 e as versões de build-tools e plataforma exigidas pelo 4.7.
 2. Repetir T9 com o APK do preset Gradle (minSdk 29) e, depois, nas três faixas Android do 029F.
