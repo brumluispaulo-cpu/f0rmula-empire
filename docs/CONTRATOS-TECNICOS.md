@@ -59,11 +59,14 @@ Erros de entrada esperados devolvem `Result`, sem crash. Uma falha não altera e
 
 - **Command** (`core/contracts/command.gd`). `Command.create(type, payload = {}, sequence = 0) -> Result`. O `type` é um StableId. O `payload` é um Dictionary de dados simples, copiado na criação. `sequence` 0 = atribuída pela sessão; ≥ 1 = precisa ser a próxima sequência esperada. `payload()` devolve uma cópia.
 - **Query** (`core/contracts/query.gd`). `Query.create(type, params = {}) -> Result`. `params()` devolve uma cópia.
+- **Integridade (DEV-002-C05).** `type` e `sequence` são somente leitura depois da criação. Uma escrita é ignorada e marca o objeto como adulterado (`is_tampered()`). Como o GDScript não tem campos privados, a sessão revalida todo comando e toda consulta com `Command.validate` e `Query.validate`. Essas funções recusam com INVALID_ARGUMENT: objeto nulo, objeto de outro script, objeto adulterado, objeto criado com `new()` sem `create` e campos internos inválidos.
 - **CommandDispatcher** (`core/application/command_dispatcher.gd`) faz roteamento por tipo. `register_command(type, Callable)` e `register_query(type, Callable)`. Um registro duplicado gera CONFLICT.
   - Manipulador de comando: `func(context, command) -> Result`. O `context` é `{"state": cópia de trabalho, "random": RandomSourcePort}`. O valor de sucesso é o novo estado (Dictionary simples). O manipulador precisa ser determinístico.
   - Manipulador de consulta: `func(state_copy, query) -> Result`. O valor de sucesso é um DTO simples. A consulta não recebe RNG.
 - **ApplicationSession** (`core/application/application_session.gd`). `create(initial_state, dispatcher, random, confirmed_sequence = 0) -> Result`.
-  - `execute(command)`: executa sobre uma cópia. Em sucesso, confirma o estado e avança a sequência uma vez. Em qualquer falha, restaura o RNG capturado e descarta a cópia.
+  - `execute(command)`: revalida o comando e executa sobre uma cópia. Em sucesso, confirma o estado e avança a sequência uma vez. Em qualquer falha, restaura o RNG capturado e descarta a cópia.
+  - **Sequência (DEV-002-C01)**: a próxima sequência é calculada com soma int64 verificada. Com `last_sequence = INT64_MAX`, o comando recebe OVERFLOW sem alterar estado, sequência ou RNG.
+  - **Rollback verificado (DEV-002-C02)**: o resultado de `restore_state` é verificado em todos os caminhos de falha (manipulador com erro, retorno nulo, estado não simples). Se a restauração falhar, `execute` devolve INTERNAL_ERROR (`reason: random_rollback_failed`, com `original_code` e `expected_random_state`) e a sessão fica **bloqueada** (`is_blocked()`). Daí em diante, `execute` e `query` devolvem INVALID_STATE (`session_blocked`). O estado e a sequência confirmados continuam íntegros. Recuperação segura: criar uma nova sessão com `snapshot()` e `last_sequence()` e uma fonte aleatória restaurada para `expected_random_state`.
   - `query(q)`: entrega uma cópia ao manipulador e devolve a cópia do DTO validado.
   - `snapshot()`: devolve uma cópia profunda.
   - Nenhum `Node` ou objeto interno é devolvido.
@@ -84,6 +87,7 @@ As implementações de produção são: leitor de catálogo no DEV-004 e armazen
 
 ## 5. IDs estáveis e envelope de esquema
 
+- **Âncoras absolutas (DEV-002-C03)**: as validações por expressão regular (StableId, `Money.parse_decimal` e `Int64.parse_canonical_string`) usam `\A … \z`. Com `$`, o PCRE2 aceitaria uma quebra de linha final. LF, CRLF, CR, espaços, tabulações e NUL são rejeitados no início, no meio e no fim.
 - **StableId** (`core/domain/values/stable_id.gd`):
   - String não vazia, com até 128 caracteres.
   - Segmentos `[A-Za-z0-9][A-Za-z0-9_.-]*`, separados por `:` (namespace).

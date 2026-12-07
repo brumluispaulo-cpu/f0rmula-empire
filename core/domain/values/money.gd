@@ -32,12 +32,13 @@ static func from_cents(v: Variant, allow_negative: bool) -> Result:
 
 
 ## Converte texto decimal técnico em centavos, de forma exata.
-## Formato: [-]dígitos[.d|.dd]. Sem "+", espaços, vírgula, expoente ou 3ª casa decimal.
+## Formato: [-]dígitos[.d|.dd]. Sem "+", espaços, vírgula, expoente, 3ª casa decimal
+## nem quebra de linha final (âncoras absolutas \A ... \z, DEV-002-C03).
 static func parse_decimal(text: Variant, allow_negative: bool) -> Result:
 	if typeof(text) != TYPE_STRING:
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "not_string"})
 	var s: String = text
-	var re := RegEx.create_from_string("^(-?)([0-9]+)(?:\\.([0-9]{1,2}))?$")
+	var re := RegEx.create_from_string("\\A(-?)([0-9]+)(?:\\.([0-9]{1,2}))?\\z")
 	var m := re.search(s)
 	if m == null:
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "invalid_format", "text": s})

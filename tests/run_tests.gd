@@ -1,53 +1,42 @@
 extends SceneTree
 ## Runner de testes headless (sem addons).
 ## Uso: godot --headless --path . --script res://tests/run_tests.gd
-## Descobre tests/unit/test_*.gd e tests/integration/test_*.gd; executa cada
-## método test_* com um TestContext novo. Saída 0 = tudo aprovado; 1 = falha.
+## Descobre tests/unit/test_*.gd e tests/integration/test_*.gd e executa cada
+## método test_* (tests/support/suite_runner.gd). Erros de execução do GDScript
+## são capturados por teste e reprovam (DEV-002-C04); erros fora de qualquer
+## teste também reprovam a execução. Saída 0 = tudo aprovado; 1 = falha.
 
-const TestContext := preload("res://tests/support/test_context.gd")
+const ErrorCapture := preload("res://tests/support/error_capture.gd")
+const SuiteRunner := preload("res://tests/support/suite_runner.gd")
 const SUITE_DIRS: Array[String] = ["res://tests/unit", "res://tests/integration"]
 
 
 func _initialize() -> void:
 	print("[tests] Godot ", Engine.get_version_info().string)
+	var capture = ErrorCapture.install()
 	var files := _discover()
 	var total := 0
 	var passed := 0
 	var total_assertions := 0
-	var failed_names: Array[String] = []
 	for path in files:
-		var script: GDScript = load(path)
-		if script == null or not script.can_instantiate():
-			failed_names.append("%s (não carregou)" % path)
-			print("[tests] FAIL ", path, " — script não carregou")
+		for r: Dictionary in SuiteRunner.run_script(path, capture):
 			total += 1
-			continue
-		var methods: Array[String] = []
-		for m in script.get_script_method_list():
-			var n: String = m["name"]
-			if n.begins_with("test_") and not methods.has(n):
-				methods.append(n)
-		methods.sort()
-		for method in methods:
-			var suite: Object = script.new()
-			var ctx := TestContext.new()
-			suite.call(method, ctx)
-			total += 1
-			total_assertions += ctx.assertions
-			var name := "%s::%s" % [path.get_file().get_basename(), method]
-			if ctx.failures.is_empty() and ctx.assertions > 0:
+			total_assertions += r["assertions"]
+			if r["passed"]:
 				passed += 1
-				print("[tests] PASS %s (%d asserções)" % [name, ctx.assertions])
+				print("[tests] PASS %s (%d asserções)" % [r["name"], r["assertions"]])
 			else:
-				failed_names.append(name)
-				print("[tests] FAIL %s" % name)
-				if ctx.assertions == 0:
-					print("        - nenhuma asserção executada")
-				for f in ctx.failures:
+				print("[tests] FAIL %s" % r["name"])
+				for f in r["failures"]:
 					print("        - ", f)
-	print("[tests] RESUMO: %d arquivos, %d testes, %d aprovados, %d falhos, %d asserções" % [
-		files.size(), total, passed, total - passed, total_assertions])
-	if failed_names.is_empty() and total > 0:
+	var outside: Array = capture.global_errors()
+	for e in outside:
+		print("[tests] ERRO FORA DE TESTE: ", e)
+	var warnings: int = capture.warnings
+	capture.uninstall()
+	print("[tests] RESUMO: %d arquivos, %d testes, %d aprovados, %d falhos, %d asserções, %d erros fora de testes, %d avisos" % [
+		files.size(), total, passed, total - passed, total_assertions, outside.size(), warnings])
+	if total > 0 and passed == total and outside.is_empty():
 		print("[tests] RESULTADO: SUCESSO")
 		quit(0)
 	else:

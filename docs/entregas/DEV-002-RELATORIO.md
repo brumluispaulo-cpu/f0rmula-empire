@@ -1,6 +1,7 @@
 # DEV-002 — Relatório de implementação
 
-Status: IMPLEMENTADO — aguardando auditoria técnica | Alvo: v0.1.0 | Data: 06/12/2026
+Status: **CORREÇÕES C01–C05 IMPLEMENTADAS — aguardando nova auditoria técnica** | Alvo: v0.1.0 | Data: 06/12/2026
+Histórico: entrega original `7d271e4` → auditoria do ChatGPT (correções solicitadas, merge não autorizado) → correções nesta mesma branch e PR (§13). As seções 1–12 registram a entrega original e foram mantidas.
 Branch: `dev/002-modular-architecture` | Base: `main` @ `286f74a5e52c361c96369063a35b5d027e71d365` (merge do PR nº 2, especificação DEV-002)
 Executor: Claude | Especificação: [DEV-002.md](DEV-002.md) rev. 1.0
 O GDD, o registro de decisões, a arquitetura, o plano, os parâmetros aprovados e os requisitos Android não foram alterados. Não há gameplay, menus, catálogos, carreira, saves, rede nem dependências externas.
@@ -168,3 +169,71 @@ O commit seguinte, que atualiza este relatório, é apenas documental. O CI do S
 - Não foi implementado gameplay, moeda, equipe, piloto, calendário, catálogo ou save.
 - O DEV-003 não foi iniciado.
 - O merge não será feito antes da auditoria técnica do ChatGPT e da autorização operacional do criador.
+
+## 13. Correções da auditoria (DEV-002-C01 a C05)
+
+Auditoria do ChatGPT sobre `7d271e4`: **correções solicitadas, merge não autorizado**. Procedimento seguido:
+
+1. Reproduzir cada caso em `7d271e4`.
+2. Escrever os testes de regressão e confirmar que eles **falham** antes da correção: 10 falhas e 1 suíte sem carregar, nos testes de C01, C02, C03 e C05.
+3. Corrigir apenas o solicitado.
+4. Reexecutar tudo.
+5. Desfazer cada correção para confirmar que os testes a detectam (mutação).
+
+### 13.1 Esperado × obtido
+
+| ID | Esperado | Reprodução em `7d271e4` | Correção | Obtido após a correção | Status |
+| --- | --- | --- | --- | --- | --- |
+| C01 | Soma int64 verificada na sequência; no máximo, rejeição sem alterar estado, sequência ou RNG | `confirmed_sequence = INT64_MAX` + comando válido → `OK`, sequência passou para `INT64_MIN` (wrap) e o estado mudou | `application_session.gd`: `Int64.add(_last_sequence, 1)`; overflow → `OVERFLOW (sequence_overflow)` antes de qualquer efeito | `INT64_MAX - 1` → aceita uma vez até `INT64_MAX`; o comando seguinte → `OVERFLOW`; estado, sequência e RNG idênticos (2 testes) | APROVADO |
+| C02 | Resultado de `restore_state` verificado em todos os rollbacks; em falha, erro interno explícito e sessão bloqueada; teste com porta defeituosa só em fixture | Porta cujo `restore_state` falha: a sessão devolveu `INVALID_STATE`, o RNG ficou avançado (1 → 2) e a sessão seguiu aceitando comandos | `_rollback()` verifica a restauração; em falha: `INTERNAL_ERROR (random_rollback_failed, original_code, expected_random_state)` e bloqueio. Sessão bloqueada → `execute` e `query` devolvem `INVALID_STATE (session_blocked)` | Os três caminhos de rollback (erro, nulo, estado não simples) → erro interno + bloqueio. Estado e sequência confirmados intactos. Rollback bem-sucedido não bloqueia. Recuperação por nova sessão a partir do snapshot demonstrada (4 testes, fake `tests/fixtures/faulty_random_source.gd`) | APROVADO |
+| C03 | Validação estrita com término absoluto; testar LF, CRLF, espaços e caracteres adicionais | `StableId("abc\n")`, `Money("1.00\n")` e `Int64("5\n")` aceitos (o `$` do PCRE2 casa antes do `\n` final) | Âncoras `\A … \z` em `stable_id.gd`, `money.gd` e `int64.gd` | LF, CRLF, CR, LF duplo, espaço, tabulação e NUL como sufixo, e LF, CRLF, espaço e tabulação como prefixo, todos rejeitados nos três validadores e nos tipos de Command e Query (4 testes) | APROVADO |
+| C04 | Erro de execução do GDScript não pode gerar falso positivo; teste negativo com erro após asserção aprovada → saída ≠ 0; restaurar e reexecutar | Teste com asserção aprovada + acesso a chave inexistente → `SCRIPT ERROR` no log, mas `PASS`, `RESULTADO: SUCESSO`, **exit 0** | Runner captura os erros do motor via `Logger` (`OS.add_logger`, Godot 4.5+), por teste, com escopos aninhados (`tests/support/error_capture.gd`, `suite_runner.gd`). Erro de execução ou `push_error` reprova o teste; erro fora de testes reprova a execução | **Ponta a ponta**: erro induzido em `test_t08::test_zero_ticks_is_noop` após asserção aprovada → `FAIL`, motivo citado, `tools/run_tests.sh` **exit 1**; restaurado → **exit 0**, 83/83. **Autoteste permanente** (`test_c04_runner_errors.gd`, 3 testes): suíte de prova com erro após asserção, erro antes de asserção e `push_error` → FAIL; teste limpo → PASS; sem contaminação entre testes; suíte inexistente → FAIL | APROVADO |
+| C05 | Proteger ou revalidar Command e Query na sessão; testar objetos modificados após a criação e objetos criados sem validação | `command.type` alterado após `create` e `Command.new()`/`Query.new()` chegaram ao despacho sem revalidação | `type`/`sequence` somente leitura (setter marca `is_tampered()`). `Command.validate` e `Query.validate` (script, adulteração e campos) chamados na fronteira de `execute` e `query` | Tipo ou sequência alterados → recusa; troca para um tipo **registrado** → recusa; `_payload`/`_params` internos alterados para dados não simples → recusa; `new()` sem `create` e nulos → recusa; sessão inalterada em todos os casos (6 testes) | APROVADO |
+
+### 13.2 Validação por mutação das correções
+
+Cada correção foi desfeita isoladamente, a suíte foi executada e o código foi restaurado:
+
+| Mutação | Testes que falharam |
+| --- | --- |
+| C01: soma sem verificação | 2 |
+| C02: resultado do restore ignorado | 3 |
+| C03: `$` em StableId / Money / Int64 | 2 / 1 / 1 |
+| C04: runner ignora erros capturados | 1 (autoteste) |
+| C05: sem revalidação de Command | 4 |
+
+Todas foram detectadas. As seis mutações da entrega original (§7) continuam cobertas pelos mesmos testes.
+
+### 13.3 Resultado consolidado
+
+`GODOT=godot tools/run_tests.sh` a partir de `.godot/` limpo → **exit 0**:
+
+```
+[smoke] RESULTADO: SUCESSO                                   (12/12, DEV-001)
+[tests] RESUMO: 12 arquivos, 83 testes, 83 aprovados, 0 falhos, 632 asserções, 0 erros fora de testes, 0 avisos
+[tests] RESULTADO: SUCESSO
+```
+
+T01–T11 reexecutados e aprovados: os 64 testes originais foram mantidos sem alteração de asserções. Há 19 testes novos: C01/C02 (6), C03 (4), C04 (3) e C05 (6). O log contém 5 linhas `SCRIPT ERROR` **intencionais**, todas do autoteste C04: a suíte de prova roda duas vezes e há o carregamento da suíte inexistente. Elas são precedidas por um aviso no log.
+
+### 13.4 Arquivos alterados nas correções
+
+| Tipo | Arquivos |
+| --- | --- |
+| Código | `core/application/application_session.gd` (C01, C02, C05), `core/contracts/command.gd` e `query.gd` (C05), `core/domain/values/stable_id.gd`, `money.gd` e `int64.gd` (C03) |
+| Runner | `tests/run_tests.gd` (reescrito sobre `tests/support/suite_runner.gd` e `error_capture.gd`) |
+| Testes novos | `tests/integration/test_c01_c02_session_guards.gd`, `tests/unit/test_c03_strict_validation.gd`, `tests/unit/test_c04_runner_errors.gd`, `tests/integration/test_c05_contract_integrity.gd` |
+| Fixtures novas | `tests/fixtures/faulty_random_source.gd`, `tests/fixtures/runner_probe_suite.gd` |
+| Docs | `docs/CONTRATOS-TECNICOS.md` (§3, §5), `docs/PADROES-DE-CODIGO.md`, `tests/README.md`, este relatório |
+
+O GDD, os parâmetros, os requisitos Android, a arquitetura, a cena DEV-001, os presets, o smoke e o CI não foram alterados.
+
+### 13.5 Revisão complementar (Claude Code Game Studios 1.3.0, opção B aprovada)
+
+- **Recursos usados**: skill `code-review`, agente `godot-gdscript-specialist` e `engine-reference/godot`. Referência fixada: CCGS 1.3.0, SHA-256 `4e948fecedb11816dfa43b28b09730d2c9ab173c120dd510000de293faaadfd9`.
+- **Conferência com a documentação oficial**: o comportamento de `assert` (só em builds de debug) foi conferido na documentação oficial do Godot. A API `Logger` foi verificada empiricamente no 4.7.2.
+- **Achados**: registrados no PR nº 3, no comentário da revisão complementar. A parte A confirmou C01–C05 por reprodução. A parte B trouxe as observações novas R01–R07: desempenho das cópias de estado (medir no DEV-005), chaves int em JSON (DEV-004/008), `assert` como guarda, RNG no contexto do manipulador, formas dinâmicas no verificador, tamanho de funções e `@abstract`.
+- **Recomendações aplicadas**: nenhuma das R01–R07, por estarem fora do escopo autorizado. Aguardam decisão.
+- **Desvio do roteiro da skill**: o revisor de motor independente (subagente) não foi iniciado. A independência é garantida pela auditoria do ChatGPT.
+- **Escopo**: a revisão não substitui a auditoria do ChatGPT.
+

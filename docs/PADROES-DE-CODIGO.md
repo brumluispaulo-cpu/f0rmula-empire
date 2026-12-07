@@ -38,7 +38,8 @@ Revisão 1.0 | 06/12/2026 | Origem: DEV-002 §7. Complementa [CONTRATOS-TECNICOS
 
 ## Testes
 - Todo comportamento novo tem teste em `tests/unit` (unidade) ou `tests/integration` (fluxo). Fixtures e fakes ficam só em `tests/fixtures`, claramente identificados, e nunca são referenciados pelo runtime.
-- Arquivo `test_*.gd` estende `RefCounted`. Métodos `test_*(t)` usam o contexto de asserções (`tests/support/test_context.gd`). Um teste sem asserções conta como falha.
+- Arquivo `test_*.gd` estende `RefCounted`. Métodos `test_*(t)` usam o contexto de asserções (`tests/support/test_context.gd`). Um teste sem asserções conta como falha. Um erro de execução do GDScript ou um `push_error` durante o teste também reprova: o runner captura esses erros via `Logger` (DEV-002-C04).
+- Validação de texto por expressão regular usa âncoras absolutas `\A … \z`, nunca `$` (DEV-002-C03).
 - Executar com `tools/run_tests.sh`. O CI executa o mesmo script. Teste não executado se registra como não executado.
 
 ## Repositório

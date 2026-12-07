@@ -57,11 +57,12 @@ static func to_canonical_string(v: int) -> String:
 	return str(v)
 
 
+## Âncoras absolutas (\A ... \z): "5\n" é rejeitado (DEV-002-C03).
 static func parse_canonical_string(text: Variant) -> Result:
 	if typeof(text) != TYPE_STRING:
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "not_string"})
 	var s: String = text
-	var re := RegEx.create_from_string("^(-?)(0|[1-9][0-9]*)$")
+	var re := RegEx.create_from_string("\\A(-?)(0|[1-9][0-9]*)\\z")
 	var m := re.search(s)
 	if m == null or s == "-0":
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "not_canonical", "text": s})

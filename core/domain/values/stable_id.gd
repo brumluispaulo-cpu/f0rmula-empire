@@ -4,6 +4,8 @@ extends RefCounted
 ## - Independente do nome exibido e do idioma; nunca derivada de índice de lista,
 ##   relógio ou aleatoriedade.
 ## - Namespace opcional separado por ":" (ex.: "fixture:alpha").
+## - Validação com início/fim absolutos (\A ... \z): quebras de linha finais,
+##   CR, espaços e tabulações nunca são aceitos (DEV-002-C03).
 ## - Caracteres permitidos: letras ASCII, dígitos, "_", "-", "." e ":" como separador;
 ##   cada segmento começa por letra ou dígito; até 128 caracteres.
 ## IDs de catálogo são autorados (DEV-004); IDs de entidades de carreira terão
@@ -15,7 +17,7 @@ const MAX_LENGTH := 128
 const NAMESPACE_SEPARATOR := ":"
 
 static var _pattern: RegEx = RegEx.create_from_string(
-	"^[A-Za-z0-9][A-Za-z0-9_.-]*(?::[A-Za-z0-9][A-Za-z0-9_.-]*)*$")
+	"\\A[A-Za-z0-9][A-Za-z0-9_.-]*(?::[A-Za-z0-9][A-Za-z0-9_.-]*)*\\z")
 
 
 static func validate(id: Variant) -> Result:
