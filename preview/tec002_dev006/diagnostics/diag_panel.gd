@@ -132,6 +132,8 @@ func refresh_status() -> void:
 				else "abertura anterior SEM encerramento normal (%s)" % Report.classify(prev)
 	status_label.text = "Abertura nº %d · %d eventos · %.1f de %.0f KB usados · %s." % [s["abertura"], s["eventos"],
 			s["bytes"] / 1024.0, s["capacidade"] / 1024.0, prev_text]
+	if not str(s.get("erro", "")).is_empty():
+		status_label.text += " Registro interrompido: %s." % s["erro"]
 
 
 func share_report() -> void:

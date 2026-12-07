@@ -114,7 +114,8 @@ func clear_records() -> void:
 func status() -> Dictionary:
 	var data: Dictionary = store.read_events()
 	return {"eventos": (data["eventos"] as Array).size(), "bytes": store.total_bytes(), "capacidade": store.capacity_bytes(),
-			"abertura": store.launch_number, "anterior": store.previous_launch}
+			"abertura": store.launch_number, "anterior": store.previous_launch,
+			"erro": "" if store.enabled else store.error}
 
 
 # --- coleta ---------------------------------------------------------------------

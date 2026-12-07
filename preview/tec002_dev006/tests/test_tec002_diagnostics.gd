@@ -6,6 +6,7 @@ extends RefCounted
 ## transparência do intermediário da sessão e ausência de rede no código.
 
 const Harness := preload("res://tests/support/ui_harness.gd")
+const ErrorCapture := preload("res://tests/support/error_capture.gd")
 const SafeArea := preload("res://ui/layout/safe_area.gd")
 const UiButton := preload("res://ui/components/ui_button.gd")
 const Screen := preload("res://ui/screens/team_creation/team_creation_screen.gd")
@@ -339,6 +340,15 @@ func test_storage_limits(t) -> void:
 	var big := _of(ev, "grande")
 	t.is_true(big.size() == 1 and big[0]["dados"].get("truncado", false), "evento grande truncado")
 	t.eq(Store.new().capacity_bytes(), Store.MAX_FILE_BYTES * Store.MAX_FILES, "capacidade padrão: 4 × 256 KB")
+	# Falha de gravação (ex.: armazenamento cheio): o registro para e avisa.
+	var antes: int = ev.size()
+	s._file = FileAccess.open(s.event_files()[-1], FileAccess.READ)
+	var scope: int = ErrorCapture.active.begin_scope()  # se o motor relatar a falha, é esperado
+	s.append("apos_falha", {})
+	ErrorCapture.active.end_scope(scope)
+	t.is_false(s.enabled, "registro desligado após falha de gravação")
+	t.is_true(s.error.contains("falha ao gravar"), "motivo guardado: %s" % s.error)
+	t.eq(s.read_events()["eventos"].size(), antes, "nada gravado pela metade")
 	s.close()
 
 

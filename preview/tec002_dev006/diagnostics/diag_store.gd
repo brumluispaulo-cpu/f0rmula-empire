@@ -86,8 +86,11 @@ func append(kind: String, data: Dictionary = {}) -> void:
 		if _file.get_length() + line.to_utf8_buffer().size() + 1 > max_file_bytes:
 			_rotate()
 		if _file != null:
-			_file.store_line(line)
-			_file.flush()
+			if _file.store_line(line):  # bool desde o Godot 4.5
+				_file.flush()
+			else:
+				error = "falha ao gravar o registro (armazenamento cheio ou indisponível)"
+				enabled = false
 	_writing = false
 	_mutex.unlock()
 
