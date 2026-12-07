@@ -44,8 +44,8 @@ Base executável mínima em Godot 4.7.2-stable, GDScript e Compatibility, sem ga
 | T6 | `tools/run_smoke.sh` a partir de `.godot/` limpo | `GODOT=godot tools/run_smoke.sh` | exit 0 | exit 0 | APROVADO |
 | T7 | Exportação APK debug sem Gradle | `--export-debug "Android Debug (template, teste rapido)"` | APK assinado | APK de 27 MB gerado; `apksigner verify`: v2+v3 OK; pacote `dev.formula1000.bootstrap`; minSdk 24, targetSdk 36; permissões: nenhuma; `lib/arm64-v8a` apenas; atividade principal com screenOrientation 0 (paisagem); SHA-256 `c90548ea6e7f41443723f10281fc6924196801fd1098ed4176f5bec1ed7c4729` | APROVADO com ressalva (minSdk 24, não 29) |
 | T8 | Exportação APK debug com Gradle (API 29) | `--install-android-build-template --export-debug "Android Debug (Gradle, API 29)"` | APK minSdk 29 | Falhou: o Gradle wrapper não baixa `gradle-8.11.1-bin.zip` (proxy 403) | FALHOU (bloqueio de ambiente) |
-| T9 | Instalação/abertura em Android real ou emulador | — | abre e exibe o status | Sem dispositivo nem emulador disponível | NÃO EXECUTADO |
-| T10 | CI GitHub Actions (`smoke.yml`) | push/PR | job verde | ver o PR | ver o PR |
+| T9 | Instalação/abertura em Android real | APK `formula1000-dev-debug-template.apk` instalado manualmente pelo criador | abre e exibe o status | realme 14 5G (RMX5070), realme UI 7, software RMX5070_16.0.5.1310 (Android 16, inferido pela versão da realme UI): instalou, abriu em paisagem, exibiu fundo #111827 e o texto de estado. Evidência: `evidencias/DEV-001-android-realme14.jpg` | APROVADO (1 aparelho, faixa não classificada) |
+| T10 | CI GitHub Actions (`smoke.yml`) | push/PR | job verde | `smoke` com sucesso nos eventos push e pull_request (commit beec0ac) | APROVADO |
 
 Observação: o certificado que assinou o APK de debug é a chave de debug padrão do Godot (CN=Godot). Nenhuma chave ou senha foi versionada.
 
@@ -55,14 +55,14 @@ Observação: o certificado que assinou o APK de debug é a chave de debug padr�
 - A02 — APROVADO (T2, T3, T4).
 - A03 — APROVADO: `rendering_method` e `rendering_method.mobile` = `gl_compatibility`; orientação paisagem (T2, T5).
 - A04 — APROVADO: estrutura, README e `tools/run_smoke.sh` reproduzíveis; `.gitignore` exclui `.godot/`, builds, APK, keystores e `export_credentials.cfg`.
-- A05 — PARCIAL: a configuração API 29 está no preset Gradle e documentada, mas a exportação Gradle falhou por bloqueio de rede (T8). O APK de teste realmente gerado tem minSdk 24. A instalação em Android não foi executada (T9).
+- A05 — PARCIAL: a configuração API 29 está no preset Gradle e documentada, mas a exportação Gradle falhou por bloqueio de rede (T8). O APK de teste realmente gerado tem minSdk 24. A instalação e a abertura em Android real foram aprovadas (T9), mas com o APK de minSdk 24.
 - A06 — APROVADO: nenhuma funcionalidade futura apresentada; GDD e regras inalterados.
 - A07 — registrado no PR (diff, commit, link). Sem merge na main.
 
 ## Pendências e riscos
 
 1. Exportar o preset `Android Debug (Gradle, API 29)` num ambiente com o SDK oficial e internet. Confirmar minSdk 29 e as versões de build-tools e plataforma exigidas pelo 4.7.
-2. Instalar e abrir o APK em um Android 10+ real (ou emulador) e registrar o resultado.
+2. Repetir T9 com o APK do preset Gradle (minSdk 29) e, depois, nas três faixas Android do 029F.
 3. Proteção da branch `main`: não verificada nem configurada por este executor.
 4. O targetSdk 36 vem do template 4.7.2. Confirmar contra os requisitos de distribuição vigentes antes de publicar.
 5. O applicationId e o nome do pacote são provisórios.
