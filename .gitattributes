@@ -1,0 +1,7 @@
+# Normalizar fins de linha (recomendação Godot)
+* text=auto eol=lf
+*.png binary
+*.glb binary
+*.ttf binary
+*.otf binary
+*.apk binary

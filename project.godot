@@ -1,0 +1,27 @@
+; Engine configuration file.
+; Fórmula 1000 — DEV-001 (bootstrap). Godot 4.7.2-stable, GDScript, Compatibility.
+; Parâmetros de projeto descritos em docs/entregas/DEV-001-RELATORIO.md.
+
+config_version=5
+
+[application]
+
+config/name="Fórmula 1000"
+config/description="Fórmula 1000 — DEV-001 / Fundação em desenvolvimento"
+config/version="0.0.1-dev.1"
+run/main_scene="res://ui/boot/boot.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=0
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

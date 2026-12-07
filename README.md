@@ -1,1 +1,50 @@
-# F-rmula-1000
+# Fórmula 1000
+
+Manager de automobilismo estratégico para Android (nome de trabalho). Design, decisões e plano em [`docs/`](docs/).
+
+Estado atual: **DEV-001 — base do projeto Godot** (sem gameplay). Ver [`docs/entregas/DEV-001.md`](docs/entregas/DEV-001.md) e o relatório [`docs/entregas/DEV-001-RELATORIO.md`](docs/entregas/DEV-001-RELATORIO.md).
+
+## Toolchain
+
+| Item | Versão | Fonte |
+| --- | --- | --- |
+| Godot Engine | 4.7.2-stable, edição padrão (GDScript) | https://godotengine.org/download/archive/4.7.2-stable/ — verificar SHA-512 em `SHA512-SUMS.txt` da release |
+| Export templates | 4.7.2-stable (mesma release) | `Godot_v4.7.2-stable_export_templates.tpz` |
+| JDK | OpenJDK 17 | https://adoptium.net/ ou pacote da distribuição |
+| Android SDK | platform-tools, build-tools e plataforma conforme a documentação 4.7 | https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_android.html |
+
+Renderizador: Compatibility (desktop e mobile). Orientação: paisagem. Viewport base: 1280x720.
+
+## Executar no desktop
+
+```bash
+godot --path .                 # abre o jogo (cena ui/boot/boot.tscn)
+godot --path . --editor        # abre o editor
+```
+
+## Testes headless
+
+```bash
+godot --headless --path . --editor --import --quit
+godot --headless --path . --script res://tests/smoke/bootstrap_test.gd   # exit 0 = sucesso
+# ou: GODOT=/caminho/do/binario tools/run_smoke.sh
+```
+
+O workflow `.github/workflows/smoke.yml` executa os mesmos passos no GitHub Actions.
+
+## Exportar APK Android (debug)
+
+1. Instalar os export templates 4.7.2 (Editor → Manage Export Templates).
+2. Em Editor Settings → Export → Android, informar o caminho do JDK 17 e do Android SDK. O keystore de debug fica fora do repositório (configuração do editor ou variáveis `GODOT_ANDROID_KEYSTORE_DEBUG_*`).
+3. Presets em `export_presets.cfg` (sem segredos):
+   - **Android Debug (Gradle, API 29)** — preset de referência: Gradle Build, `min_sdk` 29 (Android 10), arm64-v8a, sem permissões. Exige *Project → Install Android Build Template* e SDK completo com acesso à internet para o Gradle.
+   - **Android Debug (template, teste rapido)** — sem Gradle, usa o APK-template oficial; serve para testar a abertura rapidamente. O Godot não permite alterar o `min_sdk` sem Gradle, então este APK fica com o mínimo do template (API 24).
+
+```bash
+godot --headless --path . --install-android-build-template \
+  --export-debug "Android Debug (Gradle, API 29)" build/android/formula1000-dev-debug-gradle.apk
+godot --headless --path . \
+  --export-debug "Android Debug (template, teste rapido)" build/android/formula1000-dev-debug-template.apk
+```
+
+`applicationId` provisório de desenvolvimento: `dev.formula1000.bootstrap` — reversível, a definir antes de qualquer distribuição. Nenhuma assinatura de produção é configurada.
