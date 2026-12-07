@@ -1,0 +1,53 @@
+[android-tests] caso: doctor: ambiente simulado completo
+[android-tests] caso: doctor: dependências ausentes
+[android-tests] caso: doctor: versões erradas (Godot 4.6, JDK 11, template com build-tools 35)
+[android-tests] caso: doctor: gradle-wrapper.jar do template diferente do oficial
+[android-tests] caso: doctor: JDK 21 é aviso, não falta
+[android-tests] caso: doctor: JDK com versão ilegível e binário não executável
+[android-tests] caso: doctor: configuração inválida do preset e do projeto
+[android-tests] caso: perfil tec002-preview: preset e projeto reais conformes
+[android-tests] caso: perfil: valor desconhecido é recusado antes de qualquer verificação
+[android-tests] caso: perfil tec002-preview: preset e projeto adulterados são recusados
+[android-tests] caso: perfil bootstrap (padrão): feature experimental no preset oficial é recusada
+[android-tests] caso: doctor: argumento inválido
+[android-tests] caso: build: sucesso simulado — staging, conjunto conferido, proveniência e wrapper local (C01, C02)
+[android-tests] caso: build: perfil tec002-preview — preset, pacote e nome do APK do perfil (TEC-002)
+[android-tests] caso: build: árvore suja registrada (C02)
+[android-tests] caso: build: saída já existente é recusada sem tocar nela (C02)
+[android-tests] caso: build: caminhos dentro do repositório recusados antes de qualquer escrita (C02)
+[android-tests] caso: build: entradas adulteradas param antes de executar o Godot (C01)
+[android-tests] caso: build: cópia privada adulterada ou com falha (TOCTOU) para com código 7 antes do Godot (C01)
+[android-tests] caso: build: wrapper do Gradle — rede, distribuição não usada, adulteração na hora (C01)
+[android-tests] caso: build: falhas de compilação publicam só logs (C02)
+[android-tests] caso: build: verificador, hash e logs com falha nunca publicam APK (C02)
+[android-tests] caso: build: ambiente incompleto e preset inválido interrompem antes do Godot
+[android-tests] caso: rodada 3 — C01: Godot adulterado nunca é executado, nem para diagnóstico
+[android-tests] caso: rodada 3 — C02: opções da JVM do diagnóstico e do verificador redigidas antes de exibir
+[android-tests] caso: rodada 3 — C02: redação impossível falha fechada (nada exibido nem publicado)
+[android-tests] caso: rodada 3 — C02: SHA256SUMS divergente depois de publicar invalida a saída
+[android-tests] caso: build: argumentos
+[android-tests] caso: verify: uso e arquivos inválidos
+[android-tests] caso: setup: licenças não aceitas não instalam nada no SDK
+[android-tests] caso: setup: JDK ausente ou errado
+[android-tests] caso: setup: download corrompido é recusado e removido
+[android-tests] caso: setup: distribuição do Gradle baixada corrompida é recusada e removida (C01)
+[android-tests] caso: setup: template instalado e adulterado não é reinstalado em silêncio (C01)
+[android-tests] caso: device: adb ausente, nenhum aparelho, vários aparelhos, adb com falha ou travado (C03)
+[android-tests] caso: device: aparelho incompatível e falhas de instalação (fase separada) (C03)
+[android-tests] caso: device: abertura — processo novo, antigo, tardio, que morre, logcat inválido (C03)
+[android-tests] caso: device: outro app com erro fatal não reprova; evidência anonimizada (C03)
+[android-tests] caso: device: abertura simulada bem-sucedida em Android 10, processo anterior encerrado (C03)
+[android-tests] caso: ferramentas: shellcheck (se disponível) e modo de execução
+[android-tests] caso: integração: template oficial android_debug.apk é recusado
+[android-tests] caso: integração: APK mínimo com permissão INTERNET, retrato e minSdk 24 (aapt2 link)
+[android-tests] caso: integração: wrapper real do Gradle aceita só a distribuição com o SHA-256 fixado (C01)
+[android-tests] caso: integração: APK real conforme
+[android-tests] caso: integração: verificador nunca executa um Godot adulterado (C01, rodada 3)
+[android-tests] caso: integração: APK com catálogo adulterado
+[android-tests] caso: integração: APK com ABI extra (x86_64)
+[android-tests] caso: integração TEC-002: APK real da prévia conforme no perfil tec002-preview
+[android-tests] caso: integração TEC-002: APK da prévia recusado no perfil oficial (bootstrap)
+[android-tests] caso: integração TEC-002: APK do bootstrap recusado no perfil tec002-preview
+[android-tests] caso: integração TEC-002: APK da prévia com os testes da prévia injetados é recusado
+[android-tests] RESUMO: 51 casos, 442 verificações, 442 aprovadas, 0 falhas
+[android-tests] RESULTADO: SUCESSO

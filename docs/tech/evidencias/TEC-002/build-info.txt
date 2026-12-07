@@ -1,0 +1,16 @@
+resultado=SUCESSO
+data_utc=20261207T221105Z
+commit=7d58bf60c5ae519ead219a337dab394ab0eb3bd2
+arvore=limpa
+fonte_manifesto_sha256=5245f47336cc9bf7b93db69bee525cd791080f637c2f78d4005543b123b60bce  (source-manifest.sha256: SHA-256 de cada arquivo compilado)
+godot=4.7.2.stable.official.ed1daf0bf sha256=8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e
+java=openjdk version "17.0.21.1" 2026-11-17
+android_sdk=/root/android-work/sdk
+build_tools=36.1.0 platform=android-36 ndk=29.0.14206865 agp=8.6.1 gradle=8.11.1
+gradle_dist_sha256=f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6 gradle_wrapper_jar_sha256=e996d452d2645e70c01c11143ca2d3742734a28da2bf61f25c82bdc288c9e637
+template_android_source_sha256=a15416b528efb0a19a7d187e4d9f4e5336d0689144b111329fb4bd12c4447ad3
+checksums_sobrescritos=
+perfil=tec002-preview pacote=dev.formula1000.tec002preview
+preset=Android Debug TEC-002 (prévia DEV-006)
+apk=formula1000-tec002-preview-debug.apk bytes=84023429 sha256=2d2beda055e92eab455bac27a8af213caf2892299605ab014f01f7867e84fe72
+gradle_segundos=28

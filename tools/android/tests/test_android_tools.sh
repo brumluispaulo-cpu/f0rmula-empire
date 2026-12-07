@@ -58,7 +58,7 @@ run() {
 		FAKE_CP_FAIL="${T_CP_FAIL:-}" FAKE_CP_CORRUPT="${T_CP_CORRUPT:-}" FAKE_SHA_FAIL="${T_SHA_FAIL:-}" \
 		FAKE_TOUCH="${T_TOUCH:-}" FAKE_VERIFY_MODE="${T_VERIFY:-ok}" FAKE_ADB_STATE="$FAKE/adbstate" \
 		FAKE_DEV_APK="$TMP/dev.apk" FAKE_SED_FAIL="${T_SED_FAIL:-}" FAKE_SHA_CWD_FAIL="${T_SHA_CWD_FAIL:-}" \
-		FAKE_DOCTOR_SECRET="${T_DOCTOR_SECRET:-}" \
+		FAKE_DOCTOR_SECRET="${T_DOCTOR_SECRET:-}" F1000_BUILD_PROFILE="${T_PROFILE:-}" \
 		"$@" >"$out" 2>&1
 	RC=$?
 }
@@ -287,6 +287,62 @@ mutate "$J" "$TMP/project.godot" 'window/handheld/orientation=0' 'window/handhel
 T_PROJECT="$TMP/project.godot" run "$TMP/o" "$D" --no-network --quiet
 check "orientação retrato recusada" has "$TMP/o" "FALTA    config window/handheld/orientation"
 
+# ------------------------------------------------------------------ perfil experimental (TEC-002)
+begin "perfil tec002-preview: preset e projeto reais conformes"
+T_PROFILE=tec002-preview run "$TMP/o" "$D" --no-network
+check "saída 0" eq "$RC" 0
+check "PRONTO" has "$TMP/o" "RESULTADO: PRONTO"
+check "pacote distinto" has "$TMP/o" "OK       config package/unique_name: dev.formula1000.tec002preview"
+check "feature exigida" has "$TMP/o" "OK       config custom_features: tec002_preview"
+check "cena da prévia só sob a feature" has "$TMP/o" "OK       config run/main_scene.tec002_preview: res://preview/tec002_dev006/preview_main.tscn"
+check "cena principal da main preservada" has "$TMP/o" "OK       config run/main_scene: res://ui/boot/boot.tscn"
+
+begin "perfil: valor desconhecido é recusado antes de qualquer verificação"
+for prof in tec002 TEC002-PREVIEW "tec002-preview " release; do
+	T_PROFILE="$prof" run "$TMP/o" "$D" --no-network
+	check "\"$prof\": saída 2" eq "$RC" 2
+	check "\"$prof\": relatado" has "$TMP/o" "FALHA perfil"
+	check "\"$prof\": nenhum diagnóstico executado" hasnt "$TMP/o" "RESULTADO:"
+done
+T_PROFILE=xyz run "$TMP/o" "$V" "$TMP/inexistente.apk"
+check "verificador: perfil desconhecido, saída 2" eq "$RC" 2
+
+begin "perfil tec002-preview: preset e projeto adulterados são recusados"
+# Substituição a partir de [preset.2] (preset experimental) ou no projeto.
+mutate_p2() {  # DESTINO ANTIGO NOVO
+	python3 -c 'import sys; s=open(sys.argv[1],encoding="utf-8").read(); i=s.index("[preset.2]"); h,t=s[:i],s[i:]; assert sys.argv[3] in t, sys.argv[3]; open(sys.argv[2],"w",encoding="utf-8").write(h+t.replace(sys.argv[3],sys.argv[4],1))' "$P" "$1" "$2" "$3"
+}
+while IFS='|' read -r file old new item; do
+	if [ "$file" = P ]; then
+		mutate_p2 "$TMP/presets.cfg" "$old" "$new"
+		T_PROFILE=tec002-preview T_PRESETS="$TMP/presets.cfg" run "$TMP/o" "$D" --no-network --quiet
+	else
+		mutate "$J" "$TMP/project.godot" "$old" "$new"
+		T_PROFILE=tec002-preview T_PROJECT="$TMP/project.godot" run "$TMP/o" "$D" --no-network --quiet
+	fi
+	check "$item: saída 1" eq "$RC" 1
+	check "$item: relatado" has "$TMP/o" "FALTA    config ${item%% *}"
+done <<'EOF2'
+P|custom_features="tec002_preview"|custom_features=""|custom_features (sem feature)
+P|package/unique_name="dev.formula1000.tec002preview"|package/unique_name="dev.formula1000.bootstrap"|package/unique_name (pacote do bootstrap)
+P|permissions/internet=false|permissions/internet=true|permissions/internet (permissão)
+P|gradle_build/min_sdk="29"|gradle_build/min_sdk="24"|gradle_build/min_sdk (API reduzida)
+P|architectures/x86_64=false|architectures/x86_64=true|architectures/x86_64 (ABI extra)
+J|run/main_scene.tec002_preview="res://preview/tec002_dev006/preview_main.tscn"|run/main_scene.tec002_previewx="res://preview/tec002_dev006/preview_main.tscn"|run/main_scene.tec002_preview (override ausente)
+J|run/main_scene="res://ui/boot/boot.tscn"|run/main_scene="res://preview/tec002_dev006/preview_main.tscn"|run/main_scene (prévia como cena incondicional)
+EOF2
+mutate "$P" "$TMP/presets.cfg" 'name="Android Debug TEC-002 (prévia DEV-006)"' 'name="Android Debug TEC-002"'
+T_PROFILE=tec002-preview T_PRESETS="$TMP/presets.cfg" run "$TMP/o" "$D" --no-network --quiet
+check "preset experimental ausente" has "$TMP/o" "ausente ou duplicado"
+
+begin "perfil bootstrap (padrão): feature experimental no preset oficial é recusada"
+mutate "$P" "$TMP/presets.cfg" 'custom_features=""' 'custom_features="tec002_preview"'
+T_PRESETS="$TMP/presets.cfg" run "$TMP/o" "$D" --no-network --quiet
+check "saída 1" eq "$RC" 1
+check "relatado" has "$TMP/o" "FALTA    config custom_features"
+T_PROFILE=bootstrap run "$TMP/o" "$D" --no-network --quiet
+check "bootstrap explícito: real conforme" eq "$RC" 0
+
 begin "doctor: argumento inválido"
 run "$TMP/o" "$D" --xyz
 check "saída 2" eq "$RC" 2
@@ -372,6 +428,21 @@ check "opções da JVM redigidas no log publicado" hasnt "$OUTS/ok/logs/04-expor
 check "marcador de redação" has "$OUTS/ok/logs/04-export-gradle.log" "Picked up JAVA_TOOL_OPTIONS: [omitido"
 check "keystore criado fora do repositório" test -s "$FAKE/work/keystore/debug.keystore"
 check "sem restos de staging/execução" noleft
+
+begin "build: perfil tec002-preview — preset, pacote e nome do APK do perfil (TEC-002)"
+: >"$FAKE/calls.log"
+T_PROFILE=tec002-preview run "$TMP/o" "$RB" --no-network-check --out "$OUTS/prev"
+check "saída 0" eq "$RC" 0
+check "APK da prévia publicado" test -s "$OUTS/prev/formula1000-tec002-preview-debug.apk"
+check "nenhum APK com o nome do bootstrap" test ! -e "$OUTS/prev/formula1000-dev-debug-gradle.apk"
+check "SHA256SUMS confere" sumsok "$OUTS/prev" SHA256SUMS
+check "build-info: perfil e pacote" has "$OUTS/prev/build-info.txt" "perfil=tec002-preview pacote=dev.formula1000.tec002preview"
+check "build-info: preset experimental" has "$OUTS/prev/build-info.txt" "preset=Android Debug TEC-002 (prévia DEV-006)"
+check "exportação com o preset experimental" has "$FAKE/calls.log" "--export-debug Android Debug TEC-002 (prévia DEV-006)"
+check "sem restos de staging/execução" noleft
+T_PROFILE=tec002 run "$TMP/o" "$RB" --no-network-check --out "$OUTS/prev-x"
+check "perfil desconhecido: saída 2" eq "$RC" 2
+check "perfil desconhecido: nada criado" test ! -e "$OUTS/prev-x"
 
 begin "build: árvore suja registrada (C02)"
 printf 'alteração local\n' >>"$RB_ROOT/LEIAME.txt"
@@ -963,6 +1034,41 @@ EOF2
 		check "arquitetura recusada" has "$TMP/o" "FALHA    arquitetura"
 	else
 		echo "[android-tests] F1000_TEST_APK não definido: casos com APK real PULADOS"
+	fi
+	# TEC-002: APK real da prévia (F1000_TEST_PREVIEW_APK) e verificações cruzadas.
+	if [ -n "${F1000_TEST_PREVIEW_APK:-}" ]; then
+		begin "integração TEC-002: APK real da prévia conforme no perfil tec002-preview"
+		F1000_BUILD_PROFILE=tec002-preview ireal "$TMP/o" "$V" "$F1000_TEST_PREVIEW_APK"
+		check "saída 0" eq "$RC" 0
+		check "CONFORME" has "$TMP/o" "RESULTADO: CONFORME"
+		check "pacote da prévia" has "$TMP/o" "OK       pacote: dev.formula1000.tec002preview"
+		check "prévia presente" has "$TMP/o" "OK       prévia: res://preview/tec002_dev006/preview_main.tscn presente"
+		check "feature no project.binary" has "$TMP/o" "OK       feature: tec002_preview"
+
+		begin "integração TEC-002: APK da prévia recusado no perfil oficial (bootstrap)"
+		F1000_BUILD_PROFILE='' ireal "$TMP/o" "$V" "$F1000_TEST_PREVIEW_APK"
+		check "saída 1" eq "$RC" 1
+		check "pacote recusado" has "$TMP/o" 'FALHA    pacote: "dev.formula1000.tec002preview"'
+
+		begin "integração TEC-002: APK do bootstrap recusado no perfil tec002-preview"
+		if [ -n "${F1000_TEST_APK:-}" ]; then
+			F1000_BUILD_PROFILE=tec002-preview ireal "$TMP/o" "$V" "$F1000_TEST_APK"
+			check "saída 1" eq "$RC" 1
+			check "pacote recusado" has "$TMP/o" 'FALHA    pacote: "dev.formula1000.bootstrap"'
+			check "prévia ausente" has "$TMP/o" "FALHA    prévia: res://preview/tec002_dev006/preview_main.tscn ausente"
+			check "feature ausente" has "$TMP/o" "FALHA    feature: tec002_preview ausente"
+		fi
+
+		begin "integração TEC-002: APK da prévia com os testes da prévia injetados é recusado"
+		mkdir -p "$TMP/pt/assets/preview/tec002_dev006/tests"
+		cp "$F1000_TEST_PREVIEW_APK" "$TMP/pt.apk"
+		printf 'x' >"$TMP/pt/assets/preview/tec002_dev006/tests/injetado.gd"
+		(cd "$TMP/pt" && zip -q "$TMP/pt.apk" assets/preview/tec002_dev006/tests/injetado.gd)
+		F1000_BUILD_PROFILE=tec002-preview ireal "$TMP/o" "$V" "$TMP/pt.apk"
+		check "saída 1" eq "$RC" 1
+		check "testes da prévia recusados" has "$TMP/o" "FALHA    prévia: testes da prévia dentro do APK"
+	else
+		echo "[android-tests] F1000_TEST_PREVIEW_APK não definido: casos TEC-002 com APK real PULADOS"
 	fi
 	[ -x "$BT/apksigner" ] || echo "[android-tests] build-tools reais ausentes"
 else

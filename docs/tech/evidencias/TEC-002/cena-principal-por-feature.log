@@ -1,0 +1,28 @@
+TEC-002 — prova da troca da cena principal pela feature de exportação (07/12/2026)
+Ambiente: Godot 4.7.2-stable (SHA-256 8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e), xvfb, opengl3.
+Cópia descartável do commit 7d58bf6 (git archive) em diretório temporário, com uma sonda
+autoload (probe.gd) que imprime a cena atual. A sonda existe só na cópia, nunca no repositório.
+
+1) project.binary do APK entregue (strings):
+   _custom_features = tec002_preview
+   application/run/main_scene            (boot, valor base)
+   application/run/main_scene.tec002_preview = res://preview/tec002_dev006/preview_main.tscn
+
+2) Override com feature embutida do desktop (run/main_scene.linuxbsd=...preview_main.tscn):
+   [probe] cena atual: res://preview/tec002_dev006/preview_main.tscn
+
+3) PCK exportado com o preset "Android Debug TEC-002 (prévia DEV-006)" (feature tec002_preview)
+   e executado com --main-pack no desktop:
+   [probe] cena atual: res://preview/tec002_dev006/preview_main.tscn
+
+4) PCK exportado com o preset oficial "Android Debug (Gradle, API 29)", mesma fonte:
+   [probe] cena atual: res://ui/boot/boot.tscn
+
+5) Sem feature (editor/headless, testes oficiais): ProjectSettings application/run/main_scene
+   = res://ui/boot/boot.tscn (test_dev003_t10_scope e test_tec002_preview).
+
+Conclusão: a prévia só é a cena principal quando a feature tec002_preview está no pacote
+exportado; o boot da main permanece a cena principal em qualquer outro caso.
+A confirmação no Android real depende do teste físico do criador (roteiro).
+Documentação oficial consultada: godot-docs 4.7, tutorials/export/feature_tags.rst
+("Overriding project settings"; get_setting x get_setting_with_override).

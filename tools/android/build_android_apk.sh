@@ -61,7 +61,7 @@ export GRADLE_USER_HOME
 LIMIT="${F1000_BUILD_TIMEOUT:-1800}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 [ -n "$OUT" ] || OUT="$ANDROID_WORK/out/$STAMP-$$"
-APK_NAME="formula1000-dev-debug-gradle.apk"
+APK_NAME="$F1000_APK_NAME"  # TEC-002: segue o perfil (F1000_BUILD_PROFILE)
 KS="${F1000_DEBUG_KEYSTORE:-$ANDROID_WORK/keystore/debug.keystore}"
 KS_USER="${F1000_DEBUG_KEYSTORE_USER:-androiddebugkey}"
 KS_PASS="${F1000_DEBUG_KEYSTORE_PASS:-android}"
@@ -308,6 +308,7 @@ for v in "$gv" "$jv" "$COMMIT" "$APK_SHA" "$SRC_DIGEST"; do [ -n "$v" ] || fail 
 	echo "gradle_dist_sha256=$(f1000_sha256 "$DIST") gradle_wrapper_jar_sha256=$WJ"
 	echo "template_android_source_sha256=$(f1000_sha256 "$TRUST/templates/android_source.zip")"
 	echo "checksums_sobrescritos=$(f1000_pin_overrides)"
+	echo "perfil=$F1000_PROFILE pacote=$F1000_PACKAGE"
 	echo "preset=$F1000_PRESET_NAME"
 	echo "apk=$APK_NAME bytes=$(stat -c %s "$STAGE/$APK_NAME") sha256=$APK_SHA"
 	echo "gradle_segundos=$ELAPSED"

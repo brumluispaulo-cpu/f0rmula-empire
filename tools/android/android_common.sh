@@ -60,6 +60,32 @@ F1000_MAX_APK_BYTES=250000000   # meta de 250 MB do APK de teste
 F1000_CATALOG_FILES=(manifest.json categories.json countries.json investor_profiles.json investors.json
 	facilities.json facility_levels.json identity_symbols.json livery_templates.json career_defaults.json)
 F1000_EXPECTED_RECORDS=92
+F1000_APK_NAME="formula1000-dev-debug-gradle.apk"
+F1000_PRESET_FEATURES=""   # custom_features exigido no preset (vazio no perfil oficial)
+F1000_PREVIEW_SCENE=""     # cena experimental exigida no APK (vazio no perfil oficial)
+
+# ---------------------------------------------------------------- perfil (TEC-002)
+# Ajuste ISOLADO da branch experimental tech/002-dev006-preview (nunca integrar
+# à main). F1000_BUILD_PROFILE vazio ou "bootstrap" = comportamento TEC-001
+# inalterado. "tec002-preview" troca SOMENTE preset, pacote, nome do APK, a
+# feature exigida e a cena da prévia exigida; todos os demais requisitos
+# (API 29, arm64-v8a, paisagem, Compatibility, nenhuma permissão, catálogos,
+# integridade) continuam os mesmos. Qualquer outro valor é recusado.
+F1000_PROFILE="${F1000_BUILD_PROFILE:-bootstrap}"
+case "$F1000_PROFILE" in
+	bootstrap) ;;
+	tec002-preview)
+		F1000_PRESET_NAME="Android Debug TEC-002 (prévia DEV-006)"
+		F1000_PACKAGE="dev.formula1000.tec002preview"
+		F1000_APK_NAME="formula1000-tec002-preview-debug.apk"
+		F1000_PRESET_FEATURES="tec002_preview"
+		F1000_PREVIEW_SCENE="res://preview/tec002_dev006/preview_main.tscn"
+		;;
+	*)
+		printf '[android] FALHA perfil: "%s" desconhecido (use bootstrap ou tec002-preview)\n' "$(printf '%s' "$F1000_PROFILE" | tr -d '\000-\037\177' | head -c 80)"
+		exit 2
+		;;
+esac
 
 # ---------------------------------------------------------------- caminhos (sobrescrevíveis)
 F1000_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
@@ -134,7 +160,8 @@ f1000_check_preset() {
 	for a in armeabi-v7a x86 x86_64; do
 		f1000_expect "$tag" "$file" "$opt" "architectures/$a" "false" "somente arm64-v8a" || bad=1
 	done
-	f1000_expect "$tag" "$file" "$opt" package/unique_name "$F1000_PACKAGE" "identificador provisório preservado" || bad=1
+	f1000_expect "$tag" "$file" "$opt" package/unique_name "$F1000_PACKAGE" "identificador do perfil $F1000_PROFILE" || bad=1
+	f1000_expect "$tag" "$file" "$sec" custom_features "$F1000_PRESET_FEATURES" "features do perfil $F1000_PROFILE" || bad=1
 	for a in internet access_network_state access_wifi_state; do
 		f1000_expect "$tag" "$file" "$opt" "permissions/$a" "false" "offline, nenhuma permissão" || bad=1
 	done
@@ -142,6 +169,10 @@ f1000_check_preset() {
 		f1000_expect "$tag" "$proj" rendering renderer/rendering_method "gl_compatibility" "renderizador Compatibility" || bad=1
 		f1000_expect "$tag" "$proj" rendering renderer/rendering_method.mobile "gl_compatibility" "Compatibility no Android" || bad=1
 		f1000_expect "$tag" "$proj" display window/handheld/orientation "0" "orientação horizontal" || bad=1
+		if [ -n "$F1000_PREVIEW_SCENE" ]; then
+			f1000_expect "$tag" "$proj" application "run/main_scene.$F1000_PRESET_FEATURES" "$F1000_PREVIEW_SCENE" "cena da prévia só sob a feature" || bad=1
+			f1000_expect "$tag" "$proj" application run/main_scene "res://ui/boot/boot.tscn" "cena principal da main preservada" || bad=1
+		fi
 	else
 		f1000_report "$tag" FALTA "project.godot" "arquivo inexistente: $proj"; bad=1
 	fi
