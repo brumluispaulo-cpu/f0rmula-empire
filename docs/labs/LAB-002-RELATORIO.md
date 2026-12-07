@@ -1,6 +1,6 @@
 # LAB-002 — Circuitos vetoriais e posicionamento de carros
 
-Execução em 7 de dezembro de 2026. Branch `lab/002-circuit-designer` criada a partir da `main` em `e3b5ee0534802e388028bf9e01b0cd9f89689012`. O código e as evidências estão em [tests/experiments/circuit_designer](../../tests/experiments/circuit_designer/).
+Execução em 7 de dezembro de 2026. Branch `lab/002-circuit-designer` criada a partir da `main` em `e3b5ee0534802e388028bf9e01b0cd9f89689012`. A base atual do PR nº 12 é `f5d7b13352fa63e5e2623bd9a77bd230f449146e`, que inclui o DEV-004. O código e as evidências estão em [tests/experiments/circuit_designer](../../tests/experiments/circuit_designer/).
 
 O laboratório segue o [GDD consolidado](../GDD-CONSOLIDADO.md), a [arquitetura técnica](../ARQUITETURA-TECNICA.md) e os [contratos técnicos](../CONTRATOS-TECNICOS.md). As decisões 014.08 e 022.02 fixam cinco setores visíveis, 029E.2.03 fixa o passo de 500 ms e 032A.16 orienta o uso de percursos vetoriais 2D. As decisões 030.11–15 definem o catálogo permanente de 48 circuitos fictícios. Os três percursos deste laboratório são originais e exclusivamente experimentais. [Registro de decisões](../REGISTRO-DE-DECISOES.md)
 
@@ -24,7 +24,7 @@ O editor integrado permite colar ou editar a geometria JSON, validar, aplicar e 
 - Uma polilinha de referência com 128 passos por curva calcula o comprimento e detecta cruzamentos na geometria amostrada. O comprimento da volta é arredondado uma vez para o milímetro mais próximo. Os cinco limites acumulados são crescentes e o quinto coincide com esse comprimento. Em um limite, passa a valer o setor seguinte. As amostras são auxiliares geométricos.
 - As tabelas de consulta conservam as distâncias acumuladas da referência e selecionam nós de acordo com a densidade escolhida. A consulta reduz a distância inteira módulo a extensão da volta, faz busca binária na tabela e interpola o parâmetro da curva. A derivada fornece a orientação em radianos. O mapa recebe uma lista de distâncias e a renderiza quando muda a vista ou a entrada.
 - Os boxes usam dois índices distintos da pista e uma polilinha entre eles. A validação rejeita segmentos degenerados, autointerseções, sobreposição com a pista e contato fora das âncoras. A trajetória indica entrada e saída.
-- O JSON tem `kind: lab002-circuit` e `schemaVersion: 1`. Os milímetros dos setores são strings decimais canônicas para preservar precisão no parser do Godot. A versão, a estrutura, os limites e a geometria são validados antes de aplicar. A edição mantém o último circuito válido se houver erro. A geração usa `pm48271-v1` da base sobre controles predefinidos, com deslocamentos inteiros de laboratório.
+- O JSON tem `kind: lab002-circuit` e `schemaVersion: 1`. Os milímetros dos setores são strings decimais canônicas para preservar precisão no parser do Godot. A leitura valida UTF-8 antes de decodificar. O laboratório valida a sintaxe, incluindo duplicidade de chaves após interpretar escapes, e rejeita vírgulas finais, conteúdo excedente e truncamento. A versão, a estrutura, os limites e a geometria são validados antes de aplicar. A edição mantém o último circuito válido se houver erro. A geração usa `pm48271-v1` da base sobre controles predefinidos, com deslocamentos inteiros de laboratório.
 
 ## Reprodução
 
@@ -33,6 +33,7 @@ Da raiz do repositório, com Godot 4.7.2:
 ```sh
 lab=tests/experiments/circuit_designer
 godot --headless --path . --script "$lab/run_lab.gd"
+godot --headless --path . --script "$lab/test_designer_import.gd"
 bash tools/run_tests.sh
 godot --path . --script "$lab/designer.gd"
 
@@ -51,9 +52,14 @@ No Linux, as variáveis `XDG_DATA_HOME`, `XDG_CACHE_HOME` e `XDG_CONFIG_HOME` po
 
 ## Verificação
 
-- **LAB-002:** 6 testes aprovados, 1.618 asserções. Cobrem correspondência espacial e angular, setores e linha de chegada, 32 poses simultâneas, cinco densidades, geração repetível, ida e volta JSON com limites personalizados e entradas incompatíveis. [Log completo](../../tests/experiments/circuit_designer/evidence/testes.log)
-- **Regressão:** importação headless, smoke e 138 testes existentes aprovados, com 1.901 asserções e zero avisos no resumo. O runner específico do laboratório é executado separadamente. [Log completo](../../tests/experiments/circuit_designer/evidence/regressao.log)
+- **LAB-002 na base atual (C01/C02).** Em Linux 6.18.64 x86-64 e Godot `4.7.2.stable.official.ed1daf0bf`, a suíte passou com 7 testes e 1.638 asserções. O teste do callback de importação do designer passou com 50 asserções e zero erros de execução. Ambos saíram com código 0. A correção `5bb71dae34bf632226ce0a3be4e7a2f9163c8a3a` foi aplicada em um checkout local descartável sobre `f5d7b13`, resultando no SHA testado `f3948378747c3042ea0ef0f7d4e84378f7be65e4`. [Log completo na base atual](../../tests/experiments/circuit_designer/evidence/testes-base-atual.log)
+- **Evidência local histórica.** Na base inicial `e3b5ee0`, o laboratório registrou 6 testes e 1.618 asserções. A regressão local registrou 138 testes e 1.901 asserções. [Log inicial do laboratório](../../tests/experiments/circuit_designer/evidence/testes.log) · [Log inicial da regressão](../../tests/experiments/circuit_designer/evidence/regressao.log)
+- **CI do PR com DEV-004.** Na rodada auditada, o job `smoke` passou com 220 testes, 3.333 asserções, validação de 92 registros, verificação dos dois PCKs e controle negativo. O laboratório específico foi executado pelos comandos separados acima. [Rodada auditada](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/actions/runs/47815951562/job/146618046930) · [Checks do PR](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/12/checks)
 - **Capturas:** Godot Compatibility, OpenGL 4.5 Mesa llvmpipe em X11. O display efetivamente forneceu um viewport de 1180 × 812. O driver registrou um aviso sobre ajuste de V-Sync durante as capturas. [Log de captura](../../tests/experiments/circuit_designer/evidence/capturas.log)
+
+### Importação corrigida (C02)
+
+Na versão auditada `12e59e1`, `Geometry.parse` aceitava `{"a":1,"a":2}` com o valor 2 e aceitava `{"a":1,}`. A validação sintática agora precede a leitura dos valores pelo Godot, aceita frações e expoentes e limita o aninhamento a 32 níveis sob o teto de 64 KiB já existente. O teste do designer importa um circuito válido, tenta arquivos com chaves equivalentes por escape, vírgula final, sufixo excedente, JSON truncado, esquema inválido, bytes malformados e NUL com sufixo. O circuito e o título ativos persistem em cada falha, e uma importação válida posterior é aplicada.
 
 ## Benchmark
 
