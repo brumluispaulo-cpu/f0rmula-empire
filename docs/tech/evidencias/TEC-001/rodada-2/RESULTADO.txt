@@ -1,0 +1,3 @@
+RESULTADO=SUCESSO
+apk=formula1000-dev-debug-gradle.apk
+sha256=2431a1d1237dd11d47ac859b168a5d5422acec3ba63c32388d8723988f5c7da9
