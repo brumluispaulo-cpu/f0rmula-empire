@@ -1,5 +1,8 @@
 # simulation/
 
-Motor de simulação determinístico (passo fixo 0,5 s simulado, RNG com estado persistido), sem renderização.
+Simulação determinística, sem renderização nem dependência de UI ou persistência. Contratos em [`docs/CONTRATOS-TECNICOS.md`](../docs/CONTRATOS-TECNICOS.md) §7–9.
 
-Reservado pela arquitetura aprovada (ARQUITETURA-TECNICA.md). Vazio no DEV-001; conteúdo previsto em especificação própria do motor esportivo (DEV-002/005 definem contratos e RNG).
+- `rng_pm48271.gd` — PRNG `pm48271-v1` (Park–Miller 48271), seed validada, amostragem sem viés, estado versionado capturável e restaurável. Implementa `core/contracts/ports/random_source_port.gd`.
+- `logical_clock.gd` — relógio lógico: ticks inteiros, 1 tick = 500 ms simulados (029E.2.03), avanço explícito, overflow detectado, pausa sem ticks.
+
+O motor esportivo (física, desgaste, classificação, IA) tem especificação própria e não está aqui.

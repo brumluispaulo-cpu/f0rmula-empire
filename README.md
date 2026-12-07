@@ -2,7 +2,11 @@
 
 Manager de automobilismo estratégico para Android (nome de trabalho). Design, decisões e plano em [`docs/`](docs/).
 
-Estado atual: **DEV-001 — base do projeto Godot** (sem gameplay). Ver [`docs/entregas/DEV-001.md`](docs/entregas/DEV-001.md) e o relatório [`docs/entregas/DEV-001-RELATORIO.md`](docs/entregas/DEV-001-RELATORIO.md).
+Estado atual: **DEV-002 — arquitetura modular e padrões** (sem gameplay), sobre a base do DEV-001. Entregas em [`docs/entregas/`](docs/entregas/). Arquitetura e contratos: [`docs/CONTRATOS-TECNICOS.md`](docs/CONTRATOS-TECNICOS.md). Convenções: [`docs/PADROES-DE-CODIGO.md`](docs/PADROES-DE-CODIGO.md).
+
+## Camadas
+
+`core/` (contratos, valores, aplicação) ← `simulation/` (RNG determinístico, relógio lógico de 500 ms). `ui/` usa apenas contratos e aplicação. `modules/`, `persistence/`, `data/`, `localization/` e `assets/` estão reservados para entregas futuras. As dependências são verificadas automaticamente (`tools/dependency_checker.gd`).
 
 ## Toolchain
 
@@ -25,12 +29,14 @@ godot --path . --editor        # abre o editor
 ## Testes headless
 
 ```bash
+GODOT=/caminho/do/binario tools/run_tests.sh      # importação + smoke DEV-001 + testes DEV-002
+# ou etapa por etapa:
 godot --headless --path . --editor --import --quit
 godot --headless --path . --script res://tests/smoke/bootstrap_test.gd   # exit 0 = sucesso
-# ou: GODOT=/caminho/do/binario tools/run_smoke.sh
+godot --headless --path . --script res://tests/run_tests.gd              # exit 0 = sucesso
 ```
 
-O workflow `.github/workflows/smoke.yml` executa os mesmos passos no GitHub Actions.
+O workflow `.github/workflows/smoke.yml` (job `smoke`) executa `tools/run_tests.sh` no GitHub Actions.
 
 ## Exportar APK Android (debug)
 
