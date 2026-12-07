@@ -31,7 +31,8 @@ var logger = DiagLogger.new()
 var device: Dictionary = {}
 var active := false
 var preview: Node = null  # preview_main.gd (lê screen/step; nunca altera)
-var sessions: Array = []  # intermediários criados (o último é o atual)
+## Intermediário da sessão atual (só o mais recente: reiniciar a prévia não acumula sessões).
+var session_proxy = null
 
 var _last_step := -1
 var _last_screen: Node = null
@@ -91,9 +92,10 @@ func _exit_tree() -> void:
 
 ## Intermediário de diagnóstico sobre a sessão real (só mede e registra).
 func wrap_session(real_session):
-	var s := DiagSession.new(real_session, store, privacy)
-	sessions.append(s)
-	return s
+	if session_proxy != null:
+		_flush_metrics()  # estatísticas da sessão anterior não se perdem
+	session_proxy = DiagSession.new(real_session, store, privacy)
+	return session_proxy
 
 
 func record(kind: String, data: Dictionary = {}) -> void:
@@ -188,7 +190,7 @@ func _flush_metrics() -> void:
 		"nos": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 		"objetos": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
 		"toques": _taps,
-		"operacoes": sessions[-1].take_stats() if not sessions.is_empty() else {},
+		"operacoes": session_proxy.take_stats() if session_proxy != null else {},
 	}
 	store.append("metricas", data)
 	_window_s = 0.0
