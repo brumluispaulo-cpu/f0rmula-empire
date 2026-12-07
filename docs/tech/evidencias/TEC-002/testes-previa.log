@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+[tec002] PASS test_tec002_preview::test_configuration_isolated (16 asserções)
+[tec002] PASS test_tec002_preview::test_full_flow_then_restart_with_confirmation (13 asserções)
+[tec002] PASS test_tec002_preview::test_insets_before_entering_tree (2 asserções)
+[tec002] PASS test_tec002_preview::test_preview_uses_only_real_pieces_and_nothing_references_it (76 asserções)
+[tec002] PASS test_tec002_preview::test_safe_area_respected (4 asserções)
+[tec002] PASS test_tec002_preview::test_starts_real_empty_session_with_banner (14 asserções)
+[tec002] RESUMO: 6 testes, 6 aprovados, 0 falhos, 125 asserções, 0 erros fora de testes
+[tec002] RESULTADO: SUCESSO
