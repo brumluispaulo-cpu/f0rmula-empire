@@ -311,3 +311,125 @@ func test_c03_setup_refresh_failure_recoverable(t) -> void:
 	t.is_false(screen.refresh_failed, "recuperada")
 	t.is_true(_button(screen, "Brasil") != null, "identidade renderizada com opções reais")
 	h.dispose()
+
+
+## C03 residual (rodada 2): tentativas reais de navegar, editar, limpar e
+## confirmar com a tela bloqueada.
+func _try_everything(h, screen: Screen) -> void:
+	screen.next_button.activated.emit()
+	screen.rail.item_selected.emit("summary")
+	for st in [Screen.Step.INVESTOR, Screen.Step.INFRASTRUCTURE, Screen.Step.SUMMARY]:
+		screen.go_to_step(st)
+	screen._toggle_center("facility:research_chassis")
+	screen._apply({"name": "Nova"})
+	screen.clear_button.activated.emit()
+	screen._dialog_action = "clear"
+	screen._on_dialog_confirmed()
+	screen._dialog_action = "confirm"
+	screen._on_dialog_confirmed()
+	screen._confirm_once()
+	await h.settle(3)
+
+
+func _assert_blocked(t, screen: Screen, label: String) -> void:
+	t.is_true(screen.refresh_failed and screen.retry_button.visible and not screen.retry_button.disabled,
+			"%s: só Tentar novamente ativo" % label)
+	t.is_true(screen.next_button.disabled and screen.back_button.disabled and screen.clear_button.disabled,
+			"%s: navegação e limpeza bloqueadas" % label)
+	t.is_true(screen.rail.items().all(func(i): return i.disabled), "%s: trilho bloqueado" % label)
+	t.eq(screen.step_box.get_child_count(), 0, "%s: nenhum controle sobre dados desatualizados" % label)
+	t.is_false(screen.dialog.is_open(), "%s: nenhum diálogo aberto" % label)
+
+
+func test_c03_initial_failure_each_query_blocks_until_retry(t) -> void:
+	var research := ["facility:research_aero", "facility:research_power"]
+	for failing in [H.QRY_GET_STATE, H.QRY_GET_CREATION_OPTIONS, H.QRY_GET_CREATION_QUOTE]:
+		var h = Harness.create(Vector2i(1280, 720), Tokens.Profile.NORMAL)
+		var inner := F.session()
+		F.set_draft(inner, F.ready_patch(F.options(inner), 0, research))
+		var before := F.state(inner)
+		var flaky := Flaky.new(inner)
+		flaky.failing_queries = [failing] as Array[String]
+		var screen := Screen.new()
+		h.host.add_child(screen)
+		screen.setup(flaky)
+		await h.settle(4)
+		_assert_blocked(t, screen, failing)
+		await _try_everything(h, screen)
+		_assert_blocked(t, screen, failing + " após tentativas")
+		t.eq(screen.step, Screen.Step.IDENTITY, "%s: passo inalterado" % failing)
+		t.eq(flaky.executed, {}, "%s: nenhum comando enviado" % failing)
+		t.eq(F.state(inner), before, "%s: rascunho intacto (seleção preservada)" % failing)
+		flaky.heal()
+		screen.retry_button.activated.emit()
+		await h.settle(3)
+		t.is_true(screen.data_ready() and not screen.retry_button.visible, "%s: recuperada" % failing)
+		screen.next_button.activated.emit()
+		await h.settle(2)
+		t.eq(screen.step, Screen.Step.INVESTOR, "%s: navegação reabilitada" % failing)
+		screen.go_to_step(Screen.Step.SUMMARY)
+		await h.settle(2)
+		t.is_false(screen.confirm_button.disabled, "%s: confirmação reabilitada após releitura completa" % failing)
+		h.dispose()
+
+
+## Depois de patch aceito com releitura falha, o estado local fica antigo:
+## editar centros a partir dele não pode sobrescrever a seleção confirmada.
+func test_c03_stale_selection_not_overwritten(t) -> void:
+	var o: Array = await _open_flaky(func(s) -> void: F.set_draft(s, F.ready_patch(F.options(s), 0, ["facility:research_aero"])))
+	var h = o[0]
+	var screen: Screen = o[1]
+	var inner = o[2]
+	var flaky = o[3]
+	screen.go_to_step(Screen.Step.INFRASTRUCTURE)
+	await h.settle(3)
+	flaky.failing_queries = [H.QRY_GET_CREATION_QUOTE] as Array[String]
+	var add := Harness.find_all(screen, "VBoxContainer").filter(func(b): return b is UiButton and b.text == "Adicionar" and b.accessible_name.contains("potência"))
+	t.eq(add.size(), 1, "botão do centro de unidade de potência")
+	await _press(h, add[0])
+	var confirmed: Array = ["facility:research_aero", "facility:research_power"]
+	t.eq(F.state(inner)["draft"]["researchCenterIds"], confirmed, "patch aceito pela sessão")
+	_assert_blocked(t, screen, "após patch")
+	await _try_everything(h, screen)
+	t.eq(F.state(inner)["draft"]["researchCenterIds"], confirmed, "seleção confirmada não foi sobrescrita")
+	t.eq(flaky.executed.get(H.CMD_SET_DRAFT), 1, "nenhum comando adicional")
+	t.eq(flaky.executed.get(H.CMD_CONFIRM_CREATION), null, "nenhuma criação")
+	flaky.heal()
+	screen.retry_button.activated.emit()
+	await h.settle(3)
+	t.eq(screen.draft()["researchCenterIds"], confirmed, "tela relida com a seleção real")
+	t.eq(screen.step, Screen.Step.INFRASTRUCTURE, "volta ao passo em que estava")
+	h.dispose()
+
+
+## Diálogo de confirmação aberto quando a falha ocorre: fecha e não executa;
+## após o retry a confirmação funciona uma única vez.
+func test_c03_open_dialog_then_failure_then_retry(t) -> void:
+	var o: Array = await _open_flaky(func(s) -> void: F.set_draft(s, F.ready_patch(F.options(s), 2)))
+	var h = o[0]
+	var screen: Screen = o[1]
+	var inner = o[2]
+	var flaky = o[3]
+	screen.go_to_step(Screen.Step.SUMMARY)
+	await h.settle(3)
+	screen.confirm_button.activated.emit()
+	await h.settle(2)
+	t.is_true(screen.dialog.is_open(), "diálogo aberto")
+	flaky.failing_queries = [H.QRY_GET_STATE] as Array[String]
+	screen._reload()
+	await h.settle(2)
+	_assert_blocked(t, screen, "falha com diálogo aberto")
+	screen.dialog.confirm_button.activated.emit()
+	await _try_everything(h, screen)
+	t.eq(F.state(inner)["phase"], "setup_pending", "confirmação atrasada não executada")
+	t.eq(screen.confirm_requests, 0, "nenhuma requisição de criação")
+	flaky.heal()
+	screen.retry_button.activated.emit()
+	await h.settle(3)
+	screen.confirm_button.activated.emit()
+	await h.settle(2)
+	screen.dialog.confirm_button.activated.emit()
+	await h.settle(3)
+	t.is_true(screen.is_created(), "criada após recuperar")
+	t.eq(flaky.executed.get(H.CMD_CONFIRM_CREATION), 1, "um único comando de criação")
+	h.dispose()

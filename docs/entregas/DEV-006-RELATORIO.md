@@ -1,6 +1,6 @@
 # DEV-006 — Relatório de entrega: Criação da equipe
 
-Status: CORREÇÕES C01–C03 DA AUDITORIA (RODADA 1) IMPLEMENTADAS — aguardando nova auditoria do ChatGPT | Alvo: v0.1.0 | Data: 07/12/2026
+Status: C01 e C02 APROVADAS (rodada 2); RESÍDUO DE C03 CORRIGIDO (§13) — aguardando auditoria do ChatGPT | Alvo: v0.1.0 | Data: 07/12/2026
 Branch: `dev/006-team-creation` | Base: `main` @ `f4955ad` (especificação integrada; PR nº 17) | Executor: Claude
 
 ## 1. Resumo
@@ -326,7 +326,7 @@ Todos os arquivos foram restaurados. As mutações M1–M6 e M9 não tocam códi
 | Arquivo | Cenário | SHA-256 (16) |
 | --- | --- | --- |
 | DEV-006-11-nome-sem-conteudo-visivel-1280x720.png | Nome só com U+FE0F, erro textual no campo (C01) | 86eb4feefb72ef82 |
-| DEV-006-12-falha-atualizacao-recuperavel-1280x720.png | Criação aceita, leitura falhando: motivo e "Tentar novamente" (C03) | c72d88e0d83c5bc4 |
+| DEV-006-12-falha-atualizacao-recuperavel-1280x720.png | Criação aceita, leitura falhando: motivo e "Tentar novamente" (C03; refeita no §13) | 8c74fe63b0aab338 |
 
 O CI no SHA das correções está registrado no PR.
 
@@ -339,3 +339,56 @@ O CI no SHA das correções está registrado no PR.
 - **Engine (binário 4.7.2):** surrogate isolado vira U+FFFD; literais `\UXXXXXX` funcionam.
 - SHA-256 do zip não reconferido.
 - Nenhuma recomendação ampliou o escopo; o achado fora dele virou R-DEV006-03.
+
+## 13. Correção do resíduo de C03 — rodada 2
+
+Parecer: comentário 7496825806 no PR nº 19, sobre o SHA `b7e10112`. C01 e C02 foram aceitas; só a tela foi alterada nesta rodada.
+
+**Problema.** Numa falha de atualização, só a confirmação era bloqueada.
+
+- Navegação, avançar e trilho continuavam ativos sobre opções e cotação vazias, com risco de erro de script.
+- `_toggle_center` podia montar a seleção a partir de um estado antigo e sobrescrever uma escolha já confirmada.
+
+**Correção** em `team_creation_screen.gd`:
+
+- **`data_ready()`:** só é verdadeiro depois de uma releitura completa (estado mais opções e cotação, ou o estado criado) e sem `refresh_failed`.
+- **Guarda única nos pontos de entrada:** `go_to_step` (cobre avançar, voltar e trilho), `_apply` (todo patch, recusado sem enviar comando), `_toggle_center`, `_on_clear`, `_on_dialog_confirmed` (diálogo aberto antes da falha) e `_confirm_once`.
+- **`_refresh_failed()`:**
+  - fecha o diálogo aberto;
+  - remove os controles do passo, para não haver edição sobre dados antigos;
+  - desabilita voltar, avançar, limpar e o trilho;
+  - deixa só "Tentar novamente".
+- **Reabilitação:** acontece apenas por uma releitura completa bem-sucedida. Nenhum comando aceito é repetido.
+
+**Testes novos** em `test_dev006_t07_ui` (3 testes, 70 asserções):
+
+| Teste | Asserções | Cenário |
+| --- | --- | --- |
+| `test_c03_initial_failure_each_query_blocks_until_retry` | 48 | Falha inicial em `get_state`, `get_creation_options` e `get_creation_quote`. Tentativas reais de avançar, trilho, ir a cada passo, editar centro, editar nome, limpar, diálogos atrasados e confirmar. Resultado: nenhum comando, rascunho e seleção intactos, sem erro de script. O retry reabilita navegação e confirmação |
+| `test_c03_stale_selection_not_overwritten` | 12 | Patch aceito com releitura falha; as tentativas posteriores não sobrescrevem a seleção confirmada e não enviam comando adicional; o retry mostra a seleção real |
+| `test_c03_open_dialog_then_failure_then_retry` | 10 | Diálogo de confirmação aberto quando a falha ocorre: fecha, a confirmação atrasada não executa, e depois do retry a criação ocorre uma única vez |
+
+**Mutações:**
+
+| ID | Mutação | Testes que falharam |
+| --- | --- | --- |
+| MR1 | Navegação sem guarda | 2 |
+| MR2 | Patch sem guarda | 2 |
+| MR3 | Diálogo atrasado executa | 3 |
+| MR4 | Controles não bloqueados na falha | 3 |
+
+Uma guarda extra em `_render` resultou em mutante equivalente (já coberta pelas guardas de entrada) e foi removida, para não deixar código sem efeito.
+
+**Execução:**
+
+```
+[tests] RESUMO: 56 arquivos, 343 testes, 343 aprovados, 0 falhos, 5865 asserções, 0 erros fora de testes, 0 avisos
+== tools/run_tests.sh: SUCESSO
+```
+
+- Os 340 testes anteriores mantêm as mesmas contagens de asserções (diff teste a teste); há 3 novos.
+- Só a captura `DEV-006-12` foi refeita, porque a tela de falha mudou: agora mostra o motivo, controles bloqueados e "Tentar novamente". As outras 11 não foram afetadas e não foram repetidas.
+
+**REF-001:** `code-review` e `ux-review`, lidos como texto. Confirmaram que só a ação de recuperação fica ativa durante a falha, com motivo textual. O SHA-256 do zip não foi reconferido.
+
+**Preservado:** C01, C02, R-DEV006-01/02/03 e as pendências do DEV-008 e do DEV-010. O CI no SHA final está registrado no PR.

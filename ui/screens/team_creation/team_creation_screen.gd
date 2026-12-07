@@ -90,8 +90,26 @@ func is_created() -> bool:
 
 
 func go_to_step(s: Step) -> void:
+	if not data_ready():
+		return  # C03: sem navegação sobre dados ausentes ou desatualizados
 	step = s
 	_render()
+
+
+## C03: a tela só aceita navegação, edição, limpeza e confirmação quando a
+## última releitura foi completa (estado, opções e cotação, ou o estado
+## criado). Caso contrário, só "Tentar novamente" fica ativo.
+func data_ready() -> bool:
+	if refresh_failed or state.is_empty():
+		return false
+	return is_created() or (not options.is_empty() and not quote.is_empty())
+
+
+func _set_interaction_blocked(blocked: bool) -> void:
+	for b: UiButton in [back_button, next_button, clear_button]:
+		b.disabled = blocked
+	for item in rail.items():
+		item.disabled = blocked
 
 
 # --- comunicação com a sessão ------------------------------------------------
@@ -132,6 +150,7 @@ func _reload() -> bool:
 		_clear_error()  # só o aviso de atualização; erros de comando permanecem
 	refresh_failed = false
 	retry_button.visible = false
+	_set_interaction_blocked(false)
 	_render()
 	if _created_confirmed and not _created_notified:
 		_created_notified = true
@@ -143,14 +162,19 @@ func _refresh_failed() -> bool:
 	refresh_failed = true
 	_show_error(Result.failure(Result.INTERNAL_ERROR, {"reason": "refresh_failed"}))
 	retry_button.visible = true
-	if confirm_button != null:
-		confirm_button.disabled = true
+	if dialog.is_open():
+		_dialog_action = ""
+		dialog.cancel()
+	_clear_step()  # nada de controles sobre dados desatualizados
+	_set_interaction_blocked(true)
 	return false
 
 
 ## Aplica um patch ao rascunho; `rerender` reconstrói o passo (desligado para
 ## campos de texto, que não podem perder o foco a cada tecla).
 func _apply(patch: Dictionary, rerender: bool = true) -> Result:
+	if not data_ready():
+		return Result.failure(Result.INVALID_STATE, {"reason": "refresh_failed"})  # sem comando
 	var r := _execute(H.CMD_SET_DRAFT, patch)
 	if r.is_ok:
 		var st := _query(H.QRY_GET_STATE)
@@ -230,7 +254,7 @@ func _footer_button(key: String, variant: UiButton.Variant, action: Callable) ->
 	return b
 
 
-func _render() -> void:
+func _clear_step() -> void:
 	for c in step_box.get_children():
 		step_box.remove_child(c)
 		c.queue_free()
@@ -238,6 +262,10 @@ func _render() -> void:
 	confirm_button = null
 	color_fields.clear()
 	identity_preview.clear()
+
+
+func _render() -> void:
+	_clear_step()
 	if is_created():
 		_render_created()
 		return
@@ -439,6 +467,8 @@ func _facility_row(line: Dictionary, status: UiBadge.Status, badge_text: String,
 
 
 func _toggle_center(id: String) -> void:
+	if not data_ready():
+		return
 	var selected: Array = draft().get("researchCenterIds", [])
 	var next: Array = []
 	for f: Dictionary in options["facilities"]:
@@ -547,6 +577,8 @@ func _render_created() -> void:
 
 func _on_name_edited(text: String) -> void:
 	var r := _apply({"name": text if not text.is_empty() else null}, false)
+	if name_field == null:
+		return  # bloqueada por falha de atualização (C03)
 	if r.is_ok:
 		name_field.set_error("")
 	else:
@@ -557,6 +589,8 @@ func _on_name_edited(text: String) -> void:
 func _on_color_edited(text: String, key: String) -> void:
 	var f: UiField = color_fields[key]
 	var r := _apply({key: text if not text.is_empty() else null}, false)
+	if not color_fields.has(key):
+		return  # bloqueada por falha de atualização (C03)
 	if r.is_ok:
 		f.set_error("")
 	else:
@@ -581,7 +615,7 @@ func _has_choices() -> bool:
 
 
 func _on_clear() -> void:
-	if not _has_choices():
+	if not data_ready() or not _has_choices():
 		return
 	_dialog_action = "clear"
 	dialog.open(Text.t("team_creation.clear_title"), Text.t("team_creation.clear_message"),
@@ -599,6 +633,8 @@ func _on_confirm_pressed() -> void:
 func _on_dialog_confirmed() -> void:
 	var action := _dialog_action
 	_dialog_action = ""
+	if not data_ready():
+		return  # diálogo aberto antes da falha: nada é executado
 	if action == "clear":
 		var r := _execute(H.CMD_CLEAR_DRAFT)
 		if not r.is_ok:
@@ -614,7 +650,7 @@ func _on_dialog_confirmed() -> void:
 ## quando uma leitura da sessão confirma a fase team_created (C03). Se essa
 ## leitura falhar, a tela oferece "Tentar novamente", que só relê.
 func _confirm_once() -> void:
-	if _confirming or _created_confirmed:
+	if _confirming or _created_confirmed or not data_ready():
 		return
 	_confirming = true
 	confirm_requests += 1

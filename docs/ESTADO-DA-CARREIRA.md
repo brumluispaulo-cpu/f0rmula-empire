@@ -365,6 +365,7 @@ Em qualquer falha, nada muda (rollback da `ApplicationSession`).
 **Falha de atualização (C03).** O sucesso de um comando e a releitura da tela são etapas separadas:
 
 - Se uma consulta falha depois de um comando aceito, a tela não usa dado parcial, marca `refresh_failed`, bloqueia a confirmação e mostra "Tentar novamente". Esse botão só relê a sessão; nenhum comando é repetido.
+- Enquanto a última releitura não for completa (estado, opções e cotação, ou o estado criado), a tela fica bloqueada: sem passo exibido, sem navegação, edição, limpeza ou confirmação, inclusive por diálogo aberto antes da falha. Só "Tentar novamente" fica ativo (resíduo de C03, rodada 2).
 - Depois de `career:confirm_creation` aceito, a trava de confirmação nunca é solta.
 - `team_created` só é emitido uma vez, com o estado recém-lido, quando uma consulta confirma a fase `team_created`. Leitura desatualizada conta como falha de atualização.
 
