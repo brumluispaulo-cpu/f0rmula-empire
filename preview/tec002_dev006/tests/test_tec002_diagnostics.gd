@@ -1,0 +1,375 @@
+extends RefCounted
+## TEC-002.1 — diagnóstico local da prévia: restrição à versão de teste,
+## registro do fluxo real sem dados pessoais, captura de avisos e exceções,
+## preservação em fechamento inesperado, limites de armazenamento, limpeza com
+## confirmação, relatório ZIP (TXT e JSON), compartilhamento manual,
+## transparência do intermediário da sessão e ausência de rede no código.
+
+const Harness := preload("res://tests/support/ui_harness.gd")
+const SafeArea := preload("res://ui/layout/safe_area.gd")
+const UiButton := preload("res://ui/components/ui_button.gd")
+const Screen := preload("res://ui/screens/team_creation/team_creation_screen.gd")
+const Composition := preload("res://ui/composition/career_composition.gd")
+const Command := preload("res://core/contracts/command.gd")
+const Query := preload("res://core/contracts/query.gd")
+const H := preload("res://core/application/career/career_handlers.gd")
+const Checker := preload("res://tools/dependency_checker.gd")
+const PreviewScene := preload("res://preview/tec002_dev006/preview_main.tscn")
+const Diagnostics := preload("res://preview/tec002_dev006/diagnostics/diagnostics.gd")
+const Store := preload("res://preview/tec002_dev006/diagnostics/diag_store.gd")
+const Privacy := preload("res://preview/tec002_dev006/diagnostics/diag_privacy.gd")
+const DiagSession := preload("res://preview/tec002_dev006/diagnostics/diag_session.gd")
+const Device := preload("res://preview/tec002_dev006/diagnostics/diag_device.gd")
+const Report := preload("res://preview/tec002_dev006/diagnostics/diag_report.gd")
+const DIAG_DIR := "res://preview/tec002_dev006/diagnostics"
+const ROOT := "user://tec002_diag_testes"
+const SECRET_NAME := "Zebra Secreta Kq7319"
+const SECRET_COLORS := ["#13579B", "#2468AC"]
+
+
+static func _rm(path: String) -> void:
+	var d := DirAccess.open(path)
+	if d == null:
+		return
+	for sub in d.get_directories():
+		_rm(path.path_join(sub))
+	for f in d.get_files():
+		DirAccess.remove_absolute(path.path_join(f))
+	DirAccess.remove_absolute(path)
+
+
+static func _fresh(name: String) -> String:
+	var p := ROOT.path_join(name)
+	_rm(p)
+	return p
+
+
+static func _all_text(dir: String) -> String:
+	var out := ""
+	var d := DirAccess.open(dir)
+	if d == null:
+		return out
+	for sub in d.get_directories():
+		out += _all_text(dir.path_join(sub))
+	for f in d.get_files():
+		var p := dir.path_join(f)
+		if f.ends_with(".zip"):
+			var z := ZIPReader.new()
+			if z.open(p) == OK:
+				for e in z.get_files():
+					out += z.read_file(e).get_string_from_utf8()
+				z.close()
+		else:
+			out += FileAccess.get_file_as_string(p)
+	return out
+
+
+static func _events(dir: String) -> Array:
+	var s := Store.new()
+	s.dir = dir
+	return s.read_events()["eventos"]
+
+
+static func _of(events: Array, kind: String) -> Array:
+	return events.filter(func(e): return e.get("tipo") == kind)
+
+
+func _buttons(root: Node, text: String) -> Array:
+	return Harness.find_all(root, "VBoxContainer").filter(func(b): return b is UiButton and b.text == text)
+
+
+func _press(h, b: UiButton) -> void:
+	b.button.pressed.emit()  # o toque real dispara Button.pressed -> UiButton.activated
+	await h.settle(3)
+
+
+func _open_preview(dir: String) -> Array:
+	var h = Harness.create(Vector2i(1280, 720))
+	var p = PreviewScene.instantiate()
+	p.diagnostics_test_dir = dir
+	h.host.add_child(p)
+	await h.settle(6)
+	return [h, p]
+
+
+func test_restricted_to_test_build(t) -> void:
+	t.is_false(Diagnostics.allowed(), "fora do APK experimental (sem a feature tec002_preview) o diagnóstico não é permitido")
+	_rm(Store.DEFAULT_DIR)
+	var h = Harness.create(Vector2i(1280, 720))
+	var p = PreviewScene.instantiate()
+	h.host.add_child(p)
+	await h.settle(6)
+	t.eq(p.diagnostics, null, "sem a feature, a prévia não inicia o diagnóstico")
+	t.is_false(p.diag_button.visible, "botão Diagnóstico oculto")
+	t.is_false(p.banner_info.text.contains("diagnóstico"), "faixa não anuncia diagnóstico")
+	t.is_false(DirAccess.dir_exists_absolute(Store.DEFAULT_DIR), "nada gravado na pasta de diagnóstico")
+	h.dispose()
+	var cfg := ConfigFile.new()
+	cfg.load("res://export_presets.cfg")
+	for s in ["preset.0", "preset.1"]:
+		t.eq(cfg.get_value(s, "custom_features"), "", "%s sem a feature: diagnóstico nunca ativo" % s)
+	t.eq(cfg.get_value("preset.2", "custom_features"), "tec002_preview", "só o preset experimental ativa")
+	t.eq(cfg.get_value("preset.2.options", "version/name"), "0.0.1-tec002.2", "versão de teste identificada")
+	t.eq(cfg.get_value("preset.2.options", "version/code"), 2, "versionCode 2 (atualiza a prévia anterior)")
+
+
+func test_full_flow_recorded_without_personal_data(t) -> void:
+	var dir := _fresh("fluxo")
+	var o: Array = await _open_preview(dir)
+	var h = o[0]
+	var p = o[1]
+	t.is_true(p.diagnostics != null and p.diag_button.visible, "diagnóstico ativo e botão visível")
+	t.is_true(p.banner_info.text.contains("diagnóstico local ativo"), "faixa anuncia o diagnóstico")
+	var screen: Screen = p.screen
+	t.is_true(screen.session is DiagSession and screen.session.inner == p.session, "tela fala com o intermediário sobre a sessão real")
+	screen.name_field.input.grab_focus()
+	h.type_text(SECRET_NAME)
+	await h.settle(3)
+	await _press(h, _buttons(screen, "Brasil")[0])  # tira o foco do campo
+	for i in 2:
+		var f: String = ["primaryColor", "secondaryColor"][i]
+		screen.color_fields[f].input.grab_focus()
+		h.type_text(SECRET_COLORS[i])
+		await h.settle(2)
+	await _press(h, _buttons(screen, "Órbita")[0])
+	await _press(h, _buttons(screen, "Faixa")[0])
+	await _press(h, _buttons(screen, "Avançar")[0])
+	await _press(h, _buttons(screen, "Escolher")[0])
+	screen.go_to_step(Screen.Step.SUMMARY)
+	await h.settle(3)
+	await _press(h, screen.confirm_button)
+	await _press(h, screen.dialog.confirm_button)
+	await h.settle(3)
+	t.eq(p.screen.session.inner.query(Query.create(H.QRY_GET_STATE).value).value["phase"], "team_created", "equipe criada pela sessão real")
+	p.diagnostics._flush_metrics()
+	await _press(h, p.restart_button)
+	await _press(h, p.restart_dialog.confirm_button)
+	await _press(h, p.diag_button)
+	t.is_true(p.diag_panel.is_open(), "painel do diagnóstico aberto pelo botão")
+	await _press(h, p.diag_panel.share_button)
+	t.is_true(p.diag_panel.last_report.get("ok", false), "relatório ZIP gerado")
+	t.eq(p.diag_panel.last_share.get("metodo"), "indisponivel", "fora do Android, compartilhamento indisponível com o caminho")
+	t.is_true(p.diag_panel.result_label.visible and p.diag_panel.result_label.text.contains("só no Android"), "resultado mostrado ao jogador")
+	var ev := _events(dir)
+	var kinds := ev.map(func(e): return e["tipo"])
+	for k in ["inicio", "sessao_de_jogo", "navegacao", "acao", "comando", "campo_editado", "dialogo", "equipe_criada",
+			"metricas", "reinicio_previa", "painel_diagnostico", "relatorio_gerado", "compartilhamento"]:
+		t.is_true(kinds.has(k), "evento %s registrado" % k)
+	var nav := _of(ev, "navegacao").map(func(e): return e["dados"]["para"])
+	t.is_true(nav.has("investidor") and nav.has("resumo"), "navegação entre etapas: %s" % [nav])
+	var acoes := _of(ev, "acao").map(func(e): return e["dados"]["controle"])
+	t.is_true(acoes.has("Brasil") and acoes.has("Reiniciar prévia"), "ações com o rótulo do controle")
+	t.is_true(_of(ev, "acao").all(func(e): return e["dados"]["resposta_ms"] >= 0), "tempo de resposta das ações")
+	var names := _of(ev, "comando").filter(func(e): return e["dados"].get("alteracoes", {}).has("name"))
+	t.is_true(not names.is_empty(), "comandos de nome registrados")
+	t.is_true(names.all(func(e): return e["dados"]["alteracoes"]["name"].get("omitido", false)), "nome sempre omitido")
+	t.eq(int(names[-1]["dados"]["alteracoes"]["name"]["caracteres"]), SECRET_NAME.length(), "só o número de caracteres do nome")
+	t.is_true(_of(ev, "comando").any(func(e): return e["dados"].get("alteracoes", {}).get("countryId") == "country:br"), "seleção por toque registrada (ID de catálogo)")
+	t.is_true(_of(ev, "comando").all(func(e): return typeof(e["dados"]["tempo_ms"]) == TYPE_FLOAT), "tempo de resposta das operações")
+	var m: Dictionary = _of(ev, "metricas")[0]["dados"]
+	t.is_true(m["fps"] > 0 and m["memoria_mb"] > 0 and m.has("quadro_max_ms") and m.has("video_mb"), "FPS e memória: %s" % [m])
+	t.is_true((m["operacoes"] as Dictionary).keys().any(func(k): return k.begins_with("consulta ")), "tempos agregados das consultas")
+	var campo: Dictionary = _of(ev, "campo_editado")[0]["dados"]
+	t.eq(int(campo["caracteres"]), SECRET_NAME.length(), "campo editado: só caracteres e edições")
+	var device: Dictionary = _of(ev, "inicio")[0]["dados"]["aparelho"]
+	t.is_true(device.keys().all(func(k): return Device.ALLOWED_KEYS.has(k)), "aparelho: só campos da lista fechada")
+	# Privacidade em TODOS os arquivos gravados, inclusive dentro do ZIP.
+	var all := _all_text(dir)
+	t.is_false(all.contains(SECRET_NAME) or all.contains("Zebra") or all.contains("Kq7319"), "nome digitado ausente de todos os registros")
+	for c: String in SECRET_COLORS:
+		t.is_false(all.containsn(c.substr(1)), "cor digitada %s ausente" % c)
+	var uid := OS.get_unique_id()
+	t.is_true(uid.is_empty() or not all.contains(uid), "identificador do aparelho ausente")
+	t.is_false(all.contains(OS.get_environment("HOME")) and not OS.get_environment("HOME").is_empty(), "sem caminhos pessoais do ambiente")
+	h.dispose()
+	await Harness.tree().process_frame
+	t.eq(_events(dir)[-1]["tipo"], "fim", "encerramento limpo registrado ao fechar")
+
+
+func test_zip_report_contents(t) -> void:
+	var dir := _fresh("zip")
+	var s := Store.new()
+	t.is_true(s.open(dir), "armazenamento aberto")
+	s.append("teste", {"x": 1})
+	var r := Report.build_zip(s, Device.collect())
+	t.is_true(r["ok"] and r["bytes"] > 0, "ZIP gerado: %s" % [r])
+	var z := ZIPReader.new()
+	t.eq(z.open(r["caminho"]), OK, "ZIP legível")
+	var names := Array(z.get_files())
+	names.sort()
+	var expected := Report.FILES.duplicate()
+	expected.sort()
+	t.eq(names, expected, "conteúdo: TXT e JSON")
+	t.eq(typeof(JSON.parse_string(z.read_file("eventos.json").get_string_from_utf8())), TYPE_DICTIONARY, "eventos.json válido")
+	t.eq(typeof(JSON.parse_string(z.read_file("dispositivo.json").get_string_from_utf8())), TYPE_DICTIONARY, "dispositivo.json válido")
+	t.is_true(z.read_file("resumo.txt").get_string_from_utf8().contains("Abertura atual"), "resumo legível")
+	t.is_true(z.read_file("LEIAME.txt").get_string_from_utf8().contains("NÃO contém"), "LEIAME declara o que não é registrado")
+	t.is_true(z.read_file("eventos.txt").get_string_from_utf8().contains("teste"), "eventos legíveis")
+	z.close()
+	var r2 := Report.build_zip(s, Device.collect())
+	t.eq(s.export_files().size(), 1, "só o relatório mais recente é mantido")
+	t.eq(Report.share(r2["caminho"])["ok"], false, "compartilhar fora do Android não finge sucesso")
+	s.close()
+
+
+func test_logger_captures_warnings_and_exceptions(t) -> void:
+	var dir := _fresh("logger")
+	var h = Harness.create(Vector2i(640, 360))
+	var d := Diagnostics.new()
+	h.host.add_child(d)
+	t.is_true(d.start(dir, null), "diagnóstico iniciado")
+	d.privacy.remember_free_text(SECRET_NAME)
+	push_warning("aviso de teste com " + SECRET_NAME)
+	d.logger._log_error("_on_x", "res://exemplo.gd", 42, "Invalid access " + SECRET_NAME, "detalhe " + SECRET_NAME, false, Logger.ERROR_TYPE_SCRIPT, [] as Array[ScriptBacktrace])
+	var ev := _events(dir)
+	var avisos := _of(ev, "aviso")
+	t.is_true(avisos.size() >= 1, "aviso real do motor capturado pelo Logger")
+	t.is_true(str(avisos[0]["dados"]).contains(Privacy.REDACTED), "texto livre redigido no aviso")
+	var exc := _of(ev, "excecao")
+	t.eq(exc.size(), 1, "exceção de script registrada")
+	t.eq(int(exc[0]["dados"]["linha"]), 42, "arquivo e linha da exceção")
+	t.is_false(_all_text(dir).contains(SECRET_NAME), "nenhum texto livre nas mensagens do motor")
+	for i in 80:
+		d.logger._log_error("f", "res://x.gd", i, "erro em massa", "", false, Logger.ERROR_TYPE_ERROR, [] as Array[ScriptBacktrace])
+	t.is_true(d.logger.suppressed > 0, "limite por minuto contém enxurrada de erros (%d suprimidos)" % d.logger.suppressed)
+	t.is_true(_of(_events(dir), "erro").size() <= Diagnostics.DiagLogger.MAX_PER_MINUTE, "no máximo %d por minuto" % Diagnostics.DiagLogger.MAX_PER_MINUTE)
+	var logger = d.logger
+	h.dispose()
+	await Harness.tree().process_frame
+	t.is_false(is_instance_valid(d), "nó liberado")
+	t.is_false(logger.store.enabled, "armazenamento encerrado e logger removido ao sair da árvore")
+
+
+func test_unexpected_close_preserved_and_detected(t) -> void:
+	var dir := _fresh("queda")
+	var s1 = Store.new()
+	s1.open(dir)
+	for i in 3:
+		s1.append("antes_da_queda", {"i": i})
+	var cur: String = s1.event_files()[-1]
+	s1 = null  # sem close(): processo "morre"; nada além do já gravado
+	var f := FileAccess.open(cur, FileAccess.READ_WRITE)
+	f.seek_end()
+	f.store_string("{\"seq\": 99, \"tipo\": \"cort")  # linha cortada pela queda
+	f.close()
+	var s2 := Store.new()
+	t.is_true(s2.open(dir), "reabre após a queda")
+	t.eq(s2.launch_number, 2, "segunda abertura")
+	t.eq(s2.previous_launch.get("encerramento_limpo"), false, "abertura anterior sem encerramento normal detectada")
+	t.is_true(Report.classify(s2.previous_launch).contains("inesperado"), "interpretação: fechamento inesperado em uso")
+	s2.append("depois_da_queda", {})
+	var data: Dictionary = s2.read_events()
+	t.eq(_of(data["eventos"], "antes_da_queda").size(), 3, "eventos anteriores preservados")
+	t.eq(data["linhas_invalidas"], 1, "linha cortada ignorada e contada")
+	t.eq(_of(data["eventos"], "depois_da_queda").size(), 1, "evento novo não colado na linha cortada")
+	s2.mark_lifecycle("pausa", false)
+	s2 = null  # Android encerrou em segundo plano
+	var s3 := Store.new()
+	s3.open(dir)
+	t.is_true(Report.classify(s3.previous_launch).contains("segundo plano"), "pausa seguida de encerramento: provável encerramento pelo sistema")
+	s3.close()
+	var s4 := Store.new()
+	s4.open(dir)
+	t.eq(s4.previous_launch.get("encerramento_limpo"), true, "encerramento limpo reconhecido")
+	s4.close()
+
+
+func test_storage_limits(t) -> void:
+	var dir := _fresh("limites")
+	var s := Store.new()
+	s.max_file_bytes = 4096
+	s.max_files = 3
+	s.open(dir)
+	for i in 300:
+		s.append("carga", {"i": i, "texto": "x".repeat(60)})
+	s.append("grande", {"texto": "y".repeat(5000)})
+	t.is_true(s.event_files().size() <= 3, "no máximo 3 arquivos (%d)" % s.event_files().size())
+	t.is_true(s.total_bytes() <= 3 * 4096, "dentro do limite (%d bytes)" % s.total_bytes())
+	var ev: Array = s.read_events()["eventos"]
+	t.is_false(ev.any(func(e): return e["tipo"] == "carga" and e["dados"]["i"] == 0), "eventos mais antigos descartados")
+	var big := _of(ev, "grande")
+	t.is_true(big.size() == 1 and big[0]["dados"].get("truncado", false), "evento grande truncado")
+	t.eq(Store.new().capacity_bytes(), Store.MAX_FILE_BYTES * Store.MAX_FILES, "capacidade padrão: 4 × 256 KB")
+	s.close()
+
+
+func test_clear_requires_confirmation(t) -> void:
+	var dir := _fresh("limpar")
+	var o: Array = await _open_preview(dir)
+	var h = o[0]
+	var p = o[1]
+	await _press(h, p.diag_button)
+	await _press(h, p.diag_panel.share_button)
+	t.eq(p.diagnostics.store.export_files().size(), 1, "relatório gerado antes de limpar")
+	var before := _events(dir).size()
+	await _press(h, p.diag_panel.clear_button)
+	t.is_true(p.diag_panel.clear_dialog.is_open(), "limpar pede confirmação")
+	await _press(h, p.diag_panel.clear_dialog.cancel_button)
+	t.is_true(_events(dir).size() >= before, "cancelar mantém os registros")
+	await _press(h, p.diag_panel.clear_button)
+	await _press(h, p.diag_panel.clear_dialog.confirm_button)
+	var ev := _events(dir)
+	t.eq(ev[0]["tipo"], "registros_limpos", "após confirmar, só o registro da limpeza (e o que vier depois)")
+	t.is_false(ev.any(func(e): return e["tipo"] == "inicio"), "eventos anteriores apagados")
+	t.eq(p.diagnostics.store.export_files().size(), 0, "relatórios apagados")
+	t.is_true(p.diag_panel.status_label.text.contains("eventos"), "situação atualizada")
+	h.dispose()
+
+
+func test_panel_touch_and_safe_area(t) -> void:
+	var dir := _fresh("painel")
+	var o: Array = await _open_preview(dir)
+	var h = o[0]
+	var p = o[1]
+	p.set_insets_override(SafeArea.from_logical(48, 0, 32, 16))
+	await _press(h, p.diag_button)
+	await h.settle(4)
+	var safe := Rect2(48, 0, 1280 - 80, 720 - 16)
+	for b: UiButton in [p.diag_button, p.diag_panel.share_button, p.diag_panel.clear_button, p.diag_panel.close_button]:
+		t.is_true(Harness.rect(b).size.y >= 48, "%s: alvo de toque ≥ 48" % b.text)
+		t.is_true(Harness.contains(safe, Harness.rect(b)), "%s dentro da área segura" % b.text)
+	await _press(h, p.diag_panel.close_button)
+	t.is_false(p.diag_panel.is_open(), "fechar")
+	h.dispose()
+
+
+func test_session_proxy_is_transparent(t) -> void:
+	var direct = Composition.create_new("career:tec002-preview", 20261207).value
+	var real = Composition.create_new("career:tec002-preview", 20261207).value
+	var dir := _fresh("proxy")
+	var s := Store.new()
+	s.open(dir)
+	var proxy := DiagSession.new(real, s, Privacy.new())
+	var opts: Dictionary = direct.query(Query.create(H.QRY_GET_CREATION_OPTIONS).value).value
+	var patches := [{"name": "Equipe X"}, {"countryId": opts["countries"][2]["id"], "primaryColor": "#101010"},
+			{"name": " inválido"}, {"investorId": opts["initialInvestors"][0]["id"]}]
+	for patch in patches:
+		var a = direct.execute(Command.create(H.CMD_SET_DRAFT, patch).value)
+		var b = proxy.execute(Command.create(H.CMD_SET_DRAFT, patch).value)
+		t.eq([b.is_ok, b.code, b.context], [a.is_ok, a.code, a.context], "mesmo resultado com e sem intermediário")
+	for q in [H.QRY_GET_STATE, H.QRY_GET_CREATION_QUOTE]:
+		t.eq(proxy.query(Query.create(q).value).value, direct.query(Query.create(q).value).value, "%s idêntico" % q)
+	t.eq(proxy.inner, real, "repassa à sessão real")
+	var failed := _of(s.read_events()["eventos"], "comando").filter(func(e): return not e["dados"]["resultado"]["ok"])
+	t.is_true(failed.size() == 1 and failed[0]["dados"]["resultado"].has("reason"), "falha registrada com o motivo, sem o valor")
+	t.is_false(_all_text(dir).contains("inválido"), "valor recusado não gravado")
+	s.close()
+
+
+func test_no_network_identifiers_or_production_reference(t) -> void:
+	var d := DirAccess.open(DIAG_DIR)
+	var files: Array = Array(d.get_files()).filter(func(f): return f.ends_with(".gd"))
+	t.is_true(files.size() >= 8, "módulos de diagnóstico encontrados")
+	for f: String in files:
+		var code := Checker.strip_comments(FileAccess.get_file_as_string(DIAG_DIR.path_join(f)))
+		for forbidden in ["HTTPRequest", "HTTPClient", "StreamPeerTCP", "StreamPeerTLS", "PacketPeerUDP", "UDPServer", "TCPServer",
+				"WebSocket", "ENet", "WebRTC", "http://", "https://", "get_unique_id", "get_environment", "get_cmdline",
+				"OS.execute", "create_process", "get_user_data_dir", "get_system_dir"]:
+			t.is_false(code.contains(forbidden), "%s não usa %s" % [f, forbidden])
+	var share_code := FileAccess.get_file_as_string(DIAG_DIR.path_join("diag_report.gd"))
+	t.is_true(share_code.contains("ACTION_SEND") and share_code.contains(".fileprovider"), "compartilhamento manual pelo Android (FileProvider do Godot)")
+	var sources := Checker.collect_project_sources()
+	for path: String in sources:
+		if path.begins_with("res://tests/"):
+			continue
+		t.is_false((sources[path] as String).contains("tec002_dev006/diagnostics"), "%s não referencia o diagnóstico" % path)
