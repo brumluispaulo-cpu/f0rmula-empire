@@ -95,7 +95,7 @@ Ambiente: Linux x86_64, Godot 4.7.2.stable.official.ed1daf0bf, headless. Comando
 | T07 | Vetor dourado, repetição, limites, seed/estado inválidos sem mutação, captura/restauração, decimal | 9 testes, 149 asserções: vetor dourado; 1000 valores repetidos para 3 seeds; seeds 1 e 2147483646 aceitas; 0, −1, 2^31−1, 2^31, 1.0, "1", null rejeitadas; bounds 1 e máximo; rejeição comprovada; 8 snapshots inválidos sem mutação; restauração continua igual; 5000 decimais em [0,1) | APROVADO |
 | T08 | 0/1/múltiplos ticks; 1 tick = 500 ms; lotes equivalentes; inválidos e overflow sem alteração; pausa | 7 testes, 36 asserções: 1 tick = 500 ms, 10 ticks = 5000 ms; 120×1 = 1×120 = 7+13+50+50; −1, 1.0, 0.5, "1" e null rejeitados sem mudança; overflow em MAX_TICKS e em soma int64; pausa → INVALID_STATE sem ticks | APROVADO |
 | T09 | Mesmos estado/seed/comandos produzem a mesma saída; restauração intermediária igual; ordem estável | 6 testes, 24 asserções: duas execuções idênticas; lotes 1/2/3/7/100 equivalentes; array embaralhado produz o mesmo resultado (ordem (tick, sequence)); inverter a sequência lógica muda o resultado; parada após 4 comandos e restauração em objetos novos levam ao mesmo final; seed diferente difere | APROVADO |
-| T10 | Importação + smoke + testes em CI, exit 0; falha induzida ≠ 0 e restaurada; contagens reais | Local: exit 0 (8 arquivos, **64 testes, 64 aprovados, 517 asserções**; smoke 12/12). Falha induzida no smoke → exit 1 na etapa 2. Falha induzida em teste (TICK_MS=1000) → exit 1 na etapa 3 (63/64). Restaurado → exit 0. CI: ver §8 | APROVADO (local); CI em §8 |
+| T10 | Importação + smoke + testes em CI, exit 0; falha induzida ≠ 0 e restaurada; contagens reais | Local: exit 0 (8 arquivos, **64 testes, 64 aprovados, 517 asserções**; smoke 12/12). Falha induzida no smoke → exit 1 na etapa 2. Falha induzida em teste (TICK_MS=1000) → exit 1 na etapa 3 (63/64). Restaurado → exit 0. CI em `bceb869`: success, com as mesmas contagens (§8) | APROVADO |
 | T11 | Cena DEV-001 sem módulos simulados; sem segredos, dependências ou rede; presets e GDD preservados | 5 testes, 24 asserções: cena com exatamente 4 nós e o texto original; sem autoloads e sem `addons/`; preset Gradle com min SDK 29 (P01) e preset interno preservados, arm64, permissões desativadas, sem senhas; sem classes de rede ou padrões de segredo no runtime; `modules/`, `persistence/`, `data/`, `localization/` e `assets/` só com README; documentos normativos sem diff | APROVADO |
 
 **Validação adicional por mutação.** Seis defeitos foram introduzidos e depois restaurados; todos foram detectados:
@@ -119,7 +119,15 @@ Trecho do log final:
 
 ## 8. CI
 
-Workflow `tests` / job `smoke` (`.github/workflows/smoke.yml`): baixa o Godot 4.7.2, confere o SHA-512 e executa `tools/run_tests.sh`. Resultado no SHA final: ver o PR (atualizado após a execução).
+Workflow `tests` / job `smoke` (`.github/workflows/smoke.yml`): baixa o Godot 4.7.2, confere o SHA-512 e executa `tools/run_tests.sh`.
+
+| Commit | Execução | Resultado |
+| --- | --- | --- |
+| `bceb869` (implementação) | [job 146322264296](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/actions/runs/47725356062/job/146322264296) | **success** |
+
+Trecho do log do CI (`bceb869`): `Godot_v4.7.2-stable_linux.x86_64.zip: OK` · `4.7.2.stable.official.ed1daf0bf` · `[smoke] RESULTADO: SUCESSO` · `[tests] RESUMO: 8 arquivos, 64 testes, 64 aprovados, 0 falhos, 517 asserções` · `== tools/run_tests.sh: SUCESSO`.
+
+O commit seguinte, que atualiza este relatório, é apenas documental. O CI do SHA final aparece no PR.
 
 ## 9. Decisões técnicas delegadas
 
