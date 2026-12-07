@@ -1,6 +1,6 @@
 # TEC-001 — Infraestrutura de compilação e exportação Android: relatório
 
-**Status:** IMPLEMENTADO; rodadas 2 (§14) e 3 (§15, resíduos do segundo parecer) concluídas, aguardando auditoria final do ChatGPT. As seções 1 a 13 descrevem a rodada 1 e foram atualizadas onde as rodadas seguintes as alteram.
+**Status:** **APROVADO TECNICAMENTE** pelo ChatGPT no recorte de infraestrutura TEC-001 ([parecer final](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/15#issuecomment-7495448506), SHA `4c1d236`), com as ressalvas do §16. O merge foi autorizado pelo criador, condicionado ao CI verde do SHA documental final e sem novas alterações de código. Rodadas 2 (§14) e 3 (§15) concluídas. As seções 1 a 13 descrevem a rodada 1 e foram atualizadas onde as rodadas seguintes as alteram.
 **Entrega:** TEC-001 (linha técnica independente).
 **Data:** 07/12/2026.
 **Branch:** `tech/001-android-build`. **PR:** nº 15.
@@ -354,3 +354,22 @@ PROP-06 (cache Maven confiável) segue como limitação explícita, sem mudança
 ### 15.6 Inalterados
 
 PROP-01 a 04 e PROP-06 seguem como propostas. DEV-001-P01 continua parcial; P05 e P06 pendentes. Não foram alterados GDD, presets, `project.godot`, `.gitignore`, workflows nem código de produção. Sem merge e sem TEC-002.
+
+## 16. Aprovação e ressalvas
+
+**Parecer final:** [comentário 7495448506](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/15#issuecomment-7495448506), sobre o SHA `4c1d236d46cd6075fb920011f3ed1f672b8ed68a` (CI 47912258615 com sucesso).
+- **Aprovado tecnicamente no recorte de infraestrutura do TEC-001.** C01 residual e C02 foram aceitos no ambiente confiável declarado. O C03 mantém a distinção entre identidade do APK instalado e abertura, sem teste físico.
+- **Autorização do criador:** merge do PR nº 15 depois do CI verde no SHA documental final, sem novas alterações de código, seguido da regressão da `main`. O TEC-002 não deve ser iniciado até ter especificação.
+
+**APK vigente, não regenerado:** 83.966.106 bytes, SHA-256 `2431a1d1237dd11d47ac859b168a5d5422acec3ba63c32388d8723988f5c7da9`, gerado da fonte `acb4fb5`. Essa fonte contém a especificação do DEV-006, não o código do DEV-006.
+
+**Ressalvas e pendências preservadas:**
+- **DEV-001-P01 parcialmente atendida.** Falta instalar e abrir o APK em Android real.
+- **DEV-001-P05 e P06 pendentes:** três faixas de aparelho; Android 10 / API 29.
+- **Sem teste físico.** A robustez do `device_smoke_test.sh` foi comprovada só com adb simulado.
+- **Redação dos logs** limitada aos padrões cobertos: linhas `Picked up JAVA_TOOL_OPTIONS`, `_JAVA_OPTIONS` e `JDK_JAVA_OPTIONS`.
+- **Hipóteses:** ambiente confiável durante a execução; sem garantia de durabilidade em queda de energia (sem `fsync`).
+- **Cache de dependências Maven do Gradle não verificado** (TEC-001-PROP-06).
+- **TEC-001-PROP-01 a 04 e PROP-06** seguem como propostas, não aplicadas.
+- **Revisão do auditor:** estática e seletiva (código, relatório e CI). O auditor não executou SDK, Godot nem o APK.
+
