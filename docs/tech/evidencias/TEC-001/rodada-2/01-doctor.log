@@ -47,7 +47,7 @@
 [android-doctor] OK       config renderer/rendering_method: gl_compatibility
 [android-doctor] OK       config renderer/rendering_method.mobile: gl_compatibility
 [android-doctor] OK       config window/handheld/orientation: 0
-[android-doctor] OK       disco: 43 GiB livres em /root/android-work
+[android-doctor] OK       disco: 42 GiB livres em /root/android-work
 [android-doctor] OK       rede services.gradle.org: HTTP 307
 [android-doctor] OK       rede github.com: HTTP 302
 [android-doctor] OK       rede dl.google.com: HTTP 200

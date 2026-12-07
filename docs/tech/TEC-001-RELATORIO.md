@@ -12,7 +12,7 @@
 
 - **O APK oficial com Gradle foi gerado.** O preset `Android Debug (Gradle, API 29)` foi usado sem alteração, com o SDK Android oficial e o Gradle 8.11.1 exigido pelo template 4.7.2.
 - **Conformidade do APK.** Assinado (v2), `minSdk 29`, `targetSdk 36`, somente `arm64-v8a`, nenhuma `uses-permission`, paisagem, OpenGL ES 3.0 com renderizador `gl_compatibility`, 83.933.347 bytes. As 92 entradas dos nove catálogos foram lidas de dentro do APK pelo leitor de produção.
-- **SHA-256 do APK entregue na rodada 2 (vigente):** `f337363511cbc87fd2eb55f8060cd91c1b4a6b4ebd0a5ad8637b20d906066292`, gerado do commit `430e37016cd04af24ebc7497cc6c7411d9ff1277` com árvore limpa (§14.5). O APK da rodada 1 (`2d845349…4333`) fica substituído.
+- **SHA-256 do APK entregue na rodada 2 (vigente):** `2431a1d1237dd11d47ac859b168a5d5422acec3ba63c32388d8723988f5c7da9`, gerado do commit `acb4fb5ad3b4e8ea6b68d8800b07a0269d94f8a7` (cabeça do PR depois do merge da `main`) com árvore limpa (§14.5). O APK da rodada 1 (`2d845349…4333`) fica substituído.
 - **O bloqueio anterior (DEV-001, T8) era de rede.** `dl.google.com` era recusado pelo proxy do ambiente (HTTP 403). Com o host liberado, o build passou sem nenhuma alteração no projeto.
 - **Instalação e abertura em Android real: NÃO executadas.** Não há aparelho nem aceleração de hardware (KVM) neste ambiente. O emulador oficial recusa a imagem ARM64 em host x86_64, e a imagem x86_64 do Android 10 não aceita APK só arm64 (§6). Foi entregue um procedimento executável (`device_smoke_test.sh`), testado com adb simulado. O critério "instalar e abrir em Android real" do P01, e os itens P05 e P06, **continuam pendentes**.
 - **Ferramentas e testes.** Ferramentas em `tools/android/`: diagnóstico, preparação, compilação, verificação e teste em aparelho. A suíte das ferramentas tem 31 casos e 149 verificações aprovadas; 13 das 14 mutações foram detectadas e a restante é equivalente. A regressão do projeto passou com 220/220 testes e 3.333 asserções.
@@ -54,8 +54,8 @@
 | Campo | Valor |
 | --- | --- |
 | Arquivo | `formula1000-dev-debug-gradle.apk` (disponibilizado separadamente; não versionado) |
-| SHA-256 | Rodada 2 (vigente): `f337363511cbc87fd2eb55f8060cd91c1b4a6b4ebd0a5ad8637b20d906066292`. Rodada 1: `2d845349356c05a60ef7b7f4a447ea6358eb3456e19a72dca66b91f2fe084333` |
-| Tamanho | 83.933.347 bytes nas duas rodadas (meta ≤ 250 MB; 33,6 % da meta) |
+| SHA-256 | Rodada 2 (vigente): `2431a1d1237dd11d47ac859b168a5d5422acec3ba63c32388d8723988f5c7da9`. Rodada 1: `2d845349356c05a60ef7b7f4a447ea6358eb3456e19a72dca66b91f2fe084333` |
+| Tamanho | Rodada 2: 83.966.106 bytes (meta ≤ 250 MB; 33,6 % da meta). Rodada 1: 83.933.347 bytes; a diferença vem do conteúdo do DEV-005 e DEV-006 incorporado pelo merge da `main` |
 | Pacote / versão | `dev.formula1000.bootstrap`, versionName `0.0.1-dev.1`, versionCode 1 (identificador provisório preservado) |
 | minSdk / targetSdk / compileSdk | **29** / 36 / 36 |
 | Arquitetura | `lib/arm64-v8a/` apenas (`libgodot_android.so`, `libc++_shared.so`) |
@@ -214,7 +214,7 @@ Os recursos do CCGS 1.3.0 foram lidos como texto em `/root/ccgs-1.3.0-ref`, fora
 
 ## 12. Entrega do APK
 
-- O APK não é versionado (`*.apk` no `.gitignore`) e está disponível separadamente, entregue ao criador nesta sessão, com o SHA-256 do §4. Na rodada 2 foi entregue o APK novo (`f3373635…6292`), para o teste físico.
+- O APK não é versionado (`*.apk` no `.gitignore`) e está disponível separadamente, entregue ao criador nesta sessão, com o SHA-256 do §4. Na rodada 2 foi entregue o APK novo (`2431a1d1…7da9`), para o teste físico.
 - Não foi publicado em release, artefato de CI nem serviço externo.
 
 ## 13. Confirmações
@@ -229,7 +229,7 @@ Os recursos do CCGS 1.3.0 foram lidos como texto em `/root/ccgs-1.3.0-ref`, fora
 
 ## 14. Rodada 2 — correções do parecer de auditoria (C01, C02, C03)
 
-Parecer: [comentário 7489031161 do PR nº 15](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/15#issuecomment-7489031161), sobre o SHA `89f8116`. Correções no mesmo PR, commit `430e370` (ferramentas e manual) e o commit de documentação seguinte. Evidências: [`evidencias/TEC-001/rodada-2/`](evidencias/TEC-001/rodada-2/).
+Parecer: [comentário 7489031161 do PR nº 15](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/15#issuecomment-7489031161), sobre o SHA `89f8116`. Correções no mesmo PR: commit `430e370` (ferramentas e manual), `62320d4` (relatório e evidências) e `acb4fb5`, merge da `main` na branch. O merge foi necessário porque a `main` avançou (DEV-005 e DEV-006) e o PR tinha conflito no registro de uso do REF-001, o que impedia o CI de `pull_request`; o conflito foi resolvido mantendo as linhas das duas linhas de trabalho. Nenhum arquivo do DEV-005 ou do DEV-006 foi alterado pelo TEC-001. Evidências: [`evidencias/TEC-001/rodada-2/`](evidencias/TEC-001/rodada-2/).
 
 ### 14.1 Ferramentas alteradas
 
@@ -280,20 +280,21 @@ Testes com adb simulado: log indisponível, log vazio e log fora do formato; `ad
 
 ### 14.5 APK da rodada 2
 
-- Gerado por `build_android_apk.sh` a partir do commit `430e37016cd04af24ebc7497cc6c7411d9ff1277`, árvore limpa.
-- SHA-256 `f337363511cbc87fd2eb55f8060cd91c1b4a6b4ebd0a5ad8637b20d906066292`, 83.933.347 bytes.
+- Gerado por `build_android_apk.sh` a partir do commit `acb4fb5ad3b4e8ea6b68d8800b07a0269d94f8a7` (cabeça do PR, com a `main` incorporada), árvore limpa. Ele contém o conteúdo de produção que está na `main` hoje (inclusive DEV-005 e DEV-006); o TEC-001 não altera esse conteúdo.
+- SHA-256 `2431a1d1237dd11d47ac859b168a5d5422acec3ba63c32388d8723988f5c7da9`, 83.966.106 bytes.
+- Um primeiro APK da rodada 2, gerado de `430e370` antes do merge (`f3373635…6292`), foi substituído por este e não deve ser usado.
 - `verify_android_apk.sh`: CONFORME (minSdk 29, targetSdk 36, só arm64-v8a, nenhuma permissão, paisagem, `gl_compatibility`, páginas de 16 KB, catálogos idênticos, 92 registros lidos do APK).
-- Gradle `BUILD SUCCESSFUL` em 31 s, com a distribuição local conferida.
-- Manifesto da fonte `f451ff85…beb4d`.
+- Gradle `BUILD SUCCESSFUL` com a distribuição local conferida.
+- Manifesto da fonte `5b15f256…17845`.
 - Logs, `build-info.txt`, `SHA256SUMS` e `RESULTADO.txt` em `evidencias/TEC-001/rodada-2/`. Os arquivos ali são cópias dos publicados; `03-import.log` e `04-export-gradle.log` só tiveram as sequências de cor ANSI removidas, por isso não conferem com o `SHA256SUMS` original. Os demais conferem.
 - O SHA-256 continua mudando a cada build de cópia nova (§7, PROP-03).
 
 ### 14.6 Testes, mutações e regressão
 
-- `test_android_tools.sh` com integração e o APK da rodada 2: **37 casos, 349 verificações, 349 aprovadas, 0 falhas** ([log](evidencias/TEC-001/rodada-2/tool-tests.log)). A parte simulada sozinha tem 31 casos e 318 verificações. Shellcheck sem avisos.
+- `test_android_tools.sh` com integração e o APK da rodada 2, na cabeça do PR: **37 casos, 349 verificações, 349 aprovadas, 0 falhas** ([log](evidencias/TEC-001/rodada-2/tool-tests.log)). A parte simulada sozinha tem 31 casos e 318 verificações. Shellcheck sem avisos.
 - Mutações da rodada 2: 22 aplicadas, todas detectadas; R2-M05 é equivalente (barrada pela segunda guarda) ([tabela](evidencias/TEC-001/rodada-2/mutacoes-ferramentas.md)).
 - A suíte encontrou um defeito real durante a rodada: um `exit` dentro de um bloco `{ }` encerrava o build sem publicar a falha; foi trocado por um subshell.
-- Regressão `tools/run_tests.sh`: exit 0; 34 arquivos, 220 testes, 220 aprovados, 3.333 asserções; catálogos e PCK com `SUCESSO` ([log](evidencias/TEC-001/rodada-2/regressao-run_tests.log)).
+- Regressão `tools/run_tests.sh` na cabeça do PR (com a `main` incorporada): exit 0; 48 arquivos, 298 testes, 298 aprovados, 4.801 asserções; catálogos e PCK com `SUCESSO` ([log](evidencias/TEC-001/rodada-2/regressao-run_tests.log)).
 
 ### 14.7 Revisão complementar (REF-001), rodada 2
 

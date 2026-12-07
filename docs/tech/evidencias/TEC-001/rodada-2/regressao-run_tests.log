@@ -12,11 +12,53 @@ Unable to open Android 'build-tools' directory.
 [  83% ] first_scan_filesystem | Starting file scan...
 [ DONE ] first_scan_filesystem
 
+[   0% ] update_scripts_classes | Started Registering global classes... (38 steps)
+[   0% ] update_scripts_classes | 
+[   2% ] update_scripts_classes | 
+[   5% ] update_scripts_classes | 
+[   7% ] update_scripts_classes | 
+[  10% ] update_scripts_classes | 
+[  12% ] update_scripts_classes | 
+[  15% ] update_scripts_classes | 
+[  17% ] update_scripts_classes | 
+[  20% ] update_scripts_classes | 
+[  23% ] update_scripts_classes | 
+[  25% ] update_scripts_classes | 
+[  28% ] update_scripts_classes | 
+[  30% ] update_scripts_classes | 
+[  33% ] update_scripts_classes | 
+[  35% ] update_scripts_classes | 
+[  38% ] update_scripts_classes | 
+[  41% ] update_scripts_classes | 
+[  43% ] update_scripts_classes | 
+[  46% ] update_scripts_classes | 
+[  48% ] update_scripts_classes | 
+[  51% ] update_scripts_classes | 
+[  53% ] update_scripts_classes | 
+[  56% ] update_scripts_classes | 
+[  58% ] update_scripts_classes | 
+[  61% ] update_scripts_classes | 
+[  64% ] update_scripts_classes | 
+[  66% ] update_scripts_classes | 
+[  69% ] update_scripts_classes | 
+[  71% ] update_scripts_classes | 
+[  74% ] update_scripts_classes | 
+[  76% ] update_scripts_classes | 
+[  79% ] update_scripts_classes | 
+[  82% ] update_scripts_classes | 
+[  84% ] update_scripts_classes | 
+[  87% ] update_scripts_classes | 
+[  89% ] update_scripts_classes | 
+[  92% ] update_scripts_classes | 
+[  94% ] update_scripts_classes | 
+[ DONE ] update_scripts_classes
+
 [   0% ] loading_editor_layout | Started Loading editor (5 steps)
 [   0% ] loading_editor_layout | Loading editor layout...
 [  16% ] loading_editor_layout | Loading docks...
 [ DONE ] loading_editor_layout
 
+[runner] OK: etapa 'import'
 == [2/5] smoke DEV-001
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
@@ -34,6 +76,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [smoke] OK   cena expõe get_status_text()
 [smoke] OK   texto de estado = "Fórmula 1000 — DEV-001 / Fundação em desenvolvimento" (obtido: "Fórmula 1000 — DEV-001 / Fundação em desenvolvimento")
 [smoke] RESULTADO: SUCESSO
+[runner] OK: etapa 'smoke'
 == [3/5] testes (unit + integration)
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
@@ -93,7 +136,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [tests] PASS test_dev003_t08_text_language::test_font_has_portuguese_glyphs (1 asserções)
 [tests] PASS test_dev003_t08_text_language::test_profile_change_keeps_component_state (11 asserções)
 [tests] PASS test_dev003_t08_text_language::test_profiles_and_languages_matrix (402 asserções)
-[tests] PASS test_dev003_t10_scope::test_preview_isolated_from_runtime (46 asserções)
+[tests] PASS test_dev003_t10_scope::test_preview_isolated_from_runtime (55 asserções)
 [tests] PASS test_dev003_t10_scope::test_ui_contains_only_scripts_no_third_party_assets (1 asserções)
 [tests] PASS test_dev003_t10_scope::test_ui_dependencies_and_purity (82 asserções)
 [tests] PASS test_dev003_t10_scope::test_visual_evidence_present (14 asserções)
@@ -143,11 +186,66 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [tests] PASS test_dev004_t09_io_security::test_total_set_limit (2 asserções)
 [tests] PASS test_dev004_t10_scope_export::test_export_configuration_includes_catalogs (19 asserções)
 [tests] PASS test_dev004_t10_scope_export::test_layers_and_dependencies (29 asserções)
-[tests] PASS test_dev004_t10_scope_export::test_runtime_does_not_use_tests_or_ui_composition (115 asserções)
+[tests] PASS test_dev004_t10_scope_export::test_runtime_does_not_use_tests_or_ui_composition (294 asserções)
 [tests] PASS test_dev004_t10_scope_export::test_scope_boundaries (4 asserções)
 [tests] PASS test_dev004_t12_port_consumer::test_consumer_does_not_know_the_adapter (3 asserções)
 [tests] PASS test_dev004_t12_port_consumer::test_consumer_reads_through_injected_port (7 asserções)
 [tests] PASS test_dev004_t12_port_consumer::test_errors_propagate (3 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c01_port_callbacks_cannot_reenter (12 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c01_reentrant_failing_validator (4 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c01_reentrant_validator_is_rejected (13 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c02_draw_out_of_range_rejected (12 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c02_golden_vectors_preserved (4 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c02_invalid_port_state_at_creation (8 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c02_lying_restore_blocks_session (6 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c02_port_invalid_after_opening_no_normal_snapshot (4 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c02_rng_snapshot_range_enforced (7 asserções)
+[tests] PASS test_dev005_c03_runner_t10::test_c03_invalid_mode_and_limit_fail (4 asserções)
+[tests] PASS test_dev005_c03_runner_t10::test_c03_positive_controls (3 asserções)
+[tests] PASS test_dev005_c03_runner_t10::test_c03_tee_failure_fails_even_with_exit0 (6 asserções)
+[tests] PASS test_dev005_c03_runner_t10::test_c03_unavailable_log_dir_fails (4 asserções)
+[tests] PASS test_dev005_c03_runner_t10::test_t10_exception_restricted_to_authorized_script (7 asserções)
+[tests] PASS test_dev005_t02_init::test_catalog_version_and_content_failures (6 asserções)
+[tests] PASS test_dev005_t02_init::test_defective_injected_catalog_fails_explicitly (10 asserções)
+[tests] PASS test_dev005_t02_init::test_failed_creation_does_not_consume_rng (4 asserções)
+[tests] PASS test_dev005_t02_init::test_invalid_seed_and_career_id (33 asserções)
+[tests] PASS test_dev005_t02_init::test_null_and_base_ports_rejected (6 asserções)
+[tests] PASS test_dev005_t02_init::test_port_errors_and_malformed_results (5 asserções)
+[tests] PASS test_dev005_t02_init::test_real_composition_defaults_with_exact_types (21 asserções)
+[tests] PASS test_dev005_t02_init::test_setup_has_no_resources (18 asserções)
+[tests] PASS test_dev005_t04_commands::test_clear_draft (21 asserções)
+[tests] PASS test_dev005_t04_commands::test_draft_does_not_consume_rng_or_ids (3 asserções)
+[tests] PASS test_dev005_t04_commands::test_invalid_inputs_all_or_nothing (50 asserções)
+[tests] PASS test_dev005_t04_commands::test_sequence_explicit_automatic_and_conflict (7 asserções)
+[tests] PASS test_dev005_t04_commands::test_ten_non_initial_investors_blocked (27 asserções)
+[tests] PASS test_dev005_t04_commands::test_unknown_commands_not_implemented (8 asserções)
+[tests] PASS test_dev005_t04_commands::test_valid_patch_and_multiple_fields (6 asserções)
+[tests] PASS test_dev005_t05_queries::test_authored_order (4 asserções)
+[tests] PASS test_dev005_t05_queries::test_creation_options_dto (50 asserções)
+[tests] PASS test_dev005_t05_queries::test_mutating_returned_dtos_is_isolated (6 asserções)
+[tests] PASS test_dev005_t05_queries::test_queries_have_no_side_effects (6 asserções)
+[tests] PASS test_dev005_t07_snapshot::test_blocked_session_has_no_misleading_snapshot (7 asserções)
+[tests] PASS test_dev005_t07_snapshot::test_failed_restore_does_not_touch_live_session (3 asserções)
+[tests] PASS test_dev005_t07_snapshot::test_invalid_snapshots_rejected_without_session (33 asserções)
+[tests] PASS test_dev005_t07_snapshot::test_restore_new_instance_and_replay_equivalence (9 asserções)
+[tests] PASS test_dev005_t07_snapshot::test_restore_rng_is_verified_and_independent (3 asserções)
+[tests] PASS test_dev005_t07_snapshot::test_snapshot_shape_and_contents (13 asserções)
+[tests] PASS test_dev005_t09_r04::test_context_exposes_only_scoped_draws (5 asserções)
+[tests] PASS test_dev005_t09_r04::test_draw_errors_roll_back (3 asserções)
+[tests] PASS test_dev005_t09_r04::test_independent_sessions (2 asserções)
+[tests] PASS test_dev005_t09_r04::test_malformed_and_out_of_range_source (5 asserções)
+[tests] PASS test_dev005_t09_r04::test_reentrancy_is_rejected_without_consuming_rng (10 asserções)
+[tests] PASS test_dev005_t09_r04::test_retained_scope_is_closed_on_every_path (22 asserções)
+[tests] PASS test_dev005_t11_benchmark::test_benchmark_runs_and_reports_metrics (30 asserções)
+[tests] PASS test_dev005_t11_benchmark::test_stats (1 asserções)
+[tests] PASS test_dev005_t11_benchmark::test_synthetic_data_is_deterministic_and_plain (3 asserções)
+[tests] PASS test_dev005_t12_runner::test_captured_mode_tolerates_intentional_errors (1 asserções)
+[tests] PASS test_dev005_t12_runner::test_full_runner_fails_on_each_guard (15 asserções)
+[tests] PASS test_dev005_t12_runner::test_runner_wires_every_godot_stage (7 asserções)
+[tests] PASS test_dev005_t12_runner::test_stage_failures (18 asserções)
+[tests] PASS test_dev005_t12_runner::test_stage_positive_control (2 asserções)
+[tests] PASS test_dev005_t12_runner::test_stage_timeout (3 asserções)
+[tests] PASS test_dev005_t13_flow::test_end_to_end_flow (17 asserções)
 [tests] PASS test_t03_t04_command_query::test_catalog_port_contract_with_fake (5 asserções)
 [tests] PASS test_t03_t04_command_query::test_command_creation_validation (7 asserções)
 [tests] PASS test_t03_t04_command_query::test_command_payload_isolation (2 asserções)
@@ -328,6 +426,29 @@ ERROR: push_error intencional do autoteste do runner
 [tests] PASS test_dev004_t05_money::test_int64_round_trip_via_text (15 asserções)
 [tests] PASS test_dev004_t05_money::test_reader_rejects_money_defects (24 asserções)
 [tests] PASS test_dev004_t05_money::test_schema_rejects_invalid_money_formats (50 asserções)
+[tests] PASS test_dev005_t03_state::test_cannot_insert_balance_facilities_or_team (10 asserções)
+[tests] PASS test_dev005_t03_state::test_dates_defaults_counter_and_phase (24 asserções)
+[tests] PASS test_dev005_t03_state::test_draft_references (16 asserções)
+[tests] PASS test_dev005_t03_state::test_exact_types (22 asserções)
+[tests] PASS test_dev005_t03_state::test_initial_state_is_valid (2 asserções)
+[tests] PASS test_dev005_t03_state::test_missing_extra_and_key_types (36 asserções)
+[tests] PASS test_dev005_t03_state::test_post_command_validation_and_atomicity (11 asserções)
+[tests] PASS test_dev005_t06_ids::test_batch_is_all_or_nothing (4 asserções)
+[tests] PASS test_dev005_t06_ids::test_format_namespace_and_counter (17 asserções)
+[tests] PASS test_dev005_t06_ids::test_int64_boundary (5 asserções)
+[tests] PASS test_dev005_t06_ids::test_many_unique_single_counter_and_continuity (404 asserções)
+[tests] PASS test_dev005_t06_ids::test_setup_never_allocates_and_survives_restore (5 asserções)
+[tests] PASS test_dev005_t08_r03::test_base_ports_return_explicit_errors (4 asserções)
+[tests] PASS test_dev005_t08_r03::test_invalid_result_code_is_explicit_internal_error (13 asserções)
+[tests] PASS test_dev005_t08_r03::test_is_wellformed (10 asserções)
+[tests] PASS test_dev005_t08_r03::test_malformed_handler_results (22 asserções)
+[tests] PASS test_dev005_t08_r03::test_malformed_port_results (4 asserções)
+[tests] PASS test_dev005_t08_r03::test_no_assert_as_guard_in_runtime (1 asserções)
+[tests] PASS test_dev005_t08_r03::test_rng_golden_and_float_preserved (53 asserções)
+[tests] PASS test_dev005_t10_r05::test_dynamic_construction_detected (10 asserções)
+[tests] PASS test_dev005_t10_r05::test_indirect_calls_detected (5 asserções)
+[tests] PASS test_dev005_t10_r05::test_legitimate_code_not_flagged (1 asserções)
+[tests] PASS test_dev005_t10_r05::test_old_rules_preserved_and_project_clean (3 asserções)
 [tests] PASS test_t02_dependencies::test_core_and_simulation_are_scanned (1 asserções)
 [tests] PASS test_t02_dependencies::test_detects_application_to_simulation (1 asserções)
 [tests] PASS test_t02_dependencies::test_detects_cycle (1 asserções)
@@ -362,7 +483,7 @@ ERROR: push_error intencional do autoteste do runner
 [tests] PASS test_t07_rng::test_restore_invalid_does_not_mutate (9 asserções)
 [tests] PASS test_t07_rng::test_same_seed_same_sequence (3 asserções)
 [tests] PASS test_t07_rng::test_seed_limits (10 asserções)
-[tests] PASS test_t07_rng::test_unit_float_range (5 asserções)
+[tests] PASS test_t07_rng::test_unit_float_range (6 asserções)
 [tests] PASS test_t08_logical_clock::test_batches_are_equivalent (2 asserções)
 [tests] PASS test_t08_logical_clock::test_invalid_inputs_do_not_change (6 asserções)
 [tests] PASS test_t08_logical_clock::test_overflow_rejected (7 asserções)
@@ -370,8 +491,13 @@ ERROR: push_error intencional do autoteste do runner
 [tests] PASS test_t08_logical_clock::test_restore_validation (6 asserções)
 [tests] PASS test_t08_logical_clock::test_tick_is_500_ms (9 asserções)
 [tests] PASS test_t08_logical_clock::test_zero_ticks_is_noop (2 asserções)
-[tests] RESUMO: 34 arquivos, 220 testes, 220 aprovados, 0 falhos, 3333 asserções, 0 erros fora de testes, 0 avisos
+[tests] RESUMO: 48 arquivos, 298 testes, 298 aprovados, 0 falhos, 4801 asserções, 0 erros fora de testes, 0 avisos
 [tests] RESULTADO: SUCESSO
+WARNING: 13 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+[runner] OK: etapa 'tests'
 == [4/5] validação dos catálogos reais (DEV-004)
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
@@ -387,6 +513,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [catalogs] OK catalog:career_defaults: 1 registros — career_defaults:standard
 [catalogs] TOTAL: 9 catálogos, 92 registros
 [catalogs] RESULTADO: SUCESSO
+[runner] OK: etapa 'catalogs'
 == [5/5] catálogos no PCK exportado (DEV-004 T10)
 [pck] preset: Android Debug (Gradle, API 29) (somente PCK, sem APK)
 [pck] category:f3000.annualCostCapCents = 2500000000 (TYPE_INT)
