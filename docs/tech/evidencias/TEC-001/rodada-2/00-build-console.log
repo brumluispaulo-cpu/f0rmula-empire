@@ -1,0 +1,15 @@
+[android-build] diagnóstico do ambiente
+[android-doctor] RESULTADO: PRONTO
+[android-build] integridade das entradas (cópias privadas conferidas antes de executar)
+[android-build] entradas conferidas: Godot, 4 arquivos do template, gradle-8.11.1-bin.zip
+[android-build] fonte: commit 430e37016cd04af24ebc7497cc6c7411d9ff1277, árvore limpa, manifesto SHA-256 f451ff851458ba8355ac8385f3abe476743f9c448ffd3eba48a05330969beb4d
+[android-build] wrapper do Gradle: distribuição local conferida + distributionSha256Sum; extração nova em /root/android-work/run.mOfHce/project/wrapper/dists
+[android-build] importação headless
+[android-build] exportação Gradle: "Android Debug (Gradle, API 29)" (limite 1800s)
+[android-build] Gradle: BUILD SUCCESSFUL em 31s, distribuição local conferida
+[android-apk] RESULTADO: CONFORME
+[android-build] APK: /root/android-work/out/final-r2/formula1000-dev-debug-gradle.apk
+[android-build] SHA-256: f337363511cbc87fd2eb55f8060cd91c1b4a6b4ebd0a5ad8637b20d906066292
+[android-build] fonte: commit 430e37016cd04af24ebc7497cc6c7411d9ff1277 (árvore limpa), manifesto f451ff851458ba8355ac8385f3abe476743f9c448ffd3eba48a05330969beb4d
+[android-build] conjunto publicado e conferido (SHA256SUMS): /root/android-work/out/final-r2
+[android-build] RESULTADO: SUCESSO

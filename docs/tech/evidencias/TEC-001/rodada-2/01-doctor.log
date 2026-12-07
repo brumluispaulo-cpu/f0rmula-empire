@@ -1,0 +1,58 @@
+[android-doctor] OK       comando bash: /usr/bin/bash
+[android-doctor] OK       comando tar: /usr/local/bin/tar
+[android-doctor] OK       comando unzip: /usr/local/bin/unzip
+[android-doctor] OK       comando zip: /usr/bin/zip
+[android-doctor] OK       comando sha256sum: /usr/bin/sha256sum
+[android-doctor] OK       comando timeout: /usr/bin/timeout
+[android-doctor] OK       comando awk: /usr/bin/awk
+[android-doctor] OK       comando sed: /usr/bin/sed
+[android-doctor] OK       comando grep: /usr/bin/grep
+[android-doctor] OK       comando realpath: /usr/bin/realpath
+[android-doctor] OK       godot: 4.7.2.stable.official.ed1daf0bf (/root/godot/Godot_v4.7.2-stable_linux.x86_64)
+[android-doctor] OK       templates version.txt: 4.7.2.stable (/root/.local/share/godot/export_templates/4.7.2.stable)
+[android-doctor] OK       template android_source.zip: /root/.local/share/godot/export_templates/4.7.2.stable/android_source.zip
+[android-doctor] OK       template android_debug.apk: /root/.local/share/godot/export_templates/4.7.2.stable/android_debug.apk
+[android-doctor] OK       template gradle-wrapper.jar: SHA-256 oficial (e996d452d2645e70c01c11143ca2d3742734a28da2bf61f25c82bdc288c9e637)
+[android-doctor] OK       template versões: AGP 8.6.1, Gradle 8.11.1, compileSdk 36, build-tools 36.1.0, NDK 29.0.14206865, Java 17
+[android-doctor] OK       integridade godot: SHA-256 8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e
+[android-doctor] OK       integridade template android_source.zip: SHA-256 a15416b528efb0a19a7d187e4d9f4e5336d0689144b111329fb4bd12c4447ad3
+[android-doctor] OK       integridade template android_debug.apk: SHA-256 59e0073f0fa59f552684a861d8f4266b0b34b488a140d6657eac7dd70d1a0a0d
+[android-doctor] OK       integridade template android_release.apk: SHA-256 6d1bb2cfa126a1b1c87e064a35b3cbd181bef0ec784dec1efd1d64dffa8be6cb
+[android-doctor] OK       integridade template version.txt: SHA-256 38885c88f75abbc797a1db7559719800279a00cfb9fa8b2e2868a7f6f84bad2e
+[android-doctor] OK       integridade gradle gradle-8.11.1-bin.zip: SHA-256 f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6
+[android-doctor] OK       gradle user home: /root/android-work/gradle sem init scripts nem gradle.properties globais
+[android-doctor] OK       jdk java: /usr/lib/jvm/java-17-openjdk-amd64/bin/java
+[android-doctor] OK       jdk keytool: /usr/lib/jvm/java-17-openjdk-amd64/bin/keytool
+[android-doctor] OK       jdk versão: 17
+[android-doctor] OK       android sdk: /root/android-work/sdk
+[android-doctor] OK       sdk cmdline-tools sdkmanager: /root/android-work/sdk/cmdline-tools/latest/bin/sdkmanager
+[android-doctor] OK       sdk platform-tools adb: /root/android-work/sdk/platform-tools/adb
+[android-doctor] OK       sdk build-tools 36.1.0 aapt2: /root/android-work/sdk/build-tools/36.1.0/aapt2
+[android-doctor] OK       sdk build-tools 36.1.0 apksigner: /root/android-work/sdk/build-tools/36.1.0/apksigner
+[android-doctor] OK       sdk build-tools 36.1.0 zipalign: /root/android-work/sdk/build-tools/36.1.0/zipalign
+[android-doctor] OK       sdk platform android-36: /root/android-work/sdk/platforms/android-36/android.jar
+[android-doctor] OK       sdk licença: /root/android-work/sdk/licenses/android-sdk-license
+[android-doctor] OK       sdk ndk: 29.0.14206865
+[android-doctor] OK       config platform: Android
+[android-doctor] OK       config gradle_build/use_gradle_build: true
+[android-doctor] OK       config gradle_build/min_sdk: 29
+[android-doctor] OK       config architectures/arm64-v8a: true
+[android-doctor] OK       config architectures/armeabi-v7a: false
+[android-doctor] OK       config architectures/x86: false
+[android-doctor] OK       config architectures/x86_64: false
+[android-doctor] OK       config package/unique_name: dev.formula1000.bootstrap
+[android-doctor] OK       config permissions/internet: false
+[android-doctor] OK       config permissions/access_network_state: false
+[android-doctor] OK       config permissions/access_wifi_state: false
+[android-doctor] OK       config renderer/rendering_method: gl_compatibility
+[android-doctor] OK       config renderer/rendering_method.mobile: gl_compatibility
+[android-doctor] OK       config window/handheld/orientation: 0
+[android-doctor] OK       disco: 43 GiB livres em /root/android-work
+[android-doctor] OK       rede services.gradle.org: HTTP 307
+[android-doctor] OK       rede github.com: HTTP 302
+[android-doctor] OK       rede dl.google.com: HTTP 200
+[android-doctor] OK       rede maven.google.com: HTTP 200
+[android-doctor] OK       rede repo.maven.apache.org: HTTP 200
+[android-doctor] OK       rede plugins.gradle.org: HTTP 200
+[android-doctor] INFO     kvm: /dev/kvm ausente: emulador Android x86_64 indisponível neste host
+[android-doctor] RESULTADO: PRONTO

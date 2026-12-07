@@ -1,0 +1,7 @@
+[android-build] diagnóstico do ambiente
+[android-doctor] FALTA    integridade gradle gradle-8.11.1-bin.zip: SHA-256 f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6 difere do fixado aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+[android-doctor] AVISO    checksums: valores fixados sobrescritos por variável (uso exclusivo dos testes): F1000_GRADLE_DIST_SHA256 
+[android-doctor] RESULTADO: INCOMPLETO (1 item(ns) em FALTA; ver docs/tech/ANDROID-BUILD-MANUAL.md)
+[android-build] FALHA: ambiente incompleto ou configuração inválida (ver FALTA acima)
+[android-build] logs da execução com falha: /root/android-work/out/neg-dist/logs/ (sem APK)
+[android-build] RESULTADO: FALHA (código 3)

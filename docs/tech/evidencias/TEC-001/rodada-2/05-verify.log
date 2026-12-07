@@ -1,0 +1,18 @@
+[android-apk] OK       zip: íntegro
+[android-apk] OK       assinatura: v2 (apksigner verify)
+[android-apk] OK       pacote: dev.formula1000.bootstrap (versionName 0.0.1-dev.1, versionCode 1)
+[android-apk] OK       minSdk: 29
+[android-apk] OK       targetSdk: 36
+[android-apk] OK       permissões: nenhuma uses-permission
+[android-apk] OK       arquitetura: arm64-v8a
+[android-apk] OK       orientação: screenOrientation=0 (paisagem)
+[android-apk] OK       opengl es: 3.0 (renderizador Compatibility)
+[android-apk] OK       renderizador: gl_compatibility
+[android-apk] OK       tamanho: 83933347 bytes (meta ≤ 250000000)
+[android-apk] OK       sha256: f337363511cbc87fd2eb55f8060cd91c1b4a6b4ebd0a5ad8637b20d906066292
+[android-apk] OK       alinhamento zip: zipalign -c -P 16 4 aprovado
+[android-apk] OK       páginas 16 KB: segmentos LOAD das bibliotecas nativas alinhados em ≥ 0x4000
+[android-apk] OK       catálogos: 10 arquivos idênticos aos do repositório
+[android-apk] OK       conteúdo: sem tests/, tools/, docs/ ou .github/
+[android-apk] OK       leitor: leitor a partir do APK: catalogVersion 1.0.0, 92 registros, 5 ofertas iniciais
+[android-apk] RESULTADO: CONFORME

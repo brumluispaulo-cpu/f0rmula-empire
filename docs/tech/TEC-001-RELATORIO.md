@@ -1,6 +1,6 @@
 # TEC-001 — Infraestrutura de compilação e exportação Android: relatório
 
-**Status:** IMPLEMENTADO, aguardando auditoria técnica do ChatGPT.
+**Status:** IMPLEMENTADO; rodada 2 (correções C01, C02 e C03 do parecer de 07/12/2026) concluída, aguardando nova auditoria técnica do ChatGPT. A rodada 2 está no §14; as seções 1 a 13 descrevem a rodada 1 e foram atualizadas onde a rodada 2 as altera.
 **Entrega:** TEC-001 (linha técnica independente).
 **Data:** 07/12/2026.
 **Branch:** `tech/001-android-build`. **PR:** nº 15.
@@ -12,7 +12,7 @@
 
 - **O APK oficial com Gradle foi gerado.** O preset `Android Debug (Gradle, API 29)` foi usado sem alteração, com o SDK Android oficial e o Gradle 8.11.1 exigido pelo template 4.7.2.
 - **Conformidade do APK.** Assinado (v2), `minSdk 29`, `targetSdk 36`, somente `arm64-v8a`, nenhuma `uses-permission`, paisagem, OpenGL ES 3.0 com renderizador `gl_compatibility`, 83.933.347 bytes. As 92 entradas dos nove catálogos foram lidas de dentro do APK pelo leitor de produção.
-- **SHA-256 do APK entregue:** `2d845349356c05a60ef7b7f4a447ea6358eb3456e19a72dca66b91f2fe084333`.
+- **SHA-256 do APK entregue na rodada 2 (vigente):** `f337363511cbc87fd2eb55f8060cd91c1b4a6b4ebd0a5ad8637b20d906066292`, gerado do commit `430e37016cd04af24ebc7497cc6c7411d9ff1277` com árvore limpa (§14.5). O APK da rodada 1 (`2d845349…4333`) fica substituído.
 - **O bloqueio anterior (DEV-001, T8) era de rede.** `dl.google.com` era recusado pelo proxy do ambiente (HTTP 403). Com o host liberado, o build passou sem nenhuma alteração no projeto.
 - **Instalação e abertura em Android real: NÃO executadas.** Não há aparelho nem aceleração de hardware (KVM) neste ambiente. O emulador oficial recusa a imagem ARM64 em host x86_64, e a imagem x86_64 do Android 10 não aceita APK só arm64 (§6). Foi entregue um procedimento executável (`device_smoke_test.sh`), testado com adb simulado. O critério "instalar e abrir em Android real" do P01, e os itens P05 e P06, **continuam pendentes**.
 - **Ferramentas e testes.** Ferramentas em `tools/android/`: diagnóstico, preparação, compilação, verificação e teste em aparelho. A suíte das ferramentas tem 31 casos e 149 verificações aprovadas; 13 das 14 mutações foram detectadas e a restante é equivalente. A regressão do projeto passou com 220/220 testes e 3.333 asserções.
@@ -54,8 +54,8 @@
 | Campo | Valor |
 | --- | --- |
 | Arquivo | `formula1000-dev-debug-gradle.apk` (disponibilizado separadamente; não versionado) |
-| SHA-256 | `2d845349356c05a60ef7b7f4a447ea6358eb3456e19a72dca66b91f2fe084333` |
-| Tamanho | 83.933.347 bytes (meta ≤ 250 MB; 33,6 % da meta) |
+| SHA-256 | Rodada 2 (vigente): `f337363511cbc87fd2eb55f8060cd91c1b4a6b4ebd0a5ad8637b20d906066292`. Rodada 1: `2d845349356c05a60ef7b7f4a447ea6358eb3456e19a72dca66b91f2fe084333` |
+| Tamanho | 83.933.347 bytes nas duas rodadas (meta ≤ 250 MB; 33,6 % da meta) |
 | Pacote / versão | `dev.formula1000.bootstrap`, versionName `0.0.1-dev.1`, versionCode 1 (identificador provisório preservado) |
 | minSdk / targetSdk / compileSdk | **29** / 36 / 36 |
 | Arquitetura | `lib/arm64-v8a/` apenas (`libgodot_android.so`, `libc++_shared.so`) |
@@ -200,7 +200,8 @@ Os recursos do CCGS 1.3.0 foram lidos como texto em `/root/ccgs-1.3.0-ref`, fora
 | TEC-001-PROP-02 | Definir `application/config/icon` no `project.godot` | `ERROR: No project icon specified` na exportação (`04-export-gradle.log`). O APK usa o ícone padrão do template |
 | TEC-001-PROP-03 | Investigar a persistência dos `node_ids` das cenas (reprodutibilidade bit a bit) | §7 |
 | TEC-001-PROP-04 | Job de CI opcional para o build Android (SDK em cache) e para `tools/android/tests/test_android_tools.sh` (parte simulada) | Hoje as ferramentas só rodam localmente. Alterar workflows está fora do escopo |
-| TEC-001-PROP-05 | Fixar `distributionSha256Sum` no `gradle-wrapper.properties` do template instalado | Hoje a conferência do Gradle é feita depois do build, pelo script. Fixar o checksum exigiria alterar o template instalado ou o fluxo de exportação |
+| TEC-001-PROP-05 | Fixar `distributionSha256Sum` no `gradle-wrapper.properties` do template instalado | **Implementada na rodada 2 só no fluxo isolado**, como autorizou a auditoria (§14.2): o `gradle-wrapper.properties` da cópia temporária recebe a distribuição local conferida e o `distributionSha256Sum`. O template original, o preset e o projeto não mudam. Um `android/` versionado no projeto (fluxo do editor) continua sem o checksum |
+| TEC-001-PROP-06 | Verificação das dependências do Gradle (`verification-metadata.xml`) | O cache de dependências (`$GRADLE_USER_HOME/caches/modules-2`: AGP, AndroidX, Kotlin) não é conferido pelo TEC-001. O Gradle confere o que baixa por HTTPS, mas um cache local adulterado seria usado. Fixar os checksums exige um `gradle/verification-metadata.xml` no template ou no projeto (fora do escopo); alternativa operacional: `GRADLE_USER_HOME` novo por build, à custa de baixar ~1,2 GB a cada vez |
 
 ## 11. Situação das pendências
 
@@ -213,7 +214,7 @@ Os recursos do CCGS 1.3.0 foram lidos como texto em `/root/ccgs-1.3.0-ref`, fora
 
 ## 12. Entrega do APK
 
-- O APK não é versionado (`*.apk` no `.gitignore`) e está disponível separadamente, entregue ao criador nesta sessão, com o SHA-256 do §4.
+- O APK não é versionado (`*.apk` no `.gitignore`) e está disponível separadamente, entregue ao criador nesta sessão, com o SHA-256 do §4. Na rodada 2 foi entregue o APK novo (`f3373635…6292`), para o teste físico.
 - Não foi publicado em release, artefato de CI nem serviço externo.
 
 ## 13. Confirmações
@@ -225,3 +226,83 @@ Os recursos do CCGS 1.3.0 foram lidos como texto em `/root/ccgs-1.3.0-ref`, fora
 - **Aceite de licenças:** as licenças do Android SDK foram aceitas com autorização expressa do criador.
 - **Ambiente de nuvem:** a sessão passou a usar um ambiente pessoal com `dl.google.com` liberado, aprovado pelo usuário.
 - **Merge e próximas entregas:** nenhum merge. Nenhuma outra entrega foi iniciada.
+
+## 14. Rodada 2 — correções do parecer de auditoria (C01, C02, C03)
+
+Parecer: [comentário 7489031161 do PR nº 15](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/15#issuecomment-7489031161), sobre o SHA `89f8116`. Correções no mesmo PR, commit `430e370` (ferramentas e manual) e o commit de documentação seguinte. Evidências: [`evidencias/TEC-001/rodada-2/`](evidencias/TEC-001/rodada-2/).
+
+### 14.1 Ferramentas alteradas
+
+Só `tools/android/` e `docs/`. Não foram alterados: GDD, código de produção, catálogos, UI, `export_presets.cfg`, `project.godot`, `.gitignore`, workflows, branches DEV ou LAB.
+
+### 14.2 C01 — integridade do Gradle antes da execução
+
+| Exigência | Implementação | Evidência |
+| --- | --- | --- |
+| Checksum conferido antes de executar código do Gradle | `android_setup.sh` baixa `gradle-8.11.1-bin.zip` para `$ANDROID_WORK/downloads` e confere o SHA-256 oficial (arquivo divergente é removido). O `android_doctor.sh` confere de novo. O build copia a distribuição, o binário do Godot e os quatro arquivos do template para um diretório privado da execução e confere **as cópias** (código 7 antes de o Godot abrir o projeto). Só as cópias conferidas são usadas | `02-integrity.log`; casos `entradas adulteradas` e `TOCTOU`; mutações R2-M01 e R2-M20 |
+| PROP-05 no fluxo isolado, inclusive com cache existente | O template é instalado pelo script na cópia, a partir do `android_source.zip` conferido (sem `--install-android-build-template`). O `gradle-wrapper.properties` da cópia passa a ter `distributionUrl=file:<cópia conferida>`, `distributionSha256Sum=f397b287…` e `distributionBase/zipStoreBase=PROJECT`: a distribuição é sempre extraída num diretório novo dentro da cópia, **nunca** de `$GRADLE_USER_HOME/wrapper/dists`. O `gradle-wrapper.jar` extraído é conferido. O log da exportação precisa mostrar `Downloading file:` da cópia conferida; download pela rede é falha. Daemon do Gradle desligado | `02-gradle-wrapper.properties.original` e `.usado`; `04-export-gradle.log` (linha `Downloading file:/root/android-work/run.…/trusted/gradle-8.11.1-bin.zip`); mutações R2-M02 a R2-M04 |
+| Caso negativo antes da execução | (a) distribuição com SHA-256 diferente do fixado: FALTA no diagnóstico e código 3, sem executar o Godot (`negativo-neg-dist.log`); (b) `init.d` no `GRADLE_USER_HOME`: código 3 (`negativo-neg-init.log`); (c) **wrapper real** do Gradle com `distributionSha256Sum` errado: `Verification of Gradle distribution failed!`, nada extraído (`negativo-wrapper-real-sha-errado.log` e caso de integração); (d) cópia privada adulterada depois de copiada (TOCTOU, simulada): código 7 antes do Godot | logs `negativo-*`; `tool-tests.log` |
+| Configuração global do Gradle | `init.gradle`, `init.gradle.kts`, `init.d/` e `gradle.properties` no `GRADLE_USER_HOME` são FALTA no diagnóstico | casos `init.d` e `gradle.properties global` |
+| Sem segredos nos logs | O build troca as linhas `Picked up JAVA_TOOL_OPTIONS/_JAVA_OPTIONS/JDK_JAVA_OPTIONS` por um marcador em todos os logs antes de exibi-los ou publicá-los, e confere que nenhuma restou (código 7). Senha do keystore só no arquivo de configuração temporário do editor; `grep` sem ocorrências nos logs | caso de sucesso (`segredo-simulado` ausente); mutação R2-M21 |
+| Sem binários no git | APK, distribuição, templates, SDK e caches ficam em `$ANDROID_WORK` | `git status` |
+
+**Limite declarado (nova proposta TEC-001-PROP-06, §10).** As dependências Maven do Gradle em `$GRADLE_USER_HOME/caches/modules-2` não são conferidas pelo TEC-001. O build usa esse cache como confiável.
+
+### 14.3 C02 — publicação segura, integridade e rastreabilidade
+
+| Defeito apontado | Correção |
+| --- | --- |
+| APK copiado para o nome final antes do verificador | O APK fica no diretório privado de execução até ser verificado. Só depois vai para o staging; o SHA-256 no staging tem de ser igual ao do arquivo verificado e ao relatado pelo verificador (R2-M07, R2-M09) |
+| Saídas `.sha256` e `build-info` não conferidas | Cada escrita é conferida (`|| fail 7`); valores vazios no `build-info` são falha; `SHA256SUMS` de todo o conjunto é gerado e conferido com `sha256sum -c` no staging e de novo depois de publicado |
+| `mkdir` da saída antes da rejeição de caminho interno | A validação vem antes de qualquer escrita. `ANDROID_WORK`, saída, `GRADLE_USER_HOME` e keystore são recusados se caírem no repositório |
+| `inside_repo` falhava com diretório inexistente e symlink | `f1000_phys` usa `realpath -m`, que resolve symlinks e aceita componentes inexistentes (R2-M06; casos: saída por symlink, saída inexistente dentro do repositório, `GRADLE_USER_HOME` inexistente dentro do repositório, `ANDROID_WORK` por symlink) |
+| `repo_state` só comparava texto do status | O snapshot combina `git status --porcelain`, o SHA-256 do **conteúdo** de cada arquivo rastreado ou não ignorado e a presença de `android/`, `build/` e `.godot/exported`. Uma alteração de conteúdo durante o build dá código 6 (R2-M08) |
+| Mistura com execuções anteriores | Política explícita: a saída é sempre um diretório novo. Saída existente, inclusive symlink, é recusada com código 2 sem tocar nela. Padrão: `$ANDROID_WORK/out/<data>-<pid>` |
+| Staging | Diretório `mktemp` (modo 700) ao lado da saída; publicação por `mv -T` (rename atômico no mesmo sistema de arquivos). Em falha, só `logs/` e `RESULTADO.txt` (`RESULTADO=FALHA`) são publicados, nunca um APK (R2-M10). Diretórios temporários removidos ao final |
+| Proveniência | `build-info.txt` registra commit, árvore `limpa` ou `suja` (com a lista em `logs/00-arvore-suja.txt`), SHA-256 do manifesto da fonte (`source-manifest.sha256`, um SHA-256 por arquivo compilado), SHA-256 do Godot, do template, da distribuição e do wrapper, e checksums sobrescritos (vazio no build real) |
+
+Testes: falha do verificador (código 5), verificador sem linha final (5), SHA relatado diferente (7), falha de hash no staging (7), falha de gravação de log (7), repositório alterado (6), falhas do Gradle (4); em cada uma, `RESULTADO=FALHA`, nenhum APK e nenhum resto de staging ou execução.
+
+### 14.4 C03 — robustez do teste em aparelho
+
+| Exigência | Implementação |
+| --- | --- |
+| Não apagar o log global; janela por PID e pacote | Sem `logcat -c`. O horário do aparelho (T0, `date +%s`) é lido antes da abertura; o logcat lido é `logcat -d -v threadtime -b main,system,crash -T T0.000`. Erro fatal conta só no PID novo (`FATAL EXCEPTION`, `Fatal signal`, `SIGSEGV`, `SIGABRT`, `SIGBUS`, `SIGILL`) ou em linhas que citam o pacote (ANR, `Process … has died`, `Process: <pacote>,`, tombstone `>>> <pacote> <<<`). A linha `Godot Engine v4.7.2.stable` tem de vir do PID novo (R2-M12 a R2-M14b) |
+| Status do adb, logs válidos, timeout | Toda chamada ao adb passa por `timeout` (30 s; instalação 300 s) e tem o código conferido. `adb devices` com falha ou travado, e aparelho que não responde a `getprop`, são "ambiente indisponível" (código 3). O logcat precisa sair com 0 e ter linhas no formato threadtime; vazio ou ilegível é "abertura não comprovada" (R2-M17, R2-M19) |
+| Espera positiva | Até `--wait` segundos (padrão 30) por um PID; depois o **mesmo** PID precisa continuar vivo por `--stable` segundos (padrão 10) (R2-M15) |
+| Instalação separada da abertura | Fases com resultado próprio (`FALHA NA INSTALACAO` / `FALHA NA ABERTURA`). A instalação exige código 0 e `Success`, pacote presente e SHA-256 do `base.apk` igual ao do arquivo (aviso se o aparelho não tiver `sha256sum`) |
+| Não confundir processo antigo com novo | `am force-stop` antes da abertura; o script confirma que não resta processo antigo e recusa um PID igual ao antigo ou ambíguo (R2-M16) |
+| Identificadores anonimizados | `evidencia/aparelho.txt` usa um hash curto do serial e `ro.build.display.id` (não o fingerprint); `evidencia/logcat-app.txt` só tem linhas do app. Serial, lista de aparelhos e logcat completo ficam em `privado/`, que não deve ser versionado (R2-M18) |
+
+Testes com adb simulado: log indisponível, log vazio e log fora do formato; `adb devices` com falha e travado; `getprop` sem resposta; instalação recusada, travada e com código ≠ 0 apesar de `Success`; APK instalado diferente; outro app com `FATAL EXCEPTION`, `SIGSEGV` e ANR (aprovado); app com SIGSEGV, `FATAL EXCEPTION` e ANR (reprovado); processo antigo que não encerra; PID antigo; dois PIDs; início tardio dentro do prazo; processo que morre na janela de estabilidade; `pidof` com falha; linha do motor de outro processo; relógio inválido.
+
+**Teste físico: NÃO realizado.** Não há aparelho nem emulador ARM64 neste ambiente (§6). O formato `-T <segundos>.<ms>` do logcat e o uso de `sha256sum` e `pidof` no aparelho seguem a ajuda do logcat e do toybox do Android 10, mas **não foram observados num aparelho real**. A primeira execução física confirma ou ajusta esses pontos.
+
+### 14.5 APK da rodada 2
+
+- Gerado por `build_android_apk.sh` a partir do commit `430e37016cd04af24ebc7497cc6c7411d9ff1277`, árvore limpa.
+- SHA-256 `f337363511cbc87fd2eb55f8060cd91c1b4a6b4ebd0a5ad8637b20d906066292`, 83.933.347 bytes.
+- `verify_android_apk.sh`: CONFORME (minSdk 29, targetSdk 36, só arm64-v8a, nenhuma permissão, paisagem, `gl_compatibility`, páginas de 16 KB, catálogos idênticos, 92 registros lidos do APK).
+- Gradle `BUILD SUCCESSFUL` em 31 s, com a distribuição local conferida.
+- Manifesto da fonte `f451ff85…beb4d`.
+- Logs, `build-info.txt`, `SHA256SUMS` e `RESULTADO.txt` em `evidencias/TEC-001/rodada-2/`. Os arquivos ali são cópias dos publicados; `03-import.log` e `04-export-gradle.log` só tiveram as sequências de cor ANSI removidas, por isso não conferem com o `SHA256SUMS` original. Os demais conferem.
+- O SHA-256 continua mudando a cada build de cópia nova (§7, PROP-03).
+
+### 14.6 Testes, mutações e regressão
+
+- `test_android_tools.sh` com integração e o APK da rodada 2: **37 casos, 349 verificações, 349 aprovadas, 0 falhas** ([log](evidencias/TEC-001/rodada-2/tool-tests.log)). A parte simulada sozinha tem 31 casos e 318 verificações. Shellcheck sem avisos.
+- Mutações da rodada 2: 22 aplicadas, todas detectadas; R2-M05 é equivalente (barrada pela segunda guarda) ([tabela](evidencias/TEC-001/rodada-2/mutacoes-ferramentas.md)).
+- A suíte encontrou um defeito real durante a rodada: um `exit` dentro de um bloco `{ }` encerrava o build sem publicar a falha; foi trocado por um subshell.
+- Regressão `tools/run_tests.sh`: exit 0; 34 arquivos, 220 testes, 220 aprovados, 3.333 asserções; catálogos e PCK com `SUCESSO` ([log](evidencias/TEC-001/rodada-2/regressao-run_tests.log)).
+
+### 14.7 Revisão complementar (REF-001), rodada 2
+
+Recursos lidos como texto em `/root/ccgs-1.3.0-ref`, sem instalar o framework nem executar hooks.
+
+| Recurso | Aplicação | Achados e decisões |
+| --- | --- | --- |
+| `security-audit` (cadeia de suprimentos, exposição de dados, validação de entrada) | Build, setup, diagnóstico e teste em aparelho | Aplicados: conferência das cópias contra TOCTOU; recusa de init scripts no `GRADLE_USER_HOME`; redação das opções da JVM nos logs (o proxy do ambiente aparecia em `Picked up JAVA_TOOL_OPTIONS`); anonimização do serial; recusa de caminhos fora da lista `A-Z a-z 0-9 / . _ -` no `ANDROID_WORK`, que entra na URL `file:` do wrapper. Não aplicado (fora do escopo): conferência do cache de dependências, PROP-06 |
+| `code-review` | Todos os scripts alterados | Corrigidos: `exit` em bloco `{ }`; saída de falha que poderia substituir um diretório criado durante a execução (agora nada é publicado); guarda para caminho de saída vazio. Mantido de propósito: a segunda guarda de saída existente (R2-M05) |
+| `engine-reference/godot` | Exportação Android do 4.7 | O fluxo sem `--install-android-build-template` usa o template já instalado em `android/build` com `android/.build_version` igual à versão do editor, como a documentação oficial 4.7 descreve para builds Gradle; validado pelo build real |
+| `godot-gdscript-specialist` | Não aplicado | Nenhum GDScript criado ou alterado |
+
