@@ -1,6 +1,6 @@
 # DEV-009 — Relatório de entrega: Configurações, preferências e localização
 
-Status: IMPLEMENTADO — aguardando auditoria técnica do ChatGPT | Alvo: v0.1.0 | Data: 08/12/2026
+Status: CORREÇÕES DA AUDITORIA (rodada 1: C01–C03) — aguardando aprovação final do ChatGPT | Alvo: v0.1.0 | Data: 08/12/2026
 Branch: `dev/009-settings` | Base: `main` @ `1cff3aa` (DEV-008 integrado em `b0bf6ae` e especificação DEV-009 em `1cff3aa`) | Executor: Claude
 Contrato técnico: [docs/PREFERENCIAS-E-LOCALIZACAO.md](../PREFERENCIAS-E-LOCALIZACAO.md)
 
@@ -181,3 +181,37 @@ O zip do CCGS 1.3.0 não estava disponível nesta sessão; nenhum arquivo do pac
 | Saves | Pendências do DEV-008 preservadas (R-DEV008-01, 03, 04 e 05) | Conforme DEV-008-AUDITORIA |
 
 Sem APK, sem integração do diagnóstico e sem alteração de parâmetros oficiais, do GDD, de catálogos ou de simulação.
+
+## 10. Correções da auditoria — rodada 1 (C01–C03)
+
+Parecer: [PR nº 43, comentário 7530399496](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/43#issuecomment-7530399496). Base: `64ed51f`. Contrato atualizado em [PREFERENCIAS-E-LOCALIZACAO.md](../PREFERENCIAS-E-LOCALIZACAO.md), revisão 1.1.
+
+| Item | Correção | Teste (oráculo) |
+| --- | --- | --- |
+| **C01** Nenhuma cópia destruída | A gravação não move mais o atual: a cópia de segurança é feita por **cópia conferida** e o commit é a substituição atômica do atual. Um anterior inválido ou de versão desconhecida nunca é sobrescrito. Arquivos inválidos substituídos com confirmação vão para três nomes fixos (`settings.rejected.json`, `.2`, `.3`), nunca sobrescritos; bytes idênticos são reaproveitados; com os três ocupados, a gravação é recusada (`rejected_full`). Uma falha ao guardar remove a cópia parcial que a própria tentativa criou | `test_c01_unknown_previous_is_never_overwritten` (atual válido + anterior desconhecido: bytes intactos); `test_c01_consecutive_authorized_replacements` (quatro substituições autorizadas consecutivas, reaproveitamento e recusa com tudo intacto); `test_c01_failure_while_preserving_keeps_current` (falha ao guardar e no commit: o arquivo desconhecido continua no lugar e o reinício avisa `unknown_version`); tabela de falhas injetadas refeita para o protocolo novo (10 operações, o atual sempre intacto) |
+| **C01** Estado no reinício | Atual ausente com anterior inválido ou desconhecido guardado → estado `preserved` (padrões, com aviso), nunca `missing` | idem (primeiro teste) |
+| **C02** Resultado da tentativa atual | `_settings_apply` decide pelo resultado desta tentativa (`indeterminate` do próprio resultado), não pela incerteza anterior. O coordenador guarda a gravação pendente e tenta comprová-la por releitura antes da tentativa nova. Falha antes do commit mantém o rascunho novo, mostra o erro dela e, se a anterior não foi comprovada, também o aviso da incerteza | `test_c02_indeterminate_then_precommit_failure_keeps_new_draft`: A indeterminada → edição B com falha antes do commit (mídia falhando e mídia de volta) → nova tentativa grava B |
+| **C03** Só nesta sessão na rota real | Com o armazenamento de produção presente, mas inacessível, a falha de acesso oferece "Aplicar só nesta sessão", com confirmação. Não é oferecido para as recusas que pedem outra decisão. Os avisos do arquivo (versão desconhecida, recuperado) e a incerteza continuam visíveis, e gravar depois pede as mesmas confirmações | `test_c03_storage_failure_offers_session_only_apply` (pasta, escrita e rename negados; cinco slots com bytes idênticos); `test_c03_session_only_never_masks_unknown_version` |
+| **C03** `_current_kind` atualizado | A situação do arquivo é relida depois de cada falha antes do commit, para que a confirmação de substituição nunca fique obsoleta | `test_c03_file_state_refreshed_after_failure` (arquivo surge por fora: a primeira tentativa recusa, a segunda pede confirmação e grava guardando o arquivo) |
+
+**Testes:** 461/461 (os 454 anteriores + 7 novos), 10.044 asserções. T02 passou a 10 testes / 135 asserções e T03 a 12 / 91. Regressão oficial (`tools/run_tests.sh`): SUCESSO em todas as etapas, com o controle negativo do PCK falhando pelo motivo esperado.
+
+**Mutações dirigidas às correções: 11 de 11 detectadas.**
+
+| ID | Mutação | Detectada por |
+| --- | --- | --- |
+| MR1 | Sobrescreve o anterior desconhecido | C01 anterior |
+| MR2 | Sobrescreve um nome de cópia ocupado | C01 consecutivas |
+| MR3 | Sem reaproveitar bytes idênticos | C01 consecutivas |
+| MR4 | Cópia parcial ocupa o nome | C01 falha ao guardar |
+| MR5 | Estado `missing` com arquivo guardado | C01 anterior |
+| MR6 | Decide pela incerteza anterior (`prefs.indeterminate`) | C02 |
+| MR7 | Sem reconciliar a pendência | C02 |
+| MR8 | Falha antes do commit apaga a incerteza | C02 |
+| MR9 | Nunca oferece "só nesta sessão" | C03 (2 testes) |
+| MR10 | Aplicar na sessão esconde o aviso do arquivo | C03 versão desconhecida |
+| MR11 | Sem reler a situação depois da falha | C03 situação relida (o primeiro conjunto de testes não detectou; o teste foi acrescentado) |
+
+**Capturas:** só a DEV-009-04 (falha ao gravar) foi refeita, porque agora mostra "Aplicar só nesta sessão"; as demais telas não mudaram.
+
+As 24 mutações da entrega original continuam válidas. A M9 cobre o caso persistente, que a correção C02 preservou.

@@ -1,6 +1,6 @@
 # Preferências e localização (DEV-009)
 
-Revisão 1.0 | 08/12/2026 | Contrato técnico das preferências do aplicativo, do arquivo de preferências e da localização pt-BR/en. A especificação é [entregas/DEV-009.md](entregas/DEV-009.md). Em caso de divergência, ela e o GDD prevalecem.
+Revisão 1.1 | 08/12/2026 (1.1: correções C01–C03 da auditoria) | Contrato técnico das preferências do aplicativo, do arquivo de preferências e da localização pt-BR/en. A especificação é [entregas/DEV-009.md](entregas/DEV-009.md). Em caso de divergência, ela e o GDD prevalecem.
 
 ## 1. Preferências
 
@@ -40,8 +40,8 @@ Valem para o aplicativo inteiro, não para uma carreira. Não decidem regra de j
 | --- | --- |
 | `settings.json` | Atual |
 | `settings.prev.json` | Cópia anterior válida, usada na recuperação |
-| `settings.tmp` | Temporário da gravação |
-| `settings.rejected.json` | Arquivo inválido ou de versão desconhecida, guardado ao ser substituído com confirmação |
+| `settings.tmp`, `settings.prev.tmp` | Temporários da gravação e da cópia anterior |
+| `settings.rejected.json`, `settings.rejected.2.json`, `settings.rejected.3.json` | Arquivos inválidos ou de versão desconhecida, guardados (copiados e conferidos) ao serem substituídos com confirmação. Nunca são sobrescritos; bytes idênticos já guardados são reaproveitados; com os três nomes ocupados, a gravação é recusada (`rejected_full`) em vez de apagar algo |
 
 **Formato físico v1.** O arquivo é JSON canônico, só com ASCII:
 
@@ -77,20 +77,23 @@ O formato é JSON, e não um formato próprio, porque já existe um decodificado
 | `corrupt` | Atual inválido, sem anterior válido | Padrões, com aviso |
 | `unknown_version` | `schemaVersion` inteiro diferente de 1 | Padrões, com aviso |
 | `io_error` | Leitura falhou | Padrões, com aviso |
+| `preserved` | Atual ausente, anterior inválido ou desconhecido mantido | Padrões, com aviso (nunca `missing` com um arquivo guardado) |
 
-O arquivo inválido ou de versão desconhecida nunca é apagado nem sobrescrito em silêncio. Para gravar com ele presente, o jogador precisa confirmar ("Guardar cópia e gravar" ou "Restaurar padrões"). Ele é movido para `settings.rejected.json`, não apagado.
+O arquivo inválido ou de versão desconhecida nunca é apagado nem sobrescrito em silêncio. Para gravar com ele presente, o jogador precisa confirmar ("Guardar cópia e gravar" ou "Restaurar padrões"). Os bytes dele são copiados e conferidos num nome livre de `settings.rejected*.json` antes do commit.
 
-**Gravação** (`save_prefs`):
+**Gravação** (`save_prefs`, revisada em C01):
 
 1. Grava o temporário, com flush e close.
 2. Relê e valida o temporário.
-3. O atual válido vira o anterior.
-4. **Commit:** `rename(temporário, atual)`.
+3. Faz a cópia de segurança **sem tirar o atual do lugar**:
+   - atual válido: copiado para `settings.prev.tmp`, conferido e renomeado para `settings.prev.json`, só se o anterior estiver ausente ou for válido. Um anterior inválido ou de versão desconhecida é preservado, e não se faz cópia nova;
+   - atual inválido (com confirmação): bytes copiados e conferidos num nome livre de `settings.rejected*.json`.
+4. **Commit:** `rename(temporário, atual)`, uma substituição atômica, sem janela com o atual ausente.
 5. Relê o atual.
 
 | Resultado | Situação |
 | --- | --- |
-| Falha antes do commit | `indeterminate: false`; os arquivos confirmados continuam valendo e o temporário é removido |
+| Falha antes do commit | `indeterminate: false`; o atual continua no lugar, intacto, e os temporários e cópias parciais criados na tentativa são removidos |
 | Falha na releitura final | `commit_unverified`, `indeterminate: true`; o coordenador relê e, se o arquivo confere, conta como sucesso |
 
 O motor não expõe fsync, então não há garantia contra perda de energia (pendência física do DEV-010). Abrir, fechar, cancelar, trocar de idioma ou aplicar preferências nunca grava save de carreira.
@@ -107,8 +110,11 @@ A tela edita um **rascunho**; nada vale até "Aplicar":
 | Aplicar com sucesso | Passa a valer e fica gravado |
 | Falha antes do commit | Nada muda, valem as anteriores. O motivo aparece traduzido e o rascunho fica na tela para tentar de novo |
 | Gravação indeterminada | As preferências passam a valer na sessão, com o aviso de que a gravação não foi confirmada; "Aplicar" fica ativo para gravar de novo |
+| Nova tentativa depois de indeterminado (C02) | Primeiro relê o arquivo para comprovar a gravação anterior. O resultado da tentativa **atual** decide: se ela falha antes do commit, o rascunho novo fica na tela, com o erro dela e, se ainda não comprovada, o aviso da incerteza anterior |
 | Sem armazenamento | "Aplicar sem gravar" após confirmação. O aviso diz que vale só até fechar o aplicativo |
+| Falha de acesso ao armazenamento (C03) | Com o armazenamento de produção presente, mas inacessível, aparece "Aplicar só nesta sessão", com confirmação. Não aparece para as recusas que pedem outra decisão (arquivo inválido sem confirmação, cópias guardadas cheias). Aplicar assim não apaga os avisos do arquivo (versão desconhecida, recuperado) nem uma incerteza anterior, e gravar depois continua pedindo as mesmas confirmações |
 | Restaurar padrões | Pede confirmação e aplica. Nunca exclui carreira; vale como autorização para guardar e substituir um arquivo inválido |
+| Situação do arquivo | Relida depois de cada falha antes do commit, para que a confirmação de substituição nunca fique obsoleta |
 
 **Reconstrução:** idioma e tamanho do texto refazem só a apresentação da rota atual, preservando foco e rolagem. Os modais abertos são invalidados. Sessão, slot, rascunho da criação, sequência e RNG não são tocados.
 

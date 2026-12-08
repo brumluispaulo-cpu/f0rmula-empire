@@ -148,9 +148,9 @@ func test_indeterminate_write_is_explicit(t) -> void:
 		await _press(h, fx.app.screen.buttons["textSize|small"])
 		var base: int = pfs.count("read")
 		if persistent:
-			pfs.fail_from = ["read", base + 3]  # conferência final e a releitura de reconciliação
+			pfs.fail_from = ["read", base + 5]  # conferência final e a releitura de reconciliação
 		else:
-			pfs.fail_on = ["read", base + 3]  # só a conferência final
+			pfs.fail_on = ["read", base + 5]  # só a conferência final (5ª leitura, ver T02)
 		await _press(h, fx.app.screen.apply_button)
 		pfs.fail_on = []
 		pfs.fail_from = []
@@ -258,5 +258,141 @@ func test_indeterminate_save_requires_confirmation_even_if_equal(t) -> void:
 	await h.settle(2)
 	t.is_true(fx.app.dialog.is_open() and fx.quit_calls == 0, "sair pede confirmação")
 	t.is_true(fx.app.saves.status(fx.app.session)["text"].contains("Não foi possível confirmar"), "estado indeterminado visível")
+	h.dispose()
+	SF.wipe(root)
+
+
+# --- Auditoria, rodada 1: C02 e C03 --------------------------------------
+
+func _career_bytes(root: String) -> Dictionary:
+	var out := {}
+	for i in 5:
+		var d := "%s/slot_%d" % [root, i + 1]
+		if DirAccess.dir_exists_absolute(d):
+			for f in DirAccess.get_files_at(d):
+				out["%d/%s" % [i + 1, f]] = SF.read_bytes(d.path_join(f))
+	return out
+
+
+func test_c02_indeterminate_then_precommit_failure_keeps_new_draft(t) -> void:
+	for media_back in [false, true]:
+		var root := SF.new_root()
+		var pfs := Faulty.new()
+		var store := Store.new(pfs, root + "/preferences")
+		store.save_prefs(Prefs.defaults())
+		var o: Array = await Fx.open_with_prefs(store, Spy.new())
+		var h = o[0]
+		var fx = o[1]
+		var app = fx.app
+		var label := "mídia de volta" if media_back else "mídia falhando"
+		await _open_settings(h, fx)
+		await _press(h, app.screen.buttons["textSize|small"])  # A
+		pfs.fail_from = ["read", pfs.count("read") + 5]
+		await _press(h, app.screen.apply_button)
+		t.is_true(app.prefs.indeterminate, "%s: A indeterminada" % label)
+		if media_back:
+			pfs.fail_from = []
+		pfs.deny = ["write"]
+		await _press(h, app.screen.buttons["maxFps|60"])  # B
+		await _press(h, app.screen.apply_button)
+		var s = app.screen
+		t.eq([s.draft["maxFps"], s.draft["textSize"], s.is_edited()], [60, "small", true], "%s: rascunho B preservado" % label)
+		t.eq(app.prefs.confirmed["maxFps"], 30, "%s: B não aplicada" % label)
+		t.is_true(_status_text(s).contains("Não foi possível gravar as preferências"), "%s: erro de B visível" % label)
+		t.eq(app.prefs.indeterminate, not media_back, "%s: incerteza de A só some com prova" % label)
+		t.eq(_status_text(s).contains("Não foi possível confirmar"), not media_back, "%s: aviso de A coerente" % label)
+		pfs.deny = []
+		pfs.fail_from = []
+		await _press(h, app.screen.apply_button)
+		t.is_false(app.prefs.indeterminate or not app.prefs.last_error.is_empty(), "%s: nova tentativa grava B" % label)
+		t.eq(Store.new(Faulty.new(), root + "/preferences").load_prefs()["prefs"]["maxFps"], 60, "%s: arquivo com B" % label)
+		h.dispose()
+		SF.wipe(root)
+
+
+func test_c03_storage_failure_offers_session_only_apply(t) -> void:
+	var root := SF.new_root()
+	var saves = SF.store(root)
+	for i in 5:
+		saves.write_snapshot("slot:%d" % (i + 1), SF.draft_snapshot(7700 + i, "Carreira %d" % i))
+	var careers := _career_bytes(root)
+	var pfs := Faulty.new()
+	pfs.deny = ["make_dir", "write", "rename"]  # armazenamento real inacessível
+	var spy := Spy.new()
+	var o: Array = await Fx.open_with_prefs(Store.new(pfs, root + "/preferences"), spy, Vector2i(1280, 720),
+			Fx.Tokens.Profile.NORMAL, null, SF.store(root))
+	var h = o[0]
+	var fx = o[1]
+	var app = fx.app
+	await _open_settings(h, fx)
+	t.eq(app.screen.temporary_button, null, "sem falha: nenhuma opção só de sessão")
+	await _press(h, app.screen.buttons["language|en"])
+	await _press(h, app.screen.apply_button)
+	t.eq(app.prefs.confirmed["language"], "pt_BR", "falha de acesso: nada aplicado em silêncio")
+	t.is_true(app.screen.temporary_button != null, "opção explícita de aplicar só nesta sessão")
+	await _press(h, app.screen.temporary_button)
+	t.is_true(app.dialog.is_open() and app.dialog.message_label.text.contains("sem serem gravadas"), "pede confirmação")
+	app.dialog.confirm_button.activated.emit()
+	await h.settle(3)
+	t.eq([app.prefs.confirmed["language"], app.prefs.temporary, spy.last()["language"]], ["en", true, "en"], "aplicado só na sessão")
+	t.is_true(_status_text(app.screen).contains("this session only"), "aviso de que não foi gravado")
+	t.eq(_career_bytes(root), careers, "cinco slots de carreira com bytes idênticos")
+	h.dispose()
+	SF.wipe(root)
+
+
+func test_c03_session_only_never_masks_unknown_version(t) -> void:
+	var root := SF.new_root()
+	var dir := root + "/preferences"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var future: PackedByteArray = (Store.encode(Prefs.defaults()).value as PackedByteArray).get_string_from_ascii() \
+			.replace("\"schemaVersion\": 1", "\"schemaVersion\": 4").to_ascii_buffer()
+	SF.write_bytes(dir + "/settings.json", future)
+	var pfs := Faulty.new()
+	var o: Array = await Fx.open_with_prefs(Store.new(pfs, dir), Spy.new())
+	var h = o[0]
+	var fx = o[1]
+	var app = fx.app
+	await _open_settings(h, fx)
+	await _press(h, app.screen.buttons["maxFps|60"])
+	await _press(h, app.screen.apply_button)
+	t.is_true(app.dialog.is_open(), "versão desconhecida: confirmação de substituição primeiro")
+	pfs.deny = ["write"]
+	app.dialog.confirm_button.activated.emit()
+	await h.settle(3)
+	t.is_true(app.screen.temporary_button != null, "substituição falhou: opção só de sessão")
+	await _press(h, app.screen.temporary_button)
+	app.dialog.confirm_button.activated.emit()
+	await h.settle(3)
+	var text := _status_text(app.screen)
+	t.is_true(text.contains("só nesta sessão") and text.contains("outra versão do jogo"), "aviso do arquivo continua visível: %s" % text)
+	t.is_true(app.prefs.needs_replace_confirmation(), "gravar depois ainda pede confirmação")
+	t.eq(SF.read_bytes(dir + "/settings.json"), future, "arquivo desconhecido intacto")
+	pfs.deny = []
+	h.dispose()
+	SF.wipe(root)
+
+
+func test_c03_file_state_refreshed_after_failure(t) -> void:
+	var root := SF.new_root()
+	var dir := root + "/preferences"
+	var o: Array = await Fx.open_with_prefs(Store.new(Faulty.new(), dir), Spy.new())
+	var h = o[0]
+	var fx = o[1]
+	var app = fx.app
+	await _open_settings(h, fx)
+	DirAccess.make_dir_recursive_absolute(dir)
+	SF.write_bytes(dir + "/settings.json", "{fora".to_ascii_buffer())  # surge por fora depois da abertura
+	await _press(h, app.screen.buttons["maxFps|60"])
+	await _press(h, app.screen.apply_button)
+	t.is_false(app.dialog.is_open(), "situação antiga: tenta gravar e o arquivo recusa")
+	t.is_true(_status_text(app.screen).contains("precisa da sua confirmação"), "motivo traduzido: %s" % _status_text(app.screen))
+	t.eq(app.screen.temporary_button, null, "recusa que pede decisão não oferece 'só nesta sessão'")
+	await _press(h, app.screen.apply_button)
+	t.is_true(app.dialog.is_open(), "situação relida: agora pede a confirmação de substituição")
+	app.dialog.confirm_button.activated.emit()
+	await h.settle(3)
+	t.eq([app.prefs.confirmed["maxFps"], SF.read_bytes(dir + "/settings.rejected.json")], [60, "{fora".to_ascii_buffer()],
+			"gravado com o arquivo de fora guardado")
 	h.dispose()
 	SF.wipe(root)

@@ -310,8 +310,13 @@ func _build_screen(route: int) -> Control:
 			return sl
 		Router.Route.SETTINGS:
 			var se := Settings.new()
-			se.setup(prefs.confirmed, _settings_draft, _settings_status(), prefs.indeterminate)
+			se.setup(prefs.confirmed, _settings_draft, _settings_status(), prefs.indeterminate,
+					prefs.available() and prefs.offers_temporary())
 			se.apply_requested.connect(_settings_apply_requested)
+			se.temporary_requested.connect(func(d: Dictionary) -> void:
+				if not dialog.is_open() and router.current == Router.Route.SETTINGS:
+					_open_dialog_text("settings_temp", Text.t("settings.temp_title"), Text.t("settings.temp_failed_message"),
+							Text.t("settings.temp_confirm"), {"draft": d}))
 			se.reset_requested.connect(func() -> void:
 				_open_dialog("settings_reset", "settings.reset_title", "settings.reset_message", "settings.reset_confirm"))
 			se.back_requested.connect(_settings_back)
@@ -678,15 +683,12 @@ func _screen_error(text: String) -> void:
 # --- DEV-009: configurações --------------------------------------------------
 
 ## Linhas de situação da tela: [{text, status}]. Motivos sempre traduzidos.
+## A falha da última tentativa aparece junto de uma incerteza anterior (C02).
 func _settings_status() -> Array:
-	var key := prefs.status_key()
-	var level := "warning"
-	if key == "settings.state_saved":
-		level = "success"
-	elif key == "settings.state_defaults":
-		level = "neutral"
-	var lines: Array = [{"text": Text.t(key), "status": level}]
-	if not prefs.last_error.is_empty() and not prefs.indeterminate:
+	var lines: Array = []
+	for e: Dictionary in prefs.status_entries():
+		lines.append({"text": Text.t(e["key"]), "status": e["level"]})
+	if not prefs.last_error.is_empty():
 		lines.append({"text": Text.t("settings.state_failed") % Text.reason(prefs.last_error), "status": "critical"})
 	return lines
 
@@ -705,10 +707,11 @@ func _settings_apply_requested(draft: Dictionary) -> void:
 
 
 ## Grava e aplica. Falha antes do commit: nada muda e o rascunho continua na
-## tela. Sucesso ou indeterminado: as preferências passam a valer.
+## tela. Sucesso ou indeterminado DESTA tentativa: as preferências passam a
+## valer (C02: uma incerteza anterior não decide pelo resultado atual).
 func _settings_apply(draft: Dictionary, replace_invalid: bool) -> void:
 	var r := prefs.apply(draft, replace_invalid)
-	var applied := r.is_ok or prefs.indeterminate
+	var applied: bool = r.is_ok or r.context.get("indeterminate") == true
 	if not applied:
 		_settings_draft = draft.duplicate()
 	_settings_after_apply(applied)

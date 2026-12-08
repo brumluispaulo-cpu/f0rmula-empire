@@ -27,6 +27,8 @@ var last_error := ""
 var indeterminate := false
 var temporary := false
 var _current_kind := "missing"
+## Preferências da gravação incerta ainda não comprovada (C02).
+var _pending: Dictionary = {}
 
 
 func _init(pref_store = null) -> void:
@@ -61,6 +63,8 @@ func apply(draft: Dictionary, replace_invalid: bool = false) -> Result:
 		return v
 	if store == null:
 		return Result.failure(Result.INVALID_STATE, {"reason": "storage_unavailable", "indeterminate": false})
+	if indeterminate:
+		_reconcile_pending()  # C02: tenta comprovar a gravação incerta anterior
 	if needs_replace_confirmation() and not replace_invalid:
 		return Result.failure(Result.INVALID_STATE, {"reason": "invalid_file_present", "indeterminate": false})
 	var r: Result = store.save_prefs(v.value, replace_invalid)
@@ -74,17 +78,54 @@ func apply(draft: Dictionary, replace_invalid: bool = false) -> Result:
 		_current_kind = "ok"
 		last_error = ""
 		indeterminate = false
+		_pending = {}
 		temporary = false
 		return Result.success(confirmed.duplicate())
 	last_error = str(r.context.get("reason", ""))
 	if r.context.get("indeterminate") == true:
 		confirmed = v.value  # pode ter sido publicado: vale na sessão, sem prometer gravação
 		indeterminate = true
+		_pending = v.value.duplicate()
 		temporary = false
+	else:
+		# C02: falha ANTES do commit desta tentativa. As preferências efetivas e
+		# uma incerteza anterior ficam como estavam; só a situação do arquivo é
+		# relida (C01/C03: nunca confirmação obsoleta).
+		_refresh_file_state()
 	return r
 
 
-## Sem armazenamento: vale só nesta sessão.
+## Gravação incerta anterior: a releitura do arquivo a comprova ou não.
+func _reconcile_pending() -> void:
+	if _pending.is_empty():
+		return
+	var check: Dictionary = store.load_prefs()
+	if check["state"] == "ok" and Prefs.equals(check["prefs"], _pending):
+		indeterminate = false
+		_pending = {}
+		file_state = "ok"
+		_current_kind = "ok"
+
+
+## Relê só a situação do arquivo (estado e tipo do atual), sem trocar as
+## preferências efetivas.
+func _refresh_file_state() -> void:
+	var r: Dictionary = store.load_prefs()
+	file_state = r["state"]
+	_current_kind = r["currentKind"]
+
+
+## C03: depois de uma falha de acesso ao armazenamento, o jogador pode aplicar
+## só nesta sessão (com confirmação). Não vale para recusas que pedem outra
+## decisão (arquivo inválido sem confirmação, cópias guardadas cheias).
+func offers_temporary() -> bool:
+	if store == null:
+		return true
+	return not last_error.is_empty() and not last_error in ["invalid_file_present", "rejected_full"]
+
+
+## Sem armazenamento (ou após falha de acesso): vale só nesta sessão. Não
+## apaga avisos de arquivo nem uma incerteza anterior.
 func apply_temporary(draft: Dictionary) -> Result:
 	var v := Prefs.validate(draft)
 	if not v.is_ok:
@@ -95,17 +136,23 @@ func apply_temporary(draft: Dictionary) -> Result:
 	return Result.success(confirmed.duplicate())
 
 
-## Chave de texto da situação atual (apresentação na tela).
-func status_key() -> String:
+## Situação para a tela: [{key, level}] na ordem de importância. A falha da
+## última tentativa vem à parte (`last_error`).
+func status_entries() -> Array:
+	var out: Array = []
 	if indeterminate:
-		return "settings.state_indeterminate"
+		out.append({"key": "settings.state_indeterminate", "level": "warning"})
 	if temporary:
-		return "settings.state_temporary"
+		out.append({"key": "settings.state_temporary", "level": "warning"})
 	match file_state:
 		"ok":
-			return "settings.state_saved"
+			if not temporary and not indeterminate:
+				out.append({"key": "settings.state_saved", "level": "success"})
 		"missing":
-			return "settings.state_defaults"
-		"recovered", "corrupt", "unknown_version", "io_error":
-			return "settings.file_" + file_state
-	return "settings.storage_unavailable"
+			if not temporary:
+				out.append({"key": "settings.state_defaults", "level": "neutral"})
+		"recovered", "corrupt", "unknown_version", "io_error", "preserved":
+			out.append({"key": "settings.file_" + file_state, "level": "warning"})
+		_:
+			out.append({"key": "settings.storage_unavailable", "level": "warning"})
+	return out

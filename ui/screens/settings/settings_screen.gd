@@ -15,6 +15,8 @@ extends Control
 signal apply_requested(draft: Dictionary)
 signal reset_requested
 signal back_requested
+## C03: aplicar só nesta sessão depois de uma falha de acesso ao armazenamento.
+signal temporary_requested(draft: Dictionary)
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
@@ -37,18 +39,23 @@ var volume_labels: Dictionary = {}
 var apply_button: UiButton
 var reset_button: UiButton
 var back_button: UiButton
+var temporary_button: UiButton = null
 var edited_badge: UiBadge
 var status_badges: Array = []
 var _status_lines: Array = []
 var _reapply := false
+var _offer_temporary := false
 var _insets: Dictionary = {}
 
 
 ## confirmed: preferências efetivas; edit: rascunho a restaurar (ou {} =
 ## igual às efetivas); status_lines: [{text, status}]; reapply: "Aplicar"
-## ativo mesmo sem alterações (gravação anterior não confirmada).
-func setup(confirmed_prefs: Dictionary, edit: Dictionary, status_lines: Array, reapply: bool = false) -> void:
+## ativo mesmo sem alterações (gravação anterior não confirmada);
+## offer_temporary: mostra "Aplicar só nesta sessão" (falha de armazenamento).
+func setup(confirmed_prefs: Dictionary, edit: Dictionary, status_lines: Array, reapply: bool = false,
+		offer_temporary: bool = false) -> void:
 	_reapply = reapply
+	_offer_temporary = offer_temporary
 	confirmed = confirmed_prefs.duplicate()
 	draft = (edit if not edit.is_empty() else confirmed_prefs).duplicate()
 	_status_lines = status_lines.duplicate(true)
@@ -72,7 +79,8 @@ func focus_first() -> void:
 
 ## Foco depois de reconstruir (ex.: troca de idioma): o mesmo controle.
 func focus_key(key: String) -> void:
-	var target: UiButton = buttons.get(key, {"apply": apply_button, "reset": reset_button, "back": back_button}.get(key))
+	var target: UiButton = buttons.get(key, {"apply": apply_button, "temporary": temporary_button, "reset": reset_button,
+			"back": back_button}.get(key))
 	if target == null:
 		focus_first()
 	elif target.disabled:
@@ -86,7 +94,7 @@ func focused_key() -> String:
 	for k: String in buttons:
 		if (buttons[k] as UiButton).button.has_focus():
 			return k
-	for pair in [["apply", apply_button], ["reset", reset_button], ["back", back_button]]:
+	for pair in [["apply", apply_button], ["temporary", temporary_button], ["reset", reset_button], ["back", back_button]]:
 		if pair[1] != null and (pair[1] as UiButton).button.has_focus():
 			return pair[0]
 	return ""
@@ -153,6 +161,10 @@ func _build() -> void:
 	apply_button = _footer_button("settings.apply", UiButton.Variant.PRIMARY, func() -> void: apply_requested.emit(draft.duplicate()))
 	apply_button.disabled = not (is_edited() or _reapply)
 	apply_button.disabled_reason = Text.t("settings.apply_none") if apply_button.disabled else ""
+	temporary_button = null
+	if _offer_temporary:
+		temporary_button = _footer_button("settings.apply_temporary", UiButton.Variant.SECONDARY,
+				func() -> void: temporary_requested.emit(draft.duplicate()))
 	reset_button = _footer_button("settings.reset", UiButton.Variant.SECONDARY, func() -> void: reset_requested.emit())
 	back_button = _footer_button("settings.back", UiButton.Variant.SECONDARY, func() -> void: back_requested.emit())
 	if not _insets.is_empty():

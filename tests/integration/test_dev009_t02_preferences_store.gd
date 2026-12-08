@@ -134,15 +134,21 @@ func test_corrupt_and_unknown_files_are_preserved(t) -> void:
 
 
 func test_injected_failures_precommit_and_indeterminate(t) -> void:
-	# Leituras de uma gravação com arquivo atual: atual (1), temporário (2), conferência final (3).
+	# Gravação com atual válido e sem anterior (C01): leituras = atual (1),
+	# temporário (2), atual em bytes para a cópia (3), conferência da cópia
+	# (4), conferência final (5); escritas = temporário (1), cópia (2);
+	# renames = cópia -> anterior (1), temporário -> atual [COMMIT] (2).
 	var cases := [
 		["make_dir", 1, "dir_unavailable", false],
 		["write", 1, "write_failed", false],
 		["read", 1, "current_unreadable", false],
 		["read", 2, "verify_failed", false],
+		["read", 3, "current_unreadable", false],
+		["write", 2, "backup_failed", false],
+		["read", 4, "backup_failed", false],
 		["rename", 1, "backup_failed", false],
 		["rename", 2, "commit_failed", false],
-		["read", 3, "commit_unverified", true],
+		["read", 5, "commit_unverified", true],
 	]
 	for c in cases:
 		var root := SF.new_root()
@@ -157,13 +163,16 @@ func test_injected_failures_precommit_and_indeterminate(t) -> void:
 		fs.fail_on = []
 		var label := "%s nº %d" % [c[0], c[1]]
 		t.eq([r.is_ok, r.context.get("reason"), r.context.get("indeterminate")], [false, c[2], c[3]], "%s: %s" % [label, c[2]])
-		t.is_false(FileAccess.file_exists(dir + "/settings.tmp"), "%s: temporário removido" % label)
+		t.is_false(FileAccess.file_exists(dir + "/settings.tmp") or FileAccess.file_exists(dir + "/settings.prev.tmp"),
+				"%s: temporários removidos" % label)
+		if not c[3]:
+			t.eq(Store.decode(SF.read_bytes(dir + "/settings.json"))["prefs"], Prefs.defaults(), "%s: atual intacto no lugar" % label)
 		var after: Dictionary = Store.new(Faulty.new(), dir).load_prefs()
 		if c[3]:
 			t.eq(after["prefs"], custom(), "%s: releitura resolve (novo publicado)" % label)
 		else:
 			t.eq(after["prefs"], Prefs.defaults(), "%s: valem as anteriores" % label)
-			t.is_true(after["state"] in ["ok", "recovered"], "%s: estado %s" % [label, after["state"]])
+			t.eq(after["state"], "ok", "%s: estado ok (o atual nunca sai do lugar)" % label)
 		SF.wipe(root)
 
 
@@ -195,3 +204,68 @@ func test_isolated_from_career_saves(t) -> void:
 	st.save_prefs(Prefs.defaults(), true)
 	t.eq(_career_files(root), careers, "cinco slots com bytes idênticos depois de gravar, corromper e restaurar preferências")
 	SF.wipe(root)
+
+
+# --- Auditoria, rodada 1: C01 (nenhuma cópia guardada é destruída) ---------
+
+static func _future_bytes() -> PackedByteArray:
+	return CANONICAL.replace("\"schemaVersion\": 1", "\"schemaVersion\": 9").to_ascii_buffer()
+
+
+func test_c01_unknown_previous_is_never_overwritten(t) -> void:
+	var root := SF.new_root()
+	var dir := root + "/preferences"
+	var st := Store.new(Faulty.new(), dir)
+	st.save_prefs(Prefs.defaults())
+	SF.write_bytes(dir + "/settings.prev.json", _future_bytes())
+	t.ok(st.save_prefs(custom()), "atual válido + anterior desconhecido: grava")
+	t.eq(SF.read_bytes(dir + "/settings.prev.json"), _future_bytes(), "anterior de versão desconhecida intacto")
+	t.eq(st.load_prefs()["prefs"], custom(), "novo valor publicado")
+	DirAccess.remove_absolute(dir + "/settings.json")
+	var r: Dictionary = st.load_prefs()
+	t.eq([r["state"], r["prefs"]], ["preserved", Prefs.defaults()], "sem atual e com anterior guardado: não diz 'missing'")
+	SF.wipe(root)
+
+
+func test_c01_consecutive_authorized_replacements(t) -> void:
+	var root := SF.new_root()
+	var dir := root + "/preferences"
+	var st := Store.new(Faulty.new(), dir)
+	DirAccess.make_dir_recursive_absolute(dir)
+	var junk := ["{x".to_ascii_buffer(), _future_bytes(), "{x".to_ascii_buffer(), "{z".to_ascii_buffer()]
+	for b: PackedByteArray in junk:
+		SF.write_bytes(dir + "/settings.json", b)
+		t.ok(st.save_prefs(custom(), true), "substituição autorizada de %d bytes" % b.size())
+	t.eq([SF.read_bytes(dir + "/settings.rejected.json"), SF.read_bytes(dir + "/settings.rejected.2.json"),
+			SF.read_bytes(dir + "/settings.rejected.3.json")], [junk[0], junk[1], junk[3]],
+			"cada arquivo diferente guardado num nome livre; bytes repetidos reaproveitados")
+	var last := "{w".to_ascii_buffer()
+	SF.write_bytes(dir + "/settings.json", last)
+	var before := _files(dir)
+	var r: Result = st.save_prefs(Prefs.defaults(), true)
+	t.eq([r.is_ok, r.context.get("reason")], [false, "rejected_full"], "nomes cheios: recusa em vez de sobrescrever")
+	t.eq(_files(dir), before, "nada alterado na recusa")
+	SF.wipe(root)
+
+
+func test_c01_failure_while_preserving_keeps_current(t) -> void:
+	for c in [["write", 2, "preserve_failed"], ["rename", 1, "commit_failed"]]:
+		var root := SF.new_root()
+		var dir := root + "/preferences"
+		DirAccess.make_dir_recursive_absolute(dir)
+		SF.write_bytes(dir + "/settings.json", _future_bytes())
+		var fs := Faulty.new()
+		var st := Store.new(fs, dir)
+		fs.fail_on = [c[0], c[1]]
+		fs.partial_write = c[0] == "write"
+		var r: Result = st.save_prefs(custom(), true)
+		fs.fail_on = []
+		var label := "%s nº %d" % [c[0], c[1]]
+		t.eq([r.is_ok, r.context.get("reason"), r.context.get("indeterminate")], [false, c[2], false], "%s: falha antes do commit" % label)
+		t.eq(SF.read_bytes(dir + "/settings.json"), _future_bytes(), "%s: arquivo desconhecido continua no lugar" % label)
+		var copy_ok := not FileAccess.file_exists(dir + "/settings.rejected.json") \
+				or SF.read_bytes(dir + "/settings.rejected.json") == _future_bytes()
+		t.is_true(copy_ok, "%s: nenhuma cópia parcial ocupa o nome" % label)
+		var restart: Dictionary = Store.new(Faulty.new(), dir).load_prefs()
+		t.eq([restart["state"], restart["prefs"]], ["unknown_version", Prefs.defaults()], "%s: reinício com aviso coerente" % label)
+		SF.wipe(root)
