@@ -1,0 +1,57 @@
+[android-doctor] OK       comando bash: /usr/local/bin/bash
+[android-doctor] OK       comando tar: /usr/local/bin/tar
+[android-doctor] OK       comando unzip: /usr/local/bin/unzip
+[android-doctor] OK       comando zip: /usr/bin/zip
+[android-doctor] OK       comando sha256sum: /usr/bin/sha256sum
+[android-doctor] OK       comando timeout: /usr/bin/timeout
+[android-doctor] OK       comando awk: /usr/bin/awk
+[android-doctor] OK       comando sed: /usr/bin/sed
+[android-doctor] OK       comando grep: /usr/bin/grep
+[android-doctor] OK       comando realpath: /usr/bin/realpath
+[android-doctor] OK       godot: 4.7.2.stable.official.ed1daf0bf (/root/godot/Godot_v4.7.2-stable_linux.x86_64, cópia conferida executada)
+[android-doctor] FALTA    templates version.txt: ausente ou diferente de 4.7.2.stable em /root/.local/share/godot/export_templates/4.7.2.stable
+[android-doctor] FALTA    template android_source.zip: ausente: /root/.local/share/godot/export_templates/4.7.2.stable/android_source.zip
+[android-doctor] FALTA    template android_debug.apk: ausente: /root/.local/share/godot/export_templates/4.7.2.stable/android_debug.apk
+[android-doctor] OK       integridade godot: SHA-256 8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e
+[android-doctor] FALTA    integridade template android_source.zip: ausente: /root/.local/share/godot/export_templates/4.7.2.stable/android_source.zip
+[android-doctor] FALTA    integridade template android_debug.apk: ausente: /root/.local/share/godot/export_templates/4.7.2.stable/android_debug.apk
+[android-doctor] FALTA    integridade template android_release.apk: ausente: /root/.local/share/godot/export_templates/4.7.2.stable/android_release.apk
+[android-doctor] FALTA    integridade template version.txt: ausente: /root/.local/share/godot/export_templates/4.7.2.stable/version.txt
+[android-doctor] FALTA    integridade gradle gradle-8.11.1-bin.zip: ausente: /root/.cache/f1000-android/downloads/gradle-8.11.1-bin.zip (rode tools/android/android_setup.sh)
+[android-doctor] OK       gradle user home: /root/.cache/f1000-android/gradle sem init scripts nem gradle.properties globais
+[android-doctor] OK       jdk java: /usr/lib/jvm/java-17-openjdk-amd64/bin/java
+[android-doctor] OK       jdk keytool: /usr/lib/jvm/java-17-openjdk-amd64/bin/keytool
+[android-doctor] OK       jdk versão: 17
+[android-doctor] FALTA    android sdk: diretório inexistente: /root/.cache/f1000-android/sdk
+[android-doctor] FALTA    sdk cmdline-tools sdkmanager: ausente ou não executável: /root/.cache/f1000-android/sdk/cmdline-tools/latest/bin/sdkmanager
+[android-doctor] FALTA    sdk platform-tools adb: ausente ou não executável: /root/.cache/f1000-android/sdk/platform-tools/adb
+[android-doctor] FALTA    sdk build-tools 36.1.0 aapt2: ausente ou não executável: /root/.cache/f1000-android/sdk/build-tools/36.1.0/aapt2
+[android-doctor] FALTA    sdk build-tools 36.1.0 apksigner: ausente ou não executável: /root/.cache/f1000-android/sdk/build-tools/36.1.0/apksigner
+[android-doctor] FALTA    sdk build-tools 36.1.0 zipalign: ausente ou não executável: /root/.cache/f1000-android/sdk/build-tools/36.1.0/zipalign
+[android-doctor] FALTA    sdk platform android-36: ausente: /root/.cache/f1000-android/sdk/platforms/android-36/android.jar
+[android-doctor] FALTA    sdk licença: ausente: /root/.cache/f1000-android/sdk/licenses/android-sdk-license
+[android-doctor] AVISO    sdk ndk: NDK 29.0.14206865 ausente: o APK é gerado, mas o Gradle não remove símbolos das bibliotecas nativas
+[android-doctor] OK       config platform: Android
+[android-doctor] OK       config gradle_build/use_gradle_build: true
+[android-doctor] OK       config gradle_build/min_sdk: 29
+[android-doctor] OK       config architectures/arm64-v8a: true
+[android-doctor] OK       config architectures/armeabi-v7a: false
+[android-doctor] OK       config architectures/x86: false
+[android-doctor] OK       config architectures/x86_64: false
+[android-doctor] OK       config package/unique_name: dev.formula1000.bootstrap
+[android-doctor] OK       config permissions/internet: false
+[android-doctor] OK       config permissions/access_network_state: false
+[android-doctor] OK       config permissions/access_wifi_state: false
+[android-doctor] OK       config renderer/rendering_method: gl_compatibility
+[android-doctor] OK       config renderer/rendering_method.mobile: gl_compatibility
+[android-doctor] OK       config window/handheld/orientation: 0
+[android-doctor] OK       disco: 59 GiB livres em /root/.cache/f1000-android
+[android-doctor] AVISO    rede services.gradle.org: inacessível (HTTP 000); sem cache do Gradle/SDK a compilação falha
+[android-doctor] OK       rede github.com: HTTP 302
+[android-doctor] AVISO    rede dl.google.com: inacessível (HTTP 000); sem cache do Gradle/SDK a compilação falha
+[android-doctor] AVISO    rede maven.google.com: inacessível (HTTP 000); sem cache do Gradle/SDK a compilação falha
+[android-doctor] AVISO    rede repo.maven.apache.org: inacessível (HTTP 000); sem cache do Gradle/SDK a compilação falha
+[android-doctor] AVISO    rede plugins.gradle.org: inacessível (HTTP 000); sem cache do Gradle/SDK a compilação falha
+[android-doctor] INFO     kvm: /dev/kvm ausente: emulador Android x86_64 indisponível neste host
+[android-doctor] RESULTADO: INCOMPLETO (16 item(ns) em FALTA; ver docs/tech/ANDROID-BUILD-MANUAL.md)
+exit=1
