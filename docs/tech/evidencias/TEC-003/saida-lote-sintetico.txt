@@ -1,0 +1,48 @@
+TEC-003 — validação dos recursos gráficos
+Perfil: art001-preliminar (preliminar, não normativo)
+Raiz: <lote sintético>
+Artes finais: 14 | 960 bytes | RGBA estimado: 24226368 bytes (estimativa bruta, não é VRAM real)
+
+ERRO  alfa_ausente                 assets/brand/splash/splash_alt_1024.png: formato sem canal alfa nem tRNS; transparência exigida
+ERRO  arte_nao_inventariada        assets/brand/splash/splash_alt_1024.png: arte final sem linha no MANIFEST.csv
+ERRO  arte_nao_inventariada        assets/ui/backgrounds/bg_menu_pessoas_1918x1080.png: arte final sem linha no MANIFEST.csv
+ERRO  dimensao_multiplo_4          assets/ui/backgrounds/bg_menu_pessoas_1918x1080.png: dimensões devem ser múltiplas de 4 (ETC2/ASTC)
+ERRO  arte_nao_inventariada        assets/ui/icons/icon_texto.svg: arte final sem linha no MANIFEST.csv
+ERRO  svg_texto                    assets/ui/icons/icon_texto.svg: texto vivo (<text>) não aparece no Godot; converter em curvas
+AVISO png_nao_rgba8                assets/brand/splash/splash_alt_1024.png: proposta ART-001 §5: RGBA de 8 bits
+AVISO dimensao_fundo               assets/ui/backgrounds/bg_menu_pessoas_1918x1080.png: fundo 1918x1080 difere dos propostos 1920x1080 e 2400x1080
+
+Não verificado automaticamente:
+  assets/brand/android/android_icon_adaptive_bg_432.png — fundo_opaco: opacidade real não verificada (pixels não decodificados)
+  assets/brand/android/android_icon_adaptive_bg_432.png — margem_zona_segura: margem e zona segura exigem conferência visual
+  assets/brand/android/android_icon_adaptive_fg_432.png — alfa_real: o canal alfa existe no formato; transparência efetiva e halo não verificados (pixels não decodificados)
+  assets/brand/android/android_icon_adaptive_fg_432.png — margem_zona_segura: margem e zona segura exigem conferência visual
+  assets/brand/android/android_icon_main_192.png — fundo_opaco: opacidade real não verificada (pixels não decodificados)
+  assets/brand/android/android_icon_main_192.png — margem_zona_segura: margem e zona segura exigem conferência visual
+  assets/brand/android/android_icon_monochrome_432.png — alfa_real: o canal alfa existe no formato; transparência efetiva e halo não verificados (pixels não decodificados)
+  assets/brand/android/android_icon_monochrome_432.png — margem_zona_segura: margem e zona segura exigem conferência visual
+  assets/brand/logo/brand_logo_horizontal_color.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/brand/logo/brand_logo_horizontal_color_1024.png — alfa_real: o canal alfa existe no formato; transparência efetiva e halo não verificados (pixels não decodificados)
+  assets/brand/logo/brand_logo_horizontal_color_1024.png — margem_zona_segura: margem e zona segura exigem conferência visual
+  assets/brand/splash/splash_alt_1024.png — alfa_real: o canal alfa existe no formato; transparência efetiva e halo não verificados (pixels não decodificados)
+  assets/brand/splash/splash_alt_1024.png — margem_zona_segura: margem e zona segura exigem conferência visual
+  assets/brand/splash/splash_logo_1024.png — alfa_real: o canal alfa existe no formato; transparência efetiva e halo não verificados (pixels não decodificados)
+  assets/brand/splash/splash_logo_1024.png — margem_zona_segura: margem e zona segura exigem conferência visual
+  assets/fonts/Exemplo-Regular.woff2 — estrutura: formato .woff2 sem inspeção estrutural nesta versão
+  assets/symbols/symbol_shield_01.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/track/track_car_white_64.png — alfa_real: o canal alfa existe no formato; transparência efetiva e halo não verificados (pixels não decodificados)
+  assets/ui/backgrounds/bg_menu_empresa_1920x1080.png — contraste_area_central: contraste e área central 16:9 exigem conferência visual
+  assets/ui/backgrounds/bg_menu_pessoas_1918x1080.png — contraste_area_central: contraste e área central 16:9 exigem conferência visual
+  assets/ui/icons/icon_texto.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+
+Verificações manuais pendentes:
+  - Margem de segurança (≥ 4 %) dos logotipos e zona segura de 264 px dos ícones adaptativos
+  - Contraste dos fundos com painéis e textos do tema (SISTEMA-VISUAL.md §3)
+  - Aparência em 16:9 e 20:9 (área central dos fundos e sangria)
+  - Transparência efetiva, fundo opaco e ausência de halo (o leitor não decodifica pixels)
+  - Importação e renderização no Godot 4.7 (ThorVG, DPITexture, compressão, Compatibility)
+  - Licença, originalidade e propriedade intelectual: a ferramenta não verifica juridicamente
+
+Orçamento: maior_lado=2048
+Resultado: COM_IMPEDIMENTOS (saída 1) — 6 erro(s), 2 aviso(s), 0 info, 21 não verificado(s)
+exit=1

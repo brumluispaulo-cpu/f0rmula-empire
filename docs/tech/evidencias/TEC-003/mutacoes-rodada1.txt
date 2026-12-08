@@ -1,0 +1,23 @@
+TEC-003 — rodada 1 da auditoria (C01–C03): mutações dirigidas (08/12/2026)
+Cada mutação é aplicada sozinha ao código commitado (3c775a5), os testes de tools/art rodam e o arquivo é restaurado. Todas detectadas na primeira passada.
+
+N01 | C01 varredura sem checar_caminho | DETECTADA
+N02 | C01 abrir_regular sem checar_caminho | DETECTADA
+N03 | C01 SHA com match em vez de fullmatch | DETECTADA
+N04 | C01 versão com match | DETECTADA
+N05 | C01 raiz sem escape | DETECTADA
+N06 | C02 chunk único repetido aceito | DETECTADA
+N07 | C02 tRNS com canal alfa aceito | DETECTADA
+N08 | C02 PLTE em cinza aceito | DETECTADA
+N09 | C02 PLTE acima da profundidade aceito | DETECTADA
+N10 | C02 tRNS maior que a paleta aceito | DETECTADA
+N11 | C02 ordem antes do IDAT ignorada | DETECTADA
+N12 | C02 comprimento fixo ignorado | DETECTADA
+N13 | C03 escape CSS aceito | DETECTADA
+N14 | C03 comentário CSS aceito | DETECTADA
+N15 | C03 regra @ aceita | DETECTADA
+N16 | C03 xml:base aceito | DETECTADA
+N17 | C03 url() frouxa (só prefixo #) | DETECTADA
+N18 | C03 funções que carregam recurso aceitas | DETECTADA
+N19 | C03 href frouxo (startswith #) | DETECTADA
+N20 | C03 subconjunto válido recusado (falso positivo) | DETECTADA

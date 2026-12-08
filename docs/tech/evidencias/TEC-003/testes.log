@@ -1,0 +1,27 @@
+test_ausencia_de_artes_e_de_assets (test_validate_art.T01LoteEAusencia.test_ausencia_de_artes_e_de_assets) ... ok
+test_json_deterministico_e_codigo_de_saida (test_validate_art.T01LoteEAusencia.test_json_deterministico_e_codigo_de_saida) ... ok
+test_lote_valido_sem_erros_e_saida_zero (test_validate_art.T01LoteEAusencia.test_lote_valido_sem_erros_e_saida_zero) ... ok
+test_alfa (test_validate_art.T02FormatosENomes.test_alfa) ... ok
+test_dimensoes (test_validate_art.T02FormatosENomes.test_dimensoes) ... ok
+test_nenhum_acesso_externo (test_validate_art.T02FormatosENomes.test_nenhum_acesso_externo) ... ok
+test_nomes (test_validate_art.T02FormatosENomes.test_nomes) ... ok
+test_nomes_hostis_nao_chegam_ao_terminal (test_validate_art.T02FormatosENomes.test_nomes_hostis_nao_chegam_ao_terminal) ... ok
+test_png_invalido_ou_truncado (test_validate_art.T02FormatosENomes.test_png_invalido_ou_truncado) ... ok
+test_svg (test_validate_art.T02FormatosENomes.test_svg) ... ok
+test_cabecalho_ausencia_e_limites (test_validate_art.T03ManifestoECaminhos.test_cabecalho_ausencia_e_limites) ... ok
+test_caminhos_inseguros_recusados_sem_acesso (test_validate_art.T03ManifestoECaminhos.test_caminhos_inseguros_recusados_sem_acesso) ... ok
+test_duplicidade_maiusculas_na_arvore (test_validate_art.T03ManifestoECaminhos.test_duplicidade_maiusculas_na_arvore) ... ok
+test_limites_de_leitura (test_validate_art.T03ManifestoECaminhos.test_limites_de_leitura) ... ok
+test_links_simbolicos_nao_seguidos (test_validate_art.T03ManifestoECaminhos.test_links_simbolicos_nao_seguidos) ... ok
+test_manifesto (test_validate_art.T03ManifestoECaminhos.test_manifesto) ... ok
+test_orcamento_opcional (test_validate_art.T03ManifestoECaminhos.test_orcamento_opcional) ... ok
+test_assets_atual_do_repositorio_sem_alteracoes (test_validate_art.T04SomenteLeituraEOperacional.test_assets_atual_do_repositorio_sem_alteracoes) ... ok
+test_erro_de_leitura_simulado (test_validate_art.T04SomenteLeituraEOperacional.test_erro_de_leitura_simulado) ... ok
+test_erros_operacionais (test_validate_art.T04SomenteLeituraEOperacional.test_erros_operacionais) ... skipped 'como root, a permissão negada não se reproduz'
+test_formatos_nao_inspecionados_e_pendencias (test_validate_art.T04SomenteLeituraEOperacional.test_formatos_nao_inspecionados_e_pendencias) ... ok
+test_somente_leitura_por_hash (test_validate_art.T04SomenteLeituraEOperacional.test_somente_leitura_por_hash) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.865s
+
+OK (skipped=1)
