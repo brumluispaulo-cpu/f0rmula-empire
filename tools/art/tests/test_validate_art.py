@@ -318,6 +318,7 @@ class T03ManifestoECaminhos(Base):
             self.assertIn(esperado, cods)
         self.assertIn("assets/track/track_sem_linha_64.png", [x["caminho"] for x in r["achados"] if x["codigo"] == "arte_nao_inventariada"])
         self.assertNotIn("assets/track/track_car_white_64.png", [x["caminho"] for x in r["achados"] if x["codigo"] == "arte_nao_inventariada"])
+        self.assertIn("linha 4: path repetido da linha 3", [x["mensagem"] for x in r["achados"]])
         self.assertEqual(r["codigo_saida"], 1)
         del c
 
@@ -349,6 +350,8 @@ class T03ManifestoECaminhos(Base):
             with self.subTest(p=p):
                 self.assertIsNotNone(va.checar_caminho(p))
         self.assertIsNone(va.checar_caminho("assets/track/track_car_white_64.png"))
+        self.assertIn("res://", va.checar_caminho("res://assets/x.png"))
+        self.assertEqual(va.checar_caminho("assets/../fora.png"), "segmento vazio, '.' ou '..'")
         aberturas: list[str] = []
         original = va.abrir_regular
 
@@ -377,8 +380,9 @@ class T03ManifestoECaminhos(Base):
         links = sorted(a["caminho"] for a in r["achados"] if a["codigo"] == "link_simbolico")
         self.assertEqual(links, ["assets/track/track_link_64.png", "assets/ui"])
         self.assertEqual(r["inventario"]["artes"], [])
-        with self.assertRaises(va.Inseguro):
-            va.abrir_regular(self.lote.raiz, "assets/ui/segredo.png")
+        for rel in ("assets/ui/segredo.png", "assets/track/track_link_64.png"):
+            with self.assertRaisesRegex(va.Inseguro, "link simbólico"):
+                va.abrir_regular(self.lote.raiz, rel)
         os.mkfifo(os.path.join(self.lote.raiz, "assets/track/track_fifo.png"))
         self.assertIn("arquivo_especial", codigos(self.validar()))
 
