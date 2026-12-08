@@ -1,0 +1,18 @@
+TEC-002.1 — rodada 2 da auditoria (C04, C05): mutações dirigidas (08/12/2026)
+Primeira passada no commit 1de774e: R3-10, R3-13 e R3-14 sobreviveram; testes reforçados no commit seguinte e as três foram repetidas (detectadas).
+Cada mutação é aplicada sozinha ao código commitado, a suíte da prévia roda e o arquivo é restaurado. Sem APK (decisão do criador).
+
+R3-01 | C04 lê linhas de outro esquema | DETECTADA rc=1; 21 testes, 20 aprovados, 1 falhos, 562 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_upgrade_never_exports_legacy_records
+R3-02 | C04 aceita estado de outro esquema | DETECTADA rc=1; 21 testes, 20 aprovados, 1 falhos, 562 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_upgrade_never_exports_legacy_records
+R3-03 | C04 limpeza não apaga o legado | DETECTADA rc=1; 21 testes, 20 aprovados, 1 falhos, 562 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_upgrade_never_exports_legacy_records
+R3-04 | C04 tipo aceito sem lista | DETECTADA rc=1; 21 testes, 20 aprovados, 1 falhos, 562 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_session_proxy_is_transparent
+R3-05 | C04 chave desconhecida gravada | DETECTADA rc=1; 21 testes, 20 aprovados, 1 falhos, 562 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_session_proxy_is_transparent
+R3-06 | C04 res:// sem conferir existência | DETECTADA rc=1; 21 testes, 20 aprovados, 1 falhos, 562 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_session_proxy_is_transparent
+R3-07 | C04 função de origem não confiável | DETECTADA rc=1; 21 testes, 20 aprovados, 1 falhos, 562 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_session_proxy_is_transparent
+R3-08 | C05 remove anterior antes de publicar | DETECTADA rc=1; 21 testes, 19 aprovados, 2 falhos, 562 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_close_clear_and_publish_failures, test_tec002_diagnostics::test_storage_failures_are_handled
+R3-09 | C05 colisão de nome sobrescreve | DETECTADA rc=1; 21 testes, 20 aprovados, 1 falhos, 562 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_close_clear_and_publish_failures
+R3-11 | C05 clear passa do limite após falha | DETECTADA rc=1; 21 testes, 20 aprovados, 1 falhos, 562 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_close_clear_and_publish_failures
+R3-12 | C05 clear não apaga parciais | DETECTADA rc=1; 21 testes, 20 aprovados, 1 falhos, 562 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_close_clear_and_publish_failures
+R3-10 | C05 close sem proteção de _file nulo | DETECTADA rc=1; 21 testes, 20 aprovados, 1 falhos, 566 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_close_clear_and_publish_failures
+R3-13 | C05 clear diz sucesso com falha | DETECTADA rc=1; 21 testes, 20 aprovados, 1 falhos, 566 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_close_clear_and_publish_failures
+R3-14 | C03 indisponível mostrado como zero | DETECTADA rc=1; 21 testes, 20 aprovados, 1 falhos, 566 asserções, 0 erros fora de testes; falhas: test_tec002_diagnostics::test_close_clear_and_publish_failures

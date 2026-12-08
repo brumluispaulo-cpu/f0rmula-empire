@@ -1,0 +1,45 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[tec002] PASS test_tec002_preview::test_configuration_isolated (16 asserções)
+[tec002] PASS test_tec002_preview::test_full_flow_then_restart_with_confirmation (13 asserções)
+[tec002] PASS test_tec002_preview::test_insets_before_entering_tree (2 asserções)
+[tec002] PASS test_tec002_preview::test_preview_uses_only_real_pieces_and_nothing_references_it (76 asserções)
+[tec002] PASS test_tec002_preview::test_safe_area_respected (4 asserções)
+[tec002] PASS test_tec002_preview::test_starts_real_empty_session_with_banner (14 asserções)
+ERROR: falha ao aplicar { "name": "Zebra Secreta Kq7319", "countryId": "country:br" }
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] execute (res://preview/tec002_dev006/tests/test_tec002_diagnostics.gd:644)
+       [1] execute (res://preview/tec002_dev006/diagnostics/diag_session.gd:33)
+       [2] test_engine_error_during_execute_is_not_recorded_as_text (res://preview/tec002_dev006/tests/test_tec002_diagnostics.gd:658)
+       [3] _run_one (res://tests/support/suite_runner.gd:41)
+       [4] run_script (res://tests/support/suite_runner.gd:33)
+       [5] _run_one (res://tests/support/suite_runner.gd:48)
+       [6] test_clear_requires_confirmation (res://preview/tec002_dev006/tests/test_tec002_diagnostics.gd:403)
+       [7] _press (res://preview/tec002_dev006/tests/test_tec002_diagnostics.gd:85)
+       [8] settle (res://tests/support/ui_harness.gd:36)
+WARNING: aviso de teste com Zebra Secreta Kq7319 Zé /home/fulano/segredo.txt senha=Kq7319 token_ABC123xyz
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] test_logger_captures_warnings_and_exceptions (res://preview/tec002_dev006/tests/test_tec002_diagnostics.gd:234)
+         [1] _run_one (res://tests/support/suite_runner.gd:41)
+         [2] run_script (res://tests/support/suite_runner.gd:33)
+         [3] _run_one (res://tests/support/suite_runner.gd:48)
+         [4] test_full_flow_recorded_without_personal_data (res://preview/tec002_dev006/tests/test_tec002_diagnostics.gd:196)
+[tec002] PASS test_tec002_diagnostics::test_clear_requires_confirmation (7 asserções)
+[tec002] PASS test_tec002_diagnostics::test_close_clear_and_publish_failures (17 asserções)
+[tec002] PASS test_tec002_diagnostics::test_engine_error_during_execute_is_not_recorded_as_text (4 asserções)
+[tec002] PASS test_tec002_diagnostics::test_full_flow_recorded_without_personal_data (45 asserções)
+[tec002] PASS test_tec002_diagnostics::test_known_codes_in_sync (24 asserções)
+[tec002] PASS test_tec002_diagnostics::test_logger_captures_warnings_and_exceptions (29 asserções)
+[tec002] PASS test_tec002_diagnostics::test_no_network_identifiers_or_production_reference (216 asserções)
+[tec002] PASS test_tec002_diagnostics::test_panel_touch_and_safe_area (9 asserções)
+[tec002] PASS test_tec002_diagnostics::test_restricted_to_test_build (10 asserções)
+[tec002] PASS test_tec002_diagnostics::test_session_proxy_is_transparent (23 asserções)
+[tec002] PASS test_tec002_diagnostics::test_storage_failures_are_handled (14 asserções)
+[tec002] PASS test_tec002_diagnostics::test_storage_limits (8 asserções)
+[tec002] PASS test_tec002_diagnostics::test_unexpected_close_preserved_and_detected (12 asserções)
+[tec002] PASS test_tec002_diagnostics::test_upgrade_never_exports_legacy_records (12 asserções)
+[tec002] PASS test_tec002_diagnostics::test_zip_report_contents (11 asserções)
+[tec002] RESUMO: 21 testes, 21 aprovados, 0 falhos, 566 asserções, 0 erros fora de testes
+[tec002] RESULTADO: SUCESSO
