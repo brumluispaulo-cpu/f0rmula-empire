@@ -331,9 +331,13 @@ func _on_menu_action(id: String) -> void:
 ## Retoma a sessão viva: rascunho -> criação; equipe criada -> Início.
 func _continue() -> void:
 	if session == null:
-		var last := saves.last_info()
-		if not last.is_empty() and last["state"] == "ok":
-			_load_from_slot(last["slot"], 0)
+		# C03: relê o alvo; se mudou (inválido, incerto, sumiu), avisa e
+		# atualiza o menu em vez de voltar em silêncio.
+		var target := saves.last_info()
+		if target.get("state") == "found" and target["info"]["state"] == "ok":
+			_load_from_slot(target["info"]["slot"], 0)
+		else:
+			_continue_failed()
 		return
 	var st := _state()
 	if not st.is_ok:
@@ -373,7 +377,15 @@ func _start_new(slot_id: String = "") -> void:
 		_creating = false
 		_menu_error("reason.identity_failed")  # sem identidade confiável: recusa
 		return
-	var identity := IdentityGenerator.generate(_entropy, _session_career_id)
+	if not slot_id.is_empty() and saves.store.inspect(slot_id).value["state"] != "empty":
+		_creating = false  # C03: o slot deixou de estar vazio desde a escolha
+		_refresh_slots()
+		_screen_error(Text.t("slots.no_longer_empty"))
+		return
+	var avoid: Array = saves.known_ids()  # C03: IDs de todos os slots legíveis
+	if _session_career_id != null and not avoid.has(_session_career_id):
+		avoid.append(_session_career_id)
+	var identity := IdentityGenerator.generate(_entropy, avoid)
 	if not identity.is_ok:
 		_creating = false
 		_menu_error("reason.identity_failed")
@@ -466,9 +478,12 @@ func _menu_error(key: String) -> void:
 
 ## "Continuar" sem sessão viva: o slot do commit mais recente, se válido.
 func _continue_from_saves() -> Dictionary:
-	var last := saves.last_info()
-	if last.is_empty():
+	var target := saves.last_info()
+	if target.get("state", "none") == "none":
 		return {"continue": false, "continueReason": Text.t("menu.continue_no_saves" if saves.available() else "menu.continue_none")}
+	if target["state"] == "uncertain":  # C02: nunca escolher sozinho
+		return {"continue": false, "continueReason": Text.t("menu.continue_uncertain")}
+	var last: Dictionary = target["info"]
 	var n := SlotStore.slot_index(last["slot"])
 	if last["state"] != "ok":
 		return {"continue": false, "continueReason": Text.t("menu.continue_last_bad") % [n, Text.t("slots.state_" + last["state"]).to_lower()]}
@@ -498,7 +513,9 @@ func _on_slot_action(action: String, slot_id: String) -> void:
 	var dirty := saves.is_dirty(session)
 	match action:
 		"use":
-			if info["state"] != "empty":
+			if info["state"] != "empty":  # C03: cartão desatualizado (slot preenchido por fora)
+				_refresh_slots()
+				_screen_error(Text.t("slots.no_longer_empty"))
 				return
 			if dirty:
 				_open_dialog_text("use", Text.t("menu.unsaved_title"), Text.t("menu.unsaved_message"),
@@ -542,7 +559,9 @@ func _load_from_slot(slot_id: String, generation: int) -> void:
 	var previous_binding := saves.binding()
 	session = r.value["validated"]
 	_session_career_id = r.value["envelope"]["payload"]["state"]["careerId"]
-	saves.bind_loaded(slot_id, r.value["envelope"], r.value["generation"])
+	var normalized: Result = session.capture_snapshot()
+	saves.bind_loaded(slot_id, r.value["envelope"], r.value["generation"],
+			normalized.value if normalized.is_ok else r.value["envelope"])
 	var st := _state()
 	var to: int = Router.Route.MANAGER_HOME if st.is_ok and st.value.get("phase") == "team_created" else Router.Route.TEAM_CREATION
 	var nav := navigate(to)

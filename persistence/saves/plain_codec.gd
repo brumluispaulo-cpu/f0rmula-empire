@@ -15,6 +15,11 @@ extends RefCounted
 ##
 ## Fora do formato, recusados na codificação: StringName (seria convertido
 ## em String), chaves não String, Object/Callable/recursos, NaN e infinitos.
+## Limites SIMÉTRICOS (C04): a codificação aplica os mesmos limites de nós,
+## profundidade e tamanho de string da decodificação, e o total de bytes
+## (MAX_ENCODED) é conferido antes de cada crescimento do buffer; a
+## contagem de cada contêiner é conferida contra o orçamento de nós
+## restante antes de percorrê-lo.
 ## Decodificação: cada comprimento é conferido contra os bytes restantes
 ## ANTES de alocar; limites de profundidade, de nós e de bytes de string;
 ## bytes sobrando ao fim são erro. Falhas: INVALID_STATE com `reason`.
@@ -34,19 +39,27 @@ const MAX_DEPTH := 64
 ## Limites iniciais (medidos no relatório): bem acima do snapshot atual.
 const MAX_NODES := 4_000_000
 const MAX_STRING_BYTES := 1_048_576
+## Igual ao limite descomprimido do formato físico (64 MiB).
+const MAX_ENCODED := 64 * 1024 * 1024
 
 
 static func encode(value: Variant) -> Result:
 	var out := PackedByteArray()
-	var err := _enc(value, out, 0)
+	var budget := {"nodes": 0}
+	var err := _enc(value, out, 0, budget)
 	if not err.is_empty():
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": err})
 	return Result.success(out)
 
 
-static func _enc(v: Variant, out: PackedByteArray, depth: int) -> String:
+static func _enc(v: Variant, out: PackedByteArray, depth: int, budget: Dictionary) -> String:
 	if depth > MAX_DEPTH:
 		return "too_deep"
+	budget["nodes"] += 1
+	if budget["nodes"] > MAX_NODES:
+		return "too_many_nodes"
+	if out.size() + 9 > MAX_ENCODED:
+		return "too_large"
 	match typeof(v):
 		TYPE_NIL:
 			out.append(T_NULL)
@@ -67,13 +80,17 @@ static func _enc(v: Variant, out: PackedByteArray, depth: int) -> String:
 			out.append(T_STRING)
 			return _put_str(out, v)
 		TYPE_ARRAY:
+			if (v as Array).size() > MAX_NODES - budget["nodes"]:
+				return "too_many_nodes"
 			out.append(T_ARRAY)
 			_put_u32(out, (v as Array).size())
 			for item in v:
-				var e := _enc(item, out, depth + 1)
+				var e := _enc(item, out, depth + 1, budget)
 				if not e.is_empty():
 					return e
 		TYPE_DICTIONARY:
+			if (v as Dictionary).size() > MAX_NODES - budget["nodes"]:
+				return "too_many_nodes"
 			out.append(T_DICT)
 			_put_u32(out, (v as Dictionary).size())
 			for k in v:
@@ -82,7 +99,7 @@ static func _enc(v: Variant, out: PackedByteArray, depth: int) -> String:
 				var ek := _put_str(out, k)
 				if not ek.is_empty():
 					return ek
-				var e := _enc(v[k], out, depth + 1)
+				var e := _enc(v[k], out, depth + 1, budget)
 				if not e.is_empty():
 					return e
 		_:
@@ -118,6 +135,8 @@ static func _put_str(out: PackedByteArray, s: String) -> String:
 	var b := s.to_utf8_buffer()
 	if b.size() > MAX_STRING_BYTES:
 		return "string_too_long"
+	if out.size() + 4 + b.size() > MAX_ENCODED:
+		return "too_large"
 	_put_u32(out, b.size())
 	out.append_array(b)
 	return ""

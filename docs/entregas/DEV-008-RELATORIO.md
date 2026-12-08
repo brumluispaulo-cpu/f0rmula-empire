@@ -1,6 +1,6 @@
 # DEV-008 — Relatório de entrega: Salvamentos, carregamento e recuperação de carreiras
 
-Status: IMPLEMENTADO — aguardando auditoria técnica do ChatGPT | Alvo: v0.1.0 | Data: 08/12/2026
+Status: CORREÇÕES DA AUDITORIA (rodada 1: C01–C04) — aguardando nova auditoria do ChatGPT | Alvo: v0.1.0 | Data: 08/12/2026
 Branch: `dev/008-local-saves` | Base: `main` @ `92af482` (DEV-007 integrado em `918b759` e especificação DEV-008 em `92af482`) | Executor: Claude
 Contrato técnico: [docs/SALVAMENTOS.md](../SALVAMENTOS.md)
 
@@ -180,7 +180,8 @@ Fiz a revisão nos eixos dos recursos autorizados, com evidência verificável:
 
 - **Android:** sem APK e sem aparelho. A durabilidade em armazenamento físico, a interrupção real de energia e o comportamento ao ir para segundo plano no Android ficam para o DEV-010. **Não** há garantia contra perda de energia (não há fsync).
 - **Adulteração deliberada:** um save adulterado de forma coerente, com hashes recalculados, é aceito se for logicamente válido (R-DEV006-02 continua como limitação declarada; não há assinatura).
-- **Cópia com cabeçalho danificado:** não revela geração nem carreira. O slot vira "recuperável" e a colisão é verificada só nas cópias legíveis.
+- **Cópia com cabeçalho danificado:** não revela geração nem carreira. O slot vira "recuperável", Continuar deixa de escolher sozinho (ordem incerta) e a colisão é verificada nas cópias legíveis (§12).
+- **Bytes inertes após o DEFLATE:** com hashes refeitos, são ignorados pelo motor e o arquivo é aceito se o snapshot for válido (§12, C04).
 - **applicationId provisório:** trocá-lo no futuro **não migra** os saves em `user://`. A decisão precisa vir antes da publicação.
 - **Desempenho:** cada listagem restaura os snapshots para validar (cerca de 150 ms por gravação no ambiente de CI, dominados pela leitura de catálogos). A meta de 50 MB por carreira longa não foi medida.
 - **Colagem, IME e cursor em aparelho (R-DEV007-01):** continuam para o DEV-010.
@@ -224,3 +225,48 @@ Fiz a revisão nos eixos dos recursos autorizados, com evidência verificável:
 - `docs/NAVEGACAO.md` 1.3, `docs/REFERENCIAS-EXTERNAS.md` e os READMEs.
 
 **Não alterados:** GDD, catálogos, presets, `project.godot`, workflow, TEC-002.1, TEC-003 e LABs.
+
+## 12. Correções da auditoria — rodada 1 (C01–C04)
+
+Parecer: [PR nº 36, comentário 7519714117](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/36#issuecomment-7519714117). Base das correções: `5b6ecdc`. Contrato atualizado em [SALVAMENTOS.md](../SALVAMENTOS.md).
+
+| Item | Correção | Teste (oráculo) |
+| --- | --- | --- |
+| **C01** Incompatibilidade em qualquer cópia | O slot é `incompatible` se **qualquer** cópia for incompatível ou desconhecida: antiga, recente, maior que o limite (`file_too_large`) ou sem assinatura do formato (nova classe `foreign`). Gravação recusada (`slot_incompatible` / `slot_unknown_copy`); uma cópia válida só carrega por escolha explícita | `test_c01_any_incompatible_or_unknown_copy_blocks_writing`: quatro casos, bytes do slot idênticos antes e depois de gravar e ler |
+| **C01** Carreiras misturadas e colisão entre slots | Cópias válidas de carreiras diferentes no mesmo slot → `corrupt/mixed_careers`, sem carga nem gravação. Carga de uma carreira presente em outro slot → `career_in_other_slot` | `test_c01_mixed_careers_and_cross_slot_collision` |
+| **C02** Ordem incerta e empate | `continue_target()` devolve `uncertain` (`order_unknown` ou `order_tie`) em vez de escolher em silêncio; o menu explica e manda para Carregar partida. Gravação com cópia ilegível em outro slot → `order_uncertain` (o commit dela poderia repetir) | `test_c02_uncertain_order_and_ties` |
+| **C02** `commit_unverified` | Falha após o rename vira **indeterminada** (`indeterminate: true`). O coordenador reconcilia relendo o slot (geração + igualdade exata); sem confirmação, o estado diz que não foi possível confirmar, a sessão segue não confirmada e nunca é dita "preservada" | `test_c02_commit_unverified_is_reconciled` (releitura falhando só uma vez → reconciliado; mídia parando de responder → indeterminado, nova gravação resolve; falha antes do commit não é indeterminada) e `test_c02_indeterminate_status_never_claims_not_published` |
+| **C03** Identidade e confirmação tardia | O `careerId` evita os IDs de todos os slots e o da sessão viva. Ao confirmar (direto ou depois do diálogo de alterações não salvas), o slot é reinspecionado; se deixou de estar vazio, nada é criado, a lista atualiza e o motivo aparece | `test_c03_identity_avoids_all_slots_and_late_confirmation` |
+| **C03** Continuar com alvo alterado e v1 | O alvo é revalidado no toque; se mudou, erro visível e menu atualizado. Um v1 carregado é comparado com o snapshot **normalizado** (não suja a sessão), mostra "versão anterior carregada" e não grava nada até o jogador salvar | `test_c03_continue_target_changed_and_v1_loaded` (bytes do v1 idênticos após carregar) |
+| **C04** Limites simétricos | Codificação com os limites da leitura: nós (contêiner conferido contra o orçamento restante antes de percorrer) e 64 MiB acumulados antes de crescer o buffer | `test_c04_symmetric_limits_retention_and_deflate_tail` |
+| **C04** Retenção | A varredura guarda só metadados; a candidata é relida e revalidada na carga (`changed_during_read` se mudou). Pico de memória: um arquivo e seu snapshot por vez | idem (chaves da varredura sem `envelope`/`validated`) |
+| **C04** DEFLATE com bytes extras | `decompress_dynamic` trocado por `decompress(tamanho declarado)`: no 4.7.2 o primeiro entra em laço infinito com bytes após o fim do fluxo (reproduzido). Limitação declarada: bytes inertes com hashes refeitos são aceitos | idem (decodifica sem travar) |
+
+**Preservado:** pendências físicas (R-DEV008-01, sem fsync), `applicationId` provisório, R-DEV006-02 (adulteração coerente) e todas as funcionalidades aprovadas. Nenhuma tela capturada mudou de layout; só textos de erro novos, então **não** houve novas capturas. Sem APK.
+
+**Testes:** 419/419 (411 anteriores + 8 novos em `test_dev008_c01_c04.gd`), 8.508 asserções, 0 erros fora de testes. `test_dev008_t03_storage` ajustado: o dano de cabeçalho do teste de recuperação passou do byte da assinatura (agora "desconhecida", portanto incompatível) para o byte 20. O fixture `FaultyFs` ganhou `fail_from` (falha a partir da n-ésima operação). Regressão oficial (`tools/run_tests.sh`): SUCESSO em todas as etapas, com o controle negativo do PCK falhando pelo motivo esperado.
+
+**Mutações direcionadas** (suíte `test_dev008_*`):
+
+| ID | Mutação | Resultado |
+| --- | --- | --- |
+| MC1 | Slot `ok` mesmo com cópia incompatível antiga | Detectada |
+| MC2 | Remove a recusa por cópia incompatível em `_write_refusal` | Equivalente: o estado do slot já é `incompatible` e a recusa por estado vem antes (defesa em profundidade) |
+| MC3 | Remove a recusa por cópia desconhecida em `_write_refusal` | Equivalente, pelo mesmo motivo |
+| MC4 | Não marca `mixed_careers` | Detectada |
+| MC5 | Carrega carreira presente em outro slot | Detectada |
+| MC6 | Continuar ignora ordem desconhecida | Detectada |
+| MC7 | Continuar ignora empate | Detectada |
+| MC8 | Grava com cópia ilegível em outro slot | Detectada |
+| MC9 | Sem reconciliação após `commit_unverified` | Detectada |
+| MC10 | Nunca marca indeterminado | Detectada |
+| MC11 | Não reinspeciona o slot ao confirmar | Detectada |
+| MC12 | Gerador ignora IDs existentes | Detectada |
+| MC13 | v1 não marcado como migrado | Detectada |
+| MC14 | Referência "salva" = envelope v1 (não normalizado) | Detectada |
+| MC15 | Remove a pré-checagem de contêiner contra o orçamento | Equivalente no resultado: a contagem por nó recusa da mesma forma; a pré-checagem só evita percorrer |
+| MC16 | Arquivo grande demais vira "ilegível" em vez de incompatível | Detectada |
+
+13 detectadas, 3 equivalentes justificadas.
+
+**Revisão complementar (REF-001):** zip CCGS indisponível nesta sessão; nenhum arquivo do pacote lido nem executado. Revisão nos eixos `security-audit` (cópias desconhecidas nunca sobrescritas, limites simétricos, laço infinito evitado, retenção limitada) e `code-review`/GDScript tipado; comportamento do motor verificado no binário 4.7.2.

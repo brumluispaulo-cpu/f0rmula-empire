@@ -24,8 +24,11 @@ const MAX_ID_ATTEMPTS := 4
 const MAX_SEED_ATTEMPTS := 16
 
 
-static func generate(source: Object, live_career_id: Variant = null) -> Result:
-	var id := _career_id(source, live_career_id)
+## excluded: careerId (String) ou lista de careerIds que não podem ser
+## repetidos — a sessão viva e todos os IDs legíveis dos cinco slots (C03).
+static func generate(source: Object, excluded: Variant = null) -> Result:
+	var avoid: Array = excluded if typeof(excluded) == TYPE_ARRAY else ([excluded] if excluded != null else [])
+	var id := _career_id(source, avoid)
 	if not id.is_ok:
 		return id
 	var seed_value := _seed(source)
@@ -34,7 +37,7 @@ static func generate(source: Object, live_career_id: Variant = null) -> Result:
 	return Result.success({"careerId": id.value, "seed": seed_value.value})
 
 
-static func _career_id(source: Object, live_career_id: Variant) -> Result:
+static func _career_id(source: Object, avoid: Array) -> Result:
 	for i in MAX_ID_ATTEMPTS:
 		var b: PackedByteArray = source.bytes(ID_BYTES)
 		if b.size() != ID_BYTES:
@@ -42,7 +45,7 @@ static func _career_id(source: Object, live_career_id: Variant) -> Result:
 		var id := ID_PREFIX + b.hex_encode()
 		if not StableId.is_valid(id) or id.length() != ID_PREFIX.length() + ID_BYTES * 2:
 			return _fail("invalid_career_id", "careerId")
-		if id != live_career_id:
+		if not avoid.has(id):
 			return Result.success(id)
 	return _fail("career_id_collision", "careerId")
 

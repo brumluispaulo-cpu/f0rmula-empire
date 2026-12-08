@@ -30,6 +30,11 @@ var slot := ""
 var saved: Variant = null
 var saved_generation := 0
 var last_error := ""
+## C02: o rename aconteceu, mas a releitura falhou e a reconciliação não
+## confirmou: não se sabe se o novo save está publicado.
+var indeterminate := false
+## C03: carregado de snapshot v1 (convertido só em memória; nada gravado).
+var migrated := false
 var _saving := false
 
 
@@ -46,13 +51,21 @@ func bind_new(slot_id: String) -> void:
 	saved = null
 	saved_generation = 0
 	last_error = ""
+	indeterminate = false
+	migrated = false
 
 
-func bind_loaded(slot_id: String, envelope: Dictionary, generation: int) -> void:
+## `normalized` = snapshot da sessão logo após a restauração (v2). Para um
+## arquivo v1, a comparação de "alterações não salvas" usa o normalizado, e
+## o estado diz que a versão anterior foi convertida só em memória; nada é
+## gravado até o jogador salvar (C03).
+func bind_loaded(slot_id: String, envelope: Dictionary, generation: int, normalized: Dictionary) -> void:
 	slot = slot_id
-	saved = envelope.duplicate(true)
+	saved = normalized.duplicate(true)
 	saved_generation = generation
 	last_error = ""
+	indeterminate = false
+	migrated = envelope.get("schemaVersion") != normalized.get("schemaVersion")
 
 
 func clear() -> void:
@@ -60,7 +73,8 @@ func clear() -> void:
 
 
 func binding() -> Dictionary:
-	return {"slot": slot, "saved": saved, "gen": saved_generation, "error": last_error}
+	return {"slot": slot, "saved": saved, "gen": saved_generation, "error": last_error, "ind": indeterminate,
+			"mig": migrated}
 
 
 func restore_binding(b: Dictionary) -> void:
@@ -68,6 +82,12 @@ func restore_binding(b: Dictionary) -> void:
 	saved = b["saved"]
 	saved_generation = b["gen"]
 	last_error = b["error"]
+	indeterminate = b["ind"]
+	migrated = b["mig"]
+
+
+func known_ids() -> Array:
+	return store.known_career_ids() if store != null else []
 
 
 ## Progresso que se perderia ao descartar a sessão. Sem armazenamento,
@@ -90,12 +110,16 @@ func status(session) -> Dictionary:
 	var n := Store.slot_index(slot)
 	var policy := SavePolicy.manual_allowed(_context(session))
 	var text: String
-	if not last_error.is_empty():
+	if indeterminate:
+		text = Text.t("save.indeterminate")
+	elif not last_error.is_empty():
 		text = Text.t("save.failed") % last_error
 	elif saved == null:
 		text = Text.t("save.never") % n
 	elif is_dirty(session):
 		text = Text.t("save.dirty") % n
+	elif migrated:
+		text = Text.t("save.migrated") % n
 	else:
 		text = Text.t("save.clean") % [n, saved_generation]
 	if not policy.is_ok:
@@ -118,13 +142,28 @@ func save(session) -> Result:
 	if cap.is_ok:
 		r = store.write_snapshot(slot, cap.value)
 	_saving = false
+	if not r.is_ok and r.context.get("indeterminate") == true:
+		r = _reconcile(cap.value, r)
+	indeterminate = not r.is_ok and r.context.get("indeterminate") == true
 	if r.is_ok:
 		saved = (cap.value as Dictionary).duplicate(true)
 		saved_generation = r.value["generation"]
 		last_error = ""
+		migrated = false
 	else:
 		last_error = str(r.context.get("reason", "erro"))
 	return r
+
+
+## C02: após `commit_unverified`, relê o slot. Se a cópia principal é
+## exatamente o que se gravou, o salvamento está confirmado; senão o
+## resultado continua indeterminado (sem prometer que não foi publicado).
+func _reconcile(snapshot: Dictionary, failed: Result) -> Result:
+	var again: Result = store.load_slot(slot)
+	if again.is_ok and again.value["generation"] == failed.context.get("generation") \
+			and ExactCompare.equals(again.value["envelope"], snapshot):
+		return Result.success({"generation": again.value["generation"], "commit": again.value["commit"]})
+	return failed
 
 
 func _context(session) -> Dictionary:
@@ -202,6 +241,6 @@ static func summary_lines(s) -> Array:
 	return [name if name != null else Text.t("slots.draft_unnamed"), Text.t("slots.phase_draft"), "%s · %s" % [category, date]]
 
 
-## Informação do slot mais recente (para "Continuar"), ou {}.
+## Alvo de "Continuar" (C02): {state: none | uncertain | found, info}.
 func last_info() -> Dictionary:
-	return Store.last_committed_of(store.list_slots()) if store != null else {}
+	return store.continue_target() if store != null else {"state": "none"}

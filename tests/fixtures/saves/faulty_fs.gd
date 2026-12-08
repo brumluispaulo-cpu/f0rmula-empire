@@ -4,11 +4,13 @@ extends "res://persistence/saves/local_save_fs.gd"
 ## e as leituras; `fail_on` = [operação, n-ésima ocorrência (1-based)]
 ## falha exatamente aquela chamada. `partial_write` grava só metade dos
 ## bytes antes de falhar (disco cheio). `deny` = operações sempre negadas
-## (permissão). `log` registra a sequência para os oráculos.
+## (permissão). `fail_from` = [operação, n]: falha a n-ésima e todas as
+## seguintes (mídia que deixa de responder). `log` registra a sequência.
 
 var fail_on: Array = []
 var partial_write := false
 var deny: Array = []
+var fail_from: Array = []
 var log: Array[String] = []
 var _counts := {}
 
@@ -17,6 +19,8 @@ func _hit(op: String) -> bool:
 	_counts[op] = int(_counts.get(op, 0)) + 1
 	log.append(op)
 	if deny.has(op):
+		return true
+	if fail_from.size() == 2 and fail_from[0] == op and _counts[op] >= fail_from[1]:
 		return true
 	return fail_on.size() == 2 and fail_on[0] == op and fail_on[1] == _counts[op]
 

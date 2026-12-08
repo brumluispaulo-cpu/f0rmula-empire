@@ -97,7 +97,13 @@ static func decode(bytes: PackedByteArray, expected_slot: int) -> Dictionary:
 	var packed := bytes.slice(HEADER_SIZE)
 	if _sha(packed) != bytes.slice(48, 80):
 		return _with(out, "corrupt", "payload_corrupt")
-	var plain := packed.decompress_dynamic(plain_size, FileAccess.COMPRESSION_DEFLATE)
+	# `decompress` com o tamanho declarado: saída maior que o declarado falha e
+	# menor é recusada abaixo. NÃO usar `decompress_dynamic`: no 4.7.2 ele
+	# entra em laço infinito com bytes após o fim do fluxo DEFLATE
+	# (reproduzido). Limitação: bytes inertes após o fim do fluxo não são
+	# detectáveis por esta API; só existem com hash recalculado de propósito
+	# e não alteram os dados decodificados (C04).
+	var plain := packed.decompress(plain_size, FileAccess.COMPRESSION_DEFLATE)
 	if plain.size() != plain_size:
 		return _with(out, "corrupt", "decompress_failed")
 	var decoded := PlainCodec.decode(plain)

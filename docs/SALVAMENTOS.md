@@ -39,14 +39,15 @@ offset  campo                     tipo
 
 - **Versões independentes:** a versão física é independente da `schemaVersion` lógica (v2, aceitando v1), do `catalogVersion` e da versão do RNG, que viajam dentro do snapshot.
 - **Hashes:** o hash do cabeçalho permite confiar em geração e ordem mesmo com o payload danificado. O hash do payload é conferido **antes** de descomprimir, e a descompressão usa o tamanho declarado como limite de saída real.
+- **Descompressão (auditoria C04):** usa `decompress(tamanho declarado)`. Saída maior que a declarada é recusada pelo motor; saída menor dá `size_mismatch`. `decompress_dynamic` **não** é usado: no 4.7.2 ele entra em laço infinito quando há bytes após o fim do fluxo DEFLATE (reproduzido). **Limitação:** bytes inertes depois do fim do fluxo DEFLATE, com os hashes recalculados, são ignorados pelo motor e o arquivo é aceito se o snapshot for válido. Isso exige adulteração deliberada com hash refeito (mesma classe de R-DEV006-02) e não muda o snapshot carregado.
 - **O que o SHA-256 cobre:** detecta corrupção acidental. Não é assinatura contra adulteração deliberada e coerente (R-DEV006-02 continua como limitação declarada).
 
 **Classificação na leitura:**
 
 | Situação | Classe | Motivo |
 | --- | --- | --- |
-| Menos de 112 bytes | corrompida | `truncated_header` |
-| Magic diferente | corrompida | `not_a_save` |
+| Menos de 112 bytes | **desconhecida** (`foreign`) | `truncated_header` |
+| Magic diferente | **desconhecida** (`foreign`) | `not_a_save` |
 | Hash do cabeçalho inválido | corrompida, geração desconhecida | `header_corrupt` |
 | `formatVersion` desconhecida | incompatível | `unsupported_format_version` |
 | Campos reservados, compressão ou tamanho do cabeçalho inválidos | corrompida | `header_invalid` |
@@ -59,6 +60,8 @@ offset  campo                     tipo
 | Snapshot recusado: `NOT_IMPLEMENTED`, `v1_name_incompatible`, `catalog_version_mismatch` ou `unsupported_phase` | incompatível | `snapshot_<motivo>` |
 | Snapshot recusado por outro motivo | corrompida | `snapshot_<motivo>` |
 | Arquivo maior que 16 MiB + 112 | incompatível | `file_too_large` (recusado antes de ler) |
+
+Cópias `foreign` contam como incompatíveis para o slot (C01): o arquivo pode vir de outro programa ou de uma versão futura com outro cabeçalho, e nunca é sobrescrito nem tratado como corrupção recuperável.
 
 ## 3. Codec (PlainCodec)
 
@@ -74,6 +77,8 @@ offset  campo                     tipo
 | 7 | Dictionary | u32 n + n pares (chave String sem tag + valor) |
 
 **Recusado na codificação:** StringName (seria convertido), chaves não String, objetos, recursos, Callable, vetores, NaN, infinitos, profundidade acima de 64 e strings acima de 1 MiB.
+
+**Limites simétricos (C04):** a codificação aplica os mesmos limites da decodificação, para nunca gravar um arquivo que a leitura recusaria: 4 milhões de nós (`too_many_nodes`), conferidos **antes** de percorrer cada Array ou Dictionary contra o orçamento restante, e 64 MiB codificados (`too_large`), conferidos antes de crescer o buffer.
 
 **Na decodificação:**
 
@@ -110,19 +115,26 @@ Os IDs dos slots são enumerados (`slot:1`..`slot:5`); nenhum caminho vem do jog
    | `slot_incompatible` | Slot com cópia incompatível; nunca é sobrescrito |
    | `slot_corrupt` | Nenhuma cópia válida; exige exclusão explícita |
    | `slot_unreadable` | Cópia ilegível: a geração é desconhecida e poderia duplicar |
+      | `slot_unknown_copy` | Cópia sem a assinatura do formato (C01) |
+   | `slot_mixed_careers` | Cópias válidas de carreiras diferentes no mesmo slot (C01) |
    | `slot_belongs_to_other_career` | Slot com outra carreira |
    | `career_in_other_slot` | A mesma carreira já está em outro slot |
+   | `order_uncertain` | Cópia ilegível em **outro** slot: o commit dela é desconhecido e poderia repetir (C02) |
+
+   Qualquer cópia incompatível ou desconhecida bloqueia, não só a principal: antiga, recente, grande demais ou sem cabeçalho confiável (C01).
 
 3. Define a geração (máxima confiável do slot + 1) e o commit (máximo confiável de todos os slots + 1). Se um deles chegaria ao limite de int64, falha com `counter_overflow`.
 4. Remove um temporário antigo, escreve `write.tmp` (store_buffer, flush, close, erro conferido), relê, confere hashes, decodifica, compara exatamente e revalida.
 5. **Ponto de commit:** `rename(write.tmp → alvo)`, no mesmo diretório. No Linux e no Android é `rename(2)`, atômico e substituindo o destino; verificado no binário 4.7.2.
-6. Relê o alvo. Se essa releitura falha (`commit_unverified`), as cópias anteriores seguem íntegras e a listagem faz a recuperação.
+6. Relê o alvo. Se essa releitura falha, o resultado é `commit_unverified` com `indeterminate: true` (C02): o rename já aconteceu e o novo save **pode** estar publicado. O coordenador reconcilia relendo o slot: se a cópia carregável tem a geração gravada e é exatamente igual ao snapshot, o salvamento conta como feito; senão o estado é "Não foi possível confirmar se o último salvamento foi gravado", a sessão segue como não confirmada e uma nova gravação resolve.
 
-**Escolha do alvo:** primeiro um arquivo ausente, depois uma cópia corrompida ou ilegível, depois a válida mais antiga. A cópia válida mais recente **nunca** é o alvo.
+**Escolha do alvo:** primeiro um arquivo ausente, depois uma cópia corrompida deste formato, depois a válida mais antiga. A cópia válida mais recente **nunca** é o alvo.
 
 **Falhas:** antes do commit, nenhum arquivo confirmado muda (o temporário é removido). Temporários nunca são candidatos a carga.
 
 ### 4.2 Leitura e recuperação (não alteram arquivos)
+
+**Varredura só de metadados (C04):** cada cópia retém arquivo, classe, motivo, geração, commit, confiança do cabeçalho e careerId. Nenhum envelope fica retido na listagem; a candidata é relida e revalidada no momento da carga (se mudou desde a varredura: `changed_during_read`). O pico de memória é limitado a um arquivo (16 MiB + 112) e seu snapshot por vez.
 
 O estado do slot é determinado assim:
 
@@ -130,13 +142,17 @@ O estado do slot é determinado assim:
 | --- | --- | --- |
 | `ok` | A cópia de maior geração confiável é válida e não há cópia de geração desconhecida | Carrega diretamente |
 | `recoverable` | A principal está corrompida, mas há cópia anterior válida | Só com confirmação explícita da geração (`requires_confirmation`); a UI avisa da possível perda de progresso |
-| `incompatible` | A principal é incompatível | Nunca vira recuperação implícita (`NOT_IMPLEMENTED`); a cópia anterior válida só carrega com escolha explícita |
-| `corrupt` | Nenhuma cópia válida, ou duas cópias com a mesma geração (`duplicate_generation`) | Não carrega |
+| `incompatible` | **Qualquer** cópia incompatível ou desconhecida (C01) | Nunca vira recuperação implícita (`NOT_IMPLEMENTED`); uma cópia válida só carrega com escolha explícita da geração, e o slot não aceita gravação |
+| `corrupt` | Nenhuma cópia válida, duas cópias com a mesma geração (`duplicate_generation`) ou carreiras diferentes no slot (`mixed_careers`) | Não carrega |
 | `io_error` | Cópia ilegível | Não carrega |
 | `deleting` | Marcador de exclusão presente | Não carrega |
 | `empty` | Sem cópias | — |
 
-**Continuar:** usa o slot com o maior commit confiável. Se esse slot não está `ok`, o menu avisa e a escolha fica em Carregar partida.
+**Continuar (C02/C03):** usa o slot com o maior commit confiável **só quando a ordem é certa**. Se algum slot ocupado tem cópia sem ordem confiável (cabeçalho danificado, desconhecida ou ilegível) ou há empate de commit, o menu diz que não é possível saber qual foi o último salvamento e a escolha fica em Carregar partida. Se o alvo mudou entre a listagem e o toque, nada é carregado: o menu mostra o erro e se atualiza.
+
+**Colisão de carreira entre slots (C01):** carregar um slot cuja carreira também está em outro slot é recusado (`career_in_other_slot`), assim como gravar.
+
+**Snapshot v1 (C03):** é normalizado em memória. A referência de "alterações não salvas" é o snapshot normalizado, então a migração não suja a sessão; o estado diz "versão anterior carregada — salve para gravar no formato atual". Nada é gravado automaticamente; o primeiro salvamento grava v2 e a cópia v1 fica como backup rotativo.
 
 ### 4.3 Exclusão
 
@@ -151,6 +167,7 @@ Com o marcador presente, o slot está excluído: não ressuscita, não carrega e
 - Não há fsync no Godot 4.7.2 (só flush), então **não** há garantia contra perda de energia física.
 - O comportamento em Android físico fica para o DEV-010.
 - Diagnósticos não levam caminho, nome de equipe nem conteúdo de save.
+- Bytes inertes após o fim do fluxo DEFLATE com hashes refeitos são aceitos (§2).
 
 ## 5. Política de salvamento
 
@@ -167,7 +184,12 @@ Com o marcador presente, o slot está excluído: não ressuscita, não carrega e
 - "salvo (cópia nº G)";
 - "Falha ao salvar (motivo). O último salvamento íntegro foi preservado.".
 
+- "Não foi possível confirmar se o último salvamento foi gravado" (indeterminado, C02);
+- "versão anterior carregada" (v1 migrado em memória, C03).
+
 **Confirmações:** criar, carregar ou sair só pedem confirmação se houver progresso não salvo, e cancelar preserva a sessão e o slot.
+
+**Nova carreira (C03):** o `careerId` evita os IDs de todos os slots legíveis e o da sessão viva. Ao confirmar, o slot escolhido é inspecionado de novo; se deixou de estar vazio, nada é criado, a lista se atualiza e o motivo aparece.
 
 **Determinismo:** salvar, listar e carregar não consomem RNG nem alteram a sessão; a restauração reproduz estado, sequência e RNG (T06).
 
