@@ -19,7 +19,8 @@ const COLUMN_WIDTH := 520.0
 const OPTIONS := ["continue", "new", "load", "settings", "tutorial", "credits"]
 ## Bloqueadas nesta versão, independentemente da sessão. "Carregar partida"
 ## depende do armazenamento local (DEV-008): `availability.load`.
-const ALWAYS_BLOCKED := {"settings": "menu.settings_blocked", "tutorial": "menu.tutorial_blocked"}
+## "Configurações" ativa desde o DEV-009 (inclusive com carreira em memória).
+const ALWAYS_BLOCKED := {"tutorial": "menu.tutorial_blocked"}
 
 var shell: Shell
 var buttons: Dictionary = {}

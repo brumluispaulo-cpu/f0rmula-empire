@@ -101,6 +101,8 @@ func is_dirty(session) -> bool:
 		return false
 	if store == null or saved == null:
 		return true
+	if indeterminate:
+		return true  # R-DEV008-02: incerteza exige confirmação mesmo com snapshot igual
 	var cap: Result = session.capture_snapshot()
 	return not cap.is_ok or not ExactCompare.equals(cap.value, saved)
 
@@ -117,7 +119,7 @@ func status(session) -> Dictionary:
 	if indeterminate:
 		text = Text.t("save.indeterminate")
 	elif not last_error.is_empty():
-		text = Text.t("save.failed") % last_error
+		text = Text.t("save.failed") % Text.reason(last_error)
 	elif saved == null:
 		text = Text.t("save.never") % n
 	elif is_dirty(session):
@@ -127,7 +129,7 @@ func status(session) -> Dictionary:
 	else:
 		text = Text.t("save.clean") % [n, saved_generation]
 	if not policy.is_ok:
-		text = Text.t("save.blocked") % policy.context["reason"]
+		text = Text.t("save.blocked") % Text.reason(policy.context["reason"])
 	return {"visible": true, "text": text, "canSave": policy.is_ok and not _saving}
 
 
@@ -260,16 +262,19 @@ static func summarize(session: Variant) -> Dictionary:
 		return {}
 	var state: Dictionary = st.value
 	var out := {"phase": str(state.get("phase", "")), "season": int(state.get("season", 0)),
-			"day": int(state.get("day", 0)), "month": int(state.get("month", 0)), "name": null, "category": ""}
+			"day": int(state.get("day", 0)), "month": int(state.get("month", 0)), "name": null, "categoryPtBr": "", "categoryEn": ""}
 	if out["phase"] == "team_created":
 		var o: Result = session.query(Query.create(H.QRY_GET_OVERVIEW).value)
 		if not o.is_ok:
 			return {}
 		out["name"] = str(o.value["team"]["name"])
-		out["category"] = str(o.value["category"]["namePtBr"])
+		out["categoryPtBr"] = str(o.value["category"]["namePtBr"])
+		out["categoryEn"] = str(o.value["category"]["nameEn"])
 	else:
 		var opts: Result = session.query(Query.create(H.QRY_GET_CREATION_OPTIONS).value)
-		out["category"] = str(opts.value["entryCategory"]["namePtBr"]) if opts.is_ok else ""
+		if opts.is_ok:
+			out["categoryPtBr"] = str(opts.value["entryCategory"]["namePtBr"])
+			out["categoryEn"] = str(opts.value["entryCategory"]["nameEn"])
 		var name: Variant = (state.get("draft", {}) as Dictionary).get("name")
 		out["name"] = str(name) if name != null else null
 	return out
@@ -283,9 +288,9 @@ static func summary_lines(summary: Variant) -> Array:
 	var d: Dictionary = summary
 	var date := Text.t("home.date") % [d["season"], d["day"], d["month"]]
 	if d["phase"] == "team_created":
-		return [d["name"], Text.t("slots.phase_created"), "%s · %s" % [d["category"], date]]
+		return [d["name"], Text.t("slots.phase_created"), "%s · %s" % [Text.catalog_name(d, "category"), date]]
 	return [d["name"] if d["name"] != null else Text.t("slots.draft_unnamed"), Text.t("slots.phase_draft"),
-			"%s · %s" % [d["category"], date]]
+			"%s · %s" % [Text.catalog_name(d, "category"), date]]
 
 
 ## Alvo de "Continuar" (C02): {state: none | uncertain | found, info}.

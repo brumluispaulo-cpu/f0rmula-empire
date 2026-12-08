@@ -89,12 +89,20 @@ const DEV004_ALLOWED: Dictionary = {
 		"res://persistence/saves/local_slot_store.gd",
 		"res://persistence/saves/plain_codec.gd",
 		"res://persistence/saves/save_file_format.gd",
+		# DEV-009: arquivo de preferências do aplicativo.
+		"res://persistence/preferences/preferences_store.gd",
+	],
+	# DEV-009 §3: tabelas de texto PT-BR/EN (só dados, sem lógica).
+	"res://localization": [
+		"res://localization/README.md",
+		"res://localization/en.gd",
+		"res://localization/pt_br.gd",
 	],
 }
 
 
 func test_future_layers_have_no_business_code(t) -> void:
-	for d in ["res://modules", "res://localization", "res://assets"]:
+	for d in ["res://modules", "res://assets"]:
 		var files := _all_files(d)
 		t.eq(files, [d.path_join("README.md")] as Array[String], "%s contém apenas README" % d)
 	for d: String in DEV004_ALLOWED:

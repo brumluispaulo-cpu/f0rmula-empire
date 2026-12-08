@@ -1,0 +1,142 @@
+# Preferências e localização (DEV-009)
+
+Revisão 1.0 | 08/12/2026 | Contrato técnico das preferências do aplicativo, do arquivo de preferências e da localização pt-BR/en. A especificação é [entregas/DEV-009.md](entregas/DEV-009.md). Em caso de divergência, ela e o GDD prevalecem.
+
+## 1. Preferências
+
+Valem para o aplicativo inteiro, não para uma carreira. Não decidem regra de jogo, criação de carreira nem salvamento.
+
+| Chave | Valores | Padrão | Efeito |
+| --- | --- | --- | --- |
+| `language` | `"pt_BR"`, `"en"` | `"pt_BR"` | Textos da interface (§4) |
+| `textSize` | `"small"`, `"normal"`, `"large"` | `"normal"` | Perfil de texto do ThemeFactory (0,9×, 1,0×, 1,2×) |
+| `maxFps` | `30`, `60` | `30` | `Engine.max_fps`, só pelo adaptador `ui/composition/platform_effects.gd` |
+| `volumeEngines`, `volumeInterface`, `volumeAlerts` | inteiros 0..100 | `100` | Volume dos barramentos `Engines`, `Interface` e `Alerts` |
+
+**Validação** ([core/contracts/preferences.gd](../core/contracts/preferences.gd)):
+
+- O conjunto é fechado e exige exatamente as seis chaves.
+- O tipo é exato: inteiro, não float; String, não StringName.
+- Um valor fora do domínio recusa o conjunto inteiro; nada é corrigido em silêncio.
+
+**Limite de quadros:** limita só a atualização da tela. `physics_ticks_per_second`, `time_scale`, o tempo de simulação e a aleatoriedade não são tocados. Nenhuma meta de FPS é afirmada para aparelho; a medição física fica para o DEV-010.
+
+**Volumes:**
+
+- Cada valor afeta só o seu barramento, que é criado se faltar e envia ao Master.
+- Zero significa mudo: o barramento recebe `mute` e −80 dB, sem calcular log de zero.
+- Os demais valores usam `linear_to_db(v/100)`; por exemplo, 50 dá cerca de −6,02 dB.
+- Não há som, música nem motor de som nesta versão. A tela informa que os sons ainda não foram implementados.
+
+**Qualidade gráfica:** uma única opção, otimizada. Não há modo bateria, conta, rede nem telemetria.
+
+**Marca:** "Fórmula Empire Manager" é o nome comercial escolhido para a direção visual. Nesta entrega não mudam o `applicationId`, o nome interno, os IDs, o ícone, a splash nem a marca do build. Os textos de marca ficam centralizados (`app.name`, `credits.project`, `app.brand_note`) para a aplicação da identidade no DEV-010.
+
+## 2. Arquivo de preferências
+
+[persistence/preferences/preferences_store.gd](../persistence/preferences/preferences_store.gd), em `user://preferences/`, separado de `user://careers/`. Não reutiliza o protocolo dos cinco slots.
+
+| Arquivo | Papel |
+| --- | --- |
+| `settings.json` | Atual |
+| `settings.prev.json` | Cópia anterior válida, usada na recuperação |
+| `settings.tmp` | Temporário da gravação |
+| `settings.rejected.json` | Arquivo inválido ou de versão desconhecida, guardado ao ser substituído com confirmação |
+
+**Formato físico v1.** O arquivo é JSON canônico, só com ASCII:
+
+```json
+{
+	"preferences": {
+		"language": "en",
+		"maxFps": 60,
+		"textSize": "large",
+		"volumeAlerts": 0,
+		"volumeEngines": 50,
+		"volumeInterface": 100
+	},
+	"schemaVersion": 1
+}
+```
+
+As chaves ficam em ordem alfabética, com tabulação e `\n` final. A leitura é estrita:
+
+1. Bytes fora de ASCII imprimível, tab e LF são recusados antes do parser.
+2. O documento passa pelo decodificador JSON estrito dos catálogos (`persistence/catalogs/strict_json_parser.gd`): RFC 8259 sem extensões, chave duplicada recusada, só inteiros canônicos, resultado `TYPE_INT` exato.
+3. O conteúdo precisa ser idêntico à forma canônica dos valores validados. Formato diferente, como `60.0`, `1e2`, outra indentação ou vírgula sobrando, conta como corrompido.
+
+O formato é JSON, e não um formato próprio, porque já existe um decodificador estrito revisado, e a comparação canônica fecha o que o parser do motor aceitaria.
+
+**Leitura** (`load_prefs`, nunca altera arquivos):
+
+| Estado | Quando | Valores efetivos |
+| --- | --- | --- |
+| `ok` | Atual válido | Do arquivo |
+| `missing` | Sem arquivo | Padrões |
+| `recovered` | Atual ausente ou inválido, anterior válido | Do anterior, com aviso |
+| `corrupt` | Atual inválido, sem anterior válido | Padrões, com aviso |
+| `unknown_version` | `schemaVersion` inteiro diferente de 1 | Padrões, com aviso |
+| `io_error` | Leitura falhou | Padrões, com aviso |
+
+O arquivo inválido ou de versão desconhecida nunca é apagado nem sobrescrito em silêncio. Para gravar com ele presente, o jogador precisa confirmar ("Guardar cópia e gravar" ou "Restaurar padrões"). Ele é movido para `settings.rejected.json`, não apagado.
+
+**Gravação** (`save_prefs`):
+
+1. Grava o temporário, com flush e close.
+2. Relê e valida o temporário.
+3. O atual válido vira o anterior.
+4. **Commit:** `rename(temporário, atual)`.
+5. Relê o atual.
+
+| Resultado | Situação |
+| --- | --- |
+| Falha antes do commit | `indeterminate: false`; os arquivos confirmados continuam valendo e o temporário é removido |
+| Falha na releitura final | `commit_unverified`, `indeterminate: true`; o coordenador relê e, se o arquivo confere, conta como sucesso |
+
+O motor não expõe fsync, então não há garantia contra perda de energia (pendência física do DEV-010). Abrir, fechar, cancelar, trocar de idioma ou aplicar preferências nunca grava save de carreira.
+
+## 3. Tela de Configurações
+
+Rota `settings`, acessível pelo menu inclusive com carreira em memória. Voltar leva ao menu.
+
+A tela edita um **rascunho**; nada vale até "Aplicar":
+
+| Ação ou situação | Comportamento |
+| --- | --- |
+| Voltar com alterações | Pede confirmação para descartar |
+| Aplicar com sucesso | Passa a valer e fica gravado |
+| Falha antes do commit | Nada muda, valem as anteriores. O motivo aparece traduzido e o rascunho fica na tela para tentar de novo |
+| Gravação indeterminada | As preferências passam a valer na sessão, com o aviso de que a gravação não foi confirmada; "Aplicar" fica ativo para gravar de novo |
+| Sem armazenamento | "Aplicar sem gravar" após confirmação. O aviso diz que vale só até fechar o aplicativo |
+| Restaurar padrões | Pede confirmação e aplica. Nunca exclui carreira; vale como autorização para guardar e substituir um arquivo inválido |
+
+**Reconstrução:** idioma e tamanho do texto refazem só a apresentação da rota atual, preservando foco e rolagem. Os modais abertos são invalidados. Sessão, slot, rascunho da criação, sequência e RNG não são tocados.
+
+## 4. Localização
+
+**Tabelas:** [localization/pt_br.gd](../localization/pt_br.gd) e [localization/en.gd](../localization/en.gd) são só constantes. A seção `APP` atende menu, créditos, slots, salvamentos, shell, Início, configurações e motivos `io.*`; a seção `CREATION` atende a criação da equipe. As chaves são estáveis, e os marcadores (`%s`, `%d`, `%02d`, `%%`) são os mesmos e na mesma ordem nos dois idiomas, conferidos por teste.
+
+**Fachadas:** `ui/screens/app_text.gd` e `team_creation_text.gd` continuam sendo a única porta das telas, sem fonte concorrente. O idioma atual fica em `ui/screens/ui_locale.gd`. As tabelas são instaladas pela composição (`ui/composition/localization_setup.gd`); a UI não carrega `localization/`, não lê arquivo e não usa o locale do sistema nem o TranslationServer. Os testes reinstalam o pt-BR antes e depois de cada teste.
+
+**Fallback:**
+
+- Chave ausente no idioma atual usa o pt-BR.
+- Chave ausente também em pt-BR devolve "", nunca a chave interna. O teste de cobertura impede que isso aconteça nas telas.
+- Motivos técnicos aparecem como texto `io.*` ou `reason.*`; um código desconhecido vira um texto genérico e nunca vai para a tela.
+
+**Catálogos:**
+
+- Os nomes vêm dos campos do próprio catálogo (`nameEn`, `profileNameEn`, `referenceNameEn`). Em inglês, se o campo estiver vazio, usa-se o pt-BR; nenhum nome é inventado.
+- Nomes próprios cujo `nameEn` é igual ao português (por exemplo, "Velmora Participações") ficam como estão, porque são dados oficiais.
+- Os dados oficiais não foram alterados.
+
+**Números e datas:**
+
+| Item | pt-BR | en |
+| --- | --- | --- |
+| Moeda (USD) | `US$ 1.400.000,50` | `US$ 1,400,000.50` |
+| Data do jogo | "Temporada 1 · dia 03/02" | "Season 1 · day 03/02" |
+
+Na moeda, só a apresentação muda; os centavos e o estado não. Na data, a ordem é a mesma (dia/mês) nos dois idiomas.
+
+**Não traduzido:** nome do jogador, IDs, seed e o texto original da licença do motor.

@@ -6,11 +6,12 @@ extends RefCounted
 ## controlador raiz (AppRoot) consulta `go()` e só troca a tela se a resposta
 ## for sucesso.
 ##
-##   main_menu      -> team_creation | manager_home | credits | slots
+##   main_menu      -> team_creation | manager_home | credits | slots | settings
 ##   team_creation  -> main_menu | manager_home
 ##   manager_home   -> main_menu
 ##   credits        -> main_menu
 ##   slots          -> main_menu | team_creation | manager_home   (DEV-008)
+##   settings       -> main_menu                                  (DEV-009)
 ##
 ## Falhas (INVALID_STATE, sem mudar a rota): `unknown_route`,
 ## `same_route` (navegação repetida), `transition_not_allowed`,
@@ -18,7 +19,7 @@ extends RefCounted
 
 const Result := preload("res://core/contracts/result.gd")
 
-enum Route { MAIN_MENU, TEAM_CREATION, MANAGER_HOME, CREDITS, SLOTS }
+enum Route { MAIN_MENU, TEAM_CREATION, MANAGER_HOME, CREDITS, SLOTS, SETTINGS }
 
 const IDS := {
 	Route.MAIN_MENU: "main_menu",
@@ -26,13 +27,15 @@ const IDS := {
 	Route.MANAGER_HOME: "manager_home",
 	Route.CREDITS: "credits",
 	Route.SLOTS: "slots",
+	Route.SETTINGS: "settings",
 }
 const TRANSITIONS := {
-	Route.MAIN_MENU: [Route.TEAM_CREATION, Route.MANAGER_HOME, Route.CREDITS, Route.SLOTS],
+	Route.MAIN_MENU: [Route.TEAM_CREATION, Route.MANAGER_HOME, Route.CREDITS, Route.SLOTS, Route.SETTINGS],
 	Route.TEAM_CREATION: [Route.MAIN_MENU, Route.MANAGER_HOME],
 	Route.MANAGER_HOME: [Route.MAIN_MENU],
 	Route.CREDITS: [Route.MAIN_MENU],
 	Route.SLOTS: [Route.MAIN_MENU, Route.TEAM_CREATION, Route.MANAGER_HOME],
+	Route.SETTINGS: [Route.MAIN_MENU],
 }
 
 var current: int = Route.MAIN_MENU

@@ -1,6 +1,6 @@
 # Navegação do aplicativo (DEV-007)
 
-Revisão 1.3 | 08/12/2026 (1.3: rota de slots, DEV-008; 1.2: resíduo C04; 1.1: correções C01–C03 da auditoria) | Resolve R-DEV003-04 (contrato de navegação) e R-DEV003-02 (foco explícito).
+Revisão 1.4 | 08/12/2026 (1.4: rota de configurações, DEV-009; 1.3: rota de slots, DEV-008; 1.2: resíduo C04; 1.1: correções C01–C03 da auditoria) | Resolve R-DEV003-04 (contrato de navegação) e R-DEV003-02 (foco explícito).
 
 **Código:**
 
@@ -11,11 +11,12 @@ Revisão 1.3 | 08/12/2026 (1.3: rota de slots, DEV-008; 1.2: resíduo C04; 1.1: 
 
 | Rota (ID estável) | Tela | Pode ir para |
 | --- | --- | --- |
-| `main_menu` | Menu inicial | `team_creation`, `manager_home`, `credits` |
+| `main_menu` | Menu inicial | `team_creation`, `manager_home`, `credits`, `slots`, `settings` |
 | `team_creation` | Criação da equipe (DEV-006) | `main_menu`, `manager_home` |
 | `manager_home` | Shell gerencial, painel Início | `main_menu` |
 | `credits` | Créditos | `main_menu` |
 | `slots` | Slots (DEV-008): nova carreira e carregar | `main_menu`, `team_creation`, `manager_home` |
+| `settings` | Configurações (DEV-009): preferências do aplicativo | `main_menu` |
 
 **`AppRouter.go(destino)`** valida a transição e a reserva. O controlador monta a tela nova e chama `finish(destino, montou)`.
 
@@ -119,3 +120,10 @@ Detalhes em [SALVAMENTOS.md](SALVAMENTOS.md).
 - **Continuar:** sem sessão viva, usa o slot do commit mais recente quando ele é válido. Se não for, o menu explica e a escolha fica em Carregar partida.
 - **Descarte e saída:** criar, carregar e sair pedem confirmação só quando há progresso não salvo.
 - **Sem armazenamento acessível:** Carregar partida fica indisponível com motivo, e a nova carreira segue o fluxo do DEV-007, só em memória.
+
+## 8. Configurações (DEV-009)
+
+- "Configurações" fica ativa no menu, inclusive com carreira em memória. Só o Tutorial segue bloqueado.
+- Entrar e sair não toca a sessão, o slot, o rascunho, a sequência nem o RNG. Na volta, Continuar retoma a carreira.
+- Voltar do sistema ou Escape na rota `settings` faz o mesmo que o botão Voltar: com alterações não aplicadas, pede confirmação para descartar.
+- Aplicar idioma ou tamanho do texto reconstrói só a apresentação da rota atual, com foco e rolagem preservados; modais abertos são invalidados. Contrato completo em [PREFERENCIAS-E-LOCALIZACAO.md](PREFERENCIAS-E-LOCALIZACAO.md).

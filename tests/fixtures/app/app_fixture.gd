@@ -47,6 +47,18 @@ static func open(size: Vector2i = Vector2i(1280, 720), profile: int = Tokens.Pro
 	return [h, fx]
 
 
+## DEV-009: abre com preferências injetadas (store de preferências ou null =
+## sem armazenamento; effects = PlatformEffects real, espião ou null).
+static func open_with_prefs(pref_store, effects, size: Vector2i = Vector2i(1280, 720),
+		profile: int = Tokens.Profile.NORMAL, source: RefCounted = null, store = null) -> Array:
+	var h = Harness.create(size, profile)
+	var fx = new(source, store)
+	fx.app.configure_preferences(pref_store, effects)
+	h.host.add_child(fx.app)
+	await h.settle(4)
+	return [h, fx]
+
+
 func menu_press(h, id: String) -> void:
 	app.screen.buttons[id].activated.emit()
 	await h.settle(3)

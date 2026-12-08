@@ -9,6 +9,10 @@ extends Control
 ## DEV-008 (armazenamento em user://_test_saves/, apagado ao fim): cenários
 ##   slots_new, slots_mixed, slots_full, creation_saved, home_saved,
 ##   recover_modal, delete_active_modal, menu_saves, save_failed.
+## DEV-009 (preferências em user://_test_saves/.../preferences, apagadas ao
+##   fim): --lang=pt_BR|en e --text=small|normal|large valem para qualquer
+##   cenário; cenários settings, settings_edited, settings_failed,
+##   settings_discard_modal, settings_recovered.
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
@@ -20,6 +24,10 @@ const H := preload("res://core/application/career/career_handlers.gd")
 const SF := preload("res://tests/fixtures/saves/save_fixture.gd")
 const Faulty := preload("res://tests/fixtures/saves/faulty_fs.gd")
 const T08 := preload("res://tests/integration/test_dev008_t08_layout.gd")
+const PrefStore := preload("res://persistence/preferences/preferences_store.gd")
+const Prefs := preload("res://core/contracts/preferences.gd")
+const Spy := preload("res://tests/fixtures/prefs/spy_effects.gd")
+const SETTINGS_SCENARIOS := ["settings", "settings_edited", "settings_failed", "settings_discard_modal", "settings_recovered"]
 const SAVE_SCENARIOS := ["slots_new", "slots_mixed", "slots_full", "creation_saved", "home_saved", "recover_modal",
 		"delete_active_modal", "menu_saves", "save_failed"]
 
@@ -28,6 +36,7 @@ var app: Control
 var _args := {}
 var _root := ""
 var _fs = null
+var _pfs = null
 
 
 func _ready() -> void:
@@ -49,6 +58,20 @@ func _ready() -> void:
 		store = SF.store(_root, _fs)
 	fx = AppFixture.new(null, store)
 	app = fx.app
+	if scenario in SETTINGS_SCENARIOS or _args.has("lang") or _args.has("text"):
+		if _root.is_empty():
+			_root = SF.new_root()
+		var dir := _root + "/preferences"
+		var p := Prefs.defaults()
+		p["language"] = _args.get("lang", "pt_BR")
+		p["textSize"] = _args.get("text", "normal")
+		var seed_store := PrefStore.new(Faulty.new(), dir)
+		seed_store.save_prefs(p)
+		seed_store.save_prefs(p)
+		if scenario == "settings_recovered":
+			SF.write_bytes(dir + "/settings.json", "{".to_ascii_buffer())
+		_pfs = Faulty.new()
+		app.configure_preferences(PrefStore.new(_pfs, dir), Spy.new())
 	if _args.get("scenario", "") == "home_failure":
 		fx.wrap = func(s) -> RefCounted: return Flaky.new(s)
 	add_child(app)
@@ -120,6 +143,23 @@ func _run(scenario: String) -> void:
 			app._on_menu_action("continue")
 		"credits":
 			app._on_menu_action("credits")
+		"settings", "settings_edited", "settings_failed", "settings_discard_modal", "settings_recovered":
+			app._on_menu_action("settings")
+			await _frames(3)
+			if scenario != "settings" and scenario != "settings_recovered":
+				app.screen.buttons["maxFps|60"].activated.emit()
+				await _frames(2)
+				app.screen.buttons["volume_down|volumeAlerts"].activated.emit()
+				await _frames(2)
+				if scenario == "settings_edited":
+					app.screen.buttons["textSize|large"].activated.emit()
+					await _frames(2)
+				if scenario == "settings_failed":
+					_pfs.deny = ["write"]
+					app.screen.apply_button.activated.emit()
+				if scenario == "settings_discard_modal":
+					app.screen.back_button.activated.emit()
+
 		"slots_new", "slots_full":
 			app._on_menu_action("new")
 		"slots_mixed":
