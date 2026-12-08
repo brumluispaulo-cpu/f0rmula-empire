@@ -1177,3 +1177,7 @@ Consultar seção narrativa correspondente no Mestre.
 
 ## Política de alterações
 Registrar ID, data, solicitação, motivo, regra anterior/nova, dependências, impacto em saves e testes, aprovação expressa do criador quando alterar escopo ou parâmetro aprovado, commit/PR e status. Decisão técnica delegada deve indicar premissas e teste, sem criar regra de produto oculta. Histórico não é apagado.
+
+
+## Complemento de decisões — 08/12/2026 (DESIGN-001 a 003)
+Registro posterior à linha de base histórica 1.2.0, sujeito à integração do PR #44. Ver DESIGN-001-CONSOLIDACAO.md para decisões e pendências, DESIGN-002-SISTEMA-VISUAL.md e DESIGN-003-NAVEGACAO.md para aprovações de interface. GDD-CONSOLIDADO revisão proposta 1.3.0 reflete as alterações. Manter cinco setores; nome comercial Fórmula Empire Manager; categorias F Bronze/Silver/Gold; multa máxima 65% (escada intermediária pendente); competitivo acessível inicialmente, ambicioso reputação 30, elite 50; upgrades +50% a partir de NV2, mínimos obrigatórios 1/3/5; promoção exige Top 3 no campeonato recém-encerrado além dos requisitos prévios; símbolos/capacetes independentes, uniformes seguem cores da equipe. Não alterar o histórico numerado anterior nem autorizar implementação fora de escopo.
