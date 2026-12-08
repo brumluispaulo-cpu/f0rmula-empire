@@ -8,7 +8,8 @@ extends Logger
 ## recursão (um erro ao gravar geraria outro registro).
 ## Limite de MAX_PER_MINUTE registros por minuto; o excedente é só contado.
 ## Mensagens comuns (print) não são registradas; só as de erro (stderr).
-## Todo texto passa pela redação de privacidade antes de gravar.
+## Nunca grava o texto das mensagens (C01): só categoria (lista fechada),
+## caminho res:// ou fonte do motor validado, linha e nome de função validado.
 
 const MAX_PER_MINUTE := 60
 const MAX_FRAMES := 8
@@ -41,18 +42,20 @@ func _log_error(function: String, file: String, line: int, code: String, rationa
 		if bt == null:
 			continue
 		for i in mini(bt.get_frame_count(), MAX_FRAMES):
-			stack.append("%s:%d %s" % [bt.get_frame_file(i), bt.get_frame_line(i), bt.get_frame_function(i)])
+			stack.append({"arquivo": privacy.safe_path(bt.get_frame_file(i)), "linha": bt.get_frame_line(i),
+					"funcao": privacy.safe_ident(bt.get_frame_function(i))})
 	var kind := "excecao" if error_type == ERROR_TYPE_SCRIPT else ("aviso" if error_type == ERROR_TYPE_WARNING else "erro")
-	store.append(kind, {"origem": TYPE_NAMES[clampi(error_type, 0, 3)], "funcao": privacy.redact(function),
-			"arquivo": privacy.redact(file), "linha": line, "codigo": privacy.redact(code),
-			"detalhe": privacy.redact(rationale), "pilha": stack.map(func(s): return privacy.redact(s))})
+	# Lista fechada: categoria, caminho validado, linha e função; nunca o texto.
+	store.append(kind, {"origem": TYPE_NAMES[clampi(error_type, 0, 3)], "categoria": privacy.engine_category(code + " " + rationale),
+			"funcao": privacy.safe_ident(function), "arquivo": privacy.safe_path(file), "linha": line,
+			"caracteres": code.length() + rationale.length(), "pilha": stack})
 	_leave()
 
 
 func _log_message(message: String, error: bool) -> void:
 	if not error or not _enter():
 		return
-	store.append("mensagem_erro", {"texto": privacy.redact(message)})
+	store.append("mensagem_erro", {"categoria": privacy.engine_category(message), "caracteres": message.length()})
 	_leave()
 
 

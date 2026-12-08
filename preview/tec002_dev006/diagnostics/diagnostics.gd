@@ -23,7 +23,11 @@ const Report := preload("res://preview/tec002_dev006/diagnostics/diag_report.gd"
 const FEATURE := "tec002_preview"
 const METRICS_INTERVAL_S := 10.0
 const HITCH_MS := 250.0
-const MAX_LABEL := 60
+## Textos fixos da prévia e do painel (rótulos conhecidos; os da tela real vêm
+## da tabela de textos e dos catálogos). Sincronia conferida por teste.
+const FIXED_LABELS: Array[String] = ["Reiniciar prévia", "Diagnóstico", "Reiniciar a prévia?", "Descartar e reiniciar",
+		"Cancelar", "Compartilhar relatório (ZIP)", "Limpar registros", "Fechar", "Limpar os registros de diagnóstico?"]
+const ScreenText := preload("res://ui/screens/team_creation/team_creation_text.gd")
 
 var store = Store.new()
 var privacy = Privacy.new()
@@ -58,6 +62,8 @@ func start(dir: String, preview_root: Node) -> bool:
 	preview = preview_root
 	if not store.open(dir):
 		return false
+	privacy.add_known_labels(ScreenText.TEXT.values())
+	privacy.add_known_labels(FIXED_LABELS)
 	logger.setup(store, privacy)
 	OS.add_logger(logger)
 	active = true
@@ -77,8 +83,8 @@ func start(dir: String, preview_root: Node) -> bool:
 func shutdown() -> void:
 	if not active:
 		return
+	_flush_metrics()  # amostra final, ainda com o registro ativo (C02)
 	active = false
-	_flush_metrics()
 	OS.remove_logger(logger)
 	store.close()
 	if _tree != null and _tree.node_added.is_connected(_hook):
@@ -109,15 +115,16 @@ func build_report() -> Dictionary:
 	return Report.build_zip(store, Device.collect())
 
 
-func clear_records() -> void:
-	store.clear()
+func clear_records() -> bool:
+	return store.clear()
 
 
 func status() -> Dictionary:
 	var data: Dictionary = store.read_events()
 	return {"eventos": (data["eventos"] as Array).size(), "bytes": store.total_bytes(), "capacidade": store.capacity_bytes(),
 			"abertura": store.launch_number, "anterior": store.previous_launch,
-			"erro": "" if store.enabled else store.error}
+			"erro": "" if store.enabled else store.error,
+			"erro_estado": store.state_error}
 
 
 # --- coleta ---------------------------------------------------------------------
@@ -155,6 +162,7 @@ func _watch_screen() -> void:
 			screen.team_created.connect(func(_s): record("equipe_criada", {}))
 	var step: int = int(screen.get("step"))
 	if step != _last_step:
+		_learn_catalog_labels(screen.get("options"))
 		record("navegacao", {"de": _step_name(_last_step), "para": _step_name(step)})
 		_last_step = step
 	var dialog: Node = screen.get("dialog")
@@ -163,12 +171,28 @@ func _watch_screen() -> void:
 		_dialog_open = open
 		var title := ""
 		if open and dialog.get("title_label") != null:
-			title = privacy.redact(str(dialog.title_label.text))
+			title = privacy.label(str(dialog.title_label.text))
 		record("dialogo", {"aberto": open, "titulo": title})
 	var failed := bool(screen.get("refresh_failed"))
 	if failed != _refresh_failed:
 		_refresh_failed = failed
 		record("erro_tela" if failed else "tela_recuperada", {"motivo": "refresh_failed" if failed else "releitura ok"})
+
+
+## Nomes dos itens dos catálogos exibidos na tela (namePtBr): textos do jogo,
+## não do jogador; passam a ser rótulos conhecidos.
+func _learn_catalog_labels(v: Variant, depth: int = 0) -> void:
+	if depth > 6:
+		return
+	if typeof(v) == TYPE_DICTIONARY:
+		var d: Dictionary = v
+		if typeof(d.get("namePtBr")) == TYPE_STRING:
+			privacy.add_known_labels([d["namePtBr"]])
+		for k in d:
+			_learn_catalog_labels(d[k], depth + 1)
+	elif typeof(v) == TYPE_ARRAY:
+		for e in v:
+			_learn_catalog_labels(e, depth + 1)
 
 
 func _step_name(step: int) -> String:
@@ -178,14 +202,18 @@ func _step_name(step: int) -> String:
 func _flush_metrics() -> void:
 	if not active or _frames == 0:
 		return
+	var proc := Device.process_memory_mb()
 	var data := {
 		"janela_s": snappedf(_window_s, 0.01),
 		"fps": snappedf(_frames / maxf(_window_s, 0.001), 0.1),
 		"fps_motor": Engine.get_frames_per_second(),
 		"quadro_medio_ms": snappedf(_window_s * 1000.0 / _frames, 0.01),
 		"quadro_max_ms": snappedf(_frame_max_ms, 0.1),
-		"memoria_mb": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1),
-		"memoria_pico_mb": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC_MAX) / 1048576.0, 0.1),
+		# Memória estática do Godot (alocador do motor) ≠ RAM do processo (C03).
+		"memoria_godot_estatica_mb": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1),
+		"memoria_godot_estatica_pico_mb": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC_MAX) / 1048576.0, 0.1),
+		"memoria_processo_mb": proc["rss_mb"],
+		"memoria_processo_pico_mb": proc["pico_mb"],
 		"video_mb": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1),
 		"nos": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 		"objetos": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
@@ -226,12 +254,8 @@ func _on_pressed(button: BaseButton) -> void:
 	if button is Button:
 		label = (button as Button).text
 	if label.is_empty():
-		label = str(button.accessibility_name) if "accessibility_name" in button else ""
-	if label.is_empty():
 		label = str(button.tooltip_text)
-	label = privacy.redact(label)
-	if label.length() > MAX_LABEL:
-		label = label.substr(0, MAX_LABEL) + "…"
+	label = privacy.label(label)  # só textos conhecidos da interface
 	_pending_action = {"controle": label if not label.is_empty() else "[sem rótulo]", "t0": Time.get_ticks_usec()}
 
 
@@ -247,7 +271,7 @@ func _on_field_exit(field: LineEdit) -> void:
 	_field_edits.erase(field.get_instance_id())
 	if edits == 0:
 		return
-	record("campo_editado", {"campo": privacy.redact(field.placeholder_text).substr(0, MAX_LABEL), "edicoes": edits,
+	record("campo_editado", {"campo": privacy.label(field.placeholder_text), "edicoes": edits,
 			"caracteres": field.text.length()})
 
 

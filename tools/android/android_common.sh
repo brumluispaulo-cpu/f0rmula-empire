@@ -130,6 +130,27 @@ f1000_cfg_get() {
 		}' "$file"
 }
 
+# TEC-002.1-C03: metadados da compilação (versão efetiva do APK e fonte)
+# gravados SÓ na cópia do projeto, depois do manifesto da fonte, e só no
+# perfil tec002-preview. Nunca no repositório. Lidos pelo diagnóstico local.
+F1000_BUILD_META_PATH="preview/tec002_dev006/diagnostics/build_meta.json"
+f1000_write_build_meta() {  # PROJ COMMIT ARVORE MANIFESTO_SHA256
+	[ "$F1000_PROFILE" = "tec002-preview" ] || return 0
+	local proj="$1" cfg="$1/export_presets.cfg" sec name code
+	sec="$(f1000_find_preset "$cfg" "$F1000_PRESET_NAME")"
+	[ -n "$sec" ] || return 1
+	name="$(f1000_cfg_get "$cfg" "$sec.options" version/name)"
+	code="$(f1000_cfg_get "$cfg" "$sec.options" version/code)"
+	[[ "$name" =~ ^[A-Za-z0-9._-]{1,40}$ ]] || return 1
+	[[ "$code" =~ ^[0-9]{1,9}$ ]] || return 1
+	[[ "$2" =~ ^([0-9a-f]{40}|desconhecido)$ ]] || return 1
+	[[ "$3" =~ ^(limpa|suja)$ ]] || return 1
+	[[ "$4" =~ ^[0-9a-f]{64}$ ]] || return 1
+	mkdir -p "$proj/$(dirname "$F1000_BUILD_META_PATH")" || return 1
+	printf '{"perfil":"%s","pacote":"%s","versao_nome":"%s","versao_codigo":%s,"commit":"%s","arvore":"%s","fonte_manifesto_sha256":"%s"}\n' \
+		"$F1000_PROFILE" "$F1000_PACKAGE" "$name" "$code" "$2" "$3" "$4" >"$proj/$F1000_BUILD_META_PATH"
+}
+
 # Seção [preset.N] cujo name= é o informado; vazio se ausente ou duplicado.
 f1000_find_preset() {
 	local file="$1" name="$2" found

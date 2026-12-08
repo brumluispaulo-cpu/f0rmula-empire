@@ -202,6 +202,7 @@ COMMIT="$(git -C "$F1000_REPO_ROOT" rev-parse HEAD 2>/dev/null || echo desconhec
 DIRTY_LIST="$(git -C "$F1000_REPO_ROOT" status --porcelain=v1 --untracked-files=all 2>/dev/null)"
 if [ -z "$DIRTY_LIST" ]; then TREE="limpa"; else TREE="suja"; printf '%s\n' "$DIRTY_LIST" >"$L/00-arvore-suja.txt"; fi
 echo "[$TAG] fonte: commit $COMMIT, árvore $TREE, manifesto SHA-256 $SRC_DIGEST"
+f1000_write_build_meta "$PROJ" "$COMMIT" "$TREE" "$SRC_DIGEST" || fail 7 "metadados da compilação (TEC-002.1)"
 ln -s "$TRUST/templates" "$RUN/xdg/data/godot/export_templates/$F1000_GODOT_VERSION" || fail 7 "templates conferidos"
 
 # ------------------------------------------------------------------ keystore e configuração do editor

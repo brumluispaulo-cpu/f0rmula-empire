@@ -163,7 +163,8 @@ func test_full_flow_recorded_without_personal_data(t) -> void:
 	var nav := _of(ev, "navegacao").map(func(e): return e["dados"]["para"])
 	t.is_true(nav.has("investidor") and nav.has("resumo"), "navegação entre etapas: %s" % [nav])
 	var acoes := _of(ev, "acao").map(func(e): return e["dados"]["controle"])
-	t.is_true(acoes.has("Brasil") and acoes.has("Reiniciar prévia"), "ações com o rótulo do controle")
+	t.is_true(acoes.has("Brasil") and acoes.has("Reiniciar prévia") and acoes.has("Avançar"), "ações com o rótulo do controle: %s" % [acoes])
+	t.is_false(acoes.has(Privacy.LABEL_OMITTED), "todo botão do fluxo real tem rótulo da lista fechada (sincronia)")
 	t.is_true(_of(ev, "acao").all(func(e): return e["dados"]["resposta_ms"] >= 0), "tempo de resposta das ações")
 	var names := _of(ev, "comando").filter(func(e): return e["dados"].get("alteracoes", {}).has("name"))
 	t.is_true(not names.is_empty(), "comandos de nome registrados")
@@ -171,12 +172,15 @@ func test_full_flow_recorded_without_personal_data(t) -> void:
 	t.eq(int(names[-1]["dados"]["alteracoes"]["name"]["caracteres"]), SECRET_NAME.length(), "só o número de caracteres do nome")
 	t.is_true(_of(ev, "comando").any(func(e): return e["dados"].get("alteracoes", {}).get("countryId") == "country:br"), "seleção por toque registrada (ID de catálogo)")
 	t.is_true(_of(ev, "comando").all(func(e): return typeof(e["dados"]["tempo_ms"]) == TYPE_FLOAT), "tempo de resposta das operações")
+	var device: Dictionary = _of(ev, "inicio")[0]["dados"]["aparelho"]
 	var m: Dictionary = _of(ev, "metricas")[0]["dados"]
-	t.is_true(m["fps"] > 0 and m["memoria_mb"] > 0 and m.has("quadro_max_ms") and m.has("video_mb"), "FPS e memória: %s" % [m])
+	t.is_true(m["fps"] > 0 and m.has("quadro_max_ms") and m.has("video_mb"), "FPS: %s" % [m])
+	t.is_true(m["memoria_godot_estatica_mb"] > 0, "memória estática do Godot, com nome próprio (C03)")
+	t.is_true(m["memoria_processo_mb"] > m["memoria_godot_estatica_mb"], "RAM do processo distinta e maior (C03): %s" % [m])
+	t.eq(device["compilacao"], {"disponivel": false}, "fora do APK, metadados da compilação declarados indisponíveis (C03)")
 	t.is_true((m["operacoes"] as Dictionary).keys().any(func(k): return k.begins_with("consulta ")), "tempos agregados das consultas")
 	var campo: Dictionary = _of(ev, "campo_editado")[0]["dados"]
 	t.eq(int(campo["caracteres"]), SECRET_NAME.length(), "campo editado: só caracteres e edições")
-	var device: Dictionary = _of(ev, "inicio")[0]["dados"]["aparelho"]
 	t.is_true(device.keys().all(func(k): return Device.ALLOWED_KEYS.has(k)), "aparelho: só campos da lista fechada")
 	# Privacidade em TODOS os arquivos gravados, inclusive dentro do ZIP.
 	var all := _all_text(dir)
@@ -223,32 +227,50 @@ func test_logger_captures_warnings_and_exceptions(t) -> void:
 	var d := Diagnostics.new()
 	h.host.add_child(d)
 	t.is_true(d.start(dir, null), "diagnóstico iniciado")
-	d.privacy.remember_free_text(SECRET_NAME)
-	push_warning("aviso de teste com " + SECRET_NAME)
-	d.logger._log_error("_on_x", "res://exemplo.gd", 42, "Invalid access " + SECRET_NAME, "detalhe " + SECRET_NAME, false, Logger.ERROR_TYPE_SCRIPT, [] as Array[ScriptBacktrace])
+	# Sentinelas (C01): texto curto, caminho absoluto, credencial e nome
+	# digitado, nas mensagens do motor. Nada disso pode aparecer em arquivo algum.
+	var sentinels := [SECRET_NAME, "Zé", "/home/fulano/segredo.txt", "senha=Kq7319", "token_ABC123xyz"]
+	push_warning("aviso de teste com " + " ".join(sentinels))
+	d.logger._log_error("_on_x", "res://exemplo.gd", 42, "Invalid access to " + sentinels[2], "detalhe " + " ".join(sentinels),
+			false, Logger.ERROR_TYPE_SCRIPT, [] as Array[ScriptBacktrace])
+	d.logger._log_error("f", "/home/fulano/projeto/x.gd", 7, sentinels[3], "", false, Logger.ERROR_TYPE_ERROR, [] as Array[ScriptBacktrace])
 	var ev := _events(dir)
 	var avisos := _of(ev, "aviso")
 	t.is_true(avisos.size() >= 1, "aviso real do motor capturado pelo Logger")
-	t.is_true(str(avisos[0]["dados"]).contains(Privacy.REDACTED), "texto livre redigido no aviso")
 	var exc := _of(ev, "excecao")
 	t.eq(exc.size(), 1, "exceção de script registrada")
-	t.eq(int(exc[0]["dados"]["linha"]), 42, "arquivo e linha da exceção")
-	# Saída comum (print) não é registrada; só mensagens de erro.
+	t.eq(int(exc[0]["dados"]["linha"]), 42, "linha da exceção")
+	t.eq(exc[0]["dados"]["arquivo"], "res://exemplo.gd", "caminho res:// validado é mantido")
+	t.eq(exc[0]["dados"]["categoria"], "acesso_invalido", "categoria da lista fechada")
+	t.is_false(exc[0]["dados"].has("detalhe") or exc[0]["dados"].has("codigo"), "texto da mensagem nunca gravado")
+	var abs_err := _of(ev, "erro").filter(func(e): return int(e["dados"]["linha"]) == 7)
+	t.eq(abs_err[0]["dados"]["arquivo"], Privacy.OMITTED, "caminho absoluto omitido")
+	# Saída comum (print) não é registrada; mensagens de erro só como categoria.
+	var n_msgs := _of(_events(dir), "mensagem_erro").size()
 	d.logger._log_message("saida comum de teste\n", false)
-	d.logger._log_message("falha de teste\n", true)
-	var msgs := _of(_events(dir), "mensagem_erro").map(func(e): return str(e["dados"]["texto"]))
-	t.is_false(msgs.any(func(m): return m.contains("saida comum")), "saída comum (print) não registrada")
-	t.is_true(msgs.any(func(m): return m.contains("falha de teste")), "mensagem de erro registrada")
-	# Rótulo de botão com texto do jogador é redigido na ação registrada.
+	t.eq(_of(_events(dir), "mensagem_erro").size(), n_msgs, "saída comum (print) não registrada")
+	d.logger._log_message("Can't open " + sentinels[2] + "\n", true)
+	var msg: Dictionary = _of(_events(dir), "mensagem_erro")[-1]["dados"]
+	t.eq(msg.get("categoria"), "arquivo", "mensagem de erro registrada só como categoria")
+	t.eq(msg.keys().size(), 2, "só categoria e número de caracteres: %s" % [msg])
+	# Rótulos: só textos conhecidos da interface; o resto é omitido por padrão.
 	var b := Button.new()
 	b.text = "Equipe " + SECRET_NAME
 	h.host.add_child(b)
+	var known := Button.new()
+	known.text = "Fechar"
+	h.host.add_child(known)
 	await h.settle(2)
 	b.pressed.emit()
 	await h.settle(3)
+	known.pressed.emit()
+	await h.settle(3)
 	var acoes := _of(_events(dir), "acao").map(func(e): return str(e["dados"]["controle"]))
-	t.is_true(acoes.any(func(a): return a.contains(Privacy.REDACTED)), "rótulo do botão redigido: %s" % [acoes])
-	t.is_false(_all_text(dir).contains(SECRET_NAME), "nenhum texto livre nas mensagens do motor nem nos rótulos")
+	t.is_true(acoes.has(Privacy.LABEL_OMITTED), "rótulo desconhecido omitido: %s" % [acoes])
+	t.is_true(acoes.has("Fechar"), "rótulo conhecido registrado")
+	var all := _all_text(dir)
+	for sn: String in sentinels:
+		t.is_false(all.contains(sn), "sentinela ausente de todos os arquivos: %s" % sn)
 	for i in 80:
 		d.logger._log_error("f", "res://x.gd", i, "erro em massa", "", false, Logger.ERROR_TYPE_ERROR, [] as Array[ScriptBacktrace])
 	t.is_true(d.logger.suppressed > 0, "limite por minuto contém enxurrada de erros (%d suprimidos)" % d.logger.suppressed)
@@ -416,7 +438,146 @@ func test_session_proxy_is_transparent(t) -> void:
 	var failed := _of(s.read_events()["eventos"], "comando").filter(func(e): return not e["dados"]["resultado"]["ok"])
 	t.is_true(failed.size() == 1 and failed[0]["dados"]["resultado"].has("reason"), "falha registrada com o motivo, sem o valor")
 	t.is_false(_all_text(dir).contains("inválido"), "valor recusado não gravado")
+	# Seleção inválida (formato de ID, fora do catálogo): recusada e omitida (C01).
+	var bad = proxy.execute(Command.create(H.CMD_SET_DRAFT, {"countryId": "country:kq7319zz"}).value)
+	t.is_false(bad.is_ok, "domínio recusa ID fora do catálogo")
+	var last: Dictionary = _of(s.read_events()["eventos"], "comando")[-1]["dados"]
+	t.eq(last["alteracoes"]["countryId"], Privacy.REJECTED, "ID recusado não é gravado")
+	t.is_false(_all_text(dir).contains("kq7319"), "valor da seleção inválida ausente")
+	# Código fora da lista fechada é omitido, mesmo com formato de código.
+	t.eq(Privacy.safe_code("zebra_secreta"), Privacy.CODE_OMITTED, "código desconhecido omitido")
+	t.eq(Privacy.safe_code("colors_low_contrast"), "colors_low_contrast", "código conhecido mantido")
+	t.eq(Privacy.safe_path("/data/user/0/app/files/x.gd"), Privacy.OMITTED, "caminho absoluto omitido")
+	t.eq(Privacy.safe_path("res://../x.gd"), Privacy.OMITTED, "caminho com .. omitido")
+	t.eq(Privacy.safe_path("core/object/object.cpp"), "core/object/object.cpp", "fonte do motor mantida")
 	s.close()
+
+
+## Armazenamento com remoção que falha (simula arquivo preso ou sem permissão).
+static func _store_with_failing_remove() -> RefCounted:
+	var sc := GDScript.new()
+	sc.source_code = "extends \"res://preview/tec002_dev006/diagnostics/diag_store.gd\"\nvar deny := false\nfunc _remove(path: String) -> bool:\n\tif deny:\n\t\treturn false\n\treturn super(path)\n"
+	sc.reload()
+	return sc.new()
+
+
+func test_storage_failures_are_handled(t) -> void:
+	# Amostra final de métricas gravada no encerramento (C02).
+	var dir := _fresh("falhas_fim")
+	var h = Harness.create(Vector2i(640, 360))
+	var d := Diagnostics.new()
+	h.host.add_child(d)
+	d.start(dir, null)
+	await h.settle(3)
+	var before := _of(_events(dir), "metricas").size()
+	d.shutdown()
+	t.eq(_of(_events(dir), "metricas").size(), before + 1, "amostra final de métricas gravada no encerramento")
+	h.dispose()
+	await Harness.tree().process_frame
+	# estado.json não gravável: o registro segue e o problema fica visível.
+	dir = _fresh("falhas_estado")
+	var s := Store.new()
+	s.open(dir)
+	DirAccess.make_dir_recursive_absolute(dir.path_join(Store.STATE_FILE + ".tmp").path_join("bloqueio"))
+	s.mark_lifecycle("pausa", false)
+	t.is_false(s.state_error.is_empty(), "falha ao gravar o estado relatada: %s" % s.state_error)
+	s.append("segue", {})
+	t.eq(_of(s.read_events()["eventos"], "segue").size(), 1, "eventos continuam gravados")
+	s.close()
+	# Rotação sem conseguir apagar o mais antigo: para, sem ultrapassar o limite.
+	dir = _fresh("falhas_rotacao")
+	var r = _store_with_failing_remove()
+	r.max_file_bytes = 2048
+	r.max_files = 2
+	r.open(dir)
+	r.deny = true
+	for i in 100:
+		r.append("carga", {"texto": "x".repeat(100)})
+	t.is_false(r.enabled, "registro parado quando o arquivo antigo não pode ser apagado")
+	t.is_true(r.error.contains("limite"), "motivo guardado: %s" % r.error)
+	t.is_true(r.event_files().size() <= 2, "limite de arquivos respeitado (%d)" % r.event_files().size())
+	# Limpeza com falha: relatada ao chamador, e o registro continua possível.
+	t.is_false(r.clear(), "limpeza com falha devolve false")
+	t.is_true(r.error.contains("não apagado"), "motivo da limpeza: %s" % r.error)
+	r.deny = false
+	t.is_true(r.clear(), "limpeza sem falha devolve true")
+	t.eq(r.event_files().size(), 1, "só o arquivo novo após limpar")
+	# ZIP: falha na montagem preserva o último relatório íntegro.
+	var ok := Report.build_zip(r, {})
+	t.is_true(ok["ok"], "primeiro relatório gerado")
+	var partial: String = r.dir.path_join(Store.EXPORT_DIR).path_join("relatorio" + Store.PARTIAL_SUFFIX)
+	DirAccess.make_dir_recursive_absolute(partial.path_join("bloqueio"))  # o parcial não pode ser criado
+	var scope: int = ErrorCapture.active.begin_scope()  # o motor pode relatar a falha ao abrir
+	var bad := Report.build_zip(r, {})
+	ErrorCapture.active.end_scope(scope)
+	t.is_false(bad["ok"], "falha na montagem relatada: %s" % bad.get("erro"))
+	t.eq(r.export_files(), [ok["caminho"]] as Array[String], "relatório anterior preservado")
+	var z := ZIPReader.new()
+	t.eq(z.open(ok["caminho"]), OK, "relatório anterior continua legível")
+	z.close()
+	r.close()
+
+
+## Erro do motor DURANTE o execute (C01): só a categoria entra no registro.
+class FailingSession:
+	extends RefCounted
+	var payload_text := ""
+	func execute(command):
+		push_error("falha ao aplicar " + str(command.payload()))
+		return null
+	func query(_q):
+		return null
+
+
+func test_engine_error_during_execute_is_not_recorded_as_text(t) -> void:
+	var dir := _fresh("erro_execute")
+	var h = Harness.create(Vector2i(640, 360))
+	var d := Diagnostics.new()
+	h.host.add_child(d)
+	d.start(dir, null)
+	var proxy = d.wrap_session(FailingSession.new())
+	var scope: int = ErrorCapture.active.begin_scope()  # push_error esperado
+	proxy.execute(Command.create(H.CMD_SET_DRAFT, {"name": SECRET_NAME, "countryId": "country:br"}).value)
+	ErrorCapture.active.end_scope(scope)
+	var ev := _events(dir)
+	t.eq(_of(ev, "erro").size(), 1, "erro do motor durante o execute registrado")
+	t.is_false(_of(ev, "erro")[0]["dados"].has("detalhe"), "sem o texto da mensagem")
+	t.eq(_of(ev, "comando")[-1]["dados"]["alteracoes"]["countryId"], Privacy.REJECTED, "sem resultado válido: seleção omitida")
+	t.is_false(_all_text(dir).contains("Zebra") or _all_text(dir).contains("Kq7319"), "nome ausente de todos os arquivos")
+	h.dispose()
+	await Harness.tree().process_frame
+
+
+## A lista fechada de códigos cobre todo reason/field/cause escrito em core/ e ui/.
+func test_known_codes_in_sync(t) -> void:
+	var re := RegEx.create_from_string("\"(reason|field|cause)\": *\"([A-Za-z0-9_]+)\"")
+	var missing: Array = []
+	for root in ["res://core", "res://ui"]:
+		for path in _gd_files(root):
+			for m in re.search_all(FileAccess.get_file_as_string(path)):
+				if not Privacy.KNOWN_CODES.has(m.get_string(2)) and not missing.has(m.get_string(2)):
+					missing.append(m.get_string(2))
+	t.eq(missing, [], "códigos ausentes da lista fechada")
+	var rc := FileAccess.get_file_as_string("res://core/contracts/result.gd")
+	for m in RegEx.create_from_string("const [A-Z_]+ := \"([A-Z_]+)\"").search_all(rc):
+		t.is_true(Privacy.RESULT_CODES.has(m.get_string(1)), "código de Result %s na lista" % m.get_string(1))
+	for l: String in Diagnostics.FIXED_LABELS:
+		t.is_true(FileAccess.get_file_as_string("res://preview/tec002_dev006/preview_main.gd").contains("\"%s\"" % l)
+				or FileAccess.get_file_as_string("res://preview/tec002_dev006/diagnostics/diag_panel.gd").contains("\"%s\"" % l),
+				"rótulo fixo existe na prévia: %s" % l)
+
+
+static func _gd_files(root: String) -> Array:
+	var out := []
+	var d := DirAccess.open(root)
+	if d == null:
+		return out
+	for sub in d.get_directories():
+		out.append_array(_gd_files(root.path_join(sub)))
+	for f in d.get_files():
+		if f.ends_with(".gd"):
+			out.append(root.path_join(f))
+	return out
 
 
 func test_no_network_identifiers_or_production_reference(t) -> void:

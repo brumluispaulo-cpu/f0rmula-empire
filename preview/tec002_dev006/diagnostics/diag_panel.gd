@@ -11,7 +11,7 @@ const UiDialog := preload("res://ui/components/ui_confirm_dialog.gd")
 const Report := preload("res://preview/tec002_dev006/diagnostics/diag_report.gd")
 
 const TITLE := "Diagnóstico local (versão de teste)"
-const NOTE := "Registra navegação, toques, operações, erros, desempenho e dados técnicos do aparelho, só neste aparelho. Não registra textos digitados, identificadores do aparelho nem dados pessoais. Nada é enviado sozinho: o relatório só sai quando você toca em Compartilhar."
+const NOTE := "Registra navegação, toques, operações, erros, desempenho e dados técnicos do aparelho, só neste aparelho e só o que está nas listas fechadas do jogo: textos digitados, mensagens de erro, identificadores do aparelho e dados pessoais ficam de fora. Nada é enviado sozinho: o relatório só sai quando você toca em Compartilhar."
 const CLEAR_TITLE := "Limpar os registros de diagnóstico?"
 const CLEAR_MESSAGE := "Todos os eventos e relatórios gerados neste aparelho serão apagados. Isso não afeta a prévia nem a equipe em criação."
 
@@ -134,6 +134,8 @@ func refresh_status() -> void:
 			s["bytes"] / 1024.0, s["capacidade"] / 1024.0, prev_text]
 	if not str(s.get("erro", "")).is_empty():
 		status_label.text += " Registro interrompido: %s." % s["erro"]
+	if not str(s.get("erro_estado", "")).is_empty():
+		status_label.text += " Atenção: %s." % s["erro_estado"]
 
 
 func share_report() -> void:
@@ -153,8 +155,10 @@ func request_clear() -> void:
 
 
 func _on_clear_confirmed() -> void:
-	diagnostics.clear_records()
-	_show_result("Registros de diagnóstico apagados.")
+	if diagnostics.clear_records():
+		_show_result("Registros de diagnóstico apagados.")
+	else:
+		_show_result("Nem todos os registros puderam ser apagados (%s). Tente de novo." % diagnostics.store.error)
 	refresh_status()
 
 

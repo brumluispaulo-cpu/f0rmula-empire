@@ -87,6 +87,7 @@ case " $* " in *" --export-debug "*)
 	out="${*: -1}"; p=""; prev=""
 	for a in "$@"; do [ "$prev" = --path ] && p="$a"; prev="$a"; done
 	echo "tpl .build_version=$(cat "$p/android/.build_version" 2>/dev/null) gdignore=$([ -e "$p/android/build/.gdignore" ] && echo sim)" >>"$FAKE_LOG"
+	echo "meta=$(cat "$p/preview/tec002_dev006/diagnostics/build_meta.json" 2>/dev/null)" >>"$FAKE_LOG"
 	wp="$p/android/build/gradle/wrapper/gradle-wrapper.properties"
 	url="$(sed -n 's/^distributionUrl=//p' "$wp" | sed 's/\\:/:/g')"
 	want="$(sed -n 's/^distributionSha256Sum=//p' "$wp")"
@@ -405,6 +406,7 @@ begin "build: sucesso simulado — staging, conjunto conferido, proveniência e 
 run "$TMP/o" "$RB" --no-network-check --out "$OUTS/ok"
 check "saída 0" eq "$RC" 0
 check "SUCESSO" has "$TMP/o" "RESULTADO: SUCESSO"
+check "perfil bootstrap sem metadados da prévia (C03)" grep -qx "meta=" "$FAKE/calls.log"
 for f in formula1000-dev-debug-gradle.apk formula1000-dev-debug-gradle.apk.sha256 build-info.txt SHA256SUMS RESULTADO.txt \
 		source-manifest.sha256 logs/02-integrity.log logs/04-export-gradle.log logs/05-verify.log; do
 	check "publicado: $f" test -s "$OUTS/ok/$f"
@@ -439,6 +441,9 @@ check "SHA256SUMS confere" sumsok "$OUTS/prev" SHA256SUMS
 check "build-info: perfil e pacote" has "$OUTS/prev/build-info.txt" "perfil=tec002-preview pacote=dev.formula1000.tec002preview"
 check "build-info: preset experimental" has "$OUTS/prev/build-info.txt" "preset=Android Debug TEC-002 (prévia DEV-006)"
 check "exportação com o preset experimental" has "$FAKE/calls.log" "--export-debug Android Debug TEC-002 (prévia DEV-006)"
+check "metadados da compilação na cópia exportada (C03)" has "$FAKE/calls.log" '"perfil":"tec002-preview","pacote":"dev.formula1000.tec002preview","versao_nome":"0.0.1-tec002.2","versao_codigo":2,"commit":"'
+check "metadados com o manifesto da fonte publicado" has "$FAKE/calls.log" "\"fonte_manifesto_sha256\":\"$(sha256sum "$OUTS/prev/source-manifest.sha256" | cut -d' ' -f1)\""
+check "metadados fora do repositório" test ! -e "$RB_ROOT/preview/tec002_dev006/diagnostics/build_meta.json"
 check "sem restos de staging/execução" noleft
 T_PROFILE=tec002 run "$TMP/o" "$RB" --no-network-check --out "$OUTS/prev-x"
 check "perfil desconhecido: saída 2" eq "$RC" 2

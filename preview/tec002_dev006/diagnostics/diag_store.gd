@@ -19,6 +19,8 @@ const STATE_FILE := "estado.json"
 const EVENT_PREFIX := "eventos-"
 const EVENT_SUFFIX := ".jsonl"
 const EXPORT_DIR := "exportacao"
+## Sufixo do ZIP em montagem; nunca é listado como relatório válido.
+const PARTIAL_SUFFIX := ".parcial"
 
 var dir := ""
 var enabled := false
@@ -38,6 +40,8 @@ var _mutex := Mutex.new()
 var _writing := false
 ## Gravações aninhadas descartadas (um erro do motor durante uma gravação).
 var dropped_nested := 0
+## Falha ao gravar estado.json (o registro de eventos segue; ver status).
+var state_error := ""
 
 
 ## Trava única do diagnóstico, compartilhada com o logger: uma só ordem de
@@ -96,18 +100,22 @@ func append(kind: String, data: Dictionary = {}) -> void:
 
 
 ## Atualiza estado.json (ciclo de vida e se o encerramento foi limpo).
+## Grava num temporário e renomeia: uma queda no meio não corrompe o estado.
 func mark_lifecycle(event_name: String, clean_exit: bool) -> void:
 	_mutex.lock()
-	var f := FileAccess.open(dir.path_join(STATE_FILE), FileAccess.WRITE)
+	var path := dir.path_join(STATE_FILE)
+	var tmp := path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	var ok := f != null and f.store_string(JSON.stringify({"abertura": launch_number, "encerramento_limpo": clean_exit,
+			"ultimo_ciclo": event_name, "utc": Time.get_datetime_string_from_system(true)}))
 	if f != null:
-		f.store_string(JSON.stringify({"abertura": launch_number, "encerramento_limpo": clean_exit,
-				"ultimo_ciclo": event_name, "utc": Time.get_datetime_string_from_system(true)}))
 		f.flush()
 		f.close()
+	ok = ok and DirAccess.rename_absolute(tmp, path) == OK
+	state_error = "" if ok else "estado.json não gravado (%s)" % event_name
 	_mutex.unlock()
 
 
-## Encerramento limpo (saída normal do app ou da cena).
 func close() -> void:
 	_mutex.lock()
 	if enabled:
@@ -120,22 +128,33 @@ func close() -> void:
 
 
 ## Apaga todos os eventos e exportações e recomeça o registro desta abertura.
-func clear() -> void:
+## Devolve false se algum arquivo não pôde ser apagado (motivo em `error`).
+func clear() -> bool:
 	_mutex.lock()
 	if _file != null:
 		_file.close()
 		_file = null
-	for f in event_files():
-		DirAccess.remove_absolute(f)
-	for f in export_files():
-		DirAccess.remove_absolute(f)
-	_file_index = 1
+	var failed := 0
+	for f in event_files() + export_files():
+		if not _remove(f):
+			failed += 1
+	var left := event_files()
+	_file_index = 1 if left.is_empty() else _index_of(left[-1]) + 1
 	_seq = 0
 	previous_launch = {}
+	error = "" if failed == 0 else "%d arquivo(s) não apagado(s)" % failed
 	if _open_current():
-		append("registros_limpos", {"pelo_jogador": true})
+		enabled = true
+		append("registros_limpos", {"pelo_jogador": true, "falhas": failed})
 		mark_lifecycle("registros_limpos", false)
 	_mutex.unlock()
+	return failed == 0
+
+
+## Remoção de arquivo (ponto de substituição nos testes). Verdadeiro se o
+## arquivo não existe mais.
+func _remove(path: String) -> bool:
+	return DirAccess.remove_absolute(path) == OK or not FileAccess.file_exists(path)
 
 
 func event_files() -> Array[String]:
@@ -156,7 +175,8 @@ func export_files() -> Array[String]:
 	if d == null:
 		return out
 	for f in d.get_files():
-		out.append(dir.path_join(EXPORT_DIR).path_join(f))
+		if not f.ends_with(PARTIAL_SUFFIX):
+			out.append(dir.path_join(EXPORT_DIR).path_join(f))
 	out.sort()
 	return out
 
@@ -238,9 +258,14 @@ func _open_current() -> bool:
 
 func _rotate() -> void:
 	_file.close()
-	_file_index += 1
-	if not _open_current():
-		return
+	_file = null
+	# Abre espaço ANTES de criar o arquivo novo: o limite nunca é ultrapassado.
 	var files := event_files()
-	while files.size() > max_files:
-		DirAccess.remove_absolute(files.pop_front())
+	while files.size() >= max_files:
+		if not _remove(files.pop_front()):
+			# Sem apagar o mais antigo, o limite seria ultrapassado: o registro para.
+			error = "limite de armazenamento: arquivo antigo não apagado"
+			enabled = false
+			return
+	_file_index += 1
+	_open_current()

@@ -1,100 +1,189 @@
 extends RefCounted
 ## TEC-002.1 — regras de privacidade do diagnóstico local (só na prévia).
 ##
-## Nunca gravado: conteúdo digitado em campos livres (nome da equipe, cores
-## digitadas), identificadores do aparelho, contas, caminhos pessoais,
-## variáveis de ambiente, argumentos de linha de comando e credenciais.
-## Dos campos livres registra-se só "omitido" e o número de caracteres.
-## Seleções feitas por toque (IDs de catálogo, como "country:br") são gravadas,
-## porque vêm dos catálogos do jogo e não do jogador.
+## Princípio (C01 da auditoria): LISTA FECHADA. Só se grava o que pertence a
+## um conjunto conhecido de antemão; todo o resto é omitido por padrão. Não há
+## redação por substring (procurar o texto do jogador dentro de outro texto
+## não garante a omissão: textos curtos, antigos ou transformados escapam).
 ##
-## Defesa adicional: os últimos textos livres ficam SÓ em memória e são
-## retirados de qualquer texto livre do motor (mensagens de erro, rótulos)
-## antes da gravação.
+## - Campos livres (nome, cores digitadas): só "omitido" e o número de caracteres.
+## - Seleções por toque: o ID só é gravado se tiver formato de ID de catálogo E
+##   o comando tiver sido aceito pelo domínio (que confere o pertencimento ao
+##   catálogo); se recusado, o valor é omitido.
+## - Códigos de resultado (code, reason, field, cause): só os da lista
+##   KNOWN_CODES, mantida em sincronia com core/ e ui/ por teste.
+## - Rótulos de botões, títulos de diálogos e placeholders: só textos da
+##   interface conhecidos (tabela de textos e nomes dos catálogos); os demais
+##   viram LABEL_OMITTED.
+## - Mensagens do motor: nunca o texto; só categoria (lista fechada), caminho
+##   res:// ou fonte do motor validado, linha e nome de função validado.
+## Nunca gravado: texto digitado, identificadores do aparelho, contas,
+## caminhos absolutos, variáveis de ambiente, linha de comando e credenciais.
 
 const FREE_TEXT_KEYS: Array[String] = ["name", "primaryColor", "secondaryColor"]
 const SELECTION_KEYS: Array[String] = ["countryId", "symbolId", "liveryId", "investorId", "researchCenterIds"]
-const REDACTED := "[texto do jogador omitido]"
-const MAX_TEXT := 300
-## Textos livres com menos caracteres que isto não são procurados nas
-## mensagens (removê-los apagaria letras soltas de qualquer texto).
-const MIN_SECRET_LENGTH := 3
-const MAX_SECRETS := 16
+const OMITTED := "[omitido]"
+const LABEL_OMITTED := "[rótulo não catalogado]"
+const CODE_OMITTED := "[código não catalogado]"
+const REJECTED := "[valor recusado]"
+const MAX_LABEL := 60
 
-var _secrets: Array[String] = []
-var _mutex := Mutex.new()
+## Códigos de Result.
+const RESULT_CODES: Array[String] = ["OK", "INVALID_ARGUMENT", "NOT_FOUND", "INVALID_STATE", "CONFLICT",
+		"NOT_IMPLEMENTED", "INTERNAL_ERROR", "OVERFLOW"]
+## Valores de reason/field/cause escritos no código de core/ e ui/ (sincronia
+## conferida por test_known_codes_in_sync), mais os campos do rascunho.
+const KNOWN_CODES: Array[String] = [
+	"already_registered", "careerId", "career_already_created", "catalogVersion", "catalog_port_malformed_result",
+	"catalog_read_failed", "catalog_version_missing", "colors_identical", "colors_low_contrast", "cost_overflow",
+	"division_by_zero", "draw_scope_closed", "dto_not_plain", "empty", "empty_patch", "entity_sequence_overflow",
+	"envelope_not_dictionary", "forbidden_type", "handler_malformed_result", "handler_returned_null",
+	"handler_state_not_plain", "insufficient_funds", "invalid_bound", "invalid_career_id", "invalid_characters",
+	"invalid_entity_sequence", "invalid_format", "invalid_generated_id", "invalid_handler", "invalid_key_type",
+	"invalid_result_code", "invalid_rng_snapshot", "invalid_seed", "invalid_sequence", "invalid_type",
+	"invalid_validator", "missing_dependency", "missing_field", "namespace", "namespace_not_allowed",
+	"negative_not_allowed", "nextEntitySequence", "next_unit_float_not_implemented", "non_finite_float",
+	"not_a_command", "not_a_query", "not_canonical", "not_int", "not_string", "params", "params_not_dictionary",
+	"params_not_empty", "params_not_plain", "payload", "payload_not_dictionary", "payload_not_empty",
+	"payload_not_plain", "random", "random_capture_invalid", "random_port_invalid", "random_port_malformed_result",
+	"random_port_value_out_of_range", "random_restore_mismatch", "random_rollback_failed", "reader",
+	"reentrant_call", "refresh_failed", "schema_version_not_int", "schema_version_not_positive", "seed",
+	"sequence_overflow", "session_blocked", "session_internal_failure", "session_not_blocked", "snapshot_invalid",
+	"state_not_dictionary", "state_not_plain", "tampered_command", "tampered_query", "team_state_unbuildable",
+	"too_deep", "too_long", "unexpected_field", "unexpected_sequence", "unknown_command", "unknown_draft_field",
+	"unknown_query", "unknown_reference", "unknown_rounding", "unknown_schema_version",
+	"unsupported_catalog_version", "unsupported_rng_algorithm", "unsupported_rng_schema_version",
+	"unsupported_schema_version", "v1_name_incompatible", "validator_malformed_result",
+	# campos do rascunho
+	"name", "primaryColor", "secondaryColor", "countryId", "symbolId", "liveryId", "investorId", "researchCenterIds",
+]
+## Categorias das mensagens do motor (o texto em si nunca é gravado).
+const ENGINE_CATEGORIES := [
+	["acesso_invalido", ["Invalid access", "Invalid get index", "Invalid set index", "Invalid named index"]],
+	["indice_fora_do_limite", ["Out of bounds", "out of bounds", "Index p_index"]],
+	["instancia_nula", ["null instance", "Null instance", "previously freed", "is null"]],
+	["chamada_invalida", ["Invalid call", "Invalid argument", "Invalid type in"]],
+	["atribuicao_de_tipo", ["Trying to assign", "Cannot convert", "Invalid assignment"]],
+	["recurso", ["Failed loading resource", "Resource file not found", "Failed to load", "Cannot load"]],
+	["arquivo", ["Can't open", "Cannot open", "FileAccess", "File not found"]],
+	["sinal", ["signal", "Signal"]],
+	["analise_de_script", ["Parse Error", "Parse error", "Compile Error"]],
+	["memoria", ["memory", "Memory", "leaked", "still in use"]],
+	["shader", ["shader", "Shader"]],
+	["renderizacao", ["Vulkan", "OpenGL", "GLES", "texture", "Texture"]],
+]
+
+var _known_labels: Dictionary = {}
 
 static var _id_re: RegEx = null
 static var _key_re: RegEx = null
+static var _ident_re: RegEx = null
+static var _res_re: RegEx = null
+static var _src_re: RegEx = null
+
+
+static func _re(cache: RegEx, pattern: String) -> RegEx:
+	return cache if cache != null else RegEx.create_from_string(pattern)
 
 
 static func _id_pattern() -> RegEx:
-	if _id_re == null:
-		_id_re = RegEx.create_from_string("^[A-Za-z0-9_.:\\-]{1,80}$")
+	_id_re = _re(_id_re, "^[a-z][a-z0-9_]*:[a-z0-9_.\\-]{1,60}$")
 	return _id_re
 
 
 static func _key_pattern() -> RegEx:
-	if _key_re == null:
-		_key_re = RegEx.create_from_string("^[A-Za-z]{1,40}$")
+	_key_re = _re(_key_re, "^[A-Za-z]{1,40}$")
 	return _key_re
 
 
-## Guarda em memória um texto livre digitado (nunca é gravado).
-func remember_free_text(value: String) -> void:
-	var v := value.strip_edges()
-	if v.length() < MIN_SECRET_LENGTH:
-		return
-	_mutex.lock()
-	_secrets.erase(v)
-	_secrets.append(v)
-	while _secrets.size() > MAX_SECRETS:
-		_secrets.pop_front()
-	_mutex.unlock()
+## Registra textos da interface como conhecidos (tabela de textos, nomes dos
+## catálogos, rótulos fixos da prévia). Só eles aparecem nos registros.
+func add_known_labels(labels: Array) -> void:
+	for l in labels:
+		if typeof(l) == TYPE_STRING and not (l as String).is_empty() and (l as String).length() <= 200:
+			_known_labels[l] = true
 
 
-## Texto do motor ou da interface pronto para gravação: sem textos livres do
-## jogador, sem caracteres de controle e com tamanho limitado.
-func redact(text: String) -> String:
-	var out := text
-	_mutex.lock()
-	var secrets := _secrets.duplicate()
-	_mutex.unlock()
-	secrets.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
-	for s: String in secrets:
-		out = out.replace(s, REDACTED)
-	var clean := ""
-	for i in out.length():
-		var c := out.unicode_at(i)
-		clean += " " if c < 32 or c == 127 else out[i]
-	if clean.length() > MAX_TEXT:
-		clean = clean.substr(0, MAX_TEXT) + "…"
-	return clean
+func known_label_count() -> int:
+	return _known_labels.size()
 
 
+## Rótulo gravável: o texto, se conhecido (aceita a marca "✓ " de seleção e
+## o sufixo de acessibilidade); senão LABEL_OMITTED.
+func label(text: String) -> String:
+	var t := text.strip_edges()
+	if t.begins_with("✓ "):
+		t = t.substr(2)
+	if t.is_empty():
+		return ""
+	if _known_labels.has(t):
+		return t.substr(0, MAX_LABEL)
+	return LABEL_OMITTED
+
+
+## ID de catálogo no formato "namespace:valor"; fora disso, omitido.
 static func safe_id(v: Variant) -> Variant:
 	if v == null:
 		return null
 	if typeof(v) == TYPE_STRING and _id_pattern().search(v) != null:
 		return v
-	return "[valor fora do padrão]"
+	return OMITTED
 
 
-## Descrição gravável de um patch do rascunho: chaves conhecidas, IDs de
-## catálogo e, para campos livres, só "omitido" e o tamanho.
-func describe_patch(patch: Dictionary) -> Dictionary:
+## Tipo de comando ou consulta (constantes do código, "career:set_draft").
+static func safe_type(v: Variant) -> String:
+	return str(safe_id(v))
+
+
+## Código da lista fechada; qualquer outro valor é omitido.
+static func safe_code(v: Variant) -> String:
+	if typeof(v) == TYPE_STRING and (RESULT_CODES.has(v) or KNOWN_CODES.has(v)):
+		return v
+	return CODE_OMITTED
+
+
+## Nome de função (identificador GDScript ou do motor, como "Object::emit_signalp").
+static func safe_ident(v: String) -> String:
+	_ident_re = _re(_ident_re, "^[A-Za-z_<][A-Za-z0-9_:<> ]{0,80}$")
+	return v if _ident_re.search(v) != null else OMITTED
+
+
+## Caminho gravável: res:// do projeto ou fonte do motor (ex.: "core/object/object.cpp").
+static func safe_path(v: String) -> String:
+	_res_re = _re(_res_re, "^res://[A-Za-z0-9_./\\-]{1,200}$")
+	_src_re = _re(_src_re, "^[a-z_]+(/[A-Za-z0-9_.\\-]+){1,8}\\.(cpp|h|inc|glsl)$")
+	if v.contains(".."):
+		return OMITTED
+	if _res_re.search(v) != null or _src_re.search(v) != null:
+		return v
+	return OMITTED
+
+
+## Categoria de uma mensagem do motor; o texto nunca é devolvido.
+static func engine_category(text: String) -> String:
+	for entry: Array in ENGINE_CATEGORIES:
+		for needle: String in entry[1]:
+			if text.contains(needle):
+				return entry[0]
+	return "outro"
+
+
+## Descrição gravável de um patch do rascunho. `accepted`: o domínio aceitou o
+## comando (só então um ID de seleção é gravado; o domínio confere o catálogo).
+func describe_patch(patch: Dictionary, accepted: bool) -> Dictionary:
 	var out := {}
 	for k: Variant in patch:
 		var key := str(k) if typeof(k) == TYPE_STRING and _key_pattern().search(k) != null else "[chave]"
 		var v: Variant = patch[k]
 		if FREE_TEXT_KEYS.has(key):
 			if typeof(v) == TYPE_STRING:
-				remember_free_text(v)
 				out[key] = {"omitido": true, "caracteres": (v as String).length()}
 			else:
 				out[key] = {"omitido": true, "vazio": v == null}
 		elif SELECTION_KEYS.has(key):
-			if typeof(v) == TYPE_ARRAY:
+			if not accepted:
+				out[key] = REJECTED
+			elif typeof(v) == TYPE_ARRAY:
 				out[key] = (v as Array).slice(0, 16).map(safe_id)
 			else:
 				out[key] = safe_id(v)
@@ -103,13 +192,13 @@ func describe_patch(patch: Dictionary) -> Dictionary:
 	return out
 
 
-## Resultado gravável: sucesso, código e, do contexto, só reason/field/cause.
+## Resultado gravável: sucesso e códigos da lista fechada (code, reason, field, cause).
 static func describe_result(r: Variant) -> Dictionary:
 	if r == null or not (r is RefCounted) or not ("is_ok" in r):
 		return {"ok": false, "codigo": "[resultado inválido]"}
-	var out := {"ok": r.is_ok, "codigo": safe_id(r.code)}
+	var out := {"ok": r.is_ok, "codigo": safe_code(r.code)}
 	if not r.is_ok and typeof(r.context) == TYPE_DICTIONARY:
 		for k in ["reason", "field", "cause"]:
 			if (r.context as Dictionary).has(k):
-				out[k] = safe_id((r.context as Dictionary)[k])
+				out[k] = safe_code((r.context as Dictionary)[k])
 	return out
