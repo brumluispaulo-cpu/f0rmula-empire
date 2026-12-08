@@ -1,0 +1,26 @@
+TEC-003 — mutações dirigidas no validador (08/12/2026)
+Cada mutação é aplicada sozinha ao código commitado, os testes de tools/art rodam e o arquivo é restaurado.
+Primeira passada no commit 6ad4f8b: M02, M04 e M14 sobreviveram (verificações redundantes mascaravam a regra); testes reforçados e as três repetidas.
+M21 cobre a correção da revisão complementar (nomes hostis).
+
+M01 | caminho: aceitar '..' | DETECTADA
+M03 | varredura: seguir links | DETECTADA
+M05 | PNG: ignorar CRC | DETECTADA
+M06 | PNG: truncado aceito | DETECTADA
+M07 | PNG: tRNS conta como canal | DETECTADA
+M08 | PNG: sem múltiplo de 4 | DETECTADA
+M09 | SVG: DTD aceito | DETECTADA
+M10 | SVG: href externo aceito | DETECTADA
+M11 | SVG: viewBox não finito aceito | DETECTADA
+M12 | manifesto: hash não comparado | DETECTADA
+M13 | manifesto: aprovado sem aprovacao | DETECTADA
+M15 | arte não inventariada ignorada | DETECTADA
+M16 | orçamento imposto sem configuração | DETECTADA
+M17 | saída 2 vira 1 | DETECTADA
+M18 | ordenação não determinística | DETECTADA
+M19 | sem limite de campo CSV | DETECTADA
+M20 | escrita no lote (somente leitura violada) | DETECTADA
+M02 | caminho: aceitar res:// | DETECTADA
+M04 | abertura: sem checar link por componente | DETECTADA
+M14 | manifesto: path duplicado sensível a maiúsculas | DETECTADA
+M21 | nomes hostis repassados ao terminal | DETECTADA

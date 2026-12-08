@@ -1,0 +1,19 @@
+TEC-003 — validação dos recursos gráficos
+Perfil: art001-preliminar (preliminar, não normativo)
+Raiz: <raiz do repositório>
+Artes finais: 0 | 0 bytes | RGBA estimado: 0 bytes (estimativa bruta, não é VRAM real)
+
+INFO  orcamento_nao_configurado    orçamento não configurado; nenhum limite de tamanho imposto
+INFO  nenhuma_arte_final           assets: nenhuma arte final encontrada
+
+Verificações manuais pendentes:
+  - Margem de segurança (≥ 4 %) dos logotipos e zona segura de 264 px dos ícones adaptativos
+  - Contraste dos fundos com painéis e textos do tema (SISTEMA-VISUAL.md §3)
+  - Aparência em 16:9 e 20:9 (área central dos fundos e sangria)
+  - Transparência efetiva, fundo opaco e ausência de halo (o leitor não decodifica pixels)
+  - Importação e renderização no Godot 4.7 (ThorVG, DPITexture, compressão, Compatibility)
+  - Licença, originalidade e propriedade intelectual: a ferramenta não verifica juridicamente
+
+Orçamento: não configurado
+Resultado: SEM_IMPEDIMENTOS (saída 0) — 0 erro(s), 0 aviso(s), 2 info, 0 não verificado(s)
+exit=0
