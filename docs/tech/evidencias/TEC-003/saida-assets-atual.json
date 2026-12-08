@@ -1,0 +1,70 @@
+{
+  "achados": [
+    {
+      "caminho": "",
+      "codigo": "orcamento_nao_configurado",
+      "mensagem": "orçamento não configurado; nenhum limite de tamanho imposto",
+      "severidade": "info"
+    },
+    {
+      "caminho": "assets",
+      "codigo": "nenhuma_arte_final",
+      "mensagem": "nenhuma arte final encontrada",
+      "severidade": "info"
+    }
+  ],
+  "codigo_saida": 0,
+  "contagem": {
+    "aviso": 0,
+    "erro": 0,
+    "info": 2,
+    "nao_verificado": 0
+  },
+  "formato": 1,
+  "inventario": {
+    "artes": [],
+    "nota": "rgba_estimado = largura x altura x 4 dos PNG: estimativa bruta, não é a VRAM real",
+    "rgba_estimado_total_bytes": 0,
+    "total_bytes": 0
+  },
+  "limitacoes": [
+    "PNG: confere assinatura, estrutura e CRC dos chunks e o IHDR; os dados de imagem (IDAT) não são descomprimidos.",
+    "SVG: confere estrutura e elementos proibidos; não renderiza nem garante compatibilidade visual com o Godot.",
+    "WebP, GLB/glTF, fontes e .bin: só nome, hash, tamanho e manifesto; inspeção estrutural não realizada.",
+    "O perfil art001-preliminar reflete uma proposta não normativa (ART-001, D01–D06 pendentes)."
+  ],
+  "nao_verificado": [],
+  "orcamento": {
+    "configurado": false,
+    "limites": {}
+  },
+  "pendencias_manuais": [
+    {
+      "descricao": "Margem de segurança (≥ 4 %) dos logotipos e zona segura de 264 px dos ícones adaptativos",
+      "id": "margem_zona_segura"
+    },
+    {
+      "descricao": "Contraste dos fundos com painéis e textos do tema (SISTEMA-VISUAL.md §3)",
+      "id": "contraste"
+    },
+    {
+      "descricao": "Aparência em 16:9 e 20:9 (área central dos fundos e sangria)",
+      "id": "proporcoes_16_9_20_9"
+    },
+    {
+      "descricao": "Transparência efetiva, fundo opaco e ausência de halo (o leitor não decodifica pixels)",
+      "id": "alfa_real"
+    },
+    {
+      "descricao": "Importação e renderização no Godot 4.7 (ThorVG, DPITexture, compressão, Compatibility)",
+      "id": "importacao_godot"
+    },
+    {
+      "descricao": "Licença, originalidade e propriedade intelectual: a ferramenta não verifica juridicamente",
+      "id": "licenciamento"
+    }
+  ],
+  "perfil": "art001-preliminar",
+  "perfil_normativo": false,
+  "resultado": "sem_impedimentos"
+}
