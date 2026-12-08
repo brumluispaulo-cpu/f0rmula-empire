@@ -1,6 +1,6 @@
 # Navegação do aplicativo (DEV-007)
 
-Revisão 1.0 | 07/12/2026 | Resolve R-DEV003-04 (contrato de navegação) e R-DEV003-02 (foco explícito).
+Revisão 1.1 | 08/12/2026 (1.1: correções C01–C03 da auditoria) | Resolve R-DEV003-04 (contrato de navegação) e R-DEV003-02 (foco explícito).
 
 **Código:**
 
@@ -23,7 +23,12 @@ Revisão 1.0 | 07/12/2026 | Resolve R-DEV003-04 (contrato de navegação) e R-DE
   - `same_route` (navegação repetida);
   - `transition_not_allowed`;
   - `navigation_in_progress` (reentrância);
-  - no controlador, também `route_unavailable` (criação ou Início sem sessão).
+  - no controlador, a **guarda de fase** (C01) roda antes do roteador, com uma consulta de leitura feita na hora:
+    - `team_creation` exige `setup_pending`, e `manager_home` exige `team_created`;
+    - os motivos de recusa são `no_session`, `state_unreadable` e `phase_mismatch`;
+    - um sinal de tela (como `team_created`) não substitui essa leitura;
+    - `main_menu` e `credits` não exigem leitura, então voltar ao menu nunca é bloqueado;
+    - com a fase criada confirmada, o Início abre mesmo que a visão geral falhe, mostrando o painel de erro.
 - **Comportamento das telas:** cada rota monta uma tela nova a partir da sessão; telas anteriores são liberadas. Navegar não envia comandos e não altera estado, sequência nem RNG.
 
 ## 2. Sessão em memória
@@ -35,7 +40,11 @@ O controlador raiz é o **único dono** da sessão de carreira, sem autoload ou 
 1. Gera `careerId` e seed com `CareerIdentityGenerator` sobre a fonte local `OsEntropySource` (§3).
 2. Compõe a sessão por `CareerComposition`.
 3. Só depois descarta a sessão anterior, se o jogador confirmou a perda. Cancelar conserva tudo.
+   - O controlador guarda o `careerId` que ele mesmo gerou para a sessão viva (C02). A colisão é verificada contra esse valor, nunca contra uma leitura que pode falhar. Sem identidade registrada, a nova carreira é recusada.
+   - A confirmação de descarte ou de saída fica vinculada à tela montada e à sessão em que foi aberta (C03). Trocar de tela fecha o diálogo, e cancelar invalida a confirmação. Uma confirmação atrasada, mesmo depois de uma ida e volta à mesma rota, é ignorada.
 4. Se algo falhar, a sessão e a rota anteriores são mantidas, e o motivo aparece no menu.
+
+**Leitura falha no menu (C03):** "Continuar" fica bloqueado com o motivo, e aparece "Tentar ler novamente". Esse botão relê a disponibilidade na mesma rota, sem recriar a sessão e sem enviar comandos.
 
 **Continuar:** lê o estado atual. Em rascunho abre a criação; com a equipe criada abre o Início. Nunca recria a carreira.
 
@@ -73,7 +82,7 @@ O fechamento da janela (desktop) segue a regra do menu. O voltar do Android cheg
 
 - **Menu:** cadeia explícita (`focus_next`/`focus_previous` e vizinhos de cima e de baixo), circular, só entre opções habilitadas. O foco inicial vai para a primeira opção habilitada.
 - **Opções bloqueadas:** ficam fora da ordem de foco e mostram o motivo em texto com ícone, também na descrição acessível.
-- **Shell:** o foco inicial vai para "Início". Destinos bloqueados ficam fora da ordem de foco, com a descrição acessível "Indisponível nesta versão. Previsto: …".
+- **Shell:** o foco inicial vai para "Início". Se a leitura do painel falha, "Início" fica desabilitado e o foco vai para "Tentar novamente" (C03). Destinos bloqueados ficam fora da ordem de foco, com a descrição acessível "Indisponível nesta versão. Previsto: …".
 - **Diálogos:** prendem o foco (DEV-003).
 
 ## 6. Shell gerencial

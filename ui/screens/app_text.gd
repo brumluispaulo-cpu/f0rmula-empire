@@ -19,6 +19,7 @@ const TEXT := {
 	"menu.continue_draft": "Retoma a criação da equipe em andamento.",
 	"menu.continue_created": "Retoma a equipe %s.",
 	"menu.continue_unreadable": "A carreira em memória não pôde ser lida agora.",
+	"menu.retry_read": "Tentar ler novamente",
 	"menu.new": "Nova carreira",
 	"menu.load": "Carregar partida",
 	"menu.load_blocked": "Indisponível: os salvamentos chegam em uma próxima versão.",

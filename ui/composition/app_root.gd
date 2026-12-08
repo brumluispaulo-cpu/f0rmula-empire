@@ -9,6 +9,15 @@ extends Control
 ##   de descartar a antiga; qualquer falha mantém a antiga e a rota.
 ## - Navega por AppRouter (rotas e transições explícitas, sem reentrância) e
 ##   monta uma tela por rota, injetando a sessão. Telas não criam sessão.
+## - Guarda de fase (C01): criação só com sessão em `setup_pending` e Início
+##   só com `team_created`, ambos lidos da sessão no momento da navegação;
+##   um sinal da tela não substitui essa leitura. Menu e créditos não exigem
+##   leitura (voltar ao menu nunca é bloqueado).
+## - Identidade confiável (C02): o careerId da sessão viva é guardado pelo
+##   próprio controlador quando ele a compõe; colisões são verificadas contra
+##   esse valor, nunca contra uma leitura que pode falhar.
+## - Diálogo raiz (C03): cada confirmação fica vinculada à tela montada e à
+##   sessão em que foi aberta; trocar de tela ou cancelar a invalida.
 ## - Voltar do sistema/Escape: o diálogo aberto intercepta primeiro; na
 ##   criação volta um passo; no Início e nos créditos volta ao menu; no menu
 ##   pede confirmação de saída se houver carreira em memória.
@@ -50,6 +59,12 @@ var _system_exit := false
 var _configured := false
 var _creating := false
 var _dialog_action := ""
+## Vínculo da confirmação aberta: {mount, session}. Ver `_dialog_valid()`.
+var _dialog_binding: Dictionary = {}
+## Contador de telas montadas: invalida confirmações abertas em outra tela.
+var _mount_serial := 0
+## careerId da sessão viva, registrado na composição (C02).
+var _session_career_id: Variant = null
 var _insets: Dictionary = SafeArea.zero()
 
 
@@ -79,6 +94,9 @@ func _ready() -> void:
 	dialog = UiDialog.new()
 	add_child(dialog)
 	dialog.confirmed.connect(_on_dialog_confirmed)
+	dialog.cancelled.connect(func() -> void:
+		_dialog_action = ""
+		_dialog_binding = {})
 	dialog.set_insets(_insets)
 	_mount(Router.Route.MAIN_MENU)
 
@@ -97,6 +115,9 @@ func current_route_id() -> String:
 
 ## Navegação validada pelo AppRouter. Falha: rota e tela inalteradas.
 func navigate(to: int) -> Result:
+	var guard := _guard(to)
+	if not guard.is_ok:
+		return guard
 	var r := router.go(to)
 	if not r.is_ok:
 		return r
@@ -107,11 +128,30 @@ func navigate(to: int) -> Result:
 	return r if ok else Result.failure(Result.INVALID_STATE, {"reason": "route_unavailable", "field": "route"})
 
 
+## C01: rota de carreira só com a fase lida agora da sessão. Falha não muda
+## rota, tela, sessão nem RNG (só uma consulta de leitura).
+func _guard(to: int) -> Result:
+	var need := {Router.Route.TEAM_CREATION: "setup_pending", Router.Route.MANAGER_HOME: "team_created"}
+	if not need.has(to):
+		return Result.success(null)
+	if session == null:
+		return _route_refused("no_session", to)
+	var st := _state()
+	if not st.is_ok:
+		return _route_refused("state_unreadable", to)
+	if st.value.get("phase") != need[to]:
+		return _route_refused("phase_mismatch", to)
+	return Result.success(null)
+
+
+func _route_refused(reason: String, to: int) -> Result:
+	return Result.failure(Result.INVALID_STATE, {"reason": reason, "field": "route", "to": Router.id_of(to)})
+
+
 ## Voltar do sistema (Android) ou Escape.
 func handle_back() -> void:
 	if dialog.is_open():
-		_dialog_action = ""
-		dialog.cancel()
+		_close_dialog()
 		return
 	if _creating or router.is_busy():
 		return
@@ -132,9 +172,7 @@ func request_quit() -> void:
 	if session == null:
 		_quit.call()
 		return
-	_dialog_action = "quit"
-	dialog.open(Text.t("menu.quit_title"), Text.t("menu.quit_message"), Text.t("menu.quit_confirm"),
-			Text.t("app.cancel"), true)
+	_open_dialog("quit", "menu.quit_title", "menu.quit_message", "menu.quit_confirm")
 
 
 func _notification(what: int) -> void:
@@ -157,6 +195,9 @@ func _mount(route: int) -> bool:
 	var next: Control = _build_screen(route)
 	if next == null:
 		return false
+	_mount_serial += 1
+	if dialog != null and dialog.is_open():
+		_close_dialog()  # nenhuma confirmação sobrevive à troca de tela
 	if screen != null:
 		remove_child(screen)
 		screen.queue_free()
@@ -209,7 +250,7 @@ func _menu_availability() -> Dictionary:
 		return {"continue": false, "continueReason": Text.t("menu.continue_none")}
 	var st := _state()
 	if not st.is_ok:
-		return {"continue": false, "continueReason": Text.t("menu.continue_unreadable")}
+		return {"continue": false, "continueReason": Text.t("menu.continue_unreadable"), "readFailed": true}
 	if st.value.get("phase") == "team_created":
 		return {"continue": true, "continueReason": Text.t("menu.continue_created") % st.value["team"]["name"]}
 	return {"continue": true, "continueReason": Text.t("menu.continue_draft")}
@@ -235,11 +276,11 @@ func _on_menu_action(id: String) -> void:
 			if session == null:
 				_start_new()
 			else:
-				_dialog_action = "discard"
-				dialog.open(Text.t("menu.discard_title"), Text.t("menu.discard_message"),
-						Text.t("menu.discard_confirm"), Text.t("app.cancel"), true)
+				_open_dialog("discard", "menu.discard_title", "menu.discard_message", "menu.discard_confirm")
 		"credits":
 			navigate(Router.Route.CREDITS)
+		"retry_read":
+			_refresh_menu()
 		# load, settings e tutorial: bloqueados; nunca chegam aqui e são ignorados.
 
 
@@ -251,7 +292,9 @@ func _continue() -> void:
 	if not st.is_ok:
 		_menu_error("reason.state_unreadable")
 		return
-	navigate(Router.Route.MANAGER_HOME if st.value.get("phase") == "team_created" else Router.Route.TEAM_CREATION)
+	var r := navigate(Router.Route.MANAGER_HOME if st.value.get("phase") == "team_created" else Router.Route.TEAM_CREATION)
+	if not r.is_ok:
+		_menu_error("reason.state_unreadable")
 
 
 ## Prepara a sessão nova; só depois descarta a antiga. Falha: mantém tudo.
@@ -260,11 +303,11 @@ func _start_new() -> void:
 		return
 	_creating = true
 	new_career_requests += 1
-	var live_id: Variant = null
-	if session != null:
-		var st := _state()
-		live_id = st.value.get("careerId") if st.is_ok else null
-	var identity := IdentityGenerator.generate(_entropy, live_id)
+	if session != null and _session_career_id == null:
+		_creating = false
+		_menu_error("reason.identity_failed")  # sem identidade confiável: recusa
+		return
+	var identity := IdentityGenerator.generate(_entropy, _session_career_id)
 	if not identity.is_ok:
 		_creating = false
 		_menu_error("reason.identity_failed")
@@ -275,23 +318,58 @@ func _start_new() -> void:
 		_menu_error("reason.compose_failed")
 		return
 	var previous = session
+	var previous_id: Variant = _session_career_id
 	session = composed.value
+	_session_career_id = identity.value["careerId"]
 	var r := navigate(Router.Route.TEAM_CREATION)
 	if not r.is_ok:
 		session = previous  # nada foi montado: a carreira anterior continua
+		_session_career_id = previous_id
 		_menu_error("reason.compose_failed")
 	_creating = false
 
 
+## Confirmação vinculada à tela e à sessão em que foi aberta (C03).
+func _open_dialog(action: String, title: String, message: String, confirm: String) -> void:
+	_dialog_action = action
+	_dialog_binding = {"mount": _mount_serial, "session": session}
+	dialog.open(Text.t(title), Text.t(message), Text.t(confirm), Text.t("app.cancel"), true)
+
+
+func _close_dialog() -> void:
+	_dialog_action = ""
+	_dialog_binding = {}
+	if dialog.is_open():
+		dialog.cancel()
+
+
+func _dialog_valid() -> bool:
+	return not _dialog_binding.is_empty() and _dialog_binding["mount"] == _mount_serial \
+			and is_same(_dialog_binding["session"], session)
+
+
 func _on_dialog_confirmed() -> void:
 	var action := _dialog_action
+	var valid := _dialog_valid()
 	_dialog_action = ""
+	_dialog_binding = {}
+	if not valid:
+		return  # confirmação atrasada: outra tela ou outra sessão
 	match action:
 		"discard":
 			if router.current == Router.Route.MAIN_MENU:
 				_start_new()
 		"quit":
 			_quit.call()
+
+
+## Relê a disponibilidade e reconstrói o menu na mesma rota (C03). Não
+## recria a sessão nem envia comandos.
+func _refresh_menu() -> void:
+	if screen is MainMenu:
+		(screen as MainMenu).setup(_menu_availability())
+		screen.set_insets(_insets)
+		(screen as MainMenu).focus_first()
 
 
 func _menu_error(key: String) -> void:

@@ -24,13 +24,17 @@ const ALWAYS_BLOCKED := {"load": "menu.load_blocked", "settings": "menu.settings
 var shell: Shell
 var buttons: Dictionary = {}
 var error_badge: UiBadge
+## C03: visível só quando a leitura da carreira falhou; relê sem recriar.
+var retry_button: UiButton
 var notice: UiBadge
 var _availability: Dictionary = {}
 var _insets: Dictionary = {}
 
 
 ## availability: {"continue": bool, "continueReason": String (texto exibido
-## sob "Continuar": motivo do bloqueio ou o que será retomado)}.
+## sob "Continuar": motivo do bloqueio ou o que será retomado),
+## "readFailed": bool (a leitura da carreira falhou: mostra o erro e a ação
+## "Tentar ler novamente", que emite `action_requested("retry_read")`)}.
 func setup(availability: Dictionary) -> void:
 	_availability = availability.duplicate(true)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -48,6 +52,8 @@ func is_enabled(id: String) -> bool:
 		return false
 	if id == "continue":
 		return _availability.get("continue", false) == true
+	if id == "retry_read":
+		return _availability.get("readFailed", false) == true
 	return OPTIONS.has(id)
 
 
@@ -57,6 +63,9 @@ func show_error(message: String) -> void:
 
 
 func focus_first() -> void:
+	if retry_button != null:
+		retry_button.button.grab_focus()
+		return
 	for id: String in OPTIONS:
 		if is_enabled(id):
 			(buttons[id] as UiButton).button.grab_focus()
@@ -68,6 +77,7 @@ func _build() -> void:
 		remove_child(c)
 		c.queue_free()
 	buttons.clear()
+	retry_button = null
 	shell = Shell.new()
 	add_child(shell)
 	shell.header.add_child(_label(Text.t("app.name"), ThemeFactory.LABEL_TITLE))
@@ -98,6 +108,14 @@ func _build() -> void:
 		buttons[id] = b
 		if id == "continue" and is_enabled(id):
 			column.add_child(_label(_availability.get("continueReason", ""), ThemeFactory.LABEL_AUX))
+		if id == "continue" and is_enabled("retry_read"):
+			retry_button = UiButton.new()
+			retry_button.name = "RetryRead"
+			retry_button.text = Text.t("menu.retry_read")
+			retry_button.variant = UiButton.Variant.SECONDARY
+			retry_button.activated.connect(_on_activated.bind("retry_read"))
+			column.add_child(retry_button)
+			show_error("%s: %s" % [Text.t("app.error"), Text.t("reason.state_unreadable")])
 	_link_focus()
 	if not _insets.is_empty():
 		set_insets(_insets)
@@ -117,6 +135,8 @@ func _link_focus() -> void:
 	for id: String in OPTIONS:
 		if is_enabled(id):
 			enabled.append((buttons[id] as UiButton).button)
+		if id == "continue" and retry_button != null:
+			enabled.append(retry_button.button)
 	for i in enabled.size():
 		var b := enabled[i]
 		var next := enabled[(i + 1) % enabled.size()]

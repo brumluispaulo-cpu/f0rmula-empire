@@ -67,8 +67,13 @@ func handle_back() -> bool:
 	return false
 
 
+## Falha de leitura: foco em "Tentar novamente" (Início não é ação
+## disponível nesse estado); senão, no destino Início.
 func focus_first() -> void:
-	rail.items()[0].grab_focus()
+	if refresh_failed:
+		retry_button.button.grab_focus()
+	else:
+		rail.items()[0].grab_focus()
 
 
 func is_destination_enabled(id: String) -> bool:
@@ -87,13 +92,25 @@ func reload() -> bool:
 		error_badge.text = "%s: %s" % [Text.t("app.error"), Text.t("reason.refresh_failed")]
 		error_badge.visible = true
 		retry_button.visible = true
+		_set_start_enabled(false)
+		if retry_button.is_inside_tree():
+			retry_button.button.grab_focus()
 		return false
 	overview = r.value
 	refresh_failed = false
 	error_badge.visible = false
 	retry_button.visible = false
+	_set_start_enabled(true)
 	_render()
 	return true
+
+
+## Início desabilitado enquanto não há dado lido (C03); destinos futuros
+## seguem sempre bloqueados.
+func _set_start_enabled(enabled: bool) -> void:
+	var start = rail.items()[0]
+	start.disabled = not enabled
+	start.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 
 func _build() -> void:

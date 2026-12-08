@@ -1,8 +1,8 @@
 # DEV-007 — Relatório de entrega: Menu principal, navegação e painel inicial
 
-Status: IMPLEMENTADO — aguardando auditoria técnica do ChatGPT | Alvo: v0.1.0 | Data: 07/12/2026
+Status: CORREÇÕES C01–C03 DA AUDITORIA (RODADA 1) IMPLEMENTADAS — aguardando nova auditoria do ChatGPT | Alvo: v0.1.0 | Data: 07/12/2026
 Branch: `dev/007-main-navigation` | Base: `main` @ `11b3e56` (DEV-006 e TEC-001 integrados) | Executor: Claude
-Especificação: `docs/entregas/DEV-007.md` no PR nº 21 (SHA `d362627`), com revisão documental registrada no PR e ainda **não integrada** (§2).
+Especificação: `docs/entregas/DEV-007.md` no PR nº 21 (SHA `d362627`), integrado à `main` em 08/12/2026 pelo merge `f97992e`, com autorização do criador e CI do PR aprovado (§13).
 
 ## 1. Resumo
 
@@ -268,3 +268,54 @@ O registro de uso está em `docs/REFERENCIAS-EXTERNAS.md`.
 - `docs/ESTADO-DA-CARREIRA.md` §9, `docs/REFERENCIAS-EXTERNAS.md` e os READMEs de `ui/`, `core/` e `tools/`.
 
 **Não alterados:** GDD, catálogos e dados, presets, workflow, `ui/boot/`, TEC-001, TEC-002 e LABs.
+
+## 13. Correções da auditoria — rodada 1
+
+Parecer: [comentário 7512828336](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/30#issuecomment-7512828336), sobre o SHA `3917849`.
+
+**PR nº 21.** Integrado com autorização do criador (08/12/2026), pelo merge commit `f97992e`. O CI do PR (run 47929265545) estava aprovado, e o PR altera só `docs/entregas/DEV-007.md`. A branch de implementação não foi rebaseada, porque o PR nº 30 continua sem conflitos.
+
+| ID | Problema apontado | Correção |
+| --- | --- | --- |
+| C01 | `navigate` aceitava o Início com sessão em rascunho ou ilegível, e a criação com equipe criada | `AppRoot._guard()` roda antes do roteador e lê a fase na hora: `team_creation` exige `setup_pending` e `manager_home` exige `team_created`; as recusas são `no_session`, `state_unreadable` e `phase_mismatch`. Na falha, rota, tela, sessão e RNG ficam intactos. Voltar ao menu e aos créditos não é bloqueado. Fase criada confirmada com visão geral falhando abre o painel de erro |
+| C02 | Com a leitura da sessão falhando, `live_id` era nulo e a colisão não era verificada | O controlador registra `_session_career_id` ao compor e o atualiza só depois de um sucesso. A colisão é verificada contra esse valor. Sem identidade registrada, a nova carreira é recusada e a sessão fica preservada |
+| C03 | Retry do menu, vínculo do diálogo e foco | **Menu:** com estado ilegível, mostra erro e "Tentar ler novamente" (`retry_read`), que reconstrói a disponibilidade na mesma rota sem recriar a sessão. **Diálogo raiz:** cada confirmação guarda `{mount, session}`; `_mount` fecha o diálogo aberto; cancelar limpa o vínculo; confirmação atrasada ou de outra tela é ignorada. **Painel com falha:** "Início" fica desabilitado e fora do foco, e o foco vai para "Tentar novamente" |
+
+**Testes dirigidos** em `test_dev007_c01_c03.gd` (5 testes, 38 asserções):
+
+- **C01:** chamada direta, sinal `team_created` espúrio, leitura falha, rota válida, criação recusada com a equipe criada e painel de erro aceito, sem comandos repetidos;
+- **C02:** a primeira tentativa colide com a carreira viva enquanto a leitura falha, e a segunda é usada;
+- **C03:** retry do menu, diálogo vinculado (troca de tela, ida e volta, saída atrasada, cancelamento, confirmação válida) e foco na falha do painel.
+
+O teste do roteador no app passou a esperar `no_session` em vez de `route_unavailable`.
+
+**Mutações dirigidas:**
+
+| ID | Mutação | Testes que falharam |
+| --- | --- | --- |
+| MC1 | Sem guarda de fase | 2 |
+| MC2 | Colisão sem identidade própria | 1 |
+| MC3 | Confirmação sem vínculo | 1 |
+| MC4 | Troca de tela mantém o diálogo | 1 |
+| MC5 | Retry do menu ignorado | 2 |
+| MC6 | Início ativo na falha | 1 |
+
+Todos os arquivos foram restaurados.
+
+**Regressão oficial (`tools/run_tests.sh`):**
+
+```
+[smoke] RESULTADO: SUCESSO
+[tests] RESUMO: 65 arquivos, 383 testes, 383 aprovados, 0 falhos, 7357 asserções, 0 erros fora de testes, 0 avisos
+[catalogs] TOTAL: 9 catálogos, 92 registros
+[pck] controle negativo: falha detectada pelo motivo esperado
+== tools/run_tests.sh: SUCESSO
+```
+
+Os testes do TEC-002-P05 continuam passando sem alteração. Os 378 testes anteriores continuam passando; só a expectativa citada acima mudou.
+
+**Evidência:** só a captura `DEV-007-08-falha-leitura-inicio-1280x720.png` foi refeita (SHA-256 `f5b6f442a879a82a`), porque a tela mudou: "Início" desabilitado e foco em "Tentar novamente". As outras 9 não foram afetadas e não foram repetidas. Não houve APK.
+
+**REF-001:** o zip continua indisponível nesta sessão; a revisão seguiu os eixos `code-review` e `ux-review`, sem ler arquivos do pacote.
+
+**Pendências:** preservadas como no §11. O TEC-002.1 não foi misturado a esta entrega.

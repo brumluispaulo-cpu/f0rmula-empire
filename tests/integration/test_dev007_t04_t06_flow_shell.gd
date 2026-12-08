@@ -124,8 +124,8 @@ func test_invalid_navigation_from_app_keeps_everything(t) -> void:
 	var h = o[0]
 	var fx = o[1]
 	var menu = fx.app.screen
-	t.eq(fx.app.navigate(Router.Route.MANAGER_HOME).context.get("reason"), "route_unavailable", "Início sem sessão: recusado")
-	t.eq(fx.app.navigate(Router.Route.TEAM_CREATION).context.get("reason"), "route_unavailable", "criação sem sessão: recusada")
+	t.eq(fx.app.navigate(Router.Route.MANAGER_HOME).context.get("reason"), "no_session", "Início sem sessão: recusado")
+	t.eq(fx.app.navigate(Router.Route.TEAM_CREATION).context.get("reason"), "no_session", "criação sem sessão: recusada")
 	t.eq(fx.app.navigate(Router.Route.MAIN_MENU).context.get("reason"), "same_route", "repetida")
 	t.is_true(fx.app.screen == menu and fx.app.current_route_id() == "main_menu" and fx.app.session == null, "nada mudou")
 	h.dispose()
