@@ -200,7 +200,8 @@ class T02FormatosENomes(Base):
 
     def test_nomes(self) -> None:
         self.assertIn("nome_invalido", self.r_de("assets/ui/icons/Icon-Finance.svg", SVG_OK))
-        self.assertIn("nome_invalido", self.r_de("assets/ui/icons/ícone.svg", SVG_OK))
+        self.assertIn("nome_invalido", self.r_de("assets/ui/icons/ícone.svg", SVG_OK) + achados_de(
+            va.validar(self.lote.raiz, {}), "assets/ui/icons/\\xedcone.svg"))
         self.assertIn("nome_com_versao", self.r_de("assets/ui/icons/logo_v2_final.svg", SVG_OK))
         self.assertIn("extensao_edicao_proibida", self.r_de("assets/brand/logo/brand_logo.psd", b"8BPS"))
         self.assertIn("extensao_edicao_proibida", self.r_de("assets/models/carro.blend", b"BLENDER"))
@@ -208,6 +209,25 @@ class T02FormatosENomes(Base):
         self.assertIn("nome_pasta", self.r_de("assets/UI/icon_x.svg", SVG_OK))
         self.assertNotIn("nome_invalido", self.r_de("assets/fonts/Exemplo-Bold.woff2", b"w"))
         self.assertIn("nome_invalido", self.r_de("assets/fonts/exemplo bold.woff2", b"w"))
+
+    def test_nomes_hostis_nao_chegam_ao_terminal(self) -> None:
+        base = os.path.join(os.fsencode(self.lote.raiz), b"assets")
+        os.makedirs(base)
+        for nome in (b"a\x1b[31mb.png", b"\xff.png", b"c\x07.svg"):
+            with open(os.path.join(base, nome), "wb") as f:
+                f.write(b"x")
+        for args in ((), ("--json",)):
+            p = subprocess.run([sys.executable, "-B", SCRIPT, "--raiz", self.lote.raiz, *args],
+                               capture_output=True, timeout=60, env=dict(os.environ, LC_ALL="C.UTF-8", PYTHONIOENCODING="utf-8"))
+            self.assertEqual(p.returncode, 1, p.stderr)
+            self.assertNotIn(b"\x1b", p.stdout)
+            self.assertNotIn(b"\x07", p.stdout)
+            self.assertNotIn(b"\xff", p.stdout)
+            p.stdout.decode("utf-8")
+        r = va.validar(self.lote.raiz, {})
+        self.assertEqual(sorted(a["caminho"] for a in r["achados"] if a["codigo"] == "nome_invalido"),
+                         ["assets/\\xff.png", "assets/a\\x1b[31mb.png", "assets/c\\x07.svg"])
+        self.assertEqual(r["inventario"]["artes"], [])
 
     def test_dimensoes(self) -> None:
         self.assertIn("dimensao_icone", self.r_de("assets/brand/android/android_icon_main_192.png", png(190, 192)))

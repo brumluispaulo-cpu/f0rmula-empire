@@ -202,6 +202,10 @@ def percorrer(raiz: str, rep: Relatorio) -> list[str] | None:
             rep.falha_operacional("leitura_falhou", rel_dir, "pasta ilegível: " + (e.strerror or str(e)))
             continue
         for ent in entradas:
+            if any(ord(c) < 0x20 or ord(c) > 0x7E for c in ent.name):
+                rep.add("erro", "nome_invalido", rel_dir + "/" + _seguro(ent.name),
+                        "nome com caractere de controle ou não ASCII; não lido")
+                continue
             rel = rel_dir + "/" + ent.name
             try:
                 if ent.is_symlink():
@@ -276,7 +280,10 @@ def checar_nomes(arquivos: list[str], rep: Relatorio) -> None:
 
 
 def _seguro(texto: str) -> str:
-    return texto.encode("ascii", "backslashreplace").decode("ascii")[:80]
+    """Forma exibível: só ASCII imprimível; o resto vira escape (sem sequências de terminal)."""
+    return "".join(c if 0x20 <= ord(c) <= 0x7E else c.encode("unicode_escape", "backslashreplace").decode("ascii")
+                   if ord(c) < 0xD800 or ord(c) > 0xDFFF else "\\x%02x" % (ord(c) - 0xDC00)
+                   for c in texto)[:120]
 
 
 # ---------------------------------------------------------------- PNG
