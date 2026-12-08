@@ -1,6 +1,6 @@
 # DEV-008 — Relatório de entrega: Salvamentos, carregamento e recuperação de carreiras
 
-Status: CORREÇÕES FINAIS DA AUDITORIA (rodadas 1 e 2: C01–C06) — aguardando aprovação final do ChatGPT | Alvo: v0.1.0 | Data: 08/12/2026
+Status: **APROVADO TECNICAMENTE** (auditoria final em `9031bfd`, [parecer](DEV-008-AUDITORIA.md)) — integração autorizada pelo criador em 08/12/2026 | Alvo: v0.1.0 | Data: 08/12/2026
 Branch: `dev/008-local-saves` | Base: `main` @ `92af482` (DEV-007 integrado em `918b759` e especificação DEV-008 em `92af482`) | Executor: Claude
 Contrato técnico: [docs/SALVAMENTOS.md](../SALVAMENTOS.md)
 
