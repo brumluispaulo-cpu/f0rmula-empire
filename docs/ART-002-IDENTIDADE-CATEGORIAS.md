@@ -1,5 +1,5 @@
 # ART-002 — Identidade das categorias [APROVADO]
-O criador aprovou a opção A (medalhas), com símbolo F superior, elementos esportivos vermelhos, EMPIRE em branco e nome do metal em linha separada, alinhamento e proporções consistentes.
+O criador corrigiu a aprovação: a escolha definitiva apresentada após a opção A é a referência oficial. Símbolo F superior na cor da medalha, elementos esportivos vermelhos, EMPIRE em branco e nome do metal em texto grafite escuro, negrito itálico, sobre faixa inferior inclinada preenchida na cor da medalha. As três faixas têm largura e proporções idênticas. Identificações auxiliares Categoria III (Bronze), II (Silver), I (Gold). A versão A sem faixa inferior foi substituída.
 
 | ID interno | Nome de exibição | Cor de referência |
 | --- | --- | --- |
