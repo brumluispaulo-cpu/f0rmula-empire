@@ -1,0 +1,4 @@
+# ART-004B — Pinturas [APROVADO PARA CONTINUIDADE]
+08/12/2026. Criador solicitou continuidade após apresentação do painel d46c4d87-f7ae-4789-be09-270360e36c17. Interpretado como aprovação visual para seguir. Catálogo conforme painel: 01 Clássico, 02 Faixas, 03 Assimétrico, 04 Geométrico, 05 Diagonal, 06 Horizonte, 07 Tricolor, 08 Vetor, 09 Digital, 10 Evolução. Três cores personalizáveis, número, símbolo da equipe, patrocinadores e acabamentos fosco/brilhante/metálico. Compatível com três categorias; regras de numeração e contratos permanecem subordinadas ao GDD.
+
+Revisão ART-004A: Bronze menor que Silver, Silver menor que Gold, com aumento visual solicitado de aproximadamente 15% Bronze e 5% Silver em relação ao painel anterior, Gold mantido. Referência final 084dc09c-eacd-4dee-b05d-e9c70d21b823. Não interpretar percentuais de imagem como dimensões físicas homologadas. Ativos binários, malhas e máscaras ainda pendentes. Sem merge, código ou APK.
