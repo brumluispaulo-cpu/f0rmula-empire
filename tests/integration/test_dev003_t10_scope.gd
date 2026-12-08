@@ -58,6 +58,7 @@ const AUTHORIZED_COMPOSITION_FILES: Array[String] = [
 	AUTHORIZED_COMPOSITION,
 	"res://ui/composition/career_identity_generator.gd",
 	"res://ui/composition/os_entropy_source.gd",
+	"res://ui/composition/save_coordinator.gd",  # DEV-008: slot e estado de salvamento da sessão
 ]
 
 

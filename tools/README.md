@@ -13,6 +13,7 @@ Ferramentas de desenvolvimento (fora do APK; nunca referenciadas pelo runtime).
 - `capture_ui_preview.sh` — capturas reais da vitrine DEV-003 (OpenGL/Compatibility; usa `xvfb-run` sem tela).
 - `capture_team_creation.sh` — capturas reais da tela de criação da equipe (DEV-006), a partir da prévia em `tests/fixtures/team_creation_preview/`.
 - `capture_app.sh` — capturas reais do menu, da navegação e do painel Início (DEV-007), a partir da prévia em `tests/fixtures/app_preview/`.
+- `capture_saves.sh` — capturas reais das telas de salvamento (DEV-008), com saves de prévia em `user://_test_saves/`, apagados ao fim.
 - `validate_catalogs.gd` — validação headless dos catálogos reais com o leitor de produção; imprime versão, contagens, IDs e resultado por catálogo (exit 0/1).
 - `verify_catalog_pck.sh` + `pck_catalog_check.gd` — trabalha numa cópia temporária e não altera o repositório.
   - Exporta só o PCK (`--export-pack`, sem APK) com cada um dos dois presets Android e lê os catálogos a partir dele num projeto vazio.

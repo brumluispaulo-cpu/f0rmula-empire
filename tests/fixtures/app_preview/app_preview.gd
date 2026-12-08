@@ -6,6 +6,9 @@ extends Control
 ##   --scenario=<menu_empty|creation_typed|home|menu_session|discard_modal|
 ##   home_failure|credits> [--base=WxH] [--profile=small|large]
 ##   [--insets=l,t,r,b] [--scroll=end] [--capture=arquivo.png]
+## DEV-008 (armazenamento em user://_test_saves/, apagado ao fim): cenários
+##   slots_new, slots_mixed, slots_full, creation_saved, home_saved,
+##   recover_modal, delete_active_modal, menu_saves, save_failed.
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
@@ -14,10 +17,17 @@ const AppFixture := preload("res://tests/fixtures/app/app_fixture.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
 const Flaky := preload("res://tests/fixtures/career/flaky_session.gd")
 const H := preload("res://core/application/career/career_handlers.gd")
+const SF := preload("res://tests/fixtures/saves/save_fixture.gd")
+const Faulty := preload("res://tests/fixtures/saves/faulty_fs.gd")
+const T08 := preload("res://tests/integration/test_dev008_t08_layout.gd")
+const SAVE_SCENARIOS := ["slots_new", "slots_mixed", "slots_full", "creation_saved", "home_saved", "recover_modal",
+		"delete_active_modal", "menu_saves", "save_failed"]
 
 var fx
 var app: Control
 var _args := {}
+var _root := ""
+var _fs = null
 
 
 func _ready() -> void:
@@ -30,7 +40,14 @@ func _ready() -> void:
 		get_window().content_scale_size = Vector2i(wh[0].to_int(), wh[1].to_int())
 	var profile: int = {"small": Tokens.Profile.SMALL, "large": Tokens.Profile.LARGE}.get(_args.get("profile", ""), Tokens.Profile.NORMAL)
 	ThemeFactory.apply_profile(self, profile)
-	fx = AppFixture.new()
+	var scenario: String = _args.get("scenario", "menu_empty")
+	var store = null
+	if scenario in SAVE_SCENARIOS:
+		_root = SF.new_root()
+		_fs = Faulty.new()
+		_prepare_saves(scenario)
+		store = SF.store(_root, _fs)
+	fx = AppFixture.new(null, store)
 	app = fx.app
 	if _args.get("scenario", "") == "home_failure":
 		fx.wrap = func(s) -> RefCounted: return Flaky.new(s)
@@ -39,6 +56,18 @@ func _ready() -> void:
 		var p: PackedStringArray = str(_args["insets"]).split(",")
 		app.set_insets(SafeArea.from_logical(p[0].to_float(), p[1].to_float(), p[2].to_float(), p[3].to_float()))
 	_run.call_deferred(_args.get("scenario", "menu_empty"))
+
+
+func _prepare_saves(scenario: String) -> void:
+	match scenario:
+		"slots_mixed", "recover_modal", "menu_saves":
+			T08.populate(_root)
+		"slots_full":
+			var st = SF.store(_root)
+			for i in 5:
+				st.write_snapshot("slot:%d" % (i + 1), SF.draft_snapshot(700 + i, "Equipe %d" % (i + 1)))
+		"delete_active_modal":
+			SF.store(_root).write_snapshot("slot:1", SF.created_snapshot(801))
 
 
 func _frames(n: int) -> void:
@@ -91,6 +120,44 @@ func _run(scenario: String) -> void:
 			app._on_menu_action("continue")
 		"credits":
 			app._on_menu_action("credits")
+		"slots_new", "slots_full":
+			app._on_menu_action("new")
+		"slots_mixed":
+			app._on_menu_action("load")
+		"recover_modal":
+			app._on_menu_action("load")
+			await _frames(3)
+			app._on_slot_action("recover", "slot:2")
+		"delete_active_modal":
+			app._on_menu_action("load")
+			await _frames(3)
+			app._on_slot_action("load", "slot:1")
+			await _frames(4)
+			app.navigate(app.Router.Route.MAIN_MENU)
+			await _frames(2)
+			app._on_menu_action("load")
+			await _frames(3)
+			app._on_slot_action("delete", "slot:1")
+		"creation_saved", "save_failed", "home_saved":
+			app._on_menu_action("new")
+			await _frames(3)
+			app._on_slot_action("use", "slot:2")
+			await _frames(3)
+			F.set_draft(app.session, {"name": "Brum Racing", "countryId": "country:br"})
+			app.screen._reload()
+			app.screen.changed.emit()
+			if scenario == "save_failed":
+				_fs.deny = ["rename"]
+			if scenario == "home_saved":
+				F.set_draft(app.session, F.ready_patch(F.options(app.session), 2))
+				var creation = app.screen
+				creation._reload()
+				creation.go_to_step(creation.Step.SUMMARY)
+				await _frames(2)
+				creation._dialog_action = "confirm"
+				creation._on_dialog_confirmed()
+				await _frames(4)
+			app.screen.save_requested.emit()
 	await _frames(4)
 	if _args.has("capture"):
 		_capture(str(_args["capture"]))
@@ -105,6 +172,8 @@ func _capture(path: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	var err := img.save_png(path)
+	if not _root.is_empty():
+		SF.wipe(_root)
 	print("[preview] captura ", path, " ", img.get_size(), " err=", err, " | cenário ", _args.get("scenario", "menu_empty"),
 			" | rota ", app.current_route_id())
 	get_tree().quit(0 if err == OK else 1)

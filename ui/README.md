@@ -10,7 +10,8 @@ Apresentação: componentes Control/Container, tema centralizado, layout respons
 | `layout/` | UI09 `ui_responsive_shell.gd` e `ui_nav_rail.gd`; `ui_card_grid.gd` (1–3 colunas); `safe_area.gd` (margens seguras px → unidades lógicas) |
 | `screens/team_creation/` | DEV-006: tela funcional de criação da equipe (`team_creation_screen.gd`), textos PT-BR com chaves (`team_creation_text.gd`) e prévia 2D abstrata da identidade (`identity_preview.gd`). Recebe a sessão por `setup(session)`; não é boot nem menu |
 | `composition/` | Pontos de composição autorizados, por arquivo exato: `app_root.gd`/`.tscn` (DEV-007, cena principal: dono único da sessão em memória e da navegação), `career_composition.gd` (DEV-005: leitor do DEV-004 e RNG pm48271-v1), `career_identity_generator.gd` (careerId e seed de carreira nova) e `os_entropy_source.gd` (único uso de entropia local do runtime) |
-| `navigation/` | DEV-007: `app_router.gd`, contrato de rotas e transições ([docs/NAVEGACAO.md](../docs/NAVEGACAO.md)) |
+| `navigation/` | DEV-007: `app_router.gd`, contrato de rotas e transições ([docs/NAVEGACAO.md](../docs/NAVEGACAO.md)); DEV-008 acrescenta a rota `slots` |
+| `screens/slots/` | DEV-008: tela dos cinco slots (nova carreira e carregar). `composition/save_coordinator.gd` vincula a sessão ao slot e calcula o estado de salvamento ([docs/SALVAMENTOS.md](../docs/SALVAMENTOS.md)) |
 | `screens/main_menu/`, `screens/credits/`, `screens/manager_home/` | DEV-007: menu inicial, créditos e shell gerencial com o painel Início; textos em `screens/app_text.gd` |
 
-Saves, configurações e tradução: DEV-008 e DEV-009.
+Configurações e tradução: DEV-009.

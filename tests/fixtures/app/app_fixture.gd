@@ -20,10 +20,11 @@ var fail_compose := false
 var wrap: Callable = Callable()
 
 
-func _init(source: RefCounted = null) -> void:
+## store: serviço de slots (DEV-008); null = sem armazenamento (DEV-007).
+func _init(source: RefCounted = null, store = null) -> void:
 	entropy = source if source != null else Entropy.for_careers(8)
 	app = AppRoot.new()
-	app.configure(entropy, _compose, func() -> void: quit_calls += 1)
+	app.configure(entropy, _compose, func() -> void: quit_calls += 1, false, store)
 
 
 func _compose(career_id: Variant, rng_seed: Variant) -> Result:
@@ -38,9 +39,9 @@ func _compose(career_id: Variant, rng_seed: Variant) -> Result:
 
 ## Abre o controlador raiz num harness: [h, fixture].
 static func open(size: Vector2i = Vector2i(1280, 720), profile: int = Tokens.Profile.NORMAL,
-		source: RefCounted = null) -> Array:
+		source: RefCounted = null, store = null) -> Array:
 	var h = Harness.create(size, profile)
-	var fx = new(source)
+	var fx = new(source, store)
 	h.host.add_child(fx.app)
 	await h.settle(4)
 	return [h, fx]

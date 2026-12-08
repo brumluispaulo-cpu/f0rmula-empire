@@ -18,6 +18,12 @@ extends Control
 ##   esse valor, nunca contra uma leitura que pode falhar.
 ## - Diálogo raiz (C03): cada confirmação fica vinculada à tela montada e à
 ##   sessão em que foi aberta; trocar de tela ou cancelar a invalida.
+## - Salvamentos (DEV-008): SaveCoordinator guarda o slot e o último
+##   salvamento da sessão; telas só pedem "Salvar" e recebem o estado. Nova
+##   carreira e Carregar passam pela tela de slots; descarte de progresso
+##   NÃO salvo pede confirmação (sessão salva e intacta não). Carregar valida
+##   a candidata (restauração completa) antes de substituir a sessão viva.
+##   Sem armazenamento disponível, vale o comportamento do DEV-007.
 ## - Voltar do sistema/Escape: o diálogo aberto intercepta primeiro; na
 ##   criação volta um passo; no Início e nos créditos volta ao menu; no menu
 ##   pede confirmação de saída se houver carreira em memória.
@@ -46,6 +52,10 @@ const ManagerHome := preload("res://ui/screens/manager_home/manager_home_screen.
 const CareerComposition := preload("res://ui/composition/career_composition.gd")
 const IdentityGenerator := preload("res://ui/composition/career_identity_generator.gd")
 const OsEntropySource := preload("res://ui/composition/os_entropy_source.gd")
+const SaveCoordinator := preload("res://ui/composition/save_coordinator.gd")
+const SlotStore := preload("res://persistence/saves/local_slot_store.gd")
+const LocalSaveFs := preload("res://persistence/saves/local_save_fs.gd")
+const Slots := preload("res://ui/screens/slots/slots_screen.gd")
 
 var router := Router.new()
 var session = null  # CareerSession em memória (ou null)
@@ -66,21 +76,28 @@ var _mount_serial := 0
 ## careerId da sessão viva, registrado na composição (C02).
 var _session_career_id: Variant = null
 var _insets: Dictionary = SafeArea.zero()
+var saves: SaveCoordinator = SaveCoordinator.new()
+var _slots_mode := "load"
+var _dialog_payload: Dictionary = {}
 
 
 ## Dependências (antes de `_ready`). Produção usa os padrões de `_ready`.
 ## compose: (careerId, seed) -> Result(CareerSession); quit: () -> void.
-func configure(entropy: Object, compose: Callable, quit: Callable, system_exit: bool = false) -> void:
+## store: serviço de slots (null = sem armazenamento, comportamento DEV-007).
+func configure(entropy: Object, compose: Callable, quit: Callable, system_exit: bool = false, store = null) -> void:
 	_entropy = entropy
 	_compose = compose
 	_quit = quit
 	_system_exit = system_exit
+	saves = SaveCoordinator.new(store)
 	_configured = true
 
 
 func _ready() -> void:
 	if not _configured:
-		configure(OsEntropySource.new(), CareerComposition.create_new, func() -> void: get_tree().quit(), true)
+		configure(OsEntropySource.new(), CareerComposition.create_new, func() -> void: get_tree().quit(), true,
+				SlotStore.new(LocalSaveFs.new(), SlotStore.DEFAULT_ROOT, CareerComposition.restore,
+						SaveCoordinator.summarize))
 	if _system_exit:
 		# Intercepta fechar/voltar para confirmar perda da carreira em memória.
 		# Encerramento forçado pelo sistema não pode ser impedido.
@@ -131,6 +148,8 @@ func navigate(to: int) -> Result:
 ## C01: rota de carreira só com a fase lida agora da sessão. Falha não muda
 ## rota, tela, sessão nem RNG (só uma consulta de leitura).
 func _guard(to: int) -> Result:
+	if to == Router.Route.SLOTS and not saves.available():
+		return _route_refused("storage_unavailable", to)
 	var need := {Router.Route.TEAM_CREATION: "setup_pending", Router.Route.MANAGER_HOME: "team_created"}
 	if not need.has(to):
 		return Result.success(null)
@@ -169,8 +188,8 @@ func handle_back() -> void:
 func request_quit() -> void:
 	if dialog.is_open():
 		return
-	if session == null:
-		_quit.call()
+	if not saves.is_dirty(session):
+		_quit.call()  # nada a perder: sem sessão ou sessão salva e intacta
 		return
 	_open_dialog("quit", "menu.quit_title", "menu.quit_message", "menu.quit_confirm")
 
@@ -230,6 +249,9 @@ func _build_screen(route: int) -> Control:
 			t.team_created.connect(func(_s: Dictionary) -> void: _go_home_from_creation())
 			t.home_requested.connect(_go_home_from_creation)
 			t.main_menu_requested.connect(_back_to_menu)
+			t.save_requested.connect(_save_now)
+			t.changed.connect(_push_save_status)
+			t.set_save_status(saves.status(session))
 			return t
 		Router.Route.MANAGER_HOME:
 			if session == null:
@@ -237,7 +259,16 @@ func _build_screen(route: int) -> Control:
 			var hm := ManagerHome.new()
 			hm.setup(session)
 			hm.main_menu_requested.connect(_back_to_menu)
+			hm.save_requested.connect(_save_now)
+			hm.set_save_status(saves.status(session))
 			return hm
+		Router.Route.SLOTS:
+			var sl := Slots.new()
+			var c := saves.slot_cards(_slots_mode, session)
+			sl.setup(_slots_mode, c["cards"], c["message"])
+			sl.action_requested.connect(_on_slot_action)
+			sl.main_menu_requested.connect(_back_to_menu)
+			return sl
 	return null
 
 
@@ -247,8 +278,15 @@ func _back_to_menu() -> void:
 
 ## Disponibilidade do menu a partir de uma leitura atual da sessão.
 func _menu_availability() -> Dictionary:
+	var a := _menu_continue()
+	a["load"] = saves.available()
+	a["notice"] = Text.t("menu.saves_notice" if saves.available() else "app.not_saved")
+	return a
+
+
+func _menu_continue() -> Dictionary:
 	if session == null:
-		return {"continue": false, "continueReason": Text.t("menu.continue_none")}
+		return _continue_from_saves()
 	var st := _state()
 	if not st.is_ok:
 		return {"continue": false, "continueReason": Text.t("menu.continue_unreadable"), "readFailed": true}
@@ -274,12 +312,18 @@ func _on_menu_action(id: String) -> void:
 		"continue":
 			_continue()
 		"new":
-			if session == null:
+			if saves.available():
+				_slots_mode = "new"
+				navigate(Router.Route.SLOTS)
+			elif session == null:
 				_start_new()
 			else:
 				_open_dialog("discard", "menu.discard_title", "menu.discard_message", "menu.discard_confirm")
 		"credits":
 			navigate(Router.Route.CREDITS)
+		"load":
+			_slots_mode = "load"
+			navigate(Router.Route.SLOTS)
 		"retry_read":
 			_refresh_menu()
 		# load, settings e tutorial: bloqueados; nunca chegam aqui e são ignorados.
@@ -288,6 +332,13 @@ func _on_menu_action(id: String) -> void:
 ## Retoma a sessão viva: rascunho -> criação; equipe criada -> Início.
 func _continue() -> void:
 	if session == null:
+		# C03: relê o alvo; se mudou (inválido, incerto, sumiu), avisa e
+		# atualiza o menu em vez de voltar em silêncio.
+		var target := saves.last_info()
+		if target.get("state") == "found" and target["info"]["state"] == "ok":
+			_load_from_slot(target["info"]["slot"], 0)
+		else:
+			_continue_failed()
 		return
 	var st := _state()
 	if not st.is_ok:
@@ -318,7 +369,7 @@ func _go_home_from_creation() -> void:
 
 
 ## Prepara a sessão nova; só depois descarta a antiga. Falha: mantém tudo.
-func _start_new() -> void:
+func _start_new(slot_id: String = "") -> void:
 	if _creating:
 		return
 	_creating = true
@@ -327,7 +378,15 @@ func _start_new() -> void:
 		_creating = false
 		_menu_error("reason.identity_failed")  # sem identidade confiável: recusa
 		return
-	var identity := IdentityGenerator.generate(_entropy, _session_career_id)
+	if not slot_id.is_empty() and saves.store.inspect(slot_id).value["state"] != "empty":
+		_creating = false  # C03: o slot deixou de estar vazio desde a escolha
+		_refresh_slots()
+		_screen_error(Text.t("slots.no_longer_empty"))
+		return
+	var avoid: Array = saves.known_ids()  # C03: IDs de todos os slots legíveis
+	if _session_career_id != null and not avoid.has(_session_career_id):
+		avoid.append(_session_career_id)
+	var identity := IdentityGenerator.generate(_entropy, avoid)
 	if not identity.is_ok:
 		_creating = false
 		_menu_error("reason.identity_failed")
@@ -339,21 +398,29 @@ func _start_new() -> void:
 		return
 	var previous = session
 	var previous_id: Variant = _session_career_id
+	var previous_binding := saves.binding()
 	session = composed.value
 	_session_career_id = identity.value["careerId"]
+	saves.bind_new(slot_id)  # slot reservado só em memória
 	var r := navigate(Router.Route.TEAM_CREATION)
 	if not r.is_ok:
 		session = previous  # nada foi montado: a carreira anterior continua
 		_session_career_id = previous_id
+		saves.restore_binding(previous_binding)
 		_menu_error("reason.compose_failed")
 	_creating = false
 
 
 ## Confirmação vinculada à tela e à sessão em que foi aberta (C03).
 func _open_dialog(action: String, title: String, message: String, confirm: String) -> void:
+	_open_dialog_text(action, Text.t(title), Text.t(message), Text.t(confirm), {})
+
+
+func _open_dialog_text(action: String, title: String, message: String, confirm: String, payload: Dictionary) -> void:
 	_dialog_action = action
+	_dialog_payload = payload
 	_dialog_binding = {"mount": _mount_serial, "session": session}
-	dialog.open(Text.t(title), Text.t(message), Text.t(confirm), Text.t("app.cancel"), true)
+	dialog.open(title, message, confirm, Text.t("app.cancel"), true)
 
 
 func _close_dialog() -> void:
@@ -370,12 +437,23 @@ func _dialog_valid() -> bool:
 
 func _on_dialog_confirmed() -> void:
 	var action := _dialog_action
+	var payload := _dialog_payload
 	var valid := _dialog_valid()
 	_dialog_action = ""
 	_dialog_binding = {}
+	_dialog_payload = {}
 	if not valid:
 		return  # confirmação atrasada: outra tela ou outra sessão
 	match action:
+		"use":
+			if router.current == Router.Route.SLOTS:
+				_start_new(payload["slot"])
+		"load":
+			if router.current == Router.Route.SLOTS:
+				_load_from_slot(payload["slot"], payload["generation"])
+		"delete":
+			if router.current == Router.Route.SLOTS:
+				_delete_slot(payload["slot"])
 		"discard":
 			if router.current == Router.Route.MAIN_MENU:
 				_start_new()
@@ -392,6 +470,140 @@ func _refresh_menu() -> void:
 		(screen as MainMenu).focus_first()
 
 
+## Erro na rota atual (menu ou slots), sem trocar de tela (C06).
 func _menu_error(key: String) -> void:
-	if screen is MainMenu:
-		(screen as MainMenu).show_error("%s: %s" % [Text.t("app.error"), Text.t(key)])
+	_screen_error("%s: %s" % [Text.t("app.error"), Text.t(key)])
+
+
+# --- DEV-008: salvamentos e slots ------------------------------------------
+
+## "Continuar" sem sessão viva: o slot do commit mais recente, se válido.
+func _continue_from_saves() -> Dictionary:
+	var target := saves.last_info()
+	if target.get("state", "none") == "none":
+		return {"continue": false, "continueReason": Text.t("menu.continue_no_saves" if saves.available() else "menu.continue_none")}
+	if target["state"] == "uncertain":  # C02: nunca escolher sozinho
+		return {"continue": false, "continueReason": Text.t("menu.continue_uncertain")}
+	var last: Dictionary = target["info"]
+	var n := SlotStore.slot_index(last["slot"])
+	if last["state"] != "ok":
+		return {"continue": false, "continueReason": Text.t("menu.continue_last_bad") % [n, Text.t("slots.state_" + last["state"]).to_lower()]}
+	var lines := SaveCoordinator.summary_lines(last["summary"])
+	return {"continue": true, "continueReason": Text.t("menu.continue_last") % [lines[0] if not lines.is_empty() else "", n]}
+
+
+func _save_now() -> void:
+	if session == null or not saves.available():
+		return
+	saves.save(session)
+	_push_save_status()
+
+
+func _push_save_status() -> void:
+	if screen != null and screen.has_method("set_save_status"):
+		screen.set_save_status(saves.status(session))
+
+
+func _on_slot_action(action: String, slot_id: String) -> void:
+	if _creating or dialog.is_open() or router.current != Router.Route.SLOTS or router.is_busy():
+		return
+	var info: Dictionary = saves.store.inspect(slot_id).value if saves.available() else {}
+	if info.is_empty():
+		return
+	var n := SlotStore.slot_index(slot_id)
+	var dirty := saves.is_dirty(session)
+	match action:
+		"use":
+			if info["state"] != "empty":  # C03: cartão desatualizado (slot preenchido por fora)
+				_refresh_slots()
+				_screen_error(Text.t("slots.no_longer_empty"))
+				return
+			if dirty:
+				_open_dialog_text("use", Text.t("menu.unsaved_title"), Text.t("menu.unsaved_message"),
+						Text.t("menu.discard_confirm"), {"slot": slot_id})
+			else:
+				_start_new(slot_id)
+		"load", "recover", "load_older":
+			_ask_load(action, info, n, dirty)
+		"delete":
+			var msg := Text.t("slots.delete_message")
+			if slot_id == saves.slot and session != null:
+				msg += "\n\n" + Text.t("slots.delete_active")
+			_open_dialog_text("delete", Text.t("slots.delete_title") % n, msg, Text.t("slots.delete_confirm"), {"slot": slot_id})
+
+
+func _ask_load(action: String, info: Dictionary, n: int, dirty: bool) -> void:
+	var gen: int = 0 if action == "load" else info["loadGeneration"]
+	if (action == "load" and info["state"] != "ok") or (action != "load" and gen <= 0):
+		return
+	var parts: Array = []
+	if action != "load":
+		parts.append(Text.t("slots.recover_warning") % [Text.t("slots.state_" + info["state"]).to_lower(), gen])
+	if dirty:
+		parts.append(Text.t("menu.unsaved_message"))
+	if parts.is_empty():
+		_load_from_slot(info["slot"], gen)
+		return
+	_open_dialog_text("load", Text.t("slots.load_title") % n, "\n\n".join(parts), Text.t("slots.load_confirm"),
+			{"slot": info["slot"], "generation": gen})
+
+
+## Carrega e valida a candidata ANTES de substituir a sessão viva. Qualquer
+## falha (leitura, validação, navegação) mantém a sessão e o slot anteriores.
+func _load_from_slot(slot_id: String, generation: int) -> void:
+	var r: Result = saves.store.load_slot(slot_id, generation)
+	if not r.is_ok:
+		_screen_error(Text.t("slots.load_failed") % str(r.context.get("reason", "erro")))
+		return
+	var previous = session
+	var previous_id: Variant = _session_career_id
+	var previous_binding := saves.binding()
+	session = r.value["validated"]
+	_session_career_id = r.value["envelope"]["payload"]["state"]["careerId"]
+	var normalized: Result = session.capture_snapshot()
+	saves.bind_loaded(slot_id, r.value["envelope"], r.value["generation"],
+			normalized.value if normalized.is_ok else r.value["envelope"])
+	var st := _state()
+	var to: int = Router.Route.MANAGER_HOME if st.is_ok and st.value.get("phase") == "team_created" else Router.Route.TEAM_CREATION
+	var nav := navigate(to)
+	if not nav.is_ok:
+		session = previous
+		_session_career_id = previous_id
+		saves.restore_binding(previous_binding)
+		_screen_error(Text.t("slots.load_failed") % str(nav.context.get("reason", "erro")))
+
+
+## Exclusão confirmada. Se era o slot da sessão viva, a sessão só é
+## encerrada depois do commit lógico da exclusão.
+func _delete_slot(slot_id: String) -> void:
+	var r: Result = saves.store.delete_slot(slot_id)
+	var committed: bool = r.is_ok or r.context.get("committed") == true
+	if not committed:
+		_screen_error(Text.t("slots.delete_failed"))
+		return
+	if slot_id == saves.slot:
+		session = null
+		_session_career_id = null
+		saves.clear()
+		navigate(Router.Route.MAIN_MENU)
+		if not r.is_ok:
+			_menu_error("slots.delete_incomplete")
+		return
+	_refresh_slots()
+	if not r.is_ok:
+		_screen_error(Text.t("slots.delete_incomplete"))
+
+
+func _refresh_slots() -> void:
+	if screen is Slots:
+		var c := saves.slot_cards(_slots_mode, session)
+		(screen as Slots).setup(_slots_mode, c["cards"], c["message"])
+		screen.set_insets(_insets)
+		(screen as Slots).focus_first()
+
+
+func _screen_error(text: String) -> void:
+	if screen is Slots:
+		(screen as Slots).show_error(text)
+	elif screen is MainMenu:
+		(screen as MainMenu).show_error(text)
