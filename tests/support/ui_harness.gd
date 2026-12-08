@@ -108,3 +108,26 @@ func type_text(text: String) -> void:
 			e.unicode = text.unicode_at(i)
 			e.keycode = KEY_NONE
 			viewport.push_input(e)
+
+
+## TEC-002-P05: digita um caractere por quadro, como uma pessoa (o LineEdit
+## emite text_changed adiado; com tudo no mesmo quadro o defeito do cursor
+## ficava mascarado). Usa só eventos de tecla reais.
+func type_text_per_frame(text: String) -> void:
+	for i in text.length():
+		type_text(text.substr(i, 1))
+		await settle(1)
+
+
+## Tecla física (com modificadores) no controle focado, um quadro depois.
+func key(keycode: Key, shift: bool = false, ctrl: bool = false) -> void:
+	for pressed in [true, false]:
+		var e := InputEventKey.new()
+		e.pressed = pressed
+		e.keycode = keycode
+		e.physical_keycode = keycode
+		e.shift_pressed = shift
+		e.ctrl_pressed = ctrl
+		e.command_or_control_autoremap = ctrl
+		viewport.push_input(e)
+	await settle(1)

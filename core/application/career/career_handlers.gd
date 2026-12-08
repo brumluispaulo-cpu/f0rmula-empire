@@ -11,6 +11,8 @@ extends RefCounted
 ##   career:get_state              DTO completo (cópia).
 ##   career:get_creation_options   opções de criação do catálogo (cópia).
 ##   career:get_creation_quote     cotação derivada do rascunho (DEV-006).
+##   career:get_overview           visão geral da equipe criada, com nomes do
+##                                 catálogo (DEV-007; só em team_created).
 ## Comando de criação (DEV-006):
 ##   career:confirm_creation payload = {} -> fase team_created, atomicamente.
 ## Depois da criação, comandos de rascunho e consultas de criação devolvem
@@ -24,6 +26,7 @@ const Query := preload("res://core/contracts/query.gd")
 const CommandDispatcher := preload("res://core/application/command_dispatcher.gd")
 const CareerState := preload("res://core/domain/career/career_state.gd")
 const CareerCreation := preload("res://core/domain/career/career_creation.gd")
+const CareerOverview := preload("res://core/domain/career/career_overview.gd")
 
 const CMD_SET_DRAFT := "career:set_draft"
 const CMD_CLEAR_DRAFT := "career:clear_draft"
@@ -31,6 +34,7 @@ const QRY_GET_STATE := "career:get_state"
 const QRY_GET_CREATION_OPTIONS := "career:get_creation_options"
 const QRY_GET_CREATION_QUOTE := "career:get_creation_quote"
 const CMD_CONFIRM_CREATION := "career:confirm_creation"
+const QRY_GET_OVERVIEW := "career:get_overview"
 
 
 static func build_dispatcher(index: Dictionary) -> CommandDispatcher:
@@ -41,6 +45,7 @@ static func build_dispatcher(index: Dictionary) -> CommandDispatcher:
 	d.register_query(QRY_GET_CREATION_OPTIONS, _get_creation_options.bind(index))
 	d.register_query(QRY_GET_CREATION_QUOTE, _get_creation_quote.bind(index))
 	d.register_command(CMD_CONFIRM_CREATION, _confirm_creation.bind(index))
+	d.register_query(QRY_GET_OVERVIEW, _get_overview.bind(index))
 	return d
 
 
@@ -105,6 +110,17 @@ static func _confirm_creation(context: Dictionary, command: Command, index: Dict
 	if not command.payload().is_empty():
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "payload_not_empty", "field": "payload"})
 	return CareerCreation.build_team_state(context["state"], index)
+
+
+## Visão geral (DEV-007 §5): somente leitura, só depois da criação; DTO novo
+## a cada chamada (cópia defensiva).
+static func _get_overview(state: Dictionary, query: Query, index: Dictionary) -> Result:
+	if not query.params().is_empty():
+		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "params_not_empty", "field": "params"})
+	var r := CareerOverview.build(state, index)
+	if not r.is_ok:
+		return r
+	return Result.success((r.value as Dictionary).duplicate(true))
 
 
 static func _already_created() -> Result:

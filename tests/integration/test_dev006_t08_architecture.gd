@@ -45,12 +45,13 @@ func test_no_new_exceptions_and_boot_untouched(t) -> void:
 		t.eq(t10.call("ui_component_problems", f, FileAccess.get_file_as_string(f)), [], "%s segue as regras de componente de UI" % f)
 	var boot := FileAccess.get_file_as_string("res://ui/boot/boot.tscn") + FileAccess.get_file_as_string("res://project.godot")
 	t.is_false(boot.contains("team_creation"), "tela fora do boot e do projeto (sem menu global)")
-	t.eq(_files("res://ui/composition"), ["res://ui/composition/career_composition.gd"], "composição continua só com o script autorizado")
+	t.eq(_files("res://ui/composition"), Array(t10.AUTHORIZED_COMPOSITION_FILES), "composição só com os arquivos autorizados (DEV-007)")
 	var sources := Checker.collect_project_sources()
 	for path: String in sources:
-		if path.begins_with("res://tests/") or path.begins_with("res://tools/") or path.begins_with(SCREEN_DIR):
+		if path.begins_with("res://tests/") or path.begins_with("res://tools/") or path.begins_with(SCREEN_DIR) \
+				or path == "res://ui/composition/app_root.gd":
 			continue
-		t.is_false((sources[path] as String).contains("team_creation_screen"), "%s não abre a tela (navegação é DEV-007)" % path)
+		t.is_false((sources[path] as String).contains("team_creation_screen"), "%s não abre a tela (só o controlador raiz do DEV-007)" % path)
 
 
 func test_preview_outside_runtime_and_data_untouched(t) -> void:

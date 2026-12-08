@@ -12,6 +12,9 @@ extends Control
 ## Fluxo: Identidade -> Investidor -> Infraestrutura -> Resumo -> criada.
 
 signal team_created(state: Dictionary)
+## DEV-007: ação "Menu principal" (preserva sessão e rascunho; a navegação é
+## do controlador raiz). Sempre disponível, inclusive durante falha de leitura.
+signal main_menu_requested
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
@@ -44,6 +47,7 @@ var step_box: VBoxContainer
 var back_button: UiButton
 var next_button: UiButton
 var clear_button: UiButton
+var menu_button: UiButton
 ## Visível só quando a atualização da tela falhou (C03): relê da sessão sem
 ## repetir nenhum comando.
 var retry_button: UiButton
@@ -83,6 +87,28 @@ func set_insets(insets: Dictionary) -> void:
 	if shell != null:
 		shell.set_insets(insets)
 		dialog.set_insets(insets)
+
+
+## Voltar do sistema/Escape (DEV-007 §3): fecha o diálogo aberto ou volta um
+## passo, conservando o rascunho. Devolve false quando não há o que voltar
+## aqui (primeiro passo, tela criada ou bloqueada) — o controlador raiz então
+## leva ao menu principal, também sem perder a sessão.
+func handle_back() -> bool:
+	if dialog != null and dialog.is_open():
+		_dialog_action = ""
+		dialog.cancel()
+		return true
+	if not data_ready() or is_created() or step == Step.IDENTITY:
+		return false
+	go_to_step(step - 1)
+	return true
+
+
+func focus_first() -> void:
+	if name_field != null:
+		name_field.input.grab_focus()
+	elif menu_button != null:
+		menu_button.button.grab_focus()
 
 
 func is_created() -> bool:
@@ -236,6 +262,9 @@ func _build() -> void:
 	next_button = _footer_button("team_creation.next", UiButton.Variant.PRIMARY, func() -> void: go_to_step(mini(Step.SUMMARY, step + 1)))
 	clear_button = _footer_button("team_creation.clear", UiButton.Variant.CRITICAL, _on_clear)
 	retry_button = _footer_button("team_creation.retry", UiButton.Variant.PRIMARY, func() -> void: _reload())
+	menu_button = _footer_button("team_creation.main_menu", UiButton.Variant.SECONDARY,
+			func() -> void: main_menu_requested.emit())
+	menu_button.name = "MainMenuButton"
 	retry_button.name = "RetryButton"
 	retry_button.visible = false
 	dialog = UiDialog.new()

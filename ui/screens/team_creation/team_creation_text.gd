@@ -67,6 +67,7 @@ const TEXT := {
 	"team_creation.cash": "Caixa disponível",
 	"team_creation.error": "Não foi possível concluir",
 	"team_creation.retry": "Tentar novamente",
+	"team_creation.main_menu": "Menu principal",
 	"field.name": "nome",
 	"field.countryId": "país",
 	"field.primaryColor": "cor principal",
