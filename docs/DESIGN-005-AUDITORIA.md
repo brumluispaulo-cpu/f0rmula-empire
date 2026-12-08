@@ -1,0 +1,8 @@
+# DESIGN-005 — Parecer de auditoria documental
+08/12/2026. PR #44. SHA auditado 29e07f79df4a9e4c220af3da5f48fc201a95594d; correção exclusivamente documental bdb8ded972114dcbe42dac62c1815c8e92c0f9a0.
+## Evidências
+PR aberto, mergeable=true na consulta anterior à correção; seis arquivos alterados, todos Markdown em docs. Workflow tests concluído com sucesso no SHA 29e07f7 (run 48164350646). Revisão do diff: GDD-MESTRE preservado, GDD-CONSOLIDADO revisão proposta 1.3.0, registro histórico complementado, DESIGN-001 a 004 publicados. Verificados aritmeticamente os custos acumulados NV1/3/5 = $1,4/5,075/10,85 mi; 31 abas de gestão; cinco setores preservados; promoção Top3 cumulativa. Identificada divergência de redação sobre reinício de pontos em DESIGN-001, corrigida em bdb8ded: manter reinício nas duas transições conforme GDD; recusa preserva pontos.
+## Parecer
+Apto documentalmente com ressalvas, não certifica implementação nem compatibilidade integral de branches técnicas. Busca de código por investor não retornou resultados; auditoria de implementação fica pendente e deve ser feita no ambiente executor. Não foram executados testes locais. Escada intermediária de multas e demais detalhes explicitamente pendentes não autorizados para implementação. Não liberar nova tarefa técnica por inferência.
+## Condições para integração
+Verificar CI no último SHA após este relatório e ausência de conflitos, registrar parecer no PR, obter autorização operacional expressa do criador, merge commit sem squash/rebase conforme PROCEDIMENTO-PROTECAO-MAIN. Não fazer merge nesta auditoria. Após merge conferir SHA e CI da main. DESIGN-006 deverá complementar instruções existentes sem substituir CLAUDE.md nem instalar framework externo.
