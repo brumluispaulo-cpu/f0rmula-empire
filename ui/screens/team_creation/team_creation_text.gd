@@ -68,6 +68,7 @@ const TEXT := {
 	"team_creation.error": "Não foi possível concluir",
 	"team_creation.retry": "Tentar novamente",
 	"team_creation.main_menu": "Menu principal",
+	"team_creation.save_draft": "Salvar rascunho",
 	"field.name": "nome",
 	"field.countryId": "país",
 	"field.primaryColor": "cor principal",

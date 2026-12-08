@@ -2,7 +2,14 @@
 
 Adaptadores de IO: saves compactados, versionados e transacionais em user://, cinco slots, duas cópias de recuperação.
 
-Reservado pela arquitetura aprovada (ARQUITETURA-TECNICA.md). Os saves ficam para o DEV-008.
+**Saves locais (DEV-008), em `saves/`:** contrato completo em [`docs/SALVAMENTOS.md`](../docs/SALVAMENTOS.md).
+
+| Arquivo | Papel |
+| --- | --- |
+| `saves/local_slot_store.gd` | Serviço de slots: implementa `SnapshotStorePort`; listagem, carga com recuperação explícita e exclusão transacional; raiz `user://careers` |
+| `saves/local_save_fs.gd` | Único ponto de E/S de saves (escrita, leitura, rename, remoção) |
+| `saves/save_file_format.gd` | Formato físico v1: cabeçalho de 112 bytes, hashes SHA-256, DEFLATE |
+| `saves/plain_codec.gd` | Codec binário de dados simples, sem perda de int64, tipos ou Unicode |
 
 **Exceção autorizada no DEV-004:** `catalogs/` contém o adaptador de **leitura** dos catálogos estáticos de `res://data/catalogs/v1/`. Ele não implementa saves, não escreve arquivos e não lê `user://`.
 

@@ -14,6 +14,8 @@ extends Control
 ##   novamente" (relê) e "Menu principal" (preserva a sessão) ficam ativos.
 
 signal main_menu_requested
+## DEV-008: pedido de salvamento manual (o controlador raiz decide e grava).
+signal save_requested
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
@@ -46,6 +48,7 @@ var error_badge: UiBadge
 var retry_button: UiButton
 var menu_button: UiButton
 var save_button: UiButton
+var save_status_label: Label
 var refresh_failed := false
 var _insets: Dictionary = {}
 
@@ -65,6 +68,17 @@ func set_insets(insets: Dictionary) -> void:
 
 func handle_back() -> bool:
 	return false
+
+
+## DEV-008: {visible: bool, text: String, canSave: bool}. Só apresentação.
+func set_save_status(status: Dictionary) -> void:
+	if not status.get("visible", false):
+		return
+	save_status_label.visible = true
+	save_status_label.text = status.get("text", "")
+	save_button.text = Text.t("save.button") if status.get("storage", true) else Text.t("shell.save_unavailable")
+	save_button.disabled = not status.get("canSave", false)
+	save_button.button.accessibility_description = "" if status.get("canSave", false) else status.get("text", "")
 
 
 ## Falha de leitura: foco em "Tentar novamente" (Início não é ação
@@ -119,6 +133,10 @@ func _build() -> void:
 	title_label = _label(Text.t("app.name"), ThemeFactory.LABEL_TITLE)
 	shell.header.add_child(title_label)
 	shell.header.add_child(_label(Text.t("home.subtitle"), ThemeFactory.LABEL_AUX))
+	save_status_label = _label("", ThemeFactory.LABEL_AUX)
+	save_status_label.name = "SaveStatus"
+	save_status_label.visible = false
+	shell.header.add_child(save_status_label)
 	rail = NavRail.new()
 	var items: Array = []
 	for i in DESTINATIONS.size():
@@ -142,9 +160,9 @@ func _build() -> void:
 	retry_button = _footer("app.retry", UiButton.Variant.PRIMARY, func() -> void: reload())
 	retry_button.visible = false
 	menu_button = _footer("shell.main_menu", UiButton.Variant.SECONDARY, func() -> void: main_menu_requested.emit())
-	# Motivo no próprio rótulo e na descrição acessível (a linha de motivo sob o
-	# botão ficaria estreita demais no rodapé).
-	save_button = _footer("shell.save_unavailable", UiButton.Variant.SECONDARY, func() -> void: pass)
+	# Sem armazenamento (DEV-007 / modo degradado): rótulo e descrição
+	# acessível dizem o motivo. Com armazenamento, `set_save_status` habilita.
+	save_button = _footer("shell.save_unavailable", UiButton.Variant.SECONDARY, func() -> void: save_requested.emit())
 	save_button.disabled = true
 	save_button.button.accessibility_description = Text.t("shell.save_blocked")
 	if not _insets.is_empty():

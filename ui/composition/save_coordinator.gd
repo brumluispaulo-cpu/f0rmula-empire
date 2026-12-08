@@ -1,0 +1,207 @@
+extends RefCounted
+## Coordenação de salvamentos do controlador raiz (DEV-008 §§1–2). Fica na
+## composição (arquivo exato autorizado): conhece o serviço de slots da
+## persistência e a sessão viva, mas não navega nem monta telas.
+##
+## - Vínculo da sessão: slot reservado só em memória ao criar; snapshot e
+##   cópia do último salvamento/carregamento para o estado "alterações não
+##   salvas" (comparação exata do snapshot lógico; navegar não suja).
+## - Salvar: política de momento seguro (SavePolicy) + captura da sessão +
+##   gravação transacional; reentrância recusada; falha preserva o último
+##   salvamento íntegro e fica visível no estado.
+## - Cartões dos slots e resumos: derivados de snapshots validados
+##   (restauração completa), nunca de metadados soltos.
+## Sem armazenamento (`store == null`), tudo fica indisponível e o app segue
+## o comportamento do DEV-007 (carreira só em memória).
+
+const Result := preload("res://core/contracts/result.gd")
+const Query := preload("res://core/contracts/query.gd")
+const H := preload("res://core/application/career/career_handlers.gd")
+const SavePolicy := preload("res://core/application/career/save_policy.gd")
+const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
+const Store := preload("res://persistence/saves/local_slot_store.gd")
+const Text := preload("res://ui/screens/app_text.gd")
+
+const STATE_STATUS := {"empty": "neutral", "ok": "success", "recoverable": "warning", "incompatible": "warning",
+		"corrupt": "critical", "deleting": "warning", "io_error": "critical"}
+
+var store = null
+var slot := ""
+var saved: Variant = null
+var saved_generation := 0
+var last_error := ""
+var _saving := false
+
+
+func _init(slot_store = null) -> void:
+	store = slot_store
+
+
+func available() -> bool:
+	return store != null
+
+
+func bind_new(slot_id: String) -> void:
+	slot = slot_id
+	saved = null
+	saved_generation = 0
+	last_error = ""
+
+
+func bind_loaded(slot_id: String, envelope: Dictionary, generation: int) -> void:
+	slot = slot_id
+	saved = envelope.duplicate(true)
+	saved_generation = generation
+	last_error = ""
+
+
+func clear() -> void:
+	bind_new("")
+
+
+func binding() -> Dictionary:
+	return {"slot": slot, "saved": saved, "gen": saved_generation, "error": last_error}
+
+
+func restore_binding(b: Dictionary) -> void:
+	slot = b["slot"]
+	saved = b["saved"]
+	saved_generation = b["gen"]
+	last_error = b["error"]
+
+
+## Progresso que se perderia ao descartar a sessão. Sem armazenamento,
+## toda sessão conta como não salva (comportamento do DEV-007).
+func is_dirty(session) -> bool:
+	if session == null:
+		return false
+	if store == null or saved == null:
+		return true
+	var cap: Result = session.capture_snapshot()
+	return not cap.is_ok or not ExactCompare.equals(cap.value, saved)
+
+
+## {visible, text, canSave} para as telas de criação e Início.
+func status(session) -> Dictionary:
+	if session == null:
+		return {"visible": false}
+	if store == null or slot.is_empty():
+		return {"visible": true, "text": Text.t("save.unavailable"), "canSave": false, "storage": false}
+	var n := Store.slot_index(slot)
+	var policy := SavePolicy.manual_allowed(_context(session))
+	var text: String
+	if not last_error.is_empty():
+		text = Text.t("save.failed") % last_error
+	elif saved == null:
+		text = Text.t("save.never") % n
+	elif is_dirty(session):
+		text = Text.t("save.dirty") % n
+	else:
+		text = Text.t("save.clean") % [n, saved_generation]
+	if not policy.is_ok:
+		text = Text.t("save.blocked") % policy.context["reason"]
+	return {"visible": true, "text": text, "canSave": policy.is_ok and not _saving}
+
+
+## Salvamento manual. Falha: o último salvamento íntegro continua.
+func save(session) -> Result:
+	if store == null or slot.is_empty() or session == null:
+		return Result.failure(Result.INVALID_STATE, {"reason": "no_slot"})
+	if _saving:
+		return Result.failure(Result.INVALID_STATE, {"reason": "save_in_progress"})
+	var policy := SavePolicy.manual_allowed(_context(session))
+	if not policy.is_ok:
+		return policy
+	_saving = true
+	var cap: Result = session.capture_snapshot()
+	var r: Result = cap
+	if cap.is_ok:
+		r = store.write_snapshot(slot, cap.value)
+	_saving = false
+	if r.is_ok:
+		saved = (cap.value as Dictionary).duplicate(true)
+		saved_generation = r.value["generation"]
+		last_error = ""
+	else:
+		last_error = str(r.context.get("reason", "erro"))
+	return r
+
+
+func _context(session) -> Dictionary:
+	# Corridas ainda não existem: nenhuma sessão esportiva ativa ou pausada.
+	return {"sessionBlocked": session.is_blocked(), "sportingSessionActive": false, "paused": false}
+
+
+## Cartões da tela de slots e mensagem geral.
+func slot_cards(mode: String, session) -> Dictionary:
+	var cards: Array = []
+	var empty := 0
+	for info: Dictionary in store.list_slots():
+		if info["state"] == "empty":
+			empty += 1
+		cards.append(_card(info, mode, session))
+	var message := Text.t("slots.all_full") if mode == "new" and empty == 0 else ""
+	return {"cards": cards, "message": message}
+
+
+func _card(info: Dictionary, mode: String, session) -> Dictionary:
+	var n := Store.slot_index(info["slot"])
+	var lines: Array = []
+	var validated = info["validated"]
+	if validated != null:
+		lines.append_array(summary_lines(validated))
+	if info["loadGeneration"] > 0 and info["state"] == "ok":
+		lines.append(Text.t("slots.copy") % info["loadGeneration"])
+	if info["olderValid"]:
+		lines.append(Text.t("slots.older_copy") % info["loadGeneration"])
+	if info["slot"] == slot and session != null:
+		lines.append(Text.t("slots.in_use_dirty") if is_dirty(session) else Text.t("slots.in_use"))
+	return {"slot": info["slot"], "number": n, "stateText": Text.t("slots.state_" + info["state"]),
+			"stateStatus": STATE_STATUS.get(info["state"], "neutral"), "lines": lines,
+			"actions": _actions(info, mode), "info": info}
+
+
+func _actions(info: Dictionary, mode: String) -> Array:
+	var out: Array = []
+	var gen: int = info["loadGeneration"]
+	match info["state"]:
+		"empty":
+			if mode == "new":
+				out.append({"id": "use", "label": Text.t("slots.use")})
+		"ok":
+			if mode == "load":
+				out.append({"id": "load", "label": Text.t("slots.load")})
+		"recoverable":
+			if mode == "load":
+				out.append({"id": "recover", "label": Text.t("slots.recover") % gen})
+		"incompatible":
+			if mode == "load" and info["olderValid"]:
+				out.append({"id": "load_older", "label": Text.t("slots.load_older") % gen})
+	if info["state"] == "deleting":
+		out.append({"id": "delete", "label": Text.t("slots.finish_delete"), "critical": true})
+	elif info["state"] != "empty":
+		out.append({"id": "delete", "label": Text.t("slots.delete"), "critical": true})
+	return out
+
+
+## Resumo real de uma sessão validada: nome, fase, categoria e data.
+static func summary_lines(s) -> Array:
+	var st: Result = s.query(Query.create(H.QRY_GET_STATE).value)
+	if not st.is_ok:
+		return []
+	var state: Dictionary = st.value
+	var date := Text.t("home.date") % [state["season"], state["day"], state["month"]]
+	if state["phase"] == "team_created":
+		var o: Result = s.query(Query.create(H.QRY_GET_OVERVIEW).value)
+		if not o.is_ok:
+			return []
+		return [o.value["team"]["name"], Text.t("slots.phase_created"), "%s · %s" % [o.value["category"]["namePtBr"], date]]
+	var opts: Result = s.query(Query.create(H.QRY_GET_CREATION_OPTIONS).value)
+	var category: String = opts.value["entryCategory"]["namePtBr"] if opts.is_ok else ""
+	var name: Variant = state["draft"]["name"]
+	return [name if name != null else Text.t("slots.draft_unnamed"), Text.t("slots.phase_draft"), "%s · %s" % [category, date]]
+
+
+## Informação do slot mais recente (para "Continuar"), ou {}.
+func last_info() -> Dictionary:
+	return Store.last_committed_of(store.list_slots()) if store != null else {}

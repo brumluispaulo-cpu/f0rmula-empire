@@ -84,6 +84,11 @@ const DEV004_ALLOWED: Dictionary = {
 		"res://persistence/catalogs/catalog_manifest.gd",
 		"res://persistence/catalogs/res_catalog_source.gd",
 		"res://persistence/catalogs/strict_json_parser.gd",
+		# DEV-008: saves locais (codec, formato físico, FS e serviço de slots).
+		"res://persistence/saves/local_save_fs.gd",
+		"res://persistence/saves/local_slot_store.gd",
+		"res://persistence/saves/plain_codec.gd",
+		"res://persistence/saves/save_file_format.gd",
 	],
 }
 

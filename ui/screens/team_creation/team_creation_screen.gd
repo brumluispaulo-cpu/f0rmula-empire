@@ -19,6 +19,10 @@ signal main_menu_requested
 ## controlador raiz (equipe já criada e lida). Só pede nova navegação; nenhum
 ## comando é repetido.
 signal home_requested
+## DEV-008: "Salvar rascunho" (o controlador raiz decide e grava) e aviso de
+## que um comando foi aceito (para recalcular o estado de salvamento).
+signal save_requested
+signal changed
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
@@ -52,6 +56,8 @@ var back_button: UiButton
 var next_button: UiButton
 var clear_button: UiButton
 var menu_button: UiButton
+var save_button: UiButton
+var save_status_label: Label
 ## Visível só quando a atualização da tela falhou (C03): relê da sessão sem
 ## repetir nenhum comando.
 var retry_button: UiButton
@@ -151,7 +157,20 @@ func _query(type: String) -> Result:
 
 
 func _execute(type: String, payload: Dictionary = {}) -> Result:
-	return session.execute(Command.create(type, payload).value)
+	var r: Result = session.execute(Command.create(type, payload).value)
+	if r.is_ok:
+		changed.emit()
+	return r
+
+
+## DEV-008: estado de salvamento vindo do controlador raiz:
+## {visible: bool, text: String, canSave: bool}. Só apresentação.
+func set_save_status(status: Dictionary) -> void:
+	var shown: bool = status.get("visible", false)
+	save_status_label.visible = shown
+	save_status_label.text = status.get("text", "")
+	save_button.visible = shown
+	save_button.disabled = not status.get("canSave", false)
 
 
 ## Relê estado (e, antes da criação, opções e cotação) da sessão. Qualquer
@@ -249,6 +268,12 @@ func _build() -> void:
 	sub.text = Text.t("team_creation.subtitle")
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	shell.header.add_child(sub)
+	save_status_label = Label.new()
+	save_status_label.name = "SaveStatus"
+	save_status_label.theme_type_variation = ThemeFactory.LABEL_AUX
+	save_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	save_status_label.visible = false
+	shell.header.add_child(save_status_label)
 	rail = NavRail.new()
 	var items: Array = []
 	for i in STEP_IDS.size():
@@ -271,6 +296,10 @@ func _build() -> void:
 	menu_button = _footer_button("team_creation.main_menu", UiButton.Variant.SECONDARY,
 			func() -> void: main_menu_requested.emit())
 	menu_button.name = "MainMenuButton"
+	save_button = _footer_button("team_creation.save_draft", UiButton.Variant.SECONDARY,
+			func() -> void: save_requested.emit())
+	save_button.name = "SaveDraftButton"
+	save_button.visible = false
 	retry_button.name = "RetryButton"
 	retry_button.visible = false
 	dialog = UiDialog.new()

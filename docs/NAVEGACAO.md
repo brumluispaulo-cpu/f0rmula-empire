@@ -1,6 +1,6 @@
 # Navegação do aplicativo (DEV-007)
 
-Revisão 1.2 | 08/12/2026 (1.2: resíduo C04; 1.1: correções C01–C03 da auditoria) | Resolve R-DEV003-04 (contrato de navegação) e R-DEV003-02 (foco explícito).
+Revisão 1.3 | 08/12/2026 (1.3: rota de slots, DEV-008; 1.2: resíduo C04; 1.1: correções C01–C03 da auditoria) | Resolve R-DEV003-04 (contrato de navegação) e R-DEV003-02 (foco explícito).
 
 **Código:**
 
@@ -15,6 +15,7 @@ Revisão 1.2 | 08/12/2026 (1.2: resíduo C04; 1.1: correções C01–C03 da audi
 | `team_creation` | Criação da equipe (DEV-006) | `main_menu`, `manager_home` |
 | `manager_home` | Shell gerencial, painel Início | `main_menu` |
 | `credits` | Créditos | `main_menu` |
+| `slots` | Slots (DEV-008): nova carreira e carregar | `main_menu`, `team_creation`, `manager_home` |
 
 **`AppRouter.go(destino)`** valida a transição e a reserva. O controlador monta a tela nova e chama `finish(destino, montou)`.
 
@@ -108,3 +109,13 @@ O fechamento da janela (desktop) segue a regra do menu. O voltar do Android cheg
 - "Menu principal" é uma ação separada dos destinos.
 - "Salvar (indisponível)" fica desabilitado até o DEV-008.
 - Os dados do painel vêm de `career:get_overview` ([ESTADO-DA-CARREIRA.md](ESTADO-DA-CARREIRA.md) §9).
+
+## 7. Salvamentos (DEV-008)
+
+Detalhes em [SALVAMENTOS.md](SALVAMENTOS.md).
+
+- **Nova carreira:** com armazenamento disponível, abre a rota `slots` no modo "nova". O jogador escolhe um slot vazio, que fica reservado só em memória. Com os cinco slots ocupados, a tela avisa e oferece só a exclusão explícita.
+- **Carregar partida:** abre `slots` no modo "carregar", com as ações Carregar, Recuperar cópia nº G, Carregar cópia anterior e Excluir. A candidata é validada antes de substituir a sessão; qualquer falha mantém a sessão e a rota.
+- **Continuar:** sem sessão viva, usa o slot do commit mais recente quando ele é válido. Se não for, o menu explica e a escolha fica em Carregar partida.
+- **Descarte e saída:** criar, carregar e sair pedem confirmação só quando há progresso não salvo.
+- **Sem armazenamento acessível:** Carregar partida fica indisponível com motivo, e a nova carreira segue o fluxo do DEV-007, só em memória.

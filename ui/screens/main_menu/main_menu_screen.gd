@@ -17,9 +17,9 @@ const Text := preload("res://ui/screens/app_text.gd")
 ## Coluna central de largura fixa (cabe na menor área do DEV-003, 960x540).
 const COLUMN_WIDTH := 520.0
 const OPTIONS := ["continue", "new", "load", "settings", "tutorial", "credits"]
-## Bloqueadas nesta versão, independentemente da sessão.
-const ALWAYS_BLOCKED := {"load": "menu.load_blocked", "settings": "menu.settings_blocked",
-		"tutorial": "menu.tutorial_blocked"}
+## Bloqueadas nesta versão, independentemente da sessão. "Carregar partida"
+## depende do armazenamento local (DEV-008): `availability.load`.
+const ALWAYS_BLOCKED := {"settings": "menu.settings_blocked", "tutorial": "menu.tutorial_blocked"}
 
 var shell: Shell
 var buttons: Dictionary = {}
@@ -31,7 +31,8 @@ var _availability: Dictionary = {}
 var _insets: Dictionary = {}
 
 
-## availability: {"continue": bool, "continueReason": String (texto exibido
+## availability: {"continue": bool, "load": bool, "notice": String (aviso
+## permanente sobre salvamento), "continueReason": String (texto exibido
 ## sob "Continuar": motivo do bloqueio ou o que será retomado),
 ## "readFailed": bool (a leitura da carreira falhou: mostra o erro e a ação
 ## "Tentar ler novamente", que emite `action_requested("retry_read")`)}.
@@ -52,6 +53,8 @@ func is_enabled(id: String) -> bool:
 		return false
 	if id == "continue":
 		return _availability.get("continue", false) == true
+	if id == "load":
+		return _availability.get("load", false) == true
 	if id == "retry_read":
 		return _availability.get("readFailed", false) == true
 	return OPTIONS.has(id)
@@ -85,7 +88,7 @@ func _build() -> void:
 	shell.nav_scroll.visible = false  # sem destinos: o menu usa a largura toda
 	notice = UiBadge.new()
 	notice.status = UiBadge.Status.WARNING
-	notice.text = Text.t("app.not_saved")
+	notice.text = _availability.get("notice", Text.t("app.not_saved"))
 	shell.content.add_child(notice)
 	error_badge = UiBadge.new()
 	error_badge.status = UiBadge.Status.CRITICAL
@@ -126,6 +129,8 @@ func _reason(id: String) -> String:
 		return Text.t(ALWAYS_BLOCKED[id])
 	if id == "continue" and not is_enabled(id):
 		return _availability.get("continueReason", Text.t("menu.continue_none"))
+	if id == "load" and not is_enabled(id):
+		return Text.t("menu.load_blocked")
 	return ""
 
 
