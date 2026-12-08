@@ -595,14 +595,20 @@ func test_close_clear_and_publish_failures(t) -> void:
 	while r._file.get_length() < r.max_file_bytes - 150:
 		r.append("carga", {"texto": "x".repeat(40)})
 	r.deny = true
-	r.close()  # "fim" provoca rotação que falha: _file nulo, sem erro de script
+	r.max_file_bytes = r._file.get_length() + 10  # a linha "fim" força a rotação, que falha
+	r.close()  # _file fica nulo durante o close: sem erro de script
 	t.is_false(r.enabled, "registro encerrado mesmo com a falha na última gravação")
 	# Limpeza com falha de exclusão: não cria arquivo acima do limite.
 	r.max_files = 1
 	t.is_false(r.clear(), "limpeza com falha não diz que limpou")
 	t.is_true(r.event_files().size() <= 1, "limite de arquivos respeitado após falha (%d)" % r.event_files().size())
 	t.is_false(r.enabled, "registro parado em vez de passar do limite")
+	r.max_file_bytes = 1200
+	r.max_files = 5  # há espaço para reabrir: mesmo assim, falha de exclusão = false
+	t.is_false(r.clear(), "falha de exclusão relatada mesmo com o registro reaberto")
+	t.is_true(r.error.contains("não apagado"), "motivo: %s" % r.error)
 	r.deny = false
+	r.max_files = 1
 	t.is_true(r.clear(), "limpeza normal")
 	var partial: String = dir.path_join(Store.EXPORT_DIR).path_join("relatorio" + Store.PARTIAL_SUFFIX)
 	DirAccess.make_dir_recursive_absolute(partial.get_base_dir())
@@ -623,6 +629,10 @@ func test_close_clear_and_publish_failures(t) -> void:
 	t.is_false(failed["ok"], "publicação impossível relatada: %s" % failed.get("erro"))
 	t.eq(r.export_files(), [second["caminho"]] as Array[String], "último relatório íntegro preservado")
 	t.is_false(FileAccess.file_exists(partial), "parcial descartado após a falha")
+	# C03: memória não medida aparece como indisponível, nunca como zero.
+	var summary := Report.summary_text(r, {}, [{"tipo": "metricas", "dados": {"fps": 60.0, "memoria_processo_pico_mb": -1.0}}], 0)
+	t.is_true(summary.contains("RAM do processo indisponível"), "RAM indisponível distinta de zero")
+	t.is_true(summary.contains("memória estática do Godot indisponível"), "métrica ausente também indisponível")
 	r.close()
 
 
