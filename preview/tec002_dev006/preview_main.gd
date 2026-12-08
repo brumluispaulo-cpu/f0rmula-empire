@@ -23,6 +23,9 @@ const UiButton := preload("res://ui/components/ui_button.gd")
 const UiDialog := preload("res://ui/components/ui_confirm_dialog.gd")
 const Composition := preload("res://ui/composition/career_composition.gd")
 const Screen := preload("res://ui/screens/team_creation/team_creation_screen.gd")
+const Diagnostics := preload("res://preview/tec002_dev006/diagnostics/diagnostics.gd")
+const DiagPanel := preload("res://preview/tec002_dev006/diagnostics/diag_panel.gd")
+const DiagStore := preload("res://preview/tec002_dev006/diagnostics/diag_store.gd")
 
 ## Valores de TESTE (não são defaults de produção): exibidos na faixa.
 const PREVIEW_CAREER_ID := "career:tec002-preview"
@@ -39,6 +42,13 @@ var restart_button: UiButton
 var holder: Control
 var error_label: Label
 var restart_dialog: UiDialog
+## TEC-002.1: diagnóstico local (só no APK experimental; ver diagnostics.gd).
+var diagnostics: Diagnostics = null
+var diag_button: UiButton
+var diag_panel: DiagPanel
+## Pasta de diagnóstico forçada pelos testes da prévia (antes de entrar na árvore).
+## Vazio = só ativa com Diagnostics.allowed(), isto é, no APK experimental.
+var diagnostics_test_dir := ""
 var screen: Screen = null
 var session = null
 ## Quantas sessões já foram criadas nesta execução (1 = a inicial).
@@ -50,6 +60,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ThemeFactory.apply_profile(self, Tokens.DEFAULT_PROFILE)
 	_build()
+	if Diagnostics.allowed() or not diagnostics_test_dir.is_empty():
+		_start_diagnostics(diagnostics_test_dir if not diagnostics_test_dir.is_empty() else DiagStore.DEFAULT_DIR)
 	get_viewport().size_changed.connect(_apply_insets)
 	_apply_insets()
 	start_session()
@@ -68,6 +80,7 @@ func _apply_insets() -> void:
 	for side in ["left", "top", "right", "bottom"]:
 		safe_margin.add_theme_constant_override("margin_" + side, int(ceil(float(m[side]))))
 	restart_dialog.set_insets(m)
+	diag_panel.set_insets(m)
 
 
 func _build() -> void:
@@ -123,6 +136,15 @@ func _build() -> void:
 	restart_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	restart_button.activated.connect(request_restart)
 	row.add_child(restart_button)
+	diag_button = UiButton.new()
+	diag_button.name = "DiagnosticsButton"
+	diag_button.text = "Diagnóstico"
+	diag_button.variant = UiButton.Variant.SECONDARY
+	diag_button.primary_target = false
+	diag_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	diag_button.visible = false
+	diag_button.activated.connect(open_diagnostics)
+	row.add_child(diag_button)
 	holder = Control.new()
 	holder.name = "ScreenHolder"
 	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -139,6 +161,8 @@ func _build() -> void:
 	restart_dialog.name = "RestartDialog"
 	add_child(restart_dialog)
 	restart_dialog.confirmed.connect(_on_restart_confirmed)
+	diag_panel = DiagPanel.new()
+	add_child(diag_panel)
 
 
 ## Cria uma sessão nova pela composição de produção e uma tela nova sobre ela.
@@ -153,6 +177,8 @@ func start_session() -> void:
 	_update_info()
 	var created := Composition.create_new(PREVIEW_CAREER_ID, PREVIEW_SEED)
 	if not created.is_ok:
+		if diagnostics != null:
+			diagnostics.record("erro", {"origem": "composicao", "codigo": str(created.code)})
 		error_label.text = "Não foi possível criar a sessão de teste (%s). Use \"Reiniciar prévia\" para tentar de novo." % created.code
 		error_label.visible = true
 		return
@@ -162,7 +188,11 @@ func start_session() -> void:
 	screen.name = "TeamCreationScreen"
 	holder.add_child(screen)
 	screen.set_insets(SafeArea.zero())  # a margem segura já está aplicada acima
-	screen.setup(session)
+	if diagnostics != null:
+		diagnostics.record("sessao_de_jogo", {"numero": session_count})
+		screen.setup(diagnostics.wrap_session(session))  # só mede e repassa à sessão real
+	else:
+		screen.setup(session)
 
 
 func request_restart() -> void:
@@ -170,9 +200,32 @@ func request_restart() -> void:
 
 
 func _on_restart_confirmed() -> void:
+	if diagnostics != null:
+		diagnostics.record("reinicio_previa", {"sessao_descartada": session_count})
 	start_session()
 
 
+func _start_diagnostics(dir: String) -> void:
+	diagnostics = Diagnostics.new()
+	diagnostics.name = "Diagnostics"
+	add_child(diagnostics)
+	if not diagnostics.start(dir, self):
+		diagnostics.queue_free()
+		diagnostics = null
+		return
+	diag_button.visible = true
+
+
+func open_diagnostics() -> void:
+	if diagnostics != null:
+		diag_panel.open(diagnostics)
+
+
+func _exit_tree() -> void:
+	if diagnostics != null:
+		diagnostics.shutdown()
+
+
 func _update_info() -> void:
-	banner_info.text = "Prévia experimental TEC-002 · sessão só em memória · ID de teste %s · seed de teste %d · sessão nº %d" % [
-			PREVIEW_CAREER_ID, PREVIEW_SEED, session_count]
+	banner_info.text = "Prévia experimental TEC-002 · sessão só em memória · ID de teste %s · seed de teste %d · sessão nº %d%s" % [
+			PREVIEW_CAREER_ID, PREVIEW_SEED, session_count, " · diagnóstico local ativo" if diagnostics != null else ""]

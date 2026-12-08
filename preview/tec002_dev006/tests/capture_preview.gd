@@ -23,6 +23,8 @@ func _initialize() -> void:
 	out = str(args.get("out", "."))
 	prefix = str(args.get("prefix", "TEC-002"))
 	p = PreviewScene.instantiate()
+	if args.has("diag-dir"):
+		p.diagnostics_test_dir = str(args["diag-dir"])  # TEC-002.1: diagnóstico ativo nas capturas
 	root.add_child(p)
 	if args.has("insets"):
 		var v: PackedStringArray = str(args["insets"]).split(",")
@@ -89,4 +91,11 @@ func _run() -> void:
 	await _shot("08-reiniciar-confirmacao")
 	p.restart_dialog.confirm_button.activated.emit()
 	await _shot("09-apos-reinicio")
+	if p.diagnostics != null:
+		p.diag_button.activated.emit()
+		await _shot("10-diagnostico-painel")
+		p.diag_panel.share_button.activated.emit()
+		await _shot("11-diagnostico-relatorio")
+		p.diag_panel.clear_button.activated.emit()
+		await _shot("12-diagnostico-limpar-confirmacao")
 	quit(0)

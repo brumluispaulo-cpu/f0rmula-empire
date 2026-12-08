@@ -6,7 +6,8 @@ extends SceneTree
 
 const ErrorCapture := preload("res://tests/support/error_capture.gd")
 const SuiteRunner := preload("res://tests/support/suite_runner.gd")
-const FILES: Array[String] = ["res://preview/tec002_dev006/tests/test_tec002_preview.gd"]
+const FILES: Array[String] = ["res://preview/tec002_dev006/tests/test_tec002_preview.gd",
+		"res://preview/tec002_dev006/tests/test_tec002_diagnostics.gd"]
 
 
 func _initialize() -> void:

@@ -1,0 +1,28 @@
+TEC-002.1 — conferência das APIs Android usadas pelo compartilhamento (07/12/2026)
+APK: formula1000-tec002-preview-debug.apk  SHA-256 68a8594d6dcf126db16902ddd29229eec273adf66b93cd9f2b15262445e668e6
+
+1) Classes e métodos presentes no dex do APK (dexdump):
+   Landroidx/core/content/FileProvider; : 47 ocorrência(s)
+   getUriForFile : 4 ocorrência(s)
+   Lorg/godotengine/godot/plugin/AndroidRuntimePlugin; : 26 ocorrência(s)
+   getActivity : 18 ocorrência(s)
+
+2) Manifesto (aapt dump xmltree):
+   A: android:name(0x01010003)="androidx.core.content.FileProvider" (Raw: "androidx.core.content.FileProvider")
+   A: android:authorities(0x01010018)="dev.formula1000.tec002preview.fileprovider" (Raw: "dev.formula1000.tec002preview.fileprovider")
+   A: android:grantUriPermissions(0x0101001b)=(type 0x12)0xffffffff
+
+3) Permissões declaradas (aapt dump permissions):
+   package: dev.formula1000.tec002preview
+   (nenhuma linha uses-permission: o compartilhamento não acrescenta permissão)
+
+4) Pacote e versão (aapt dump badging):
+   package: name='dev.formula1000.tec002preview' versionCode='2' versionName='0.0.1-tec002.2' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+
+5) Certificado de assinatura (debug), igual ao do APK do TEC-002 (atualiza sem desinstalar):
+   TEC-002.1: 57d76e652f33932ca94fd1e0b2dadb97abb26d7e91911c1c88e6c5be59a8af22
+   TEC-002  : 57d76e652f33932ca94fd1e0b2dadb97abb26d7e91911c1c88e6c5be59a8af22
+
+6) Testes da prévia fora do APK:
+   arquivos test_*/run_preview_tests no APK: 0
+   scripts do diagnóstico no APK: 8

@@ -1,0 +1,15 @@
+[android-build] diagnóstico do ambiente
+[android-doctor] RESULTADO: PRONTO
+[android-build] integridade das entradas (cópias privadas conferidas antes de executar)
+[android-build] entradas conferidas: Godot, 4 arquivos do template, gradle-8.11.1-bin.zip
+[android-build] fonte: commit e5bcf0ad9c1d67e8301c41026b788c1bb2bb52af, árvore limpa, manifesto SHA-256 087738331826f867556a5b36c3d13a19a55966962f8ebc6bc89325efff3d1edf
+[android-build] wrapper do Gradle: distribuição local conferida + distributionSha256Sum; extração nova em /root/android-work/run.FnveV4/project/wrapper/dists
+[android-build] importação headless
+[android-build] exportação Gradle: "Android Debug TEC-002 (prévia DEV-006)" (limite 1800s)
+[android-build] Gradle: BUILD SUCCESSFUL em 30s, distribuição local conferida
+[android-apk] RESULTADO: CONFORME
+[android-build] APK: /root/android-work/out/tec002.1-r4/formula1000-tec002-preview-debug.apk
+[android-build] SHA-256: 68a8594d6dcf126db16902ddd29229eec273adf66b93cd9f2b15262445e668e6
+[android-build] fonte: commit e5bcf0ad9c1d67e8301c41026b788c1bb2bb52af (árvore limpa), manifesto 087738331826f867556a5b36c3d13a19a55966962f8ebc6bc89325efff3d1edf
+[android-build] conjunto publicado e conferido (SHA256SUMS): /root/android-work/out/tec002.1-r4
+[android-build] RESULTADO: SUCESSO
