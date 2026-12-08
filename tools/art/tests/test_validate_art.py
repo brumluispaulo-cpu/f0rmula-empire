@@ -208,7 +208,7 @@ class T02FormatosENomes(Base):
         self.assertIn("extensao_nao_suportada", self.r_de("assets/ui/icons/icon_x.jpg", b"\xff\xd8"))
         self.assertIn("nome_pasta", self.r_de("assets/UI/icon_x.svg", SVG_OK))
         self.assertNotIn("nome_invalido", self.r_de("assets/fonts/Exemplo-Bold.woff2", b"w"))
-        self.assertIn("nome_invalido", self.r_de("assets/fonts/exemplo bold.woff2", b"w"))
+        self.assertIn("caminho_inseguro", self.r_de("assets/fonts/exemplo bold.woff2", b"w"))
 
     def test_nomes_hostis_nao_chegam_ao_terminal(self) -> None:
         base = os.path.join(os.fsencode(self.lote.raiz), b"assets")
@@ -252,6 +252,46 @@ class T02FormatosENomes(Base):
         self.assertIn(("assets/brand/logo/brand_symbol_512.png", "alfa_real"), pend)
         self.assertIn(("assets/brand/android/android_icon_main_192.png", "fundo_opaco"), pend)
 
+    def test_png_metadados_basicos(self) -> None:
+        def montar(cor: int, prof: int, *chunks: bytes) -> bytes:
+            corpo = chunk(b"IHDR", struct.pack(">IIBBBBB", 64, 64, prof, cor, 0, 0, 0)) + b"".join(chunks)
+            return va.PNG_SIG + corpo + chunk(b"IEND", b"")
+
+        idat = chunk(b"IDAT", zlib.compress(b"\x00"))
+        plte = chunk(b"PLTE", b"\x00" * 9)
+        negativos = {
+            "tRNS repetido": montar(2, 8, chunk(b"tRNS", b"\x00" * 6), chunk(b"tRNS", b"\x00" * 6), idat),
+            "tRNS curto em cinza": montar(0, 8, chunk(b"tRNS", b"\x00"), idat),
+            "tRNS curto em RGB": montar(2, 8, chunk(b"tRNS", b"\x00" * 2), idat),
+            "tRNS com canal alfa": montar(6, 8, chunk(b"tRNS", b"\x00" * 6), idat),
+            "tRNS antes do PLTE": montar(3, 8, chunk(b"tRNS", b"\x00"), plte, idat),
+            "tRNS maior que a paleta": montar(3, 8, plte, chunk(b"tRNS", b"\x00" * 4), idat),
+            "PLTE em cinza": montar(0, 8, plte, idat),
+            "PLTE em cinza com alfa": montar(4, 8, plte, idat),
+            "PLTE grande para 1 bit": montar(3, 1, plte, idat),
+            "gAMA depois do PLTE": montar(3, 8, plte, chunk(b"gAMA", b"\x00" * 4), idat),
+            "gAMA com tamanho errado": montar(6, 8, chunk(b"gAMA", b"\x00" * 3), idat),
+            "sRGB e iCCP juntos": montar(6, 8, chunk(b"sRGB", b"\x00"), chunk(b"iCCP", b"p\x00\x00x"), idat),
+            "sRGB inválido": montar(6, 8, chunk(b"sRGB", b"\x09"), idat),
+            "pHYs depois do IDAT": montar(6, 8, idat, chunk(b"pHYs", b"\x00" * 9)),
+            "bKGD com tamanho errado": montar(6, 8, chunk(b"bKGD", b"\x00" * 2), idat),
+            "hIST sem PLTE": montar(2, 8, chunk(b"hIST", b"\x00" * 2), idat),
+        }
+        for n, (caso, dados) in enumerate(negativos.items()):
+            with self.subTest(caso):
+                self.assertIn("png_metadados", self.r_de("assets/track/track_meta_%02d.png" % n, dados))
+        positivos = [
+            montar(2, 8, chunk(b"gAMA", b"\x00" * 4), chunk(b"sRGB", b"\x00"), chunk(b"tRNS", b"\x00" * 6),
+                   chunk(b"pHYs", b"\x00" * 9), idat, chunk(b"tEXt", b"k\x00v")),
+            montar(3, 8, plte, chunk(b"tRNS", b"\x00" * 3), chunk(b"bKGD", b"\x00"), chunk(b"hIST", b"\x00" * 6), idat),
+            montar(3, 2, chunk(b"PLTE", b"\x00" * 12), idat),
+            montar(0, 16, chunk(b"tRNS", b"\x00" * 2), chunk(b"bKGD", b"\x00" * 2), idat),
+        ]
+        for n, dados in enumerate(positivos):
+            with self.subTest(positivo=n):
+                cods = self.r_de("assets/portraits/portrait_ok_%02d.png" % n, dados)
+                self.assertFalse([c for c in cods if c.startswith("png_")], cods)
+
     def test_png_invalido_ou_truncado(self) -> None:
         bom = png(64, 64)
         casos = {
@@ -290,12 +330,36 @@ class T02FormatosENomes(Base):
             with self.subTest(cod):
                 self.assertIn(cod, self.r_de("assets/ui/icons/icon_caso_%02d.svg" % n, dados))
         estilo = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><style>@import url(http://127.0.0.1:9/a.css);</style><path style="fill:url(http://127.0.0.1:9/g)"/></svg>'
-        self.assertIn("svg_referencia_externa", self.r_de("assets/ui/icons/icon_estilo.svg", estilo))
+        self.assertIn("svg_css_nao_validavel", self.r_de("assets/ui/icons/icon_estilo.svg", estilo))
         evento = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" onload="x()"/>'
         self.assertIn("svg_script", self.r_de("assets/ui/icons/icon_evento.svg", evento))
         for vb in (b"0 0 nan 8", b"0 0 inf 8", b"0 0 8", b"a b c d", b"0 0 -8 8"):
             with self.subTest(vb=vb):
                 self.assertIn("svg_viewbox", self.r_de("assets/ui/icons/icon_vb.svg", b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + b'"/>'))
+        cabeca = b'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 8 8">'
+        css_negativos = {
+            "escape": (b'<style>.a{fill:u\\72l(http://127.0.0.1:9/g)}</style>', "svg_css_nao_validavel"),
+            "comentario": (b'<style>.a{fill:url/**/(http://127.0.0.1:9/g)}</style>', "svg_css_nao_validavel"),
+            "import": (b'<style>@import "http://127.0.0.1:9/a.css";</style>', "svg_css_nao_validavel"),
+            "font-face": (b'<style>@font-face{font-family:x}</style>', "svg_css_nao_validavel"),
+            "image-set": (b'<style>.a{fill:image-set("http://127.0.0.1:9/i.png" 1x)}</style>', "svg_css_nao_validavel"),
+            "url com espaco": (b'<style>.a{fill:url (#g)}</style>', "svg_css_nao_validavel"),
+            "estilo com escape": (b'<path style="fill:u\\72l(#g)" d="M0 0"/>', "svg_css_nao_validavel"),
+            "estilo externo": (b'<path style="fill:URL( http://127.0.0.1:9/g )" d="M0 0"/>', "svg_css_nao_validavel"),
+            "entidade numerica": (b'<path fill="&#117;rl(http://127.0.0.1:9/g)" d="M0 0"/>', "svg_referencia_externa"),
+            "atributo externo": (b'<path fill="url(\'http://127.0.0.1:9/g\')" d="M0 0"/>', "svg_referencia_externa"),
+            "url interna com sobra": (b'<path fill="url(#g) url(http://127.0.0.1:9/h)" d="M0 0"/>', "svg_referencia_externa"),
+            "xml:base": (b'<g xml:base="http://127.0.0.1:9/"><use href="#g"/></g>', "svg_referencia_externa"),
+            "href com espaco": (b'<use href="#g x"/>', "svg_referencia_externa"),
+            "href relativo": (b'<use xlink:href="outro.svg#g"/>', "svg_referencia_externa"),
+        }
+        for n, (caso, (trecho, cod)) in enumerate(css_negativos.items()):
+            with self.subTest(caso):
+                self.assertIn(cod, self.r_de("assets/ui/icons/icon_css_%02d.svg" % n, cabeca + trecho + b"</svg>"))
+        css_ok = cabeca + (b'<defs><linearGradient id="g.1:a"/></defs><style>.a{fill:url(#g.1:a);stroke:#111827}</style>'
+                           b'<path class="a" style="fill:url( \'#g.1:a\' );opacity:0.5" fill="URL(#g.1:a)" d="M0 0"/>'
+                           b'<use xlink:href="#g.1:a"/></svg>')
+        self.assertEqual(self.r_de("assets/ui/icons/icon_css_ok.svg", css_ok), ["arte_nao_inventariada"])
         interno = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><defs><linearGradient id="g"/></defs><path fill="url(#g)" d="M0 0"/><use href="#g"/></svg>'
         self.assertEqual(self.r_de("assets/ui/icons/icon_interno.svg", interno), ["arte_nao_inventariada"])
 
@@ -360,6 +424,55 @@ class T03ManifestoECaminhos(Base):
         lic = Lote.linha("assets/track/track_car_white_64.png", a, "A", licenca="CC-BY 4.0")
         self.lote.manifesto([lic])
         self.assertIn("licenca_sem_arquivo", codigos(self.validar(), "aviso"))
+
+    def test_caminhos_reprovaveis_da_arvore_nao_sao_abertos(self) -> None:
+        validos = ["assets/README.md", "assets/track/track_ok_64.png"]
+        hostis = ["assets/track/track a_64.png", "assets/track/track:b_64.png", "assets/track/track\\c_64.png",
+                  "assets/track/" + "t" * 250 + ".png", "assets/pasta com espaco/track_d_64.png",
+                  "assets/LICENSES/licenca x.txt", "assets/track/track_e_64.png.import "]
+        for rel in validos + hostis:
+            self.lote.gravar(rel, png(64, 64))
+        aberturas: list[str] = []
+        original = va.abrir_regular
+
+        def espiao(raiz, rel):
+            aberturas.append(rel)
+            return original(raiz, rel)
+
+        va.abrir_regular = espiao
+        try:
+            r = self.validar()
+        finally:
+            va.abrir_regular = original
+        self.assertEqual(aberturas, ["assets/track/track_ok_64.png"])
+        recusados = sorted(a["caminho"] for a in r["achados"] if a["codigo"] == "caminho_inseguro")
+        esperados = sorted(h for h in hostis if not h.startswith("assets/pasta com espaco/")) + ["assets/pasta com espaco"]
+        self.assertEqual(recusados, sorted(esperados))
+        with self.assertRaisesRegex(va.Inseguro, "fora de assets"):
+            va.abrir_regular(self.lote.raiz, "track/x.png")
+
+    def test_campos_com_quebra_de_linha_final(self) -> None:
+        a = self.lote.gravar("assets/track/track_car_white_64.png", png(64, 64))
+        linha = Lote.linha("assets/track/track_car_white_64.png", a, "ART-A")
+        linha[va.COLUNAS.index("sha256")] = '"%s\n"' % sha(a)
+        linha[va.COLUNAS.index("versao")] = '"1\n"'
+        linha[va.COLUNAS.index("substitui")] = '"%s\n"' % sha(b"x")
+        self.lote.manifesto([linha])
+        cods = codigos(self.validar(), "erro")
+        for cod in ("manifesto_sha256", "manifesto_versao", "manifesto_substitui"):
+            self.assertIn(cod, cods)
+        for regex in (va.NOME_RE, va.PASTA_RE, va.FONTE_RE, va.LICENCA_RE):
+            self.assertIsNone(regex.fullmatch("abc\n"))
+        self.assertEqual(va.tamanho_no_nome("x_64\n.png"), (None, None))
+
+    def test_raiz_escapada_na_saida_humana(self) -> None:
+        raiz = os.path.join(self._tmp.name, "r\x1b[31m\x07")
+        os.makedirs(os.path.join(raiz, "assets"))
+        p = subprocess.run([sys.executable, "-B", SCRIPT, "--raiz", raiz], capture_output=True, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertNotIn(b"\x1b", p.stdout)
+        self.assertNotIn(b"\x07", p.stdout)
+        self.assertIn(b"r\\x1b[31m\\x07", p.stdout)
 
     def test_caminhos_inseguros_recusados_sem_acesso(self) -> None:
         fora = os.path.join(self._tmp.name, "fora.png")

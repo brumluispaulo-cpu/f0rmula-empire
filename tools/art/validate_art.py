@@ -78,7 +78,11 @@ SVG_PROIBIDOS = {
 }
 SVG_ADVERTIDOS = ("filter", "mask", "pattern", "animate", "animateTransform",
                   "animateMotion", "set", "font", "font-face")
-URL_RE = re.compile(r"url\(\s*['\"]?([^'\")\s]*)", re.IGNORECASE)
+REF_INTERNA_RE = re.compile(r"#[A-Za-z_][A-Za-z0-9_.:-]{0,127}")
+URL_INICIO_RE = re.compile(r"url\s*\(", re.IGNORECASE)
+URL_INTERNA_RE = re.compile(r"url\(\s*(['\"]?)#[A-Za-z_][A-Za-z0-9_.:-]{0,127}\1\s*\)", re.IGNORECASE)
+CSS_CARREGA_RE = re.compile(r"(?:image-set|image|src|element|cross-fade|expression)\s*\(", re.IGNORECASE)
+XML_NS = "http://www.w3.org/XML/1998/namespace"
 
 PENDENCIAS_MANUAIS = [
     ("margem_zona_segura", "Margem de segurança (≥ 4 %) dos logotipos e zona segura de 264 px dos ícones adaptativos"),
@@ -150,7 +154,16 @@ def checar_caminho(p: object) -> str | None:
 
 
 def abrir_regular(raiz: str, rel: str):
-    """Abre rel (já validado) sem seguir links, conferindo cada componente."""
+    """Abre rel sem seguir links, conferindo cada componente.
+
+    Limite: lstat por componente + O_NOFOLLOW no último não é contenção
+    atômica. Uma troca concorrente de pasta por link entre a checagem e a
+    abertura não é impedida; a ferramenta supõe um lote que ninguém altera
+    durante a validação.
+    """
+    motivo = checar_caminho(rel)
+    if motivo:
+        raise Inseguro(motivo)
     atual = raiz
     partes = rel.split("/")
     for i, parte in enumerate(partes):
@@ -207,6 +220,10 @@ def percorrer(raiz: str, rep: Relatorio) -> list[str] | None:
                         "nome com caractere de controle ou não ASCII; não lido")
                 continue
             rel = rel_dir + "/" + ent.name
+            motivo = checar_caminho(rel)
+            if motivo:
+                rep.add("erro", "caminho_inseguro", rel, motivo + "; não lido nem percorrido")
+                continue
             try:
                 if ent.is_symlink():
                     rep.add("erro", "link_simbolico", rel, "link simbólico não é seguido nem aceito")
@@ -252,12 +269,12 @@ def checar_nomes(arquivos: list[str], rep: Relatorio) -> None:
             vistos[chave] = rel
         partes = rel.split("/")
         for pasta in partes[1:-1]:
-            if pasta != "LICENSES" and not PASTA_RE.match(pasta):
+            if pasta != "LICENSES" and not PASTA_RE.fullmatch(pasta):
                 rep.add("erro", "nome_pasta", rel, "pasta '%s' fora da convenção (ASCII minúsculo, dígitos e _)" % _seguro(pasta))
                 break
         nome = partes[-1]
         if rel.startswith("assets/LICENSES/"):
-            if not LICENCA_RE.match(nome):
+            if not LICENCA_RE.fullmatch(nome):
                 rep.add("aviso", "nome_licenca", rel, "nome de arquivo de licença fora do padrão ASCII")
             continue
         if auxiliar(rel):
@@ -270,20 +287,20 @@ def checar_nomes(arquivos: list[str], rep: Relatorio) -> None:
             rep.add("erro", "extensao_nao_suportada", rel, "extensão não reconhecida pelo perfil")
             continue
         if ext in EXT_FONTES and rel.startswith("assets/fonts/"):
-            if not FONTE_RE.match(nome):
+            if not FONTE_RE.fullmatch(nome):
                 rep.add("erro", "nome_invalido", rel, "fonte fora do padrão <familia>-<peso>.<ext> em ASCII")
             continue
-        if not NOME_RE.match(nome):
+        if not NOME_RE.fullmatch(nome):
             rep.add("erro", "nome_invalido", rel, "nome fora da convenção (ASCII minúsculo, dígitos e _)")
         elif VERSAO_NO_NOME_RE.search(nome):
             rep.add("aviso", "nome_com_versao", rel, "a versão não entra no nome (Git e MANIFEST.csv controlam)")
 
 
-def _seguro(texto: str) -> str:
+def _seguro(texto: str, limite: int | None = 120) -> str:
     """Forma exibível: só ASCII imprimível; o resto vira escape (sem sequências de terminal)."""
     return "".join(c if 0x20 <= ord(c) <= 0x7E else c.encode("unicode_escape", "backslashreplace").decode("ascii")
                    if ord(c) < 0xD800 or ord(c) > 0xDFFF else "\\x%02x" % (ord(c) - 0xDC00)
-                   for c in texto)[:120]
+                   for c in texto)[:limite]
 
 
 # ---------------------------------------------------------------- PNG
@@ -295,6 +312,8 @@ def inspecionar_png(dados: bytes, rel: str, rep: Relatorio) -> dict | None:
     pos, n = 8, 0
     ihdr = None
     tem_plte = tem_trns = tem_idat = idat_fechado = False
+    vistos: set[str] = set()
+    paleta = 0
     while True:
         if pos + 8 > len(dados):
             rep.add("erro", "png_truncado", rel, "arquivo termina antes do IEND")
@@ -326,6 +345,11 @@ def inspecionar_png(dados: bytes, rel: str, rep: Relatorio) -> dict | None:
         if n == 1 and nome != "IHDR":
             rep.add("erro", "png_estrutura", rel, "o primeiro chunk não é IHDR")
             return None
+        problema = _problema_metadado(nome, tamanho, corpo, ihdr, vistos, tem_plte, tem_idat, paleta)
+        if problema:
+            rep.add("erro", "png_metadados", rel, problema)
+            return None
+        vistos.add(nome)
         if nome == "IHDR":
             if n != 1 or tamanho != 13:
                 rep.add("erro", "png_estrutura", rel, "IHDR repetido ou com tamanho errado")
@@ -349,6 +373,7 @@ def inspecionar_png(dados: bytes, rel: str, rep: Relatorio) -> dict | None:
                 rep.add("erro", "png_estrutura", rel, "PLTE inválido ou fora de ordem")
                 return None
             tem_plte = True
+            paleta = tamanho // 3
         elif nome == "tRNS":
             if tem_idat:
                 rep.add("erro", "png_estrutura", rel, "tRNS depois do IDAT")
@@ -388,13 +413,66 @@ def inspecionar_png(dados: bytes, rel: str, rep: Relatorio) -> dict | None:
     return {"largura": w, "altura": h, "profundidade": prof, "tipo_cor": cor, "alfa": alfa}
 
 
+PNG_UNICOS = {"IHDR", "PLTE", "tRNS", "gAMA", "cHRM", "sRGB", "iCCP", "sBIT", "bKGD",
+              "hIST", "pHYs", "tIME", "eXIf"}
+PNG_ANTES_PLTE = {"gAMA", "cHRM", "sRGB", "iCCP", "sBIT"}
+PNG_ANTES_IDAT = PNG_ANTES_PLTE | {"PLTE", "tRNS", "bKGD", "hIST", "pHYs", "sPLT"}
+PNG_TAMANHOS = {"gAMA": 4, "cHRM": 32, "sRGB": 1, "pHYs": 9, "tIME": 7}
+
+
+def _problema_metadado(nome: str, tamanho: int, corpo: bytes, ihdr: tuple | None,
+                       vistos: set[str], tem_plte: bool, tem_idat: bool, paleta: int) -> str | None:
+    """Ordem, unicidade e comprimento dos chunks básicos (PNG 3ª ed., §5.6 e §11)."""
+    if nome in PNG_UNICOS and nome in vistos:
+        return "chunk %s repetido" % nome
+    if nome in PNG_ANTES_IDAT and tem_idat:
+        return "%s depois do IDAT" % nome
+    if nome in PNG_ANTES_PLTE and tem_plte:
+        return "%s depois do PLTE" % nome
+    if nome in PNG_TAMANHOS and tamanho != PNG_TAMANHOS[nome]:
+        return "%s com comprimento inválido" % nome
+    if nome == "sRGB" and corpo[0] > 3:
+        return "sRGB com intenção inválida"
+    if nome in ("sRGB", "iCCP") and ({"sRGB", "iCCP"} - {nome}) & vistos:
+        return "sRGB e iCCP juntos"
+    if ihdr is None:
+        return None
+    _, _, prof, cor = ihdr
+    if nome == "PLTE":
+        if cor in (0, 4):
+            return "PLTE proibido em tons de cinza"
+        if cor == 3 and tamanho // 3 > (1 << prof):
+            return "PLTE com mais entradas que a profundidade permite"
+    elif nome == "tRNS":
+        if cor in (4, 6):
+            return "tRNS proibido com canal alfa"
+        if cor == 0 and tamanho != 2:
+            return "tRNS com comprimento inválido para tons de cinza"
+        if cor == 2 and tamanho != 6:
+            return "tRNS com comprimento inválido para RGB"
+        if cor == 3:
+            if not tem_plte:
+                return "tRNS antes do PLTE"
+            if tamanho == 0 or tamanho > paleta:
+                return "tRNS com mais entradas que a paleta"
+    elif nome == "bKGD":
+        if tamanho != {0: 2, 2: 6, 3: 1, 4: 2, 6: 6}[cor]:
+            return "bKGD com comprimento inválido"
+        if cor == 3 and not tem_plte:
+            return "bKGD antes do PLTE"
+    elif nome == "hIST":
+        if not tem_plte or tamanho != 2 * paleta:
+            return "hIST sem PLTE ou com comprimento inválido"
+    return None
+
+
 def tamanho_no_nome(nome: str) -> tuple[int | None, int | None]:
     """Sufixo _<largura> ou _<L>x<A> (sem zero à esquerda e ≥ 16)."""
     ultimo = nome.rsplit(".", 1)[0].rsplit("_", 1)[-1]
-    m = re.match(r"^([1-9][0-9]*)x([1-9][0-9]*)$", ultimo)
+    m = re.fullmatch(r"^([1-9][0-9]*)x([1-9][0-9]*)$", ultimo)
     if m:
         return int(m.group(1)), int(m.group(2))
-    if re.match(r"^[1-9][0-9]*$", ultimo) and int(ultimo) >= 16:
+    if re.fullmatch(r"^[1-9][0-9]*$", ultimo) and int(ultimo) >= 16:
         return int(ultimo), None
     return None, None
 
@@ -461,8 +539,26 @@ def _local(nome: str) -> tuple[str, str]:
     return "", nome
 
 
-def _referencias_url(valor: str) -> list[str]:
-    return [m.group(1) for m in URL_RE.finditer(valor)]
+def _css_problema(texto: str, estilo: bool) -> str | None:
+    """Política conservadora: aceita só um subconjunto simples de CSS.
+
+    Não é um sanitizador de CSS: o que não se consegue validar com segurança
+    (escapes, comentários, regras @, funções que carregam recursos, url()
+    que não seja #id simples) é recusado.
+    """
+    if estilo:
+        if "\\" in texto:
+            return "escape de CSS"
+        if "/*" in texto or "*/" in texto or "<!--" in texto or "-->" in texto:
+            return "comentário em CSS"
+        if "@" in texto:
+            return "regra @ de CSS"
+    if CSS_CARREGA_RE.search(texto):
+        return "função de CSS que carrega recurso"
+    for m in URL_INICIO_RE.finditer(texto):
+        if not URL_INTERNA_RE.match(texto, m.start()):
+            return "url() que não é referência interna simples (#id)"
+    return None
 
 
 def inspecionar_svg(dados: bytes, rel: str, rep: Relatorio) -> bool:
@@ -489,10 +585,10 @@ def inspecionar_svg(dados: bytes, rel: str, rep: Relatorio) -> bool:
     try:
         for evento, el in ET.iterparse(io.BytesIO(dados), events=("start", "end", "pi")):
             if evento == "end":
-                if _local(el.tag) == (SVG_NS, "style") or _local(el.tag) == ("", "style"):
-                    texto = el.text or ""
-                    if "@import" in texto.lower() or any(not u.startswith("#") for u in _referencias_url(texto)):
-                        achado("erro", "svg_referencia_externa", "folha de estilo com referência externa")
+                if _local(el.tag) in ((SVG_NS, "style"), ("", "style")):
+                    problema = "elemento filho em <style>" if len(el) else _css_problema(el.text or "", True)
+                    if problema:
+                        achado("erro", "svg_css_nao_validavel", "<style> recusado: " + problema)
                 continue
             n += 1
             if n > LIMITES["svg_elementos"]:
@@ -516,20 +612,24 @@ def inspecionar_svg(dados: bytes, rel: str, rep: Relatorio) -> bool:
             elif local == "metadata":
                 achado("aviso", "svg_metadados_editor", "<metadata> deve ser removido do arquivo final")
             for nome_attr, valor in el.attrib.items():
-                _, attr = _local(nome_attr)
+                ns_attr, attr = _local(nome_attr)
+                if ns_attr == XML_NS and attr == "base":
+                    achado("erro", "svg_referencia_externa", "xml:base não é aceito")
+                    continue
                 if attr.lower().startswith("on"):
                     achado("erro", "svg_script", "atributo de evento (%s) não é permitido" % _seguro(attr))
                 elif attr == "href":
                     v = valor.strip()
                     if v.lower().startswith("data:"):
                         achado("erro", "svg_imagem", "conteúdo embutido (data:) não é permitido")
-                    elif not v.startswith("#"):
-                        achado("erro", "svg_referencia_externa", "referência externa em href")
+                    elif not REF_INTERNA_RE.fullmatch(v):
+                        achado("erro", "svg_referencia_externa", "href que não é referência interna simples (#id)")
                 if attr in ("filter", "mask"):
                     achado("aviso", "svg_recurso_nao_suportado", "atributo %s tem suporte limitado no Godot" % attr)
-                urls = _referencias_url(valor)
-                if any(not u.startswith("#") for u in urls) or (attr == "style" and "@import" in valor.lower()):
-                    achado("erro", "svg_referencia_externa", "url() externo em atributo")
+                problema = _css_problema(valor, attr == "style")
+                if problema:
+                    cod = "svg_css_nao_validavel" if attr == "style" else "svg_referencia_externa"
+                    achado("erro", cod, "atributo %s recusado: %s" % (_seguro(attr, 40), problema))
     except ET.ParseError as e:
         rep.add("erro", "svg_mal_formado", rel, "XML mal formado (linha %d)" % e.position[0])
         return False
@@ -560,7 +660,7 @@ def inspecionar_svg(dados: bytes, rel: str, rep: Relatorio) -> bool:
 def _numero(v: str | None) -> float | None:
     if v is None:
         return None
-    m = re.match(r"^\s*([0-9]*\.?[0-9]+)\s*(px)?\s*$", v)
+    m = re.fullmatch(r"^\s*([0-9]*\.?[0-9]+)\s*(px)?\s*$", v)
     if not m:
         return None
     x = float(m.group(1))
@@ -697,7 +797,7 @@ def validar_manifesto(linhas: list[dict], artes: dict[str, dict], rep: Relatorio
             else:
                 inventariados.add(p)
                 real = artes[p].get("sha256")
-                if real and SHA_RE.match(ln["sha256"]) and real != ln["sha256"]:
+                if real and SHA_RE.fullmatch(ln["sha256"]) and real != ln["sha256"]:
                     rep.add("erro", "hash_divergente", p, "%s: sha256 do manifesto difere do arquivo" % onde)
         i = ln["id"]
         if not i or any(ord(c) < 0x21 or ord(c) > 0x7E for c in i):
@@ -706,17 +806,17 @@ def validar_manifesto(linhas: list[dict], artes: dict[str, dict], rep: Relatorio
             rep.add("erro", "manifesto_id_duplicado", rel, "%s: id repetido da linha %d" % (onde, ids[i]))
         else:
             ids[i] = num
-        if not VERSAO_RE.match(ln["versao"]):
+        if not VERSAO_RE.fullmatch(ln["versao"]):
             rep.add("erro", "manifesto_versao", rel, "%s: versao deve ser inteiro positivo" % onde)
         if ln["status"] not in STATUS:
             rep.add("erro", "manifesto_status", rel, "%s: status deve ser %s" % (onde, ", ".join(STATUS)))
         for campo in ("origem", "licenca"):
             if not ln[campo].strip():
                 rep.add("erro", "manifesto_" + campo, rel, "%s: %s vazia" % (onde, campo))
-        if not SHA_RE.match(ln["sha256"]):
+        if not SHA_RE.fullmatch(ln["sha256"]):
             rep.add("erro", "manifesto_sha256", rel, "%s: sha256 deve ter 64 dígitos hexadecimais minúsculos" % onde)
         for campo in ("fonte_externa_sha256", "substitui"):
-            if ln[campo] and not SHA_RE.match(ln[campo]):
+            if ln[campo] and not SHA_RE.fullmatch(ln[campo]):
                 rep.add("erro", "manifesto_" + campo, rel, "%s: %s, se presente, deve ser SHA-256 em hexadecimal minúsculo" % (onde, campo))
         if ln["status"] == "aprovado" and not ln["aprovacao"].strip():
             rep.add("erro", "manifesto_aprovacao", rel, "%s: status aprovado exige referência em aprovacao" % onde)
@@ -816,7 +916,7 @@ def texto_humano(r: dict, raiz: str) -> str:
     inv = r["inventario"]
     out = ["TEC-003 — validação dos recursos gráficos",
            "Perfil: %s (preliminar, não normativo)" % r["perfil"],
-           "Raiz: %s" % raiz,
+           "Raiz: %s" % _seguro(raiz, None),
            "Artes finais: %d | %d bytes | RGBA estimado: %d bytes (estimativa bruta, não é VRAM real)"
            % (len(inv["artes"]), inv["total_bytes"], inv["rgba_estimado_total_bytes"]), ""]
     for a in r["achados"]:
@@ -836,7 +936,7 @@ def texto_humano(r: dict, raiz: str) -> str:
 
 
 def _positivo(v: str) -> int:
-    if not re.match(r"^[1-9][0-9]{0,15}$", v):
+    if not re.fullmatch(r"^[1-9][0-9]{0,15}$", v):
         raise argparse.ArgumentTypeError("deve ser inteiro positivo")
     return int(v)
 

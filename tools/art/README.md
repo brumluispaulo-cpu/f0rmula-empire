@@ -35,10 +35,16 @@ python3 -B -m unittest discover -s tools/art/tests -v    # testes T01–T04
   - `res://` **não** é aceito (não há normalização).
   - Também são recusados, **antes** de qualquer abertura ou hash: caminho absoluto, `..`, `.`, segmento vazio, `\`, `:`, espaço e caracteres não ASCII.
   - Os caminhos do manifesto nunca são abertos: só são comparados com a varredura.
+  - A mesma regra vale na varredura: um arquivo ou pasta cujo caminho seria recusado não é lido nem percorrido. Isso inclui arquivos auxiliares. `abrir_regular` repete a checagem.
+  - Campos e nomes são conferidos com `fullmatch`, sem aceitar quebra de linha final.
 - **Varredura.**
   - Links simbólicos (de arquivo ou de pasta) são erro e nunca são seguidos.
   - Arquivos especiais (FIFO, dispositivo) são erro e não são abertos.
   - A abertura usa `O_NOFOLLOW` e confere cada componente do caminho.
+  - **Limite:** `lstat` por componente seguido de `O_NOFOLLOW` no último não é uma contenção atômica.
+    - Uma pasta trocada por link entre a checagem e a abertura, por outro processo, não é impedida.
+    - A ferramenta supõe que ninguém altera o lote durante a validação.
+  - Nomes e a raiz aparecem na saída com escape: só ASCII imprimível, sem sequências de terminal.
 - **O que não é arte final:**
   - `README.md`;
   - `assets/MANIFEST.csv`;
@@ -62,7 +68,15 @@ python3 -B -m unittest discover -s tools/art/tests -v    # testes T01–T04
     - o CRC de cada chunk;
     - o IHDR (dimensão, profundidade e tipo de cor válidos);
     - PLTE e IDAT;
-    - dados depois do IEND (aviso).
+    - dados depois do IEND (aviso);
+    - metadados básicos:
+      - unicidade de `PLTE`, `tRNS`, `gAMA`, `cHRM`, `sRGB`, `iCCP`, `sBIT`, `bKGD`, `hIST`, `pHYs`, `tIME` e `eXIf`;
+      - ordem em relação ao `PLTE` e ao `IDAT`;
+      - comprimento de `gAMA`, `cHRM`, `sRGB`, `pHYs`, `tIME`, `tRNS` e `bKGD`;
+      - `sRGB` e `iCCP` não podem vir juntos;
+      - `PLTE` é proibido em tons de cinza e limitado a 2^profundidade entradas na imagem indexada;
+      - `tRNS` é proibido com canal alfa e, na imagem indexada, deve vir depois do `PLTE`, sem mais entradas que a paleta;
+      - `hIST` exige `PLTE`.
   - Limites de leitura:
     - 64 MiB por arquivo; acima disso, só o hash;
     - 1 MiB por chunk de metadados;
@@ -87,8 +101,11 @@ python3 -B -m unittest discover -s tools/art/tests -v    # testes T01–T04
     - `<foreignObject>`;
     - texto vivo (`<text>`, `<tspan>`, `<textPath>`);
     - `<image>` e conteúdo `data:`;
-    - `href` ou `url()` que não sejam internos (`#…`);
-    - `@import`;
+    - `xml:base`;
+    - `href` que não seja exatamente `#id` simples;
+    - `url()` que não seja exatamente `url(#id)`, com ou sem aspas, em qualquer atributo ou estilo;
+    - funções de CSS que carregam recursos (`image()`, `image-set()`, `src()` e outras);
+    - no `<style>` e no atributo `style`, tudo o que não se consegue validar com segurança: escapes (`\`), comentários, regras `@` e elementos filhos.
     - `viewBox` ausente, não finito ou com largura ou altura não positivas.
   - Aviso:
     - filtros, máscaras, padrões, animações e fontes;
@@ -96,6 +113,7 @@ python3 -B -m unittest discover -s tools/art/tests -v    # testes T01–T04
     - origem do `viewBox` diferente de 0,0;
     - `width`/`height` com proporção diferente do `viewBox`.
   - Nenhum recurso externo é resolvido. A renderização no Godot fica como não verificada.
+  - **Política conservadora, não sanitizador.** O CSS aceito é só um subconjunto simples. A ferramenta não é sanitizador de SVG ou CSS, nem renderizador seguro, e não garante a ausência de todo vetor. Ela recusa o que não sabe validar.
 - **Manifesto `assets/MANIFEST.csv` (ART-001 §11.2).**
   - Tamanho:
     - limite de 1 MiB;
