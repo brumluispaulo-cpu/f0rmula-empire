@@ -1,0 +1,6 @@
+[android-setup] baixando https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
+[android-setup] conferindo SHA-512 de Godot_v4.7.2-stable_export_templates.tpz
+[android-setup] templates Android instalados e conferidos em /root/.local/share/godot/export_templates/4.7.2.stable
+[android-setup] Próximo passo: tools/android/android_doctor.sh
+[android-setup] RESULTADO: SUCESSO
+exit=0

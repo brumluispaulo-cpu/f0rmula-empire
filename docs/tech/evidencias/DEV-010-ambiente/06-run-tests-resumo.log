@@ -1,0 +1,15 @@
+== [1/5] importação headless
+== [2/5] smoke DEV-001
+[smoke] RESULTADO: SUCESSO
+== [3/5] testes (unit + integration)
+[tests] RESUMO: 72 arquivos, 424 testes, 424 aprovados, 0 falhos, 8551 asserções, 0 erros fora de testes, 0 avisos
+[tests] RESULTADO: SUCESSO
+== [4/5] validação dos catálogos reais (DEV-004)
+[catalogs] RESULTADO: SUCESSO
+== [5/5] catálogos no PCK exportado (DEV-004 T10)
+[pck] RESULTADO: SUCESSO
+[pck] RESULTADO: SUCESSO
+[pck] FALHA: annualCostCapCents de category:f3000 = 2500000001 (esperado 2500000000)
+[pck] RESULTADO: FALHA
+[pck] verify_catalog_pck.sh: SUCESSO
+== tools/run_tests.sh: SUCESSO

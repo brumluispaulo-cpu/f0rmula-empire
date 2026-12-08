@@ -1,0 +1,2 @@
+aar/jni/arm64-v8a/libc++_shared.so 0x4000 
+aar/jni/arm64-v8a/libgodot_android.so 0x4000 

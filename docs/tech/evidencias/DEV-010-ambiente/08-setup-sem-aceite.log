@@ -1,0 +1,6 @@
+[android-setup] templates 4.7.2.stable já instalados e conferidos (SHA-256) em /root/.local/share/godot/export_templates/4.7.2.stable
+[android-setup] baixando https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
+curl: (22) The requested URL returned error: 403
+[android-setup] FALHA: download falhou: https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
+[android-setup] RESULTADO: FALHA
+exit=1
