@@ -1,6 +1,6 @@
 # DEV-007 — Relatório de entrega: Menu principal, navegação e painel inicial
 
-Status: C01–C03 ATENDIDAS (rodada 2); RESÍDUO C04 CORRIGIDO (§14) — aguardando aprovação final do ChatGPT | Alvo: v0.1.0 | Data: 07/12/2026
+Status: **APROVADO TECNICAMENTE** (auditoria ChatGPT, rodada 3, SHA `968e603`; ver [DEV-007-AUDITORIA.md](DEV-007-AUDITORIA.md)) — merge autorizado pelo criador | Alvo: v0.1.0 | Data: 07/12/2026
 Branch: `dev/007-main-navigation` | Base: `main` @ `11b3e56` (DEV-006 e TEC-001 integrados) | Executor: Claude
 Especificação: `docs/entregas/DEV-007.md` no PR nº 21 (SHA `d362627`), integrado à `main` em 08/12/2026 pelo merge `f97992e`, com autorização do criador e CI do PR aprovado (§13).
 
