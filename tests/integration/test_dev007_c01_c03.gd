@@ -181,3 +181,72 @@ func test_c03_dashboard_failure_focus(t) -> void:
 	await h.settle(2)
 	t.is_false(start.disabled, "Início reabilitado após leitura")
 	h.dispose()
+
+
+## C04: comando aceito e primeira leitura boa; a releitura da guarda falha.
+## Sem sucesso falso, com motivo e retry só de navegação; um único comando.
+func test_c04_guard_failure_after_creation_then_recovery(t) -> void:
+	var o: Array = await _open_flaky()
+	var h = o[0]
+	var fx = o[1]
+	var app = fx.app
+	var routes: Array = []
+	app.route_changed.connect(func(r: String) -> void: routes.append(r))
+	await fx.new_career(h)
+	var flaky = app.session
+	F.set_draft(flaky.inner, F.ready_patch(F.options(flaky.inner), 1))
+	var creation = app.screen
+	creation._reload()
+	creation.go_to_step(creation.Step.SUMMARY)
+	await h.settle(2)
+	creation.confirm_button.activated.emit()
+	await h.settle(2)
+	flaky.state_reads_before_failure = 1  # a releitura da tela passa; a da guarda falha
+	creation.dialog.confirm_button.activated.emit()
+	await h.settle(3)
+	var snap: Dictionary = flaky.inner.capture_snapshot().value
+	t.eq(snap["payload"]["state"]["phase"], "team_created", "comando aceito")
+	t.eq(app.current_route_id(), "team_creation", "guarda falhou: continua na criação")
+	t.is_true(creation.is_created() and creation.transition_failed, "tela criada com falha de transição")
+	t.is_true(creation.error_badge.visible and creation.error_badge.text.contains("Início não pôde ser aberto"), "motivo visível")
+	t.is_true(creation.retry_button.visible, "Tentar novamente disponível")
+	creation.retry_button.activated.emit()
+	await h.settle(2)
+	t.eq(app.current_route_id(), "team_creation", "retry com falha persistente: mesma rota")
+	t.eq(creation.confirm_requests, 1, "retry não gera nova requisição de criação")
+	flaky.heal()
+	creation.retry_button.activated.emit()
+	await h.settle(3)
+	t.eq(app.current_route_id(), "manager_home", "retry abre o Início")
+	t.eq(flaky.executed.get(H.CMD_CONFIRM_CREATION), 1, "um único comando de confirmação")
+	t.eq(routes.count("manager_home"), 1, "Início aberto uma vez")
+	t.is_true(ExactCompare.equals(flaky.inner.capture_snapshot().value, snap), "estado, sequência e RNG intactos pela recuperação")
+	h.dispose()
+
+
+## C04: Continuar falha com o menu antes legível: recuperação na própria rota.
+func test_c04_continue_failure_recovers_on_menu(t) -> void:
+	var o: Array = await _open_flaky()
+	var h = o[0]
+	var fx = o[1]
+	var app = fx.app
+	await fx.new_career(h)
+	var flaky = app.session
+	var snap: Dictionary = flaky.inner.capture_snapshot().value
+	app.navigate(Router.Route.MAIN_MENU)
+	await h.settle(2)
+	t.is_true(app.screen.is_enabled("continue"), "menu legível")
+	flaky.failing_queries = [H.QRY_GET_STATE] as Array[String]
+	await fx.menu_press(h, "continue")
+	var menu = app.screen
+	t.eq(app.current_route_id(), "main_menu", "continua no menu")
+	t.is_true(menu.retry_button != null and menu.error_badge.visible and not menu.is_enabled("continue"),
+			"Continuar bloqueado, erro e Tentar ler novamente")
+	t.is_true(app.session == flaky, "sessão mantida")
+	flaky.heal()
+	menu.retry_button.activated.emit()
+	await h.settle(2)
+	await fx.menu_press(h, "continue")
+	t.eq(app.current_route_id(), "team_creation", "recuperado: Continuar retoma a criação")
+	t.is_true(ExactCompare.equals(flaky.inner.capture_snapshot().value, snap) and fx.compose_calls.size() == 1, "nada alterado nem recriado")
+	h.dispose()

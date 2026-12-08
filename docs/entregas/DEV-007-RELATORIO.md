@@ -1,6 +1,6 @@
 # DEV-007 — Relatório de entrega: Menu principal, navegação e painel inicial
 
-Status: CORREÇÕES C01–C03 DA AUDITORIA (RODADA 1) IMPLEMENTADAS — aguardando nova auditoria do ChatGPT | Alvo: v0.1.0 | Data: 07/12/2026
+Status: C01–C03 ATENDIDAS (rodada 2); RESÍDUO C04 CORRIGIDO (§14) — aguardando aprovação final do ChatGPT | Alvo: v0.1.0 | Data: 07/12/2026
 Branch: `dev/007-main-navigation` | Base: `main` @ `11b3e56` (DEV-006 e TEC-001 integrados) | Executor: Claude
 Especificação: `docs/entregas/DEV-007.md` no PR nº 21 (SHA `d362627`), integrado à `main` em 08/12/2026 pelo merge `f97992e`, com autorização do criador e CI do PR aprovado (§13).
 
@@ -319,3 +319,55 @@ Os testes do TEC-002-P05 continuam passando sem alteração. Os 378 testes anter
 **REF-001:** o zip continua indisponível nesta sessão; a revisão seguiu os eixos `code-review` e `ux-review`, sem ler arquivos do pacote.
 
 **Pendências:** preservadas como no §11. O TEC-002.1 não foi misturado a esta entrega.
+
+## 14. Correção do resíduo C04 — rodada 2
+
+Parecer: [comentário 7513230348](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/30#issuecomment-7513230348), sobre o SHA `7d923bd`.
+
+### Equipe criada e lida, mas Início recusado pela guarda
+
+**Problema:** se a releitura da guarda falhava depois da primeira leitura bem-sucedida, a recusa era ignorada. O jogador ficava na tela de criação sem indicação.
+
+**Correção:**
+
+- `AppRoot._go_home_from_creation()` trata o `Result` de `navigate`. Se a navegação é recusada, chama `TeamCreation.show_transition_failed()`.
+- A tela mostra o motivo ("A equipe foi criada, mas o Início não pôde ser aberto agora…") e "Tentar novamente", com foco nele.
+- Nesse estado, "Tentar novamente" só emite `home_requested`. O controlador repete a navegação, com a guarda relendo a fase.
+- A confirmação nunca é reenviada, porque a trava `_created_confirmed` do DEV-006 continua armada.
+
+### Continuar falhando com o menu antes legível
+
+**Correção:** `_continue_failed()` relê a disponibilidade na própria rota com `_refresh_menu()`. Se a leitura continua falhando, o menu mostra o erro, bloqueia "Continuar" e oferece "Tentar ler novamente". A sessão é mantida.
+
+### Testes, mutações e regressão
+
+**Teste de apoio:** `FlakySession.state_reads_before_failure` permite N leituras de estado boas e depois falha as seguintes.
+
+**Testes dirigidos** em `test_dev007_c01_c03.gd` (2 testes, 17 asserções):
+
+- **Criação aceita, primeira leitura boa e guarda falhando:** o app permanece na criação com o motivo; o retry com falha persistente mantém a rota; depois de recuperar, abre o Início uma vez, com um único comando de confirmação e uma única requisição, e estado, sequência e RNG exatos.
+- **Continuar falhando com o menu legível:** mostra a recuperação no menu; depois do retry, Continuar retoma a criação sem recriar nem alterar a sessão.
+
+**Mutações:**
+
+| ID | Mutação | Testes que falharam |
+| --- | --- | --- |
+| MD1 | Transição recusada sem aviso | 1 |
+| MD2 | Retry reenvia a confirmação | 1 |
+| MD3 | Continuar falho sem recuperação no menu | 1 |
+
+Todos os arquivos foram restaurados.
+
+**Regressão oficial:**
+
+```
+[smoke] RESULTADO: SUCESSO
+[tests] RESUMO: 65 arquivos, 385 testes, 385 aprovados, 0 falhos, 7374 asserções, 0 erros fora de testes, 0 avisos
+[catalogs] TOTAL: 9 catálogos, 92 registros
+[pck] controle negativo: falha detectada pelo motivo esperado
+== tools/run_tests.sh: SUCESSO
+```
+
+Os 383 testes anteriores continuam passando sem mudança de expectativa, inclusive C01–C03 e TEC-002-P05.
+
+Nenhuma captura foi refeita: o estado novo só aparece com uma falha simulada de leitura, e as telas já capturadas não mudaram. Não houve APK. Não houve refatoração: as mudanças se limitam a `app_root.gd`, à tela de criação (sinal, método e texto) e à sessão instável de teste.

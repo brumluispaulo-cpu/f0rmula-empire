@@ -227,7 +227,8 @@ func _build_screen(route: int) -> Control:
 			var t := TeamCreation.new()
 			t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			t.setup(session)
-			t.team_created.connect(func(_s: Dictionary) -> void: navigate(Router.Route.MANAGER_HOME))
+			t.team_created.connect(func(_s: Dictionary) -> void: _go_home_from_creation())
+			t.home_requested.connect(_go_home_from_creation)
 			t.main_menu_requested.connect(_back_to_menu)
 			return t
 		Router.Route.MANAGER_HOME:
@@ -290,11 +291,30 @@ func _continue() -> void:
 		return
 	var st := _state()
 	if not st.is_ok:
-		_menu_error("reason.state_unreadable")
+		_continue_failed()
 		return
 	var r := navigate(Router.Route.MANAGER_HOME if st.value.get("phase") == "team_created" else Router.Route.TEAM_CREATION)
 	if not r.is_ok:
-		_menu_error("reason.state_unreadable")
+		_continue_failed()
+
+
+## C04: Continuar falhou com o menu antes legível. Relê a disponibilidade na
+## própria rota (mostra "Tentar ler novamente" se a leitura segue falhando);
+## a sessão é mantida.
+func _continue_failed() -> void:
+	_refresh_menu()
+	_menu_error("reason.state_unreadable")
+
+
+## C04: Início depois da criação. A guarda relê a fase; se a navegação for
+## recusada, a tela de criação mostra o motivo e "Tentar novamente" (só
+## navegação; a confirmação nunca é reenviada).
+func _go_home_from_creation() -> void:
+	if router.current != Router.Route.TEAM_CREATION:
+		return
+	var r := navigate(Router.Route.MANAGER_HOME)
+	if not r.is_ok and screen is TeamCreation:
+		(screen as TeamCreation).show_transition_failed()
 
 
 ## Prepara a sessão nova; só depois descarta a antiga. Falha: mantém tudo.

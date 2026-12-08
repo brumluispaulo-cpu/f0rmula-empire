@@ -15,6 +15,10 @@ signal team_created(state: Dictionary)
 ## DEV-007: ação "Menu principal" (preserva sessão e rascunho; a navegação é
 ## do controlador raiz). Sempre disponível, inclusive durante falha de leitura.
 signal main_menu_requested
+## DEV-007 C04: "Tentar novamente" depois de uma transição recusada pelo
+## controlador raiz (equipe já criada e lida). Só pede nova navegação; nenhum
+## comando é repetido.
+signal home_requested
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
@@ -65,6 +69,8 @@ var _confirming := false
 ## disso — nenhum retry pode constituir a equipe de novo.
 var _created_confirmed := false
 var _created_notified := false
+## C04: a navegação ao Início falhou depois da criação confirmada e lida.
+var transition_failed := false
 ## C03: a última leitura da sessão falhou; os dados exibidos podem estar
 ## desatualizados e a confirmação fica bloqueada até reler com sucesso.
 var refresh_failed := false
@@ -261,7 +267,7 @@ func _build() -> void:
 	back_button = _footer_button("team_creation.back", UiButton.Variant.SECONDARY, func() -> void: go_to_step(maxi(0, step - 1)))
 	next_button = _footer_button("team_creation.next", UiButton.Variant.PRIMARY, func() -> void: go_to_step(mini(Step.SUMMARY, step + 1)))
 	clear_button = _footer_button("team_creation.clear", UiButton.Variant.CRITICAL, _on_clear)
-	retry_button = _footer_button("team_creation.retry", UiButton.Variant.PRIMARY, func() -> void: _reload())
+	retry_button = _footer_button("team_creation.retry", UiButton.Variant.PRIMARY, _on_retry)
 	menu_button = _footer_button("team_creation.main_menu", UiButton.Variant.SECONDARY,
 			func() -> void: main_menu_requested.emit())
 	menu_button.name = "MainMenuButton"
@@ -692,6 +698,24 @@ func _confirm_once() -> void:
 		_reload()
 		return
 	_created_confirmed = true
+	_reload()
+
+
+## C04: o controlador raiz não conseguiu abrir o Início (a leitura da guarda
+## falhou). A equipe continua criada; a tela mostra o motivo e "Tentar
+## novamente", que só pede a navegação de novo.
+func show_transition_failed() -> void:
+	transition_failed = true
+	_show_error(Result.failure(Result.INTERNAL_ERROR, {"reason": "transition_failed"}))
+	retry_button.visible = true
+	if retry_button.is_inside_tree():
+		retry_button.button.grab_focus()
+
+
+func _on_retry() -> void:
+	if transition_failed and is_created() and not refresh_failed:
+		home_requested.emit()
+		return
 	_reload()
 
 

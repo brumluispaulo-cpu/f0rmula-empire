@@ -1,6 +1,6 @@
 # Navegação do aplicativo (DEV-007)
 
-Revisão 1.1 | 08/12/2026 (1.1: correções C01–C03 da auditoria) | Resolve R-DEV003-04 (contrato de navegação) e R-DEV003-02 (foco explícito).
+Revisão 1.2 | 08/12/2026 (1.2: resíduo C04; 1.1: correções C01–C03 da auditoria) | Resolve R-DEV003-04 (contrato de navegação) e R-DEV003-02 (foco explícito).
 
 **Código:**
 
@@ -49,6 +49,13 @@ O controlador raiz é o **único dono** da sessão de carreira, sem autoload ou 
 **Continuar:** lê o estado atual. Em rascunho abre a criação; com a equipe criada abre o Início. Nunca recria a carreira.
 
 **Equipe criada:** a tela de criação só emite `team_created` depois de ler `team_created` da sessão (DEV-006 C03). Então o controlador abre o Início.
+
+Se a guarda recusar a navegação, por exemplo porque a releitura falhou (C04):
+
+- a tela de criação mostra o motivo e "Tentar novamente";
+- "Tentar novamente" só pede a navegação de novo (`home_requested`), e a confirmação nunca é reenviada.
+
+Da mesma forma, se "Continuar" falha com o menu antes legível, o menu relê a disponibilidade na própria rota e oferece "Tentar ler novamente".
 
 Nada é salvo. O menu avisa de forma permanente que o progresso se perde ao fechar o aplicativo.
 
