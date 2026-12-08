@@ -1,6 +1,6 @@
 # TEC-003 — Relatório: ferramenta de validação dos recursos gráficos
 
-Revisão 1.0 | 08/12/2026 | Especificação: [`TEC-003.md`](TEC-003.md) (branch `docs/tec-003-spec`, `6dc3e64`) | Branch `tech/003-art-validator`, criada a partir da especificação | Status: **para auditoria do ChatGPT**. Sem merge, sem APK, sem TEC-004.
+Revisão 1.1 | 08/12/2026 (1.1: correções C01–C03 da auditoria, §6) | Especificação: [`TEC-003.md`](TEC-003.md) (branch `docs/tec-003-spec`, `6dc3e64`) | Branch `tech/003-art-validator`, criada a partir da especificação | Status: **para auditoria do ChatGPT**. Sem merge, sem APK, sem TEC-004.
 
 Referência técnica não normativa: ART-001 (PR nº 20, `576e907`). A ferramenta segue as regras da proposta sem aprová-las. Marca, fonte, IDs, orçamento, LFS, ícones e presets (D01–D06) continuam pendentes. Por isso o perfil se chama `art001-preliminar`, e o relatório declara `perfil_normativo: false`.
 
@@ -83,3 +83,48 @@ Em cada uma, outra regra mascarava a mutada.
 - `docs/REFERENCIAS-EXTERNAS.md`: Registro de uso.
 
 O commit da especificação (`6dc3e64`) vem da branch de origem.
+
+## 6. Rodada 1 da auditoria: correções C01–C03
+
+Parecer: comentário 7513193545 no PR nº 33, sobre o SHA `068b19a`. Foram rodados só os testes desta ferramenta (26 testes, OK, com o mesmo trecho de permissão real ignorado como root) e 20 mutações dirigidas, todas detectadas na primeira passada. Evidências: `evidencias/TEC-003/testes-rodada1.log` e `mutacoes-rodada1.txt`. A saída sobre o `assets/` atual não mudou (texto e JSON idênticos aos anteriores).
+
+### C01: caminhos, campos e saída
+- **Varredura.** O caminho de cada entrada da varredura passa por `checar_caminho` antes de entrar na lista ou de a pasta ser percorrida. Isso vale também para os arquivos auxiliares.
+  - Espaço, dois-pontos, barra invertida e comprimento excessivo geram `caminho_inseguro`. O arquivo não é lido e a pasta não é percorrida.
+  - `abrir_regular` repete a checagem (defesa em profundidade).
+  - O teste com espião confirma que só o arquivo válido é aberto.
+- **`fullmatch`.** Substitui `match` em SHA, versão, nomes, pastas e tamanho no nome. Um campo CSV citado com quebra de linha final agora é recusado.
+- **Raiz.** Aparece com escape na saída humana. O teste usa uma raiz com ESC e BEL.
+- **Limite documentado.** `lstat` por componente seguido de `O_NOFOLLOW` no último não é uma contenção atômica: uma troca concorrente de pasta por link não é impedida. A ferramenta supõe um lote estável durante a validação (docstring de `abrir_regular` e README).
+
+### C02: metadados básicos do PNG
+Agora são conferidos, sem descomprimir o IDAT:
+- unicidade de `PLTE`, `tRNS`, `gAMA`, `cHRM`, `sRGB`, `iCCP`, `sBIT`, `bKGD`, `hIST`, `pHYs`, `tIME` e `eXIf`;
+- ordem antes do `PLTE` e do `IDAT`;
+- comprimentos fixos e `sRGB` válido;
+- `sRGB` e `iCCP` não podem vir juntos;
+- `PLTE` proibido em tons de cinza e limitado a 2^profundidade entradas na imagem indexada;
+- `tRNS` proibido com canal alfa, com comprimento conforme o tipo de cor e, na imagem indexada, depois do `PLTE` e sem passar do tamanho da paleta;
+- `bKGD` e `hIST` coerentes com o `PLTE`.
+
+Há 16 casos negativos, com CRC correto nas fixtures, e 4 positivos. A limitação do IDAT continua explícita.
+
+### C03: SVG e CSS
+A política é conservadora.
+- **Recusados no `<style>` e no atributo `style`:**
+  - escapes;
+  - comentários;
+  - regras `@`;
+  - elementos filhos de `<style>`.
+- **Recusados em qualquer lugar:**
+  - funções que carregam recursos;
+  - `url()` que não seja exatamente `url(#id)`;
+  - `href` que não seja exatamente `#id`;
+  - `xml:base`.
+- **Testes:**
+  - 14 casos negativos, incluindo escape `u\72l(`, comentário, `@import`, `@font-face`, `image-set`, entidade numérica, `url` interna seguida de externa, `xml:base` e `href` relativo;
+  - um SVG positivo com `url(#id)` (com e sem aspas, em `<style>`, `style` e `fill`) e `xlink:href="#id"`.
+- **Sem alegação de segurança universal.** A ferramenta não se declara sanitizador nem renderizador seguro: recusa o que não sabe validar.
+
+### Revisão complementar
+Usei `code-review` e `security-audit`, lidos como texto. Os achados coincidem com C01–C03. Nenhum achado novo fora do escopo. R02 (métodos longos) segue registrado e não aplicado.
