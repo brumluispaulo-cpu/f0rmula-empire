@@ -126,7 +126,9 @@ Os IDs dos slots são enumerados (`slot:1`..`slot:5`); nenhum caminho vem do jog
 3. Define a geração (máxima confiável do slot + 1) e o commit (máximo confiável de todos os slots + 1). Se um deles chegaria ao limite de int64, falha com `counter_overflow`.
 4. Remove um temporário antigo, escreve `write.tmp` (store_buffer, flush, close, erro conferido), relê, confere hashes, decodifica, compara exatamente e revalida.
 5. **Ponto de commit:** `rename(write.tmp → alvo)`, no mesmo diretório. No Linux e no Android é `rename(2)`, atômico e substituindo o destino; verificado no binário 4.7.2.
-6. Relê o alvo. Se essa releitura falha, o resultado é `commit_unverified` com `indeterminate: true` (C02): o rename já aconteceu e o novo save **pode** estar publicado. O coordenador reconcilia relendo o slot: se a cópia carregável tem a geração gravada e é exatamente igual ao snapshot, o salvamento conta como feito; senão o estado é "Não foi possível confirmar se o último salvamento foi gravado", a sessão segue como não confirmada e uma nova gravação resolve.
+6. Relê o alvo. Se essa releitura falha, o resultado é `commit_unverified` com `indeterminate: true` (C02): o rename já aconteceu e o novo save **pode** estar publicado. O coordenador reconcilia relendo o slot: se a cópia carregável tem a geração gravada e é exatamente igual ao snapshot, o salvamento conta como feito; senão o estado é "Não foi possível confirmar se o último salvamento foi gravado" e a sessão segue como não confirmada.
+
+   **Persistência da incerteza (C06):** o coordenador guarda a gravação pendente (snapshot e geração). O estado indeterminado só termina com prova: a reconciliação tentada no início de cada nova tentativa de salvar, uma gravação confirmada ou um novo vínculo (carregar ou criar outra carreira, sempre com confirmação de descarte). Uma tentativa seguinte que falha **antes** do commit não apaga a incerteza. Enquanto durar, sair ou trocar de carreira pede confirmação.
 
 **Escolha do alvo:** primeiro um arquivo ausente, depois uma cópia corrompida deste formato, depois a válida mais antiga. A cópia válida mais recente **nunca** é o alvo.
 
@@ -134,7 +136,9 @@ Os IDs dos slots são enumerados (`slot:1`..`slot:5`); nenhum caminho vem do jog
 
 ### 4.2 Leitura e recuperação (não alteram arquivos)
 
-**Varredura só de metadados (C04):** cada cópia retém arquivo, classe, motivo, geração, commit, confiança do cabeçalho e careerId. Nenhum envelope fica retido na listagem; a candidata é relida e revalidada no momento da carga (se mudou desde a varredura: `changed_during_read`). O pico de memória é limitado a um arquivo (16 MiB + 112) e seu snapshot por vez.
+**Varredura só de metadados (C04/C05):** cada cópia retém arquivo, classe, motivo, geração, commit, confiança do cabeçalho e careerId. Para o cartão, a candidata é relida, validada e resumida num **DTO compacto** (nome, fase, categoria e data, só valores primitivos, função `summarize` injetada pela composição); a sessão restaurada é descartada logo depois. A listagem e os cartões não retêm sessão nem envelope. Na carga, só a candidata escolhida é relida e restaurada (se mudou desde a varredura: `changed_during_read`). O pico é limitado a um arquivo (16 MiB + 112) e sua sessão por vez. Medida no teste com cinco slots cheios: nenhum objeto retido após a listagem e menos de 8 KiB serializados para os cinco DTOs. A meta de memória em Android não é afirmada aqui.
+
+**Falha entre a varredura e a releitura (C05):** se a releitura ou a validação da candidata falha, o slot não aparece como válido: `ok` ou `recoverable` viram `io_error` com o motivo, sem geração oferecida e sem resumo. O menu explica que o último salvamento está com erro de leitura e não quebra; a leitura seguinte recupera.
 
 O estado do slot é determinado assim:
 
@@ -189,7 +193,7 @@ Com o marcador presente, o slot está excluído: não ressuscita, não carrega e
 
 **Confirmações:** criar, carregar ou sair só pedem confirmação se houver progresso não salvo, e cancelar preserva a sessão e o slot.
 
-**Nova carreira (C03):** o `careerId` evita os IDs de todos os slots legíveis e o da sessão viva. Ao confirmar, o slot escolhido é inspecionado de novo; se deixou de estar vazio, nada é criado, a lista se atualiza e o motivo aparece.
+**Nova carreira (C03/C06):** o `careerId` evita os IDs de todos os slots legíveis e o da sessão viva. Ao confirmar, o slot escolhido é inspecionado de novo; se deixou de estar vazio, nada é criado, a lista se atualiza e o motivo aparece. Falhas de identidade ou de composição aparecem na tela atual (menu ou slots), com a sessão e o progresso preservados.
 
 **Determinismo:** salvar, listar e carregar não consomem RNG nem alteram a sessão; a restauração reproduz estado, sequência e RNG (T06).
 

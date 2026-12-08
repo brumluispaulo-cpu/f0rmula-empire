@@ -33,6 +33,9 @@ var last_error := ""
 ## C02: o rename aconteceu, mas a releitura falhou e a reconciliação não
 ## confirmou: não se sabe se o novo save está publicado.
 var indeterminate := false
+## C06: gravação cujo commit não pôde ser confirmado ({snapshot, generation}).
+## Mantida até reconciliação comprovada, gravação confirmada ou novo vínculo.
+var _pending := {}
 ## C03: carregado de snapshot v1 (convertido só em memória; nada gravado).
 var migrated := false
 var _saving := false
@@ -51,7 +54,7 @@ func bind_new(slot_id: String) -> void:
 	saved = null
 	saved_generation = 0
 	last_error = ""
-	indeterminate = false
+	_clear_pending()
 	migrated = false
 
 
@@ -64,7 +67,7 @@ func bind_loaded(slot_id: String, envelope: Dictionary, generation: int, normali
 	saved = normalized.duplicate(true)
 	saved_generation = generation
 	last_error = ""
-	indeterminate = false
+	_clear_pending()  # vínculo novo com o que está de fato no disco
 	migrated = envelope.get("schemaVersion") != normalized.get("schemaVersion")
 
 
@@ -74,7 +77,7 @@ func clear() -> void:
 
 func binding() -> Dictionary:
 	return {"slot": slot, "saved": saved, "gen": saved_generation, "error": last_error, "ind": indeterminate,
-			"mig": migrated}
+			"mig": migrated, "pending": _pending.duplicate(true)}
 
 
 func restore_binding(b: Dictionary) -> void:
@@ -84,6 +87,7 @@ func restore_binding(b: Dictionary) -> void:
 	last_error = b["error"]
 	indeterminate = b["ind"]
 	migrated = b["mig"]
+	_pending = b.get("pending", {})
 
 
 func known_ids() -> Array:
@@ -137,22 +141,46 @@ func save(session) -> Result:
 	if not policy.is_ok:
 		return policy
 	_saving = true
+	if indeterminate:
+		_resolve_pending()  # C06: confirma a gravação incerta antes de seguir
 	var cap: Result = session.capture_snapshot()
 	var r: Result = cap
 	if cap.is_ok:
 		r = store.write_snapshot(slot, cap.value)
 	_saving = false
 	if not r.is_ok and r.context.get("indeterminate") == true:
+		_pending = {"snapshot": (cap.value as Dictionary).duplicate(true), "generation": r.context.get("generation")}
 		r = _reconcile(cap.value, r)
-	indeterminate = not r.is_ok and r.context.get("indeterminate") == true
+		if not r.is_ok:
+			indeterminate = true
 	if r.is_ok:
 		saved = (cap.value as Dictionary).duplicate(true)
 		saved_generation = r.value["generation"]
 		last_error = ""
 		migrated = false
+		_clear_pending()  # gravação confirmada: a incerteza anterior foi superada
 	else:
+		# Falha antes do commit não resolve uma incerteza anterior (C06).
 		last_error = str(r.context.get("reason", "erro"))
 	return r
+
+
+## Tenta confirmar a gravação pendente relendo o slot. Só a prova (mesma
+## geração e igualdade exata) encerra o estado indeterminado.
+func _resolve_pending() -> void:
+	if _pending.is_empty():
+		return
+	var ok := _reconcile(_pending["snapshot"], Result.failure(Result.INTERNAL_ERROR,
+			{"reason": "commit_unverified", "indeterminate": true, "generation": _pending["generation"]}))
+	if ok.is_ok:
+		saved = _pending["snapshot"]
+		saved_generation = ok.value["generation"]
+		_clear_pending()
+
+
+func _clear_pending() -> void:
+	indeterminate = false
+	_pending = {}
 
 
 ## C02: após `commit_unverified`, relê o slot. Se a cópia principal é
@@ -186,9 +214,7 @@ func slot_cards(mode: String, session) -> Dictionary:
 func _card(info: Dictionary, mode: String, session) -> Dictionary:
 	var n := Store.slot_index(info["slot"])
 	var lines: Array = []
-	var validated = info["validated"]
-	if validated != null:
-		lines.append_array(summary_lines(validated))
+	lines.append_array(summary_lines(info["summary"]))
 	if info["loadGeneration"] > 0 and info["state"] == "ok":
 		lines.append(Text.t("slots.copy") % info["loadGeneration"])
 	if info["olderValid"]:
@@ -197,7 +223,7 @@ func _card(info: Dictionary, mode: String, session) -> Dictionary:
 		lines.append(Text.t("slots.in_use_dirty") if is_dirty(session) else Text.t("slots.in_use"))
 	return {"slot": info["slot"], "number": n, "stateText": Text.t("slots.state_" + info["state"]),
 			"stateStatus": STATE_STATUS.get(info["state"], "neutral"), "lines": lines,
-			"actions": _actions(info, mode), "info": info}
+			"actions": _actions(info, mode)}
 
 
 func _actions(info: Dictionary, mode: String) -> Array:
@@ -223,22 +249,43 @@ func _actions(info: Dictionary, mode: String) -> Array:
 	return out
 
 
-## Resumo real de uma sessão validada: nome, fase, categoria e data.
-static func summary_lines(s) -> Array:
-	var st: Result = s.query(Query.create(H.QRY_GET_STATE).value)
+## Resumo compacto e defensivo de uma sessão validada (C05): nome do
+## rascunho ou da equipe, fase, categoria e data; {} se algo falhar. A
+## listagem guarda só isto e descarta a sessão.
+static func summarize(session: Variant) -> Dictionary:
+	if typeof(session) != TYPE_OBJECT or session == null or not session.has_method("query"):
+		return {}
+	var st: Result = session.query(Query.create(H.QRY_GET_STATE).value)
 	if not st.is_ok:
-		return []
+		return {}
 	var state: Dictionary = st.value
-	var date := Text.t("home.date") % [state["season"], state["day"], state["month"]]
-	if state["phase"] == "team_created":
-		var o: Result = s.query(Query.create(H.QRY_GET_OVERVIEW).value)
+	var out := {"phase": str(state.get("phase", "")), "season": int(state.get("season", 0)),
+			"day": int(state.get("day", 0)), "month": int(state.get("month", 0)), "name": null, "category": ""}
+	if out["phase"] == "team_created":
+		var o: Result = session.query(Query.create(H.QRY_GET_OVERVIEW).value)
 		if not o.is_ok:
-			return []
-		return [o.value["team"]["name"], Text.t("slots.phase_created"), "%s · %s" % [o.value["category"]["namePtBr"], date]]
-	var opts: Result = s.query(Query.create(H.QRY_GET_CREATION_OPTIONS).value)
-	var category: String = opts.value["entryCategory"]["namePtBr"] if opts.is_ok else ""
-	var name: Variant = state["draft"]["name"]
-	return [name if name != null else Text.t("slots.draft_unnamed"), Text.t("slots.phase_draft"), "%s · %s" % [category, date]]
+			return {}
+		out["name"] = str(o.value["team"]["name"])
+		out["category"] = str(o.value["category"]["namePtBr"])
+	else:
+		var opts: Result = session.query(Query.create(H.QRY_GET_CREATION_OPTIONS).value)
+		out["category"] = str(opts.value["entryCategory"]["namePtBr"]) if opts.is_ok else ""
+		var name: Variant = (state.get("draft", {}) as Dictionary).get("name")
+		out["name"] = str(name) if name != null else null
+	return out
+
+
+## Linhas do cartão a partir do resumo compacto do slot (C05: DTO, sem
+## sessão retida). Resumo vazio ou inválido: nenhuma linha.
+static func summary_lines(summary: Variant) -> Array:
+	if typeof(summary) != TYPE_DICTIONARY or (summary as Dictionary).is_empty():
+		return []
+	var d: Dictionary = summary
+	var date := Text.t("home.date") % [d["season"], d["day"], d["month"]]
+	if d["phase"] == "team_created":
+		return [d["name"], Text.t("slots.phase_created"), "%s · %s" % [d["category"], date]]
+	return [d["name"] if d["name"] != null else Text.t("slots.draft_unnamed"), Text.t("slots.phase_draft"),
+			"%s · %s" % [d["category"], date]]
 
 
 ## Alvo de "Continuar" (C02): {state: none | uncertain | found, info}.

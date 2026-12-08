@@ -96,7 +96,8 @@ func configure(entropy: Object, compose: Callable, quit: Callable, system_exit: 
 func _ready() -> void:
 	if not _configured:
 		configure(OsEntropySource.new(), CareerComposition.create_new, func() -> void: get_tree().quit(), true,
-				SlotStore.new(LocalSaveFs.new(), SlotStore.DEFAULT_ROOT, CareerComposition.restore))
+				SlotStore.new(LocalSaveFs.new(), SlotStore.DEFAULT_ROOT, CareerComposition.restore,
+						SaveCoordinator.summarize))
 	if _system_exit:
 		# Intercepta fechar/voltar para confirmar perda da carreira em memória.
 		# Encerramento forçado pelo sistema não pode ser impedido.
@@ -469,9 +470,9 @@ func _refresh_menu() -> void:
 		(screen as MainMenu).focus_first()
 
 
+## Erro na rota atual (menu ou slots), sem trocar de tela (C06).
 func _menu_error(key: String) -> void:
-	if screen is MainMenu:
-		(screen as MainMenu).show_error("%s: %s" % [Text.t("app.error"), Text.t(key)])
+	_screen_error("%s: %s" % [Text.t("app.error"), Text.t(key)])
 
 
 # --- DEV-008: salvamentos e slots ------------------------------------------
@@ -487,7 +488,7 @@ func _continue_from_saves() -> Dictionary:
 	var n := SlotStore.slot_index(last["slot"])
 	if last["state"] != "ok":
 		return {"continue": false, "continueReason": Text.t("menu.continue_last_bad") % [n, Text.t("slots.state_" + last["state"]).to_lower()]}
-	var lines := SaveCoordinator.summary_lines(last["validated"])
+	var lines := SaveCoordinator.summary_lines(last["summary"])
 	return {"continue": true, "continueReason": Text.t("menu.continue_last") % [lines[0] if not lines.is_empty() else "", n]}
 
 

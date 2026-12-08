@@ -6,6 +6,7 @@ extends RefCounted
 const Store := preload("res://persistence/saves/local_slot_store.gd")
 const Faulty := preload("res://tests/fixtures/saves/faulty_fs.gd")
 const Composition := preload("res://ui/composition/career_composition.gd")
+const Coordinator := preload("res://ui/composition/save_coordinator.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
 
 const BASE := "user://_test_saves"
@@ -21,7 +22,7 @@ static func new_root() -> String:
 
 
 static func store(root: String, fs = null) -> RefCounted:
-	return Store.new(fs if fs != null else Faulty.new(), root, Composition.restore)
+	return Store.new(fs if fs != null else Faulty.new(), root, Composition.restore, Coordinator.summarize)
 
 
 static func wipe(root: String) -> void:

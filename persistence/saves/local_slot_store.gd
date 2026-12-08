@@ -62,13 +62,17 @@ const INCOMPATIBLE_REASONS := ["v1_name_incompatible", "catalog_version_mismatch
 var _fs
 var _root: String
 var _validator: Callable
+var _summarize: Callable  # sessão validada -> Dictionary primitivo (C05)
 var _busy := false
 
 
-func _init(fs, root: String, validator: Callable) -> void:
+## summarize: resumo compacto da sessão validada para os cartões (C05),
+## injetado pela composição; sem ele, o resumo fica vazio.
+func _init(fs, root: String, validator: Callable, summarize: Callable = Callable()) -> void:
 	_fs = fs
 	_root = root
 	_validator = validator
+	_summarize = summarize
 
 
 static func slot_ids() -> Array[String]:
@@ -448,19 +452,47 @@ func _mark(s: Dictionary, state: String, reason: String) -> void:
 	s["reason"] = reason
 
 
+## DTO público do slot (C05): só valores primitivos e um resumo compacto.
+## A sessão restaurada para validar a candidata é descartada aqui mesmo —
+## a listagem retém no máximo um snapshot por vez, nunca cinco sessões.
+## Se a releitura/validação da candidata falha entre a varredura e o
+## resumo, o slot não é apresentado como válido: `ok` vira `io_error`
+## (`changed_during_read` / `read_failed`) e nenhuma geração é oferecida.
 func _public(s: Dictionary) -> Dictionary:
 	var copies: Array = []
 	for c: Dictionary in s["copies"]:
 		copies.append({"file": c["file"], "kind": c["kind"], "reason": c["reason"], "generation": c["generation"],
 				"commit": c["commit"], "headerTrusted": c["headerTrusted"]})
 	var cand: Dictionary = s["load"]
-	var validated = null
+	var summary := {}
+	var state: String = s["state"]
+	var reason: String = s["reason"]
+	var older: bool = s["olderValid"]
 	if not cand.is_empty():
 		var full := _candidate(_slot_n(s), cand)
-		validated = full.value["validated"] if full.is_ok else null
-	return {"slot": s["slot"], "state": s["state"], "reason": s["reason"], "copies": copies,
-			"maxCommit": s["maxCommit"], "olderValid": s["olderValid"], "orderUnknown": s["orderUnknown"],
-			"loadGeneration": cand.get("generation", 0), "loadCommit": cand.get("commit", 0), "validated": validated}
+		if full.is_ok:
+			summary = _summary_of(full.value["validated"])
+		else:
+			cand = {}
+			older = false
+			if state in ["ok", "recoverable"]:
+				state = "io_error"
+				reason = str(full.context.get("reason", "read_failed"))
+	return {"slot": s["slot"], "state": state, "reason": reason, "copies": copies,
+			"maxCommit": s["maxCommit"], "olderValid": older, "orderUnknown": s["orderUnknown"],
+			"loadGeneration": cand.get("generation", 0), "loadCommit": cand.get("commit", 0), "summary": summary}
+
+
+func _summary_of(validated: Variant) -> Dictionary:
+	if not _summarize.is_valid():
+		return {}
+	var out: Variant = _summarize.call(validated)
+	if typeof(out) != TYPE_DICTIONARY:
+		return {}
+	for k in out:  # defensivo: só valores primitivos, nunca objetos
+		if typeof(out[k]) == TYPE_OBJECT or typeof(out[k]) in [TYPE_ARRAY, TYPE_DICTIONARY]:
+			return {}
+	return (out as Dictionary).duplicate()
 
 
 static func _slot_n(s: Dictionary) -> int:

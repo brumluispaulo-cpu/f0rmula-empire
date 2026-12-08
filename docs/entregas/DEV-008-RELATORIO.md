@@ -1,6 +1,6 @@
 # DEV-008 — Relatório de entrega: Salvamentos, carregamento e recuperação de carreiras
 
-Status: CORREÇÕES DA AUDITORIA (rodada 1: C01–C04) — aguardando nova auditoria do ChatGPT | Alvo: v0.1.0 | Data: 08/12/2026
+Status: CORREÇÕES FINAIS DA AUDITORIA (rodadas 1 e 2: C01–C06) — aguardando aprovação final do ChatGPT | Alvo: v0.1.0 | Data: 08/12/2026
 Branch: `dev/008-local-saves` | Base: `main` @ `92af482` (DEV-007 integrado em `918b759` e especificação DEV-008 em `92af482`) | Executor: Claude
 Contrato técnico: [docs/SALVAMENTOS.md](../SALVAMENTOS.md)
 
@@ -270,3 +270,35 @@ Parecer: [PR nº 36, comentário 7519714117](https://github.com/brumluispaulo-cp
 13 detectadas, 3 equivalentes justificadas.
 
 **Revisão complementar (REF-001):** zip CCGS indisponível nesta sessão; nenhum arquivo do pacote lido nem executado. Revisão nos eixos `security-audit` (cópias desconhecidas nunca sobrescritas, limites simétricos, laço infinito evitado, retenção limitada) e `code-review`/GDScript tipado; comportamento do motor verificado no binário 4.7.2.
+
+## 13. Correções da auditoria — rodada 2 (C05–C06)
+
+Parecer: [PR nº 36, comentário 7521618602](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/36#issuecomment-7521618602). Base: `a3695ab`. As correções C01–C04 foram preservadas, e os testes delas seguem passando sem alteração.
+
+| Item | Correção | Teste |
+| --- | --- | --- |
+| **C05** Retenção | `inspect`/`list_slots` devolvem um DTO só com valores primitivos e `summary` compacto (nome, fase, categoria, data). Uma função `summarize` injetada pela composição produz o resumo, porque a persistência não pode depender de `core.application`. A sessão restaurada para validar é descartada logo depois. Os cartões não carregam mais o `info` bruto. Na carga, só a candidata escolhida é restaurada | `test_c05_listing_is_compact_dto_without_sessions`: cinco slots cheios; DTO e cartões sem objetos; **delta de objetos vivos ≤ 0** após listar (`Performance.OBJECT_COUNT`); menos de 8 KiB serializados |
+| **C05** Falha na releitura | Se a releitura ou a validação da candidata falha depois da varredura, `ok`/`recoverable` viram `io_error` com o motivo, sem geração oferecida nem resumo. `summary_lines` aceita resumo ausente ou vazio sem erro | `test_c05_reread_failure_is_explicit_and_recovers`: oráculo de bytes; menu sem erro de execução, Continuar indisponível com motivo; a leitura seguinte recupera e carrega |
+| **C06** Incerteza persistente | O coordenador guarda a gravação pendente. O estado indeterminado só termina com prova: reconciliação no início da tentativa seguinte, gravação confirmada ou novo vínculo explícito. Uma falha antes do commit não o apaga, e `binding`/`restore_binding` o preservam | `test_c06_indeterminate_survives_later_precommit_failure`: rename sucedido, falha persistente, nova tentativa falha antes do commit (segue indeterminado e pede confirmação para sair), mídia volta e a reconciliação comprova, nova gravação. `test_c06_unproven_commit_stays_indeterminate`: sem prova, a incerteza continua |
+| **C06** Erro na rota atual | `_menu_error` mostra o erro na tela atual (menu ou slots). Falha de identidade ou de composição na tela de slots preserva a rota, a sessão e o progresso | `test_c06_identity_and_compose_errors_show_on_slots` |
+
+**Testes:** 424/424 (419 anteriores + 5 novos em `test_dev008_c05_c06.gd`), 8.551 asserções, 0 erros fora de testes. Regressão oficial (`tools/run_tests.sh`): SUCESSO em todas as etapas, com o controle negativo do PCK falhando pelo motivo esperado.
+
+**Mutações direcionadas** (suíte `test_dev008_*`), **10 de 10 detectadas**:
+
+| ID | Mutação |
+| --- | --- |
+| MD1 | DTO volta a reter a sessão validada |
+| MD2 | Slot segue `ok` com releitura falha |
+| MD3 | Releitura falha ainda oferece geração |
+| MD4 | `summary_lines` sem defesa para resumo vazio |
+| MD5 | Cartão volta a carregar o `info` bruto |
+| MD6 | Falha antes do commit apaga o indeterminado |
+| MD7 | Sem reconciliação da pendência na tentativa seguinte |
+| MD8 | Pendência dada como resolvida sem prova |
+| MD9 | `restore_binding` perde a incerteza |
+| MD10 | Erro de identidade/composição só aparece no menu |
+
+**Limitações mantidas:** bytes inertes após o DEFLATE com hashes refeitos, ausência de fsync, `applicationId` provisório e validação em Android físico (R-DEV008-01). Não há meta de memória afirmada para Android. Sem novas capturas (nenhum layout mudou), sem APK.
+
+**Revisão complementar (REF-001):** o zip CCGS não estava disponível nesta sessão; nenhum arquivo do pacote foi lido nem executado. Revisão `security-audit` (retenção, falha entre leitura e uso, incerteza de commit) e `code-review`/GDScript tipado. O verificador de camadas recusou a primeira versão (persistência → `core.application`), e o resumo passou a ser injetado pela composição.
