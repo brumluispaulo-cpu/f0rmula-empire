@@ -1,6 +1,6 @@
 # Estado da carreira (DEV-005)
 
-Revisão 2.1 | 07/12/2026 (2.1: correções C01–C03 da auditoria do DEV-006; 2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md)
+Revisão 2.2 | 07/12/2026 (2.2: consulta de visão geral, DEV-007; 2.1: correções C01–C03 da auditoria do DEV-006; 2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md)
 
 > As seções 1–7 descrevem a fundação do DEV-005. A §8 descreve o que o DEV-006 acrescentou (estado v2, fase `team_created`, cotação, confirmação, snapshot v2 e tela) e prevalece onde houver diferença.
 
@@ -370,3 +370,33 @@ Em qualquer falha, nada muda (rollback da `ApplicationSession`).
 - `team_created` só é emitido uma vez, com o estado recém-lido, quando uma consulta confirma a fase `team_created`. Leitura desatualizada conta como falha de atualização.
 
 **Prévia e capturas.** A prévia fica em `tests/fixtures/team_creation_preview/` e as capturas reais saem de `tools/capture_team_creation.sh` (ver o relatório).
+
+## 9. Visão geral da equipe (DEV-007; resolve R-DEV006-01)
+
+**Consulta:** `career:get_overview`, com `params = {}`, somente leitura e só na fase `team_created`. Construída em `core/domain/career/career_overview.gd` a partir do estado e do índice do catálogo. Não depende de `career:get_creation_options`, que continua recusada após a criação. Por isso os nomes aparecem também numa sessão restaurada, sem opções em cache.
+
+**DTO** (todas as chaves sempre presentes; dinheiro em centavos `int`, USD):
+
+| Chave | Conteúdo |
+| --- | --- |
+| `catalogVersion`, `reputation` | do estado |
+| `date` | `{season, month, day}` |
+| `category` | `{id, namePtBr, nameEn}` |
+| `team` | `{id, name, primaryColor, secondaryColor, country {id, namePtBr, nameEn}, symbol {…, geometryKey}, livery {…, patternKey}}` |
+| `investor` | `{id, namePtBr, nameEn, profileId, profileNamePtBr, profileNameEn, capitalCents, targetConstructorsPosition, acceptedSeason, acceptedMonth, acceptedDay}` |
+| `finance` | `{currency: "USD", capitalReceivedCents, infrastructureCostCents, cashCents, ledger [{entry, kind, amountCents, referenceId, referenceNamePtBr, referenceNameEn, season, month, day}]}` |
+| `facilities` | `[{id, facilityId, namePtBr, nameEn, level, maxLevel, mandatoryCore, costCents}]`, na ordem do estado |
+
+**Campos ausentes por decisão:** campeonato, próximo evento, notificações, dívida, receitas e teto de gastos. A tela mostra "Ainda indisponível." para os três primeiros e não simula os outros.
+
+**Falhas:**
+
+- `INVALID_ARGUMENT` `params_not_empty`;
+- `INVALID_STATE` `career_not_created`;
+- `INVALID_STATE` `unknown_reference`, quando uma referência do estado não está no catálogo.
+
+**Garantias:**
+
+- cada chamada devolve uma cópia nova (cópia defensiva);
+- estado, sequência e RNG não mudam;
+- o esquema do estado e do snapshot continua v2, sem mudança.

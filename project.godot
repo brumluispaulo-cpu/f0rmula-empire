@@ -9,7 +9,7 @@ config_version=5
 config/name="Fórmula 1000"
 config/description="Fórmula 1000 — DEV-001 / Fundação em desenvolvimento"
 config/version="0.0.1-dev.1"
-run/main_scene="res://ui/boot/boot.tscn"
+run/main_scene="res://ui/composition/app_root.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]

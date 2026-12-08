@@ -47,10 +47,22 @@ func test_ui_dependencies_and_purity(t) -> void:
 
 
 const AUTHORIZED_COMPOSITION := "res://ui/composition/career_composition.gd"
+## DEV-007 §3/§6: pontos de composição autorizados, por arquivo exato (nunca
+## a pasta): controlador raiz e sua cena (dono da sessão e da navegação),
+## gerador de careerId/seed e fonte de entropia local, além da composição de
+## carreira do DEV-005. Qualquer outro arquivo em ui/composition/ segue as
+## regras de componente de UI.
+const AUTHORIZED_COMPOSITION_FILES: Array[String] = [
+	"res://ui/composition/app_root.gd",
+	"res://ui/composition/app_root.tscn",
+	AUTHORIZED_COMPOSITION,
+	"res://ui/composition/career_identity_generator.gd",
+	"res://ui/composition/os_entropy_source.gd",
+]
 
 
 static func is_composition_exempt(path: String) -> bool:
-	return path == AUTHORIZED_COMPOSITION
+	return AUTHORIZED_COMPOSITION_FILES.has(path)
 
 
 static func _ref_allowed(ref: String) -> bool:
@@ -98,7 +110,10 @@ func test_preview_isolated_from_runtime(t) -> void:
 		if path.begins_with("res://tests/") or path.begins_with("res://tools/"):
 			continue
 		t.is_false((sources[path] as String).contains("ui_preview"), "%s não referencia a vitrine" % path)
-	t.eq(ProjectSettings.get_setting("application/run/main_scene"), "res://ui/boot/boot.tscn", "cena principal DEV-001 preservada")
+	# DEV-007 §6: a cena principal passa a ser o controlador raiz real; a cena
+	# de diagnóstico do DEV-001 continua no projeto, intacta (T11 e smoke).
+	t.eq(ProjectSettings.get_setting("application/run/main_scene"), "res://ui/composition/app_root.tscn", "cena principal = raiz do DEV-007")
+	t.is_true(FileAccess.file_exists("res://ui/boot/boot.tscn"), "cena de diagnóstico DEV-001 preservada")
 	var cfg := ConfigFile.new()
 	cfg.load("res://export_presets.cfg")
 	for section in ["preset.0", "preset.1"]:

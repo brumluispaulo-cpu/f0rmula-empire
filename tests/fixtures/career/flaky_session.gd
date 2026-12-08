@@ -13,6 +13,9 @@ var failing_queries: Array[String] = []
 var stale_state: Variant = null
 ## Depois de um comando deste tipo ser aceito, passa a falhar todas as consultas.
 var fail_queries_after: String = ""
+## DEV-007 C04: >= 0 permite essa quantidade de leituras de get_state e
+## depois falha as seguintes (leitura boa seguida de leitura falha).
+var state_reads_before_failure := -1
 var executed: Dictionary = {}
 var _fail_all := false
 
@@ -23,6 +26,7 @@ func _init(session: RefCounted) -> void:
 
 func heal() -> void:
 	failing_queries.clear()
+	state_reads_before_failure = -1
 	stale_state = null
 	fail_queries_after = ""
 	_fail_all = false
@@ -38,6 +42,10 @@ func execute(command) -> Result:
 
 
 func query(q) -> Result:
+	if q.type == "career:get_state" and state_reads_before_failure >= 0:
+		if state_reads_before_failure == 0:
+			return Result.failure(Result.INTERNAL_ERROR, {"reason": "probe_query_failure"})
+		state_reads_before_failure -= 1
 	if _fail_all or failing_queries.has(q.type):
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "probe_query_failure"})
 	if q.type == "career:get_state" and stale_state != null:

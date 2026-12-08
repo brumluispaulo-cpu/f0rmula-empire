@@ -1,9 +1,14 @@
 extends SceneTree
-## Smoke test headless do DEV-001 (sem plugins externos).
+## Smoke test headless do DEV-001 (sem plugins externos), ampliado no DEV-007:
+## a cena principal passa a ser o controlador raiz real (menu); a cena de
+## diagnóstico do DEV-001 continua verificada explicitamente, com as mesmas
+## 12 verificações (7 de configuração + 5 de abertura/estado), e o novo boot
+## real ganha as suas.
 ## Uso: godot --headless --path . --script res://tests/smoke/bootstrap_test.gd
 ## Código de saída: 0 = sucesso, 1 = falha.
 
-const MAIN_SCENE := "res://ui/boot/boot.tscn"
+const MAIN_SCENE := "res://ui/composition/app_root.tscn"
+const DIAGNOSTIC_SCENE := "res://ui/boot/boot.tscn"
 const EXPECTED_STATUS := "Fórmula 1000 — DEV-001 / Fundação em desenvolvimento"
 
 var _failures: Array[String] = []
@@ -12,7 +17,8 @@ var _failures: Array[String] = []
 func _initialize() -> void:
 	print("[smoke] Godot ", Engine.get_version_info().string)
 	_check_project_settings()
-	await _check_main_scene()
+	await _check_diagnostic_scene()
+	await _check_real_boot()
 	_finish()
 
 
@@ -43,8 +49,8 @@ func _check_project_settings() -> void:
 			"viewport base = 1280x720")
 
 
-func _check_main_scene() -> void:
-	var packed := load(MAIN_SCENE) as PackedScene
+func _check_diagnostic_scene() -> void:
+	var packed := load(DIAGNOSTIC_SCENE) as PackedScene
 	_check(packed != null, "cena raiz carrega")
 	if packed == null:
 		return
@@ -60,6 +66,29 @@ func _check_main_scene() -> void:
 		var text: String = instance.get_status_text()
 		_check(text == EXPECTED_STATUS, "texto de estado = \"%s\" (obtido: \"%s\")" % [EXPECTED_STATUS, text])
 	instance.queue_free()
+	await process_frame
+
+
+## Boot real (DEV-007): a cena principal abre no menu, sem sessão, sem criar
+## carreira automaticamente e com as seis opções na ordem do GDD.
+func _check_real_boot() -> void:
+	var packed := load(MAIN_SCENE) as PackedScene
+	_check(packed != null, "boot real: cena principal carrega")
+	if packed == null:
+		return
+	var app := packed.instantiate()
+	_check(app is Control, "boot real: instancia como Control")
+	root.add_child(app)
+	await process_frame
+	await process_frame
+	_check(app.call("current_route_id") == "main_menu", "boot real: abre no menu principal")
+	_check(app.get("session") == null, "boot real: nenhuma carreira criada na abertura")
+	var menu: Variant = app.get("screen")
+	var ids: Array = (menu.get("buttons") as Dictionary).keys() if menu != null else []
+	_check(ids == ["continue", "new", "load", "settings", "tutorial", "credits"], "boot real: seis opções na ordem (%s)" % [ids])
+	_check(menu != null and not menu.call("is_enabled", "continue") and menu.call("is_enabled", "new"),
+			"boot real: Continuar bloqueado e Nova carreira disponível")
+	app.queue_free()
 	await process_frame
 
 
