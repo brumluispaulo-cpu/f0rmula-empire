@@ -46,14 +46,14 @@ const MIME := "application/zip"
 ## Monta num arquivo ".parcial", confere cada etapa (inclusive o fechamento) e
 ## relê o resultado; só então substitui o relatório anterior. Em qualquer
 ## falha, o parcial é descartado e o último relatório íntegro é preservado.
-static func build_zip(store, device: Dictionary) -> Dictionary:
+## `name_base`: só para testes (nome fixo, para provocar colisão).
+static func build_zip(store, device: Dictionary, name_base := "") -> Dictionary:
 	var export_dir: String = store.dir.path_join(store.EXPORT_DIR)
 	if DirAccess.make_dir_recursive_absolute(export_dir) != OK:
 		return {"ok": false, "erro": "pasta de exportação indisponível"}
 	var data: Dictionary = store.read_events()
 	var events: Array = data["eventos"]
 	var stamp := Time.get_datetime_string_from_system(true).replace(":", "").replace("-", "")
-	var path := export_dir.path_join("diagnostico-tec002-%s.zip" % stamp)
 	var partial := export_dir.path_join("relatorio" + store.PARTIAL_SUFFIX)
 	if FileAccess.file_exists(partial) and not store._remove(partial):
 		return {"ok": false, "erro": "relatório parcial anterior não removido"}
@@ -61,26 +61,39 @@ static func build_zip(store, device: Dictionary) -> Dictionary:
 		"LEIAME.txt": README,
 		"resumo.txt": summary_text(store, device, events, data["linhas_invalidas"]),
 		"dispositivo.json": JSON.stringify(device, "  "),
-		"eventos.json": JSON.stringify({"abertura_atual": store.launch_number, "abertura_anterior": store.previous_launch,
-				"linhas_invalidas": data["linhas_invalidas"], "eventos": events}, "  "),
+		"eventos.json": JSON.stringify({"esquema": store.SCHEMA, "abertura_atual": store.launch_number,
+				"abertura_anterior": store.previous_launch, "linhas_invalidas": data["linhas_invalidas"],
+				"linhas_de_outro_esquema": data["linhas_de_outro_esquema"], "eventos": events}, "  "),
 		"eventos.txt": events_text(events),
 	}
 	var err := _write_zip(partial, contents)
 	if err.is_empty():
 		err = _check_zip(partial, contents)
-	if err.is_empty():
-		for old in store.export_files():
-			if old != path and not store._remove(old):
-				err = "relatório anterior não removido"
-				break
-	if err.is_empty() and DirAccess.rename_absolute(partial, path) != OK:
-		err = "não foi possível concluir o ZIP"
+	# Publica o novo ANTES de remover o anterior (C05): nome livre, sem colisão.
+	var path := _free_name(export_dir, name_base if not name_base.is_empty() else "diagnostico-tec002-%s" % stamp)
+	if err.is_empty() and (path.is_empty() or DirAccess.rename_absolute(partial, path) != OK):
+		err = "não foi possível publicar o ZIP"
 	if not err.is_empty():
 		store._remove(partial)
-		return {"ok": false, "erro": err}
+		return {"ok": false, "erro": err}  # o último relatório íntegro continua lá
+	var warning := ""
+	for old in store.export_files():
+		if old != path and not store._remove(old):
+			warning = "relatório anterior não removido"
 	var f := FileAccess.open(path, FileAccess.READ)
 	var size := f.get_length() if f != null else 0
-	return {"ok": size > 0, "caminho": path, "bytes": size, "eventos": events.size(), "erro": "" if size > 0 else "ZIP vazio"}
+	return {"ok": size > 0, "caminho": path, "bytes": size, "eventos": events.size(),
+			"erro": "" if size > 0 else "ZIP vazio", "aviso": warning}
+
+
+## Caminho ainda inexistente para o relatório (sufixo -2, -3... se o nome já existe).
+static func _free_name(export_dir: String, base: String) -> String:
+	for n in 100:
+		var name := base + (".zip" if n == 0 else "-%d.zip" % (n + 1))
+		var p := export_dir.path_join(name)
+		if not FileAccess.file_exists(p) and not DirAccess.dir_exists_absolute(p):
+			return p
+	return ""
 
 
 static func _write_zip(path: String, contents: Dictionary) -> String:
@@ -113,16 +126,16 @@ static func _check_zip(path: String, contents: Dictionary) -> String:
 static func summary_text(store, device: Dictionary, events: Array, invalid: int) -> String:
 	var counts := {}
 	var fps: Array = []
-	var mem_peak := 0.0
-	var rss_peak := 0.0
+	var mem_peak := -1.0
+	var rss_peak := -1.0  # -1: indisponível (distinto de zero, C03)
 	for ev: Dictionary in events:
 		var k := str(ev.get("tipo", "?"))
 		counts[k] = int(counts.get(k, 0)) + 1
 		if k == "metricas":
 			var d: Dictionary = ev.get("dados", {})
 			fps.append(float(d.get("fps", 0)))
-			mem_peak = maxf(mem_peak, float(d.get("memoria_godot_estatica_pico_mb", 0)))
-			rss_peak = maxf(rss_peak, float(d.get("memoria_processo_pico_mb", 0)))
+			mem_peak = maxf(mem_peak, float(d.get("memoria_godot_estatica_pico_mb", -1)))
+			rss_peak = maxf(rss_peak, float(d.get("memoria_processo_pico_mb", -1)))
 	var lines: Array[String] = ["RESUMO DO DIAGNÓSTICO — prévia TEC-002.1", ""]
 	lines.append("Aparelho: %s, %s %s, %s núcleos, %s MB de RAM" % [device.get("modelo", "?"), device.get("sistema", "?"),
 			device.get("versao_sistema", "?"), device.get("nucleos", "?"), device.get("memoria_fisica_mb", "?")])
@@ -154,12 +167,17 @@ static func summary_text(store, device: Dictionary, events: Array, invalid: int)
 	if not fps.is_empty():
 		lines.append("FPS (amostras de %d s): mín %.1f, média %.1f, máx %.1f" % [10, fps.min(),
 				fps.reduce(func(a, b): return a + b, 0.0) / fps.size(), fps.max()])
-		lines.append("Memória: pico da RAM do processo %.1f MB; pico da memória estática do Godot %.1f MB" % [rss_peak, mem_peak])
+		lines.append("Memória: pico da RAM do processo %s; pico da memória estática do Godot %s" % [_mb(rss_peak), _mb(mem_peak)])
 	lines.append("Armazenamento: %d de %d bytes" % [store.total_bytes(), store.capacity_bytes()])
 	return "\n".join(lines) + "\n"
 
 
 ## Interpretação da abertura anterior sem encerramento normal.
+## Valor em MB ou "indisponível" (negativo = não medido; nunca mostrado como zero).
+static func _mb(v: float) -> String:
+	return "indisponível" if v < 0.0 else "%.1f MB" % v
+
+
 static func classify(prev: Dictionary) -> String:
 	if str(prev.get("ultimo_ciclo", "")) in ["pausa", "foco_perdido"]:
 		return "Provável encerramento pelo Android com o app em segundo plano (pode ser normal)."

@@ -10,8 +10,16 @@ extends RefCounted
 ## `estado.json` guarda o contador de aberturas e se a última terminou de
 ## forma limpa, para detectar fechamento inesperado na abertura seguinte.
 ## Seguro para várias threads (Mutex recursivo do Godot).
+##
+## Esquema (C04): pasta própria por versão do esquema e campo "esquema" em
+## cada linha e no estado. Registros de versões anteriores (gravados antes das
+## listas fechadas) NUNCA são lidos nem exportados: ficam fora da pasta atual,
+## são só contados e são apagados pela limpeza.
 
-const DEFAULT_DIR := "user://tec002_diagnostico"
+const SCHEMA := 2
+const DEFAULT_DIR := "user://tec002_diagnostico_v2"
+## Pastas de esquemas anteriores (TEC-002.1 até a rodada 1 da auditoria).
+const LEGACY_DIRS: Array[String] = ["user://tec002_diagnostico"]
 const MAX_FILE_BYTES := 256 * 1024
 const MAX_FILES := 4
 const MAX_LINE_BYTES := 2048
@@ -32,6 +40,9 @@ var launch_number := 0
 ## {"abertura": n, "encerramento_limpo": bool, "ultimo_ciclo": "...", "utc": "..."}.
 var previous_launch: Dictionary = {}
 var error := ""
+var legacy_dirs: Array[String] = LEGACY_DIRS.duplicate()
+## Linhas da pasta atual sem o esquema atual: ignoradas e só contadas.
+var foreign_lines := 0
 
 var _file: FileAccess = null
 var _file_index := 0
@@ -81,7 +92,7 @@ func append(kind: String, data: Dictionary = {}) -> void:
 	_writing = true
 	if enabled:
 		_seq += 1
-		var ev := {"seq": _seq, "abertura": launch_number, "t_ms": Time.get_ticks_msec(),
+		var ev := {"esquema": SCHEMA, "seq": _seq, "abertura": launch_number, "t_ms": Time.get_ticks_msec(),
 				"utc": Time.get_datetime_string_from_system(true), "tipo": kind, "dados": data}
 		var line := JSON.stringify(ev)
 		if line.to_utf8_buffer().size() > MAX_LINE_BYTES:
@@ -106,7 +117,7 @@ func mark_lifecycle(event_name: String, clean_exit: bool) -> void:
 	var path := dir.path_join(STATE_FILE)
 	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
-	var ok := f != null and f.store_string(JSON.stringify({"abertura": launch_number, "encerramento_limpo": clean_exit,
+	var ok := f != null and f.store_string(JSON.stringify({"esquema": SCHEMA, "abertura": launch_number, "encerramento_limpo": clean_exit,
 			"ultimo_ciclo": event_name, "utc": Time.get_datetime_string_from_system(true)}))
 	if f != null:
 		f.flush()
@@ -121,34 +132,99 @@ func close() -> void:
 	if enabled:
 		append("fim", {"motivo": "encerramento normal"})
 		mark_lifecycle("fim", true)
-		_file.close()
+		if _file != null:  # a gravação de "fim" pode ter parado o registro (C05)
+			_file.close()
 		_file = null
 		enabled = false
 	_mutex.unlock()
 
 
-## Apaga todos os eventos e exportações e recomeça o registro desta abertura.
-## Devolve false se algum arquivo não pôde ser apagado (motivo em `error`).
+## Apaga eventos, exportações (inclusive parciais) e registros de esquemas
+## anteriores, e recomeça o registro desta abertura. Devolve true só se tudo
+## foi apagado E o registro reabriu; senão false, com o motivo em `error`.
+## Com falha de exclusão, não cria arquivo novo acima do limite (C05).
 func clear() -> bool:
 	_mutex.lock()
 	if _file != null:
 		_file.close()
 		_file = null
 	var failed := 0
-	for f in event_files() + export_files():
+	for f in event_files() + _export_dir_files():
 		if not _remove(f):
 			failed += 1
+	if not clear_legacy():
+		failed += 1
 	var left := event_files()
 	_file_index = 1 if left.is_empty() else _index_of(left[-1]) + 1
 	_seq = 0
 	previous_launch = {}
-	error = "" if failed == 0 else "%d arquivo(s) não apagado(s)" % failed
-	if _open_current():
+	error = "" if failed == 0 else "%d item(ns) não apagado(s)" % failed
+	var reopened := false
+	if left.size() >= max_files:
+		enabled = false
+		error += "; registro parado para não passar do limite"
+	elif _open_current():
 		enabled = true
+		reopened = true
 		append("registros_limpos", {"pelo_jogador": true, "falhas": failed})
 		mark_lifecycle("registros_limpos", false)
+	elif error.is_empty():
+		error = "registro não reaberto após a limpeza"
 	_mutex.unlock()
-	return failed == 0
+	return failed == 0 and reopened
+
+
+## Bytes de registros de esquemas anteriores ainda no aparelho (não exportados).
+func legacy_bytes() -> int:
+	var total := 0
+	for d in legacy_dirs:
+		total += _dir_bytes(d)
+	return total
+
+
+## Apaga as pastas de esquemas anteriores. Verdadeiro se não restou nenhuma.
+func clear_legacy() -> bool:
+	var ok := true
+	for d in legacy_dirs:
+		if DirAccess.dir_exists_absolute(d) and not _remove_tree(d):
+			ok = false
+	return ok
+
+
+func _dir_bytes(path: String) -> int:
+	var d := DirAccess.open(path)
+	if d == null:
+		return 0
+	var total := 0
+	for sub in d.get_directories():
+		total += _dir_bytes(path.path_join(sub))
+	for f in d.get_files():
+		var h := FileAccess.open(path.path_join(f), FileAccess.READ)
+		if h != null:
+			total += h.get_length()
+	return total
+
+
+func _remove_tree(path: String) -> bool:
+	var d := DirAccess.open(path)
+	if d == null:
+		return not DirAccess.dir_exists_absolute(path)
+	var ok := true
+	for sub in d.get_directories():
+		ok = _remove_tree(path.path_join(sub)) and ok
+	for f in d.get_files():
+		ok = _remove(path.path_join(f)) and ok
+	return DirAccess.remove_absolute(path) == OK and ok
+
+
+## Todos os arquivos da pasta de exportação, inclusive parciais.
+func _export_dir_files() -> Array[String]:
+	var out: Array[String] = []
+	var d := DirAccess.open(dir.path_join(EXPORT_DIR))
+	if d != null:
+		for f in d.get_files():
+			out.append(dir.path_join(EXPORT_DIR).path_join(f))
+	return out
 
 
 ## Remoção de arquivo (ponto de substituição nos testes). Verdadeiro se o
@@ -202,6 +278,7 @@ func read_events() -> Dictionary:
 		_file.flush()
 	var events: Array = []
 	var corrupted := 0
+	var foreign := 0
 	for f in event_files():
 		var h := FileAccess.open(f, FileAccess.READ)
 		if h == null:
@@ -211,12 +288,15 @@ func read_events() -> Dictionary:
 			if line.strip_edges().is_empty():
 				continue
 			var json := JSON.new()  # parse() de instância: linha inválida não gera erro no motor
-			if json.parse(line) == OK and typeof(json.data) == TYPE_DICTIONARY:
-				events.append(json.data)
-			else:
+			if json.parse(line) != OK or typeof(json.data) != TYPE_DICTIONARY:
 				corrupted += 1
+			elif int((json.data as Dictionary).get("esquema", 0)) != SCHEMA:
+				foreign += 1  # linha de outro esquema: nunca lida nem exportada
+			else:
+				events.append(json.data)
+	foreign_lines = foreign
 	_mutex.unlock()
-	return {"eventos": events, "linhas_invalidas": corrupted}
+	return {"eventos": events, "linhas_invalidas": corrupted, "linhas_de_outro_esquema": foreign}
 
 
 func _read_state() -> Dictionary:
@@ -225,7 +305,9 @@ func _read_state() -> Dictionary:
 		return {}
 	var json := JSON.new()
 	if json.parse(FileAccess.get_file_as_string(path)) == OK and typeof(json.data) == TYPE_DICTIONARY:
-		return json.data
+		if int((json.data as Dictionary).get("esquema", 0)) == SCHEMA:
+			return json.data
+		return {}  # estado de outro esquema: ignorado
 	return {"abertura": 0, "encerramento_limpo": false, "ultimo_ciclo": "estado ilegível"}
 
 

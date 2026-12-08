@@ -54,9 +54,20 @@ const KNOWN_CODES: Array[String] = [
 	"unknown_query", "unknown_reference", "unknown_rounding", "unknown_schema_version",
 	"unsupported_catalog_version", "unsupported_rng_algorithm", "unsupported_rng_schema_version",
 	"unsupported_schema_version", "v1_name_incompatible", "validator_malformed_result",
+	# DEV-007 (navegação e painel inicial): preparados para a próxima prévia
+	"career_not_created", "route", "route_unavailable", "state_unreadable", "navigation_in_progress",
+	"unknown_route", "same_route", "transition_not_allowed",
 	# campos do rascunho
 	"name", "primaryColor", "secondaryColor", "countryId", "symbolId", "liveryId", "investorId", "researchCenterIds",
 ]
+## Tipos de comando e consulta da sessão de carreira (DEV-006 e DEV-007).
+## Sincronia com core/ conferida por teste; tipo fora da lista não é gravado.
+const KNOWN_TYPES: Array[String] = ["career:set_draft", "career:clear_draft", "career:confirm_creation",
+		"career:get_creation_options", "career:get_creation_quote", "career:get_state", "career:get_overview"]
+## Rotas do roteador do DEV-007 (AppRouter.IDS).
+const KNOWN_ROUTES: Array[String] = ["main_menu", "team_creation", "manager_home", "credits"]
+const TYPE_OMITTED := "[tipo não catalogado]"
+const ENGINE_SOURCE := "[motor]"
 ## Categorias das mensagens do motor (o texto em si nunca é gravado).
 const ENGINE_CATEGORIES := [
 	["acesso_invalido", ["Invalid access", "Invalid get index", "Invalid set index", "Invalid named index"]],
@@ -76,7 +87,6 @@ const ENGINE_CATEGORIES := [
 var _known_labels: Dictionary = {}
 
 static var _id_re: RegEx = null
-static var _key_re: RegEx = null
 static var _ident_re: RegEx = null
 static var _res_re: RegEx = null
 static var _src_re: RegEx = null
@@ -89,11 +99,6 @@ static func _re(cache: RegEx, pattern: String) -> RegEx:
 static func _id_pattern() -> RegEx:
 	_id_re = _re(_id_re, "^[a-z][a-z0-9_]*:[a-z0-9_.\\-]{1,60}$")
 	return _id_re
-
-
-static func _key_pattern() -> RegEx:
-	_key_re = _re(_key_re, "^[A-Za-z]{1,40}$")
-	return _key_re
 
 
 ## Registra textos da interface como conhecidos (tabela de textos, nomes dos
@@ -130,9 +135,14 @@ static func safe_id(v: Variant) -> Variant:
 	return OMITTED
 
 
-## Tipo de comando ou consulta (constantes do código, "career:set_draft").
+## Tipo de comando ou consulta: só os da lista fechada.
 static func safe_type(v: Variant) -> String:
-	return str(safe_id(v))
+	return v if typeof(v) == TYPE_STRING and KNOWN_TYPES.has(v) else TYPE_OMITTED
+
+
+## Rota do roteador: só as da lista fechada.
+static func safe_route(v: Variant) -> String:
+	return v if typeof(v) == TYPE_STRING and KNOWN_ROUTES.has(v) else OMITTED
 
 
 ## Código da lista fechada; qualquer outro valor é omitido.
@@ -142,21 +152,28 @@ static func safe_code(v: Variant) -> String:
 	return CODE_OMITTED
 
 
-## Nome de função (identificador GDScript ou do motor, como "Object::emit_signalp").
-static func safe_ident(v: String) -> String:
-	_ident_re = _re(_ident_re, "^[A-Za-z_<][A-Za-z0-9_:<> ]{0,80}$")
-	return v if _ident_re.search(v) != null else OMITTED
-
-
-## Caminho gravável: res:// do projeto ou fonte do motor (ex.: "core/object/object.cpp").
+## Caminho gravável (C04): só um script res:// que EXISTE no projeto, sem "..".
+## Fontes do motor viram ENGINE_SOURCE; qualquer outro caminho é omitido.
+## O padrão sozinho não prova a origem: a existência do recurso, sim.
 static func safe_path(v: String) -> String:
-	_res_re = _re(_res_re, "^res://[A-Za-z0-9_./\\-]{1,200}$")
+	_res_re = _re(_res_re, "^res://[A-Za-z0-9_./\\-]{1,200}\\.(gd|tscn|tres|gdshader)$")
 	_src_re = _re(_src_re, "^[a-z_]+(/[A-Za-z0-9_.\\-]+){1,8}\\.(cpp|h|inc|glsl)$")
 	if v.contains(".."):
 		return OMITTED
-	if _res_re.search(v) != null or _src_re.search(v) != null:
+	if _res_re.search(v) != null and ResourceLoader.exists(v):
 		return v
+	if _src_re.search(v) != null:
+		return ENGINE_SOURCE
 	return OMITTED
+
+
+## Nome de função: só quando o caminho é um script confiável do projeto
+## (safe_path devolveu o próprio caminho) e o nome é um identificador GDScript.
+static func safe_ident(v: String, trusted_path: String) -> String:
+	if not trusted_path.begins_with("res://"):
+		return OMITTED
+	_ident_re = _re(_ident_re, "^[A-Za-z_][A-Za-z0-9_]{0,80}$")
+	return v if _ident_re.search(v) != null else OMITTED
 
 
 ## Categoria de uma mensagem do motor; o texto nunca é devolvido.
@@ -172,8 +189,9 @@ static func engine_category(text: String) -> String:
 ## comando (só então um ID de seleção é gravado; o domínio confere o catálogo).
 func describe_patch(patch: Dictionary, accepted: bool) -> Dictionary:
 	var out := {}
+	var unknown := 0
 	for k: Variant in patch:
-		var key := str(k) if typeof(k) == TYPE_STRING and _key_pattern().search(k) != null else "[chave]"
+		var key := str(k) if typeof(k) == TYPE_STRING else ""
 		var v: Variant = patch[k]
 		if FREE_TEXT_KEYS.has(key):
 			if typeof(v) == TYPE_STRING:
@@ -188,7 +206,9 @@ func describe_patch(patch: Dictionary, accepted: bool) -> Dictionary:
 			else:
 				out[key] = safe_id(v)
 		else:
-			out[key] = "[não registrado]"
+			unknown += 1  # chave fora da lista: nem a chave nem o valor são gravados
+	if unknown > 0:
+		out["chaves_nao_catalogadas"] = unknown
 	return out
 
 

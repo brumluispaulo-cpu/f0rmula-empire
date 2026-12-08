@@ -13,7 +13,7 @@ const Report := preload("res://preview/tec002_dev006/diagnostics/diag_report.gd"
 const TITLE := "Diagnóstico local (versão de teste)"
 const NOTE := "Registra navegação, toques, operações, erros, desempenho e dados técnicos do aparelho, só neste aparelho e só o que está nas listas fechadas do jogo: textos digitados, mensagens de erro, identificadores do aparelho e dados pessoais ficam de fora. Nada é enviado sozinho: o relatório só sai quando você toca em Compartilhar."
 const CLEAR_TITLE := "Limpar os registros de diagnóstico?"
-const CLEAR_MESSAGE := "Todos os eventos e relatórios gerados neste aparelho serão apagados. Isso não afeta a prévia nem a equipe em criação."
+const CLEAR_MESSAGE := "Todos os eventos e relatórios gerados neste aparelho serão apagados, inclusive os de versões anteriores da prévia. Isso não afeta a prévia nem a equipe em criação."
 
 var diagnostics = null  # diagnostics.gd
 var safe_margin: MarginContainer
@@ -134,6 +134,8 @@ func refresh_status() -> void:
 			s["bytes"] / 1024.0, s["capacidade"] / 1024.0, prev_text]
 	if not str(s.get("erro", "")).is_empty():
 		status_label.text += " Registro interrompido: %s." % s["erro"]
+	if int(s.get("legado_bytes", 0)) > 0:
+		status_label.text += " Há %.1f KB de registros da versão anterior: não entram no relatório e são apagados em \"Limpar registros\"." % (int(s["legado_bytes"]) / 1024.0)
 	if not str(s.get("erro_estado", "")).is_empty():
 		status_label.text += " Atenção: %s." % s["erro_estado"]
 

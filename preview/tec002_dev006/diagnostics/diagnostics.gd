@@ -27,7 +27,9 @@ const HITCH_MS := 250.0
 ## da tabela de textos e dos catálogos). Sincronia conferida por teste.
 const FIXED_LABELS: Array[String] = ["Reiniciar prévia", "Diagnóstico", "Reiniciar a prévia?", "Descartar e reiniciar",
 		"Cancelar", "Compartilhar relatório (ZIP)", "Limpar registros", "Fechar", "Limpar os registros de diagnóstico?"]
-const ScreenText := preload("res://ui/screens/team_creation/team_creation_text.gd")
+## Tabelas de textos da interface (rótulos conhecidos). Carregadas só se
+## existirem: a do DEV-007 (app_text.gd) entra sem mudar este código.
+const TEXT_SOURCES: Array[String] = ["res://ui/screens/team_creation/team_creation_text.gd", "res://ui/screens/app_text.gd"]
 
 var store = Store.new()
 var privacy = Privacy.new()
@@ -50,6 +52,7 @@ var _taps := 0
 var _last_hitch_ms := 0
 var _field_edits: Dictionary = {}
 var _tree: SceneTree = null
+var _last_route := ""
 
 
 ## Verdadeiro só no APK experimental de teste.
@@ -62,7 +65,8 @@ func start(dir: String, preview_root: Node) -> bool:
 	preview = preview_root
 	if not store.open(dir):
 		return false
-	privacy.add_known_labels(ScreenText.TEXT.values())
+	for src in TEXT_SOURCES:
+		privacy.add_known_labels(_text_table(src))
 	privacy.add_known_labels(FIXED_LABELS)
 	logger.setup(store, privacy)
 	OS.add_logger(logger)
@@ -124,7 +128,7 @@ func status() -> Dictionary:
 	return {"eventos": (data["eventos"] as Array).size(), "bytes": store.total_bytes(), "capacidade": store.capacity_bytes(),
 			"abertura": store.launch_number, "anterior": store.previous_launch,
 			"erro": "" if store.enabled else store.error,
-			"erro_estado": store.state_error}
+			"erro_estado": store.state_error, "legado_bytes": store.legacy_bytes()}
 
 
 # --- coleta ---------------------------------------------------------------------
@@ -150,7 +154,16 @@ func _process(delta: float) -> void:
 
 
 func _watch_screen() -> void:
-	var screen: Node = preview.get("screen") if preview != null else null
+	if preview == null:
+		return
+	var screen: Node = preview.get("screen")
+	# DEV-007: um AppRoot (a própria prévia ou a tela montada nela) expõe a
+	# rota atual e a tela que ele montou. Observado sem alterar o AppRoot.
+	for host: Object in [preview, screen]:
+		if host != null and host.has_method("current_route_id"):
+			_watch_route(host)
+			if host != preview:
+				screen = host.get("screen")
 	if screen == null:
 		return
 	if screen != _last_screen:
@@ -158,25 +171,57 @@ func _watch_screen() -> void:
 		_last_step = -1
 		_dialog_open = false
 		_refresh_failed = false
+		record("tela", {"tela": _screen_id(screen)})
+		_learn_catalog_labels(screen.get("options") if "options" in screen else null)
 		if screen.has_signal("team_created"):
 			screen.team_created.connect(func(_s): record("equipe_criada", {}))
-	var step: int = int(screen.get("step"))
-	if step != _last_step:
-		_learn_catalog_labels(screen.get("options"))
-		record("navegacao", {"de": _step_name(_last_step), "para": _step_name(step)})
-		_last_step = step
-	var dialog: Node = screen.get("dialog")
+	# Telas sem etapas, diálogo ou falha de atualização (menu, créditos,
+	# painel do DEV-007) simplesmente não geram esses eventos.
+	if "step" in screen and typeof(screen.get("step")) == TYPE_INT:
+		var step: int = screen.get("step")
+		if step != _last_step:
+			_learn_catalog_labels(screen.get("options") if "options" in screen else null)
+			record("navegacao", {"de": _step_name(_last_step), "para": _step_name(step)})
+			_last_step = step
+	var dialog: Node = screen.get("dialog") if "dialog" in screen else null
 	var open: bool = dialog != null and dialog.has_method("is_open") and dialog.is_open()
 	if open != _dialog_open:
 		_dialog_open = open
 		var title := ""
-		if open and dialog.get("title_label") != null:
+		if open and "title_label" in dialog and dialog.get("title_label") != null:
 			title = privacy.label(str(dialog.title_label.text))
 		record("dialogo", {"aberto": open, "titulo": title})
-	var failed := bool(screen.get("refresh_failed"))
+	var failed: bool = "refresh_failed" in screen and screen.get("refresh_failed") == true
 	if failed != _refresh_failed:
 		_refresh_failed = failed
 		record("erro_tela" if failed else "tela_recuperada", {"motivo": "refresh_failed" if failed else "releitura ok"})
+
+
+func _watch_route(host: Object) -> void:
+	var route: String = privacy.safe_route(str(host.call("current_route_id")))
+	if route != _last_route:
+		record("rota", {"de": _last_route if not _last_route.is_empty() else "-", "para": route})
+		_last_route = route
+
+
+## Identificação da tela: nome do script de um arquivo que existe no projeto.
+func _screen_id(screen: Node) -> String:
+	var sc: Script = screen.get_script()
+	if sc == null:
+		return screen.get_class()
+	var path: String = privacy.safe_path(sc.resource_path)
+	return path.get_file().get_basename() if path.begins_with("res://") else Privacy.OMITTED
+
+
+## Valores de uma tabela TEXT, se o script existir; senão nada.
+static func _text_table(path: String) -> Array:
+	if not ResourceLoader.exists(path):
+		return []
+	var sc := load(path) as Script
+	if sc == null:
+		return []
+	var table: Variant = sc.get_script_constant_map().get("TEXT")
+	return (table as Dictionary).values() if typeof(table) == TYPE_DICTIONARY else []
 
 
 ## Nomes dos itens dos catálogos exibidos na tela (namePtBr): textos do jogo,

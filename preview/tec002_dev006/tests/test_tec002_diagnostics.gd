@@ -25,6 +25,7 @@ const Report := preload("res://preview/tec002_dev006/diagnostics/diag_report.gd"
 const DIAG_DIR := "res://preview/tec002_dev006/diagnostics"
 const ROOT := "user://tec002_diag_testes"
 const SECRET_NAME := "Zebra Secreta Kq7319"
+const THREAD_PATH := "res://preview/tec002_dev006/diagnostics/diag_store.gd"
 const SECRET_COLORS := ["#13579B", "#2468AC"]
 
 
@@ -231,7 +232,7 @@ func test_logger_captures_warnings_and_exceptions(t) -> void:
 	# digitado, nas mensagens do motor. Nada disso pode aparecer em arquivo algum.
 	var sentinels := [SECRET_NAME, "Zé", "/home/fulano/segredo.txt", "senha=Kq7319", "token_ABC123xyz"]
 	push_warning("aviso de teste com " + " ".join(sentinels))
-	d.logger._log_error("_on_x", "res://exemplo.gd", 42, "Invalid access to " + sentinels[2], "detalhe " + " ".join(sentinels),
+	d.logger._log_error("_on_x", "res://preview/tec002_dev006/preview_main.gd", 42, "Invalid access to " + sentinels[2], "detalhe " + " ".join(sentinels),
 			false, Logger.ERROR_TYPE_SCRIPT, [] as Array[ScriptBacktrace])
 	d.logger._log_error("f", "/home/fulano/projeto/x.gd", 7, sentinels[3], "", false, Logger.ERROR_TYPE_ERROR, [] as Array[ScriptBacktrace])
 	var ev := _events(dir)
@@ -240,7 +241,8 @@ func test_logger_captures_warnings_and_exceptions(t) -> void:
 	var exc := _of(ev, "excecao")
 	t.eq(exc.size(), 1, "exceção de script registrada")
 	t.eq(int(exc[0]["dados"]["linha"]), 42, "linha da exceção")
-	t.eq(exc[0]["dados"]["arquivo"], "res://exemplo.gd", "caminho res:// validado é mantido")
+	t.eq(exc[0]["dados"]["arquivo"], "res://preview/tec002_dev006/preview_main.gd", "script existente do projeto é mantido")
+	t.eq(exc[0]["dados"]["funcao"], "_on_x", "função de script confiável mantida")
 	t.eq(exc[0]["dados"]["categoria"], "acesso_invalido", "categoria da lista fechada")
 	t.is_false(exc[0]["dados"].has("detalhe") or exc[0]["dados"].has("codigo"), "texto da mensagem nunca gravado")
 	var abs_err := _of(ev, "erro").filter(func(e): return int(e["dados"]["linha"]) == 7)
@@ -288,14 +290,14 @@ func test_logger_captures_warnings_and_exceptions(t) -> void:
 	var worker := Thread.new()
 	worker.start(func():
 		for i in 40:
-			d.logger._log_error("f", "res://thread.gd", i, "erro na thread", "", false, Logger.ERROR_TYPE_ERROR, [] as Array[ScriptBacktrace]))
+			d.logger._log_error("f", THREAD_PATH, i, "erro na thread", "", false, Logger.ERROR_TYPE_ERROR, [] as Array[ScriptBacktrace]))
 	for i in 40:
 		d.store.append("principal", {"i": i})
 	worker.wait_to_finish()
 	var data: Dictionary = d.store.read_events()
 	t.eq(data["linhas_invalidas"], 0, "gravação concorrente sem linhas corrompidas")
 	t.eq(_of(data["eventos"], "principal").size(), 40, "eventos da thread principal completos")
-	t.eq(data["eventos"].filter(func(e): return e["tipo"] == "erro" and str(e["dados"]["arquivo"]) == "res://thread.gd").size(), 40, "erros da outra thread completos")
+	t.eq(data["eventos"].filter(func(e): return e["tipo"] == "erro" and str(e["dados"]["arquivo"]) == THREAD_PATH).size(), 40, "erros da outra thread completos")
 	var logger = d.logger
 	h.dispose()
 	await Harness.tree().process_frame
@@ -449,7 +451,15 @@ func test_session_proxy_is_transparent(t) -> void:
 	t.eq(Privacy.safe_code("colors_low_contrast"), "colors_low_contrast", "código conhecido mantido")
 	t.eq(Privacy.safe_path("/data/user/0/app/files/x.gd"), Privacy.OMITTED, "caminho absoluto omitido")
 	t.eq(Privacy.safe_path("res://../x.gd"), Privacy.OMITTED, "caminho com .. omitido")
-	t.eq(Privacy.safe_path("core/object/object.cpp"), "core/object/object.cpp", "fonte do motor mantida")
+	t.eq(Privacy.safe_path("core/object/object.cpp"), Privacy.ENGINE_SOURCE, "fonte do motor só como [motor]")
+	t.eq(Privacy.safe_path("res://zebra_kq7319.gd"), Privacy.OMITTED, "res:// inexistente omitido: padrão não prova origem (C04)")
+	t.eq(Privacy.safe_ident("Object::emit_signalp", Privacy.ENGINE_SOURCE), Privacy.OMITTED, "função do motor omitida")
+	t.eq(Privacy.safe_ident("zebra_kq", Privacy.OMITTED), Privacy.OMITTED, "função de origem não confiável omitida")
+	# Tipos e chaves só da lista fechada (C04).
+	t.eq(Privacy.safe_type("career:zebra_kq7319"), Privacy.TYPE_OMITTED, "tipo fora da lista omitido")
+	t.eq(Privacy.safe_route("zebra_kq7319"), Privacy.OMITTED, "rota fora da lista omitida")
+	var desc: Dictionary = Privacy.new().describe_patch({"zebraKq": "Kq7319", "countryId": "country:br"}, true)
+	t.eq(desc, {"countryId": "country:br", "chaves_nao_catalogadas": 1}, "chave desconhecida: nem chave nem valor gravados")
 	s.close()
 
 
@@ -518,6 +528,104 @@ func test_storage_failures_are_handled(t) -> void:
 	r.close()
 
 
+## C04: atualização por cima de uma versão anterior. Registros, estado e ZIP
+## do esquema antigo (gravados antes das listas fechadas) nunca entram no
+## relatório novo; são contados e apagados pela limpeza.
+func test_upgrade_never_exports_legacy_records(t) -> void:
+	var legacy := _fresh("legado_v1")
+	var dir := _fresh("atual_v2")
+	var sentinel := "Legado Zebra Kq7319"
+	DirAccess.make_dir_recursive_absolute(legacy.path_join("exportacao"))
+	var f := FileAccess.open(legacy.path_join("eventos-000001.jsonl"), FileAccess.WRITE)
+	f.store_line(JSON.stringify({"seq": 1, "abertura": 3, "tipo": "acao", "dados": {"controle": sentinel}}))
+	f.close()
+	f = FileAccess.open(legacy.path_join("estado.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"abertura": 3, "encerramento_limpo": false, "ultimo_ciclo": sentinel}))
+	f.close()
+	var z := ZIPPacker.new()
+	z.open(legacy.path_join("exportacao/diagnostico-tec002-antigo.zip"))
+	z.start_file("eventos.txt")
+	z.write_file(sentinel.to_utf8_buffer())
+	z.close_file()
+	z.close()
+	# Linha sem esquema dentro da pasta atual (cópia manual, por exemplo): ignorada.
+	DirAccess.make_dir_recursive_absolute(dir)
+	f = FileAccess.open(dir.path_join("eventos-000001.jsonl"), FileAccess.WRITE)
+	f.store_line(JSON.stringify({"seq": 1, "tipo": "acao", "dados": {"controle": sentinel}}))
+	f.close()
+	f = FileAccess.open(dir.path_join("estado.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"abertura": 9, "encerramento_limpo": false, "ultimo_ciclo": sentinel}))
+	f.close()
+	var h = Harness.create(Vector2i(640, 360))
+	var d := Diagnostics.new()
+	d.store.legacy_dirs = [legacy] as Array[String]
+	h.host.add_child(d)
+	t.is_true(d.start(dir, null), "diagnóstico iniciado sobre a instalação anterior")
+	t.eq(d.store.previous_launch, {}, "estado sem o esquema atual ignorado")
+	t.eq(Store.DEFAULT_DIR, "user://tec002_diagnostico_v2", "pasta própria do esquema 2")
+	t.is_true(Store.LEGACY_DIRS.has("user://tec002_diagnostico"), "pasta da versão anterior tratada como legado")
+	var r := d.build_report()
+	t.is_true(r["ok"], "relatório gerado")
+	var zr := ZIPReader.new()
+	zr.open(r["caminho"])
+	var inside := ""
+	for name in zr.get_files():
+		inside += zr.read_file(name).get_string_from_utf8()
+	zr.close()
+	t.is_false(inside.contains("Kq7319"), "nada do legado nem da linha sem esquema no ZIP novo")
+	t.is_true(inside.contains("\"linhas_de_outro_esquema\": 1"), "linha de outro esquema só contada")
+	t.is_true(d.store.legacy_bytes() > 0, "legado detectado e medido")
+	t.is_true(d.status().get("legado_bytes", 0) > 0, "painel informa o legado")
+	t.is_true(d.clear_records(), "limpeza explícita concluída")
+	t.is_false(DirAccess.dir_exists_absolute(legacy), "pasta legada apagada pela limpeza")
+	t.is_false(_all_text(dir).contains("Kq7319"), "nada do legado na pasta atual")
+	h.dispose()
+	await Harness.tree().process_frame
+
+
+## C05: encerramento com falha na última gravação, limpeza sem ultrapassar o
+## limite, parciais apagados e falha de publicação preservando o último ZIP.
+func test_close_clear_and_publish_failures(t) -> void:
+	var dir := _fresh("c05")
+	var r = _store_with_failing_remove()
+	r.legacy_dirs = [] as Array[String]
+	r.max_file_bytes = 1200
+	r.max_files = 1
+	r.open(dir)
+	while r._file.get_length() < r.max_file_bytes - 150:
+		r.append("carga", {"texto": "x".repeat(40)})
+	r.deny = true
+	r.close()  # "fim" provoca rotação que falha: _file nulo, sem erro de script
+	t.is_false(r.enabled, "registro encerrado mesmo com a falha na última gravação")
+	# Limpeza com falha de exclusão: não cria arquivo acima do limite.
+	r.max_files = 1
+	t.is_false(r.clear(), "limpeza com falha não diz que limpou")
+	t.is_true(r.event_files().size() <= 1, "limite de arquivos respeitado após falha (%d)" % r.event_files().size())
+	t.is_false(r.enabled, "registro parado em vez de passar do limite")
+	r.deny = false
+	t.is_true(r.clear(), "limpeza normal")
+	var partial: String = dir.path_join(Store.EXPORT_DIR).path_join("relatorio" + Store.PARTIAL_SUFFIX)
+	DirAccess.make_dir_recursive_absolute(partial.get_base_dir())
+	var pf := FileAccess.open(partial, FileAccess.WRITE)
+	pf.store_string("parcial")
+	pf.close()
+	t.is_true(r.clear(), "limpeza com parcial")
+	t.is_false(FileAccess.file_exists(partial), "parcial apagado pela limpeza")
+	# Publicação: novo publicado antes de remover o anterior; colisão de nome.
+	var first := Report.build_zip(r, {}, "fixo")
+	t.is_true(first["ok"] and first["caminho"].ends_with("fixo.zip"), "primeiro relatório")
+	var second := Report.build_zip(r, {}, "fixo")
+	t.is_true(second["ok"] and second["caminho"].ends_with("fixo-2.zip"), "colisão de nome resolvida: %s" % second.get("caminho"))
+	t.eq(r.export_files(), [second["caminho"]] as Array[String], "anterior removido só depois de publicar o novo")
+	for n in range(1, 101):
+		DirAccess.make_dir_recursive_absolute(dir.path_join(Store.EXPORT_DIR).path_join("bloq" + (".zip" if n == 1 else "-%d.zip" % n)))
+	var failed := Report.build_zip(r, {}, "bloq")
+	t.is_false(failed["ok"], "publicação impossível relatada: %s" % failed.get("erro"))
+	t.eq(r.export_files(), [second["caminho"]] as Array[String], "último relatório íntegro preservado")
+	t.is_false(FileAccess.file_exists(partial), "parcial descartado após a falha")
+	r.close()
+
+
 ## Erro do motor DURANTE o execute (C01): só a categoria entra no registro.
 class FailingSession:
 	extends RefCounted
@@ -558,6 +666,10 @@ func test_known_codes_in_sync(t) -> void:
 				if not Privacy.KNOWN_CODES.has(m.get_string(2)) and not missing.has(m.get_string(2)):
 					missing.append(m.get_string(2))
 	t.eq(missing, [], "códigos ausentes da lista fechada")
+	var tre := RegEx.create_from_string("const (?:CMD|QRY)_[A-Z_]+ *:?= *\"([a-z]+:[a-z_]+)\"")
+	for path in _gd_files("res://core"):
+		for m in tre.search_all(FileAccess.get_file_as_string(path)):
+			t.is_true(Privacy.KNOWN_TYPES.has(m.get_string(1)), "tipo %s na lista fechada" % m.get_string(1))
 	var rc := FileAccess.get_file_as_string("res://core/contracts/result.gd")
 	for m in RegEx.create_from_string("const [A-Z_]+ := \"([A-Z_]+)\"").search_all(rc):
 		t.is_true(Privacy.RESULT_CODES.has(m.get_string(1)), "código de Result %s na lista" % m.get_string(1))
