@@ -18,3 +18,4 @@ Ferramentas de desenvolvimento (fora do APK; nunca referenciadas pelo runtime).
   - Confere versão, 92 registros, tipo `int` e valor do teto de `category:f3000`, as cinco ofertas e a ausência de testes, fixtures, tools e docs.
   - Roda um controle negativo: altera o teto numa cópia e exige a falha esperada.
   - Mostra os logs completos em qualquer falha. Sucesso exige saída 0, a linha final de sucesso e nenhum `SCRIPT ERROR`; cada chamada ao Godot tem limite de tempo (`PCK_STEP_TIMEOUT`, padrão 300 s).
+- `art/validate_art.py` — validação local e somente leitura dos recursos gráficos em `assets/` (TEC-003): nomes, caminhos, PNG, SVG, `MANIFEST.csv` e orçamento opcional. Python 3 com biblioteca padrão, manual e fora do CI. Uso, regras e limites em `art/README.md`.
