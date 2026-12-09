@@ -1,0 +1,72 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+VIS-LAB-001 --capture | gl_compatibility | llvmpipe (LLVM 20.1.2, 256 bits)
+INFO contraste team_symbol:01_lion / teste_vermelho / fundo escuro: { "primary": 16.04 } → ok
+INFO contraste team_symbol:02_eagle / teste_vermelho / fundo escuro: { "primary": 16.04, "secondary": 1.12 } → atenção: secondary < 3:1
+INFO contraste team_symbol:05_bull / teste_vermelho / fundo escuro: { "primary": 16.04 } → ok
+INFO contraste team_symbol:07_checkered_flag / teste_vermelho / fundo escuro: { "primary": 16.04, "secondary": 1.12 } → atenção: secondary < 3:1
+INFO contraste team_symbol:14_twin_peaks / teste_vermelho / fundo escuro: { "primary": 16.04, "secondary": 1.12 } → atenção: secondary < 3:1
+INFO contraste team_symbol:24_dragon / teste_vermelho / fundo escuro: { "primary": 16.04, "secondary": 1.12 } → atenção: secondary < 3:1
+INFO contraste team_symbol:01_lion / teste_vermelho / fundo claro: { "primary": 1.0 } → INVISÍVEL (< 3:1)
+INFO contraste team_symbol:02_eagle / teste_vermelho / fundo claro: { "primary": 1.0, "secondary": 14.27 } → atenção: primary < 3:1
+INFO contraste team_symbol:05_bull / teste_vermelho / fundo claro: { "primary": 1.0 } → INVISÍVEL (< 3:1)
+INFO contraste team_symbol:07_checkered_flag / teste_vermelho / fundo claro: { "primary": 1.0, "secondary": 14.27 } → atenção: primary < 3:1
+INFO contraste team_symbol:14_twin_peaks / teste_vermelho / fundo claro: { "primary": 1.0, "secondary": 14.27 } → atenção: primary < 3:1
+INFO contraste team_symbol:24_dragon / teste_vermelho / fundo claro: { "primary": 1.0, "secondary": 14.27 } → atenção: primary < 3:1
+INFO contraste team_symbol:01_lion / teste_vermelho / fundo medio: { "primary": 3.83 } → ok
+INFO contraste team_symbol:02_eagle / teste_vermelho / fundo medio: { "primary": 3.83, "secondary": 3.72 } → ok
+INFO contraste team_symbol:05_bull / teste_vermelho / fundo medio: { "primary": 3.83 } → ok
+INFO contraste team_symbol:07_checkered_flag / teste_vermelho / fundo medio: { "primary": 3.83, "secondary": 3.72 } → ok
+INFO contraste team_symbol:14_twin_peaks / teste_vermelho / fundo medio: { "primary": 3.83, "secondary": 3.72 } → ok
+INFO contraste team_symbol:24_dragon / teste_vermelho / fundo medio: { "primary": 3.83, "secondary": 3.72 } → ok
+INFO contraste team_symbol:01_lion / teste_amarelo / fundo escuro: { "primary": 1.05 } → INVISÍVEL (< 3:1)
+INFO contraste team_symbol:02_eagle / teste_amarelo / fundo escuro: { "primary": 1.05, "secondary": 10.68 } → atenção: primary < 3:1
+INFO contraste team_symbol:05_bull / teste_amarelo / fundo escuro: { "primary": 1.05 } → INVISÍVEL (< 3:1)
+INFO contraste team_symbol:07_checkered_flag / teste_amarelo / fundo escuro: { "primary": 1.05, "secondary": 10.68 } → atenção: primary < 3:1
+INFO contraste team_symbol:14_twin_peaks / teste_amarelo / fundo escuro: { "primary": 1.05, "secondary": 10.68 } → atenção: primary < 3:1
+INFO contraste team_symbol:24_dragon / teste_amarelo / fundo escuro: { "primary": 1.05, "secondary": 10.68 } → atenção: primary < 3:1
+INFO contraste team_symbol:01_lion / teste_amarelo / fundo claro: { "primary": 16.87 } → ok
+INFO contraste team_symbol:02_eagle / teste_amarelo / fundo claro: { "primary": 16.87, "secondary": 1.5 } → atenção: secondary < 3:1
+INFO contraste team_symbol:05_bull / teste_amarelo / fundo claro: { "primary": 16.87 } → ok
+INFO contraste team_symbol:07_checkered_flag / teste_amarelo / fundo claro: { "primary": 16.87, "secondary": 1.5 } → atenção: secondary < 3:1
+INFO contraste team_symbol:14_twin_peaks / teste_amarelo / fundo claro: { "primary": 16.87, "secondary": 1.5 } → atenção: secondary < 3:1
+INFO contraste team_symbol:24_dragon / teste_amarelo / fundo claro: { "primary": 16.87, "secondary": 1.5 } → atenção: secondary < 3:1
+INFO contraste team_symbol:01_lion / teste_amarelo / fundo medio: { "primary": 4.4 } → ok
+INFO contraste team_symbol:02_eagle / teste_amarelo / fundo medio: { "primary": 4.4, "secondary": 2.55 } → atenção: secondary < 3:1
+INFO contraste team_symbol:05_bull / teste_amarelo / fundo medio: { "primary": 4.4 } → ok
+INFO contraste team_symbol:07_checkered_flag / teste_amarelo / fundo medio: { "primary": 4.4, "secondary": 2.55 } → atenção: secondary < 3:1
+INFO contraste team_symbol:14_twin_peaks / teste_amarelo / fundo medio: { "primary": 4.4, "secondary": 2.55 } → atenção: secondary < 3:1
+INFO contraste team_symbol:24_dragon / teste_amarelo / fundo medio: { "primary": 4.4, "secondary": 2.55 } → atenção: secondary < 3:1
+gravado tests/experiments/vis_customization/evidence/01_simbolos_contraste.png
+INFO legibilidade do número fixture_classico / teste_vermelho / nº 7: 23.6% da área < 3:1
+INFO legibilidade do número fixture_classico / teste_amarelo / nº 14: 58.3% da área < 3:1
+INFO legibilidade do número fixture_classico / teste_verde / nº 23: 29.3% da área < 3:1
+INFO legibilidade do número fixture_classico / teste_azul / nº 88: 33.1% da área < 3:1
+INFO legibilidade do número fixture_diagonal / teste_vermelho / nº 7: 0.0% da área < 3:1
+INFO legibilidade do número fixture_diagonal / teste_amarelo / nº 14: 0.0% da área < 3:1
+INFO legibilidade do número fixture_diagonal / teste_verde / nº 23: 68.6% da área < 3:1
+INFO legibilidade do número fixture_diagonal / teste_azul / nº 88: 71.3% da área < 3:1
+INFO legibilidade do número fixture_tricolor / teste_vermelho / nº 7: 0.0% da área < 3:1
+INFO legibilidade do número fixture_tricolor / teste_amarelo / nº 14: 0.0% da área < 3:1
+INFO legibilidade do número fixture_tricolor / teste_verde / nº 23: 100.0% da área < 3:1
+INFO legibilidade do número fixture_tricolor / teste_azul / nº 88: 100.0% da área < 3:1
+gravado tests/experiments/vis_customization/evidence/02_pinturas_2d.png
+gravado tests/experiments/vis_customization/evidence/03_acabamentos_3d.png
+gravado tests/experiments/vis_customization/evidence/04_tempo_real.png
+INFO legibilidade da zona do número PROD-004 livery:01_classic / teste_vermelho: topo 0.0%, lateral 0.0% da zona < 3:1
+INFO legibilidade da zona do número PROD-004 livery:01_classic / teste_amarelo: topo 0.0%, lateral 0.0% da zona < 3:1
+INFO legibilidade da zona do número PROD-004 livery:01_classic / teste_verde: topo 29.6%, lateral 0.0% da zona < 3:1
+INFO legibilidade da zona do número PROD-004 livery:01_classic / teste_azul: topo 29.9%, lateral 0.0% da zona < 3:1
+INFO legibilidade da zona do número PROD-004 livery:05_diagonal / teste_vermelho: topo 0.0%, lateral 100.0% da zona < 3:1
+INFO legibilidade da zona do número PROD-004 livery:05_diagonal / teste_amarelo: topo 0.0%, lateral 100.0% da zona < 3:1
+INFO legibilidade da zona do número PROD-004 livery:05_diagonal / teste_verde: topo 0.0%, lateral 100.0% da zona < 3:1
+INFO legibilidade da zona do número PROD-004 livery:05_diagonal / teste_azul: topo 0.0%, lateral 100.0% da zona < 3:1
+INFO legibilidade da zona do número PROD-004 livery:07_tricolor / teste_vermelho: topo 0.0%, lateral 23.4% da zona < 3:1
+INFO legibilidade da zona do número PROD-004 livery:07_tricolor / teste_amarelo: topo 0.0%, lateral 23.5% da zona < 3:1
+INFO legibilidade da zona do número PROD-004 livery:07_tricolor / teste_verde: topo 0.0%, lateral 100.0% da zona < 3:1
+INFO legibilidade da zona do número PROD-004 livery:07_tricolor / teste_azul: topo 0.0%, lateral 100.0% da zona < 3:1
+gravado tests/experiments/vis_customization/evidence/07_prod004_atlas.png
+gravado tests/experiments/vis_customization/evidence/05_interface.png
+gravado tests/experiments/vis_customization/evidence/06_interface_apos_cliques.png | estado: { "pal": 1, "design": 1, "sym": 2, "num": 7, "finish": 2, "bg": 1, "decals": true }
+saída 0
