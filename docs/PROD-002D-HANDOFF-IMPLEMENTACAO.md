@@ -7,3 +7,6 @@ Pacotes publicados na branch; implementação e validação Godot ainda não rea
 
 ## Atualização de acesso
 Criador informou que Claude Code agora possui acesso ao Google Drive. Pode consultar a biblioteca MASTER privada e recuperar referências e pacotes diretamente, verificando permissões e hashes. Claude Chat não teve acesso confirmado. GitHub continua fonte oficial dos ativos runtime versionados e alternativa independente do Drive. Não exigir mudança de sessão ou reinício da VIS-001; se já em execução, preservar escopo e comunicar atualização na mesma sessão. Não modificar ou excluir matrizes sem autorização. Acesso informado pelo criador, não testado independentemente pelo ChatGPT.
+
+## Atualização vigente — acessos
+Criador confirmou acesso ao Google Drive tanto para Claude Chat quanto Claude Code. Grok ainda sem acesso ao Drive; Codex com conexão planejada, não confirmada. Esta atualização substitui a informação anterior sobre Claude Chat. ChatGPT mantém acesso ao Drive e GitHub. GitHub permanece fonte oficial dos ativos runtime; Drive privado para matrizes e referências. Não depender do Drive nas tarefas do Grok ou Codex até confirmação de acesso. Acessos externos informados pelo criador, sem teste independente. Preservar tarefas em andamento, sem reinício ou merge.
