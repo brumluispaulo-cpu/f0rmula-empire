@@ -1,0 +1,1794 @@
+{
+  "team_symbol_01_lion": {
+    "colors": {
+      "primary": "#F1B730"
+    },
+    "areaShare": {
+      "primary": 1.0
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 9.76
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 8.08
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 6.9
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.82
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.66
+        },
+        "verdict": "falha"
+      }
+    }
+  },
+  "team_symbol_02_eagle": {
+    "colors": {
+      "primary": "#F8F6F5",
+      "secondary": "#F10409"
+    },
+    "areaShare": {
+      "primary": 0.705,
+      "secondary": 0.295
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 16.47,
+          "secondary": 4.02
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 13.63,
+          "secondary": 3.33
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 11.65,
+          "secondary": 2.84
+        },
+        "verdict": "parcial"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.08,
+          "secondary": 4.41
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.02,
+          "secondary": 4.03
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 4.09
+  },
+  "team_symbol_03_wolf": {
+    "colors": {
+      "primary": "#A9BBCA"
+    },
+    "areaShare": {
+      "primary": 1.0
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 8.99
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 7.44
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 6.36
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.97
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.8
+        },
+        "verdict": "falha"
+      }
+    }
+  },
+  "team_symbol_04_panther": {
+    "colors": {
+      "primary": "#F42C2B"
+    },
+    "areaShare": {
+      "primary": 1.0
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 4.43
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 3.66
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 3.13
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 4.01
+        },
+        "verdict": "ok"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 3.66
+        },
+        "verdict": "ok"
+      }
+    }
+  },
+  "team_symbol_05_bull": {
+    "colors": {
+      "primary": "#F8F7F8"
+    },
+    "areaShare": {
+      "primary": 1.0
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 16.6
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 13.74
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 11.74
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.07
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.03
+        },
+        "verdict": "falha"
+      }
+    }
+  },
+  "team_symbol_06_cobra": {
+    "colors": {
+      "primary": "#5CDF01",
+      "secondary": "#CDCCCD"
+    },
+    "areaShare": {
+      "primary": 0.87,
+      "secondary": 0.13
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 10.15,
+          "secondary": 11.08
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 8.4,
+          "secondary": 9.17
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 7.18,
+          "secondary": 7.84
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.75,
+          "secondary": 1.6
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.6,
+          "secondary": 1.46
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 1.09
+  },
+  "team_symbol_07_checkered_flag": {
+    "colors": {
+      "primary": "#F9F9F9",
+      "secondary": "#F91302"
+    },
+    "areaShare": {
+      "primary": 0.607,
+      "secondary": 0.393
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 16.85,
+          "secondary": 4.33
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 13.94,
+          "secondary": 3.58
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 11.92,
+          "secondary": 3.06
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.05,
+          "secondary": 4.1
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.04,
+          "secondary": 3.74
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 3.89
+  },
+  "team_symbol_08_speedometer": {
+    "colors": {
+      "primary": "#F8F7F7",
+      "secondary": "#F00302"
+    },
+    "areaShare": {
+      "primary": 0.517,
+      "secondary": 0.483
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 16.59,
+          "secondary": 3.99
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 13.73,
+          "secondary": 3.3
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 11.73,
+          "secondary": 2.82
+        },
+        "verdict": "parcial"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.07,
+          "secondary": 4.45
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.02,
+          "secondary": 4.06
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 4.16
+  },
+  "team_symbol_09_stylized_s": {
+    "colors": {
+      "primary": "#F9F9F9",
+      "secondary": "#F91602"
+    },
+    "areaShare": {
+      "primary": 0.685,
+      "secondary": 0.315
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 16.85,
+          "secondary": 4.35
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 13.94,
+          "secondary": 3.6
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 11.92,
+          "secondary": 3.07
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.05,
+          "secondary": 4.08
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.04,
+          "secondary": 3.73
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 3.88
+  },
+  "team_symbol_10_lightning": {
+    "colors": {
+      "primary": "#F6BD29"
+    },
+    "areaShare": {
+      "primary": 1.0
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 10.33
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 8.55
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 7.31
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.72
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.57
+        },
+        "verdict": "falha"
+      }
+    }
+  },
+  "team_symbol_11_speed_lines": {
+    "colors": {
+      "primary": "#F8F8F7"
+    },
+    "areaShare": {
+      "primary": 1.0
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 16.69
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 13.81
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 11.81
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.06
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.03
+        },
+        "verdict": "falha"
+      }
+    }
+  },
+  "team_symbol_12_arrow_blade": {
+    "colors": {
+      "primary": "#F80605",
+      "secondary": "#FAFAFA"
+    },
+    "areaShare": {
+      "primary": 0.624,
+      "secondary": 0.376
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 4.24,
+          "secondary": 17.0
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 3.51,
+          "secondary": 14.06
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 3.0,
+          "secondary": 12.02
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 4.18,
+          "secondary": 1.04
+        },
+        "verdict": "parcial"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 3.82,
+          "secondary": 1.05
+        },
+        "verdict": "parcial"
+      }
+    },
+    "primaryVsSecondary": 4.01
+  },
+  "team_symbol_13_hex_c": {
+    "colors": {
+      "primary": "#F0EFEF",
+      "secondary": "#F70201"
+    },
+    "areaShare": {
+      "primary": 0.742,
+      "secondary": 0.258
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 15.46,
+          "secondary": 4.19
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 12.79,
+          "secondary": 3.47
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 10.93,
+          "secondary": 2.97
+        },
+        "verdict": "parcial"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.15,
+          "secondary": 4.23
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.05,
+          "secondary": 3.86
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 3.69
+  },
+  "team_symbol_14_twin_peaks": {
+    "colors": {
+      "primary": "#EFEEED",
+      "secondary": "#0198F6"
+    },
+    "areaShare": {
+      "primary": 0.528,
+      "secondary": 0.472
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 15.31,
+          "secondary": 5.76
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 12.67,
+          "secondary": 4.77
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 10.83,
+          "secondary": 4.08
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.16,
+          "secondary": 3.08
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.06,
+          "secondary": 2.81
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 2.66
+  },
+  "team_symbol_15_cube": {
+    "colors": {
+      "primary": "#B9C3CD",
+      "secondary": "#0081F0"
+    },
+    "areaShare": {
+      "primary": 0.804,
+      "secondary": 0.196
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 9.93,
+          "secondary": 4.56
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 8.21,
+          "secondary": 3.77
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 7.02,
+          "secondary": 3.23
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.79,
+          "secondary": 3.89
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.63,
+          "secondary": 3.55
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 2.18
+  },
+  "team_symbol_16_slanted_bars": {
+    "colors": {
+      "primary": "#F4F4F4",
+      "secondary": "#F30303"
+    },
+    "areaShare": {
+      "primary": 0.669,
+      "secondary": 0.331
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 16.13,
+          "secondary": 4.08
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 13.35,
+          "secondary": 3.37
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 11.41,
+          "secondary": 2.88
+        },
+        "verdict": "parcial"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.1,
+          "secondary": 4.35
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.0,
+          "secondary": 3.97
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 3.96
+  },
+  "team_symbol_17_hex_ring": {
+    "colors": {
+      "primary": "#F4B72F"
+    },
+    "areaShare": {
+      "primary": 1.0
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 9.85
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 8.15
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 6.97
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.8
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.64
+        },
+        "verdict": "falha"
+      }
+    }
+  },
+  "team_symbol_18_delta_arrow": {
+    "colors": {
+      "primary": "#E9E8E9",
+      "secondary": "#01ACF8"
+    },
+    "areaShare": {
+      "primary": 0.521,
+      "secondary": 0.479
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 14.52,
+          "secondary": 6.98
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 12.01,
+          "secondary": 5.77
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 10.27,
+          "secondary": 4.93
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.22,
+          "secondary": 2.54
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.12,
+          "secondary": 2.32
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 2.08
+  },
+  "team_symbol_19_checkered_shield": {
+    "colors": {
+      "primary": "#F10707",
+      "secondary": "#EDEBEA"
+    },
+    "areaShare": {
+      "primary": 0.515,
+      "secondary": 0.485
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 4.03,
+          "secondary": 14.93
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 3.34,
+          "secondary": 12.35
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 2.85,
+          "secondary": 10.56
+        },
+        "verdict": "falha"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 4.4,
+          "secondary": 1.19
+        },
+        "verdict": "parcial"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 4.02,
+          "secondary": 1.08
+        },
+        "verdict": "parcial"
+      }
+    },
+    "primaryVsSecondary": 3.7
+  },
+  "team_symbol_20_winged_star_shield": {
+    "colors": {
+      "primary": "#F5C337"
+    },
+    "areaShare": {
+      "primary": 1.0
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 10.77
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 8.91
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 7.61
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.65
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.5
+        },
+        "verdict": "falha"
+      }
+    }
+  },
+  "team_symbol_21_laurel_star": {
+    "colors": {
+      "primary": "#F2F2F1"
+    },
+    "areaShare": {
+      "primary": 1.0
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 15.84
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 13.1
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 11.2
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.12
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.02
+        },
+        "verdict": "falha"
+      }
+    }
+  },
+  "team_symbol_22_crown": {
+    "colors": {
+      "primary": "#F6BD30"
+    },
+    "areaShare": {
+      "primary": 1.0
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 10.34
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 8.56
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 7.31
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.72
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.57
+        },
+        "verdict": "falha"
+      }
+    }
+  },
+  "team_symbol_23_tower_shield": {
+    "colors": {
+      "primary": "#EDEDED"
+    },
+    "areaShare": {
+      "primary": 1.0
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 15.15
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 12.54
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 10.72
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.17
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.07
+        },
+        "verdict": "falha"
+      }
+    }
+  },
+  "team_symbol_24_dragon": {
+    "colors": {
+      "primary": "#EF0506",
+      "secondary": "#E2E0DF"
+    },
+    "areaShare": {
+      "primary": 0.725,
+      "secondary": 0.275
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 3.97,
+          "secondary": 13.48
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 3.28,
+          "secondary": 11.16
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 2.8,
+          "secondary": 9.54
+        },
+        "verdict": "falha"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 4.47,
+          "secondary": 1.32
+        },
+        "verdict": "parcial"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 4.08,
+          "secondary": 1.2
+        },
+        "verdict": "parcial"
+      }
+    },
+    "primaryVsSecondary": 3.4
+  },
+  "team_symbol_25_gear_wing": {
+    "colors": {
+      "primary": "#F0EFEF",
+      "secondary": "#01B1F6"
+    },
+    "areaShare": {
+      "primary": 0.548,
+      "secondary": 0.452
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 15.46,
+          "secondary": 7.28
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 12.79,
+          "secondary": 6.03
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 10.93,
+          "secondary": 5.15
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.15,
+          "secondary": 2.44
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.05,
+          "secondary": 2.22
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 2.12
+  },
+  "team_symbol_26_chip": {
+    "colors": {
+      "primary": "#01A4F3"
+    },
+    "areaShare": {
+      "primary": 1.0
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 6.42
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 5.32
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 4.54
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 2.76
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 2.52
+        },
+        "verdict": "falha"
+      }
+    }
+  },
+  "team_symbol_27_atom": {
+    "colors": {
+      "primary": "#DCECF2",
+      "secondary": "#07C1F4"
+    },
+    "areaShare": {
+      "primary": 0.89,
+      "secondary": 0.11
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 14.63,
+          "secondary": 8.4
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 12.11,
+          "secondary": 6.95
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 10.35,
+          "secondary": 5.94
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.21,
+          "secondary": 2.11
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.11,
+          "secondary": 1.93
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 1.74
+  },
+  "team_symbol_28_hex_cluster": {
+    "colors": {
+      "primary": "#02A3F4",
+      "secondary": "#F1F3F5"
+    },
+    "areaShare": {
+      "primary": 0.529,
+      "secondary": 0.471
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 6.38,
+          "secondary": 15.95
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 5.28,
+          "secondary": 13.2
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 4.51,
+          "secondary": 11.28
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 2.78,
+          "secondary": 1.11
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 2.54,
+          "secondary": 1.02
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 2.5
+  },
+  "team_symbol_29_orbit_a": {
+    "colors": {
+      "primary": "#01B4F6",
+      "secondary": "#EFEEEE"
+    },
+    "areaShare": {
+      "primary": 0.536,
+      "secondary": 0.464
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 7.48,
+          "secondary": 15.32
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 6.19,
+          "secondary": 12.68
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 5.29,
+          "secondary": 10.84
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 2.37,
+          "secondary": 1.16
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 2.16,
+          "secondary": 1.06
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 2.05
+  },
+  "team_symbol_30_wings": {
+    "colors": {
+      "primary": "#F7F8F8",
+      "secondary": "#04AFF6"
+    },
+    "areaShare": {
+      "primary": 0.64,
+      "secondary": 0.36
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 16.67,
+          "secondary": 7.15
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 13.8,
+          "secondary": 5.92
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 11.79,
+          "secondary": 5.06
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.06,
+          "secondary": 2.48
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.03,
+          "secondary": 2.26
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 2.33
+  },
+  "team_symbol_03_wolf_r1s": {
+    "colors": {
+      "primary": "#A9BBCA"
+    },
+    "areaShare": {
+      "primary": 1.0
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 8.99
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 7.44
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 6.36
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.97
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.8
+        },
+        "verdict": "falha"
+      }
+    }
+  },
+  "team_symbol_04_panther_r1s": {
+    "colors": {
+      "primary": "#F42C2B"
+    },
+    "areaShare": {
+      "primary": 1.0
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 4.43
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 3.66
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 3.13
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 4.01
+        },
+        "verdict": "ok"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 3.66
+        },
+        "verdict": "ok"
+      }
+    }
+  },
+  "team_symbol_20_winged_star_shield_r1s": {
+    "colors": {
+      "primary": "#F5C337"
+    },
+    "areaShare": {
+      "primary": 1.0
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 10.77
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 8.91
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 7.61
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.65
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.5
+        },
+        "verdict": "falha"
+      }
+    }
+  },
+  "team_symbol_21_laurel_star_r1s": {
+    "colors": {
+      "primary": "#F2F2F1"
+    },
+    "areaShare": {
+      "primary": 1.0
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 15.84
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 13.1
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 11.2
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.12
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.02
+        },
+        "verdict": "falha"
+      }
+    }
+  },
+  "team_symbol_16_slanted_bars_r1a": {
+    "colors": {
+      "primary": "#F4F4F4",
+      "secondary": "#F30303"
+    },
+    "areaShare": {
+      "primary": 0.482,
+      "secondary": 0.518
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 16.13,
+          "secondary": 4.08
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 13.35,
+          "secondary": 3.37
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 11.41,
+          "secondary": 2.88
+        },
+        "verdict": "falha"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.1,
+          "secondary": 4.35
+        },
+        "verdict": "parcial"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.0,
+          "secondary": 3.97
+        },
+        "verdict": "parcial"
+      }
+    },
+    "primaryVsSecondary": 3.96
+  },
+  "team_symbol_16_slanted_bars_r1b": {
+    "colors": {
+      "primary": "#F4F4F4",
+      "secondary": "#F30303"
+    },
+    "areaShare": {
+      "primary": 0.577,
+      "secondary": 0.423
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 16.13,
+          "secondary": 4.08
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 13.35,
+          "secondary": 3.37
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 11.41,
+          "secondary": 2.88
+        },
+        "verdict": "parcial"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.1,
+          "secondary": 4.35
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.0,
+          "secondary": 3.97
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 3.96
+  },
+  "team_symbol_16_slanted_bars_r1c": {
+    "colors": {
+      "primary": "#F4F4F4",
+      "secondary": "#F30303"
+    },
+    "areaShare": {
+      "primary": 0.5,
+      "secondary": 0.5
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 16.13,
+          "secondary": 4.08
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 13.35,
+          "secondary": 3.37
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 11.41,
+          "secondary": 2.88
+        },
+        "verdict": "parcial"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.1,
+          "secondary": 4.35
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.0,
+          "secondary": 3.97
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 3.96
+  },
+  "team_symbol_18_delta_arrow_r1a": {
+    "colors": {
+      "primary": "#E9E8E9",
+      "secondary": "#01ACF8"
+    },
+    "areaShare": {
+      "primary": 0.609,
+      "secondary": 0.391
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 14.52,
+          "secondary": 6.98
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 12.01,
+          "secondary": 5.77
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 10.27,
+          "secondary": 4.93
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.22,
+          "secondary": 2.54
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.12,
+          "secondary": 2.32
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 2.08
+  },
+  "team_symbol_18_delta_arrow_r1b": {
+    "colors": {
+      "primary": "#E9E8E9",
+      "secondary": "#01ACF8"
+    },
+    "areaShare": {
+      "primary": 0.845,
+      "secondary": 0.155
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 14.52,
+          "secondary": 6.98
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 12.01,
+          "secondary": 5.77
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 10.27,
+          "secondary": 4.93
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.22,
+          "secondary": 2.54
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.12,
+          "secondary": 2.32
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 2.08
+  },
+  "team_symbol_18_delta_arrow_r1c": {
+    "colors": {
+      "primary": "#E9E8E9",
+      "secondary": "#01ACF8"
+    },
+    "areaShare": {
+      "primary": 0.62,
+      "secondary": 0.38
+    },
+    "bg": {
+      "BACKGROUND": {
+        "ratios": {
+          "primary": 14.52,
+          "secondary": 6.98
+        },
+        "verdict": "ok"
+      },
+      "SURFACE": {
+        "ratios": {
+          "primary": 12.01,
+          "secondary": 5.77
+        },
+        "verdict": "ok"
+      },
+      "SURFACE_ELEVATED": {
+        "ratios": {
+          "primary": 10.27,
+          "secondary": 4.93
+        },
+        "verdict": "ok"
+      },
+      "BRANCO": {
+        "ratios": {
+          "primary": 1.22,
+          "secondary": 2.54
+        },
+        "verdict": "falha"
+      },
+      "CLARO_NEUTRO": {
+        "ratios": {
+          "primary": 1.12,
+          "secondary": 2.32
+        },
+        "verdict": "falha"
+      }
+    },
+    "primaryVsSecondary": 2.08
+  }
+}

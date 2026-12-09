@@ -2,6 +2,8 @@
 
 Revisão 1.0 | 09/12/2026 | Executor: FEM-CCH (Claude Chat) | Status: **rascunho para auditoria**. Nada aqui foi aprovado nem integrado ao jogo.
 
+Rodada de revisão R1 (propostas, sem alterar os oficiais): [`PROD-003-R1-REVISAO.md`](PROD-003-R1-REVISAO.md).
+
 Observação de protocolo: o comando da PROD-003 veio sem o campo DESTINATÁRIO. Foi executado pelo FEM-CCH, que recebeu o comando diretamente.
 
 ## 1. Resumo
