@@ -1,0 +1,805 @@
+{
+  "helmets": {
+    "helmet_01_classic": {
+      "sumMasterMaxErr": 0,
+      "sumRuntimeMaxErr": 0,
+      "derivationMaxErr": 0.625,
+      "packedEqualsIndependent": true,
+      "masterSize": [
+        2048,
+        2048
+      ],
+      "runtimeSize": [
+        512,
+        512
+      ],
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 34.2,
+          "secondary": 14.6,
+          "tertiary": 51.2
+        },
+        "left.sponsor_side": {
+          "primary": 95.9,
+          "secondary": 4.1,
+          "tertiary": 0.0
+        },
+        "left.sponsor_chin": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "top.symbol": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        },
+        "top.sponsor_top": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        },
+        "right.symbol": {
+          "primary": 33.4,
+          "secondary": 14.6,
+          "tertiary": 52.1
+        },
+        "right.sponsor_side": {
+          "primary": 94.7,
+          "secondary": 5.3,
+          "tertiary": 0.0
+        },
+        "right.sponsor_chin": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        }
+      }
+    },
+    "helmet_02_center_stripe": {
+      "sumMasterMaxErr": 0,
+      "sumRuntimeMaxErr": 0,
+      "derivationMaxErr": 0.5,
+      "packedEqualsIndependent": true,
+      "masterSize": [
+        2048,
+        2048
+      ],
+      "runtimeSize": [
+        512,
+        512
+      ],
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_side": {
+          "primary": 92.7,
+          "secondary": 0.1,
+          "tertiary": 7.2
+        },
+        "left.sponsor_chin": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.symbol": {
+          "primary": 0.2,
+          "secondary": 99.8,
+          "tertiary": 0.0
+        },
+        "top.sponsor_top": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "right.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_side": {
+          "primary": 92.5,
+          "secondary": 0.2,
+          "tertiary": 7.3
+        },
+        "right.sponsor_chin": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        }
+      }
+    },
+    "helmet_03_double_stripe": {
+      "sumMasterMaxErr": 0,
+      "sumRuntimeMaxErr": 0,
+      "derivationMaxErr": 0.5,
+      "packedEqualsIndependent": true,
+      "masterSize": [
+        2048,
+        2048
+      ],
+      "runtimeSize": [
+        512,
+        512
+      ],
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_side": {
+          "primary": 61.8,
+          "secondary": 38.2,
+          "tertiary": 0.0
+        },
+        "left.sponsor_chin": {
+          "primary": 81.1,
+          "secondary": 0.0,
+          "tertiary": 18.9
+        },
+        "top.symbol": {
+          "primary": 99.8,
+          "secondary": 0.2,
+          "tertiary": 0.0
+        },
+        "top.sponsor_top": {
+          "primary": 85.4,
+          "secondary": 0.0,
+          "tertiary": 14.6
+        },
+        "right.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_side": {
+          "primary": 61.6,
+          "secondary": 38.4,
+          "tertiary": 0.0
+        },
+        "right.sponsor_chin": {
+          "primary": 81.1,
+          "secondary": 0.0,
+          "tertiary": 18.9
+        }
+      }
+    },
+    "helmet_04_diagonal": {
+      "sumMasterMaxErr": 0,
+      "sumRuntimeMaxErr": 0,
+      "derivationMaxErr": 1.0,
+      "packedEqualsIndependent": true,
+      "masterSize": [
+        2048,
+        2048
+      ],
+      "runtimeSize": [
+        512,
+        512
+      ],
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 0.1,
+          "secondary": 31.1,
+          "tertiary": 68.8
+        },
+        "left.sponsor_side": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        },
+        "left.sponsor_chin": {
+          "primary": 69.3,
+          "secondary": 30.7,
+          "tertiary": 0.0
+        },
+        "top.symbol": {
+          "primary": 6.3,
+          "secondary": 93.7,
+          "tertiary": 0.0
+        },
+        "top.sponsor_top": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        },
+        "right.symbol": {
+          "primary": 0.1,
+          "secondary": 31.5,
+          "tertiary": 68.4
+        },
+        "right.sponsor_side": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        },
+        "right.sponsor_chin": {
+          "primary": 69.5,
+          "secondary": 30.5,
+          "tertiary": 0.0
+        }
+      }
+    },
+    "helmet_05_arrow": {
+      "sumMasterMaxErr": 0,
+      "sumRuntimeMaxErr": 0,
+      "derivationMaxErr": 0.5,
+      "packedEqualsIndependent": true,
+      "masterSize": [
+        2048,
+        2048
+      ],
+      "runtimeSize": [
+        512,
+        512
+      ],
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 66.8,
+          "secondary": 33.2,
+          "tertiary": 0.0
+        },
+        "left.sponsor_side": {
+          "primary": 56.8,
+          "secondary": 23.2,
+          "tertiary": 19.9
+        },
+        "left.sponsor_chin": {
+          "primary": 46.9,
+          "secondary": 53.1,
+          "tertiary": 0.0
+        },
+        "top.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.sponsor_top": {
+          "primary": 91.9,
+          "secondary": 0.0,
+          "tertiary": 8.1
+        },
+        "right.symbol": {
+          "primary": 67.3,
+          "secondary": 32.7,
+          "tertiary": 0.0
+        },
+        "right.sponsor_side": {
+          "primary": 56.7,
+          "secondary": 23.4,
+          "tertiary": 19.9
+        },
+        "right.sponsor_chin": {
+          "primary": 46.9,
+          "secondary": 53.1,
+          "tertiary": 0.0
+        }
+      }
+    },
+    "helmet_06_geometric": {
+      "sumMasterMaxErr": 0,
+      "sumRuntimeMaxErr": 0,
+      "derivationMaxErr": 0.688,
+      "packedEqualsIndependent": true,
+      "masterSize": [
+        2048,
+        2048
+      ],
+      "runtimeSize": [
+        512,
+        512
+      ],
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 19.8,
+          "secondary": 80.2,
+          "tertiary": 0.0
+        },
+        "left.sponsor_side": {
+          "primary": 37.1,
+          "secondary": 62.9,
+          "tertiary": 0.0
+        },
+        "left.sponsor_chin": {
+          "primary": 5.5,
+          "secondary": 94.5,
+          "tertiary": 0.0
+        },
+        "top.symbol": {
+          "primary": 66.0,
+          "secondary": 0.0,
+          "tertiary": 34.0
+        },
+        "top.sponsor_top": {
+          "primary": 66.7,
+          "secondary": 13.3,
+          "tertiary": 20.0
+        },
+        "right.symbol": {
+          "primary": 19.3,
+          "secondary": 80.7,
+          "tertiary": 0.0
+        },
+        "right.sponsor_side": {
+          "primary": 37.4,
+          "secondary": 62.6,
+          "tertiary": 0.0
+        },
+        "right.sponsor_chin": {
+          "primary": 5.3,
+          "secondary": 94.7,
+          "tertiary": 0.0
+        }
+      }
+    },
+    "helmet_07_waves": {
+      "sumMasterMaxErr": 0,
+      "sumRuntimeMaxErr": 0,
+      "derivationMaxErr": 0.5,
+      "packedEqualsIndependent": true,
+      "masterSize": [
+        2048,
+        2048
+      ],
+      "runtimeSize": [
+        512,
+        512
+      ],
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 62.1,
+          "secondary": 37.9,
+          "tertiary": 0.0
+        },
+        "left.sponsor_side": {
+          "primary": 59.5,
+          "secondary": 40.5,
+          "tertiary": 0.0
+        },
+        "left.sponsor_chin": {
+          "primary": 22.0,
+          "secondary": 0.0,
+          "tertiary": 78.0
+        },
+        "top.symbol": {
+          "primary": 70.8,
+          "secondary": 29.2,
+          "tertiary": 0.0
+        },
+        "top.sponsor_top": {
+          "primary": 66.5,
+          "secondary": 33.5,
+          "tertiary": 0.0
+        },
+        "right.symbol": {
+          "primary": 62.1,
+          "secondary": 37.9,
+          "tertiary": 0.0
+        },
+        "right.sponsor_side": {
+          "primary": 58.2,
+          "secondary": 41.8,
+          "tertiary": 0.0
+        },
+        "right.sponsor_chin": {
+          "primary": 23.3,
+          "secondary": 0.0,
+          "tertiary": 76.7
+        }
+      }
+    },
+    "helmet_08_asymmetric": {
+      "sumMasterMaxErr": 0,
+      "sumRuntimeMaxErr": 0,
+      "derivationMaxErr": 0.938,
+      "packedEqualsIndependent": true,
+      "masterSize": [
+        2048,
+        2048
+      ],
+      "runtimeSize": [
+        512,
+        512
+      ],
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 91.7,
+          "secondary": 0.0,
+          "tertiary": 8.3
+        },
+        "left.sponsor_side": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_chin": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "top.symbol": {
+          "primary": 38.0,
+          "secondary": 40.2,
+          "tertiary": 21.8
+        },
+        "top.sponsor_top": {
+          "primary": 38.7,
+          "secondary": 36.3,
+          "tertiary": 25.0
+        },
+        "right.symbol": {
+          "primary": 0.1,
+          "secondary": 58.9,
+          "tertiary": 41.0
+        },
+        "right.sponsor_side": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_chin": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        }
+      }
+    },
+    "helmet_09_digital": {
+      "sumMasterMaxErr": 0,
+      "sumRuntimeMaxErr": 0,
+      "derivationMaxErr": 0.5,
+      "packedEqualsIndependent": true,
+      "masterSize": [
+        2048,
+        2048
+      ],
+      "runtimeSize": [
+        512,
+        512
+      ],
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_side": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_chin": {
+          "primary": 59.8,
+          "secondary": 40.2,
+          "tertiary": 0.0
+        },
+        "top.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.sponsor_top": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_side": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_chin": {
+          "primary": 59.8,
+          "secondary": 40.2,
+          "tertiary": 0.0
+        }
+      }
+    },
+    "helmet_10_minimal": {
+      "sumMasterMaxErr": 0,
+      "sumRuntimeMaxErr": 0,
+      "derivationMaxErr": 0.5,
+      "packedEqualsIndependent": true,
+      "masterSize": [
+        2048,
+        2048
+      ],
+      "runtimeSize": [
+        512,
+        512
+      ],
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 90.9,
+          "secondary": 9.1,
+          "tertiary": 0.0
+        },
+        "left.sponsor_side": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_chin": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        },
+        "top.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.sponsor_top": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.symbol": {
+          "primary": 90.9,
+          "secondary": 9.1,
+          "tertiary": 0.0
+        },
+        "right.sponsor_side": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_chin": {
+          "primary": 0.2,
+          "secondary": 0.0,
+          "tertiary": 99.8
+        }
+      }
+    }
+  },
+  "uniforms": {
+    "uniform_01_driver": {
+      "sumMasterMaxErr": 0,
+      "sumRuntimeMaxErr": 0,
+      "derivationMaxErr": 1.0,
+      "packedEqualsIndependent": true,
+      "masterSize": [
+        4096,
+        4096
+      ],
+      "runtimeSize": [
+        1024,
+        1024
+      ],
+      "shapeEqualsPackedAlpha": true,
+      "zoneSlotCoveragePct": {
+        "front.team_symbol": {
+          "primary": 98.8,
+          "secondary": 1.2,
+          "tertiary": 0.0
+        },
+        "front.sponsor_chest": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "front.sponsor_sleeve_r": {
+          "primary": 32.6,
+          "secondary": 67.4,
+          "tertiary": 0.0
+        },
+        "front.sponsor_sleeve_l": {
+          "primary": 29.9,
+          "secondary": 70.1,
+          "tertiary": 0.0
+        },
+        "front.sponsor_belt": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "front.sponsor_leg_r": {
+          "primary": 76.0,
+          "secondary": 13.2,
+          "tertiary": 10.8
+        },
+        "front.sponsor_leg_l": {
+          "primary": 77.7,
+          "secondary": 11.5,
+          "tertiary": 10.8
+        },
+        "back.sponsor_back": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "back.sponsor_back_lower": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        }
+      }
+    },
+    "uniform_02_mechanic": {
+      "sumMasterMaxErr": 0,
+      "sumRuntimeMaxErr": 0,
+      "derivationMaxErr": 1.0,
+      "packedEqualsIndependent": true,
+      "masterSize": [
+        4096,
+        4096
+      ],
+      "runtimeSize": [
+        1024,
+        1024
+      ],
+      "shapeEqualsPackedAlpha": true,
+      "zoneSlotCoveragePct": {
+        "front.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "front.sponsor_chest": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "front.sponsor_sleeve_r": {
+          "primary": 96.0,
+          "secondary": 4.0,
+          "tertiary": 0.0
+        },
+        "front.sponsor_sleeve_l": {
+          "primary": 93.5,
+          "secondary": 6.5,
+          "tertiary": 0.0
+        },
+        "back.sponsor_back": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "back.sponsor_back_lower": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        }
+      }
+    },
+    "uniform_03_engineer": {
+      "sumMasterMaxErr": 0,
+      "sumRuntimeMaxErr": 0,
+      "derivationMaxErr": 1.0,
+      "packedEqualsIndependent": true,
+      "masterSize": [
+        4096,
+        4096
+      ],
+      "runtimeSize": [
+        1024,
+        1024
+      ],
+      "shapeEqualsPackedAlpha": true,
+      "zoneSlotCoveragePct": {
+        "front.team_symbol": {
+          "primary": 0.0,
+          "secondary": 7.8,
+          "tertiary": 92.2
+        },
+        "front.sponsor_chest": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        },
+        "front.sponsor_sleeve_r": {
+          "primary": 4.9,
+          "secondary": 6.1,
+          "tertiary": 89.0
+        },
+        "front.sponsor_sleeve_l": {
+          "primary": 3.3,
+          "secondary": 9.8,
+          "tertiary": 86.8
+        },
+        "back.sponsor_back": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        }
+      }
+    },
+    "uniform_04_director": {
+      "sumMasterMaxErr": 0,
+      "sumRuntimeMaxErr": 0,
+      "derivationMaxErr": 0.5,
+      "packedEqualsIndependent": true,
+      "masterSize": [
+        4096,
+        4096
+      ],
+      "runtimeSize": [
+        1024,
+        1024
+      ],
+      "shapeEqualsPackedAlpha": true,
+      "zoneSlotCoveragePct": {
+        "front.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "front.sponsor_chest": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "back.sponsor_back": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        }
+      }
+    },
+    "uniform_05_support": {
+      "sumMasterMaxErr": 0,
+      "sumRuntimeMaxErr": 0,
+      "derivationMaxErr": 0.5,
+      "packedEqualsIndependent": true,
+      "masterSize": [
+        4096,
+        4096
+      ],
+      "runtimeSize": [
+        1024,
+        1024
+      ],
+      "shapeEqualsPackedAlpha": true,
+      "zoneSlotCoveragePct": {
+        "front.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "front.sponsor_chest": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "front.sponsor_sleeve_r": {
+          "primary": 45.9,
+          "secondary": 54.1,
+          "tertiary": 0.0
+        },
+        "front.sponsor_sleeve_l": {
+          "primary": 43.2,
+          "secondary": 56.8,
+          "tertiary": 0.0
+        },
+        "back.sponsor_back": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        }
+      }
+    }
+  },
+  "helmetsMinPairwise": {
+    "pair": [
+      "helmet_09_digital",
+      "helmet_10_minimal"
+    ],
+    "meanDiffPct": 20.84
+  },
+  "uniformsMinPairwise": {
+    "pair": [
+      "uniform_04_director",
+      "uniform_05_support"
+    ],
+    "meanDiffPct": 5.1
+  }
+}

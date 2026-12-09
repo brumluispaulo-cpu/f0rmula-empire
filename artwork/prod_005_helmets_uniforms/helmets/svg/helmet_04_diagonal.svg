@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="2048" height="2048">
+<title>Formula Empire Manager - capacete 04 Diagonal (atlas 2D preliminar)</title>
+<g id="pattern">
+<path id="base_primary" fill="#F2F2F2" fill-rule="evenodd" d="M2048.0 0.0 L2048.0 2048.0 L0.0 2048.0 L0.0 0.0 Z"/>
+<path id="layer_00_secondary" fill="#FF7A00" fill-rule="evenodd" d="M901.1 682.7 L1433.6 0.0 L983.0 0.0 L409.6 682.7 Z"/>
+<path id="layer_01_tertiary" fill="#14171B" fill-rule="evenodd" d="M2048.0 682.7 L2048.0 0.0 L1433.6 0.0 L901.1 682.7 Z"/>
+<path id="layer_02_secondary" fill="#FF7A00" fill-rule="evenodd" d="M942.1 1365.3 L1351.7 1365.3 L1146.9 682.7 L737.3 682.7 Z"/>
+<path id="layer_03_tertiary" fill="#14171B" fill-rule="evenodd" d="M1351.7 1365.3 L2048.0 1365.3 L2048.0 682.7 L1146.9 682.7 Z"/>
+<path id="layer_04_secondary" fill="#FF7A00" fill-rule="evenodd" d="M901.1 2048.0 L1433.6 1365.3 L983.0 1365.3 L409.6 2048.0 Z"/>
+<path id="layer_05_tertiary" fill="#14171B" fill-rule="evenodd" d="M2048.0 2048.0 L2048.0 1365.3 L1433.6 1365.3 L901.1 2048.0 Z"/>
+</g>
+</svg>

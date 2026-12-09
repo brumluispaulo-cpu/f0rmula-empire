@@ -1,0 +1,1233 @@
+{
+  "schemaVersion": 1,
+  "delivery": "PROD-005",
+  "part": "uniformes",
+  "title": "Formula Empire Manager - uniformes das equipes",
+  "status": "rascunho",
+  "scope": "desenho técnico plano e máscaras 2D preliminares; não há malha nem mapeamento UV aprovado; compatibilidade 3D NÃO validada",
+  "idFormat": "uniform:NN_chave (estável; NN = ordem das famílias no painel ART-005B)",
+  "approvedReference": {
+    "doc": "docs/ART-005B-UNIFORMES.md (branch art/005-capacetes-uniformes)",
+    "panel": {
+      "driveFileId": "1D9q_v5goqYi9Gsl4hexemsivZVU2qAZ1",
+      "drivePath": "01 - MASTER/00 - CONCEITOS APROVADOS/ART-005B-uniformes.png",
+      "sha256": "db0260d207d1260fae11242dfcbd776037b4a5e83feb8839178781237e4d5c10",
+      "bytes": 2003645,
+      "panelId": "6daf5d16-ac54-4c87-8562-d878a5f3de47"
+    }
+  },
+  "ownership": "cores vinculadas à equipe (primary/secondary/tertiary da equipe); capacetes são independentes; as famílias não criam cargos no GDD",
+  "atlas": {
+    "masterSize": 4096,
+    "runtimeSize": 1024,
+    "views": [
+      {
+        "index": 0,
+        "name": "front",
+        "xRange": [
+          0,
+          0.5
+        ],
+        "u": "0 lado direito do usuário (esquerda da imagem) -> 1",
+        "v": "0 topo -> 1 pés"
+      },
+      {
+        "index": 1,
+        "name": "back",
+        "xRange": [
+          0.5,
+          1
+        ],
+        "u": "0 lado esquerdo do usuário (esquerda da imagem) -> 1",
+        "v": "0 topo -> 1 pés"
+      }
+    ],
+    "shapeMask": "mask_shape (e o alfa da mask_rgb) marca onde há tecido; fora dele as máscaras de cor valem primary = 255 e não têm efeito",
+    "outOfAtlas": [
+      "botas",
+      "luvas",
+      "cinto e fivela",
+      "zíper e botões",
+      "crachá",
+      "fones",
+      "boné",
+      "capacete (ver helmet:*)"
+    ],
+    "remapPlan": "quando houver malha e UV aprovados, reamostrar as peças de p1_uniforms.py no UV real; costuras e caimento não foram modelados"
+  },
+  "decalZones": {
+    "units": "normalizado por vista: [u0, v0, u1, v1]",
+    "types": {
+      "team_symbol": "símbolo da equipe (PROD-003)",
+      "sponsor_chest": "patrocinador do peito",
+      "sponsor_sleeve_r": "patrocinador da manga direita",
+      "sponsor_sleeve_l": "patrocinador da manga esquerda",
+      "sponsor_belt": "patrocinador da cintura",
+      "sponsor_leg_r": "patrocinador da coxa direita",
+      "sponsor_leg_l": "patrocinador da coxa esquerda",
+      "sponsor_back": "patrocinador principal das costas",
+      "sponsor_back_lower": "patrocinador secundário das costas"
+    },
+    "note": "zonas por item em items[].decalZones; previsão preliminar, não substitui regras de patrocínio do GDD"
+  },
+  "maskEncoding": {
+    "independent": "uma máscara cinza de 8 bits por cor (mask_primary, mask_secondary, mask_tertiary); as três somam 255 em cada pixel",
+    "packed": "mask_rgb: R = primary, G = secondary, B = tertiary (mesmos valores das máscaras independentes)",
+    "formula": "cor = (P*primary + S*secondary + T*tertiary) / 255",
+    "layerOrder": "primary é a base; secondary e tertiary são camadas pintadas por cima, na ordem do SVG",
+    "runtimeDerivation": "média de blocos do MASTER, arredondada; a primária fecha a soma em 255 (erro máximo 1/255)"
+  },
+  "categories": {
+    "empire_bronze": {
+      "category": "F3000",
+      "compatibility": "conceitual",
+      "validated3D": false
+    },
+    "empire_silver": {
+      "category": "F2000",
+      "compatibility": "conceitual",
+      "validated3D": false
+    },
+    "empire_gold": {
+      "category": "F1000",
+      "compatibility": "conceitual",
+      "validated3D": false
+    },
+    "note": "o mesmo atlas serve às três categorias; nenhuma variação por categoria foi aprovada"
+  },
+  "finishes": {
+    "values": [
+      "fosco",
+      "brilhante",
+      "metálico"
+    ],
+    "note": "acabamento é parâmetro de material em tempo de execução, fora das máscaras; pendente do material 3D"
+  },
+  "decalSymbolPreview": {
+    "file": "team_symbol_13_hex_c_256.png",
+    "source": "PROD-003 (branch art/prod-003-simbolos-equipes), lido sem alteração",
+    "sha256": "552e4e230fd518948248d61921583b6729fd24ec736e3271648a38e4fdc86cda",
+    "use": "apenas nas pranchas demonstrativas"
+  },
+  "verification": {
+    "godotShaderRecolor": {
+      "engine": "Godot 4.7.2-stable, renderizador Compatibility (OpenGL3), Xvfb/llvmpipe",
+      "unit": "níveis de 8 bits (0-255)",
+      "cases": {
+        "helmet_01_classic": {
+          "size": 512,
+          "meanAbs": 0.007,
+          "p99": 0.33,
+          "max": 0.67
+        },
+        "helmet_05_arrow": {
+          "size": 512,
+          "meanAbs": 0.005,
+          "p99": 0.24,
+          "max": 0.64
+        },
+        "helmet_09_digital": {
+          "size": 512,
+          "meanAbs": 0.014,
+          "p99": 0.44,
+          "max": 0.73
+        },
+        "uniform_01_driver": {
+          "size": 1024,
+          "meanAbs": 0.005,
+          "p99": 0.24,
+          "max": 0.66
+        },
+        "uniform_03_engineer": {
+          "size": 1024,
+          "meanAbs": 0.002,
+          "p99": 0.0,
+          "max": 0.69
+        }
+      }
+    },
+    "minPairwiseMaskDiffPct": {
+      "pair": [
+        "uniform_04_director",
+        "uniform_05_support"
+      ],
+      "meanDiffPct": 5.1
+    },
+    "pairwiseNote": "medida sobre o atlas inteiro; as silhuetas também diferem entre os tipos"
+  },
+  "items": [
+    {
+      "id": "uniform:01_driver",
+      "number": 1,
+      "key": "driver",
+      "namePtBr": "Piloto",
+      "nameEn": "Driver",
+      "garment": "macacão de competição",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "coveragePctOfGarment": {
+        "primary": 67.33,
+        "secondary": 27.89,
+        "tertiary": 4.78
+      },
+      "garmentAreaPctOfAtlas": 40.58,
+      "decalZones": {
+        "front": {
+          "team_symbol": [
+            0.545,
+            0.105,
+            0.635,
+            0.15
+          ],
+          "sponsor_chest": [
+            0.355,
+            0.11,
+            0.46,
+            0.14
+          ],
+          "sponsor_sleeve_r": [
+            0.24,
+            0.125,
+            0.285,
+            0.16
+          ],
+          "sponsor_sleeve_l": [
+            0.715,
+            0.125,
+            0.76,
+            0.16
+          ],
+          "sponsor_belt": [
+            0.36,
+            0.43,
+            0.64,
+            0.458
+          ],
+          "sponsor_leg_r": [
+            0.33,
+            0.6,
+            0.44,
+            0.65
+          ],
+          "sponsor_leg_l": [
+            0.56,
+            0.6,
+            0.67,
+            0.65
+          ]
+        },
+        "back": {
+          "sponsor_back": [
+            0.36,
+            0.12,
+            0.64,
+            0.185
+          ],
+          "sponsor_back_lower": [
+            0.4,
+            0.38,
+            0.6,
+            0.42
+          ]
+        }
+      },
+      "master": {
+        "svg": {
+          "file": "uniform_01_driver.svg",
+          "bytes": 3351,
+          "sha256": "b5995d0f4af29b89fa6bbe1ef55b3fefb2e869bd7a8e085efc2a9c0398c05606"
+        },
+        "zonesSvg": {
+          "file": "uniform_01_driver_zones.svg",
+          "bytes": 1948,
+          "sha256": "01798b12f8f8e9fc20084a040669e9dfeb5c6c101e17179cbd72d8f984324f8c"
+        },
+        "maskRgba4096": {
+          "file": "uniform_01_driver_mask_rgb_4096.png",
+          "bytes": 203798,
+          "sha256": "0f3a9065840e1da07f397dceafdc79b0aa6de2bdb8921624a40af1dbbc07e847",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGBA"
+        },
+        "maskShape4096": {
+          "file": "uniform_01_driver_mask_shape_4096.png",
+          "bytes": 71046,
+          "sha256": "b1e59c18d7d2d31fc59632b688d8adbdbb06b9f49b7dda1bcc2502a1896b59c8",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "preview4096": {
+          "file": "uniform_01_driver_preview_4096.png",
+          "bytes": 230299,
+          "sha256": "16b4c1b0ef987fc55addc10de2eaf87d076d887cf8708f25c9cf2b3142f56d5b",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGBA"
+        },
+        "zones4096": {
+          "file": "uniform_01_driver_zones_4096.png",
+          "bytes": 191284,
+          "sha256": "1d3ccff889a43def1e1e92434e169e61ad377a5cd21eca1d256a31aaa2511d7c",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGBA"
+        },
+        "mask_primary_4096": {
+          "file": "uniform_01_driver_mask_primary_4096.png",
+          "bytes": 76667,
+          "sha256": "5882d515903a9a23fade37a7dc45c29efa7b5ac386a13c84bb5829cd8a05ee73",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_secondary_4096": {
+          "file": "uniform_01_driver_mask_secondary_4096.png",
+          "bytes": 70366,
+          "sha256": "5f9c7c7dee3a5fd9ff6788eaf88dd740c1db9e625968c821869fa9b66f70efae",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_tertiary_4096": {
+          "file": "uniform_01_driver_mask_tertiary_4096.png",
+          "bytes": 38474,
+          "sha256": "365f9a710af430aecb06ad35df4c373eea585e5adf47e0c24c37ffecb28d634d",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgba1024": {
+          "file": "uniform_01_driver_mask_rgb_1024.png",
+          "bytes": 29703,
+          "sha256": "81ffd8adacb9f180d32eef11d3002538972dbe7abb32d058fbe832acc7b0289e",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGBA"
+        },
+        "maskShape1024": {
+          "file": "uniform_01_driver_mask_shape_1024.png",
+          "bytes": 10637,
+          "sha256": "bba1a293cd4bb81d3ff059f71e7707fb18f90ce93efc2170f20ef17b2cd3a278",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "zones1024": {
+          "file": "uniform_01_driver_zones_1024.png",
+          "bytes": 31219,
+          "sha256": "9356d3530174593f19c70125aca8ecd3cc88f8cf2981d41090297f635472c333",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGBA"
+        },
+        "mask_primary_1024": {
+          "file": "uniform_01_driver_mask_primary_1024.png",
+          "bytes": 12812,
+          "sha256": "17ea99885221d20a5156e561d3949c4c511829f3703c82dc9852d7e1eb4d4358",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_secondary_1024": {
+          "file": "uniform_01_driver_mask_secondary_1024.png",
+          "bytes": 11515,
+          "sha256": "bff681665c4d816e7f0f1d9567418435a75d50864eee5b95f196159c7a5ca1de",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_tertiary_1024": {
+          "file": "uniform_01_driver_mask_tertiary_1024.png",
+          "bytes": 4911,
+          "sha256": "56f8027875eb8093692571d41841edc1932521860c6955137b08e74fcf877171",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "front.team_symbol": {
+          "primary": 98.8,
+          "secondary": 1.2,
+          "tertiary": 0.0
+        },
+        "front.sponsor_chest": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "front.sponsor_sleeve_r": {
+          "primary": 32.6,
+          "secondary": 67.4,
+          "tertiary": 0.0
+        },
+        "front.sponsor_sleeve_l": {
+          "primary": 29.9,
+          "secondary": 70.1,
+          "tertiary": 0.0
+        },
+        "front.sponsor_belt": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "front.sponsor_leg_r": {
+          "primary": 76.0,
+          "secondary": 13.2,
+          "tertiary": 10.8
+        },
+        "front.sponsor_leg_l": {
+          "primary": 77.7,
+          "secondary": 11.5,
+          "tertiary": 10.8
+        },
+        "back.sponsor_back": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "back.sponsor_back_lower": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        }
+      },
+      "checks": {
+        "sumMasterMaxErr": 0,
+        "sumRuntimeMaxErr": 0,
+        "derivationMaxErr": 1.0,
+        "packedEqualsIndependent": true,
+        "shapeEqualsPackedAlpha": true
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "uniform:02_mechanic",
+      "number": 2,
+      "key": "mechanic",
+      "namePtBr": "Mecânico",
+      "nameEn": "Mechanic",
+      "garment": "macacão operacional",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "coveragePctOfGarment": {
+        "primary": 80.11,
+        "secondary": 17.41,
+        "tertiary": 2.48
+      },
+      "garmentAreaPctOfAtlas": 40.4,
+      "decalZones": {
+        "front": {
+          "team_symbol": [
+            0.545,
+            0.105,
+            0.635,
+            0.15
+          ],
+          "sponsor_chest": [
+            0.355,
+            0.11,
+            0.46,
+            0.14
+          ],
+          "sponsor_sleeve_r": [
+            0.24,
+            0.125,
+            0.285,
+            0.16
+          ],
+          "sponsor_sleeve_l": [
+            0.715,
+            0.125,
+            0.76,
+            0.16
+          ]
+        },
+        "back": {
+          "sponsor_back": [
+            0.36,
+            0.12,
+            0.64,
+            0.185
+          ],
+          "sponsor_back_lower": [
+            0.4,
+            0.38,
+            0.6,
+            0.42
+          ]
+        }
+      },
+      "master": {
+        "svg": {
+          "file": "uniform_02_mechanic.svg",
+          "bytes": 2926,
+          "sha256": "69a07f24702ed1e8ae1fe21c6b2c48938ab6e2389f50a5d02e4af0fcd1a024a7"
+        },
+        "zonesSvg": {
+          "file": "uniform_02_mechanic_zones.svg",
+          "bytes": 1654,
+          "sha256": "f3f712d0b9e3b05e7065e301018c2b53631fe15e64f3aa68195d15273a1c21ee"
+        },
+        "maskRgba4096": {
+          "file": "uniform_02_mechanic_mask_rgb_4096.png",
+          "bytes": 167672,
+          "sha256": "0d826f1319871b58bf6ca401a7b80edcca230a2fcb5fdc10b4f3133621d761f7",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGBA"
+        },
+        "maskShape4096": {
+          "file": "uniform_02_mechanic_mask_shape_4096.png",
+          "bytes": 71280,
+          "sha256": "b7d436a7d9b833846ffe3b79dcaeb608074b82c7a86e58719c3169e7c94a6df6",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "preview4096": {
+          "file": "uniform_02_mechanic_preview_4096.png",
+          "bytes": 180150,
+          "sha256": "622031213e8df746f01a0ae9766c52edd0e7572b885885a801239653363c8b33",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGBA"
+        },
+        "zones4096": {
+          "file": "uniform_02_mechanic_zones_4096.png",
+          "bytes": 191336,
+          "sha256": "2a8333adf66e81502a5216b141bb68865e0359f18e2a75ec741e0a88bdb38450",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGBA"
+        },
+        "mask_primary_4096": {
+          "file": "uniform_02_mechanic_mask_primary_4096.png",
+          "bytes": 51072,
+          "sha256": "24793f372981752747f54258305c375700b210a22989d8c0f9c291ff1d1df8cd",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_secondary_4096": {
+          "file": "uniform_02_mechanic_mask_secondary_4096.png",
+          "bytes": 48762,
+          "sha256": "dda38ca0566366211fbde1f9cb2f47daadd2f3c13c11cf15b85bb6b956c7c2a8",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_tertiary_4096": {
+          "file": "uniform_02_mechanic_mask_tertiary_4096.png",
+          "bytes": 20229,
+          "sha256": "ff5d46c828633102d86717cca3054365263d8e0592f477d7ca28e7dedf2d8c5e",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgba1024": {
+          "file": "uniform_02_mechanic_mask_rgb_1024.png",
+          "bytes": 23292,
+          "sha256": "c3436d9bfe7332836db6dc102c4f949b29730bfd20a7573eb637adc41e6ef093",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGBA"
+        },
+        "maskShape1024": {
+          "file": "uniform_02_mechanic_mask_shape_1024.png",
+          "bytes": 10713,
+          "sha256": "85d68a2cc23d19e5f54b0256477d9e4cdb60fc4a735ca575f84a16aaa193c7d3",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "zones1024": {
+          "file": "uniform_02_mechanic_zones_1024.png",
+          "bytes": 31113,
+          "sha256": "29f787db1757ed9175b0b1b145358b3d395cf477bd9d7381da64d5f7f69a58fd",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGBA"
+        },
+        "mask_primary_1024": {
+          "file": "uniform_02_mechanic_mask_primary_1024.png",
+          "bytes": 7673,
+          "sha256": "912c558b2f2b47c3ee83af53b5a07489029db276fc7b3042cef4642e4e038094",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_secondary_1024": {
+          "file": "uniform_02_mechanic_mask_secondary_1024.png",
+          "bytes": 7172,
+          "sha256": "2a2ce249536cb6981b29afecceb3bc98b41a9ff62c5e74b614eb5e3fa03acf66",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_tertiary_1024": {
+          "file": "uniform_02_mechanic_mask_tertiary_1024.png",
+          "bytes": 2001,
+          "sha256": "81c2f519e58be2970eb732affe80af01794aced5351d0027567836c10724b769",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "front.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "front.sponsor_chest": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "front.sponsor_sleeve_r": {
+          "primary": 96.0,
+          "secondary": 4.0,
+          "tertiary": 0.0
+        },
+        "front.sponsor_sleeve_l": {
+          "primary": 93.5,
+          "secondary": 6.5,
+          "tertiary": 0.0
+        },
+        "back.sponsor_back": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "back.sponsor_back_lower": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        }
+      },
+      "checks": {
+        "sumMasterMaxErr": 0,
+        "sumRuntimeMaxErr": 0,
+        "derivationMaxErr": 1.0,
+        "packedEqualsIndependent": true,
+        "shapeEqualsPackedAlpha": true
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "uniform:03_engineer",
+      "number": 3,
+      "key": "engineer",
+      "namePtBr": "Engenheiro",
+      "nameEn": "Engineer",
+      "garment": "camisa técnica e calça",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "coveragePctOfGarment": {
+        "primary": 48.8,
+        "secondary": 14.83,
+        "tertiary": 36.38
+      },
+      "garmentAreaPctOfAtlas": 36.87,
+      "decalZones": {
+        "front": {
+          "team_symbol": [
+            0.545,
+            0.105,
+            0.635,
+            0.15
+          ],
+          "sponsor_chest": [
+            0.355,
+            0.11,
+            0.46,
+            0.14
+          ],
+          "sponsor_sleeve_r": [
+            0.24,
+            0.125,
+            0.285,
+            0.16
+          ],
+          "sponsor_sleeve_l": [
+            0.715,
+            0.125,
+            0.76,
+            0.16
+          ]
+        },
+        "back": {
+          "sponsor_back": [
+            0.36,
+            0.12,
+            0.64,
+            0.185
+          ]
+        }
+      },
+      "master": {
+        "svg": {
+          "file": "uniform_03_engineer.svg",
+          "bytes": 2796,
+          "sha256": "7082fdcd998637a0dc69ebf7dbea95d87a94d353e86b044599190ec6f8e1a969"
+        },
+        "zonesSvg": {
+          "file": "uniform_03_engineer_zones.svg",
+          "bytes": 1488,
+          "sha256": "c274c74ed409e005abab12e03fe8c191ed24ea093f92b6c1e5d51c4c4b9d1320"
+        },
+        "maskRgba4096": {
+          "file": "uniform_03_engineer_mask_rgb_4096.png",
+          "bytes": 142517,
+          "sha256": "7e47dcae449b3776eeab859ffe39cab330b77307eeb5103b37025a9e07a79eea",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGBA"
+        },
+        "maskShape4096": {
+          "file": "uniform_03_engineer_mask_shape_4096.png",
+          "bytes": 60483,
+          "sha256": "5d272a10da0d62d86410d8c203160421fde10b02ba3ad6e6000eb23d330e4214",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "preview4096": {
+          "file": "uniform_03_engineer_preview_4096.png",
+          "bytes": 148018,
+          "sha256": "cb2842d4294b275d7adc1cfe2d17c51151e392025172d5e845c2411a71aac962",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGBA"
+        },
+        "zones4096": {
+          "file": "uniform_03_engineer_zones_4096.png",
+          "bytes": 163169,
+          "sha256": "8d7ebc73946cddbc972297ded1de24dcfb41168aa3ddbb1d008fd2f7a38f3791",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGBA"
+        },
+        "mask_primary_4096": {
+          "file": "uniform_03_engineer_mask_primary_4096.png",
+          "bytes": 42013,
+          "sha256": "ae368365b49f4caa0cffb4a032b7a98b385c75b926df239db016107dc819dc18",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_secondary_4096": {
+          "file": "uniform_03_engineer_mask_secondary_4096.png",
+          "bytes": 33628,
+          "sha256": "72d38cd052c83c3dce44e560ae642e81a281bf212f6edea80aa45ad2cce36a51",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_tertiary_4096": {
+          "file": "uniform_03_engineer_mask_tertiary_4096.png",
+          "bytes": 36748,
+          "sha256": "7ff110154b14156204d3cbe54f0f05e57d7d5c893644b45485a2e1a404dfe920",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgba1024": {
+          "file": "uniform_03_engineer_mask_rgb_1024.png",
+          "bytes": 20616,
+          "sha256": "587ac31fa17045692c1a47023b1d9be6555937dec879805ac89ce654bebb9bde",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGBA"
+        },
+        "maskShape1024": {
+          "file": "uniform_03_engineer_mask_shape_1024.png",
+          "bytes": 8799,
+          "sha256": "578c68a6d937df3f8179353475332ec37073497872ba2ab555f2b83176c95a46",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "zones1024": {
+          "file": "uniform_03_engineer_zones_1024.png",
+          "bytes": 25667,
+          "sha256": "3d773a2c0b6578581c234355461d54d969de163a0f248c8937cd12452b2c27c1",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGBA"
+        },
+        "mask_primary_1024": {
+          "file": "uniform_03_engineer_mask_primary_1024.png",
+          "bytes": 6886,
+          "sha256": "ca3cad51ac854d32a4863e50815656215030563a0131f64b7faf74b5d9a8b9de",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_secondary_1024": {
+          "file": "uniform_03_engineer_mask_secondary_1024.png",
+          "bytes": 4804,
+          "sha256": "52caa2d1182e59b0bc40eb7eb470f180ead9ed0ee282aebf4c93a1eb622d4f03",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_tertiary_1024": {
+          "file": "uniform_03_engineer_mask_tertiary_1024.png",
+          "bytes": 5539,
+          "sha256": "e390753e2bb9651ebdbee6ee76419d543d6477f950a612afd950d051dad61f57",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "front.team_symbol": {
+          "primary": 0.0,
+          "secondary": 7.8,
+          "tertiary": 92.2
+        },
+        "front.sponsor_chest": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        },
+        "front.sponsor_sleeve_r": {
+          "primary": 4.9,
+          "secondary": 6.1,
+          "tertiary": 89.0
+        },
+        "front.sponsor_sleeve_l": {
+          "primary": 3.3,
+          "secondary": 9.8,
+          "tertiary": 86.8
+        },
+        "back.sponsor_back": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        }
+      },
+      "checks": {
+        "sumMasterMaxErr": 0,
+        "sumRuntimeMaxErr": 0,
+        "derivationMaxErr": 1.0,
+        "packedEqualsIndependent": true,
+        "shapeEqualsPackedAlpha": true
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "uniform:04_director",
+      "number": 4,
+      "key": "director",
+      "namePtBr": "Diretor",
+      "nameEn": "Director",
+      "garment": "polo institucional e calça",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "coveragePctOfGarment": {
+        "primary": 93.52,
+        "secondary": 6.37,
+        "tertiary": 0.11
+      },
+      "garmentAreaPctOfAtlas": 36.87,
+      "decalZones": {
+        "front": {
+          "team_symbol": [
+            0.545,
+            0.105,
+            0.635,
+            0.15
+          ],
+          "sponsor_chest": [
+            0.365,
+            0.115,
+            0.45,
+            0.137
+          ]
+        },
+        "back": {
+          "sponsor_back": [
+            0.4,
+            0.12,
+            0.6,
+            0.16
+          ]
+        }
+      },
+      "master": {
+        "svg": {
+          "file": "uniform_04_director.svg",
+          "bytes": 2283,
+          "sha256": "d2cf388b65a7eae076e6896f14635f09ba88b24eccdb90f4d4dcb7c8b74daded"
+        },
+        "zonesSvg": {
+          "file": "uniform_04_director_zones.svg",
+          "bytes": 1288,
+          "sha256": "c9d4e577b67c8b8cf2a145edd28ed2078e52f193e671e87afaa313174a7e9a6f"
+        },
+        "maskRgba4096": {
+          "file": "uniform_04_director_mask_rgb_4096.png",
+          "bytes": 139467,
+          "sha256": "d742a789fec26a918835dd99c370837f089d2d4404e61ae5473bd8ee0fc2a430",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGBA"
+        },
+        "maskShape4096": {
+          "file": "uniform_04_director_mask_shape_4096.png",
+          "bytes": 60483,
+          "sha256": "5d272a10da0d62d86410d8c203160421fde10b02ba3ad6e6000eb23d330e4214",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "preview4096": {
+          "file": "uniform_04_director_preview_4096.png",
+          "bytes": 145614,
+          "sha256": "4870005a05117c2153c8768b9c2d00249296f248e5aff9c102e3d47089feab32",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGBA"
+        },
+        "zones4096": {
+          "file": "uniform_04_director_zones_4096.png",
+          "bytes": 163260,
+          "sha256": "934e5915602673aaa2f193939faeb0687299944b5e8600249ed23242839675fb",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGBA"
+        },
+        "mask_primary_4096": {
+          "file": "uniform_04_director_mask_primary_4096.png",
+          "bytes": 38774,
+          "sha256": "c15b3daa5f19bd84ba397d276fd786504eb0c9f8ba5ff72104e0e566ce40807f",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_secondary_4096": {
+          "file": "uniform_04_director_mask_secondary_4096.png",
+          "bytes": 33034,
+          "sha256": "4ef6a5b52e40334f57d25c9596df8c5b545132d65d80fc7ee99b05314001c37b",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_tertiary_4096": {
+          "file": "uniform_04_director_mask_tertiary_4096.png",
+          "bytes": 16734,
+          "sha256": "79014b705bffe111f4780ded1abe8e136bc5f38612547cedcf4aca7c4b0ecb2c",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgba1024": {
+          "file": "uniform_04_director_mask_rgb_1024.png",
+          "bytes": 19755,
+          "sha256": "decaf4a99878a9c7ae3530081b8a4cee735bf717f1b96c326f3437b3484c82bd",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGBA"
+        },
+        "maskShape1024": {
+          "file": "uniform_04_director_mask_shape_1024.png",
+          "bytes": 8799,
+          "sha256": "578c68a6d937df3f8179353475332ec37073497872ba2ab555f2b83176c95a46",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "zones1024": {
+          "file": "uniform_04_director_zones_1024.png",
+          "bytes": 25551,
+          "sha256": "09220452ba62f02aefa266b5af382a6b8ce6ef91574ee90534de499644b20a80",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGBA"
+        },
+        "mask_primary_1024": {
+          "file": "uniform_04_director_mask_primary_1024.png",
+          "bytes": 6090,
+          "sha256": "aef7f681914d53300a5f0c5559dca3c9b3448e31fe7addf23dff9fa579e3e95e",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_secondary_1024": {
+          "file": "uniform_04_director_mask_secondary_1024.png",
+          "bytes": 4845,
+          "sha256": "c53aa06d0d1dcb721469bc8d29a56e70bdd1543e56fa703b7c19fbb0ae2662b6",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_tertiary_1024": {
+          "file": "uniform_04_director_mask_tertiary_1024.png",
+          "bytes": 1214,
+          "sha256": "37d9924a0f63554efc9aee06ac208c9f7bd7a2d0699dbc546d15b445b9df746a",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "front.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "front.sponsor_chest": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "back.sponsor_back": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        }
+      },
+      "checks": {
+        "sumMasterMaxErr": 0,
+        "sumRuntimeMaxErr": 0,
+        "derivationMaxErr": 0.5,
+        "packedEqualsIndependent": true,
+        "shapeEqualsPackedAlpha": true
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "uniform:05_support",
+      "number": 5,
+      "key": "support",
+      "namePtBr": "Equipe de apoio",
+      "nameEn": "Support Crew",
+      "garment": "uniforme operacional leve",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "coveragePctOfGarment": {
+        "primary": 82.21,
+        "secondary": 17.18,
+        "tertiary": 0.61
+      },
+      "garmentAreaPctOfAtlas": 40.51,
+      "decalZones": {
+        "front": {
+          "team_symbol": [
+            0.545,
+            0.105,
+            0.635,
+            0.15
+          ],
+          "sponsor_chest": [
+            0.355,
+            0.11,
+            0.46,
+            0.14
+          ],
+          "sponsor_sleeve_r": [
+            0.24,
+            0.125,
+            0.285,
+            0.16
+          ],
+          "sponsor_sleeve_l": [
+            0.715,
+            0.125,
+            0.76,
+            0.16
+          ]
+        },
+        "back": {
+          "sponsor_back": [
+            0.36,
+            0.12,
+            0.64,
+            0.185
+          ]
+        }
+      },
+      "master": {
+        "svg": {
+          "file": "uniform_05_support.svg",
+          "bytes": 2482,
+          "sha256": "b5a706fb953fc96861043e3fe5321d8cbf3dac70845e51ed918bee4f620b197a"
+        },
+        "zonesSvg": {
+          "file": "uniform_05_support_zones.svg",
+          "bytes": 1551,
+          "sha256": "30280b5ad74e9b34b5be57a371b9273e1f4e7a1273b3ff0a47d840adc2b20008"
+        },
+        "maskRgba4096": {
+          "file": "uniform_05_support_mask_rgb_4096.png",
+          "bytes": 170545,
+          "sha256": "de1deeac6e5efcf09c95d8b70f7f3999d251261bd43a1e6e9a990dcd33f518f7",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGBA"
+        },
+        "maskShape4096": {
+          "file": "uniform_05_support_mask_shape_4096.png",
+          "bytes": 70680,
+          "sha256": "db1f2163ef732909d25ed7f798d90e0d8cc772c3994d82288747ea65ef041b7f",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "preview4096": {
+          "file": "uniform_05_support_preview_4096.png",
+          "bytes": 178304,
+          "sha256": "282785cdbf92fedcd6c6624f82275b20e942112aad863e116fa1624e632a3abc",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGBA"
+        },
+        "zones4096": {
+          "file": "uniform_05_support_zones_4096.png",
+          "bytes": 190202,
+          "sha256": "9143b6f3f4b630082ab70ea9e3c2f1890245029805c58f5725ba4f5373eb0c89",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGBA"
+        },
+        "mask_primary_4096": {
+          "file": "uniform_05_support_mask_primary_4096.png",
+          "bytes": 53694,
+          "sha256": "0e6b5d5135d4e9983f85306c4d615993ea214c166077133081e8861106bd828d",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_secondary_4096": {
+          "file": "uniform_05_support_mask_secondary_4096.png",
+          "bytes": 50231,
+          "sha256": "8b022f3433470b9857cb13b8f5d095a6a83c24285c35e00066e81fccbf83f21d",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_tertiary_4096": {
+          "file": "uniform_05_support_mask_tertiary_4096.png",
+          "bytes": 19065,
+          "sha256": "2beff36ab9ff1a271203b18231bf5f01999b5f4307dff9270b3d8514624834c6",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgba1024": {
+          "file": "uniform_05_support_mask_rgb_1024.png",
+          "bytes": 23516,
+          "sha256": "11dc40cea53c6ce301584512cafdebc6651ac4363e0a4b9fafcdb7b2ed719514",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGBA"
+        },
+        "maskShape1024": {
+          "file": "uniform_05_support_mask_shape_1024.png",
+          "bytes": 10580,
+          "sha256": "4e37346aab12d9181dd22970817bd90d3e7d58c42eae00128a385f066c7376e6",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "zones1024": {
+          "file": "uniform_05_support_zones_1024.png",
+          "bytes": 30718,
+          "sha256": "69da5618843e9d582ef60cdd6c594d15aaa6b35a376ff2c1ee2e0e53420ff1ad",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGBA"
+        },
+        "mask_primary_1024": {
+          "file": "uniform_05_support_mask_primary_1024.png",
+          "bytes": 8934,
+          "sha256": "cd654c52777b567763ec3748990a0f084227711465d14def81736f1bc2d034a7",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_secondary_1024": {
+          "file": "uniform_05_support_mask_secondary_1024.png",
+          "bytes": 8040,
+          "sha256": "ecf605333a2ef73b072d6861243f6c60d4c692985d560a3c7410a4a40a79e64d",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_tertiary_1024": {
+          "file": "uniform_05_support_mask_tertiary_1024.png",
+          "bytes": 1727,
+          "sha256": "c1ef7851adbf4e7defa56db56cce76329e5885be77b04c0622fb911c47db2aa6",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "front.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "front.sponsor_chest": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "front.sponsor_sleeve_r": {
+          "primary": 45.9,
+          "secondary": 54.1,
+          "tertiary": 0.0
+        },
+        "front.sponsor_sleeve_l": {
+          "primary": 43.2,
+          "secondary": 56.8,
+          "tertiary": 0.0
+        },
+        "back.sponsor_back": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        }
+      },
+      "checks": {
+        "sumMasterMaxErr": 0,
+        "sumRuntimeMaxErr": 0,
+        "derivationMaxErr": 0.5,
+        "packedEqualsIndependent": true,
+        "shapeEqualsPackedAlpha": true
+      },
+      "status": "rascunho"
+    }
+  ]
+}

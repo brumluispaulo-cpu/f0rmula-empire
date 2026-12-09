@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="2048" height="2048">
+<title>Formula Empire Manager - capacete 06 Geometric (atlas 2D preliminar)</title>
+<g id="pattern">
+<path id="base_primary" fill="#14171B" fill-rule="evenodd" d="M2048.0 0.0 L2048.0 2048.0 L0.0 2048.0 L0.0 0.0 Z"/>
+<path id="layer_00_secondary" fill="#1565FF" fill-rule="evenodd" d="M1720.3 0.0 L1024.0 0.0 L1269.8 273.1 Z M2048.0 204.8 L1433.6 314.0 L1638.4 477.9 L2048.0 505.2 Z M737.3 491.5 L0.0 532.5 L0.0 682.7 L532.5 682.7 Z"/>
+<path id="layer_01_tertiary" fill="#5CC8FF" fill-rule="evenodd" d="M983.0 68.3 L819.2 0.0 L614.4 54.6 L778.2 122.9 Z M1720.3 0.0 L2048.0 163.8 L2048.0 0.0 Z M1065.0 491.5 L1228.8 682.7 L1556.5 518.8 Z"/>
+<path id="layer_02_secondary" fill="#1565FF" fill-rule="evenodd" d="M983.0 682.7 L368.6 682.7 L675.8 955.7 Z M2048.0 1365.3 L2048.0 682.7 L1638.4 682.7 L1843.2 1024.0 L1638.4 1365.3 Z M368.6 1365.3 L983.0 1365.3 L675.8 1092.3 Z"/>
+<path id="layer_03_tertiary" fill="#5CC8FF" fill-rule="evenodd" d="M1269.8 1201.5 L1556.5 1024.0 L1269.8 846.5 L983.0 1024.0 Z"/>
+<path id="layer_04_secondary" fill="#1565FF" fill-rule="evenodd" d="M1720.3 1365.3 L1024.0 1365.3 L1269.8 1638.4 Z M2048.0 1570.1 L1433.6 1679.4 L1638.4 1843.2 L2048.0 1870.5 Z M737.3 1856.9 L0.0 1897.8 L0.0 2048.0 L532.5 2048.0 Z"/>
+<path id="layer_05_tertiary" fill="#5CC8FF" fill-rule="evenodd" d="M983.0 1433.6 L819.2 1365.3 L614.4 1419.9 L778.2 1488.2 Z M1720.3 1365.3 L2048.0 1529.2 L2048.0 1365.3 Z M1065.0 1856.9 L1228.8 2048.0 L1556.5 1884.2 Z"/>
+</g>
+</svg>
