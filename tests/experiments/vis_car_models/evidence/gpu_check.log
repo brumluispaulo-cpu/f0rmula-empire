@@ -1,0 +1,33 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+VIS-LAB-002 | Godot 4.7.2-stable (official) | gl_compatibility | llvmpipe (LLVM 20.1.2, 256 bits)
+PASS orientação bronze left.number : legível=true (esperado true) r=(527.9818, 266.2286) g=(554.0102, 265.631) b=(541.9789, 251.7741) px=385/393/332
+PASS orientação bronze top.number : legível=true (esperado true) r=(475.0, 436.0) g=(484.0, 436.0) b=(479.5, 431.5) px=63/63/36
+PASS orientação bronze right.number : legível=true (esperado true) r=(404.9697, 265.601) g=(431.0026, 266.1542) b=(418.9789, 251.7741) px=396/389/332
+PASS orientação bronze right.number sem correção (controle negativo): legível=false (esperado false) r=(431.0026, 266.1542) g=(404.9697, 265.601) b=(417.0211, 251.7741) px=389/396/332
+PASS orientação silver left.number : legível=true (esperado true) r=(526.8235, 270.2409) g=(552.5544, 269.2891) b=(540.5772, 255.4329) px=357/377/298
+PASS orientação silver top.number : legível=true (esperado true) r=(474.5, 439.0) g=(484.5, 439.0) b=(479.5, 434.5) px=70/70/40
+PASS orientação silver right.number : legível=true (esperado true) r=(406.4644, 269.2586) g=(432.1302, 270.144) b=(418.4228, 255.4329) px=379/361/298
+PASS orientação silver right.number sem correção (controle negativo): legível=false (esperado false) r=(432.1302, 270.144) g=(406.4644, 269.2586) b=(418.4228, 255.4329) px=361/379/298
+PASS orientação gold left.number : legível=true (esperado true) r=(526.675, 270.5416) g=(552.5247, 271.2006) b=(542.363, 255.2407) px=397/364/270
+PASS orientação gold top.number : legível=true (esperado true) r=(475.2712, 439.8983) g=(483.6552, 439.9138) b=(479.5, 434.5) px=59/58/36
+PASS orientação gold right.number : legível=true (esperado true) r=(406.4932, 271.1499) g=(432.3283, 270.5013) b=(416.8169, 255.2601) px=367/399/273
+PASS orientação gold right.number sem correção (controle negativo): legível=false (esperado false) r=(432.3283, 270.5013) g=(406.4932, 271.1499) b=(416.8169, 255.2601) px=399/367/273
+PASS variantes bronze: média 0.003/255, máx 42.0/255, 0.0089% px > 4/255
+PASS variantes silver: média 0.004/255, máx 55.0/255, 0.0122% px > 4/255
+PASS variantes gold: média 0.005/255, máx 45.0/255, 0.0154% px > 4/255
+PASS acabamentos bronze: pico/média fosco 0.923/0.493, brilhante 1.000/0.539, metálico 0.740/0.290 (22487 px)
+PASS acabamentos silver: pico/média fosco 0.920/0.477, brilhante 1.000/0.523, metálico 0.744/0.286 (20681 px)
+PASS acabamentos gold: pico/média fosco 0.924/0.475, brilhante 1.000/0.525, metálico 0.744/0.298 (19426 px)
+PASS cobertura visível bronze (simetria esq./dir. e ≤ 1): { "left.number": 0.813, "left.team_symbol": 0.0, "left.sponsor_main": 0.882, "left.sponsor_nose": 0.987, "left.team_symbol_proposta_lab": 0.924, "top.number": 1.008, "top.team_symbol": 0.841, "top.sponsor_main": 0.438, "right.number": 0.811, "right.team_symbol": 0.0, "right.sponsor_main": 0.882, "right.sponsor_nose": 0.987, "right.team_symbol_proposta_lab": 0.913 }
+PASS cobertura visível silver (simetria esq./dir. e ≤ 1): { "left.number": 0.832, "left.team_symbol": 0.0, "left.sponsor_main": 0.992, "left.sponsor_nose": 0.692, "left.team_symbol_proposta_lab": 0.944, "top.number": 0.968, "top.team_symbol": 0.861, "top.sponsor_main": 0.384, "right.number": 0.83, "right.team_symbol": 0.0, "right.sponsor_main": 0.992, "right.sponsor_nose": 0.693, "right.team_symbol_proposta_lab": 0.916 }
+PASS cobertura visível gold (simetria esq./dir. e ≤ 1): { "left.number": 0.842, "left.team_symbol": 0.0, "left.sponsor_main": 1.003, "left.sponsor_nose": 0.711, "left.team_symbol_proposta_lab": 0.946, "top.number": 0.848, "top.team_symbol": 0.816, "top.sponsor_main": 0.376, "right.number": 0.84, "right.team_symbol": 0.0, "right.sponsor_main": 1.003, "right.sponsor_nose": 0.712, "right.team_symbol_proposta_lab": 0.923 }
+PASS renderizador = gl_compatibility
+verificações: 22, falhas: 0
+erros do motor: 0
