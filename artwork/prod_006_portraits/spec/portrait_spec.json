@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "delivery": "PROD-006",
+  "status": "proposta para auditoria",
+  "style": {
+    "name": "semirrealista (ART-006)",
+    "description": "pintura digital semirrealista, pele com textura suave, olhar para a câmera ou levemente acima, expressão neutra e confiante, sem estilização caricata",
+    "forbidden": [
+      "fotografia de pessoa real",
+      "semelhança com pessoa real identificável",
+      "nomes de pessoas reais em prompts",
+      "marcas e logotipos reais",
+      "texto ou marca-d'água na imagem",
+      "cenário de fundo gerado por IA"
+    ]
+  },
+  "master": {
+    "size": 2048,
+    "format": "PNG RGBA 8 bits sRGB",
+    "layers": [
+      "background",
+      "body",
+      "head",
+      "accessory"
+    ],
+    "note": "camadas separadas; o MASTER composto é derivado"
+  },
+  "android": {
+    "size": 512,
+    "format": "WebP",
+    "webpQuality": 85,
+    "derivation": "composição das camadas no MASTER e redução Lanczos exata 4:1",
+    "estimatedBytes": 51000
+  },
+  "framing": {
+    "type": "peito para cima, frontal ou 3/4 leve (até 15°)",
+    "measuredOnPanel": "12 retratos do painel ART-006: altura do rosto 0,28–0,36; linha dos olhos 0,20–0,23; centro do rosto 0,53–0,59 do cartão (cartão com borda)",
+    "faceCenterX": [
+      0.44,
+      0.58
+    ],
+    "faceCenterXTarget": 0.5,
+    "faceHeight": [
+      0.28,
+      0.38
+    ],
+    "faceHeightTarget": 0.33,
+    "eyeLine": [
+      0.19,
+      0.27
+    ],
+    "eyeLineTarget": 0.23,
+    "headroomMin": 0.02,
+    "shoulderLine": 0.62,
+    "labelBand": {
+      "v": [
+        0.76,
+        1.0
+      ],
+      "use": "faixa reservada a nome e função na interface; nada essencial do rosto abaixo de 0,76"
+    },
+    "crops": {
+      "card": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "avatar": [
+        0.2,
+        0.03,
+        0.8,
+        0.63
+      ],
+      "avatarCircle": {
+        "center": [
+          0.5,
+          0.33
+        ],
+        "radius": 0.3
+      }
+    }
+  },
+  "lighting": {
+    "key": "suave, à esquerda da imagem, 45° na horizontal e 30° acima, 5200 K",
+    "fill": "frontal suave; razão de luminância lado iluminado/lado de sombra do rosto entre 1,10 e 1,45",
+    "rim": "contraluz fria discreta, alta à direita da imagem, 6500 K, só no contorno do cabelo e ombros",
+    "measuredOnPanel": "razão esquerda/direita do rosto 0,88–1,70 (mediana ~1,1): o painel varia; o padrão fixa o lado da luz",
+    "keyToShadowRatio": [
+      1.1,
+      1.45
+    ]
+  },
+  "background": {
+    "generatedBy": "código (portrait_lib.make_background), nunca pela IA",
+    "innerColor": "#1C2430",
+    "outerColor": "#0A0D11",
+    "centerUV": [
+      0.5,
+      0.3
+    ],
+    "radiusUV": [
+      0.75,
+      0.85
+    ],
+    "falloff": 1.4,
+    "vignette": 0.25,
+    "noiseSigma": 1.2,
+    "noiseSeed": 6006,
+    "measuredOnPanel": "cantos do painel RGB ~(10, 13, 17); laterais com brilho variável entre retratos"
+  },
+  "ageStages": {
+    "A": {
+      "ages": [
+        16,
+        25
+      ],
+      "note": "academia (16–23) e pilotos jovens"
+    },
+    "B": {
+      "ages": [
+        26,
+        35
+      ]
+    },
+    "C": {
+      "ages": [
+        36,
+        50
+      ]
+    },
+    "D": {
+      "ages": [
+        51,
+        75
+      ]
+    },
+    "rule": "o estágio é escolhido pela idade do personagem; não altera regras de idade, evolução ou aposentadoria do GDD",
+    "hysteresis": "trocar de estágio só na abertura de temporada, junto com o envelhecimento do GDD"
+  },
+  "roles": {
+    "driver": {
+      "family": "piloto",
+      "body": "macacão de competição (uniform:01_driver)",
+      "headwear": [
+        "nenhum"
+      ]
+    },
+    "mechanic": {
+      "family": "mecânico",
+      "body": "macacão operacional (uniform:02_mechanic)",
+      "headwear": [
+        "boné",
+        "fone com microfone",
+        "nenhum"
+      ]
+    },
+    "engineer": {
+      "family": "engenheiro",
+      "body": "camisa técnica (uniform:03_engineer)",
+      "headwear": [
+        "fone no pescoço",
+        "nenhum"
+      ]
+    },
+    "director": {
+      "family": "diretor",
+      "body": "polo institucional (uniform:04_director)",
+      "headwear": [
+        "nenhum"
+      ]
+    },
+    "support": {
+      "family": "apoio",
+      "body": "uniforme operacional leve (uniform:05_support)",
+      "headwear": [
+        "boné",
+        "nenhum"
+      ]
+    },
+    "gddMapping": {
+      "Engenheiro": "engineer",
+      "Engenheiro de corrida": "engineer",
+      "Mecânico": "mechanic",
+      "Técnico de fabricação": "mechanic",
+      "Administrativo": "support",
+      "Comercial": "support",
+      "Desenvolvimento de pilotos": "support",
+      "Piloto": "driver",
+      "Diretor (jogador e equipes rivais)": "director"
+    },
+    "note": "mapeamento visual; não cria nem altera cargos do GDD"
+  },
+  "uniform": {
+    "method": "camada de corpo por família, pintada em cinza neutro (albedo 50%) e recolorida por máscaras P/S/T da PROD-005, preservando o sombreado",
+    "formula": "cor = cor_do_slot × (luminância / 0,5) dentro do uniforme; fora dele, pixel original",
+    "masks": "mesma convenção da PROD-005 (três máscaras de 8 bits ou RGB compactada)"
+  },
+  "qc": {
+    "backgroundMaxMeanAbs": 6.0,
+    "similarityProxyMin": 0.18,
+    "traitDistanceMin": 0.3,
+    "notes": "o limiar do descritor proxy deve ser recalibrado com o primeiro lote real; o ideal é um modelo de reconhecimento facial local (pendência P06)"
+  }
+}

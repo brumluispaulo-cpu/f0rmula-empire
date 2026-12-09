@@ -1,0 +1,46 @@
+{
+  "identities": 96,
+  "presentation": {
+    "feminina": 48,
+    "masculina": 48
+  },
+  "skinToneBand": {
+    "1": 19,
+    "2": 19,
+    "3": 20,
+    "4": 19,
+    "5": 19
+  },
+  "baseStage": {
+    "A": 24,
+    "B": 29,
+    "C": 23,
+    "D": 20
+  },
+  "hairTexture": {
+    "liso": 19,
+    "não se aplica": 11,
+    "cacheado": 22,
+    "ondulado": 22,
+    "crespo": 22
+  },
+  "minPairwiseTraitDistance": 0.375,
+  "pilotMinPairwiseTraitDistance": 0.5,
+  "pilotPresentation": {
+    "feminina": 6,
+    "masculina": 6
+  },
+  "pilotSkinToneBand": {
+    "1": 2,
+    "2": 4,
+    "3": 2,
+    "4": 2,
+    "5": 2
+  },
+  "pilotStages": {
+    "A": 3,
+    "B": 3,
+    "C": 4,
+    "D": 2
+  }
+}

@@ -1,0 +1,2508 @@
+{
+  "schemaVersion": 1,
+  "delivery": "PROD-006",
+  "title": "Formula Empire Manager - sistema de retratos dos personagens",
+  "status": "especificação e pipeline; nenhum retrato produzido (sem ferramenta de geração de imagem na sessão)",
+  "approvedReference": {
+    "doc": "docs/ART-006-RETRATOS.md (branch art/006-retratos)",
+    "panel": {
+      "file": "ART-006-retratos.png",
+      "driveFileId": "1rpJmhAYgoXWq2jBVDaPUDlTicBZfR4sx",
+      "drivePath": "01 - MASTER/00 - CONCEITOS APROVADOS/ART-006-retratos.png",
+      "sha256": "681af023b9763d73243209ec2b38689abf070eda4c91f9851850e0572428f55d",
+      "bytes": 2301415,
+      "panelId": "23937079-0083-4548-9895-0d21d06b6262"
+    }
+  },
+  "idFormats": {
+    "identity": "face:NNNN (perfil visual fictício, sem nome; estável)",
+    "headLayer": "face:NNNN:<estágio a|b|c|d>[:cap|:headset]",
+    "body": "portrait_body:<driver|mechanic|engineer|director|support>",
+    "background": "portrait_bg:standard",
+    "pilot": "pilot:NN (lote piloto; aponta para uma camada de cabeça)",
+    "assignment": "personagem → identidade por portrait_lib.assign_identity(ID estável do personagem), sem repetir no mesmo contexto"
+  },
+  "spec": "spec/portrait_spec.json",
+  "diversityAxes": "spec/diversity_axes.json",
+  "planStats": {
+    "identities": 96,
+    "presentation": {
+      "feminina": 48,
+      "masculina": 48
+    },
+    "skinToneBand": {
+      "1": 19,
+      "2": 19,
+      "3": 20,
+      "4": 19,
+      "5": 19
+    },
+    "baseStage": {
+      "A": 24,
+      "B": 29,
+      "C": 23,
+      "D": 20
+    },
+    "hairTexture": {
+      "liso": 19,
+      "não se aplica": 11,
+      "cacheado": 22,
+      "ondulado": 22,
+      "crespo": 22
+    },
+    "minPairwiseTraitDistance": 0.375,
+    "pilotMinPairwiseTraitDistance": 0.5,
+    "pilotPresentation": {
+      "feminina": 6,
+      "masculina": 6
+    },
+    "pilotSkinToneBand": {
+      "1": 2,
+      "2": 4,
+      "3": 2,
+      "4": 2,
+      "5": 2
+    },
+    "pilotStages": {
+      "A": 3,
+      "B": 3,
+      "C": 4,
+      "D": 2
+    }
+  },
+  "calibration": {
+    "framingOnPanel": {
+      "portraits": 12,
+      "framingPass": 11,
+      "lightRatioInRange": 5,
+      "proxyClosePairs": 5
+    },
+    "similarityProbe": {
+      "differentPeople": {
+        "n": 66,
+        "min": 0.136,
+        "median": 0.286,
+        "max": 0.393
+      },
+      "sameIdentityAgeTrio": {
+        "pairs": [
+          0.165,
+          0.235,
+          0.231
+        ]
+      },
+      "note": "descritor proxy (dHash+histograma+HOG da face); não é reconhecimento facial"
+    }
+  },
+  "storageEstimate": {
+    "basis": "WebP q85 medido nos retratos do painel ART-006: 0,194 byte/pixel; MASTER PNG RGBA ~5 MB por camada (estimativa)",
+    "scenarios": {
+      "96": {
+        "identities": 96,
+        "avgStagesPerIdentity": 2.2,
+        "headLayers": 242,
+        "androidLayeredBytes": 11586118,
+        "androidBakedPerRoleBytes": 53702880,
+        "masterLayeredBytesEstimate": 1268776960
+      },
+      "192": {
+        "identities": 192,
+        "avgStagesPerIdentity": 2.2,
+        "headLayers": 485,
+        "androidLayeredBytes": 22708228,
+        "androidBakedPerRoleBytes": 107405760,
+        "masterLayeredBytesEstimate": 2542796800
+      }
+    }
+  },
+  "components": {
+    "background": {
+      "id": "portrait_bg:standard",
+      "master": {
+        "file": "portrait_bg_standard_2048.png",
+        "bytes": 3553727,
+        "sha256": "3709ab1cde228b5f75e2ccf65a8897531b4548cc6c7bf34d57e9f531eed04ee6",
+        "location": "Drive 01 - MASTER/06 - Retratos/PROD-006 (propostas)/; reproduzível por portrait_lib.make_background"
+      },
+      "android": {
+        "file": "portrait_bg_standard_512.webp",
+        "bytes": 1228,
+        "sha256": "e485b0a88cb49f9ef52481f51774e454adfc105a388fcc004f5763de9f90bf14",
+        "location": "artwork/prod_006_portraits/bg/"
+      },
+      "status": "rascunho"
+    },
+    "framingGuide": {
+      "id": "portrait_guide:framing",
+      "file": {
+        "file": "portrait_guide_framing_2048.png",
+        "bytes": 29458,
+        "sha256": "ca21fef101cb5cd33fb6eb0cf8ab3b052f7d2dc2c268b159edf625664271ca79"
+      },
+      "use": "sobreposição para produção e revisão; não vai ao jogo"
+    },
+    "bodies": [
+      {
+        "id": "portrait_body:driver",
+        "role": "driver",
+        "uniformRef": "macacão de competição (uniform:01_driver)",
+        "masks": "P/S/T (PROD-005)",
+        "status": "planejado — depende do modelo do uniforme (PROD-005-P02)",
+        "files": {}
+      },
+      {
+        "id": "portrait_body:mechanic",
+        "role": "mechanic",
+        "uniformRef": "macacão operacional (uniform:02_mechanic)",
+        "masks": "P/S/T (PROD-005)",
+        "status": "planejado — depende do modelo do uniforme (PROD-005-P02)",
+        "files": {}
+      },
+      {
+        "id": "portrait_body:engineer",
+        "role": "engineer",
+        "uniformRef": "camisa técnica (uniform:03_engineer)",
+        "masks": "P/S/T (PROD-005)",
+        "status": "planejado — depende do modelo do uniforme (PROD-005-P02)",
+        "files": {}
+      },
+      {
+        "id": "portrait_body:director",
+        "role": "director",
+        "uniformRef": "polo institucional (uniform:04_director)",
+        "masks": "P/S/T (PROD-005)",
+        "status": "planejado — depende do modelo do uniforme (PROD-005-P02)",
+        "files": {}
+      },
+      {
+        "id": "portrait_body:support",
+        "role": "support",
+        "uniformRef": "uniforme operacional leve (uniform:05_support)",
+        "masks": "P/S/T (PROD-005)",
+        "status": "planejado — depende do modelo do uniforme (PROD-005-P02)",
+        "files": {}
+      }
+    ]
+  },
+  "pilotBatch": [
+    {
+      "pilotId": "pilot:01",
+      "faceId": "face:0080",
+      "role": "driver",
+      "stage": "A",
+      "headLayerId": "face:0080:a",
+      "bodyLayerId": "portrait_body:driver",
+      "headwear": "nenhum",
+      "prompt": "prompts/pilot_01_driver.json",
+      "status": "planejado — sem imagem (ferramenta de geração indisponível)",
+      "files": {}
+    },
+    {
+      "pilotId": "pilot:02",
+      "faceId": "face:0037",
+      "role": "driver",
+      "stage": "B",
+      "headLayerId": "face:0037:b",
+      "bodyLayerId": "portrait_body:driver",
+      "headwear": "nenhum",
+      "prompt": "prompts/pilot_02_driver.json",
+      "status": "planejado — sem imagem (ferramenta de geração indisponível)",
+      "files": {}
+    },
+    {
+      "pilotId": "pilot:03",
+      "faceId": "face:0038",
+      "role": "driver",
+      "stage": "A",
+      "headLayerId": "face:0038:a",
+      "bodyLayerId": "portrait_body:driver",
+      "headwear": "nenhum",
+      "prompt": "prompts/pilot_03_driver.json",
+      "status": "planejado — sem imagem (ferramenta de geração indisponível)",
+      "files": {}
+    },
+    {
+      "pilotId": "pilot:04",
+      "faceId": "face:0086",
+      "role": "driver",
+      "stage": "A",
+      "headLayerId": "face:0086:a",
+      "bodyLayerId": "portrait_body:driver",
+      "headwear": "nenhum",
+      "prompt": "prompts/pilot_04_driver.json",
+      "status": "planejado — sem imagem (ferramenta de geração indisponível)",
+      "files": {}
+    },
+    {
+      "pilotId": "pilot:05",
+      "faceId": "face:0003",
+      "role": "mechanic",
+      "stage": "C",
+      "headLayerId": "face:0003:c:cap",
+      "bodyLayerId": "portrait_body:mechanic",
+      "headwear": "boné da equipe (gerado junto com a cabeça)",
+      "prompt": "prompts/pilot_05_mechanic.json",
+      "status": "planejado — sem imagem (ferramenta de geração indisponível)",
+      "files": {}
+    },
+    {
+      "pilotId": "pilot:06",
+      "faceId": "face:0070",
+      "role": "mechanic",
+      "stage": "B",
+      "headLayerId": "face:0070:b:cap",
+      "bodyLayerId": "portrait_body:mechanic",
+      "headwear": "boné da equipe (gerado junto com a cabeça)",
+      "prompt": "prompts/pilot_06_mechanic.json",
+      "status": "planejado — sem imagem (ferramenta de geração indisponível)",
+      "files": {}
+    },
+    {
+      "pilotId": "pilot:07",
+      "faceId": "face:0063",
+      "role": "engineer",
+      "stage": "C",
+      "headLayerId": "face:0063:c:headset",
+      "bodyLayerId": "portrait_body:engineer",
+      "headwear": "fone de ouvido apoiado no pescoço (gerado junto com a cabeça)",
+      "prompt": "prompts/pilot_07_engineer.json",
+      "status": "planejado — sem imagem (ferramenta de geração indisponível)",
+      "files": {}
+    },
+    {
+      "pilotId": "pilot:08",
+      "faceId": "face:0047",
+      "role": "engineer",
+      "stage": "B",
+      "headLayerId": "face:0047:b:headset",
+      "bodyLayerId": "portrait_body:engineer",
+      "headwear": "fone de ouvido apoiado no pescoço (gerado junto com a cabeça)",
+      "prompt": "prompts/pilot_08_engineer.json",
+      "status": "planejado — sem imagem (ferramenta de geração indisponível)",
+      "files": {}
+    },
+    {
+      "pilotId": "pilot:09",
+      "faceId": "face:0049",
+      "role": "director",
+      "stage": "C",
+      "headLayerId": "face:0049:c",
+      "bodyLayerId": "portrait_body:director",
+      "headwear": "nenhum",
+      "prompt": "prompts/pilot_09_director.json",
+      "status": "planejado — sem imagem (ferramenta de geração indisponível)",
+      "files": {}
+    },
+    {
+      "pilotId": "pilot:10",
+      "faceId": "face:0085",
+      "role": "director",
+      "stage": "D",
+      "headLayerId": "face:0085:d",
+      "bodyLayerId": "portrait_body:director",
+      "headwear": "nenhum",
+      "prompt": "prompts/pilot_10_director.json",
+      "status": "planejado — sem imagem (ferramenta de geração indisponível)",
+      "files": {}
+    },
+    {
+      "pilotId": "pilot:11",
+      "faceId": "face:0072",
+      "role": "support",
+      "stage": "C",
+      "headLayerId": "face:0072:c",
+      "bodyLayerId": "portrait_body:support",
+      "headwear": "nenhum",
+      "prompt": "prompts/pilot_11_support.json",
+      "status": "planejado — sem imagem (ferramenta de geração indisponível)",
+      "files": {}
+    },
+    {
+      "pilotId": "pilot:12",
+      "faceId": "face:0046",
+      "role": "support",
+      "stage": "D",
+      "headLayerId": "face:0046:d",
+      "bodyLayerId": "portrait_body:support",
+      "headwear": "nenhum",
+      "prompt": "prompts/pilot_12_support.json",
+      "status": "planejado — sem imagem (ferramenta de geração indisponível)",
+      "files": {}
+    }
+  ],
+  "agingDemo": {
+    "faceId": "face:0002",
+    "stages": [
+      "A",
+      "B",
+      "C"
+    ],
+    "prompts": [
+      "prompts/aging_0002_A.json",
+      "prompts/aging_0002_B.json",
+      "prompts/aging_0002_C.json"
+    ]
+  },
+  "identities": [
+    {
+      "id": "face:0001",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 1,
+        "baseStage": "D",
+        "faceShape": "alongado",
+        "hairTexture": "liso",
+        "hairStyle": "curto",
+        "hairColor": "grisalho",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação fina",
+        "build": "médio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 1.0,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0002",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 5,
+        "baseStage": "A",
+        "faceShape": "redondo",
+        "hairTexture": "não se aplica",
+        "hairStyle": "raspado ou calvo",
+        "hairColor": "preto",
+        "facialHair": "barba por fazer",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "sardas"
+      },
+      "minTraitDistanceAtCreation": 1.0,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0003",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 2,
+        "baseStage": "C",
+        "faceShape": "coração",
+        "hairTexture": "cacheado",
+        "hairStyle": "longo solto",
+        "hairColor": "castanho-escuro",
+        "facialHair": "barba cheia",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.8,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0004",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 4,
+        "baseStage": "B",
+        "faceShape": "diamante",
+        "hairTexture": "ondulado",
+        "hairStyle": "médio",
+        "hairColor": "loiro",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "sardas"
+      },
+      "minTraitDistanceAtCreation": 0.775,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0005",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 3,
+        "baseStage": "B",
+        "faceShape": "oval",
+        "hairTexture": "crespo",
+        "hairStyle": "curto",
+        "hairColor": "castanho-claro",
+        "facialHair": "barba curta",
+        "eyewear": "óculos de armação fina",
+        "build": "robusto",
+        "distinguishing": "covinha no queixo"
+      },
+      "minTraitDistanceAtCreation": 0.75,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0006",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 2,
+        "baseStage": "C",
+        "faceShape": "quadrado",
+        "hairTexture": "não se aplica",
+        "hairStyle": "raspado ou calvo",
+        "hairColor": "castanho-claro",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.65,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0007",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 5,
+        "baseStage": "D",
+        "faceShape": "alongado",
+        "hairTexture": "cacheado",
+        "hairStyle": "médio",
+        "hairColor": "ruivo",
+        "facialHair": "barba curta",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "covinha no queixo"
+      },
+      "minTraitDistanceAtCreation": 0.65,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0008",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 3,
+        "baseStage": "A",
+        "faceShape": "oval",
+        "hairTexture": "cacheado",
+        "hairStyle": "tranças",
+        "hairColor": "ruivo",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação grossa",
+        "build": "médio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.65,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0009",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 1,
+        "baseStage": "B",
+        "faceShape": "quadrado",
+        "hairTexture": "ondulado",
+        "hairStyle": "tranças",
+        "hairColor": "loiro",
+        "facialHair": "barba por fazer",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "covinha no queixo"
+      },
+      "minTraitDistanceAtCreation": 0.65,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0010",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 4,
+        "baseStage": "D",
+        "faceShape": "redondo",
+        "hairTexture": "crespo",
+        "hairStyle": "curto",
+        "hairColor": "preto",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "sardas"
+      },
+      "minTraitDistanceAtCreation": 0.55,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0011",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 2,
+        "baseStage": "D",
+        "faceShape": "diamante",
+        "hairTexture": "não se aplica",
+        "hairStyle": "raspado ou calvo",
+        "hairColor": "grisalho",
+        "facialHair": "barba por fazer",
+        "eyewear": "óculos de armação fina",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.575,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0012",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 5,
+        "baseStage": "C",
+        "faceShape": "coração",
+        "hairTexture": "cacheado",
+        "hairStyle": "longo preso",
+        "hairColor": "grisalho",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "sardas"
+      },
+      "minTraitDistanceAtCreation": 0.575,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0013",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 1,
+        "baseStage": "C",
+        "faceShape": "diamante",
+        "hairTexture": "crespo",
+        "hairStyle": "médio",
+        "hairColor": "preto",
+        "facialHair": "barba curta",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.575,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0014",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 4,
+        "baseStage": "B",
+        "faceShape": "alongado",
+        "hairTexture": "liso",
+        "hairStyle": "longo solto",
+        "hairColor": "castanho-escuro",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação grossa",
+        "build": "robusto",
+        "distinguishing": "pinta"
+      },
+      "minTraitDistanceAtCreation": 0.525,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0015",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 3,
+        "baseStage": "D",
+        "faceShape": "coração",
+        "hairTexture": "liso",
+        "hairStyle": "médio",
+        "hairColor": "grisalho",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "covinha no queixo"
+      },
+      "minTraitDistanceAtCreation": 0.525,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0016",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 5,
+        "baseStage": "A",
+        "faceShape": "quadrado",
+        "hairTexture": "crespo",
+        "hairStyle": "longo solto",
+        "hairColor": "castanho-claro",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "pinta"
+      },
+      "minTraitDistanceAtCreation": 0.525,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0017",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 1,
+        "baseStage": "A",
+        "faceShape": "oval",
+        "hairTexture": "liso",
+        "hairStyle": "curto",
+        "hairColor": "ruivo",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.55,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0018",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 2,
+        "baseStage": "A",
+        "faceShape": "redondo",
+        "hairTexture": "crespo",
+        "hairStyle": "longo preso",
+        "hairColor": "castanho-claro",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação grossa",
+        "build": "médio",
+        "distinguishing": "covinha no queixo"
+      },
+      "minTraitDistanceAtCreation": 0.475,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0019",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 4,
+        "baseStage": "C",
+        "faceShape": "alongado",
+        "hairTexture": "liso",
+        "hairStyle": "curto",
+        "hairColor": "preto",
+        "facialHair": "cavanhaque",
+        "eyewear": "óculos de armação fina",
+        "build": "esguio",
+        "distinguishing": "pinta"
+      },
+      "minTraitDistanceAtCreation": 0.6,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0020",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 3,
+        "baseStage": "A",
+        "faceShape": "coração",
+        "hairTexture": "crespo",
+        "hairStyle": "médio",
+        "hairColor": "castanho-escuro",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "cicatriz discreta na sobrancelha"
+      },
+      "minTraitDistanceAtCreation": 0.475,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0021",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 4,
+        "baseStage": "A",
+        "faceShape": "quadrado",
+        "hairTexture": "cacheado",
+        "hairStyle": "curto",
+        "hairColor": "castanho-escuro",
+        "facialHair": "barba por fazer",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.525,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0022",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 1,
+        "baseStage": "D",
+        "faceShape": "oval",
+        "hairTexture": "ondulado",
+        "hairStyle": "longo solto",
+        "hairColor": "castanho-escuro",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "cicatriz discreta na sobrancelha"
+      },
+      "minTraitDistanceAtCreation": 0.525,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0023",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 5,
+        "baseStage": "D",
+        "faceShape": "redondo",
+        "hairTexture": "ondulado",
+        "hairStyle": "tranças",
+        "hairColor": "castanho-claro",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "covinha no queixo"
+      },
+      "minTraitDistanceAtCreation": 0.5,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0024",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 2,
+        "baseStage": "C",
+        "faceShape": "diamante",
+        "hairTexture": "liso",
+        "hairStyle": "médio",
+        "hairColor": "ruivo",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação grossa",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.475,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0025",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 3,
+        "baseStage": "A",
+        "faceShape": "diamante",
+        "hairTexture": "ondulado",
+        "hairStyle": "longo solto",
+        "hairColor": "preto",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "covinha no queixo"
+      },
+      "minTraitDistanceAtCreation": 0.5,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0026",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 1,
+        "baseStage": "B",
+        "faceShape": "alongado",
+        "hairTexture": "cacheado",
+        "hairStyle": "longo preso",
+        "hairColor": "ruivo",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "sardas"
+      },
+      "minTraitDistanceAtCreation": 0.5,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0027",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 4,
+        "baseStage": "D",
+        "faceShape": "redondo",
+        "hairTexture": "crespo",
+        "hairStyle": "longo solto",
+        "hairColor": "castanho-escuro",
+        "facialHair": "barba cheia",
+        "eyewear": "óculos de armação fina",
+        "build": "médio",
+        "distinguishing": "cicatriz discreta na sobrancelha"
+      },
+      "minTraitDistanceAtCreation": 0.525,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0028",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 5,
+        "baseStage": "C",
+        "faceShape": "oval",
+        "hairTexture": "ondulado",
+        "hairStyle": "curto",
+        "hairColor": "ruivo",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.475,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0029",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 3,
+        "baseStage": "B",
+        "faceShape": "quadrado",
+        "hairTexture": "liso",
+        "hairStyle": "longo preso",
+        "hairColor": "preto",
+        "facialHair": "barba cheia",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.5,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0030",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 2,
+        "baseStage": "B",
+        "faceShape": "coração",
+        "hairTexture": "ondulado",
+        "hairStyle": "curto",
+        "hairColor": "preto",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação fina",
+        "build": "médio",
+        "distinguishing": "covinha no queixo"
+      },
+      "minTraitDistanceAtCreation": 0.475,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0031",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 1,
+        "baseStage": "A",
+        "faceShape": "coração",
+        "hairTexture": "não se aplica",
+        "hairStyle": "raspado ou calvo",
+        "hairColor": "loiro",
+        "facialHair": "barba cheia",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.5,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0032",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 3,
+        "baseStage": "C",
+        "faceShape": "alongado",
+        "hairTexture": "cacheado",
+        "hairStyle": "longo solto",
+        "hairColor": "preto",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.475,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0033",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 5,
+        "baseStage": "B",
+        "faceShape": "diamante",
+        "hairTexture": "liso",
+        "hairStyle": "curto",
+        "hairColor": "loiro",
+        "facialHair": "bigode",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.525,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0034",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 4,
+        "baseStage": "C",
+        "faceShape": "oval",
+        "hairTexture": "crespo",
+        "hairStyle": "tranças",
+        "hairColor": "loiro",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação fina",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.45,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0035",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 2,
+        "baseStage": "A",
+        "faceShape": "quadrado",
+        "hairTexture": "liso",
+        "hairStyle": "médio",
+        "hairColor": "castanho-claro",
+        "facialHair": "barba cheia",
+        "eyewear": "óculos de armação fina",
+        "build": "robusto",
+        "distinguishing": "cicatriz discreta na sobrancelha"
+      },
+      "minTraitDistanceAtCreation": 0.475,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0036",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 2,
+        "baseStage": "C",
+        "faceShape": "redondo",
+        "hairTexture": "ondulado",
+        "hairStyle": "tranças",
+        "hairColor": "grisalho",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "pinta"
+      },
+      "minTraitDistanceAtCreation": 0.475,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0037",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 3,
+        "baseStage": "B",
+        "faceShape": "redondo",
+        "hairTexture": "ondulado",
+        "hairStyle": "médio",
+        "hairColor": "loiro",
+        "facialHair": "cavanhaque",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.45,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0038",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 1,
+        "baseStage": "A",
+        "faceShape": "diamante",
+        "hairTexture": "crespo",
+        "hairStyle": "tranças",
+        "hairColor": "preto",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.475,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0039",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 4,
+        "baseStage": "C",
+        "faceShape": "oval",
+        "hairTexture": "não se aplica",
+        "hairStyle": "raspado ou calvo",
+        "hairColor": "ruivo",
+        "facialHair": "barba curta",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.5,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0040",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 5,
+        "baseStage": "A",
+        "faceShape": "alongado",
+        "hairTexture": "liso",
+        "hairStyle": "médio",
+        "hairColor": "preto",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.45,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0041",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 5,
+        "baseStage": "D",
+        "faceShape": "quadrado",
+        "hairTexture": "ondulado",
+        "hairStyle": "curto",
+        "hairColor": "grisalho",
+        "facialHair": "barba curta",
+        "eyewear": "óculos de armação grossa",
+        "build": "médio",
+        "distinguishing": "cicatriz discreta na sobrancelha"
+      },
+      "minTraitDistanceAtCreation": 0.5,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0042",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 4,
+        "baseStage": "B",
+        "faceShape": "coração",
+        "hairTexture": "crespo",
+        "hairStyle": "longo preso",
+        "hairColor": "ruivo",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação grossa",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.45,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0043",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 1,
+        "baseStage": "D",
+        "faceShape": "oval",
+        "hairTexture": "ondulado",
+        "hairStyle": "longo solto",
+        "hairColor": "grisalho",
+        "facialHair": "barba cheia",
+        "eyewear": "óculos de armação fina",
+        "build": "robusto",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.45,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0044",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 2,
+        "baseStage": "A",
+        "faceShape": "redondo",
+        "hairTexture": "cacheado",
+        "hairStyle": "médio",
+        "hairColor": "loiro",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0045",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 3,
+        "baseStage": "C",
+        "faceShape": "diamante",
+        "hairTexture": "cacheado",
+        "hairStyle": "curto",
+        "hairColor": "grisalho",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação grossa",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.475,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0046",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 5,
+        "baseStage": "D",
+        "faceShape": "quadrado",
+        "hairTexture": "cacheado",
+        "hairStyle": "longo preso",
+        "hairColor": "castanho-claro",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação fina",
+        "build": "robusto",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0047",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 2,
+        "baseStage": "B",
+        "faceShape": "coração",
+        "hairTexture": "ondulado",
+        "hairStyle": "curto",
+        "hairColor": "ruivo",
+        "facialHair": "barba curta",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "pinta"
+      },
+      "minTraitDistanceAtCreation": 0.45,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0048",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 1,
+        "baseStage": "C",
+        "faceShape": "alongado",
+        "hairTexture": "ondulado",
+        "hairStyle": "médio",
+        "hairColor": "loiro",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação fina",
+        "build": "robusto",
+        "distinguishing": "pinta"
+      },
+      "minTraitDistanceAtCreation": 0.45,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0049",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 4,
+        "baseStage": "C",
+        "faceShape": "alongado",
+        "hairTexture": "crespo",
+        "hairStyle": "médio",
+        "hairColor": "castanho-claro",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.475,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0050",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 3,
+        "baseStage": "D",
+        "faceShape": "diamante",
+        "hairTexture": "cacheado",
+        "hairStyle": "médio",
+        "hairColor": "grisalho",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação grossa",
+        "build": "robusto",
+        "distinguishing": "cicatriz discreta na sobrancelha"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0051",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 4,
+        "baseStage": "C",
+        "faceShape": "quadrado",
+        "hairTexture": "crespo",
+        "hairStyle": "tranças",
+        "hairColor": "castanho-escuro",
+        "facialHair": "barba curta",
+        "eyewear": "óculos de armação grossa",
+        "build": "esguio",
+        "distinguishing": "covinha no queixo"
+      },
+      "minTraitDistanceAtCreation": 0.5,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0052",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 1,
+        "baseStage": "A",
+        "faceShape": "oval",
+        "hairTexture": "crespo",
+        "hairStyle": "longo solto",
+        "hairColor": "ruivo",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação fina",
+        "build": "robusto",
+        "distinguishing": "sardas"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0053",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 5,
+        "baseStage": "C",
+        "faceShape": "redondo",
+        "hairTexture": "crespo",
+        "hairStyle": "curto",
+        "hairColor": "grisalho",
+        "facialHair": "barba cheia",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "covinha no queixo"
+      },
+      "minTraitDistanceAtCreation": 0.45,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0054",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 2,
+        "baseStage": "B",
+        "faceShape": "coração",
+        "hairTexture": "crespo",
+        "hairStyle": "longo solto",
+        "hairColor": "loiro",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "cicatriz discreta na sobrancelha"
+      },
+      "minTraitDistanceAtCreation": 0.375,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0055",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 3,
+        "baseStage": "A",
+        "faceShape": "coração",
+        "hairTexture": "crespo",
+        "hairStyle": "tranças",
+        "hairColor": "loiro",
+        "facialHair": "barba por fazer",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "sardas"
+      },
+      "minTraitDistanceAtCreation": 0.45,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0056",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 5,
+        "baseStage": "D",
+        "faceShape": "diamante",
+        "hairTexture": "ondulado",
+        "hairStyle": "longo solto",
+        "hairColor": "grisalho",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0057",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 2,
+        "baseStage": "A",
+        "faceShape": "oval",
+        "hairTexture": "cacheado",
+        "hairStyle": "médio",
+        "hairColor": "castanho-escuro",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação grossa",
+        "build": "robusto",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.45,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0058",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 4,
+        "baseStage": "B",
+        "faceShape": "redondo",
+        "hairTexture": "cacheado",
+        "hairStyle": "médio",
+        "hairColor": "ruivo",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação fina",
+        "build": "robusto",
+        "distinguishing": "pinta"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0059",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 1,
+        "baseStage": "B",
+        "faceShape": "quadrado",
+        "hairTexture": "liso",
+        "hairStyle": "longo solto",
+        "hairColor": "castanho-claro",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação fina",
+        "build": "robusto",
+        "distinguishing": "cicatriz discreta na sobrancelha"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0060",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 3,
+        "baseStage": "B",
+        "faceShape": "alongado",
+        "hairTexture": "não se aplica",
+        "hairStyle": "raspado ou calvo",
+        "hairColor": "castanho-escuro",
+        "facialHair": "bigode",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.475,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0061",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 2,
+        "baseStage": "B",
+        "faceShape": "diamante",
+        "hairTexture": "cacheado",
+        "hairStyle": "curto",
+        "hairColor": "castanho-claro",
+        "facialHair": "barba cheia",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "sardas"
+      },
+      "minTraitDistanceAtCreation": 0.45,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0062",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 5,
+        "baseStage": "B",
+        "faceShape": "oval",
+        "hairTexture": "cacheado",
+        "hairStyle": "tranças",
+        "hairColor": "castanho-escuro",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "pinta"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0063",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 1,
+        "baseStage": "C",
+        "faceShape": "alongado",
+        "hairTexture": "ondulado",
+        "hairStyle": "tranças",
+        "hairColor": "grisalho",
+        "facialHair": "barba curta",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0064",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 3,
+        "baseStage": "B",
+        "faceShape": "redondo",
+        "hairTexture": "não se aplica",
+        "hairStyle": "raspado ou calvo",
+        "hairColor": "loiro",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "pinta"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0065",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 4,
+        "baseStage": "B",
+        "faceShape": "quadrado",
+        "hairTexture": "não se aplica",
+        "hairStyle": "raspado ou calvo",
+        "hairColor": "loiro",
+        "facialHair": "barba cheia",
+        "eyewear": "óculos de armação fina",
+        "build": "esguio",
+        "distinguishing": "covinha no queixo"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0066",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 4,
+        "baseStage": "D",
+        "faceShape": "coração",
+        "hairTexture": "não se aplica",
+        "hairStyle": "raspado ou calvo",
+        "hairColor": "grisalho",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.4,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0067",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 5,
+        "baseStage": "B",
+        "faceShape": "diamante",
+        "hairTexture": "cacheado",
+        "hairStyle": "médio",
+        "hairColor": "castanho-escuro",
+        "facialHair": "barba curta",
+        "eyewear": "óculos de armação fina",
+        "build": "robusto",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0068",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 1,
+        "baseStage": "A",
+        "faceShape": "coração",
+        "hairTexture": "liso",
+        "hairStyle": "longo preso",
+        "hairColor": "loiro",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.4,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0069",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 2,
+        "baseStage": "D",
+        "faceShape": "quadrado",
+        "hairTexture": "cacheado",
+        "hairStyle": "longo preso",
+        "hairColor": "grisalho",
+        "facialHair": "cavanhaque",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.475,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0070",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 3,
+        "baseStage": "B",
+        "faceShape": "oval",
+        "hairTexture": "liso",
+        "hairStyle": "longo preso",
+        "hairColor": "grisalho",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0071",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 3,
+        "baseStage": "C",
+        "faceShape": "redondo",
+        "hairTexture": "cacheado",
+        "hairStyle": "longo preso",
+        "hairColor": "castanho-claro",
+        "facialHair": "barba por fazer",
+        "eyewear": "óculos de armação fina",
+        "build": "médio",
+        "distinguishing": "cicatriz discreta na sobrancelha"
+      },
+      "minTraitDistanceAtCreation": 0.5,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0072",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 2,
+        "baseStage": "C",
+        "faceShape": "alongado",
+        "hairTexture": "crespo",
+        "hairStyle": "curto",
+        "hairColor": "ruivo",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "cicatriz discreta na sobrancelha"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0073",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 5,
+        "baseStage": "B",
+        "faceShape": "quadrado",
+        "hairTexture": "crespo",
+        "hairStyle": "curto",
+        "hairColor": "preto",
+        "facialHair": "cavanhaque",
+        "eyewear": "óculos de armação fina",
+        "build": "médio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0074",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 4,
+        "baseStage": "D",
+        "faceShape": "alongado",
+        "hairTexture": "liso",
+        "hairStyle": "longo preso",
+        "hairColor": "loiro",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.4,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0075",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 1,
+        "baseStage": "A",
+        "faceShape": "redondo",
+        "hairTexture": "cacheado",
+        "hairStyle": "tranças",
+        "hairColor": "castanho-claro",
+        "facialHair": "bigode",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "pinta"
+      },
+      "minTraitDistanceAtCreation": 0.45,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0076",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 3,
+        "baseStage": "B",
+        "faceShape": "oval",
+        "hairTexture": "ondulado",
+        "hairStyle": "longo solto",
+        "hairColor": "castanho-claro",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação fina",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.375,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0077",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 4,
+        "baseStage": "B",
+        "faceShape": "coração",
+        "hairTexture": "liso",
+        "hairStyle": "longo solto",
+        "hairColor": "castanho-claro",
+        "facialHair": "barba por fazer",
+        "eyewear": "óculos de armação grossa",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.475,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0078",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 5,
+        "baseStage": "B",
+        "faceShape": "diamante",
+        "hairTexture": "liso",
+        "hairStyle": "curto",
+        "hairColor": "grisalho",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação fina",
+        "build": "robusto",
+        "distinguishing": "covinha no queixo"
+      },
+      "minTraitDistanceAtCreation": 0.375,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0079",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 1,
+        "baseStage": "C",
+        "faceShape": "redondo",
+        "hairTexture": "não se aplica",
+        "hairStyle": "raspado ou calvo",
+        "hairColor": "castanho-escuro",
+        "facialHair": "cavanhaque",
+        "eyewear": "óculos de armação grossa",
+        "build": "esguio",
+        "distinguishing": "sardas"
+      },
+      "minTraitDistanceAtCreation": 0.5,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0080",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 2,
+        "baseStage": "A",
+        "faceShape": "oval",
+        "hairTexture": "não se aplica",
+        "hairStyle": "raspado ou calvo",
+        "hairColor": "castanho-escuro",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação grossa",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.4,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0081",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 3,
+        "baseStage": "B",
+        "faceShape": "diamante",
+        "hairTexture": "cacheado",
+        "hairStyle": "tranças",
+        "hairColor": "ruivo",
+        "facialHair": "bigode",
+        "eyewear": "óculos de armação fina",
+        "build": "esguio",
+        "distinguishing": "covinha no queixo"
+      },
+      "minTraitDistanceAtCreation": 0.45,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0082",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 5,
+        "baseStage": "A",
+        "faceShape": "coração",
+        "hairTexture": "ondulado",
+        "hairStyle": "tranças",
+        "hairColor": "loiro",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação grossa",
+        "build": "médio",
+        "distinguishing": "sardas"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0083",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 1,
+        "baseStage": "A",
+        "faceShape": "alongado",
+        "hairTexture": "crespo",
+        "hairStyle": "curto",
+        "hairColor": "castanho-claro",
+        "facialHair": "barba curta",
+        "eyewear": "óculos de armação grossa",
+        "build": "esguio",
+        "distinguishing": "pinta"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0084",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 2,
+        "baseStage": "A",
+        "faceShape": "quadrado",
+        "hairTexture": "ondulado",
+        "hairStyle": "longo preso",
+        "hairColor": "preto",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "sardas"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0085",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 4,
+        "baseStage": "D",
+        "faceShape": "oval",
+        "hairTexture": "cacheado",
+        "hairStyle": "longo solto",
+        "hairColor": "preto",
+        "facialHair": "barba curta",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "pinta"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0086",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 5,
+        "baseStage": "A",
+        "faceShape": "redondo",
+        "hairTexture": "ondulado",
+        "hairStyle": "longo preso",
+        "hairColor": "castanho-escuro",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0087",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 4,
+        "baseStage": "D",
+        "faceShape": "diamante",
+        "hairTexture": "ondulado",
+        "hairStyle": "curto",
+        "hairColor": "ruivo",
+        "facialHair": "barba cheia",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "sardas"
+      },
+      "minTraitDistanceAtCreation": 0.45,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0088",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 2,
+        "baseStage": "C",
+        "faceShape": "coração",
+        "hairTexture": "ondulado",
+        "hairStyle": "médio",
+        "hairColor": "castanho-claro",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "covinha no queixo"
+      },
+      "minTraitDistanceAtCreation": 0.375,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0089",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 1,
+        "baseStage": "B",
+        "faceShape": "alongado",
+        "hairTexture": "cacheado",
+        "hairStyle": "tranças",
+        "hairColor": "preto",
+        "facialHair": "bigode",
+        "eyewear": "óculos de armação grossa",
+        "build": "médio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0090",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 3,
+        "baseStage": "B",
+        "faceShape": "quadrado",
+        "hairTexture": "crespo",
+        "hairStyle": "médio",
+        "hairColor": "preto",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação grossa",
+        "build": "médio",
+        "distinguishing": "sardas"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0091",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 4,
+        "baseStage": "A",
+        "faceShape": "diamante",
+        "hairTexture": "liso",
+        "hairStyle": "longo preso",
+        "hairColor": "ruivo",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "médio",
+        "distinguishing": "sardas"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "A",
+        "B",
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0092",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 5,
+        "baseStage": "D",
+        "faceShape": "alongado",
+        "hairTexture": "crespo",
+        "hairStyle": "médio",
+        "hairColor": "grisalho",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "esguio",
+        "distinguishing": "pinta"
+      },
+      "minTraitDistanceAtCreation": 0.375,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0093",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 1,
+        "baseStage": "C",
+        "faceShape": "oval",
+        "hairTexture": "crespo",
+        "hairStyle": "curto",
+        "hairColor": "grisalho",
+        "facialHair": "cavanhaque",
+        "eyewear": "óculos de armação fina",
+        "build": "esguio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.425,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0094",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 3,
+        "baseStage": "D",
+        "faceShape": "quadrado",
+        "hairTexture": "ondulado",
+        "hairStyle": "longo solto",
+        "hairColor": "loiro",
+        "facialHair": "nenhuma",
+        "eyewear": "nenhum",
+        "build": "robusto",
+        "distinguishing": "covinha no queixo"
+      },
+      "minTraitDistanceAtCreation": 0.375,
+      "plannedStages": [
+        "D"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0095",
+      "traits": {
+        "presentation": "masculina",
+        "skinTone": 2,
+        "baseStage": "B",
+        "faceShape": "redondo",
+        "hairTexture": "liso",
+        "hairStyle": "curto",
+        "hairColor": "castanho-escuro",
+        "facialHair": "cavanhaque",
+        "eyewear": "óculos de armação fina",
+        "build": "médio",
+        "distinguishing": "nenhuma"
+      },
+      "minTraitDistanceAtCreation": 0.45,
+      "plannedStages": [
+        "B"
+      ],
+      "status": "planejado",
+      "files": {}
+    },
+    {
+      "id": "face:0096",
+      "traits": {
+        "presentation": "feminina",
+        "skinTone": 3,
+        "baseStage": "C",
+        "faceShape": "coração",
+        "hairTexture": "liso",
+        "hairStyle": "curto",
+        "hairColor": "castanho-escuro",
+        "facialHair": "nenhuma",
+        "eyewear": "óculos de armação fina",
+        "build": "esguio",
+        "distinguishing": "cicatriz discreta na sobrancelha"
+      },
+      "minTraitDistanceAtCreation": 0.4,
+      "plannedStages": [
+        "C"
+      ],
+      "status": "planejado",
+      "files": {}
+    }
+  ]
+}
