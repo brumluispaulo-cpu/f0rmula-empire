@@ -1,0 +1,12 @@
+[android-setup] templates 4.7.2.stable já instalados e conferidos (SHA-256) em /root/.local/share/godot/export_templates/4.7.2.stable
+[android-setup] baixando https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
+[android-setup] distribuição gradle-8.11.1-bin.zip conferida (SHA-256 oficial)
+[android-setup] OpenJDK 17 em /usr/lib/jvm/java-17-openjdk-amd64
+[android-setup] baixando https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
+[android-setup] cmdline-tools instalados em /root/.cache/f1000-android/sdk/cmdline-tools/latest
+[android-setup] As licenças do Android SDK precisam ser aceitas pelo usuário.
+[android-setup] Leia-as com: "/root/.cache/f1000-android/sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="/root/.cache/f1000-android/sdk" --licenses
+[android-setup] e execute novamente com --accept-android-sdk-licenses.
+[android-setup] FALHA: licenças do Android SDK não aceitas; nenhum pacote do SDK instalado
+[android-setup] RESULTADO: FALHA
+exit=1

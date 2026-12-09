@@ -1,0 +1,15 @@
+# 07 — tools/run_tests.sh (Godot 4.7.2) em main 1cff3aa — resumo
+# log completo fora do repositório; linhas de resultado:
+[smoke] RESULTADO: SUCESSO
+[tests] RESUMO: 72 arquivos, 424 testes, 424 aprovados, 0 falhos, 8551 asserções, 0 erros fora de testes, 0 avisos
+[tests] RESULTADO: SUCESSO
+[catalogs] RESULTADO: SUCESSO
+[pck] RESULTADO: SUCESSO
+[pck] RESULTADO: SUCESSO
+[pck] controle negativo: teto de category:f3000 alterado na cópia
+[pck] FALHA: annualCostCapCents de category:f3000 = 2500000001 (esperado 2500000000)
+[pck] RESULTADO: FALHA
+[pck] controle negativo: falha detectada pelo motivo esperado
+[pck] verify_catalog_pck.sh: SUCESSO
+== tools/run_tests.sh: SUCESSO
+exit=0
