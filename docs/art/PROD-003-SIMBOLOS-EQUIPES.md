@@ -67,7 +67,7 @@ Ajustes pontuais, todos registrados no código:
 | Onde | Conteúdo |
 | --- | --- |
 | GitHub `artwork/prod_003_team_symbols/svg/` | 30 SVG (matriz editável, `viewBox` 0 0 1024 1024, camadas `slot_primary` e `slot_secondary`) |
-| GitHub `artwork/prod_003_team_symbols/android/` | 30 PNG 256 × 256 RGBA e 30 máscaras 256 × 256 |
+| GitHub `artwork/prod_003_team_symbols/png_256/` | 30 PNG 256 × 256 RGBA e 30 máscaras 256 × 256 (ver errata no fim) |
 | GitHub `artwork/prod_003_team_symbols/` | `manifest.json`, `MANIFEST.csv`, `catalogo_previa.png`, `pipeline/`, `.gdignore` |
 | Drive `01 - MASTER/03 - Símbolos das equipes/PROD-003/` | 30 SVG, 30 PNG 2048, catálogos, folha de legibilidade, demonstração das máscaras, `manifest.json`, `PROD-003_legibilidade.json`, este relatório e o zip completo |
 | Zip completo (Drive) | Para cada símbolo: SVG, PNG 256/512/2048, máscaras 256/512/2048. Mais catálogos, manifestos e scripts |
@@ -195,3 +195,14 @@ A fonte é gerada por IA. A proteção autoral de material gerado por IA varia p
 | PROD-003-P04 | Símbolos com risco de legibilidade a 32 px (03, 04, 20, 21): aceitar, usar só a partir de 48 px, ou pedir versão simplificada (seria redesenho; exige autorização) |
 | PROD-003-P05 | Integração em `assets/` e no catálogo `identity_symbols.json` (entrega própria) |
 | PROD-003-P06 | Refazer a revisão complementar CCGS quando o zip estiver disponível |
+
+## Errata (09/12/2026, rodada R1)
+
+O commit `5e26677` **não continha** os 60 PNG de 256 px (cor e máscara), embora este relatório os listasse. A pasta se chamava `android/`, e o `.gitignore` do projeto ignora qualquer pasta com esse nome; a regra existe para o projeto Gradle. O erro foi encontrado na rodada R1.
+
+Correção:
+
+- A pasta passou a se chamar `png_256/`, e os 60 arquivos foram versionados. São os mesmos arquivos, com o mesmo SHA-256 do `manifest.json`, que não mudou.
+- O `MANIFEST.csv` passou a apontar para `assets/team_symbols/png_256/...`. Na integração futura, nenhuma pasta de ativos deve se chamar `android/`.
+- O `.gitignore`, compartilhado com outras entregas, não foi alterado.
+

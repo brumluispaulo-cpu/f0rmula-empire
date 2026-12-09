@@ -91,7 +91,7 @@ Com a medida corrigida, outros oficiais ficam em "atenção" só em 24 px: 01, 0
 | Importação no Godot 4.7.2, projeto temporário fora do repositório | 30 de 30 carregados, dimensões corretas, cantos transparentes, 0 erro no log |
 | Recoloração por shader no Godot 4.7.2 (Compatibility, Xvfb, 7 máscaras) | Igual à referência numérica: erro médio de cor ≤ 0,02/255 e de alfa 0 |
 | Revisão das 40 máscaras (§7) | Nenhum defeito de formato |
-| Oficiais | Sem alteração (diff do PR restrito a `propostas_r1/`, aos dois documentos e a `REFERENCIAS-EXTERNAS.md`) |
+| Oficiais | Desenhos, SVG e `manifest.json` sem alteração. Correção de empacotamento: os 60 PNG de 256 px, que não tinham sido versionados por causa da regra `android/` do `.gitignore`, foram para `png_256/`, e o `MANIFEST.csv` passou a apontar para esses caminhos (errata no relatório PROD-003) |
 
 ## 5. Proposta de famílias (IDs mantidos)
 
@@ -175,7 +175,7 @@ As pranchas estão no Drive em tamanho cheio e no GitHub reduzidas (`propostas_r
 | Onde | Conteúdo |
 | --- | --- |
 | GitHub `artwork/prod_003_team_symbols/propostas_r1/svg/` | 10 SVG |
-| GitHub `.../propostas_r1/android/` | 10 PNG 256 e 10 máscaras 256 |
+| GitHub `.../propostas_r1/png_256/` | 10 PNG 256 e 10 máscaras 256 |
 | GitHub `.../propostas_r1/` | `manifest_r1.json`, `MANIFEST_R1.csv`, `qc/` (JSON de legibilidade, contraste e máscaras), `pranchas/` (reduzidas), `pipeline/` (p5, p6, p7) |
 | Drive `01 - MASTER/03 - Símbolos das equipes/PROD-003-R1 propostas/` | `svg/` (10), `png_2048/` (10), `pranchas/` (7 PNG em tamanho cheio e 4 JSON), `manifest_r1.json`, este relatório e o zip completo (todos os tamanhos e máscaras) |
 
@@ -190,6 +190,7 @@ As pranchas estão no Drive em tamanho cheio e no GitHub reduzidas (`propostas_r
 | R1-P05 | Contraste e personalização: escolher entre C1, C2 e C3, e decidir sobre a regra de 3:1 para a cor primária e sobre os detalhes finos do 19 e do 27 |
 | R1-P06 | Se o jogo usar 24 px: simplificar também 01, 02, 06 e 08 |
 | R1-P07 | Atualizar os campos de legibilidade do `manifest.json` oficial com a medida corrigida (dado técnico, sem mudança de desenho) |
+| R1-P08 | Na integração em `assets/`, não usar pasta chamada `android/`, que o `.gitignore` ignora |
 | PROD-003-P06 | Continua aberta: revisão complementar CCGS, porque o zip segue indisponível nesta sessão |
 
 Se alguma proposta for aprovada, a substituição dos arquivos oficiais e a atualização do manifesto são feitas numa etapa seguinte, que exige autorização.

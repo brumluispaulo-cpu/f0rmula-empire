@@ -50,9 +50,9 @@ drive = DEST / "drive"
 for d in (repo, stage, drive):
     if d.exists():
         shutil.rmtree(d)
-for sub in ("svg", "android", "pranchas", "pipeline", "qc"):
+for sub in ("svg", "png_256", "pranchas", "pipeline", "qc"):
     (repo / sub).mkdir(parents=True)
-for sub in ("svg", "android"):
+for sub in ("svg", "png_256"):
     (stage / sub).mkdir(parents=True)
 for sub in ("svg", "png_2048", "pranchas"):
     (drive / sub).mkdir(parents=True)
@@ -72,8 +72,8 @@ for dsg in designs:
         shutil.copy2(src / f, stage / "svg")
         shutil.copy2(src / f, drive / "svg")
     for f in (f"{base}_256.png", f"{base}_mask_256.png"):
-        shutil.copy2(src / f, repo / "android")
-        shutil.copy2(src / f, stage / "android")
+        shutil.copy2(src / f, repo / "png_256")
+        shutil.copy2(src / f, stage / "png_256")
     shutil.copy2(src / f"{base}_2048.png", drive / "png_2048")
     items.append({
         "proposalId": pid,
@@ -91,7 +91,7 @@ for dsg in designs:
         "note": NOTES.get(base[len("team_symbol_"):], NOTES["r1s"] if tag == "r1s" else ""),
         "status": "proposta_nao_aprovada",
     })
-    for kind, path in (("svg", f"svg/{base}.svg"), ("png256", f"android/{base}_256.png"), ("mask256", f"android/{base}_mask_256.png")):
+    for kind, path in (("svg", f"svg/{base}.svg"), ("png256", f"png_256/{base}_256.png"), ("mask256", f"png_256/{base}_mask_256.png")):
         rows.append({"path": f"assets/team_symbols_r1/{path}", "id": f"{pid}:{kind}", "versao": "1", "status": "rascunho",
                      "origem": "PROD-003 R1 desenho vetorial construido em codigo (p5_r1_designs.py)",
                      "licenca": "propria", "sha256": files[kind]["sha256"], "fonte_externa_sha256": "", "substitui": "",

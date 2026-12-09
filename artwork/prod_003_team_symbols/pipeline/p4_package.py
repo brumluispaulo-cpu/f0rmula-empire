@@ -72,7 +72,7 @@ drive = DEST / "drive"
 for d in (repo, stage, drive):
     if d.exists():
         shutil.rmtree(d)
-for sub in ("svg", "android"):
+for sub in ("svg", "png_256"):
     (repo / sub).mkdir(parents=True)
     (stage / sub).mkdir(parents=True)
 for sub in ("svg", "png_2048", "catalogo"):
@@ -93,11 +93,11 @@ for rec in REPORT:
     }
     # GitHub: matriz SVG e o conjunto Android (256 cor + máscara 256)
     shutil.copy2(src / f"{base}.svg", repo / "svg")
-    shutil.copy2(src / f"{base}_256.png", repo / "android")
-    shutil.copy2(src / f"{base}_mask_256.png", repo / "android")
+    shutil.copy2(src / f"{base}_256.png", repo / "png_256")
+    shutil.copy2(src / f"{base}_mask_256.png", repo / "png_256")
     shutil.copy2(src / f"{base}.svg", stage / "svg")
-    shutil.copy2(src / f"{base}_256.png", stage / "android")
-    shutil.copy2(src / f"{base}_mask_256.png", stage / "android")
+    shutil.copy2(src / f"{base}_256.png", stage / "png_256")
+    shutil.copy2(src / f"{base}_mask_256.png", stage / "png_256")
     # Drive: matriz SVG e alta resolução
     shutil.copy2(src / f"{base}.svg", drive / "svg")
     shutil.copy2(src / f"{base}_2048.png", drive / "png_2048")
@@ -126,8 +126,8 @@ for rec in REPORT:
         "originality": {"similarityRisk": risk, "note": note},
         "status": "rascunho",
     })
-    for kind, path in (("svg", f"svg/{base}.svg"), ("png256", f"android/{base}_256.png"),
-                       ("mask256", f"android/{base}_mask_256.png")):
+    for kind, path in (("svg", f"svg/{base}.svg"), ("png256", f"png_256/{base}_256.png"),
+                       ("mask256", f"png_256/{base}_mask_256.png")):
         csv_rows.append({
             "path": f"assets/team_symbols/{path}",
             "id": f"{sid}:{kind}",
@@ -186,7 +186,7 @@ with Image.open(repo / "catalogo_previa.png") as im:
     im.resize((im.width // 2, im.height // 2), Image.LANCZOS).save(repo / "catalogo_previa.png", optimize=True)
 scripts = repo / "pipeline"
 scripts.mkdir()
-for s in sorted((Path(__file__).parent).glob("p*.py")):
+for s in sorted((Path(__file__).parent).glob("p[1-4]_*.py")):
     shutil.copy2(s, scripts)
 
 for f in sorted((OUT / "_catalog").glob("*.png")):
