@@ -1,0 +1,33 @@
+# TEC-ANDROID-READY rev. 1.3 — conferência dos 11 artefatos Maven restantes (09/12/2026)
+# Causa da falta de .sha1: a listagem oficial do diretório (ex.: repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.9.20/)
+# mostra que a JetBrains publica, para esses arquivos, só .md5 e .asc (assinatura PGP), sem .sha1. O 404 é real
+# (cabeçalhos: x-amz-error-code NoSuchKey, cf-cache-status HIT), não falha de rede.
+# Método: .md5 publicado comparado com o MD5 do arquivo no cache (cujo SHA-256 confere com a verification-metadata.xml);
+# assinatura .asc verificada com gpg num chaveiro temporário fora do repositório.
+# Chaves obtidas em keyserver.ubuntu.com (keys.openpgp.org, search.maven.org e android.googlesource.com bloqueados pela
+# política de rede da sessão: 000/403 do proxy, não contornados):
+#   "Kotlin Release <kt-a@jetbrains.com>"                    primária 2FBA29D08D2E25EE84C132C30729A0AFF8999A87
+#   "Kotlin Libraries Release <kt-libraries@jetbrains.com>"  primária BC900CD2FC9A9D906ECBA48BE3822B59020A349D
+# Âncora de confiança (as impressões não foram encontradas em página oficial acessível): cada chave também assina um
+# artefato cujo SHA-1 foi confirmado contra o .sha1 oficial (evidência 11):
+#   kotlin-stdlib-1.9.21-all.jar             -> VALIDSIG 2FBA29D08D2E25EE84C132C30729A0AFF8999A87
+#   kotlinx-coroutines-core-1.8.1.jar        -> VALIDSIG BC900CD2FC9A9D906ECBA48BE3822B59020A349D
+
+| Artefato | .md5 oficial | Assinatura PGP |
+| org.jetbrains.kotlin:kotlin-reflect:1.9.20 kotlin-reflect-1.9.20.jar | confere | válida (Kotlin Release) |
+| org.jetbrains.kotlin:kotlin-reflect:1.9.20 kotlin-reflect-1.9.20.pom | confere | válida (Kotlin Release) |
+| org.jetbrains.kotlin:kotlin-stdlib:1.9.20 kotlin-stdlib-1.9.20.jar | confere | válida (Kotlin Release) |
+| org.jetbrains.kotlin:kotlin-stdlib:1.9.20 kotlin-stdlib-1.9.20.module | confere | válida (Kotlin Release) |
+| org.jetbrains.kotlin:kotlin-stdlib-common:1.9.20 kotlin-stdlib-common-1.9.20.module | confere | válida (Kotlin Release) |
+| org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.20 kotlin-stdlib-jdk7-1.9.20.jar | confere | .asc indisponível (429) |
+| org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.20 kotlin-stdlib-jdk7-1.9.20.pom | confere | válida (Kotlin Release) |
+| org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.20 kotlin-stdlib-jdk8-1.9.20.jar | confere | .asc indisponível (429/404 do CDN) |
+| org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.20 kotlin-stdlib-jdk8-1.9.20.pom | confere | válida (Kotlin Release) |
+| org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable:2.1.21 (jar) | confere | válida (Kotlin Release) |
+| org.jetbrains.kotlinx:atomicfu:0.17.3 atomicfu-metadata-0.17.3-all.jar (publicado como atomicfu-0.17.3-all.jar) | confere | válida (Kotlin Libraries Release) |
+
+RESULTADO: 11 de 11 com o .md5 oficial conferido; 9 de 11 também com assinatura PGP válida; 0 divergências.
+TOTAL das dependências Maven (com a evidência 11): 548 de 548 conferidas contra checksums publicados pelo repositório oficial
+(537 por SHA-1, 11 por MD5), 0 divergências. Limite: o MD5 é um hash fraco contra adulteração deliberada; por isso a
+assinatura PGP foi acrescentada onde estava disponível. Os 2 jars sem assinatura obtida (stdlib-jdk7 e stdlib-jdk8 1.9.20)
+dependem só do MD5 (e do download por TLS do repositório oficial).
