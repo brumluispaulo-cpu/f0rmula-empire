@@ -1,0 +1,2 @@
+# ART-007B — Instalações complementares [APROVADO]
+08/12/2026. Criador aprovou painel visual geração ea4e3ee8-a408-4eb8-9c66-bbd36011a484. Túnel de vento, centro de supercomputação e centro de treinamento: três estágios visuais de referência (1/5/10), arquitetura coerente com ART-007A, imagens estáticas. Não alterar níveis, funções, custos ou regras oficiais. Imagem binária ainda não incorporada; ativos finais e testes pendentes. Próxima etapa ART-007C: sete centros de pesquisa especializados. Sem código, APK ou merge.
