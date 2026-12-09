@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4096 4096" width="4096" height="4096">
+<title>Formula Empire Manager - pintura 08 Vector (atlas 2D preliminar)</title>
+<g id="livery">
+<path id="slot_primary" fill="#1B1F24" fill-rule="evenodd" d="M4096.0 0.0 L0.0 0.0 L0.0 4096.0 L4096.0 4096.0 Z"/>
+<path id="slot_secondary" fill="#C8102E" fill-rule="evenodd" d="M2949.1 546.1 L2949.1 245.8 L163.8 791.9 L819.2 901.1 Z M983.0 2048.0 L3031.0 1365.3 L2539.5 1365.3 L491.5 2048.0 L2539.5 2730.7 L3031.0 2730.7 Z M2949.1 2976.4 L163.8 3522.6 L819.2 3631.8 L2949.1 3276.8 Z"/>
+<path id="slot_tertiary" fill="#F2F2F2" fill-rule="evenodd" d="M324.6 955.9 L330.8 1010.2 L2952.2 709.8 L2946.0 655.5 Z M1556.5 2048.0 L3113.0 1529.2 L2867.2 1529.2 L1310.7 2048.0 L2867.2 2566.8 L3113.0 2566.8 Z M330.8 3740.8 L2952.2 3440.5 L2946.0 3386.2 L324.6 3686.6 Z"/>
+</g></svg>
