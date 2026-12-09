@@ -10,3 +10,6 @@ Criador informou que Claude Code agora possui acesso ao Google Drive. Pode consu
 
 ## Atualização vigente — acessos
 Criador confirmou acesso ao Google Drive tanto para Claude Chat quanto Claude Code. Grok ainda sem acesso ao Drive; Codex com conexão planejada, não confirmada. Esta atualização substitui a informação anterior sobre Claude Chat. ChatGPT mantém acesso ao Drive e GitHub. GitHub permanece fonte oficial dos ativos runtime; Drive privado para matrizes e referências. Não depender do Drive nas tarefas do Grok ou Codex até confirmação de acesso. Acessos externos informados pelo criador, sem teste independente. Preservar tarefas em andamento, sem reinício ou merge.
+
+## Atualização de acesso — Codex
+Criador confirmou que Codex está disponível e conectado ao Google Drive. ChatGPT, Claude Chat, Claude Code e Codex possuem acesso informado ao Drive; Grok permanece sem acesso. GitHub continua fonte oficial dos ativos runtime versionados. Drive MASTER privado, preservar originais. Acessos externos não testados independentemente. Antes de atribuir nova implementação, verificar tarefas e PRs em andamento para evitar conflito.
