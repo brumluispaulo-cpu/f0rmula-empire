@@ -1,0 +1,172 @@
+{
+  "linhas_CSV": 92,
+  "sha256_metadata_drive_verificado": 86,
+  "helmets": {
+    "itens": 10,
+    "registros_json": 100,
+    "png_master_json": 50,
+    "svg_nos_dois": 10,
+    "zonas_mistas_de_total": [
+      36,
+      80
+    ],
+    "painel_sha256": "86c648f694ad1c87ad1be10f8c0ad795077d8bee13d0508cb03d22756aab6a93",
+    "pares_mais_proximos": {
+      "ids": [
+        "helmet:09_digital",
+        "helmet:10_minimal"
+      ],
+      "diferenca_media_pct": 20.84
+    },
+    "dados": [
+      {
+        "id": "helmet:01_classic",
+        "derivacao_cor_max": 0.625,
+        "zonas_mistas": 2
+      },
+      {
+        "id": "helmet:02_center_stripe",
+        "derivacao_cor_max": 0.5,
+        "zonas_mistas": 0
+      },
+      {
+        "id": "helmet:03_double_stripe",
+        "derivacao_cor_max": 0.5,
+        "zonas_mistas": 5
+      },
+      {
+        "id": "helmet:04_diagonal",
+        "derivacao_cor_max": 1.0,
+        "zonas_mistas": 4
+      },
+      {
+        "id": "helmet:05_arrow",
+        "derivacao_cor_max": 0.5,
+        "zonas_mistas": 6
+      },
+      {
+        "id": "helmet:06_geometric",
+        "derivacao_cor_max": 0.6875,
+        "zonas_mistas": 6
+      },
+      {
+        "id": "helmet:07_waves",
+        "derivacao_cor_max": 0.5,
+        "zonas_mistas": 8
+      },
+      {
+        "id": "helmet:08_asymmetric",
+        "derivacao_cor_max": 0.9375,
+        "zonas_mistas": 3
+      },
+      {
+        "id": "helmet:09_digital",
+        "derivacao_cor_max": 0.5,
+        "zonas_mistas": 2
+      },
+      {
+        "id": "helmet:10_minimal",
+        "derivacao_cor_max": 0.5,
+        "zonas_mistas": 0
+      }
+    ]
+  },
+  "uniforms": {
+    "itens": 5,
+    "registros_json": 75,
+    "png_master_json": 35,
+    "svg_nos_dois": 10,
+    "zonas_mistas_de_total": [
+      8,
+      28
+    ],
+    "painel_sha256": "db0260d207d1260fae11242dfcbd776037b4a5e83feb8839178781237e4d5c10",
+    "pares_mais_proximos": {
+      "ids": [
+        "uniform:04_director",
+        "uniform:05_support"
+      ],
+      "diferenca_media_pct": 5.1
+    },
+    "dados": [
+      {
+        "id": "uniform:01_driver",
+        "derivacao_cor_max": 1.0,
+        "zonas_mistas": 4,
+        "alpha_zero_rgb_nao_primaria_master": 14,
+        "alpha_zero_rgb_nao_primaria_runtime": 0,
+        "derivacao_alfa_max": 0.5,
+        "zona_alfa_media_pct": {
+          "front.team_symbol": 100.0,
+          "front.sponsor_chest": 100.0,
+          "front.sponsor_sleeve_r": 91.1,
+          "front.sponsor_sleeve_l": 91.1,
+          "front.sponsor_belt": 100.0,
+          "front.sponsor_leg_r": 100.0,
+          "front.sponsor_leg_l": 100.0,
+          "back.sponsor_back": 100.0,
+          "back.sponsor_back_lower": 100.0
+        }
+      },
+      {
+        "id": "uniform:02_mechanic",
+        "derivacao_cor_max": 1.0,
+        "zonas_mistas": 0,
+        "alpha_zero_rgb_nao_primaria_master": 12,
+        "alpha_zero_rgb_nao_primaria_runtime": 0,
+        "derivacao_alfa_max": 0.5,
+        "zona_alfa_media_pct": {
+          "front.team_symbol": 100.0,
+          "front.sponsor_chest": 100.0,
+          "front.sponsor_sleeve_r": 91.1,
+          "front.sponsor_sleeve_l": 91.1,
+          "back.sponsor_back": 100.0,
+          "back.sponsor_back_lower": 100.0
+        }
+      },
+      {
+        "id": "uniform:03_engineer",
+        "derivacao_cor_max": 1.0,
+        "zonas_mistas": 2,
+        "alpha_zero_rgb_nao_primaria_master": 0,
+        "alpha_zero_rgb_nao_primaria_runtime": 0,
+        "derivacao_alfa_max": 0.5,
+        "zona_alfa_media_pct": {
+          "front.team_symbol": 100.0,
+          "front.sponsor_chest": 100.0,
+          "front.sponsor_sleeve_r": 96.77,
+          "front.sponsor_sleeve_l": 96.77,
+          "back.sponsor_back": 100.0
+        }
+      },
+      {
+        "id": "uniform:04_director",
+        "derivacao_cor_max": 0.5,
+        "zonas_mistas": 0,
+        "alpha_zero_rgb_nao_primaria_master": 0,
+        "alpha_zero_rgb_nao_primaria_runtime": 0,
+        "derivacao_alfa_max": 0.5,
+        "zona_alfa_media_pct": {
+          "front.team_symbol": 100.0,
+          "front.sponsor_chest": 100.0,
+          "back.sponsor_back": 100.0
+        }
+      },
+      {
+        "id": "uniform:05_support",
+        "derivacao_cor_max": 0.5,
+        "zonas_mistas": 2,
+        "alpha_zero_rgb_nao_primaria_master": 0,
+        "alpha_zero_rgb_nao_primaria_runtime": 0,
+        "derivacao_alfa_max": 0.5,
+        "zona_alfa_media_pct": {
+          "front.team_symbol": 100.0,
+          "front.sponsor_chest": 100.0,
+          "front.sponsor_sleeve_r": 91.1,
+          "front.sponsor_sleeve_l": 91.1,
+          "back.sponsor_back": 100.0
+        }
+      }
+    ]
+  }
+}

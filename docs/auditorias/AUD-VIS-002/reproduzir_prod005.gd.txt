@@ -1,0 +1,93 @@
+extends SceneTree
+
+const CASES := [
+	["helmet_01_classic", 512, false, "#B3121F", "#F2F2F2", "#14171B"],
+	["helmet_05_arrow", 512, false, "#123C8C", "#F2C230", "#F2F2F2"],
+	["helmet_09_digital", 512, false, "#2E3338", "#9BE000", "#F2F2F2"],
+	["uniform_01_driver", 1024, true, "#123C8C", "#F2C230", "#F2F2F2"],
+	["uniform_03_engineer", 1024, true, "#B3121F", "#F2F2F2", "#14171B"],
+]
+
+const SHADER := """
+shader_type canvas_item;
+render_mode unshaded;
+uniform sampler2D p : filter_nearest, repeat_disable;
+uniform sampler2D s : filter_nearest, repeat_disable;
+uniform sampler2D t : filter_nearest, repeat_disable;
+uniform sampler2D alpha : filter_nearest, repeat_disable;
+uniform bool has_alpha;
+uniform vec3 c1;
+uniform vec3 c2;
+uniform vec3 c3;
+void fragment() {
+	vec3 color = texture(p, UV).r * c1 + texture(s, UV).r * c2 + texture(t, UV).r * c3;
+	COLOR = vec4(color, has_alpha ? texture(alpha, UV).r : 1.0);
+}
+"""
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func mask_path(id: String, key: String, size: int) -> String:
+	return "res://assets/%s_mask_%s_%d.png" % [id, key, size]
+
+func color_vec(hex: String) -> Vector3:
+	var c := Color(hex)
+	return Vector3(c.r, c.g, c.b)
+
+func run() -> void:
+	var imported := 0
+	var failed := 0
+	for filename in DirAccess.get_files_at("res://assets"):
+		if filename.get_extension() != "png":
+			continue
+		var expected := 512 if filename.begins_with("helmet_") else 1024
+		var tex := load("res://assets/" + filename) as Texture2D
+		if tex == null or tex.get_size() != Vector2(expected, expected):
+			printerr("FAIL ", filename)
+			failed += 1
+		else:
+			imported += 1
+	print("PNG importados e carregados: ", imported, " / 71")
+	if failed != 0 or imported != 71:
+		quit(1)
+		return
+	if DisplayServer.get_name() == "headless":
+		quit(0)
+		return
+	var dest := OS.get_cmdline_user_args()[0]
+	var shader := Shader.new()
+	shader.code = SHADER
+	for test in CASES:
+		var vp := SubViewport.new()
+		var size: int = test[1]
+		vp.size = Vector2i(size, size)
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		root.add_child(vp)
+		var bg := ColorRect.new()
+		bg.color = Color("#2A2F37")
+		bg.size = Vector2(size, size)
+		vp.add_child(bg)
+		var paint := ColorRect.new()
+		paint.size = bg.size
+		var mat := ShaderMaterial.new()
+		mat.shader = shader
+		for slot in [["p", "primary"], ["s", "secondary"], ["t", "tertiary"]]:
+			mat.set_shader_parameter(slot[0], load(mask_path(test[0], slot[1], size)))
+		mat.set_shader_parameter("has_alpha", test[2])
+		if test[2]:
+			mat.set_shader_parameter("alpha", load(mask_path(test[0], "shape", size)))
+		for index in range(3):
+			mat.set_shader_parameter("c%d" % (index + 1), color_vec(test[3 + index]))
+		paint.material = mat
+		vp.add_child(paint)
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		var err := vp.get_texture().get_image().save_png(dest.path_join("out_%s.png" % test[0]))
+		if err != OK:
+			printerr("Falha ao salvar ", test[0], " ", err)
+			quit(1)
+			return
+		print("PASS shader ", test[0])
+		vp.queue_free()
+	quit(0)

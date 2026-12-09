@@ -1,0 +1,137 @@
+== importação do editor (headless)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+ERROR: Condition "_sock == -1" is true. Returning: FAILED
+   at: _inet_open (drivers/unix/net_socket_unix.cpp:288)
+ERROR: Condition "err != OK" is true. Returning: ERR_CANT_CREATE
+   at: listen (core/io/tcp_server.cpp:56)
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (6 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | empire_bronze_lab_merged.glb[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | empire_bronze_lab_modular.glb[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | empire_gold_lab_merged.glb[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | empire_gold_lab_modular.glb[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | empire_silver_lab_merged.glb[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | empire_silver_lab_modular.glb[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (6 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+[   0% ] [90m[1mreimport[22m | empire_bronze_lab_merged.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  14% ] [90m[1mreimport[22m | empire_bronze_lab_modular.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  28% ] [90m[1mreimport[22m | empire_gold_lab_merged.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  42% ] [90m[1mreimport[22m | empire_gold_lab_modular.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  57% ] [90m[1mreimport[22m | empire_silver_lab_merged.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  71% ] [90m[1mreimport[22m | empire_silver_lab_modular.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  85% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (6 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+ERROR: Condition "_sock == -1" is true. Returning: FAILED
+   at: _inet_open (drivers/unix/net_socket_unix.cpp:288)
+ERROR: Condition "err != OK" is true. Returning: ERR_CANT_CREATE
+   at: listen (core/io/tcp_server.cpp:56)
+== tamanhos importados (.godot/imported)
+        91  .godot/imported/empire_bronze_lab_merged.glb-b3f2b733ad89db9496497a795e8c1e29.md5
+     68591  .godot/imported/empire_bronze_lab_merged.glb-b3f2b733ad89db9496497a795e8c1e29.scn
+       754  .godot/imported/empire_bronze_lab_merged_car_trim_basecolor.png-6783024bfe9553d67fb8438bd9bffd94.ctex
+        91  .godot/imported/empire_bronze_lab_merged_car_trim_basecolor.png-6783024bfe9553d67fb8438bd9bffd94.md5
+       626  .godot/imported/empire_bronze_lab_merged_car_trim_orm.png-0b85bf1e47547dbfbca26d4dc9371f7f.ctex
+        91  .godot/imported/empire_bronze_lab_merged_car_trim_orm.png-0b85bf1e47547dbfbca26d4dc9371f7f.md5
+        91  .godot/imported/empire_bronze_lab_modular.glb-ce5744d983fd875c43854603c55b032a.md5
+     69536  .godot/imported/empire_bronze_lab_modular.glb-ce5744d983fd875c43854603c55b032a.scn
+       754  .godot/imported/empire_bronze_lab_modular_car_trim_basecolor.png-eb763a4ea3f64758e609f5e140841dea.ctex
+        91  .godot/imported/empire_bronze_lab_modular_car_trim_basecolor.png-eb763a4ea3f64758e609f5e140841dea.md5
+       626  .godot/imported/empire_bronze_lab_modular_car_trim_orm.png-1866baab7295ccda8e85bc5d5984a060.ctex
+        91  .godot/imported/empire_bronze_lab_modular_car_trim_orm.png-1866baab7295ccda8e85bc5d5984a060.md5
+        91  .godot/imported/empire_gold_lab_merged.glb-01a417d859408f3704e58db34a9a28b4.md5
+    100502  .godot/imported/empire_gold_lab_merged.glb-01a417d859408f3704e58db34a9a28b4.scn
+       754  .godot/imported/empire_gold_lab_merged_car_trim_basecolor.png-c4b33e892be9abad1f1c46fc57bbd96c.ctex
+        91  .godot/imported/empire_gold_lab_merged_car_trim_basecolor.png-c4b33e892be9abad1f1c46fc57bbd96c.md5
+       626  .godot/imported/empire_gold_lab_merged_car_trim_orm.png-6d68282ef2bcdc9d8ffd22f3409b2322.ctex
+        91  .godot/imported/empire_gold_lab_merged_car_trim_orm.png-6d68282ef2bcdc9d8ffd22f3409b2322.md5
+        91  .godot/imported/empire_gold_lab_modular.glb-3dcc2533fbe0cc10a1f174afb76b7b5c.md5
+    101628  .godot/imported/empire_gold_lab_modular.glb-3dcc2533fbe0cc10a1f174afb76b7b5c.scn
+       754  .godot/imported/empire_gold_lab_modular_car_trim_basecolor.png-1bc3e65a4b16db97042efbd4a91bb029.ctex
+        91  .godot/imported/empire_gold_lab_modular_car_trim_basecolor.png-1bc3e65a4b16db97042efbd4a91bb029.md5
+       626  .godot/imported/empire_gold_lab_modular_car_trim_orm.png-a44cc9d708f6ed496afa16b869c11170.ctex
+        91  .godot/imported/empire_gold_lab_modular_car_trim_orm.png-a44cc9d708f6ed496afa16b869c11170.md5
+        91  .godot/imported/empire_silver_lab_merged.glb-e53552eba229c046272f2331c34b7f98.md5
+     88740  .godot/imported/empire_silver_lab_merged.glb-e53552eba229c046272f2331c34b7f98.scn
+       754  .godot/imported/empire_silver_lab_merged_car_trim_basecolor.png-2b3ae1e444b0bb543573f7d4880de0d5.ctex
+        91  .godot/imported/empire_silver_lab_merged_car_trim_basecolor.png-2b3ae1e444b0bb543573f7d4880de0d5.md5
+       626  .godot/imported/empire_silver_lab_merged_car_trim_orm.png-3d1a7cdce0962a33c828db574abeb9aa.ctex
+        91  .godot/imported/empire_silver_lab_merged_car_trim_orm.png-3d1a7cdce0962a33c828db574abeb9aa.md5
+        91  .godot/imported/empire_silver_lab_modular.glb-d24dab37144503632cc0616feb3e09eb.md5
+     86762  .godot/imported/empire_silver_lab_modular.glb-d24dab37144503632cc0616feb3e09eb.scn
+       754  .godot/imported/empire_silver_lab_modular_car_trim_basecolor.png-06185ac5024112d549cfb962b678e6d3.ctex
+        91  .godot/imported/empire_silver_lab_modular_car_trim_basecolor.png-06185ac5024112d549cfb962b678e6d3.md5
+       626  .godot/imported/empire_silver_lab_modular_car_trim_orm.png-e23aca7107d0b8642ec2b32c8edb54c2.ctex
+        91  .godot/imported/empire_silver_lab_modular_car_trim_orm.png-e23aca7107d0b8642ec2b32c8edb54c2.md5
+== comparação importado x GLTFDocument
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+import_check | Godot 4.7.2-stable (official) | gl_compatibility
+PASS empire_bronze_lab_modular: importado 2588 tri / 20 sup / LOD mínimo 836 tri / materiais ["car_accent", "car_livery", "car_trim"] | direto 2588 tri / 20 sup
+PASS empire_bronze_lab_merged: importado 2588 tri / 3 sup / LOD mínimo 90 tri / materiais ["car_accent", "car_livery", "car_trim"] | direto 2588 tri / 3 sup
+PASS empire_silver_lab_modular: importado 3250 tri / 21 sup / LOD mínimo 958 tri / materiais ["car_accent", "car_livery", "car_trim"] | direto 3250 tri / 21 sup
+PASS empire_silver_lab_merged: importado 3250 tri / 3 sup / LOD mínimo 120 tri / materiais ["car_accent", "car_livery", "car_trim"] | direto 3250 tri / 3 sup
+PASS empire_gold_lab_modular: importado 3878 tri / 21 sup / LOD mínimo 1088 tri / materiais ["car_accent", "car_livery", "car_trim"] | direto 3878 tri / 21 sup
+PASS empire_gold_lab_merged: importado 3878 tri / 3 sup / LOD mínimo 138 tri / materiais ["car_accent", "car_livery", "car_trim"] | direto 3878 tri / 3 sup
+import_check: 6 arquivos, 0 falhas

@@ -1,0 +1,1928 @@
+{
+ "generator": "build_cars.py",
+ "blender": "4.3.2",
+ "cars": {
+  "bronze": {
+   "id": "empire_bronze",
+   "label": "Empire Bronze",
+   "game_category": "F3000",
+   "scale_s": 0.83,
+   "tris_by_part": {
+    "body_monocoque": 418,
+    "body_sidepod_l": 116,
+    "body_sidepod_r": 116,
+    "body_airbox": 98,
+    "floor": 44,
+    "front_wing": 136,
+    "rear_wing": 168,
+    "suspension": 336,
+    "cockpit": 148,
+    "wheel_fl": 252,
+    "wheel_fr": 252,
+    "wheel_rl": 252,
+    "wheel_rr": 252
+   },
+   "tris_total": 2588,
+   "tris_by_material": {
+    "car_livery": 700,
+    "car_accent": 80,
+    "car_trim": 1808
+   },
+   "dims_m": {
+    "length": 4.175,
+    "width": 1.486,
+    "height": 0.855,
+    "wheelbase": 2.631,
+    "track_front": 1.228,
+    "tyre_diameter_front": 0.548,
+    "rim_diameter_front": 0.285
+   },
+   "features": {
+    "halo": false,
+    "front_wing_elements": 2,
+    "front_wing_span_stations": 3,
+    "rear_beam_wing": false,
+    "rear_pylon": "straight",
+    "sidepod": "box",
+    "sidepod_undercut": 1.0,
+    "airbox_triangle": true,
+    "tcam": false,
+    "shark_fin": false,
+    "bargeboards_per_side": 0,
+    "floor_fins_per_side": 0,
+    "wheel_segments": 16
+   },
+   "livery_frame_m": {
+    "L": 3.735,
+    "H": 0.7885,
+    "W": 1.0458,
+    "x_nose": 1.992,
+    "z_top": 0.83
+   },
+   "texel_density_px_per_m_nominal": {
+    "side_u": 274.2,
+    "side_v": 432.9,
+    "top_u": 274.2,
+    "top_v": 326.4
+   },
+   "uv_band_usage_fraction": {
+    "left": 0.4672,
+    "top": 0.4788,
+    "right": 0.4682
+   },
+   "uv_texel_density_px_per_m": {
+    "left": {
+     "median_px_per_m": 328.1,
+     "p10": 95.7,
+     "p90": 344.0,
+     "faces": 131,
+     "area_m2": 3.0957
+    },
+    "top": {
+     "median_px_per_m": 292.4,
+     "p10": 251.8,
+     "p90": 298.2,
+     "faces": 92,
+     "area_m2": 2.1572
+    },
+    "right": {
+     "median_px_per_m": 328.1,
+     "p10": 95.7,
+     "p90": 344.0,
+     "faces": 131,
+     "area_m2": 3.0957
+    }
+   },
+   "decal_zones": {
+    "left.number": {
+     "coverage": 1.0,
+     "width_m": 0.448,
+     "height_m": 0.378
+    },
+    "left.team_symbol": {
+     "coverage": 0.0,
+     "width_m": 0.261,
+     "height_m": 0.237
+    },
+    "left.sponsor_main": {
+     "coverage": 1.0,
+     "width_m": 0.635,
+     "height_m": 0.252
+    },
+    "left.sponsor_nose": {
+     "coverage": 1.0,
+     "width_m": 0.373,
+     "height_m": 0.173
+    },
+    "top.number": {
+     "coverage": 1.0,
+     "width_m": 0.448,
+     "height_m": 0.167
+    },
+    "top.team_symbol": {
+     "coverage": 1.0,
+     "width_m": 0.374,
+     "height_m": 0.251
+    },
+    "top.sponsor_main": {
+     "coverage": 0.491,
+     "width_m": 0.672,
+     "height_m": 0.418
+    },
+    "right.number": {
+     "coverage": 1.0,
+     "width_m": 0.448,
+     "height_m": 0.378
+    },
+    "right.team_symbol": {
+     "coverage": 0.0,
+     "width_m": 0.261,
+     "height_m": 0.237
+    },
+    "right.sponsor_main": {
+     "coverage": 1.0,
+     "width_m": 0.635,
+     "height_m": 0.252
+    },
+    "right.sponsor_nose": {
+     "coverage": 1.0,
+     "width_m": 0.373,
+     "height_m": 0.173
+    }
+   },
+   "seam_length_m": 25.101,
+   "seam_mismatch_fraction": {
+    "livery_01_classic": 0.183,
+    "livery_02_stripes": 0.2896,
+    "livery_03_asymmetric": 0.4172,
+    "livery_04_geometric": 0.3873,
+    "livery_05_diagonal": 0.0936,
+    "livery_06_horizon": 0.5361,
+    "livery_07_tricolor": 0.0509,
+    "livery_08_vector": 0.1673,
+    "livery_09_digital": 0.383,
+    "livery_10_evolution": 0.3556
+   },
+   "band_top_threshold_nz": 0.5,
+   "band_threshold_sweep": {
+    "0.4": {
+     "decal_zones": {
+      "left.number": {
+       "coverage": 0.919,
+       "width_m": 0.448,
+       "height_m": 0.378
+      },
+      "left.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.261,
+       "height_m": 0.237
+      },
+      "left.sponsor_main": {
+       "coverage": 0.998,
+       "width_m": 0.635,
+       "height_m": 0.252
+      },
+      "left.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.373,
+       "height_m": 0.173
+      },
+      "top.number": {
+       "coverage": 1.0,
+       "width_m": 0.448,
+       "height_m": 0.167
+      },
+      "top.team_symbol": {
+       "coverage": 1.0,
+       "width_m": 0.374,
+       "height_m": 0.251
+      },
+      "top.sponsor_main": {
+       "coverage": 0.491,
+       "width_m": 0.672,
+       "height_m": 0.418
+      },
+      "right.number": {
+       "coverage": 0.919,
+       "width_m": 0.448,
+       "height_m": 0.378
+      },
+      "right.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.261,
+       "height_m": 0.237
+      },
+      "right.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.635,
+       "height_m": 0.252
+      },
+      "right.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.373,
+       "height_m": 0.173
+      }
+     },
+     "seam_mismatch_fraction": {
+      "livery_01_classic": 0.1792,
+      "livery_02_stripes": 0.2312,
+      "livery_03_asymmetric": 0.4031,
+      "livery_04_geometric": 0.3708,
+      "livery_05_diagonal": 0.0957,
+      "livery_06_horizon": 0.5661,
+      "livery_07_tricolor": 0.0542,
+      "livery_08_vector": 0.1755,
+      "livery_09_digital": 0.3541,
+      "livery_10_evolution": 0.3053
+     },
+     "uv_texel_density_px_per_m": {
+      "left": {
+       "median_px_per_m": 328.7,
+       "p10": 0.9,
+       "p90": 344.0,
+       "faces": 127,
+       "area_m2": 2.9992
+      },
+      "top": {
+       "median_px_per_m": 291.0,
+       "p10": 229.7,
+       "p90": 298.2,
+       "faces": 100,
+       "area_m2": 2.3504
+      },
+      "right": {
+       "median_px_per_m": 328.7,
+       "p10": 0.9,
+       "p90": 344.0,
+       "faces": 127,
+       "area_m2": 2.9992
+      }
+     },
+     "seam_length_m": 25.629
+    },
+    "0.5": {
+     "decal_zones": {
+      "left.number": {
+       "coverage": 1.0,
+       "width_m": 0.448,
+       "height_m": 0.378
+      },
+      "left.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.261,
+       "height_m": 0.237
+      },
+      "left.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.635,
+       "height_m": 0.252
+      },
+      "left.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.373,
+       "height_m": 0.173
+      },
+      "top.number": {
+       "coverage": 1.0,
+       "width_m": 0.448,
+       "height_m": 0.167
+      },
+      "top.team_symbol": {
+       "coverage": 1.0,
+       "width_m": 0.374,
+       "height_m": 0.251
+      },
+      "top.sponsor_main": {
+       "coverage": 0.491,
+       "width_m": 0.672,
+       "height_m": 0.418
+      },
+      "right.number": {
+       "coverage": 1.0,
+       "width_m": 0.448,
+       "height_m": 0.378
+      },
+      "right.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.261,
+       "height_m": 0.237
+      },
+      "right.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.635,
+       "height_m": 0.252
+      },
+      "right.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.373,
+       "height_m": 0.173
+      }
+     },
+     "seam_mismatch_fraction": {
+      "livery_01_classic": 0.183,
+      "livery_02_stripes": 0.2896,
+      "livery_03_asymmetric": 0.4172,
+      "livery_04_geometric": 0.3873,
+      "livery_05_diagonal": 0.0936,
+      "livery_06_horizon": 0.5361,
+      "livery_07_tricolor": 0.0509,
+      "livery_08_vector": 0.1673,
+      "livery_09_digital": 0.383,
+      "livery_10_evolution": 0.3556
+     },
+     "uv_texel_density_px_per_m": {
+      "left": {
+       "median_px_per_m": 328.1,
+       "p10": 95.7,
+       "p90": 344.0,
+       "faces": 131,
+       "area_m2": 3.0957
+      },
+      "top": {
+       "median_px_per_m": 292.4,
+       "p10": 251.8,
+       "p90": 298.2,
+       "faces": 92,
+       "area_m2": 2.1572
+      },
+      "right": {
+       "median_px_per_m": 328.1,
+       "p10": 95.7,
+       "p90": 344.0,
+       "faces": 131,
+       "area_m2": 3.0957
+      }
+     },
+     "seam_length_m": 25.101
+    },
+    "0.6": {
+     "decal_zones": {
+      "left.number": {
+       "coverage": 1.0,
+       "width_m": 0.448,
+       "height_m": 0.378
+      },
+      "left.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.261,
+       "height_m": 0.237
+      },
+      "left.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.635,
+       "height_m": 0.252
+      },
+      "left.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.373,
+       "height_m": 0.173
+      },
+      "top.number": {
+       "coverage": 1.0,
+       "width_m": 0.448,
+       "height_m": 0.167
+      },
+      "top.team_symbol": {
+       "coverage": 1.0,
+       "width_m": 0.374,
+       "height_m": 0.251
+      },
+      "top.sponsor_main": {
+       "coverage": 0.482,
+       "width_m": 0.672,
+       "height_m": 0.418
+      },
+      "right.number": {
+       "coverage": 1.0,
+       "width_m": 0.448,
+       "height_m": 0.378
+      },
+      "right.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.261,
+       "height_m": 0.237
+      },
+      "right.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.635,
+       "height_m": 0.252
+      },
+      "right.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.373,
+       "height_m": 0.173
+      }
+     },
+     "seam_mismatch_fraction": {
+      "livery_01_classic": 0.1864,
+      "livery_02_stripes": 0.2892,
+      "livery_03_asymmetric": 0.4154,
+      "livery_04_geometric": 0.3845,
+      "livery_05_diagonal": 0.0898,
+      "livery_06_horizon": 0.539,
+      "livery_07_tricolor": 0.0508,
+      "livery_08_vector": 0.167,
+      "livery_09_digital": 0.3813,
+      "livery_10_evolution": 0.3588
+     },
+     "uv_texel_density_px_per_m": {
+      "left": {
+       "median_px_per_m": 328.1,
+       "p10": 95.7,
+       "p90": 344.0,
+       "faces": 132,
+       "area_m2": 3.1015
+      },
+      "top": {
+       "median_px_per_m": 292.4,
+       "p10": 252.1,
+       "p90": 298.4,
+       "faces": 90,
+       "area_m2": 2.1456
+      },
+      "right": {
+       "median_px_per_m": 328.1,
+       "p10": 95.7,
+       "p90": 344.0,
+       "faces": 132,
+       "area_m2": 3.1015
+      }
+     },
+     "seam_length_m": 25.136
+    },
+    "0.7": {
+     "decal_zones": {
+      "left.number": {
+       "coverage": 1.0,
+       "width_m": 0.448,
+       "height_m": 0.378
+      },
+      "left.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.261,
+       "height_m": 0.237
+      },
+      "left.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.635,
+       "height_m": 0.252
+      },
+      "left.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.373,
+       "height_m": 0.173
+      },
+      "top.number": {
+       "coverage": 1.0,
+       "width_m": 0.448,
+       "height_m": 0.167
+      },
+      "top.team_symbol": {
+       "coverage": 1.0,
+       "width_m": 0.374,
+       "height_m": 0.251
+      },
+      "top.sponsor_main": {
+       "coverage": 0.482,
+       "width_m": 0.672,
+       "height_m": 0.418
+      },
+      "right.number": {
+       "coverage": 1.0,
+       "width_m": 0.448,
+       "height_m": 0.378
+      },
+      "right.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.261,
+       "height_m": 0.237
+      },
+      "right.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.635,
+       "height_m": 0.252
+      },
+      "right.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.373,
+       "height_m": 0.173
+      }
+     },
+     "seam_mismatch_fraction": {
+      "livery_01_classic": 0.1903,
+      "livery_02_stripes": 0.2919,
+      "livery_03_asymmetric": 0.4197,
+      "livery_04_geometric": 0.364,
+      "livery_05_diagonal": 0.0906,
+      "livery_06_horizon": 0.5453,
+      "livery_07_tricolor": 0.0554,
+      "livery_08_vector": 0.1686,
+      "livery_09_digital": 0.3905,
+      "livery_10_evolution": 0.3634
+     },
+     "uv_texel_density_px_per_m": {
+      "left": {
+       "median_px_per_m": 327.8,
+       "p10": 95.7,
+       "p90": 344.0,
+       "faces": 135,
+       "area_m2": 3.1299
+      },
+      "top": {
+       "median_px_per_m": 292.8,
+       "p10": 253.4,
+       "p90": 298.4,
+       "faces": 84,
+       "area_m2": 2.0889
+      },
+      "right": {
+       "median_px_per_m": 327.8,
+       "p10": 95.7,
+       "p90": 344.0,
+       "faces": 135,
+       "area_m2": 3.1299
+      }
+     },
+     "seam_length_m": 24.897
+    },
+    "0.8": {
+     "decal_zones": {
+      "left.number": {
+       "coverage": 1.0,
+       "width_m": 0.448,
+       "height_m": 0.378
+      },
+      "left.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.261,
+       "height_m": 0.237
+      },
+      "left.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.635,
+       "height_m": 0.252
+      },
+      "left.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.373,
+       "height_m": 0.173
+      },
+      "top.number": {
+       "coverage": 0.766,
+       "width_m": 0.448,
+       "height_m": 0.167
+      },
+      "top.team_symbol": {
+       "coverage": 0.94,
+       "width_m": 0.374,
+       "height_m": 0.251
+      },
+      "top.sponsor_main": {
+       "coverage": 0.482,
+       "width_m": 0.672,
+       "height_m": 0.418
+      },
+      "right.number": {
+       "coverage": 1.0,
+       "width_m": 0.448,
+       "height_m": 0.378
+      },
+      "right.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.261,
+       "height_m": 0.237
+      },
+      "right.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.635,
+       "height_m": 0.252
+      },
+      "right.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.373,
+       "height_m": 0.173
+      }
+     },
+     "seam_mismatch_fraction": {
+      "livery_01_classic": 0.1673,
+      "livery_02_stripes": 0.17,
+      "livery_03_asymmetric": 0.4328,
+      "livery_04_geometric": 0.3401,
+      "livery_05_diagonal": 0.1081,
+      "livery_06_horizon": 0.4889,
+      "livery_07_tricolor": 0.0516,
+      "livery_08_vector": 0.2007,
+      "livery_09_digital": 0.3355,
+      "livery_10_evolution": 0.345
+     },
+     "uv_texel_density_px_per_m": {
+      "left": {
+       "median_px_per_m": 326.6,
+       "p10": 98.4,
+       "p90": 343.9,
+       "faces": 152,
+       "area_m2": 3.4355
+      },
+      "top": {
+       "median_px_per_m": 296.7,
+       "p10": 274.9,
+       "p90": 298.7,
+       "faces": 50,
+       "area_m2": 1.4777
+      },
+      "right": {
+       "median_px_per_m": 326.6,
+       "p10": 98.4,
+       "p90": 343.9,
+       "faces": 152,
+       "area_m2": 3.4355
+      }
+     },
+     "seam_length_m": 24.776
+    }
+   }
+  },
+  "silver": {
+   "id": "empire_silver",
+   "label": "Empire Silver",
+   "game_category": "F2000",
+   "scale_s": 0.93,
+   "tris_by_part": {
+    "body_monocoque": 418,
+    "body_sidepod_l": 140,
+    "body_sidepod_r": 140,
+    "body_airbox": 98,
+    "floor": 116,
+    "front_wing": 322,
+    "rear_wing": 212,
+    "suspension": 336,
+    "cockpit": 172,
+    "halo": 160,
+    "wheel_fl": 284,
+    "wheel_fr": 284,
+    "wheel_rl": 284,
+    "wheel_rr": 284
+   },
+   "tris_total": 3250,
+   "tris_by_material": {
+    "car_livery": 748,
+    "car_accent": 264,
+    "car_trim": 2238
+   },
+   "dims_m": {
+    "length": 5.022,
+    "width": 1.767,
+    "height": 0.976,
+    "wheelbase": 3.227,
+    "track_front": 1.451,
+    "tyre_diameter_front": 0.651,
+    "rim_diameter_front": 0.417
+   },
+   "features": {
+    "halo": true,
+    "front_wing_elements": 3,
+    "front_wing_span_stations": 6,
+    "rear_beam_wing": false,
+    "rear_pylon": "swan",
+    "sidepod": "undercut",
+    "sidepod_undercut": 0.72,
+    "airbox_triangle": false,
+    "tcam": true,
+    "shark_fin": false,
+    "bargeboards_per_side": 1,
+    "floor_fins_per_side": 2,
+    "wheel_segments": 18
+   },
+   "livery_frame_m": {
+    "L": 4.5291,
+    "H": 0.8556,
+    "W": 1.3197,
+    "x_nose": 2.4366,
+    "z_top": 0.9021
+   },
+   "texel_density_px_per_m_nominal": {
+    "side_u": 226.1,
+    "side_v": 398.9,
+    "top_u": 226.1,
+    "top_v": 258.7
+   },
+   "uv_band_usage_fraction": {
+    "left": 0.4975,
+    "top": 0.4297,
+    "right": 0.498
+   },
+   "uv_texel_density_px_per_m": {
+    "left": {
+     "median_px_per_m": 287.5,
+     "p10": 78.1,
+     "p90": 299.2,
+     "faces": 139,
+     "area_m2": 4.27
+    },
+    "top": {
+     "median_px_per_m": 236.5,
+     "p10": 202.2,
+     "p90": 240.6,
+     "faces": 100,
+     "area_m2": 3.0431
+    },
+    "right": {
+     "median_px_per_m": 287.5,
+     "p10": 78.1,
+     "p90": 299.2,
+     "faces": 139,
+     "area_m2": 4.27
+    }
+   },
+   "decal_zones": {
+    "left.number": {
+     "coverage": 1.0,
+     "width_m": 0.543,
+     "height_m": 0.411
+    },
+    "left.team_symbol": {
+     "coverage": 0.0,
+     "width_m": 0.317,
+     "height_m": 0.257
+    },
+    "left.sponsor_main": {
+     "coverage": 1.0,
+     "width_m": 0.77,
+     "height_m": 0.274
+    },
+    "left.sponsor_nose": {
+     "coverage": 1.0,
+     "width_m": 0.453,
+     "height_m": 0.188
+    },
+    "top.number": {
+     "coverage": 0.964,
+     "width_m": 0.543,
+     "height_m": 0.211
+    },
+    "top.team_symbol": {
+     "coverage": 1.0,
+     "width_m": 0.453,
+     "height_m": 0.317
+    },
+    "top.sponsor_main": {
+     "coverage": 0.542,
+     "width_m": 0.815,
+     "height_m": 0.528
+    },
+    "right.number": {
+     "coverage": 1.0,
+     "width_m": 0.543,
+     "height_m": 0.411
+    },
+    "right.team_symbol": {
+     "coverage": 0.0,
+     "width_m": 0.317,
+     "height_m": 0.257
+    },
+    "right.sponsor_main": {
+     "coverage": 1.0,
+     "width_m": 0.77,
+     "height_m": 0.274
+    },
+    "right.sponsor_nose": {
+     "coverage": 1.0,
+     "width_m": 0.453,
+     "height_m": 0.188
+    }
+   },
+   "seam_length_m": 30.829,
+   "seam_mismatch_fraction": {
+    "livery_01_classic": 0.1521,
+    "livery_02_stripes": 0.3013,
+    "livery_03_asymmetric": 0.4001,
+    "livery_04_geometric": 0.3635,
+    "livery_05_diagonal": 0.0923,
+    "livery_06_horizon": 0.4727,
+    "livery_07_tricolor": 0.0279,
+    "livery_08_vector": 0.1999,
+    "livery_09_digital": 0.23,
+    "livery_10_evolution": 0.3769
+   },
+   "band_top_threshold_nz": 0.5,
+   "band_threshold_sweep": {
+    "0.4": {
+     "decal_zones": {
+      "left.number": {
+       "coverage": 1.0,
+       "width_m": 0.543,
+       "height_m": 0.411
+      },
+      "left.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.317,
+       "height_m": 0.257
+      },
+      "left.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.77,
+       "height_m": 0.274
+      },
+      "left.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.453,
+       "height_m": 0.188
+      },
+      "top.number": {
+       "coverage": 0.964,
+       "width_m": 0.543,
+       "height_m": 0.211
+      },
+      "top.team_symbol": {
+       "coverage": 1.0,
+       "width_m": 0.453,
+       "height_m": 0.317
+      },
+      "top.sponsor_main": {
+       "coverage": 0.542,
+       "width_m": 0.815,
+       "height_m": 0.528
+      },
+      "right.number": {
+       "coverage": 1.0,
+       "width_m": 0.543,
+       "height_m": 0.411
+      },
+      "right.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.317,
+       "height_m": 0.257
+      },
+      "right.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.77,
+       "height_m": 0.274
+      },
+      "right.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.453,
+       "height_m": 0.188
+      }
+     },
+     "seam_mismatch_fraction": {
+      "livery_01_classic": 0.15,
+      "livery_02_stripes": 0.2768,
+      "livery_03_asymmetric": 0.3981,
+      "livery_04_geometric": 0.352,
+      "livery_05_diagonal": 0.0944,
+      "livery_06_horizon": 0.5003,
+      "livery_07_tricolor": 0.0275,
+      "livery_08_vector": 0.2043,
+      "livery_09_digital": 0.2268,
+      "livery_10_evolution": 0.3788
+     },
+     "uv_texel_density_px_per_m": {
+      "left": {
+       "median_px_per_m": 287.6,
+       "p10": 78.1,
+       "p90": 299.2,
+       "faces": 138,
+       "area_m2": 4.2355
+      },
+      "top": {
+       "median_px_per_m": 236.3,
+       "p10": 202.2,
+       "p90": 240.6,
+       "faces": 102,
+       "area_m2": 3.1121
+      },
+      "right": {
+       "median_px_per_m": 287.6,
+       "p10": 78.1,
+       "p90": 299.2,
+       "faces": 138,
+       "area_m2": 4.2355
+      }
+     },
+     "seam_length_m": 31.263
+    },
+    "0.5": {
+     "decal_zones": {
+      "left.number": {
+       "coverage": 1.0,
+       "width_m": 0.543,
+       "height_m": 0.411
+      },
+      "left.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.317,
+       "height_m": 0.257
+      },
+      "left.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.77,
+       "height_m": 0.274
+      },
+      "left.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.453,
+       "height_m": 0.188
+      },
+      "top.number": {
+       "coverage": 0.964,
+       "width_m": 0.543,
+       "height_m": 0.211
+      },
+      "top.team_symbol": {
+       "coverage": 1.0,
+       "width_m": 0.453,
+       "height_m": 0.317
+      },
+      "top.sponsor_main": {
+       "coverage": 0.542,
+       "width_m": 0.815,
+       "height_m": 0.528
+      },
+      "right.number": {
+       "coverage": 1.0,
+       "width_m": 0.543,
+       "height_m": 0.411
+      },
+      "right.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.317,
+       "height_m": 0.257
+      },
+      "right.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.77,
+       "height_m": 0.274
+      },
+      "right.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.453,
+       "height_m": 0.188
+      }
+     },
+     "seam_mismatch_fraction": {
+      "livery_01_classic": 0.1521,
+      "livery_02_stripes": 0.3013,
+      "livery_03_asymmetric": 0.4001,
+      "livery_04_geometric": 0.3635,
+      "livery_05_diagonal": 0.0923,
+      "livery_06_horizon": 0.4727,
+      "livery_07_tricolor": 0.0279,
+      "livery_08_vector": 0.1999,
+      "livery_09_digital": 0.23,
+      "livery_10_evolution": 0.3769
+     },
+     "uv_texel_density_px_per_m": {
+      "left": {
+       "median_px_per_m": 287.5,
+       "p10": 78.1,
+       "p90": 299.2,
+       "faces": 139,
+       "area_m2": 4.27
+      },
+      "top": {
+       "median_px_per_m": 236.5,
+       "p10": 202.2,
+       "p90": 240.6,
+       "faces": 100,
+       "area_m2": 3.0431
+      },
+      "right": {
+       "median_px_per_m": 287.5,
+       "p10": 78.1,
+       "p90": 299.2,
+       "faces": 139,
+       "area_m2": 4.27
+      }
+     },
+     "seam_length_m": 30.829
+    },
+    "0.6": {
+     "decal_zones": {
+      "left.number": {
+       "coverage": 1.0,
+       "width_m": 0.543,
+       "height_m": 0.411
+      },
+      "left.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.317,
+       "height_m": 0.257
+      },
+      "left.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.77,
+       "height_m": 0.274
+      },
+      "left.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.453,
+       "height_m": 0.188
+      },
+      "top.number": {
+       "coverage": 0.964,
+       "width_m": 0.543,
+       "height_m": 0.211
+      },
+      "top.team_symbol": {
+       "coverage": 1.0,
+       "width_m": 0.453,
+       "height_m": 0.317
+      },
+      "top.sponsor_main": {
+       "coverage": 0.542,
+       "width_m": 0.815,
+       "height_m": 0.528
+      },
+      "right.number": {
+       "coverage": 1.0,
+       "width_m": 0.543,
+       "height_m": 0.411
+      },
+      "right.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.317,
+       "height_m": 0.257
+      },
+      "right.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.77,
+       "height_m": 0.274
+      },
+      "right.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.453,
+       "height_m": 0.188
+      }
+     },
+     "seam_mismatch_fraction": {
+      "livery_01_classic": 0.1521,
+      "livery_02_stripes": 0.3013,
+      "livery_03_asymmetric": 0.4001,
+      "livery_04_geometric": 0.3635,
+      "livery_05_diagonal": 0.0923,
+      "livery_06_horizon": 0.4727,
+      "livery_07_tricolor": 0.0279,
+      "livery_08_vector": 0.1999,
+      "livery_09_digital": 0.23,
+      "livery_10_evolution": 0.3769
+     },
+     "uv_texel_density_px_per_m": {
+      "left": {
+       "median_px_per_m": 287.5,
+       "p10": 78.1,
+       "p90": 299.2,
+       "faces": 139,
+       "area_m2": 4.27
+      },
+      "top": {
+       "median_px_per_m": 236.5,
+       "p10": 202.2,
+       "p90": 240.6,
+       "faces": 100,
+       "area_m2": 3.0431
+      },
+      "right": {
+       "median_px_per_m": 287.5,
+       "p10": 78.1,
+       "p90": 299.2,
+       "faces": 139,
+       "area_m2": 4.27
+      }
+     },
+     "seam_length_m": 30.829
+    },
+    "0.7": {
+     "decal_zones": {
+      "left.number": {
+       "coverage": 1.0,
+       "width_m": 0.543,
+       "height_m": 0.411
+      },
+      "left.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.317,
+       "height_m": 0.257
+      },
+      "left.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.77,
+       "height_m": 0.274
+      },
+      "left.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.453,
+       "height_m": 0.188
+      },
+      "top.number": {
+       "coverage": 0.964,
+       "width_m": 0.543,
+       "height_m": 0.211
+      },
+      "top.team_symbol": {
+       "coverage": 1.0,
+       "width_m": 0.453,
+       "height_m": 0.317
+      },
+      "top.sponsor_main": {
+       "coverage": 0.542,
+       "width_m": 0.815,
+       "height_m": 0.528
+      },
+      "right.number": {
+       "coverage": 1.0,
+       "width_m": 0.543,
+       "height_m": 0.411
+      },
+      "right.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.317,
+       "height_m": 0.257
+      },
+      "right.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.77,
+       "height_m": 0.274
+      },
+      "right.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.453,
+       "height_m": 0.188
+      }
+     },
+     "seam_mismatch_fraction": {
+      "livery_01_classic": 0.1586,
+      "livery_02_stripes": 0.301,
+      "livery_03_asymmetric": 0.4038,
+      "livery_04_geometric": 0.3644,
+      "livery_05_diagonal": 0.1014,
+      "livery_06_horizon": 0.4869,
+      "livery_07_tricolor": 0.0276,
+      "livery_08_vector": 0.2217,
+      "livery_09_digital": 0.2423,
+      "livery_10_evolution": 0.3757
+     },
+     "uv_texel_density_px_per_m": {
+      "left": {
+       "median_px_per_m": 287.3,
+       "p10": 79.8,
+       "p90": 299.2,
+       "faces": 144,
+       "area_m2": 4.3479
+      },
+      "top": {
+       "median_px_per_m": 237.4,
+       "p10": 205.5,
+       "p90": 240.7,
+       "faces": 90,
+       "area_m2": 2.8874
+      },
+      "right": {
+       "median_px_per_m": 287.3,
+       "p10": 79.8,
+       "p90": 299.2,
+       "faces": 144,
+       "area_m2": 4.3479
+      }
+     },
+     "seam_length_m": 31.125
+    },
+    "0.8": {
+     "decal_zones": {
+      "left.number": {
+       "coverage": 1.0,
+       "width_m": 0.543,
+       "height_m": 0.411
+      },
+      "left.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.317,
+       "height_m": 0.257
+      },
+      "left.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.77,
+       "height_m": 0.274
+      },
+      "left.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.453,
+       "height_m": 0.188
+      },
+      "top.number": {
+       "coverage": 0.66,
+       "width_m": 0.543,
+       "height_m": 0.211
+      },
+      "top.team_symbol": {
+       "coverage": 0.886,
+       "width_m": 0.453,
+       "height_m": 0.317
+      },
+      "top.sponsor_main": {
+       "coverage": 0.542,
+       "width_m": 0.815,
+       "height_m": 0.528
+      },
+      "right.number": {
+       "coverage": 1.0,
+       "width_m": 0.543,
+       "height_m": 0.411
+      },
+      "right.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.317,
+       "height_m": 0.257
+      },
+      "right.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.77,
+       "height_m": 0.274
+      },
+      "right.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.453,
+       "height_m": 0.188
+      }
+     },
+     "seam_mismatch_fraction": {
+      "livery_01_classic": 0.1296,
+      "livery_02_stripes": 0.2463,
+      "livery_03_asymmetric": 0.3706,
+      "livery_04_geometric": 0.3065,
+      "livery_05_diagonal": 0.1024,
+      "livery_06_horizon": 0.3864,
+      "livery_07_tricolor": 0.0275,
+      "livery_08_vector": 0.2377,
+      "livery_09_digital": 0.2307,
+      "livery_10_evolution": 0.3785
+     },
+     "uv_texel_density_px_per_m": {
+      "left": {
+       "median_px_per_m": 286.3,
+       "p10": 80.3,
+       "p90": 299.2,
+       "faces": 159,
+       "area_m2": 4.7395
+      },
+      "top": {
+       "median_px_per_m": 239.7,
+       "p10": 222.6,
+       "p90": 240.7,
+       "faces": 60,
+       "area_m2": 2.1041
+      },
+      "right": {
+       "median_px_per_m": 286.3,
+       "p10": 80.3,
+       "p90": 299.2,
+       "faces": 159,
+       "area_m2": 4.7395
+      }
+     },
+     "seam_length_m": 31.131
+    }
+   }
+  },
+  "gold": {
+   "id": "empire_gold",
+   "label": "Empire Gold",
+   "game_category": "F1000",
+   "scale_s": 1.0,
+   "tris_by_part": {
+    "body_monocoque": 418,
+    "body_sidepod_l": 140,
+    "body_sidepod_r": 140,
+    "body_airbox": 98,
+    "floor": 188,
+    "front_wing": 656,
+    "rear_wing": 294,
+    "suspension": 336,
+    "cockpit": 184,
+    "halo": 160,
+    "wheel_fl": 316,
+    "wheel_fr": 316,
+    "wheel_rl": 316,
+    "wheel_rr": 316
+   },
+   "tris_total": 3878,
+   "tris_by_material": {
+    "car_livery": 748,
+    "car_accent": 308,
+    "car_trim": 2822
+   },
+   "dims_m": {
+    "length": 5.51,
+    "width": 1.96,
+    "height": 1.055,
+    "wheelbase": 3.6,
+    "track_front": 1.6,
+    "tyre_diameter_front": 0.72,
+    "rim_diameter_front": 0.475
+   },
+   "features": {
+    "halo": true,
+    "front_wing_elements": 4,
+    "front_wing_span_stations": 10,
+    "rear_beam_wing": true,
+    "rear_pylon": "swan",
+    "sidepod": "undercut",
+    "sidepod_undercut": 0.36,
+    "airbox_triangle": false,
+    "tcam": true,
+    "shark_fin": true,
+    "bargeboards_per_side": 2,
+    "floor_fins_per_side": 4,
+    "wheel_segments": 20
+   },
+   "livery_frame_m": {
+    "L": 4.98,
+    "H": 0.92,
+    "W": 1.4808,
+    "x_nose": 2.68,
+    "z_top": 0.97
+   },
+   "texel_density_px_per_m_nominal": {
+    "side_u": 205.6,
+    "side_v": 371.0,
+    "top_u": 205.6,
+    "top_v": 230.5
+   },
+   "uv_band_usage_fraction": {
+    "left": 0.5001,
+    "top": 0.4119,
+    "right": 0.5011
+   },
+   "uv_texel_density_px_per_m": {
+    "left": {
+     "median_px_per_m": 266.9,
+     "p10": 63.4,
+     "p90": 275.1,
+     "faces": 138,
+     "area_m2": 5.1378
+    },
+    "top": {
+     "median_px_per_m": 213.7,
+     "p10": 181.5,
+     "p90": 216.5,
+     "faces": 102,
+     "area_m2": 3.6041
+    },
+    "right": {
+     "median_px_per_m": 266.9,
+     "p10": 63.4,
+     "p90": 275.1,
+     "faces": 138,
+     "area_m2": 5.1378
+    }
+   },
+   "decal_zones": {
+    "left.number": {
+     "coverage": 1.0,
+     "width_m": 0.598,
+     "height_m": 0.442
+    },
+    "left.team_symbol": {
+     "coverage": 0.0,
+     "width_m": 0.349,
+     "height_m": 0.276
+    },
+    "left.sponsor_main": {
+     "coverage": 1.0,
+     "width_m": 0.847,
+     "height_m": 0.294
+    },
+    "left.sponsor_nose": {
+     "coverage": 1.0,
+     "width_m": 0.498,
+     "height_m": 0.202
+    },
+    "top.number": {
+     "coverage": 0.838,
+     "width_m": 0.598,
+     "height_m": 0.237
+    },
+    "top.team_symbol": {
+     "coverage": 1.0,
+     "width_m": 0.498,
+     "height_m": 0.355
+    },
+    "top.sponsor_main": {
+     "coverage": 0.525,
+     "width_m": 0.896,
+     "height_m": 0.592
+    },
+    "right.number": {
+     "coverage": 1.0,
+     "width_m": 0.598,
+     "height_m": 0.442
+    },
+    "right.team_symbol": {
+     "coverage": 0.0,
+     "width_m": 0.349,
+     "height_m": 0.276
+    },
+    "right.sponsor_main": {
+     "coverage": 1.0,
+     "width_m": 0.847,
+     "height_m": 0.294
+    },
+    "right.sponsor_nose": {
+     "coverage": 1.0,
+     "width_m": 0.498,
+     "height_m": 0.202
+    }
+   },
+   "seam_length_m": 34.065,
+   "seam_mismatch_fraction": {
+    "livery_01_classic": 0.1524,
+    "livery_02_stripes": 0.3814,
+    "livery_03_asymmetric": 0.3809,
+    "livery_04_geometric": 0.3898,
+    "livery_05_diagonal": 0.1003,
+    "livery_06_horizon": 0.4726,
+    "livery_07_tricolor": 0.0278,
+    "livery_08_vector": 0.1622,
+    "livery_09_digital": 0.259,
+    "livery_10_evolution": 0.3585
+   },
+   "band_top_threshold_nz": 0.5,
+   "band_threshold_sweep": {
+    "0.4": {
+     "decal_zones": {
+      "left.number": {
+       "coverage": 1.0,
+       "width_m": 0.598,
+       "height_m": 0.442
+      },
+      "left.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.349,
+       "height_m": 0.276
+      },
+      "left.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.847,
+       "height_m": 0.294
+      },
+      "left.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.498,
+       "height_m": 0.202
+      },
+      "top.number": {
+       "coverage": 0.838,
+       "width_m": 0.598,
+       "height_m": 0.237
+      },
+      "top.team_symbol": {
+       "coverage": 1.0,
+       "width_m": 0.498,
+       "height_m": 0.355
+      },
+      "top.sponsor_main": {
+       "coverage": 0.525,
+       "width_m": 0.896,
+       "height_m": 0.592
+      },
+      "right.number": {
+       "coverage": 1.0,
+       "width_m": 0.598,
+       "height_m": 0.442
+      },
+      "right.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.349,
+       "height_m": 0.276
+      },
+      "right.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.847,
+       "height_m": 0.294
+      },
+      "right.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.498,
+       "height_m": 0.202
+      }
+     },
+     "seam_mismatch_fraction": {
+      "livery_01_classic": 0.1378,
+      "livery_02_stripes": 0.3811,
+      "livery_03_asymmetric": 0.3789,
+      "livery_04_geometric": 0.393,
+      "livery_05_diagonal": 0.0998,
+      "livery_06_horizon": 0.4718,
+      "livery_07_tricolor": 0.0277,
+      "livery_08_vector": 0.1613,
+      "livery_09_digital": 0.2479,
+      "livery_10_evolution": 0.3618
+     },
+     "uv_texel_density_px_per_m": {
+      "left": {
+       "median_px_per_m": 266.9,
+       "p10": 63.4,
+       "p90": 275.1,
+       "faces": 137,
+       "area_m2": 5.1153
+      },
+      "top": {
+       "median_px_per_m": 213.6,
+       "p10": 181.3,
+       "p90": 216.5,
+       "faces": 104,
+       "area_m2": 3.6491
+      },
+      "right": {
+       "median_px_per_m": 266.9,
+       "p10": 63.4,
+       "p90": 275.1,
+       "faces": 137,
+       "area_m2": 5.1153
+      }
+     },
+     "seam_length_m": 34.244
+    },
+    "0.5": {
+     "decal_zones": {
+      "left.number": {
+       "coverage": 1.0,
+       "width_m": 0.598,
+       "height_m": 0.442
+      },
+      "left.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.349,
+       "height_m": 0.276
+      },
+      "left.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.847,
+       "height_m": 0.294
+      },
+      "left.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.498,
+       "height_m": 0.202
+      },
+      "top.number": {
+       "coverage": 0.838,
+       "width_m": 0.598,
+       "height_m": 0.237
+      },
+      "top.team_symbol": {
+       "coverage": 1.0,
+       "width_m": 0.498,
+       "height_m": 0.355
+      },
+      "top.sponsor_main": {
+       "coverage": 0.525,
+       "width_m": 0.896,
+       "height_m": 0.592
+      },
+      "right.number": {
+       "coverage": 1.0,
+       "width_m": 0.598,
+       "height_m": 0.442
+      },
+      "right.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.349,
+       "height_m": 0.276
+      },
+      "right.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.847,
+       "height_m": 0.294
+      },
+      "right.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.498,
+       "height_m": 0.202
+      }
+     },
+     "seam_mismatch_fraction": {
+      "livery_01_classic": 0.1524,
+      "livery_02_stripes": 0.3814,
+      "livery_03_asymmetric": 0.3809,
+      "livery_04_geometric": 0.3898,
+      "livery_05_diagonal": 0.1003,
+      "livery_06_horizon": 0.4726,
+      "livery_07_tricolor": 0.0278,
+      "livery_08_vector": 0.1622,
+      "livery_09_digital": 0.259,
+      "livery_10_evolution": 0.3585
+     },
+     "uv_texel_density_px_per_m": {
+      "left": {
+       "median_px_per_m": 266.9,
+       "p10": 63.4,
+       "p90": 275.1,
+       "faces": 138,
+       "area_m2": 5.1378
+      },
+      "top": {
+       "median_px_per_m": 213.7,
+       "p10": 181.5,
+       "p90": 216.5,
+       "faces": 102,
+       "area_m2": 3.6041
+      },
+      "right": {
+       "median_px_per_m": 266.9,
+       "p10": 63.4,
+       "p90": 275.1,
+       "faces": 138,
+       "area_m2": 5.1378
+      }
+     },
+     "seam_length_m": 34.065
+    },
+    "0.6": {
+     "decal_zones": {
+      "left.number": {
+       "coverage": 1.0,
+       "width_m": 0.598,
+       "height_m": 0.442
+      },
+      "left.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.349,
+       "height_m": 0.276
+      },
+      "left.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.847,
+       "height_m": 0.294
+      },
+      "left.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.498,
+       "height_m": 0.202
+      },
+      "top.number": {
+       "coverage": 0.838,
+       "width_m": 0.598,
+       "height_m": 0.237
+      },
+      "top.team_symbol": {
+       "coverage": 1.0,
+       "width_m": 0.498,
+       "height_m": 0.355
+      },
+      "top.sponsor_main": {
+       "coverage": 0.525,
+       "width_m": 0.896,
+       "height_m": 0.592
+      },
+      "right.number": {
+       "coverage": 1.0,
+       "width_m": 0.598,
+       "height_m": 0.442
+      },
+      "right.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.349,
+       "height_m": 0.276
+      },
+      "right.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.847,
+       "height_m": 0.294
+      },
+      "right.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.498,
+       "height_m": 0.202
+      }
+     },
+     "seam_mismatch_fraction": {
+      "livery_01_classic": 0.1525,
+      "livery_02_stripes": 0.3817,
+      "livery_03_asymmetric": 0.3816,
+      "livery_04_geometric": 0.3901,
+      "livery_05_diagonal": 0.1004,
+      "livery_06_horizon": 0.4722,
+      "livery_07_tricolor": 0.0279,
+      "livery_08_vector": 0.1623,
+      "livery_09_digital": 0.259,
+      "livery_10_evolution": 0.3596
+     },
+     "uv_texel_density_px_per_m": {
+      "left": {
+       "median_px_per_m": 266.9,
+       "p10": 63.4,
+       "p90": 275.1,
+       "faces": 140,
+       "area_m2": 5.1613
+      },
+      "top": {
+       "median_px_per_m": 213.7,
+       "p10": 182.3,
+       "p90": 216.5,
+       "faces": 98,
+       "area_m2": 3.557
+      },
+      "right": {
+       "median_px_per_m": 266.9,
+       "p10": 63.4,
+       "p90": 275.1,
+       "faces": 140,
+       "area_m2": 5.1613
+      }
+     },
+     "seam_length_m": 34.038
+    },
+    "0.7": {
+     "decal_zones": {
+      "left.number": {
+       "coverage": 1.0,
+       "width_m": 0.598,
+       "height_m": 0.442
+      },
+      "left.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.349,
+       "height_m": 0.276
+      },
+      "left.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.847,
+       "height_m": 0.294
+      },
+      "left.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.498,
+       "height_m": 0.202
+      },
+      "top.number": {
+       "coverage": 0.838,
+       "width_m": 0.598,
+       "height_m": 0.237
+      },
+      "top.team_symbol": {
+       "coverage": 1.0,
+       "width_m": 0.498,
+       "height_m": 0.355
+      },
+      "top.sponsor_main": {
+       "coverage": 0.525,
+       "width_m": 0.896,
+       "height_m": 0.592
+      },
+      "right.number": {
+       "coverage": 1.0,
+       "width_m": 0.598,
+       "height_m": 0.442
+      },
+      "right.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.349,
+       "height_m": 0.276
+      },
+      "right.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.847,
+       "height_m": 0.294
+      },
+      "right.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.498,
+       "height_m": 0.202
+      }
+     },
+     "seam_mismatch_fraction": {
+      "livery_01_classic": 0.1591,
+      "livery_02_stripes": 0.3483,
+      "livery_03_asymmetric": 0.3802,
+      "livery_04_geometric": 0.3895,
+      "livery_05_diagonal": 0.1014,
+      "livery_06_horizon": 0.4726,
+      "livery_07_tricolor": 0.0294,
+      "livery_08_vector": 0.1688,
+      "livery_09_digital": 0.2566,
+      "livery_10_evolution": 0.3544
+     },
+     "uv_texel_density_px_per_m": {
+      "left": {
+       "median_px_per_m": 266.9,
+       "p10": 64.9,
+       "p90": 275.1,
+       "faces": 144,
+       "area_m2": 5.2577
+      },
+      "top": {
+       "median_px_per_m": 214.3,
+       "p10": 184.9,
+       "p90": 216.5,
+       "faces": 90,
+       "area_m2": 3.3642
+      },
+      "right": {
+       "median_px_per_m": 266.9,
+       "p10": 64.9,
+       "p90": 275.1,
+       "faces": 144,
+       "area_m2": 5.2577
+      }
+     },
+     "seam_length_m": 34.506
+    },
+    "0.8": {
+     "decal_zones": {
+      "left.number": {
+       "coverage": 1.0,
+       "width_m": 0.598,
+       "height_m": 0.442
+      },
+      "left.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.349,
+       "height_m": 0.276
+      },
+      "left.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.847,
+       "height_m": 0.294
+      },
+      "left.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.498,
+       "height_m": 0.202
+      },
+      "top.number": {
+       "coverage": 0.573,
+       "width_m": 0.598,
+       "height_m": 0.237
+      },
+      "top.team_symbol": {
+       "coverage": 0.923,
+       "width_m": 0.498,
+       "height_m": 0.355
+      },
+      "top.sponsor_main": {
+       "coverage": 0.525,
+       "width_m": 0.896,
+       "height_m": 0.592
+      },
+      "right.number": {
+       "coverage": 1.0,
+       "width_m": 0.598,
+       "height_m": 0.442
+      },
+      "right.team_symbol": {
+       "coverage": 0.0,
+       "width_m": 0.349,
+       "height_m": 0.276
+      },
+      "right.sponsor_main": {
+       "coverage": 1.0,
+       "width_m": 0.847,
+       "height_m": 0.294
+      },
+      "right.sponsor_nose": {
+       "coverage": 1.0,
+       "width_m": 0.498,
+       "height_m": 0.202
+      }
+     },
+     "seam_mismatch_fraction": {
+      "livery_01_classic": 0.151,
+      "livery_02_stripes": 0.3296,
+      "livery_03_asymmetric": 0.3744,
+      "livery_04_geometric": 0.3314,
+      "livery_05_diagonal": 0.102,
+      "livery_06_horizon": 0.388,
+      "livery_07_tricolor": 0.0275,
+      "livery_08_vector": 0.1739,
+      "livery_09_digital": 0.2454,
+      "livery_10_evolution": 0.3571
+     },
+     "uv_texel_density_px_per_m": {
+      "left": {
+       "median_px_per_m": 265.9,
+       "p10": 65.2,
+       "p90": 275.0,
+       "faces": 158,
+       "area_m2": 5.6689
+      },
+      "top": {
+       "median_px_per_m": 216.0,
+       "p10": 201.6,
+       "p90": 216.5,
+       "faces": 62,
+       "area_m2": 2.5419
+      },
+      "right": {
+       "median_px_per_m": 265.9,
+       "p10": 65.2,
+       "p90": 275.0,
+       "faces": 158,
+       "area_m2": 5.6689
+      }
+     },
+     "seam_length_m": 34.37
+    }
+   }
+  }
+ }
+}
