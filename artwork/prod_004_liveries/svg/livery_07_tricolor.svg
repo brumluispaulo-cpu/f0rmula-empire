@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4096 4096" width="4096" height="4096">
+<title>Formula Empire Manager - pintura 07 Tricolor (atlas 2D preliminar)</title>
+<g id="livery">
+<path id="slot_primary" fill="#1B1F24" fill-rule="evenodd" d="M4096.0 0.0 L0.0 0.0 L0.0 4096.0 L4096.0 4096.0 Z"/>
+<path id="slot_secondary" fill="#C8102E" fill-rule="evenodd" d="M2867.2 0.0 L1556.5 0.0 L1228.8 1365.3 L1556.5 1365.3 L1228.8 2730.7 L1556.5 2730.7 L1228.8 4096.0 L2539.5 4096.0 L2867.2 2730.7 L2539.5 2730.7 L2867.2 1365.3 L2539.5 1365.3 Z"/>
+<path id="slot_tertiary" fill="#F2F2F2" fill-rule="evenodd" d="M4096.0 0.0 L2867.2 0.0 L2539.5 1365.3 L2867.2 1365.3 L2539.5 2730.7 L2867.2 2730.7 L2539.5 4096.0 L4096.0 4096.0 Z"/>
+</g></svg>

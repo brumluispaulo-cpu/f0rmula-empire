@@ -1,0 +1,22 @@
+{
+  "livery_01_classic": {
+    "meanAbs": 0.002,
+    "p99": 0.0,
+    "max": 0.7
+  },
+  "livery_05_diagonal": {
+    "meanAbs": 0.001,
+    "p99": 0.0,
+    "max": 0.7
+  },
+  "livery_09_digital": {
+    "meanAbs": 0.009,
+    "p99": 0.31,
+    "max": 0.6
+  },
+  "livery_10_evolution": {
+    "meanAbs": 0.004,
+    "p99": 0.15,
+    "max": 0.7
+  }
+}

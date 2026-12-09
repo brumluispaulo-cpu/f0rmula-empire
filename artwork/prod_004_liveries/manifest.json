@@ -1,0 +1,1785 @@
+{
+  "schemaVersion": 1,
+  "delivery": "PROD-004",
+  "title": "Formula Empire Manager - padrões de pintura dos carros",
+  "status": "rascunho",
+  "scope": "padrões e máscaras 2D preliminares; não há modelo 3D nem mapeamento UV aprovado, compatibilidade 3D NÃO validada",
+  "idFormat": "livery:NN_chave (estável; NN = número do padrão no painel ART-004B)",
+  "atlas": {
+    "masterSize": 4096,
+    "runtimeSize": 1024,
+    "bands": [
+      {
+        "index": 0,
+        "name": "left",
+        "yRange": [
+          0,
+          0.3333333333333333
+        ],
+        "u": "0 bico -> 1 traseira",
+        "v": "0 topo -> 1 assoalho"
+      },
+      {
+        "index": 1,
+        "name": "top",
+        "yRange": [
+          0.3333333333333333,
+          0.6666666666666666
+        ],
+        "u": "0 bico -> 1 traseira",
+        "v": "0 lado esquerdo -> 1 lado direito"
+      },
+      {
+        "index": 2,
+        "name": "right",
+        "yRange": [
+          0.6666666666666666,
+          1
+        ],
+        "u": "0 bico -> 1 traseira",
+        "v": "0 topo -> 1 assoalho"
+      }
+    ],
+    "outOfAtlas": [
+      "asa dianteira",
+      "asa traseira e placas laterais",
+      "rodas",
+      "halo",
+      "capacete",
+      "espelhos"
+    ],
+    "remapPlan": "quando houver UV aprovado, reamostrar a geometria de p1_liveries.py no mapa UV real (sem redesenho)"
+  },
+  "maskEncoding": {
+    "independent": "uma máscara cinza de 8 bits por cor (mask_primary, mask_secondary, mask_tertiary); as três somam 255 em cada pixel",
+    "packed": "mask_rgb: R = primary, G = secondary, B = tertiary (mesmos valores das máscaras independentes)",
+    "formula": "cor = (P*primary + S*secondary + T*tertiary) / (P + S + T)",
+    "layerOrder": "primary é a base de toda a carroceria; secondary e tertiary pintadas por cima, nessa ordem"
+  },
+  "finishes": {
+    "values": [
+      "fosco",
+      "brilhante",
+      "metálico"
+    ],
+    "note": "acabamento é parâmetro de material em tempo de execução, não está nas máscaras; definição pendente do material 3D"
+  },
+  "categories": {
+    "empire_bronze": {
+      "category": "F3000",
+      "compatibility": "conceitual",
+      "validated3D": false
+    },
+    "empire_silver": {
+      "category": "F2000",
+      "compatibility": "conceitual",
+      "validated3D": false
+    },
+    "empire_gold": {
+      "category": "F1000",
+      "compatibility": "conceitual",
+      "validated3D": false
+    },
+    "note": "o mesmo atlas e as mesmas zonas servem às três categorias; tamanhos físicos dos decalques dependem dos modelos 3D"
+  },
+  "decalZones": {
+    "units": "normalizado por faixa: [u0, v0, u1, v1]",
+    "zones": {
+      "left": {
+        "number": [
+          0.62,
+          0.42,
+          0.74,
+          0.9
+        ],
+        "team_symbol": [
+          0.51,
+          0.12,
+          0.58,
+          0.42
+        ],
+        "sponsor_main": [
+          0.42,
+          0.6,
+          0.59,
+          0.92
+        ],
+        "sponsor_nose": [
+          0.27,
+          0.7,
+          0.37,
+          0.92
+        ]
+      },
+      "top": {
+        "number": [
+          0.08,
+          0.42,
+          0.2,
+          0.58
+        ],
+        "team_symbol": [
+          0.7,
+          0.38,
+          0.8,
+          0.62
+        ],
+        "sponsor_main": [
+          0.48,
+          0.3,
+          0.66,
+          0.7
+        ]
+      },
+      "right": {
+        "number": [
+          0.62,
+          0.42,
+          0.74,
+          0.9
+        ],
+        "team_symbol": [
+          0.51,
+          0.12,
+          0.58,
+          0.42
+        ],
+        "sponsor_main": [
+          0.42,
+          0.6,
+          0.59,
+          0.92
+        ],
+        "sponsor_nose": [
+          0.27,
+          0.7,
+          0.37,
+          0.92
+        ]
+      }
+    },
+    "types": {
+      "number": "número do piloto (01-99, regras do GDD)",
+      "team_symbol": "símbolo da equipe (PROD-003)",
+      "sponsor_main": "patrocinador principal",
+      "sponsor_nose": "patrocinador secundário"
+    },
+    "note": "previsão preliminar; não substitui regras de numeração e contratos do GDD"
+  },
+  "references": {
+    "ART-004B-pinturas.png": {
+      "driveFileId": "1IxH22ittmE3EE7cCsK9lOo7QsvvC9m8-",
+      "drivePath": "01 - MASTER/00 - CONCEITOS APROVADOS/ART-004B-pinturas.png",
+      "sha256": "a061d21448c83d3e5c82167bb25c45d460d4181c1b5905c16202eef6534a990a",
+      "bytes": 2161175,
+      "generationId": "d46c4d87-f7ae-4789-be09-270360e36c17"
+    },
+    "ART-004A-escala-revisada.png": {
+      "driveFileId": "1QrB2Pzaec2WWetihqHU-hgI7KwyzQ9R7",
+      "drivePath": "01 - MASTER/00 - CONCEITOS APROVADOS/ART-004A-escala-revisada.png",
+      "sha256": "69f3a5c2bf21b17e9878a42622dae8850eea9eb56e016e1a418a44a6eba4d1ed",
+      "bytes": 1821010,
+      "generationId": "084dc09c-eacd-4dee-b05d-e9c70d21b823"
+    }
+  },
+  "verification": {
+    "godotShaderRecolor": {
+      "livery_01_classic": {
+        "meanAbs": 0.002,
+        "p99": 0.0,
+        "max": 0.7
+      },
+      "livery_05_diagonal": {
+        "meanAbs": 0.001,
+        "p99": 0.0,
+        "max": 0.7
+      },
+      "livery_09_digital": {
+        "meanAbs": 0.009,
+        "p99": 0.31,
+        "max": 0.6
+      },
+      "livery_10_evolution": {
+        "meanAbs": 0.004,
+        "p99": 0.15,
+        "max": 0.7
+      }
+    },
+    "minPairwiseMaskDiffPct": [
+      "02_stripes x 08_vector",
+      15.5
+    ]
+  },
+  "items": [
+    {
+      "id": "livery:01_classic",
+      "number": 1,
+      "key": "classic",
+      "namePtBr": "Clássico",
+      "nameEn": "Classic",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "coveragePct": {
+        "primary": 68.04,
+        "secondary": 19.14,
+        "tertiary": 12.82
+      },
+      "master": {
+        "svg": {
+          "file": "livery_01_classic.svg",
+          "bytes": 900,
+          "sha256": "b761d128f4285f5fb6162abd1501ba5c5de767eeb967c27f56d4a2ddada80886"
+        },
+        "maskRgb4096": {
+          "file": "livery_01_classic_mask_rgb_4096.png",
+          "bytes": 89314,
+          "sha256": "a19318ee2dbdd7048b1258d8c7d10f87669f7bc7974a95d23802b39c52fcfe0e",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "preview4096": {
+          "file": "livery_01_classic_preview_4096.png",
+          "bytes": 90515,
+          "sha256": "16f248b7a969a436ecb5e02e075cec638fd76254ab523900be10b7a5b89acf7f",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "mask_primary_4096": {
+          "file": "livery_01_classic_mask_primary_4096.png",
+          "bytes": 36401,
+          "sha256": "1cb4659a5e3e98cdb8c1f3d8297c0b2d1815cc1aea2d4b19f4ad3669d80ba73a",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_secondary_4096": {
+          "file": "livery_01_classic_mask_secondary_4096.png",
+          "bytes": 26433,
+          "sha256": "6dbf9e48949c5b50a89e53274544f86f54a7bcf5b4650c7ba1a61c778640667c",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_tertiary_4096": {
+          "file": "livery_01_classic_mask_tertiary_4096.png",
+          "bytes": 32409,
+          "sha256": "76ff38d1cced7d2f6c2444c565be6746b6bdd6e24ec789798fe9dcc9596f2259",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb1024": {
+          "file": "livery_01_classic_mask_rgb_1024.png",
+          "bytes": 10127,
+          "sha256": "fdbe5e2e95d149d9d3606a65b7be214347c35d956feef5768ac1cdf387da8a7b",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGB"
+        },
+        "mask_primary_1024": {
+          "file": "livery_01_classic_mask_primary_1024.png",
+          "bytes": 5143,
+          "sha256": "47e16d7dde033bb43a523f398a2199c1c4516ffbe269f430d76a29ed67c38a38",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_secondary_1024": {
+          "file": "livery_01_classic_mask_secondary_1024.png",
+          "bytes": 3566,
+          "sha256": "e0039d23712cd70693077cd1ad4b6c8fdd1143c3804feda541ba44a61d1e2cdb",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_tertiary_1024": {
+          "file": "livery_01_classic_mask_tertiary_1024.png",
+          "bytes": 3998,
+          "sha256": "3561add6cd397b80edec59bccede71166cff945d293cb94b95a79299691a659b",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.number": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.team_symbol": {
+          "primary": 88.1,
+          "secondary": 0.0,
+          "tertiary": 11.9
+        },
+        "left.sponsor_main": {
+          "primary": 14.8,
+          "secondary": 85.2,
+          "tertiary": 0.0
+        },
+        "left.sponsor_nose": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "top.number": {
+          "primary": 70.1,
+          "secondary": 0.0,
+          "tertiary": 29.9
+        },
+        "top.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.sponsor_main": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.number": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.team_symbol": {
+          "primary": 88.1,
+          "secondary": 0.0,
+          "tertiary": 11.9
+        },
+        "right.sponsor_main": {
+          "primary": 14.6,
+          "secondary": 85.4,
+          "tertiary": 0.0
+        },
+        "right.sponsor_nose": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        }
+      },
+      "note": "",
+      "status": "rascunho"
+    },
+    {
+      "id": "livery:02_stripes",
+      "number": 2,
+      "key": "stripes",
+      "namePtBr": "Faixas",
+      "nameEn": "Stripes",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "coveragePct": {
+        "primary": 82.67,
+        "secondary": 14.0,
+        "tertiary": 3.34
+      },
+      "master": {
+        "svg": {
+          "file": "livery_02_stripes.svg",
+          "bytes": 888,
+          "sha256": "7309e9378f7d3b83c52cb9bc8b11c5901a912516ba76b202dbf5012699939a08"
+        },
+        "maskRgb4096": {
+          "file": "livery_02_stripes_mask_rgb_4096.png",
+          "bytes": 59215,
+          "sha256": "5e3aeba0ff43b2f5d35fae1dbd2733481f231a9b0098f04f3c7a3a6f3d10d8bf",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "preview4096": {
+          "file": "livery_02_stripes_preview_4096.png",
+          "bytes": 59290,
+          "sha256": "854bad17e45e8f17d3040bbcabc012192e73b3c629267860cb05343ca42d6185",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "mask_primary_4096": {
+          "file": "livery_02_stripes_mask_primary_4096.png",
+          "bytes": 21551,
+          "sha256": "246eb6dcf311526f6b18da1bcb5acc7504c168c14990550fb70ef28c6b2ed312",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_secondary_4096": {
+          "file": "livery_02_stripes_mask_secondary_4096.png",
+          "bytes": 17270,
+          "sha256": "77bfef844366616860cc4c98c676e9491713bd09a2cd3eee253d40deb173a928",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_tertiary_4096": {
+          "file": "livery_02_stripes_mask_tertiary_4096.png",
+          "bytes": 16619,
+          "sha256": "24e18c8b81a9a6eff694e869094fea0ce259e94fcfa1969b7f941f118a69bd6e",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb1024": {
+          "file": "livery_02_stripes_mask_rgb_1024.png",
+          "bytes": 4698,
+          "sha256": "e94ea3100cf4dd0c3795f8b9601be7ac347916fda51ffad7eda8ddf955de152b",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGB"
+        },
+        "mask_primary_1024": {
+          "file": "livery_02_stripes_mask_primary_1024.png",
+          "bytes": 2263,
+          "sha256": "f8865c38808a2c63c782a666972d31111a8ffa7d4cb6169b7719585ed26293f2",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_secondary_1024": {
+          "file": "livery_02_stripes_mask_secondary_1024.png",
+          "bytes": 1333,
+          "sha256": "9e08443f991e00a64f03f24c0f0bc1603d1147b0cf343b837aa97035c162d89a",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_tertiary_1024": {
+          "file": "livery_02_stripes_mask_tertiary_1024.png",
+          "bytes": 1198,
+          "sha256": "143198d00696bb7838cb9bac569c0604cda341badc117ee876c0cc36eaf832d6",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.number": {
+          "primary": 76.9,
+          "secondary": 16.9,
+          "tertiary": 6.3
+        },
+        "left.team_symbol": {
+          "primary": 87.1,
+          "secondary": 12.9,
+          "tertiary": 0.0
+        },
+        "left.sponsor_main": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_nose": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.number": {
+          "primary": 62.1,
+          "secondary": 37.9,
+          "tertiary": 0.0
+        },
+        "top.team_symbol": {
+          "primary": 42.2,
+          "secondary": 57.8,
+          "tertiary": 0.0
+        },
+        "top.sponsor_main": {
+          "primary": 45.2,
+          "secondary": 44.8,
+          "tertiary": 10.0
+        },
+        "right.number": {
+          "primary": 76.9,
+          "secondary": 16.8,
+          "tertiary": 6.3
+        },
+        "right.team_symbol": {
+          "primary": 86.8,
+          "secondary": 13.2,
+          "tertiary": 0.0
+        },
+        "right.sponsor_main": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_nose": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        }
+      },
+      "note": "",
+      "status": "rascunho"
+    },
+    {
+      "id": "livery:03_asymmetric",
+      "number": 3,
+      "key": "asymmetric",
+      "namePtBr": "Assimétrico",
+      "nameEn": "Asymmetric",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "coveragePct": {
+        "primary": 60.81,
+        "secondary": 36.72,
+        "tertiary": 2.46
+      },
+      "master": {
+        "svg": {
+          "file": "livery_03_asymmetric.svg",
+          "bytes": 2608,
+          "sha256": "35a81fb89d66abd395cfdb7979ddc5fbd04caf5ec708463fcfb95843ebf5f1a6"
+        },
+        "maskRgb4096": {
+          "file": "livery_03_asymmetric_mask_rgb_4096.png",
+          "bytes": 138027,
+          "sha256": "bcaf9bcc481bdd971fdfd3d4d989f4337ae4f661e3e314b91a05a29c32cfbbc3",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "preview4096": {
+          "file": "livery_03_asymmetric_preview_4096.png",
+          "bytes": 145574,
+          "sha256": "a6689787acab675affe63aa95dedb278b73ac10d368adaa46b0aee9fa6314e8b",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "mask_primary_4096": {
+          "file": "livery_03_asymmetric_mask_primary_4096.png",
+          "bytes": 60989,
+          "sha256": "fd3c35073fceaf1e54c82099342f81d52a5680df2473a43f1a329d296508cb0a",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_secondary_4096": {
+          "file": "livery_03_asymmetric_mask_secondary_4096.png",
+          "bytes": 36530,
+          "sha256": "5ec08b44bd2d551704e588b77f1a1a2492a5df32ecf2fe830976ab3871fcc4a2",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_tertiary_4096": {
+          "file": "livery_03_asymmetric_mask_tertiary_4096.png",
+          "bytes": 39101,
+          "sha256": "dc1609b19e57ae71bf6be2eae784ad85dbaf025e3cd411af8c562a21967dd437",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb1024": {
+          "file": "livery_03_asymmetric_mask_rgb_1024.png",
+          "bytes": 22915,
+          "sha256": "ebfaccb460f580f482d77dfbb039b662d55f2a7772b8008a58589c68cff34865",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGB"
+        },
+        "mask_primary_1024": {
+          "file": "livery_03_asymmetric_mask_primary_1024.png",
+          "bytes": 12444,
+          "sha256": "468a1f0e5ed803b45b086d83f4eced89074f00375aad978974c6a59ffb0d9b8f",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_secondary_1024": {
+          "file": "livery_03_asymmetric_mask_secondary_1024.png",
+          "bytes": 6047,
+          "sha256": "823659b7ede3576f8de99bd6f3cc2af58371892641a2ffc3b8df6cc238914580",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_tertiary_1024": {
+          "file": "livery_03_asymmetric_mask_tertiary_1024.png",
+          "bytes": 6360,
+          "sha256": "0310423b76ce9d3407d65ef546fbe3f01817e304312e8e8341b487b808b5b777",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.number": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "left.team_symbol": {
+          "primary": 74.3,
+          "secondary": 11.0,
+          "tertiary": 14.7
+        },
+        "left.sponsor_main": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_nose": {
+          "primary": 0.4,
+          "secondary": 99.6,
+          "tertiary": 0.0
+        },
+        "top.number": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.team_symbol": {
+          "primary": 43.0,
+          "secondary": 44.3,
+          "tertiary": 12.7
+        },
+        "top.sponsor_main": {
+          "primary": 45.9,
+          "secondary": 46.6,
+          "tertiary": 7.5
+        },
+        "right.number": {
+          "primary": 18.4,
+          "secondary": 80.0,
+          "tertiary": 1.6
+        },
+        "right.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_main": {
+          "primary": 75.7,
+          "secondary": 1.6,
+          "tertiary": 22.7
+        },
+        "right.sponsor_nose": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        }
+      },
+      "note": "laterais esquerda e direita diferentes de propósito",
+      "status": "rascunho"
+    },
+    {
+      "id": "livery:04_geometric",
+      "number": 4,
+      "key": "geometric",
+      "namePtBr": "Geométrico",
+      "nameEn": "Geometric",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "coveragePct": {
+        "primary": 62.84,
+        "secondary": 27.68,
+        "tertiary": 9.48
+      },
+      "master": {
+        "svg": {
+          "file": "livery_04_geometric.svg",
+          "bytes": 1126,
+          "sha256": "c5dc6b07bcff917fb9b412f6fe091ed715ba093e6edc56ed6ba89e37ec10fdef"
+        },
+        "maskRgb4096": {
+          "file": "livery_04_geometric_mask_rgb_4096.png",
+          "bytes": 207464,
+          "sha256": "2fea4004e43321f27796950c9ff48130b1445707fd826bf57a18fb35c68a80af",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "preview4096": {
+          "file": "livery_04_geometric_preview_4096.png",
+          "bytes": 215407,
+          "sha256": "083e38ac989f55abd847a7424f2db48c2620677a0f7cb092b1d1b76f58e6e009",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "mask_primary_4096": {
+          "file": "livery_04_geometric_mask_primary_4096.png",
+          "bytes": 100370,
+          "sha256": "acf80f4f4ceb0990ad3fe06075f98acbe3bde9f8f19c95d9a26341dad7ec50c8",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_secondary_4096": {
+          "file": "livery_04_geometric_mask_secondary_4096.png",
+          "bytes": 74842,
+          "sha256": "1254d4cef13fe31e424fcfe27e15f3139f86beaeb2d91968176f32eeceaab3ff",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_tertiary_4096": {
+          "file": "livery_04_geometric_mask_tertiary_4096.png",
+          "bytes": 49284,
+          "sha256": "eea7dd3af38cb830e44e7e6a52f2fb4425f68438eae59fdbb173dafdf0fea505",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb1024": {
+          "file": "livery_04_geometric_mask_rgb_1024.png",
+          "bytes": 35212,
+          "sha256": "a4f0cb2c271b9b9529a2613d62389acdb9d83837ccac4a5b76c47871ae08c9c6",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGB"
+        },
+        "mask_primary_1024": {
+          "file": "livery_04_geometric_mask_primary_1024.png",
+          "bytes": 18345,
+          "sha256": "221eb3176a6ea162be98ab877d461908eac16dc648689baa29e899ffb17d7472",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_secondary_1024": {
+          "file": "livery_04_geometric_mask_secondary_1024.png",
+          "bytes": 12996,
+          "sha256": "0379b699e224285fbc2b2d3ccd8f0ffc6dac23698a50ae51171598cfc109656f",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_tertiary_1024": {
+          "file": "livery_04_geometric_mask_tertiary_1024.png",
+          "bytes": 7788,
+          "sha256": "04823e6f58dab5d7c81303a596f4d42d311441e2020f119f141db0e3b5e6876e",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.number": {
+          "primary": 96.8,
+          "secondary": 3.2,
+          "tertiary": 0.0
+        },
+        "left.team_symbol": {
+          "primary": 87.4,
+          "secondary": 0.0,
+          "tertiary": 12.6
+        },
+        "left.sponsor_main": {
+          "primary": 34.7,
+          "secondary": 0.0,
+          "tertiary": 65.3
+        },
+        "left.sponsor_nose": {
+          "primary": 41.5,
+          "secondary": 58.5,
+          "tertiary": 0.0
+        },
+        "top.number": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.team_symbol": {
+          "primary": 79.8,
+          "secondary": 0.0,
+          "tertiary": 20.2
+        },
+        "top.sponsor_main": {
+          "primary": 16.5,
+          "secondary": 0.0,
+          "tertiary": 83.5
+        },
+        "right.number": {
+          "primary": 96.8,
+          "secondary": 3.2,
+          "tertiary": 0.0
+        },
+        "right.team_symbol": {
+          "primary": 87.1,
+          "secondary": 0.0,
+          "tertiary": 12.9
+        },
+        "right.sponsor_main": {
+          "primary": 34.7,
+          "secondary": 0.0,
+          "tertiary": 65.3
+        },
+        "right.sponsor_nose": {
+          "primary": 41.4,
+          "secondary": 58.6,
+          "tertiary": 0.0
+        }
+      },
+      "note": "",
+      "status": "rascunho"
+    },
+    {
+      "id": "livery:05_diagonal",
+      "number": 5,
+      "key": "diagonal",
+      "namePtBr": "Diagonal",
+      "nameEn": "Diagonal",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "coveragePct": {
+        "primary": 43.33,
+        "secondary": 52.67,
+        "tertiary": 4.0
+      },
+      "master": {
+        "svg": {
+          "file": "livery_05_diagonal.svg",
+          "bytes": 741,
+          "sha256": "980c973371cba5ce95bbc8497d84023b5e5a3343c02012f227868dfb7be96346"
+        },
+        "maskRgb4096": {
+          "file": "livery_05_diagonal_mask_rgb_4096.png",
+          "bytes": 193098,
+          "sha256": "91c82c4ff563636ca9954e2cb386a112f8a660841527caa4f9985c1b28fe7f80",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "preview4096": {
+          "file": "livery_05_diagonal_preview_4096.png",
+          "bytes": 206340,
+          "sha256": "19d6d84834432c25e7b940363500f7460de96621c0f31c704e9a516e4682a861",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "mask_primary_4096": {
+          "file": "livery_05_diagonal_mask_primary_4096.png",
+          "bytes": 74709,
+          "sha256": "7c3c0e627b56484ae102be99b72b76d35ac8bc72143c5ad89a8cfb3d3a5de275",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_secondary_4096": {
+          "file": "livery_05_diagonal_mask_secondary_4096.png",
+          "bytes": 41691,
+          "sha256": "c522e8f32686c37bd5e5a2f59bccaf7181b47f1d01d10fb10542299d7681fbe3",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_tertiary_4096": {
+          "file": "livery_05_diagonal_mask_tertiary_4096.png",
+          "bytes": 54438,
+          "sha256": "de3cca02a28d2ff71bf7b8b12c8df8017805270181e072dcb3e4035465e212ee",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb1024": {
+          "file": "livery_05_diagonal_mask_rgb_1024.png",
+          "bytes": 27027,
+          "sha256": "ddc693f618994f1a73b36ec78e50fecc85a3ca0be73ecf5948dc7ca2eedd7570",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGB"
+        },
+        "mask_primary_1024": {
+          "file": "livery_05_diagonal_mask_primary_1024.png",
+          "bytes": 7318,
+          "sha256": "d5657a9d3cdf84f2b8b41258578537a50a86ebbf1f989b8046e8756b64fba366",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_secondary_1024": {
+          "file": "livery_05_diagonal_mask_secondary_1024.png",
+          "bytes": 5307,
+          "sha256": "24d4cf0fb891b1f37610a974f80cdf0331cb03249b5f69c33c0fe81bdb92ef9e",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_tertiary_1024": {
+          "file": "livery_05_diagonal_mask_tertiary_1024.png",
+          "bytes": 4478,
+          "sha256": "6f99bee1d36ecb3720ced35a3562eab0ec3b2dc8928957ab32bd151745cf8ea3",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.number": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "left.team_symbol": {
+          "primary": 31.4,
+          "secondary": 60.6,
+          "tertiary": 8.0
+        },
+        "left.sponsor_main": {
+          "primary": 0.2,
+          "secondary": 99.8,
+          "tertiary": 0.0
+        },
+        "left.sponsor_nose": {
+          "primary": 50.5,
+          "secondary": 13.3,
+          "tertiary": 36.1
+        },
+        "top.number": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.team_symbol": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "top.sponsor_main": {
+          "primary": 11.2,
+          "secondary": 87.4,
+          "tertiary": 1.4
+        },
+        "right.number": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "right.team_symbol": {
+          "primary": 31.2,
+          "secondary": 60.9,
+          "tertiary": 7.9
+        },
+        "right.sponsor_main": {
+          "primary": 0.2,
+          "secondary": 99.8,
+          "tertiary": 0.0
+        },
+        "right.sponsor_nose": {
+          "primary": 50.6,
+          "secondary": 13.1,
+          "tertiary": 36.3
+        }
+      },
+      "note": "",
+      "status": "rascunho"
+    },
+    {
+      "id": "livery:06_horizon",
+      "number": 6,
+      "key": "horizon",
+      "namePtBr": "Horizonte",
+      "nameEn": "Horizon",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "coveragePct": {
+        "primary": 61.33,
+        "secondary": 30.66,
+        "tertiary": 8.01
+      },
+      "master": {
+        "svg": {
+          "file": "livery_06_horizon.svg",
+          "bytes": 2621,
+          "sha256": "3c70494e4e986161d67b2a04965b9cdca5fcedd03ad7339d8ff5ad381ffb75de"
+        },
+        "maskRgb4096": {
+          "file": "livery_06_horizon_mask_rgb_4096.png",
+          "bytes": 78265,
+          "sha256": "b6e3991f916b3e7e5832a12a0fa093f2564ae1678e7e79844f295f764e6eb084",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "preview4096": {
+          "file": "livery_06_horizon_preview_4096.png",
+          "bytes": 89441,
+          "sha256": "248cd2e58a4e55786a4d9d2feaa938d4a8917fbb46e8437a1efe8d75dbacb8cd",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "mask_primary_4096": {
+          "file": "livery_06_horizon_mask_primary_4096.png",
+          "bytes": 25580,
+          "sha256": "a9f19f90a4e3c57c4a64d8836200f8ca1ca3e5c1305db9f7ed87c32448d91a40",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_secondary_4096": {
+          "file": "livery_06_horizon_mask_secondary_4096.png",
+          "bytes": 23383,
+          "sha256": "810b890961268fd12bd7c2643167a57be777dfb6debeb30a0dff39575b83c8d7",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_tertiary_4096": {
+          "file": "livery_06_horizon_mask_tertiary_4096.png",
+          "bytes": 27820,
+          "sha256": "879109d049f3d68def26d2cb5ab133d048451270698390843ee016e0a0b9df13",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb1024": {
+          "file": "livery_06_horizon_mask_rgb_1024.png",
+          "bytes": 10397,
+          "sha256": "38a00b5fe51226a11e5a7349578bb2c3894e717c16a8952b9284f155411ced80",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGB"
+        },
+        "mask_primary_1024": {
+          "file": "livery_06_horizon_mask_primary_1024.png",
+          "bytes": 3978,
+          "sha256": "439956373c50fefef8c877951960d8cdb4008a740e3cc8841297f3a03bc7164e",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_secondary_1024": {
+          "file": "livery_06_horizon_mask_secondary_1024.png",
+          "bytes": 3493,
+          "sha256": "47ae579dc66a7d4bbb1826a21ecee868f2ccdb4ce4de1a032063f19faea381e6",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_tertiary_1024": {
+          "file": "livery_06_horizon_mask_tertiary_1024.png",
+          "bytes": 5591,
+          "sha256": "cd36ad59c33d0e848cd26f0b0ff1d295a368ced9c5a14540786ed9d1c1330c3e",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.number": {
+          "primary": 3.4,
+          "secondary": 84.0,
+          "tertiary": 12.5
+        },
+        "left.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_main": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_nose": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "top.number": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.sponsor_main": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.number": {
+          "primary": 3.2,
+          "secondary": 84.1,
+          "tertiary": 12.6
+        },
+        "right.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_main": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_nose": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        }
+      },
+      "note": "",
+      "status": "rascunho"
+    },
+    {
+      "id": "livery:07_tricolor",
+      "number": 7,
+      "key": "tricolor",
+      "namePtBr": "Tricolor",
+      "nameEn": "Tricolor",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "coveragePct": {
+        "primary": 34.01,
+        "secondary": 31.99,
+        "tertiary": 34.0
+      },
+      "master": {
+        "svg": {
+          "file": "livery_07_tricolor.svg",
+          "bytes": 741,
+          "sha256": "e244beee5671a322655daf6f5d106af3f1e44c7fe5a87875c63b4999e79a3387"
+        },
+        "maskRgb4096": {
+          "file": "livery_07_tricolor_mask_rgb_4096.png",
+          "bytes": 115665,
+          "sha256": "ba5a6e914a9b478b3aa3d13bfd1716823b316a24f9f8b5d638b29966cda8aa2a",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "preview4096": {
+          "file": "livery_07_tricolor_preview_4096.png",
+          "bytes": 116361,
+          "sha256": "755a5a74bbf1614c098b74ae613d01cb52114db62192fcdea0c8e8a1c1f778c1",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "mask_primary_4096": {
+          "file": "livery_07_tricolor_mask_primary_4096.png",
+          "bytes": 49341,
+          "sha256": "244020eee2d4426409bf4c63d3e9888e33335fd2364a57e4386511e0925be37f",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_secondary_4096": {
+          "file": "livery_07_tricolor_mask_secondary_4096.png",
+          "bytes": 49562,
+          "sha256": "8587b6b3249f9f71b7b54a0782292230541da67a72ed9efbb9267d4110aa1789",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_tertiary_4096": {
+          "file": "livery_07_tricolor_mask_tertiary_4096.png",
+          "bytes": 37604,
+          "sha256": "e85b12b603321c394023bbe998f3e63570a816c4592c62648e9fb71c419663e3",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb1024": {
+          "file": "livery_07_tricolor_mask_rgb_1024.png",
+          "bytes": 13738,
+          "sha256": "5fdfc76659dd48a3c212e94f2fc39c89559da2176f3a943838ed1cf76ea6e91f",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGB"
+        },
+        "mask_primary_1024": {
+          "file": "livery_07_tricolor_mask_primary_1024.png",
+          "bytes": 5925,
+          "sha256": "a2933667b73ce264e6041ade2fd3f9c3f582f4a857d9575319539d179b5574e2",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_secondary_1024": {
+          "file": "livery_07_tricolor_mask_secondary_1024.png",
+          "bytes": 6781,
+          "sha256": "b73d63ec9b46e6ce4a1f88cd57424473207094b133e2ef8a00464063fcd280c0",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_tertiary_1024": {
+          "file": "livery_07_tricolor_mask_tertiary_1024.png",
+          "bytes": 5050,
+          "sha256": "6dad9bc045c373ceef62bdca2a87c460f9f1930699c0a73c0373ba75e776a8d0",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.number": {
+          "primary": 0.0,
+          "secondary": 23.4,
+          "tertiary": 76.6
+        },
+        "left.team_symbol": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_main": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_nose": {
+          "primary": 46.0,
+          "secondary": 54.0,
+          "tertiary": 0.0
+        },
+        "top.number": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.team_symbol": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        },
+        "top.sponsor_main": {
+          "primary": 0.0,
+          "secondary": 98.0,
+          "tertiary": 2.0
+        },
+        "right.number": {
+          "primary": 0.0,
+          "secondary": 23.4,
+          "tertiary": 76.6
+        },
+        "right.team_symbol": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_main": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_nose": {
+          "primary": 46.0,
+          "secondary": 54.0,
+          "tertiary": 0.0
+        }
+      },
+      "note": "três blocos com cobertura equilibrada (cerca de 1/3 cada)",
+      "status": "rascunho"
+    },
+    {
+      "id": "livery:08_vector",
+      "number": 8,
+      "key": "vector",
+      "namePtBr": "Vetor",
+      "nameEn": "Vector",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "coveragePct": {
+        "primary": 85.0,
+        "secondary": 11.76,
+        "tertiary": 3.24
+      },
+      "master": {
+        "svg": {
+          "file": "livery_08_vector.svg",
+          "bytes": 862,
+          "sha256": "5fc88b568cc7d88d729da608be6e8d6576df1fb3ca58d715bfbae36cfe90ca67"
+        },
+        "maskRgb4096": {
+          "file": "livery_08_vector_mask_rgb_4096.png",
+          "bytes": 115236,
+          "sha256": "5f9989c606a63bfb6f22bf44af2dfc620e61ae736d0d59af12ef099d3e8421c6",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "preview4096": {
+          "file": "livery_08_vector_preview_4096.png",
+          "bytes": 128151,
+          "sha256": "3cc85209b3c8426e398f3f34ae29928f1d6cd6acd94556562fdc1df37cc507bc",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "mask_primary_4096": {
+          "file": "livery_08_vector_mask_primary_4096.png",
+          "bytes": 52297,
+          "sha256": "52206fc743395497f19e7a08a2b3682ffc3ea19b0a4ed7ce9545bc3aeb61ce85",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_secondary_4096": {
+          "file": "livery_08_vector_mask_secondary_4096.png",
+          "bytes": 34017,
+          "sha256": "29599da7a83981ee63f14c8c5a698d76365c6ca5a262647c92000830929f2366",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_tertiary_4096": {
+          "file": "livery_08_vector_mask_tertiary_4096.png",
+          "bytes": 34256,
+          "sha256": "86b3f9e47c7d42f74cfb2806854da801a516a6a674b7772453df393235bc88a7",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb1024": {
+          "file": "livery_08_vector_mask_rgb_1024.png",
+          "bytes": 15664,
+          "sha256": "36ebfe0af30ec808d2e2c52ca3a24253d982635f0a7dd63a1d79f78db3d0e569",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGB"
+        },
+        "mask_primary_1024": {
+          "file": "livery_08_vector_mask_primary_1024.png",
+          "bytes": 8764,
+          "sha256": "18888304782532e11bc3fccf1966828529f64e958ce53d4e2fce07a0e35ca4fd",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_secondary_1024": {
+          "file": "livery_08_vector_mask_secondary_1024.png",
+          "bytes": 4981,
+          "sha256": "815e0dc8a19ed80cdff6d70f8a5e71b0bf06f0391ac4544b90fb72d7aa8aa382",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_tertiary_1024": {
+          "file": "livery_08_vector_mask_tertiary_1024.png",
+          "bytes": 5017,
+          "sha256": "2a384e6d85b34536d69f961fdbd6403adc2d0719e9a794cc74e2d5dcd96f6508",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.number": {
+          "primary": 91.2,
+          "secondary": 1.7,
+          "tertiary": 7.0
+        },
+        "left.team_symbol": {
+          "primary": 55.1,
+          "secondary": 44.9,
+          "tertiary": 0.0
+        },
+        "left.sponsor_main": {
+          "primary": 98.3,
+          "secondary": 0.0,
+          "tertiary": 1.7
+        },
+        "left.sponsor_nose": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.number": {
+          "primary": 67.6,
+          "secondary": 32.4,
+          "tertiary": 0.0
+        },
+        "top.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.sponsor_main": {
+          "primary": 88.1,
+          "secondary": 0.0,
+          "tertiary": 11.9
+        },
+        "right.number": {
+          "primary": 91.3,
+          "secondary": 1.6,
+          "tertiary": 7.1
+        },
+        "right.team_symbol": {
+          "primary": 54.7,
+          "secondary": 45.3,
+          "tertiary": 0.0
+        },
+        "right.sponsor_main": {
+          "primary": 98.4,
+          "secondary": 0.0,
+          "tertiary": 1.6
+        },
+        "right.sponsor_nose": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        }
+      },
+      "note": "",
+      "status": "rascunho"
+    },
+    {
+      "id": "livery:09_digital",
+      "number": 9,
+      "key": "digital",
+      "namePtBr": "Digital",
+      "nameEn": "Digital",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "coveragePct": {
+        "primary": 81.02,
+        "secondary": 17.52,
+        "tertiary": 1.46
+      },
+      "master": {
+        "svg": {
+          "file": "livery_09_digital.svg",
+          "bytes": 28870,
+          "sha256": "c46e35c1ad8adfa3b9ecb71795f39627f189d149752f418114ad670343531b54"
+        },
+        "maskRgb4096": {
+          "file": "livery_09_digital_mask_rgb_4096.png",
+          "bytes": 66020,
+          "sha256": "df5ea0984f203c50ae26b457dc50b8b4d4cc3e2afb28bb50038842718d2b289d",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "preview4096": {
+          "file": "livery_09_digital_preview_4096.png",
+          "bytes": 66942,
+          "sha256": "6b59d17239c69c6174ca036267be32ddec255694a79142c2321421447df4241e",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "mask_primary_4096": {
+          "file": "livery_09_digital_mask_primary_4096.png",
+          "bytes": 25322,
+          "sha256": "f63edfeeb9ee72c767c948916ffeebbc0e34ea14858934dce72bfe8395c13b01",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_secondary_4096": {
+          "file": "livery_09_digital_mask_secondary_4096.png",
+          "bytes": 24189,
+          "sha256": "bdb7b6eec658ebd65e9093973b19a3765e111102f045bb5d2a356bf3046f4c80",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_tertiary_4096": {
+          "file": "livery_09_digital_mask_tertiary_4096.png",
+          "bytes": 20054,
+          "sha256": "eeb0a523b71d24f4fa46b0b929f111ab9605df32b03c8ff54e4d3560c0586a6e",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb1024": {
+          "file": "livery_09_digital_mask_rgb_1024.png",
+          "bytes": 8298,
+          "sha256": "661f83c2540430a85f7d6ccf01a4d3654d021e0f15ea8825d0a932b6671b6452",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGB"
+        },
+        "mask_primary_1024": {
+          "file": "livery_09_digital_mask_primary_1024.png",
+          "bytes": 4017,
+          "sha256": "4aa86d937824782158c296e3c33e164909aca06db81a8f94dba732a883a06f68",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_secondary_1024": {
+          "file": "livery_09_digital_mask_secondary_1024.png",
+          "bytes": 3731,
+          "sha256": "d2c4c596e21c05d63fe3dbb3deb2d80ec81b36347043f4a99d8bfd7b574a5590",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_tertiary_1024": {
+          "file": "livery_09_digital_mask_tertiary_1024.png",
+          "bytes": 2218,
+          "sha256": "5bc9f60d6573c0e7c8db971d39d83415b348992e4030f8c82724d82c23b883fd",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.number": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_main": {
+          "primary": 83.1,
+          "secondary": 15.6,
+          "tertiary": 1.2
+        },
+        "left.sponsor_nose": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.number": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.sponsor_main": {
+          "primary": 84.0,
+          "secondary": 12.6,
+          "tertiary": 3.4
+        },
+        "right.number": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_main": {
+          "primary": 82.3,
+          "secondary": 17.7,
+          "tertiary": 0.0
+        },
+        "right.sponsor_nose": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        }
+      },
+      "note": "quadrados de 96 px no atlas 4096 (24 px em 1024); área livre sob as zonas de número e símbolo",
+      "status": "rascunho"
+    },
+    {
+      "id": "livery:10_evolution",
+      "number": 10,
+      "key": "evolution",
+      "namePtBr": "Evolução",
+      "nameEn": "Evolution",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "coveragePct": {
+        "primary": 66.85,
+        "secondary": 28.53,
+        "tertiary": 4.62
+      },
+      "master": {
+        "svg": {
+          "file": "livery_10_evolution.svg",
+          "bytes": 7325,
+          "sha256": "2109786bc2f5bb5c2f9aa422b7b920097951d105659cfdd305a9c3e0b9a42bc6"
+        },
+        "maskRgb4096": {
+          "file": "livery_10_evolution_mask_rgb_4096.png",
+          "bytes": 202763,
+          "sha256": "2fab9f28a453ba9b089418356ae1fe35d656a9bde8e27416c8f1a8376f86436f",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "preview4096": {
+          "file": "livery_10_evolution_preview_4096.png",
+          "bytes": 223309,
+          "sha256": "2d149e2bc4fc99af6618f1ec50d043acedb778b89567aee3ed87ab6258f592af",
+          "width": 4096,
+          "height": 4096,
+          "mode": "RGB"
+        },
+        "mask_primary_4096": {
+          "file": "livery_10_evolution_mask_primary_4096.png",
+          "bytes": 93417,
+          "sha256": "dd8d3ae879f109be6a874d6567def15bd23a18c145860aeb55578461e8bc35b7",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_secondary_4096": {
+          "file": "livery_10_evolution_mask_secondary_4096.png",
+          "bytes": 61225,
+          "sha256": "43da9aa73d170482228eacd19549d668f8ca434f12d3b634cd213d3336b86100",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        },
+        "mask_tertiary_4096": {
+          "file": "livery_10_evolution_mask_tertiary_4096.png",
+          "bytes": 50925,
+          "sha256": "572f0462dcf1b106e7e5352c5e549842fa9603cd8c23a695c60b75e12e672311",
+          "width": 4096,
+          "height": 4096,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb1024": {
+          "file": "livery_10_evolution_mask_rgb_1024.png",
+          "bytes": 42407,
+          "sha256": "af7dcc136ee4710c0724cff16e23c8eebe5dd97c87059136adfa872704e94072",
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGB"
+        },
+        "mask_primary_1024": {
+          "file": "livery_10_evolution_mask_primary_1024.png",
+          "bytes": 23402,
+          "sha256": "847832333dfbab0a2e8436a98db86976416323527c780289fa5c003057b418f7",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_secondary_1024": {
+          "file": "livery_10_evolution_mask_secondary_1024.png",
+          "bytes": 13981,
+          "sha256": "e3a81ad020737a39d41f55b8b10ab5095e713d4843509d23973aa755ea740efd",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        },
+        "mask_tertiary_1024": {
+          "file": "livery_10_evolution_mask_tertiary_1024.png",
+          "bytes": 12081,
+          "sha256": "d36f9b81879550d7fe541428db14183f506290212adc1ce0c86679426ac5ed9e",
+          "width": 1024,
+          "height": 1024,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.number": {
+          "primary": 33.2,
+          "secondary": 56.1,
+          "tertiary": 10.8
+        },
+        "left.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_main": {
+          "primary": 26.7,
+          "secondary": 68.6,
+          "tertiary": 4.7
+        },
+        "left.sponsor_nose": {
+          "primary": 60.4,
+          "secondary": 39.6,
+          "tertiary": 0.0
+        },
+        "top.number": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.team_symbol": {
+          "primary": 91.8,
+          "secondary": 0.0,
+          "tertiary": 8.2
+        },
+        "top.sponsor_main": {
+          "primary": 96.5,
+          "secondary": 0.0,
+          "tertiary": 3.5
+        },
+        "right.number": {
+          "primary": 33.0,
+          "secondary": 56.2,
+          "tertiary": 10.8
+        },
+        "right.team_symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_main": {
+          "primary": 26.5,
+          "secondary": 69.0,
+          "tertiary": 4.5
+        },
+        "right.sponsor_nose": {
+          "primary": 60.7,
+          "secondary": 39.3,
+          "tertiary": 0.0
+        }
+      },
+      "note": "",
+      "status": "rascunho"
+    }
+  ]
+}

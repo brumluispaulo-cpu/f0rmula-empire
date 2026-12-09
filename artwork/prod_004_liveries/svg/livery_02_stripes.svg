@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4096 4096" width="4096" height="4096">
+<title>Formula Empire Manager - pintura 02 Stripes (atlas 2D preliminar)</title>
+<g id="livery">
+<path id="slot_primary" fill="#1B1F24" fill-rule="evenodd" d="M4096.0 0.0 L0.0 0.0 L0.0 4096.0 L4096.0 4096.0 Z"/>
+<path id="slot_secondary" fill="#C8102E" fill-rule="evenodd" d="M0.0 682.7 L4096.0 682.7 L4096.0 518.8 L0.0 518.8 Z M4096.0 1856.9 L0.0 1856.9 L0.0 1979.7 L4096.0 1979.7 Z M4096.0 2116.3 L0.0 2116.3 L0.0 2239.1 L4096.0 2239.1 Z M0.0 3413.3 L4096.0 3413.3 L4096.0 3249.5 L0.0 3249.5 Z"/>
+<path id="slot_tertiary" fill="#F2F2F2" fill-rule="evenodd" d="M0.0 764.6 L4096.0 764.6 L4096.0 723.6 L0.0 723.6 Z M4096.0 1802.2 L0.0 1802.2 L0.0 1829.5 L4096.0 1829.5 Z M4096.0 2266.5 L0.0 2266.5 L0.0 2293.8 L4096.0 2293.8 Z M0.0 3495.3 L4096.0 3495.3 L4096.0 3454.3 L0.0 3454.3 Z"/>
+</g></svg>

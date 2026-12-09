@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4096 4096" width="4096" height="4096">
+<title>Formula Empire Manager - zonas de aplicacao do atlas de pintura (preliminar)</title>
+<rect id="left_number" x="2539.5" y="573.4" width="491.5" height="655.4" fill="#FF0000"/>
+<rect id="left_team_symbol" x="2089.0" y="163.8" width="286.7" height="409.6" fill="#00FF00"/>
+<rect id="left_sponsor_main" x="1720.3" y="819.2" width="696.3" height="436.9" fill="#0000FF"/>
+<rect id="left_sponsor_nose" x="1105.9" y="955.7" width="409.6" height="300.4" fill="#FFFF00"/>
+<rect id="top_number" x="327.7" y="1938.8" width="491.5" height="218.5" fill="#FF0000"/>
+<rect id="top_team_symbol" x="2867.2" y="1884.2" width="409.6" height="327.7" fill="#00FF00"/>
+<rect id="top_sponsor_main" x="1966.1" y="1774.9" width="737.3" height="546.1" fill="#0000FF"/>
+<rect id="right_number" x="2539.5" y="3304.1" width="491.5" height="655.4" fill="#FF0000"/>
+<rect id="right_team_symbol" x="2089.0" y="2894.5" width="286.7" height="409.6" fill="#00FF00"/>
+<rect id="right_sponsor_main" x="1720.3" y="3549.9" width="696.3" height="436.9" fill="#0000FF"/>
+<rect id="right_sponsor_nose" x="1105.9" y="3686.4" width="409.6" height="300.4" fill="#FFFF00"/>
+</svg>

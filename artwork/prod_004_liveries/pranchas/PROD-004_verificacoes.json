@@ -1,0 +1,727 @@
+{
+  "patterns": {
+    "livery_01_classic": {
+      "partitionMaxErr4096": 0,
+      "partitionMaxErr1024": 1,
+      "coveragePct": {
+        "primary": 68.04,
+        "secondary": 19.14,
+        "tertiary": 12.82
+      },
+      "derivationMaxAbsErr1024": 1.0
+    },
+    "livery_02_stripes": {
+      "partitionMaxErr4096": 0,
+      "partitionMaxErr1024": 1,
+      "coveragePct": {
+        "primary": 82.67,
+        "secondary": 14.0,
+        "tertiary": 3.34
+      },
+      "derivationMaxAbsErr1024": 1.0
+    },
+    "livery_03_asymmetric": {
+      "partitionMaxErr4096": 0,
+      "partitionMaxErr1024": 1,
+      "coveragePct": {
+        "primary": 60.81,
+        "secondary": 36.72,
+        "tertiary": 2.46
+      },
+      "derivationMaxAbsErr1024": 1.0
+    },
+    "livery_04_geometric": {
+      "partitionMaxErr4096": 0,
+      "partitionMaxErr1024": 1,
+      "coveragePct": {
+        "primary": 62.84,
+        "secondary": 27.68,
+        "tertiary": 9.48
+      },
+      "derivationMaxAbsErr1024": 1.0
+    },
+    "livery_05_diagonal": {
+      "partitionMaxErr4096": 0,
+      "partitionMaxErr1024": 1,
+      "coveragePct": {
+        "primary": 43.33,
+        "secondary": 52.67,
+        "tertiary": 4.0
+      },
+      "derivationMaxAbsErr1024": 1.0
+    },
+    "livery_06_horizon": {
+      "partitionMaxErr4096": 0,
+      "partitionMaxErr1024": 0,
+      "coveragePct": {
+        "primary": 61.33,
+        "secondary": 30.66,
+        "tertiary": 8.01
+      },
+      "derivationMaxAbsErr1024": 0.5
+    },
+    "livery_07_tricolor": {
+      "partitionMaxErr4096": 0,
+      "partitionMaxErr1024": 1,
+      "coveragePct": {
+        "primary": 34.01,
+        "secondary": 31.99,
+        "tertiary": 34.0
+      },
+      "derivationMaxAbsErr1024": 1.0
+    },
+    "livery_08_vector": {
+      "partitionMaxErr4096": 0,
+      "partitionMaxErr1024": 1,
+      "coveragePct": {
+        "primary": 85.0,
+        "secondary": 11.76,
+        "tertiary": 3.24
+      },
+      "derivationMaxAbsErr1024": 1.0
+    },
+    "livery_09_digital": {
+      "partitionMaxErr4096": 0,
+      "partitionMaxErr1024": 0,
+      "coveragePct": {
+        "primary": 81.02,
+        "secondary": 17.52,
+        "tertiary": 1.46
+      },
+      "derivationMaxAbsErr1024": 0.25
+    },
+    "livery_10_evolution": {
+      "partitionMaxErr4096": 0,
+      "partitionMaxErr1024": 1,
+      "coveragePct": {
+        "primary": 66.85,
+        "secondary": 28.53,
+        "tertiary": 4.62
+      },
+      "derivationMaxAbsErr1024": 1.0
+    }
+  },
+  "pairwiseMaskDiffPct": {
+    "01_classic x 02_stripes": 31.3,
+    "01_classic x 03_asymmetric": 35.2,
+    "01_classic x 04_geometric": 31.1,
+    "01_classic x 05_diagonal": 43.5,
+    "01_classic x 06_horizon": 26.1,
+    "01_classic x 07_tricolor": 48.7,
+    "01_classic x 08_vector": 28.3,
+    "01_classic x 09_digital": 29.7,
+    "01_classic x 10_evolution": 27.9,
+    "02_stripes x 03_asymmetric": 30.3,
+    "02_stripes x 04_geometric": 28.9,
+    "02_stripes x 05_diagonal": 38.0,
+    "02_stripes x 06_horizon": 33.6,
+    "02_stripes x 07_tricolor": 44.2,
+    "02_stripes x 08_vector": 15.5,
+    "02_stripes x 09_digital": 20.9,
+    "02_stripes x 10_evolution": 28.0,
+    "03_asymmetric x 04_geometric": 32.7,
+    "03_asymmetric x 05_diagonal": 19.7,
+    "03_asymmetric x 06_horizon": 22.1,
+    "03_asymmetric x 07_tricolor": 38.2,
+    "03_asymmetric x 08_vector": 30.9,
+    "03_asymmetric x 09_digital": 24.1,
+    "03_asymmetric x 10_evolution": 25.4,
+    "04_geometric x 05_diagonal": 34.9,
+    "04_geometric x 06_horizon": 32.6,
+    "04_geometric x 07_tricolor": 47.9,
+    "04_geometric x 08_vector": 29.0,
+    "04_geometric x 09_digital": 25.0,
+    "04_geometric x 10_evolution": 26.6,
+    "05_diagonal x 06_horizon": 31.4,
+    "05_diagonal x 07_tricolor": 32.1,
+    "05_diagonal x 08_vector": 39.5,
+    "05_diagonal x 09_digital": 27.4,
+    "05_diagonal x 10_evolution": 23.1,
+    "06_horizon x 07_tricolor": 42.9,
+    "06_horizon x 08_vector": 32.8,
+    "06_horizon x 09_digital": 29.3,
+    "06_horizon x 10_evolution": 31.4,
+    "07_tricolor x 08_vector": 42.1,
+    "07_tricolor x 09_digital": 41.0,
+    "07_tricolor x 10_evolution": 37.3,
+    "08_vector x 09_digital": 21.1,
+    "08_vector x 10_evolution": 27.9,
+    "09_digital x 10_evolution": 21.1
+  },
+  "minPairwise": [
+    "02_stripes x 08_vector",
+    15.5
+  ],
+  "zoneSlotCoverage": {
+    "livery_01_classic": {
+      "left.number": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "left.team_symbol": {
+        "primary": 88.1,
+        "secondary": 0.0,
+        "tertiary": 11.9
+      },
+      "left.sponsor_main": {
+        "primary": 14.8,
+        "secondary": 85.2,
+        "tertiary": 0.0
+      },
+      "left.sponsor_nose": {
+        "primary": 0.0,
+        "secondary": 100.0,
+        "tertiary": 0.0
+      },
+      "top.number": {
+        "primary": 70.1,
+        "secondary": 0.0,
+        "tertiary": 29.9
+      },
+      "top.team_symbol": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "top.sponsor_main": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "right.number": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "right.team_symbol": {
+        "primary": 88.1,
+        "secondary": 0.0,
+        "tertiary": 11.9
+      },
+      "right.sponsor_main": {
+        "primary": 14.6,
+        "secondary": 85.4,
+        "tertiary": 0.0
+      },
+      "right.sponsor_nose": {
+        "primary": 0.0,
+        "secondary": 100.0,
+        "tertiary": 0.0
+      }
+    },
+    "livery_02_stripes": {
+      "left.number": {
+        "primary": 76.9,
+        "secondary": 16.9,
+        "tertiary": 6.3
+      },
+      "left.team_symbol": {
+        "primary": 87.1,
+        "secondary": 12.9,
+        "tertiary": 0.0
+      },
+      "left.sponsor_main": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "left.sponsor_nose": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "top.number": {
+        "primary": 62.1,
+        "secondary": 37.9,
+        "tertiary": 0.0
+      },
+      "top.team_symbol": {
+        "primary": 42.2,
+        "secondary": 57.8,
+        "tertiary": 0.0
+      },
+      "top.sponsor_main": {
+        "primary": 45.2,
+        "secondary": 44.8,
+        "tertiary": 10.0
+      },
+      "right.number": {
+        "primary": 76.9,
+        "secondary": 16.8,
+        "tertiary": 6.3
+      },
+      "right.team_symbol": {
+        "primary": 86.8,
+        "secondary": 13.2,
+        "tertiary": 0.0
+      },
+      "right.sponsor_main": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "right.sponsor_nose": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      }
+    },
+    "livery_03_asymmetric": {
+      "left.number": {
+        "primary": 0.0,
+        "secondary": 100.0,
+        "tertiary": 0.0
+      },
+      "left.team_symbol": {
+        "primary": 74.3,
+        "secondary": 11.0,
+        "tertiary": 14.7
+      },
+      "left.sponsor_main": {
+        "primary": 0.0,
+        "secondary": 100.0,
+        "tertiary": 0.0
+      },
+      "left.sponsor_nose": {
+        "primary": 0.4,
+        "secondary": 99.6,
+        "tertiary": 0.0
+      },
+      "top.number": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "top.team_symbol": {
+        "primary": 43.0,
+        "secondary": 44.3,
+        "tertiary": 12.7
+      },
+      "top.sponsor_main": {
+        "primary": 45.9,
+        "secondary": 46.6,
+        "tertiary": 7.5
+      },
+      "right.number": {
+        "primary": 18.4,
+        "secondary": 80.0,
+        "tertiary": 1.6
+      },
+      "right.team_symbol": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "right.sponsor_main": {
+        "primary": 75.7,
+        "secondary": 1.6,
+        "tertiary": 22.7
+      },
+      "right.sponsor_nose": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      }
+    },
+    "livery_04_geometric": {
+      "left.number": {
+        "primary": 96.8,
+        "secondary": 3.2,
+        "tertiary": 0.0
+      },
+      "left.team_symbol": {
+        "primary": 87.4,
+        "secondary": 0.0,
+        "tertiary": 12.6
+      },
+      "left.sponsor_main": {
+        "primary": 34.7,
+        "secondary": 0.0,
+        "tertiary": 65.3
+      },
+      "left.sponsor_nose": {
+        "primary": 41.5,
+        "secondary": 58.5,
+        "tertiary": 0.0
+      },
+      "top.number": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "top.team_symbol": {
+        "primary": 79.8,
+        "secondary": 0.0,
+        "tertiary": 20.2
+      },
+      "top.sponsor_main": {
+        "primary": 16.5,
+        "secondary": 0.0,
+        "tertiary": 83.5
+      },
+      "right.number": {
+        "primary": 96.8,
+        "secondary": 3.2,
+        "tertiary": 0.0
+      },
+      "right.team_symbol": {
+        "primary": 87.1,
+        "secondary": 0.0,
+        "tertiary": 12.9
+      },
+      "right.sponsor_main": {
+        "primary": 34.7,
+        "secondary": 0.0,
+        "tertiary": 65.3
+      },
+      "right.sponsor_nose": {
+        "primary": 41.4,
+        "secondary": 58.6,
+        "tertiary": 0.0
+      }
+    },
+    "livery_05_diagonal": {
+      "left.number": {
+        "primary": 0.0,
+        "secondary": 100.0,
+        "tertiary": 0.0
+      },
+      "left.team_symbol": {
+        "primary": 31.4,
+        "secondary": 60.6,
+        "tertiary": 8.0
+      },
+      "left.sponsor_main": {
+        "primary": 0.2,
+        "secondary": 99.8,
+        "tertiary": 0.0
+      },
+      "left.sponsor_nose": {
+        "primary": 50.5,
+        "secondary": 13.3,
+        "tertiary": 36.1
+      },
+      "top.number": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "top.team_symbol": {
+        "primary": 0.0,
+        "secondary": 100.0,
+        "tertiary": 0.0
+      },
+      "top.sponsor_main": {
+        "primary": 11.2,
+        "secondary": 87.4,
+        "tertiary": 1.4
+      },
+      "right.number": {
+        "primary": 0.0,
+        "secondary": 100.0,
+        "tertiary": 0.0
+      },
+      "right.team_symbol": {
+        "primary": 31.2,
+        "secondary": 60.9,
+        "tertiary": 7.9
+      },
+      "right.sponsor_main": {
+        "primary": 0.2,
+        "secondary": 99.8,
+        "tertiary": 0.0
+      },
+      "right.sponsor_nose": {
+        "primary": 50.6,
+        "secondary": 13.1,
+        "tertiary": 36.3
+      }
+    },
+    "livery_06_horizon": {
+      "left.number": {
+        "primary": 3.4,
+        "secondary": 84.0,
+        "tertiary": 12.5
+      },
+      "left.team_symbol": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "left.sponsor_main": {
+        "primary": 0.0,
+        "secondary": 100.0,
+        "tertiary": 0.0
+      },
+      "left.sponsor_nose": {
+        "primary": 0.0,
+        "secondary": 100.0,
+        "tertiary": 0.0
+      },
+      "top.number": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "top.team_symbol": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "top.sponsor_main": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "right.number": {
+        "primary": 3.2,
+        "secondary": 84.1,
+        "tertiary": 12.6
+      },
+      "right.team_symbol": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "right.sponsor_main": {
+        "primary": 0.0,
+        "secondary": 100.0,
+        "tertiary": 0.0
+      },
+      "right.sponsor_nose": {
+        "primary": 0.0,
+        "secondary": 100.0,
+        "tertiary": 0.0
+      }
+    },
+    "livery_07_tricolor": {
+      "left.number": {
+        "primary": 0.0,
+        "secondary": 23.4,
+        "tertiary": 76.6
+      },
+      "left.team_symbol": {
+        "primary": 0.0,
+        "secondary": 100.0,
+        "tertiary": 0.0
+      },
+      "left.sponsor_main": {
+        "primary": 0.0,
+        "secondary": 100.0,
+        "tertiary": 0.0
+      },
+      "left.sponsor_nose": {
+        "primary": 46.0,
+        "secondary": 54.0,
+        "tertiary": 0.0
+      },
+      "top.number": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "top.team_symbol": {
+        "primary": 0.0,
+        "secondary": 0.0,
+        "tertiary": 100.0
+      },
+      "top.sponsor_main": {
+        "primary": 0.0,
+        "secondary": 98.0,
+        "tertiary": 2.0
+      },
+      "right.number": {
+        "primary": 0.0,
+        "secondary": 23.4,
+        "tertiary": 76.6
+      },
+      "right.team_symbol": {
+        "primary": 0.0,
+        "secondary": 100.0,
+        "tertiary": 0.0
+      },
+      "right.sponsor_main": {
+        "primary": 0.0,
+        "secondary": 100.0,
+        "tertiary": 0.0
+      },
+      "right.sponsor_nose": {
+        "primary": 46.0,
+        "secondary": 54.0,
+        "tertiary": 0.0
+      }
+    },
+    "livery_08_vector": {
+      "left.number": {
+        "primary": 91.2,
+        "secondary": 1.7,
+        "tertiary": 7.0
+      },
+      "left.team_symbol": {
+        "primary": 55.1,
+        "secondary": 44.9,
+        "tertiary": 0.0
+      },
+      "left.sponsor_main": {
+        "primary": 98.3,
+        "secondary": 0.0,
+        "tertiary": 1.7
+      },
+      "left.sponsor_nose": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "top.number": {
+        "primary": 67.6,
+        "secondary": 32.4,
+        "tertiary": 0.0
+      },
+      "top.team_symbol": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "top.sponsor_main": {
+        "primary": 88.1,
+        "secondary": 0.0,
+        "tertiary": 11.9
+      },
+      "right.number": {
+        "primary": 91.3,
+        "secondary": 1.6,
+        "tertiary": 7.1
+      },
+      "right.team_symbol": {
+        "primary": 54.7,
+        "secondary": 45.3,
+        "tertiary": 0.0
+      },
+      "right.sponsor_main": {
+        "primary": 98.4,
+        "secondary": 0.0,
+        "tertiary": 1.6
+      },
+      "right.sponsor_nose": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      }
+    },
+    "livery_09_digital": {
+      "left.number": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "left.team_symbol": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "left.sponsor_main": {
+        "primary": 83.1,
+        "secondary": 15.6,
+        "tertiary": 1.2
+      },
+      "left.sponsor_nose": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "top.number": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "top.team_symbol": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "top.sponsor_main": {
+        "primary": 84.0,
+        "secondary": 12.6,
+        "tertiary": 3.4
+      },
+      "right.number": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "right.team_symbol": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "right.sponsor_main": {
+        "primary": 82.3,
+        "secondary": 17.7,
+        "tertiary": 0.0
+      },
+      "right.sponsor_nose": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      }
+    },
+    "livery_10_evolution": {
+      "left.number": {
+        "primary": 33.2,
+        "secondary": 56.1,
+        "tertiary": 10.8
+      },
+      "left.team_symbol": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "left.sponsor_main": {
+        "primary": 26.7,
+        "secondary": 68.6,
+        "tertiary": 4.7
+      },
+      "left.sponsor_nose": {
+        "primary": 60.4,
+        "secondary": 39.6,
+        "tertiary": 0.0
+      },
+      "top.number": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "top.team_symbol": {
+        "primary": 91.8,
+        "secondary": 0.0,
+        "tertiary": 8.2
+      },
+      "top.sponsor_main": {
+        "primary": 96.5,
+        "secondary": 0.0,
+        "tertiary": 3.5
+      },
+      "right.number": {
+        "primary": 33.0,
+        "secondary": 56.2,
+        "tertiary": 10.8
+      },
+      "right.team_symbol": {
+        "primary": 100.0,
+        "secondary": 0.0,
+        "tertiary": 0.0
+      },
+      "right.sponsor_main": {
+        "primary": 26.5,
+        "secondary": 69.0,
+        "tertiary": 4.5
+      },
+      "right.sponsor_nose": {
+        "primary": 60.7,
+        "secondary": 39.3,
+        "tertiary": 0.0
+      }
+    }
+  }
+}
