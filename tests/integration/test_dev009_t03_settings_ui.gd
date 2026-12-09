@@ -396,3 +396,178 @@ func test_c03_file_state_refreshed_after_failure(t) -> void:
 			"gravado com o arquivo de fora guardado")
 	h.dispose()
 	SF.wipe(root)
+
+
+# --- Auditoria final (PR nº 59): A01 e A02 -----------------------------------
+
+func _future_settings(dir: String) -> PackedByteArray:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var future: PackedByteArray = (Store.encode(Prefs.defaults()).value as PackedByteArray).get_string_from_ascii() \
+			.replace("\"schemaVersion\": 1", "\"schemaVersion\": 4").to_ascii_buffer()
+	SF.write_bytes(dir + "/settings.json", future)
+	return future
+
+
+## A01 pela rota real, com os dois tipos de falha: versão desconhecida
+## identificada, confirmação de substituição, falha de acesso (leitura ou
+## gravação) e "Aplicar só nesta sessão". O aviso da versão desconhecida, a
+## confirmação e os bytes (preferências e cinco slots) se mantêm; nenhum texto
+## afirma que valem os padrões; a falha de leitura aparece à parte.
+## A02: com o acesso de volta, "Aplicar" grava os mesmos valores sem nova edição.
+func test_a01_unknown_version_kept_after_read_or_write_failure(t) -> void:
+	for denied: String in ["read", "write"]:
+		var root := SF.new_root()
+		var saves = SF.store(root)
+		for i in 5:
+			saves.write_snapshot("slot:%d" % (i + 1), SF.draft_snapshot(7800 + i, "Carreira %d" % i))
+		var careers := _career_bytes(root)
+		var dir := root + "/preferences"
+		var future := _future_settings(dir)
+		var pfs := Faulty.new()
+		var spy := Spy.new()
+		var o: Array = await Fx.open_with_prefs(Store.new(pfs, dir), spy, Vector2i(1280, 720),
+				Fx.Tokens.Profile.NORMAL, null, SF.store(root))
+		var h = o[0]
+		var fx = o[1]
+		var app = fx.app
+		var label: String = "falha de " + str(denied)
+		await _open_settings(h, fx)
+		t.eq(app.prefs.file_state, "unknown_version", "%s: estado inicial" % label)
+		t.is_true(_status_text(app.screen).contains("outra versão do jogo; valem os padrões"), "%s: aviso inicial com os padrões em vigor" % label)
+		await _press(h, app.screen.buttons["maxFps|60"])
+		await _press(h, app.screen.apply_button)
+		t.is_true(app.dialog.is_open(), "%s: confirmação de substituição" % label)
+		pfs.deny = [denied]
+		app.dialog.confirm_button.activated.emit()
+		await h.settle(3)
+		t.eq(app.prefs.confirmed["maxFps"], 30, "%s: falha antes do commit, nada aplicado" % label)
+		t.is_true(app.screen.temporary_button != null, "%s: opção só de sessão" % label)
+		await _press(h, app.screen.temporary_button)
+		t.is_true(app.dialog.is_open(), "%s: pede confirmação da aplicação temporária" % label)
+		app.dialog.confirm_button.activated.emit()
+		await h.settle(3)
+		var text := _status_text(app.screen)
+		t.eq([app.prefs.confirmed["maxFps"], app.prefs.temporary, spy.last()["maxFps"]], [60, true, 60], "%s: 60 FPS só na sessão" % label)
+		t.eq(app.prefs.file_state, "unknown_version", "%s: última classificação comprovada mantida" % label)
+		t.is_true(text.contains("só nesta sessão"), "%s: aviso de não gravado: %s" % [label, text])
+		t.is_true(text.contains("outra versão do jogo"), "%s: aviso de versão desconhecida mantido: %s" % [label, text])
+		t.is_false(text.contains("valem os padrões"), "%s: nenhum texto afirma os padrões com 60 FPS em vigor: %s" % [label, text])
+		t.eq(text.contains("Não foi possível reler o arquivo de preferências"), denied == "read",
+				"%s: falha de leitura sinalizada à parte só quando houve: %s" % [label, text])
+		t.is_true(app.prefs.needs_replace_confirmation(), "%s: gravar ainda pede confirmação" % label)
+		pfs.deny = []
+		t.eq(SF.read_bytes(dir + "/settings.json"), future, "%s: arquivo desconhecido byte a byte igual" % label)
+		t.eq(Store.new(Faulty.new(), dir).load_prefs()["state"], "unknown_version", "%s: arquivo ainda de versão desconhecida" % label)
+		t.eq(_career_bytes(root), careers, "%s: cinco slots com bytes idênticos" % label)
+		# A02: mesmos valores, acesso de volta, sem nova edição.
+		var s = app.screen
+		t.eq([s.is_edited(), s.apply_button.disabled], [false, false], "%s: Aplicar ativo sem nova edição" % label)
+		await _press(h, s.apply_button)
+		t.is_true(app.dialog.is_open() and app.dialog.message_label.text == Text.t("settings.replace_message"),
+				"%s: regravar ainda passa pela confirmação de substituição" % label)
+		app.dialog.confirm_button.activated.emit()
+		await h.settle(3)
+		t.eq([app.prefs.temporary, app.prefs.read_failed, app.prefs.file_state, app.prefs.last_error], [false, false, "ok", ""],
+				"%s: gravado e comprovado" % label)
+		t.eq(Store.new(Faulty.new(), dir).load_prefs()["prefs"]["maxFps"], 60, "%s: arquivo com 60 FPS" % label)
+		t.eq(SF.read_bytes(dir + "/settings.rejected.json"), future, "%s: versão desconhecida guardada" % label)
+		t.is_true(app.screen.apply_button.disabled, "%s: sem pendência, Aplicar volta a exigir alteração" % label)
+		t.eq(_career_bytes(root), careers, "%s: cinco slots ainda idênticos" % label)
+		h.dispose()
+		SF.wipe(root)
+
+
+## A01: a releitura que volta a ter acesso reclassifica normalmente (sem
+## "travar" a classificação antiga) e limpa a falha de leitura.
+func test_a01_read_failure_cleared_by_conclusive_reread(t) -> void:
+	var root := SF.new_root()
+	var dir := root + "/preferences"
+	_future_settings(dir)
+	var pfs := Faulty.new()
+	var o: Array = await Fx.open_with_prefs(Store.new(pfs, dir), Spy.new())
+	var h = o[0]
+	var fx = o[1]
+	var app = fx.app
+	await _open_settings(h, fx)
+	await _press(h, app.screen.buttons["maxFps|60"])
+	await _press(h, app.screen.apply_button)
+	pfs.deny = ["read"]
+	app.dialog.confirm_button.activated.emit()
+	await h.settle(3)
+	t.eq([app.prefs.file_state, app.prefs.read_failed], ["unknown_version", true], "releitura inconclusiva")
+	pfs.deny = ["write"]
+	SF.write_bytes(dir + "/settings.json", "{fora".to_ascii_buffer())  # mudou por fora
+	await _press(h, app.screen.apply_button)
+	app.dialog.confirm_button.activated.emit()
+	await h.settle(3)
+	t.eq([app.prefs.file_state, app.prefs.read_failed], ["corrupt", false], "releitura conclusiva reclassifica")
+	t.is_true(_status_text(app.screen).contains("está danificado; valem os padrões"), "texto do novo estado: %s" % _status_text(app.screen))
+	t.eq(app.prefs.confirmed["maxFps"], 30, "nada aplicado")
+	pfs.deny = []
+	h.dispose()
+	SF.wipe(root)
+
+
+## A02: sem armazenamento algum, "Aplicar" sem alterações continua inativo
+## (não há onde gravar) e a mensagem não promete gravação.
+func test_a02_no_storage_keeps_apply_disabled(t) -> void:
+	var o: Array = await Fx.open_with_prefs(null, Spy.new())
+	var h = o[0]
+	var fx = o[1]
+	await _open_settings(h, fx)
+	await _press(h, fx.app.screen.buttons["language|en"])
+	await _press(h, fx.app.screen.apply_button)
+	fx.app.dialog.confirm_button.activated.emit()
+	await h.settle(3)
+	t.is_true(fx.app.prefs.temporary, "aplicado só na sessão")
+	t.is_true(fx.app.screen.apply_button.disabled, "sem armazenamento: nada a regravar")
+	t.is_false(_status_text(fx.app.screen).contains("Tap Apply"), "sem promessa de gravação")
+	h.dispose()
+
+
+## A01: em cada estado de arquivo, o aviso só diz quais valores valem quando
+## as preferências efetivas são exatamente as que a classificação põe em
+## vigor; depois de aplicar só na sessão (ou com gravação incerta), usa a
+## variante que descreve só o arquivo.
+func test_a01_file_texts_follow_effective_prefs(t) -> void:
+	var Coordinator := load("res://ui/composition/preferences_coordinator.gd")
+	var sixty := Prefs.defaults()
+	sixty["maxFps"] = 60
+	for state: String in ["recovered", "corrupt", "unknown_version", "io_error", "preserved"]:
+		var root := SF.new_root()
+		var dir := root + "/preferences"
+		var pfs := Faulty.new()
+		var store := Store.new(pfs, dir)
+		match state:
+			"recovered":
+				store.save_prefs(sixty)
+				store.save_prefs(Prefs.defaults())
+				SF.write_bytes(dir + "/settings.json", "{x".to_ascii_buffer())
+			"corrupt":
+				DirAccess.make_dir_recursive_absolute(dir)
+				SF.write_bytes(dir + "/settings.json", "{x".to_ascii_buffer())
+			"unknown_version":
+				_future_settings(dir)
+			"io_error":
+				store.save_prefs(Prefs.defaults())
+				pfs.deny = ["read"]
+			"preserved":
+				_future_settings(dir)
+				DirAccess.rename_absolute(dir + "/settings.json", dir + "/" + Store.PREVIOUS)
+		var c = Coordinator.new(store)
+		c.startup()
+		pfs.deny = []
+		t.eq(c.file_state, state, "%s: classificação" % state)
+		var keys: Array = c.status_entries().map(func(e): return e["key"])
+		t.is_true(keys.has("settings.file_" + state), "%s: texto com os valores em vigor: %s" % [state, keys])
+		var effective_text := Text.t("settings.file_" + state)
+		t.is_true(effective_text.to_lower().contains("valem"), "%s: o texto de base afirma o que vale" % state)
+		var other := sixty if state != "recovered" else Prefs.defaults()
+		c.apply_temporary(other)
+		keys = c.status_entries().map(func(e): return e["key"])
+		t.is_true(keys.has("settings.file_%s_kept" % state) and not keys.has("settings.file_" + state),
+				"%s: depois de aplicar só na sessão, só a situação do arquivo: %s" % [state, keys])
+		t.is_false(Text.t("settings.file_%s_kept" % state).to_lower().contains("valem"), "%s: variante não afirma valores" % state)
+		t.is_true(keys.has("settings.state_temporary_retry"), "%s: aviso temporário com nova tentativa" % state)
+		t.is_true(c.can_reapply(), "%s: A02 regravar disponível" % state)
+		SF.wipe(root)

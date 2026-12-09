@@ -310,7 +310,7 @@ func _build_screen(route: int) -> Control:
 			return sl
 		Router.Route.SETTINGS:
 			var se := Settings.new()
-			se.setup(prefs.confirmed, _settings_draft, _settings_status(), prefs.indeterminate,
+			se.setup(prefs.confirmed, _settings_draft, _settings_status(), prefs.can_reapply(),
 					prefs.available() and prefs.offers_temporary())
 			se.apply_requested.connect(_settings_apply_requested)
 			se.temporary_requested.connect(func(d: Dictionary) -> void:

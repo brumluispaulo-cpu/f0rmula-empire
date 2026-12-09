@@ -50,7 +50,8 @@ var _insets: Dictionary = {}
 
 ## confirmed: preferências efetivas; edit: rascunho a restaurar (ou {} =
 ## igual às efetivas); status_lines: [{text, status}]; reapply: "Aplicar"
-## ativo mesmo sem alterações (gravação anterior não confirmada);
+## ativo mesmo sem alterações (gravação anterior não confirmada ou
+## preferências aplicadas só nesta sessão, A02);
 ## offer_temporary: mostra "Aplicar só nesta sessão" (falha de armazenamento).
 func setup(confirmed_prefs: Dictionary, edit: Dictionary, status_lines: Array, reapply: bool = false,
 		offer_temporary: bool = false) -> void:

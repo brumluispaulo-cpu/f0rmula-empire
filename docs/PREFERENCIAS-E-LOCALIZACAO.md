@@ -1,6 +1,6 @@
 # Preferências e localização (DEV-009)
 
-Revisão 1.1 | 08/12/2026 (1.1: correções C01–C03 da auditoria) | Contrato técnico das preferências do aplicativo, do arquivo de preferências e da localização pt-BR/en. A especificação é [entregas/DEV-009.md](entregas/DEV-009.md). Em caso de divergência, ela e o GDD prevalecem.
+Revisão 1.2 | 09/12/2026 (1.1: correções C01–C03 da auditoria; 1.2: A01–A02 da auditoria final, PR nº 59) | Contrato técnico das preferências do aplicativo, do arquivo de preferências e da localização pt-BR/en. A especificação é [entregas/DEV-009.md](entregas/DEV-009.md). Em caso de divergência, ela e o GDD prevalecem.
 
 ## 1. Preferências
 
@@ -115,6 +115,9 @@ A tela edita um **rascunho**; nada vale até "Aplicar":
 | Falha de acesso ao armazenamento (C03) | Com o armazenamento de produção presente, mas inacessível, aparece "Aplicar só nesta sessão", com confirmação. Não aparece para as recusas que pedem outra decisão (arquivo inválido sem confirmação, cópias guardadas cheias). Aplicar assim não apaga os avisos do arquivo (versão desconhecida, recuperado) nem uma incerteza anterior, e gravar depois continua pedindo as mesmas confirmações |
 | Restaurar padrões | Pede confirmação e aplica. Nunca exclui carreira; vale como autorização para guardar e substituir um arquivo inválido |
 | Situação do arquivo | Relida depois de cada falha antes do commit, para que a confirmação de substituição nunca fique obsoleta |
+| Releitura inconclusiva (A01) | Se essa releitura falha por acesso (`io_error`), a **última classificação comprovada** continua valendo: o aviso dela (por exemplo, versão desconhecida) e a confirmação de substituição. A falha de leitura aparece num aviso **à parte**. Uma releitura conclusiva volta a classificar normalmente e limpa esse aviso |
+| Texto ligado às preferências efetivas (A01) | O aviso do arquivo só diz "valem os padrões" ou "valem as anteriores" quando as preferências efetivas são exatamente essas. Depois de aplicar só na sessão (ou com gravação incerta), aparece a variante que descreve só o arquivo |
+| Regravar o que vale só na sessão (A02) | Com armazenamento presente, depois de "Aplicar só nesta sessão", "Aplicar" fica ativo **sem nova edição**, para tentar gravar os mesmos valores, com as mesmas confirmações (inclusive a de substituição). Sem armazenamento algum, continua inativo |
 
 **Reconstrução:** idioma e tamanho do texto refazem só a apresentação da rota atual, preservando foco e rolagem. Os modais abertos são invalidados. Sessão, slot, rascunho da criação, sequência e RNG não são tocados.
 

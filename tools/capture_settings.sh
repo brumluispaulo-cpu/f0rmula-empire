@@ -27,3 +27,4 @@ shot DEV-009-07-menu-en-1280x720.png 1280x720 --lang=en --scenario=menu_session
 shot DEV-009-08-inicio-en-1600x720.png 1600x720 --base=1600x720 --lang=en --scenario=home
 shot DEV-009-09-criacao-en-grande-960x540.png 960x540 --base=960x540 --lang=en --text=large --scenario=creation_typed
 shot DEV-009-10-slots-en-1600x720.png 1600x720 --base=1600x720 --lang=en --scenario=slots_mixed
+shot DEV-009-11-versao-desconhecida-so-sessao-1280x720.png 1280x720 --scenario=settings_unknown_temporary

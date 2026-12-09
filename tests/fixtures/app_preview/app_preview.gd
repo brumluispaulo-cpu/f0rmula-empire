@@ -12,7 +12,8 @@ extends Control
 ## DEV-009 (preferências em user://_test_saves/.../preferences, apagadas ao
 ##   fim): --lang=pt_BR|en e --text=small|normal|large valem para qualquer
 ##   cenário; cenários settings, settings_edited, settings_failed,
-##   settings_discard_modal, settings_recovered.
+##   settings_discard_modal, settings_recovered, settings_unknown_temporary
+##   (auditoria final A01/A02: versão desconhecida, leitura negada, só na sessão).
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
@@ -27,7 +28,8 @@ const T08 := preload("res://tests/integration/test_dev008_t08_layout.gd")
 const PrefStore := preload("res://persistence/preferences/preferences_store.gd")
 const Prefs := preload("res://core/contracts/preferences.gd")
 const Spy := preload("res://tests/fixtures/prefs/spy_effects.gd")
-const SETTINGS_SCENARIOS := ["settings", "settings_edited", "settings_failed", "settings_discard_modal", "settings_recovered"]
+const SETTINGS_SCENARIOS := ["settings", "settings_edited", "settings_failed", "settings_discard_modal", "settings_recovered",
+		"settings_unknown_temporary"]
 const SAVE_SCENARIOS := ["slots_new", "slots_mixed", "slots_full", "creation_saved", "home_saved", "recover_modal",
 		"delete_active_modal", "menu_saves", "save_failed"]
 
@@ -70,6 +72,10 @@ func _ready() -> void:
 		seed_store.save_prefs(p)
 		if scenario == "settings_recovered":
 			SF.write_bytes(dir + "/settings.json", "{".to_ascii_buffer())
+		if scenario == "settings_unknown_temporary":
+			DirAccess.remove_absolute(dir + "/" + PrefStore.PREVIOUS)
+			SF.write_bytes(dir + "/settings.json", (PrefStore.encode(p).value as PackedByteArray).get_string_from_ascii() \
+					.replace("\"schemaVersion\": 1", "\"schemaVersion\": 4").to_ascii_buffer())
 		_pfs = Faulty.new()
 		app.configure_preferences(PrefStore.new(_pfs, dir), Spy.new())
 	if _args.get("scenario", "") == "home_failure":
@@ -143,6 +149,20 @@ func _run(scenario: String) -> void:
 			app._on_menu_action("continue")
 		"credits":
 			app._on_menu_action("credits")
+		"settings_unknown_temporary":
+			app._on_menu_action("settings")
+			await _frames(3)
+			app.screen.buttons["maxFps|60"].activated.emit()
+			await _frames(2)
+			app.screen.apply_button.activated.emit()
+			await _frames(2)
+			_pfs.deny = ["read"]
+			app.dialog.confirm_button.activated.emit()
+			await _frames(3)
+			app.screen.temporary_button.activated.emit()
+			await _frames(2)
+			app.dialog.confirm_button.activated.emit()
+			await _frames(3)
 		"settings", "settings_edited", "settings_failed", "settings_discard_modal", "settings_recovered":
 			app._on_menu_action("settings")
 			await _frames(3)

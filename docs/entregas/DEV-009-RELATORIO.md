@@ -1,6 +1,6 @@
 # DEV-009 — Relatório de entrega: Configurações, preferências e localização
 
-Status: CORREÇÕES DA AUDITORIA (rodada 1: C01–C03) — aguardando aprovação final do ChatGPT | Alvo: v0.1.0 | Data: 08/12/2026
+Status: CORREÇÕES DA AUDITORIA FINAL (A01–A02, PR nº 59) — aguardando auditoria final do ChatGPT | Alvo: v0.1.0 | Data: 09/12/2026 (entrega e C01–C03: 08/12/2026)
 Branch: `dev/009-settings` | Base: `main` @ `1cff3aa` (DEV-008 integrado em `b0bf6ae` e especificação DEV-009 em `1cff3aa`) | Executor: Claude
 Contrato técnico: [docs/PREFERENCIAS-E-LOCALIZACAO.md](../PREFERENCIAS-E-LOCALIZACAO.md)
 
@@ -153,6 +153,7 @@ Geradas por `tools/capture_settings.sh` (Xvfb, OpenGL 3, cena `tests/fixtures/ap
 | DEV-009-08-inicio-en-1600x720 | Início em inglês, com nomes de catálogo `nameEn` |
 | DEV-009-09-criacao-en-grande-960x540 | Criação em inglês, texto grande, digitação real |
 | DEV-009-10-slots-en-1600x720 | Slots com estados mistos em inglês |
+| DEV-009-11-versao-desconhecida-so-sessao-1280x720 | Auditoria final (A01/A02): versão desconhecida, leitura negada na releitura e aplicação só na sessão; três avisos separados e "Aplicar" ativo sem edição |
 
 As capturas do DEV-008 e anteriores não foram repetidas: as telas em português só mudaram nos textos de erro, que estão cobertos por teste.
 
@@ -215,3 +216,41 @@ Parecer: [PR nº 43, comentário 7530399496](https://github.com/brumluispaulo-cp
 **Capturas:** só a DEV-009-04 (falha ao gravar) foi refeita, porque agora mostra "Aplicar só nesta sessão"; as demais telas não mudaram.
 
 As 24 mutações da entrega original continuam válidas. A M9 cobre o caso persistente, que a correção C02 preservou.
+
+## 11. Correções da auditoria final independente (A01–A02)
+
+Parecer: [PR nº 59](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/59), `docs/auditorias/DEV-009-AUDITORIA-FINAL.md` (FEM-CDX), sobre o SHA `6d5720e`. Antes de começar, conferi que nenhum outro agente corrigia esses achados: a branch `dev/009-settings` não tinha commits depois de `6d5720e`, não havia branch de correção, e o PR nº 59 não tinha comentários. Contrato atualizado em [PREFERENCIAS-E-LOCALIZACAO.md](../PREFERENCIAS-E-LOCALIZACAO.md), revisão 1.2.
+
+**Reprodução.** Os testes novos rodaram primeiro sobre o código de `6d5720e` (só `ui/` e `localization/` revertidos) e falharam em 3 de 4. No caso de leitura negada: estado `io_error` em vez de `unknown_version`, sem o aviso da versão desconhecida, sem a confirmação de substituição e com "Aplicar" inativo. É o comportamento descrito em A01 e A02.
+
+| Item | Correção | Teste (oráculo) |
+| --- | --- | --- |
+| **A01** Última classificação comprovada | `PreferencesCoordinator._refresh_file_state()` não troca mais a classificação do arquivo quando a releitura falha por acesso (`io_error` depois de uma classificação comprovada). Ficam o estado, o tipo do atual (portanto a confirmação de substituição) e o aviso. A falha aparece à parte, em `read_failed` e no texto `settings.file_read_failed`. Uma releitura conclusiva reclassifica e limpa a marca. Sucesso e reconciliação também a limpam | `test_a01_unknown_version_kept_after_read_or_write_failure`: rota real com os **dois** tipos de falha (`deny = ["read"]` e `["write"]`). Confere estado, os três avisos, ausência de "valem os padrões", aviso de leitura só quando houve, confirmação mantida, arquivo byte a byte igual e ainda `unknown_version`, e cinco slots com bytes idênticos. `test_a01_read_failure_cleared_by_conclusive_reread` |
+| **A01** Texto ligado às preferências efetivas | O coordenador guarda as preferências que a classificação do arquivo põe em vigor (padrões, as anteriores recuperadas ou as gravadas). O aviso `settings.file_<estado>` (que diz "valem os padrões" ou "as anteriores") só aparece quando as efetivas são exatamente essas e não há aplicação só na sessão. Senão aparece `settings.file_<estado>_kept`, que descreve só o arquivo. Cinco variantes novas em pt-BR e en, com paridade conferida pela T04 | `test_a01_file_texts_follow_effective_prefs`: os cinco estados com aviso (`recovered`, `corrupt`, `unknown_version`, `io_error`, `preserved`), antes e depois de aplicar só na sessão |
+| **A02** Gravar os valores já aceitos | Nova `can_reapply()`, que vale com gravação incerta **ou** com aplicação só na sessão e armazenamento presente. "Aplicar" fica ativo sem nova edição e grava exatamente as preferências efetivas, passando pelas mesmas confirmações (inclusive a de substituição da versão desconhecida). O aviso temporário ganha a variante `settings.state_temporary_retry` ("Toque em Aplicar para tentar gravá-las"). Sem armazenamento algum, nada muda: "Aplicar" continua inativo e o aviso não promete gravação | Segunda metade do primeiro teste A01 (acesso de volta → Aplicar → confirmação → gravado, `settings.rejected.json` com a versão desconhecida, slots intactos); `test_a02_no_storage_keeps_apply_disabled` |
+
+**Escopo.** Mudaram só o coordenador de preferências, uma linha da composição (`can_reapply()` no lugar de `indeterminate`), um comentário da tela e textos novos nas duas tabelas. Também mudaram os testes da T03, o cenário de prévia `app_preview.gd` e uma linha de `tools/capture_settings.sh`. Não mudaram o `PreferencesStore`, o protocolo de gravação, os saves (`persistence/saves/`), o domínio, a simulação, os catálogos, o projeto, os presets nem o workflow. Nenhum teste foi removido nem enfraquecido; os 461 anteriores continuam iguais.
+
+**Integridade dos salvamentos.** Nos dois tipos de falha, os cinco slots de carreira foram conferidos byte a byte antes da falha, depois da aplicação só na sessão e depois da gravação final.
+
+**C01–C03 continuam valendo.** Os testes `test_c01_*` (T02), `test_c02_*` e `test_c03_*` (T03) passam sem alteração na regressão. A correção de A01 é um refinamento de C03: a releitura depois de falha continua acontecendo (MR11), e só a releitura **inconclusiva** deixou de apagar a situação comprovada.
+
+**Testes:** **465/465** (os 461 anteriores mais 4 novos), **10.132 asserções** (88 a mais). A T03 passou a 16 testes e 179 asserções. Regressão oficial (`tools/run_tests.sh`): SUCESSO em todas as etapas (importação, smoke, testes, catálogos e PCK dos dois presets, com o controle negativo falhando pelo motivo esperado). Zero erros fora de testes e zero avisos.
+
+**Mutações dirigidas às correções: 6 detectadas e 1 equivalente.**
+
+| ID | Mutação | Resultado |
+| --- | --- | --- |
+| MR12 | Releitura inconclusiva volta a sobrescrever a classificação | Detectada (2 testes A01) |
+| MR13 | Aviso sempre afirma os valores ("valem os padrões") | Detectada (textos e rota real) |
+| MR14 | "Aplicar" só reativa com gravação incerta (comportamento antigo) | Detectada (A01 rota real e textos) |
+| MR15 | "Aplicar" reativa mesmo sem armazenamento | Detectada (`test_a02_no_storage_keeps_apply_disabled`) |
+| MR16 | A marca de falha de leitura nunca é limpa | Detectada (releitura conclusiva) |
+| MR17 | A falha de leitura não é exibida | Detectada (A01 rota real, caso de leitura) |
+| MR18 | Sucesso não atualiza as preferências do arquivo | **Equivalente**: depois de um sucesso o estado é `ok`, que não usa esse valor, e qualquer mudança de estado passa por uma releitura que o redefine. A atribuição foi mantida para preservar o invariante |
+
+**Captura:** só a DEV-009-11 é nova (cenário `settings_unknown_temporary` em `tools/capture_settings.sh`). As demais telas não mudaram.
+
+**Revisão complementar (REF-001):** o zip do CCGS não estava disponível nesta sessão, e nenhum arquivo do pacote foi lido nem executado. Revisei nos eixos `code-review` (estado mínimo novo, sem duplicar a leitura do store), `ux-review` (avisos separados e sem afirmação falsa, ação direta para gravar), `localize` (paridade das 7 chaves novas) e `security-audit` (nenhuma escrita nova, store intacto, slots conferidos). O motor usado foi o binário oficial 4.7.2, com SHA-512 conferido contra o workflow.
+
+**Limites.** As mesmas do parecer: tudo headless, com falhas de mídia injetadas, sem aparelho Android, IME, fsync, perda de energia ou múltiplos escritores. Essas pendências seguem para o DEV-010 (R-DEV009-01 a 03). Sem APK, sem merge e sem DEV-010.
