@@ -1,0 +1,121 @@
+# TEC-ANDROID-READY rev. 1.1 — integridade das dependências Maven do template Gradle (09/12/2026)
+# Fora do repositório: cópia do android_source.zip conferido (SHA-256 a15416b5…), wrapper com a distribuição local conferida
+# (distributionSha256Sum f397b287…), GRADLE_USER_HOME=~/.cache/f1000-android/gradle, sem daemon. Nada foi compilado.
+
+## 1. Resolução (gradlew --no-daemon --write-verification-metadata sha256,sha1 help)
+tentativa 1 (paralela): FALHA — 4 mensagens 'status code 429' de repo.maven.apache.org (limite do servidor)
+tentativa 2 (--max-workers=1): BUILD SUCCESSFUL in 3m 20s, 0 respostas 429
+tarefa só de resolução do aapt2 (acrescentada apenas à cópia temporária): AAPT2 aapt2-8.6.1-11315950-linux.jar; BUILD SUCCESSFUL in 1m 10s
+verification-metadata.xml final: 311 componentes, 548 artefatos; SHA-256 e8ba4b0b577b058d8e57e82dbe9a9dc1139f5b6d5870851a5ed39f1cd4126cc1 (arquivo fora do repositório)
+
+## 2. Cache local contra a metadata (sem rede)
+548 de 548 artefatos presentes no cache com SHA-256 igual ao da metadata; 0 divergentes.
+(24 deles ficam em diretórios cujo nome é o SHA-1 sem zeros à esquerda, convenção do Gradle; localizados pelo SHA-256.)
+
+## 3. SHA-1 de cada artefato contra o .sha1 publicado pelo repositório oficial de origem
+Repositórios consultados: dl.google.com/dl/android/maven2 (Google Maven), repo.maven.apache.org/maven2 (Maven Central), plugins.gradle.org/m2.
+search.maven.org (índice oficial da Sonatype) foi tentado e está bloqueado pela política de rede da sessão (403 do proxy): não foi contornado.
+
+| Passada | Conferidos OK | Divergentes | Sem confirmação |
+| 1ª (531 artefatos da metadata de 'help') | 509 | 0 | 22 (429 esgotou as tentativas) |
+| 2ª, lenta (22) | 10 | 0 | 12 |
+| 3ª, nomes KMP corrigidos (annotation) | 1 | 0 | — (interrompida depois do 1º item: o servidor seguiu respondendo 429/404 a cada nova tentativa) |
+| 4ª, curta (11 restantes + 15 novos do aapt2) | 2 + 13 | 0 | 9 + 2 |
+| aapt2 (jar linux e pom, Google Maven) | 2 | 0 | 0 |
+| TOTAL | 537 de 548 (98,0 %) | 0 | 11 |
+Origem dos 537 confirmados: Google Maven 215 (212 + annotation + 2 do aapt2); Plugin Portal 50; Maven Central 272.
+
+## 4. Os 11 artefatos sem confirmação independente (todos de org.jetbrains.kotlin/kotlinx, hospedados só no Maven Central)
+SEM-SHA1-CONFIRMADO (último HTTP 404) org.jetbrains.kotlin:kotlin-reflect:1.9.20 kotlin-reflect-1.9.20.jar
+SEM-SHA1-CONFIRMADO (último HTTP 404) org.jetbrains.kotlin:kotlin-reflect:1.9.20 kotlin-reflect-1.9.20.pom
+SEM-SHA1-CONFIRMADO (último HTTP 429) org.jetbrains.kotlin:kotlin-stdlib:1.9.20 kotlin-stdlib-1.9.20.jar
+SEM-SHA1-CONFIRMADO (último HTTP 429) org.jetbrains.kotlin:kotlin-stdlib:1.9.20 kotlin-stdlib-1.9.20.module
+SEM-SHA1-CONFIRMADO (último HTTP 404) org.jetbrains.kotlin:kotlin-stdlib-common:1.9.20 kotlin-stdlib-common-1.9.20.module
+SEM-SHA1-CONFIRMADO (último HTTP 429) org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.20 kotlin-stdlib-jdk7-1.9.20.jar
+SEM-SHA1-CONFIRMADO (último HTTP 404) org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.20 kotlin-stdlib-jdk7-1.9.20.pom
+SEM-SHA1-CONFIRMADO (último HTTP 429) org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.20 kotlin-stdlib-jdk8-1.9.20.jar
+SEM-SHA1-CONFIRMADO (último HTTP 429) org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.20 kotlin-stdlib-jdk8-1.9.20.pom
+NOVO-AAPT2 SEM-SHA1-CONFIRMADO (último HTTP 429) org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable:2.1.21 kotlin-scripting-compiler-embeddable-2.1.21.jar
+NOVO-AAPT2 SEM-SHA1-CONFIRMADO (último HTTP 404) org.jetbrains.kotlinx:atomicfu:0.17.3 atomicfu-metadata-0.17.3-all.jar
+Para esses 11 vale só a conferência local do item 2 (cache = metadata) e o download por TLS do repositório oficial.
+
+## 5. Registro bruto das passadas
+### 1ª passada (só as linhas que não são OK)
+SEM-SHA1-PUBLICADO androidx.annotation:annotation:1.7.0 annotation-metadata-1.7.0.jar
+SEM-SHA1-PUBLICADO com.google.android:annotations:4.1.1.4 annotations-4.1.1.4.pom
+SEM-SHA1-PUBLICADO com.google.code.findbugs:jsr305:3.0.2 jsr305-3.0.2.jar
+SEM-SHA1-PUBLICADO com.google.errorprone:error_prone_annotations:2.18.0 error_prone_annotations-2.18.0.jar
+SEM-SHA1-PUBLICADO com.google.protobuf:protobuf-bom:3.22.3 protobuf-bom-3.22.3.pom
+SEM-SHA1-PUBLICADO com.google.protobuf:protobuf-java:3.22.3 protobuf-java-3.22.3.jar
+SEM-SHA1-PUBLICADO com.sun.istack:istack-commons-runtime:3.0.8 istack-commons-runtime-3.0.8.pom
+SEM-SHA1-PUBLICADO commons-logging:commons-logging:1.2 commons-logging-1.2.jar
+SEM-SHA1-PUBLICADO net.sf.jopt-simple:jopt-simple:4.9 jopt-simple-4.9.pom
+SEM-SHA1-PUBLICADO org.apache.commons:commons-compress:1.21 commons-compress-1.21.jar
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-reflect:1.9.20 kotlin-reflect-1.9.20.jar
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-reflect:1.9.20 kotlin-reflect-1.9.20.pom
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-stdlib:1.9.20 kotlin-stdlib-1.9.20.jar
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-stdlib:1.9.20 kotlin-stdlib-1.9.20.module
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-stdlib:1.9.21 kotlin-stdlib-1.9.21-all.jar
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-stdlib-common:1.9.20 kotlin-stdlib-common-1.9.20.module
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.20 kotlin-stdlib-jdk7-1.9.20.jar
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.20 kotlin-stdlib-jdk7-1.9.20.pom
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.20 kotlin-stdlib-jdk8-1.9.20.jar
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.20 kotlin-stdlib-jdk8-1.9.20.pom
+SEM-SHA1-PUBLICADO org.jetbrains.kotlinx:atomicfu:0.23.1 atomicfu-metadata-0.23.1.jar
+SEM-SHA1-PUBLICADO org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1 kotlinx-coroutines-core-metadata-1.8.1.jar
+RESUMO {'ok': 509, 'divergente': 0, 'sem_sha1_publicado': 22, 'sha256_local_divergente': 0} origem={'google': 212, 'plugins': 50, 'central': 247}
+### 2ª passada
+SEM-SHA1-PUBLICADO androidx.annotation:annotation:1.7.0 annotation-metadata-1.7.0.jar
+OK [central] com.google.android:annotations:4.1.1.4 annotations-4.1.1.4.pom sha1=c5a23d7076f3c7fd4b8f39b59ff02b1e164edc28
+OK [central] com.google.code.findbugs:jsr305:3.0.2 jsr305-3.0.2.jar sha1=25ea2e8b0c338a877313bd4672d3fe056ea78f0d
+OK [central] com.google.errorprone:error_prone_annotations:2.18.0 error_prone_annotations-2.18.0.jar sha1=89b684257096f548fa39a7df9fdaa409d4d4df91
+OK [central] com.google.protobuf:protobuf-bom:3.22.3 protobuf-bom-3.22.3.pom sha1=8b84664286a47d748c83d82eced82d203e4a155c
+OK [central] com.google.protobuf:protobuf-java:3.22.3 protobuf-java-3.22.3.jar sha1=fdee98b8f6abab73f146a4edb4c09e56f8278d03
+OK [central] com.sun.istack:istack-commons-runtime:3.0.8 istack-commons-runtime-3.0.8.pom sha1=fd5dfcff9a1f1e7e4371c6a998b74ee0e52bdc4a
+OK [central] commons-logging:commons-logging:1.2 commons-logging-1.2.jar sha1=4bfc12adfe4842bf07b657f0369c4cb522955686
+OK [central] net.sf.jopt-simple:jopt-simple:4.9 jopt-simple-4.9.pom sha1=ea3cd0a93e4e8adc1cdadd544c9168bc5aa985a8
+OK [central] org.apache.commons:commons-compress:1.21 commons-compress-1.21.jar sha1=4ec95b60d4e86b5c95a0e919cb172a0af98011ef
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-reflect:1.9.20 kotlin-reflect-1.9.20.jar
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-reflect:1.9.20 kotlin-reflect-1.9.20.pom
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-stdlib:1.9.20 kotlin-stdlib-1.9.20.jar
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-stdlib:1.9.20 kotlin-stdlib-1.9.20.module
+OK [central] org.jetbrains.kotlin:kotlin-stdlib:1.9.21 kotlin-stdlib-1.9.21-all.jar sha1=6c69e7b26179394dafd3c90e630ef763b8c1a267
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-stdlib-common:1.9.20 kotlin-stdlib-common-1.9.20.module
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.20 kotlin-stdlib-jdk7-1.9.20.jar
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.20 kotlin-stdlib-jdk7-1.9.20.pom
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.20 kotlin-stdlib-jdk8-1.9.20.jar
+SEM-SHA1-PUBLICADO org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.20 kotlin-stdlib-jdk8-1.9.20.pom
+SEM-SHA1-PUBLICADO org.jetbrains.kotlinx:atomicfu:0.23.1 atomicfu-metadata-0.23.1.jar
+SEM-SHA1-PUBLICADO org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1 kotlinx-coroutines-core-metadata-1.8.1.jar
+### 3ª passada
+OK androidx.annotation:annotation:1.7.0 annotation-metadata-1.7.0.jar (publicado como annotation-1.7.0.jar) sha1=eacfb513fd78a12eb4879a6857b3e36a59de50ab
+### 4ª passada
+SEM-SHA1-CONFIRMADO (último HTTP 404) org.jetbrains.kotlin:kotlin-reflect:1.9.20 kotlin-reflect-1.9.20.jar
+SEM-SHA1-CONFIRMADO (último HTTP 404) org.jetbrains.kotlin:kotlin-reflect:1.9.20 kotlin-reflect-1.9.20.pom
+SEM-SHA1-CONFIRMADO (último HTTP 429) org.jetbrains.kotlin:kotlin-stdlib:1.9.20 kotlin-stdlib-1.9.20.jar
+SEM-SHA1-CONFIRMADO (último HTTP 429) org.jetbrains.kotlin:kotlin-stdlib:1.9.20 kotlin-stdlib-1.9.20.module
+SEM-SHA1-CONFIRMADO (último HTTP 404) org.jetbrains.kotlin:kotlin-stdlib-common:1.9.20 kotlin-stdlib-common-1.9.20.module
+SEM-SHA1-CONFIRMADO (último HTTP 429) org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.20 kotlin-stdlib-jdk7-1.9.20.jar
+SEM-SHA1-CONFIRMADO (último HTTP 404) org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.20 kotlin-stdlib-jdk7-1.9.20.pom
+SEM-SHA1-CONFIRMADO (último HTTP 429) org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.20 kotlin-stdlib-jdk8-1.9.20.jar
+SEM-SHA1-CONFIRMADO (último HTTP 429) org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.20 kotlin-stdlib-jdk8-1.9.20.pom
+OK org.jetbrains.kotlinx:atomicfu:0.23.1 atomicfu-metadata-0.23.1.jar (publicado como atomicfu-0.23.1.jar) sha1=c83617142902b4bd244ead7f53bbbf04d2289fc8
+OK org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1 kotlinx-coroutines-core-metadata-1.8.1.jar (publicado como kotlinx-coroutines-core-1.8.1.jar) sha1=f813795ed88f5de6bd841b0cf9c36a133ea94e3d
+NOVO-AAPT2 OK org.jetbrains.kotlin:kotlin-build-tools-impl:2.1.21 kotlin-build-tools-impl-2.1.21.jar sha1=68b158cc47c719b46abe64c63a9bf5bb82f29f32
+NOVO-AAPT2 OK org.jetbrains.kotlin:kotlin-build-tools-impl:2.1.21 kotlin-build-tools-impl-2.1.21.pom sha1=cd201ceeb92652be60dc7496963d3ce7e985a8b9
+NOVO-AAPT2 OK org.jetbrains.kotlin:kotlin-scripting-common:2.1.21 kotlin-scripting-common-2.1.21.jar sha1=887594efb212f2efb4230f5424d7c423baa84069
+NOVO-AAPT2 OK org.jetbrains.kotlin:kotlin-scripting-common:2.1.21 kotlin-scripting-common-2.1.21.pom sha1=4c205cf6856cf24ef0900cd867097a1ce2f28f50
+NOVO-AAPT2 SEM-SHA1-CONFIRMADO (último HTTP 429) org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable:2.1.21 kotlin-scripting-compiler-embeddable-2.1.21.jar
+NOVO-AAPT2 OK org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable:2.1.21 kotlin-scripting-compiler-embeddable-2.1.21.pom sha1=df24b887089f5b6dcfac48fb4bce24964f501263
+NOVO-AAPT2 OK org.jetbrains.kotlin:kotlin-scripting-compiler-impl-embeddable:2.1.21 kotlin-scripting-compiler-impl-embeddable-2.1.21.jar sha1=311f652e60b32649e90993b142d83d5e0390c8c3
+NOVO-AAPT2 OK org.jetbrains.kotlin:kotlin-scripting-compiler-impl-embeddable:2.1.21 kotlin-scripting-compiler-impl-embeddable-2.1.21.pom sha1=49b3850c2198358bd11657800b12e2f65aa0d97d
+NOVO-AAPT2 OK org.jetbrains.kotlin:kotlin-scripting-jvm:2.1.21 kotlin-scripting-jvm-2.1.21.jar sha1=c04d99e79ffd81ed6bb83bd5ae29229591d30ae4
+NOVO-AAPT2 OK org.jetbrains.kotlin:kotlin-scripting-jvm:2.1.21 kotlin-scripting-jvm-2.1.21.pom sha1=b49d62cdebb607b098c0defcc74532c147e667fe
+NOVO-AAPT2 OK org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.6.21 kotlin-stdlib-jdk7-1.6.21.jar sha1=568c1b78a8e17a4f35b31f0a74e2916095ed74c2
+NOVO-AAPT2 OK org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.6.21 kotlin-stdlib-jdk8-1.6.21.jar sha1=eeb4d60d75e9ea9c11200d52974e522793b14fba
+NOVO-AAPT2 SEM-SHA1-CONFIRMADO (último HTTP 404) org.jetbrains.kotlinx:atomicfu:0.17.3 atomicfu-metadata-0.17.3-all.jar
+NOVO-AAPT2 OK org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4 kotlinx-coroutines-android-1.6.4.jar sha1=f955fc8b2ad196e2f4429598440e15f7492eeb2b
+NOVO-AAPT2 OK org.jspecify:jspecify:1.0.0 jspecify-1.0.0.jar sha1=7425a601c1c7ec76645a78d22b8c6a627edee507
+### aapt2
+aapt2-8.6.1-11315950-linux.jar sha1 Gradle=ab3cd0771ff191abb65decd83b99fb6ba795ca02 publicado=ab3cd0771ff191abb65decd83b99fb6ba795ca02 OK
+aapt2-8.6.1-11315950.pom sha1 Gradle=6a13b2849a39224e4992d57721e5bd9cf632b403 publicado=6a13b2849a39224e4992d57721e5bd9cf632b403 OK

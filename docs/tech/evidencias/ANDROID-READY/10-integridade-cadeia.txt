@@ -1,0 +1,51 @@
+# TEC-ANDROID-READY rev. 1.1 — integridade da cadeia de ferramentas (2026-12-09T01:02Z)
+# Conferências feitas só por leitura e por novo download dos arquivos oficiais, fora do repositório.
+
+## Godot, templates e Gradle (hashes fixados em tools/android/android_common.sh, conferidos pelo doctor)
+[android-doctor] OK       template gradle-wrapper.jar: SHA-256 oficial (e996d452d2645e70c01c11143ca2d3742734a28da2bf61f25c82bdc288c9e637)
+[android-doctor] OK       integridade godot: SHA-256 8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e
+[android-doctor] OK       integridade template android_source.zip: SHA-256 a15416b528efb0a19a7d187e4d9f4e5336d0689144b111329fb4bd12c4447ad3
+[android-doctor] OK       integridade template android_debug.apk: SHA-256 59e0073f0fa59f552684a861d8f4266b0b34b488a140d6657eac7dd70d1a0a0d
+[android-doctor] OK       integridade template android_release.apk: SHA-256 6d1bb2cfa126a1b1c87e064a35b3cbd181bef0ec784dec1efd1d64dffa8be6cb
+[android-doctor] OK       integridade template version.txt: SHA-256 38885c88f75abbc797a1db7559719800279a00cfb9fa8b2e2868a7f6f84bad2e
+[android-doctor] OK       integridade gradle gradle-8.11.1-bin.zip: SHA-256 f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6
+
+== cmdline-tools zip
+5fdcc763663eefb86a5b8879697aa6088b041e70  ~/.cache/f1000-android/downloads/commandlinetools-linux-13114758_latest.zip
+7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee  ~/.cache/f1000-android/downloads/commandlinetools-linux-13114758_latest.zip
+esperado SHA-1 5fdcc763663eefb86a5b8879697aa6088b041e70 / SHA-256 7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee
+== gradle dist
+f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6  ~/.cache/f1000-android/downloads/gradle-8.11.1-bin.zip
+== dpkg --verify JDK
+openjdk-17-jdk-headless 17.0.21.1+2-1~24.04.1 verify-saida:
+rc=0
+openjdk-17-jre-headless 17.0.21.1+2-1~24.04.1 verify-saida:
+missing     /usr/share/doc/openjdk-17-jre-headless/JAVA_HOME
+missing     /usr/share/doc/openjdk-17-jre-headless/README.Debian
+missing     /usr/share/doc/openjdk-17-jre-headless/README.alternatives
+rc=0
+(Os três 'missing' são arquivos de documentação que a imagem exclui por path-exclude do dpkg; nenhuma linha de checksum divergente.)
+
+## Pacotes do Android SDK contra o repositório oficial do Google (repository2-3.xml)
+# Método: novo download do zip oficial, SHA-1 comparado com o publicado no XML, extração e comparação
+# arquivo a arquivo (SHA-256) com o diretório instalado (package.xml e .installer ignorados, gerados pelo sdkmanager).
+repository2-3.xml SHA-256 c1bd66511b4ecf20181810a5a63801265f17c971798c876a3addd45ac32718d5
+platform-tools: FALHA | revisão instalada 37.0.3 / repositório 37.0.4 | arquivo platform-tools_r37.0.4-linux.zip SHA-1 publicado ea47cb02c83c6194957d618fe62c3d68bccd7f38 confere | 12 arquivos no zip, 12 instalados; só no zip 0, só instalados 0, conteúdo divergente 7
+    detalhe: adb
+    detalhe: fastboot
+    detalhe: make_f2fs
+    detalhe: make_f2fs_casefold
+    detalhe: mke2fs
+build-tools;36.1.0: OK | revisão instalada 36.1.0 / repositório 36.1.0 | arquivo build-tools_r36.1_linux.zip SHA-1 publicado 936a0d6bd5ae3e2118a7567dddbc95ff67ed46e9 confere | 168 arquivos no zip, 168 instalados; só no zip 0, só instalados 0, conteúdo divergente 0
+platforms;android-36: OK | revisão instalada 2 / repositório 2 | arquivo platform-36_r02.zip SHA-1 publicado 2c1a80dd4d9f7d0e6dd336ec603d9b5c55a6f576 confere | 11342 arquivos no zip, 11342 instalados; só no zip 0, só instalados 0, conteúdo divergente 0
+ndk;29.0.14206865: OK | revisão instalada 29.0.14206865 / repositório 29.0.14206865 | arquivo android-ndk-r29-linux.zip SHA-1 publicado 87e2bb7e9be5d6a1c6cdf5ec40dd4e0c6d07c30b confere | 9692 arquivos no zip, 9692 instalados; só no zip 0, só instalados 0, conteúdo divergente 0
+RESULTADO: FALHA (1 pacote(s) com problema)
+
+## platform-tools: reconferência contra a revisão instalada (37.0.3)
+# O repositório passou a publicar a 37.0.4 depois da instalação; o XML atual não traz mais a 37.0.3.
+# O zip oficial da 37.0.3 continua em dl.google.com e foi comparado com o instalado:
+platform-tools_r37.0.3-linux.zip SHA-1 e1579b288a7ae4e9bc28dedec6a154d78b3c04ed SHA-256 214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1
+12 arquivos no zip, 12 instalados: CONTEÚDO IDÊNTICO (diff vazio das listas SHA-256)
+# O SHA-1 da 37.0.3 foi conferido pelo sdkmanager na instalação, contra o XML vigente em 09/12/2026 (log 04).
+
+RESULTADO: SUCESSO — os quatro pacotes instalados são idênticos aos arquivos oficiais das revisões instaladas.

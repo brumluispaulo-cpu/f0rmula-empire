@@ -1,0 +1,14 @@
+# TEC-ANDROID-READY rev. 1.1 — repetição de tools/run_tests.sh em 2026-12-09, commit 420e7d6 (árvore do jogo igual à da main 1cff3aa)
+# O '[pck] FALHA' abaixo é o controle negativo esperado do verify_catalog_pck.sh (catálogo adulterado de propósito).
+
+[smoke] RESULTADO: SUCESSO
+[tests] RESUMO: 72 arquivos, 424 testes, 424 aprovados, 0 falhos, 8551 asserções, 0 erros fora de testes, 0 avisos
+[tests] RESULTADO: SUCESSO
+[catalogs] RESULTADO: SUCESSO
+[pck] RESULTADO: SUCESSO
+[pck] RESULTADO: SUCESSO
+[pck] FALHA: annualCostCapCents de category:f3000 = 2500000001 (esperado 2500000000)
+[pck] RESULTADO: FALHA
+[pck] verify_catalog_pck.sh: SUCESSO
+== tools/run_tests.sh: SUCESSO
+exit=0

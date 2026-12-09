@@ -1,0 +1,19 @@
+# 05 — passo 5c: licenças aceitas e pacotes instalados
+## ls $ANDROID_SDK_ROOT/licenses/
+android-sdk-license
+
+## versão do texto aceito (última linha do texto): January 16, 2019
+
+## sdkmanager --list_installed
+Loading package information...                                                  
+Loading local repository...                                                     
+Installed packages:
+  Path                 | Version       | Description                      | Location            
+  -------              | -------       | -------                          | -------             
+  build-tools;36.1.0   | 36.1.0        | Android SDK Build-Tools 36.1     | build-tools/36.1.0  
+  ndk;29.0.14206865    | 29.0.14206865 | NDK (Side by side) 29.0.14206865 | ndk/29.0.14206865   
+  platform-tools       | 37.0.3        | Android SDK Platform-Tools       | platform-tools      
+  platforms;android-36 | 2             | Android SDK Platform 36          | platforms/android-36
+
+## cmdline-tools
+Pkg.Revision=19.0
