@@ -1,0 +1,9 @@
+[runner] OK: etapa 'import'
+[runner] OK: etapa 'smoke'
+[tests] RESUMO: 72 arquivos, 424 testes, 424 aprovados, 0 falhos, 8551 asserções, 0 erros fora de testes, 0 avisos
+[runner] OK: etapa 'tests'
+[runner] OK: etapa 'catalogs'
+[pck] preset: Android Debug (Gradle, API 29) (somente PCK, sem APK)
+[pck] preset: Android Debug (template, teste rapido) (somente PCK, sem APK)
+[pck] controle negativo: falha detectada pelo motivo esperado
+== tools/run_tests.sh: SUCESSO
