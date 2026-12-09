@@ -159,7 +159,7 @@ Executado em 09/12/2026, no commit `420e7d6`, com a `main` ainda em `1cff3aa`. N
 | --- | --- | --- |
 | `android_doctor.sh` | {{DOCTOR}} | `09` |
 | `test_android_tools.sh`, parte 1 | SUCESSO: 35 casos, 348 de 348 verificações, 0 falhas | `12` |
-| `tools/run_tests.sh` | {{RUNTESTS}} | `13` |
+| `tools/run_tests.sh` | SUCESSO: 72 arquivos, 424 testes, 8551 asserções, 0 falhas (igual ao CI da `main`) | `13` |
 
 ### 7.2 Integridade (objetivo 9)
 
