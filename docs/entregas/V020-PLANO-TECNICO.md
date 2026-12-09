@@ -1,6 +1,15 @@
 # V020-PLAN — Plano técnico da versão 0.2.0 (Gestão e pessoas)
 
-Revisão 2.0 | 09/12/2026 | Tarefas V020-PLAN, V020-PLAN — Compatibilização e V020-PLAN — Revisão 2, destinatário FEM-CCH (Claude Chat) | Base: `main` `1cff3aa`.
+Revisão 3.0 | 09/12/2026 | Tarefas V020-PLAN, Compatibilização, Revisão 2 e Consolidação das decisões, destinatário FEM-CCH (Claude Chat) | Base: `main` `1cff3aa`.
+
+**Revisão 3.0.** Acrescenta:
+- propostas concretas, com valores, fórmulas e exemplos calculados, agrupadas de A a H (§18), todas marcadas **[P] — não aprovadas**;
+- separação entre o que impede o início e o que impede só o aceite de cada entrega (§19);
+- matriz de decisões para o criador (§20);
+- oportunidades de paralelismo antes de G0 (§21);
+- alinhamento com os 49 circuitos e os setores variáveis do PR nº 61 (§22).
+
+O Anexo A permanece como fundamentação das opções. O Anexo B é substituído pela matriz da §20.
 
 **Revisão 2.0.** Acrescenta:
 - dependências revisadas e caminho crítico (§14);
@@ -820,7 +829,7 @@ Podem ser decididas durante as especificações ou depois. Enquanto isso, a regr
 | I07 | O estado já tem um razão financeiro (DEV-006) | DEV-014 adota e migra esse razão; não cria outro |
 | I08 | (Revisão 1.1) As diretrizes de 08/12/2026 só existem no comando ao FEM-CCH. Não há registro versionado no repositório | Registrar em documento de decisões auditado antes de especificações que dependam delas (§13.4) |
 | I09 | (Revisão 1.1) A diretriz "motor compatível com três e cinco setores" e a "pista 49 com três setores" contrariam: 014.08 e 022.02 (cinco setores em todos os circuitos); 014.03, 030.11, 030.14 e 030.15 (48 circuitos, fixados permanentemente); 017.19; 021.27; 022.33; 026.06; 029E.2.02; 032A.16; GDD-CONSOLIDADO §1, §7, §9 e §10; ARQUITETURA ("percurso 2D vetorial 5 setores"); e, no PR nº 44, DESIGN-001 ("Nenhuma refatoração para três setores"), DESIGN-004 REG-D01, DESIGN-006 (Race Engine) e AGENTS.md | Pela regra de precedência (decisão expressa mais recente), a diretriz prevalece depois de registrada. A revisão desses documentos é listada na §13.4 e fica fora deste PR. O PR nº 44 precisa ser revisto antes do merge |
-| I11 | (Revisão 2.0) O PR nº 61 (DS-03) pergunta "se haverá ovais e quantos **entre os 48**". A diretriz fixa 49 circuitos, com o oval como pista 49, ou seja, um circuito a mais e não um dos 48 | O PR nº 61 deve ser ajustado: a DS-03 passa a tratar só das regras do oval (vácuo, ar sujo, inclinação), sem reduzir os 48 existentes |
+| I11 | (Revisão 2.0; **resolvida na 3.0**, §22) O PR nº 61 (DS-03) pergunta "se haverá ovais e quantos **entre os 48**". A diretriz fixa 49 circuitos, com o oval como pista 49, ou seja, um circuito a mais e não um dos 48 | O PR nº 61 deve ser ajustado: a DS-03 passa a tratar só das regras do oval (vácuo, ar sujo, inclinação), sem reduzir os 48 existentes |
 | I12 | (Revisão 2.0) A criação de carreira da 0.1.0 (`career_catalog.gd`, `_initial_offers`) oferece os cinco perfis, inclusive ambicioso e elite, com reputação 10. O DESIGN-001 exige reputação 30 para o ambicioso e 50 para o elite | Se o DESIGN-001 for integrado, a criação precisa mudar. É código da 0.1.0 e não cabe no DEV-010 (APK já especificado). Proposta: correção própria antes do DEV-015, ou dentro dele com migração (decisão do grupo G2, Anexo B) |
 | I10 | (Revisão 1.1) A 030.15 proíbe criar pistas **durante a carreira**. A pista 49 entra no universo inicial, o que é compatível em substância, mas o texto fixa "os 48 circuitos iniciais" | Nova decisão que substitua "48" por "49" na 030.15 e na 014.03 |
 
@@ -1086,6 +1095,221 @@ O DESIGN-001 registra decisões expressas do criador, mas o PR nº 44 está aber
 | GP-06 (resultados esportivos desativados) | DEV-014, 015, 022 | Sim |
 | Q07 (especificação antes da 0.1.0, código depois) | Onda 0 | Sim |
 
+## 18. Consolidação das decisões por assunto (revisão 3.0)
+
+**NENHUMA PROPOSTA DESTA SEÇÃO ESTÁ APROVADA.**
+- Os valores marcados **[P]** são propostas do executor, para aprovação, ajuste ou rejeição do criador. Não são parâmetros oficiais.
+- Valores sem marca vêm de fonte aprovada, citada.
+- Todos os exemplos foram calculados com frações exatas e arredondados uma única vez no valor lançado.
+- A §18 detalha o Anexo A e fixa valores concretos onde ele deixava "a decidir".
+- **Regra de implementação proposta [P]:** todo valor [P] vai para catálogo (DEV-012 ou catálogo de conteúdo), nunca para código. Assim um ajuste posterior não exige reprogramação (§19).
+
+### A — Calendário e avanço do tempo (V2-B01, V2-B02, V2-B05, V2-N05)
+
+| ID | Proposta [P] | Exemplo | Vantagens | Desvantagens | Recomendação |
+| --- | --- | --- | --- | --- | --- |
+| A-01 | Ano de 365 dias, meses 31/28/31/30/31/30/31/31/30/31/30/31, sem bissexto. Dia de 24 h | Os saves da 0.1.0 continuam válidos | Nenhuma migração de data; durações reais e variáveis (GP-02) | Fevereiro nunca tem 29 dias | Aprovar |
+| A-02 | Semana contínua; **1º de janeiro da temporada 1 é segunda-feira**. Como 365 = 52 × 7 + 1, o dia avança um por temporada | T1: 1/1 segunda; T2: 1/1 terça; T7: 1/1 domingo | Semana coerente com a 031A.23; segunda-feira coincide com a hipótese do LAB-005 e com o padrão ISO | As datas de GP mudam de dia do mês a cada ano (problema da 0.4.0) | Aprovar. Alternativa: "semana anual" do LAB-005 (§A.1, A2) |
+| A-03 | Instante interno = milissegundos simulados em int64 desde 1/1 T1 00:00, a mesma unidade do relógio do motor (`logical_clock.simulated_ms`) | 72 h = 259.200.000 ms | Uma só unidade entre gestão e corrida; int64 cobre milhões de anos | Nenhuma relevante | Aprovar |
+| A-04 | O avanço pede até 72 h e para no primeiro evento **obrigatório**. Na 0.2.0, são obrigatórios: proposta de patrocínio recebida; resposta a proposta de contratação; obrigação vencida e não paga (abre os 90 dias); 30, 60 e 80 dias de insolvência; fim da temporada 1 (31/12, 24:00). São informativos, sem parar o avanço: obra concluída, folha paga, parcela paga, contrato iniciado | Avanço em 9/3 08:00 com proposta às 15:00 de 10/3 → para em 10/3 15:00 | Para só onde há decisão do jogador | Lista nova (o GDD não a enumera) | Aprovar a lista; ajustar itens |
+| A-05 | Virada de ano: o jogador para em 31/12 da T1, 24:00, com o motivo "fechamento de temporada disponível na versão 0.4.0". Os processos anuais sem resultado (declínio GP-01, expiração de contratos, inflação, nova margem de teto, academia aos 24) existem no domínio e são testados em headless | — | Nada antecipado da 0.4.0; a evolução é verificável | O jogador não vê esses processos na 0.2.0 | Aprovar |
+| A-06 | Vencimentos às 00:00, na ordem: (1) receitas (patrocínio mensal; em 1/1 também patrocínio anual e transmissão); (2) folha; (3) mensalidades da academia; (4) manutenção; (5) parcelas do dia; (6) apuração de inadimplência; (7) decisão mensal da IA | Dia 1: entra o patrocínio, depois sai a folha, e só então se verifica falta de caixa | Receita do instante evita insolvência artificial; ordem fixa e determinística | Ordem nova | Aprovar |
+| A-07 | Folha e academia **vencidas** (pagas no dia 1 pelo mês anterior), proporcionais aos dias no primeiro e no último mês. Ao rescindir, paga-se na hora o proporcional trabalhado | Contratado em 15/04 00:00, salário de 10.000: em 1/05 paga 10.000 × 16/30 = **5.333,33** | Rescisão e expiração ficam limpas: a multa (GP-02) incide só sobre o tempo futuro, sem pagamento antecipado a devolver | Leitura de "salários no primeiro dia" (029B.21) como pagamento vencido; a alternativa é antecipado | Aprovar com confirmação expressa da leitura |
+| A-08 | Parcela do empréstimo no mesmo dia do mês da contratação, às 00:00; em mês mais curto, no último dia do mês | Contratado em 31/1: parcelas em 28/2, 31/3, 30/4, 31/5… | Período de juros sempre de um mês, sem pro rata | Datas variadas na previsão | Aprovar |
+| A-09 | Manutenção no dia 1, **adiantada**, pelo nível vigente às 00:00, mês cheio | Obra da sede concluída em 2/5: em 1/5 paga o nível antigo e em 1/6 o novo | Simples | Pequena diferença de um mês na troca de nível | Aprovar; alternativa: pro rata por dia |
+
+### B — Economia e finanças (V2-B03, V2-B04, V2-B06, V2-B10 patrocinadores)
+
+| ID | Proposta [P] | Exemplo | Vantagens | Desvantagens | Recomendação |
+| --- | --- | --- | --- | --- | --- |
+| B-01 | Catálogos v2 com os valores do DESIGN-001 (C1), depois da revisão e do merge do PR nº 44. Multa máxima de 65% gravada como dado inativo (GP-06), sem a escada intermediária | Acumulados das obrigatórias: NV1 1.400.000; NV3 5.075.000; NV5 10.850.000 (conferidos em centavos inteiros) | Um só catálogo; decisão mais recente | Depende do PR nº 44 | Aprovar |
+| B-02 | Arredondamento padrão de lançamentos [P]: ao centavo, meio afastado de zero, uma vez por lançamento, nunca em intermediários (mesma convenção da GP-03, sem alterar a GP-03) | 15.000 × 22/31 = 10.645,1612… → **10.645,16** | Uma convenção só no jogo | Generaliza uma regra que a GP-03 limitou à multa (por isso precisa de aprovação própria) | Aprovar |
+| B-03 | Parcela exata (racional com inteiro grande no núcleo) e arredondada; juros do mês = arredondar(saldo × 1%); a última parcela fecha o saldo | P = 1.000.000,00, n = 12: parcela 88.848,79. Mês 1: juros 10.000,00, amortização 78.848,79, saldo 921.151,21. Mês 2: juros 9.211,51. Última parcela: 88.848,76; saldo final 0 | Conservação exata, sem parâmetro novo | Exige um utilitário de inteiro grande | Aprovar |
+| B-04 | Inflação encadeada por temporada: v(k+1) = arredondar(v(k) × 103/100), só em ofertas novas, preços, salários de referência e teto | Teto F3000: 25.000.000 → 25.750.000 → 26.522.500 → 27.318.175 | Cabe em int64; desvio máximo de 3 centavos em 30 anos | Diferença mínima do valor exato | Aprovar |
+| B-05 | Ofertas de patrocínio na 0.2.0: em 1/1 da T1, duas ofertas por espaço vago; depois, uma por mês no dia 1 enquanto o espaço estiver vago, com no máximo três ofertas abertas por espaço. Validade até o último dia do mês da emissão | 7 espaços vagos em 1/1 → 14 ofertas | Fluxo previsível; só usa espaços aprovados | Quantidades novas | Aprovar ou ajustar as quantidades |
+| B-06 | Valor da oferta = referência do espaço na categoria × M(R), com M = 0,75 + 0,005R (029D.26). Sem fator de resultado (GP-06) e sem fator de meta ou de duração (sem número aprovado) | R = 10 → M = 0,80. Principal F3000: 3.000.000 × 0,80 = **2.400.000** por ano. Secundário: 600.000 × 0,80 = **480.000** | Só números aprovados | Variação comercial menor que a prevista no GDD §2 | Aprovar |
+| B-07 | Duração oferecida de 1 a 3 temporadas, equiprovável. O contrato começa no dia 1 do mês seguinte ao aceite. **Principal pago anualmente; secundários mensalmente** (valor anual ÷ 12). Na temporada corrente, o anual é proporcional aos meses restantes | Aceite em 20/1 → início em 1/2 → principal paga 2.400.000 × 11/12 = **2.200.000** em 1/2; o secundário paga 40.000 por mês | Simples e coerente com a 029A.11 | Faixa de 1 a 3 é escolha nova (o GDD admite de 1 a 5) | Aprovar; alternativa: 1 a 5 |
+| B-08 | Patrocinador de cada oferta sorteado entre os 60 do catálogo de conteúdo, sem repetir patrocinador já contratado pela mesma equipe | — | Variedade | Depende do catálogo de conteúdo (B-09) | Aprovar |
+| B-09 | Catálogo de conteúdo de 60 patrocinadores, produzido pelo responsável da 030.04 e aprovado, com id, nome fictício, país, setor econômico e cores | — | Cumpre a 030.03–030.05 | Trabalho de conteúdo | Aprovar o responsável e o prazo |
+| B-10 | Investidor: o da criação, sem troca nem renovação na 0.2.0 | — | A renovação é de fim de temporada | — | Aprovar |
+
+### C — Instalações e capacidades (V2-B03 na parte de instalações, V2-N03)
+
+| ID | Proposta [P] | Exemplo | Vantagens | Desvantagens | Recomendação |
+| --- | --- | --- | --- | --- | --- |
+| C-01 | Custos e mínimos conforme B-01 (DESIGN-001). Prazos de obra e manutenção = base × nível sem mudança | Sede NV1→NV2: 250.000 × 1,125 = **281.250**, 20 dias; a manutenção passa de 5.000 para 10.000 por mês | Mesmos números do design aprovado | Depende do PR nº 44 | Aprovar |
+| C-02 | A obra termina em início + prazo, na mesma hora; o nível novo vale a partir daí (o anterior segue operando até lá, 029B) | Início 3/3 10:00, 20 dias → 23/3 10:00 | Determinístico | — | Aprovar |
+| C-03 | Venda (60%) e cancelamento (50%) ficam visíveis e **bloqueados** com motivo na 0.2.0 | — | Evita gerar caixa sem o método aprovado | O jogador não desfaz uma obra | Aprovar |
+| C-04 | Capacidade de pessoas e jovens consultada sempre no nível vigente; como na 0.2.0 não há venda, ela nunca diminui | — | Elimina o caso de expulsão por redução | — | Aprovar |
+
+### D — Funcionários e salários (V2-B07 na parte de faixas, V2-B08 na parte de funcionários, V2-B09)
+
+| ID | Proposta [P] | Exemplo | Vantagens | Desvantagens | Recomendação |
+| --- | --- | --- | --- | --- | --- |
+| D-01 | Atributos de funcionário **adiados** para a especificação da 0.3.0 (T1); seção reservada e bloqueada na 0.2.0 | Tela: "atributos disponíveis na versão 0.3.0" | Não inventa atributos sem uso | GDD previsto de forma incompleta na 0.2.0 | Aprovar |
+| D-02 | Cinco faixas F1–F5 por função, com as intermediárias no ponto médio linear (029B.19) | Ver tabela abaixo | Leitura direta de "interpolar" | Interpretação a aprovar | Aprovar |
+| D-03 | Faixa do funcionário gerado, sorteada por categoria: Bronze F1 40%, F2 30%, F3 20%, F4 8%, F5 2%; Silver F1 15%, F2 30%, F3 30%, F4 18%, F5 7%; Gold F1 5%, F2 15%, F3 35%, F4 30%, F5 15% | — | Categorias superiores com profissionais melhores | Distribuição nova | Ajustar se necessário |
+| D-04 | Quadro inicial dos adversários: 50% das vagas das instalações obrigatórias de nível mínimo, arredondado para cima, distribuído entre as funções do departamento de cada instalação. Os centros de pesquisa só a partir do nível que a equipe tiver | Bronze (NV1): sede 4 vagas → 2; fábrica 3 → 2; garagem 6 → 3 | Custo inicial moderado, sem preencher tudo | Percentual novo | Ajustar se necessário |
+| D-05 | O jogador começa **sem** funcionários e sem pilotos e contrata na pré-temporada | — | Coerente com "contratar por setor" e com o DEV-006 | O primeiro uso exige mercado funcional (DEV-020 no caminho crítico do jogador) | Aprovar |
+
+**Salário mensal de referência [P nas colunas F2 e F4]** (dólares da temporada 1; F1, F3 e F5 = 029B):
+
+| Função | F1 | F2 [P] | F3 | F4 [P] | F5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Engenheiro | 4.000 | 7.000 | 10.000 | 17.500 | 25.000 |
+| Técnico de fabricação | 2.500 | 4.250 | 6.000 | 9.000 | 12.000 |
+| Mecânico | 2.500 | 4.250 | 6.000 | 9.000 | 12.000 |
+| Engenheiro de corrida | 5.000 | 8.500 | 12.000 | 21.000 | 30.000 |
+| Administrativo | 2.000 | 3.000 | 4.000 | 6.000 | 8.000 |
+| Comercial | 3.000 | 5.000 | 7.000 | 11.000 | 15.000 |
+| Desenvolvimento de pilotos | 3.000 | 5.500 | 8.000 | 13.000 | 18.000 |
+
+### E — Mercado e contratos (V2-B07 na parte de aceitação, V2-B08 na parte de mercado)
+
+| ID | Proposta [P] | Exemplo | Vantagens | Desvantagens | Recomendação |
+| --- | --- | --- | --- | --- | --- |
+| E-01 | Salário pedido = referência da faixa da pessoa (D-02 para funcionários; 029D para pilotos, reserva a 40%), com a inflação B-04 | Piloto "promessa" titular: pede 25.000 | Só tabelas | Mercado pouco elástico | Aprovar |
+| E-02 | Proposta: salário S, duração d de 1 a 5, papel (titular ou reserva para pilotos). Abaixo de 90% do pedido, recusa imediata | Pedido 25.000; oferta de 22.000 (88%) → recusada | Evita leilão para baixo | Limiar novo | Aprovar ou ajustar |
+| E-03 | Escore = 0,60 × min(S/pedido; 1,5) + 0,20 × (1 − \|d − d\*\|/4) + 0,20 × (R/100) + ε, com d\* = duração preferida da pessoa (de 1 a 5, sorteada na geração), R = reputação da equipe e ε uniforme em [−0,05; +0,05] por RNG determinístico. Aceita a proposta de maior escore se ele for ≥ 0,80 | S = pedido, d = d\*, R = 10 → 0,82 + ε: aceita em 70% dos sorteios. S = 1,1 × pedido → 0,88 + ε (aceita sempre). Duas propostas iguais de equipes com R = 10 e R = 50 → vence a de R = 50 (+0,08) | Cumpre a 031B.17 (a maior oferta não é garantida) e é determinístico por semente | Pesos e limiar novos | Aprovar ou ajustar os pesos |
+| E-04 | Resolução: 72 h depois da **primeira** proposta recebida pela pessoa, considerando todas as recebidas até ali. Evento obrigatório para o proponente (A-04) | Proposta do jogador em 5/1 09:00 → resposta em 8/1 09:00 | Cabe num turno; dá chance às concorrentes | Prazo novo | Aprovar |
+| E-05 | Pessoa de outra equipe: além da aceitação, o proponente paga à equipe atual a multa GP-02/GP-03 no ato | Salário de 10.000, contrato até 31/12, transferência em 16/10 12:00 → restam 2,5 meses → multa 25% × 25.000 = **6.250,00** | Mesma regra da rescisão | — | Aprovar (decorre de aprovadas) |
+| E-06 | O contrato começa no instante do aceite e termina em 31/12 da última temporada às 24:00. GP-04 é verificada no aceite, de forma atômica | — | Simples | — | Aprovar |
+| E-07 | Livres iniciais por categoria: pilotos = número de equipes da categoria (16/14/12); funcionários = 3 por função (21). Na virada de ano (só no domínio, A-05), a geração repõe os livres até esse tamanho | Bronze: 16 pilotos e 21 funcionários livres | Mercado vivo desde a pré-temporada | Quantidades novas | Ajustar se necessário |
+| E-08 | Exemplo de multa com fração (GP-02/GP-03): salário de 25.000, contrato até 31/12, rescisão em 10/2 00:00. Restam 19/28 de fevereiro + 10 meses = 10,6786 meses → base 266.964,2857… → multa 25% = 66.741,0714… → **66.741,07** | — | Mostra que A-01 basta para a GP-02 | — | Referência para o teste do DEV-021 |
+
+### F — Pilotos, academia e evolução (V2-B08 na parte de pilotos, V2-B12, V2-B13)
+
+| ID | Proposta [P] | Exemplo | Vantagens | Desvantagens | Recomendação |
+| --- | --- | --- | --- | --- | --- |
+| F-01 | Faixa do piloto como atributo de geração. Titulares por categoria: Bronze iniciante 40%, promessa 40%, experiente 20%; Silver promessa 30%, experiente 50%, elite 20%; Gold experiente 40%, elite 45%, excepcional 15%. Reserva: uma faixa abaixo da distribuição do titular | — | Evita limiares sobre os 16 atributos | Distribuição nova | Ajustar se necessário |
+| F-02 | Atributos gerados: centro da faixa (iniciante 45, promessa 55, experiente 65, elite 75, excepcional 85) + uniforme inteiro em [−10; +10] por atributo, limitado a 0–100 | Experiente: atributos entre 55 e 75 | Perfil variado por atributo, sem nota geral | Números novos | Ajustar se necessário |
+| F-03 | Idade: titular uniforme de 19 a 35; reserva de 18 a 30; jovem da academia, 16 ou 17 na geração | — | Faixa realista | Números novos | Aprovar |
+| F-04 | Potencial por atributo = mínimo(100; atual + uniforme inteiro em [0; G]), com G = 20 até 25 anos, 10 de 26 a 30, 3 acima de 30. A estimativa mostrada = potencial + uniforme em [−5; +5], limitada a 0–100 (029D.11) | Atual 60, idade 22 → potencial de 60 a 80; mostrado ±5 | Coerente com os tetos etários decrescentes (029D.09) | Números novos | Aprovar ou ajustar |
+| F-05 | Ganhos: nenhum na 0.2.0 (não há atividade de piloto); estrutura de tetos implementada e testada | — | Sem progresso de graça (AUD-GROK-004) | Pilotos estáticos na 0.2.0 | Aprovar |
+| F-06 | Declínio: a partir de 33 anos, no fechamento anual (domínio, A-05), sorteio independente equiprovável de 1, 2 ou 3 pontos em reflexos e em resistência física (GP-01), limitado a 0 | Piloto de 34 anos: reflexos −2, resistência −3 | Leitura mínima de "variação individual" | Distribuição nova | Aprovar |
+| F-07 | Aposentadoria desativada na 0.2.0 | — | Sem curva aprovada | — | Aprovar |
+| F-08 | Academia: 12 jovens disponíveis por ano, de 16 ou 17 anos, com atributos centrados em 30 ± 10 e G = 30. Mensalidade de 15.000 proporcional por dia (A-07). Preferência: enquanto financiado, só a equipe financiadora contrata; ao completar 24 anos, 30 dias de exclusividade para ela; transferência durante o financiamento só pagando 150% das mensalidades pagas (GP-05) | Entrada em 10/3: março = 15.000 × 22/31 = **10.645,16**. Com 5 meses pagos de 15.000, a compensação é 1,5 × 75.000 = **112.500** | Cumpre a 017.25 sem contratação obrigatória | Quantidades e janela novas; o crescimento juvenil fica para depois | Aprovar ou ajustar |
+
+### G — Inteligência artificial administrativa (V2-B10 na parte das equipes, V2-B11)
+
+| ID | Proposta [P] | Exemplo | Vantagens | Desvantagens | Recomendação |
+| --- | --- | --- | --- | --- | --- |
+| G-01 | "Estatístico" no GDD §8 vale só para resultados esportivos (0.4.0). As 41 equipes administram por decisão mensal nas três categorias, pelos mesmos comandos do jogador (Q01) | — | Uma só economia; custo baixo | Leitura do GDD a confirmar | Aprovar |
+| G-02 | Catálogo de conteúdo das 41 equipes (15 Bronze, 14 Silver e 12 Gold) produzido pelo responsável da 030.04 e aprovado: id, nome, país, cores, símbolo, perfil de IA e perfil de investidor | — | Cumpre a 030.03–030.10 | Trabalho de conteúdo | Aprovar o responsável |
+| G-03 | Perfis de investidor dos adversários: Bronze 3 de cada perfil; Silver conservador 2 e os demais 3; Gold 2/2/3/3/2 (conservador, moderado, competitivo, ambicioso, elite). Capital e meta da 029B.24. Os 15 investidores podem apoiar até 3 equipes cada, nunca duas na mesma categoria | 42 equipes / 15 investidores = 2,8 | Responde à pergunta dos "15 investidores" | Leitura nova | Aprovar ou ajustar |
+| G-04 | Perfis de IA, Bronze 15: formadora 3, comercial 3, equilibrada 3, inovadora 2, conservadora 2, agressiva 2. Silver e Gold com a mesma proporção, arredondada | — | Variedade de comportamento | Distribuição nova | Ajustar se necessário |
+| G-05 | Política mensal por prioridade: (1) cumprir obrigações e o mínimo de elenco 2 + 1; (2) manter uma reserva de caixa de N meses de custos fixos (folha + manutenção + parcelas), com N = conservadora 6, equilibrada, comercial e formadora 4, inovadora 3, agressiva 2; (3) com o excedente, a prioridade do perfil: formadora → academia (todas as vagas); comercial → espaços de patrocínio; inovadora → melhorias de centros e túnel; agressiva → pilotos de faixa maior; conservadora → nada; equilibrada → alterna. Funcionários até X% das vagas: agressiva 100, inovadora 80, equilibrada, comercial e formadora 70, conservadora 50 | Equipe conservadora com custos fixos de 200.000/mês e caixa de 1.000.000 (5 meses) → não gasta | Comportamentos distintos, todos dentro das regras | Muitos números novos | Aprovar a estrutura; ajustar números |
+| G-06 | Imperfeição: avaliação de valor com fator uniforme em [0,90; 1,10] por decisão (RNG próprio). Sem *rubberband* | — | Decisões não ótimas | Número novo | Aprovar |
+| G-07 | Recuperação: com um relógio de insolvência aberto, sem gastos opcionais, crédito só dentro dos 30%, rescisões permitidas. Sai quando não houver obrigação vencida e o caixa cobrir 1 mês de custos fixos. Sem capital gratuito (031A.10) | — | Nunca fale e nunca ganha dinheiro do nada | Critério de saída novo | Aprovar |
+| G-08 | Dia da decisão: dia 1, depois dos vencimentos (A-06, passo 7) | — | Decide com o caixa atualizado | — | Aprovar |
+
+### H — Persistência e migração (V2-B14)
+
+| ID | Proposta [P] | Exemplo | Vantagens | Desvantagens | Recomendação |
+| --- | --- | --- | --- | --- | --- |
+| H-01 | Migração M1 das carreiras da 0.1.0: preservar equipe, investidor, instalações, razão e data. Gerar o mundo de forma determinística | Carreira da 0.1.0 em 1/1 T1 → igual a uma carreira nova da 0.2.0 criada com o mesmo estado | Nada se perde (032B.13) | Exige geração como função pura | Aprovar |
+| H-02 | Fluxos de RNG separados: `world`, `market`, `ai`, `aging`, `academy`, `commercial`, cada um `pm48271-v1` semeado do RNG principal em ordem fixa, uma única vez na criação ou na migração. Estados salvos no snapshot | — | Reproduzível; um módulo não perturba o outro | Seis estados a mais no save | Aprovar |
+| H-03 | Orçamento de tamanho: a meta do 029F (≤ 50 MB para 30 temporadas, com 3 arquivos) dá cerca de 0,56 MB por arquivo por temporada. Proposta para a 0.2.0: arquivo principal ≤ 2 MB com as 42 equipes e as pessoas, medido no DEV-026 | — | Alvo verificável antes da 0.4.0 | O mundo inicial pesa mais que uma temporada média | Aprovar como meta provisória |
+| H-04 | Snapshot v3 com seções por módulo (DEV-011) e versão de formato incrementada. Save de versão futura recusado sem apagar (DEV-008) | — | Extensível | — | Aprovar |
+
+## 19. O que realmente impede cada entrega (revisão 3.0)
+
+Com a regra "valores [P] em catálogo" da §18, muitas decisões deixam de impedir o **início** da implementação: impedem só o **aceite**, porque o balanceamento é ajustável no catálogo. A tabela separa os dois casos.
+
+| DEV | Impede o início (estrutura) | Impede só o aceite (valores em catálogo) | Registro necessário (G0) |
+| --- | --- | --- | --- |
+| 011 | H-01, H-02, H-04 | — | D-CORE (I08) |
+| 012 | B-01 (fonte dos valores) | Todos os [P] que forem para o catálogo | PR nº 44 revisado |
+| 013 | A-01, A-03, A-04, A-05 | — | — |
+| 014 | B-02 | — | — |
+| 015 | B-05 a B-08, B-10 (estrutura das ofertas) | Quantidades de B-05 e B-07; B-09 (conteúdo) | I12 (criação) |
+| 016 | A-06, A-07, A-09 | — | — |
+| 017 | B-03, A-08 | — | — |
+| 018 | C-02, C-03 | C-01 (valores) | — |
+| 019 | D-01, D-05 | D-03, D-04 | — |
+| 020 | E-01, E-02, E-04, E-06 | E-03 (pesos), E-07 | — |
+| 021 | A-01, A-07, E-05 | — | — |
+| 022 | F-01, F-04 (estrutura) | Números de F-01 a F-04 | — |
+| 023 | F-08 (preferência) | Quantidades de F-08 | — |
+| 024 | F-05, F-06, F-07, A-05 | — | — |
+| 025 | G-01, G-05 (estrutura), G-07, G-08 | G-03, G-04, números de G-05, G-06; G-02 (conteúdo) | — |
+| 026 | H-01 a H-04 | H-03 (meta) | — |
+| 027–029 | Nada da §18 | Textos | PR nº 44 (visual), V2-N07 |
+| 030 | A-04, A-05 | — | R15 |
+
+## 20. Matriz de decisões para aprovação do criador
+
+Marque uma opção por linha. "Bloqueia" indica o primeiro ponto do caminho que fica parado sem a decisão.
+
+| # | Grupo | ID | Decisão (resumo da proposta [P]) | Bloqueia | Recomendação | Decisão do criador |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | — | G0 | Registrar as diretrizes de 08/12 (Android, núcleo, 49 circuitos, 3 ou 5 setores, seis telas, identidade, protocolo FEM) e os identificadores FEM-CCH, FEM-CCD, FEM-CDX, além dos do ChatGPT e do Grok | Especificação do DEV-011 | Registrar | ☐ Aprovar ☐ Ajustar ☐ Rejeitar |
+| 2 | A | A-01/A-02 | 365 dias sem bissexto; 1/1 T1 segunda-feira; semana contínua | DEV-013 | Aprovar | ☐ ☐ ☐ |
+| 3 | A | A-03 | Instante em ms int64 | DEV-013 | Aprovar | ☐ ☐ ☐ |
+| 4 | A | A-04 | Lista de eventos obrigatórios e informativos | DEV-013, 030 | Aprovar | ☐ ☐ ☐ |
+| 5 | A | A-05 | Jogador para em 31/12 T1; processos anuais só no domínio | DEV-013, 024 | Aprovar | ☐ ☐ ☐ |
+| 6 | A | A-06 | Ordem dos vencimentos às 00:00 | DEV-016 | Aprovar | ☐ ☐ ☐ |
+| 7 | A | A-07 | Folha e academia vencidas, proporcionais por dia | DEV-016, 021, 023 | Aprovar (confirma a leitura da 029B.21) | ☐ ☐ ☐ |
+| 8 | A | A-08/A-09 | Parcela no dia da contratação; manutenção no dia 1 pelo nível vigente | DEV-016, 017 | Aprovar | ☐ ☐ ☐ |
+| 9 | B | B-01 | Catálogo v2 com os valores do DESIGN-001, depois do PR nº 44 | DEV-012 | Aprovar | ☐ ☐ ☐ |
+| 10 | B | B-02 | Arredondamento padrão de lançamentos | DEV-014 | Aprovar | ☐ ☐ ☐ |
+| 11 | B | B-03 | Parcela exata; juros mensais arredondados; última fecha o saldo | DEV-017 | Aprovar | ☐ ☐ ☐ |
+| 12 | B | B-04 | Inflação encadeada | DEV-012 (dado), domínio | Aprovar | ☐ ☐ ☐ |
+| 13 | B | B-05 a B-08, B-10 | Ofertas de patrocínio: quantidades, valor = referência × M, duração 1–3, formas de pagamento, sorteio de patrocinador, investidor fixo | DEV-015 | Aprovar; ajustar quantidades | ☐ ☐ ☐ |
+| 14 | B | B-09 | Catálogo dos 60 patrocinadores (responsável da 030.04) | Aceite do DEV-015 | Aprovar | ☐ ☐ ☐ |
+| 15 | B | I12 | Ajustar a criação da 0.1.0 à elegibilidade do DESIGN-001: em correção própria ou no DEV-015 | DEV-015 | Correção própria antes do DEV-015 | ☐ ☐ ☐ |
+| 16 | C | C-01 a C-04 | Valores do DESIGN-001; término da obra; venda e cancelamento bloqueados; capacidade pelo nível vigente | DEV-018 | Aprovar | ☐ ☐ ☐ |
+| 17 | D | D-01 | Atributos de funcionário adiados para a 0.3.0 | DEV-019 | Aprovar | ☐ ☐ ☐ |
+| 18 | D | D-02 | Faixas F2 e F4 no ponto médio | DEV-019, 020 | Aprovar | ☐ ☐ ☐ |
+| 19 | D | D-03/D-04 | Distribuição de faixas; quadro inicial de 50% | Aceite do DEV-019 e do DEV-025 | Ajustar se necessário | ☐ ☐ ☐ |
+| 20 | D | D-05 | Jogador começa sem pessoas | DEV-019 | Aprovar | ☐ ☐ ☐ |
+| 21 | E | E-01/E-02 | Salário pedido = referência; recusa abaixo de 90% | DEV-020 | Aprovar | ☐ ☐ ☐ |
+| 22 | E | E-03 | Escore de aceitação (0,60/0,20/0,20; ruído ±0,05; limiar 0,80) | Aceite do DEV-020 | Aprovar; ajustar pesos | ☐ ☐ ☐ |
+| 23 | E | E-04 | Resposta em 72 h a partir da primeira proposta | DEV-020 | Aprovar | ☐ ☐ ☐ |
+| 24 | E | E-05/E-06 | Transferência paga a multa; início no aceite e fim em 31/12 | DEV-021 | Aprovar | ☐ ☐ ☐ |
+| 25 | E | E-07 | Livres iniciais: pilotos = equipes da categoria; 3 funcionários por função | Aceite do DEV-020 | Ajustar se necessário | ☐ ☐ ☐ |
+| 26 | F | F-01 a F-04 | Geração de pilotos: faixas, atributos, idades, potencial e estimativa | Aceite do DEV-022 | Aprovar; ajustar números | ☐ ☐ ☐ |
+| 27 | F | F-05 a F-07 | Sem ganhos; declínio 1–3 equiprovável; sem aposentadoria | DEV-024 | Aprovar | ☐ ☐ ☐ |
+| 28 | F | F-08 | Academia: 12 jovens por ano, preferência e janela de 30 dias | DEV-023 | Aprovar; ajustar quantidades | ☐ ☐ ☐ |
+| 29 | G | G-01, G-07, G-08 | IA mensal nas três categorias; recuperação; dia 1 | DEV-025 | Aprovar | ☐ ☐ ☐ |
+| 30 | G | G-02 | Catálogo das 41 equipes (responsável da 030.04) | Aceite do DEV-025 | Aprovar | ☐ ☐ ☐ |
+| 31 | G | G-03 a G-06 | Perfis de investidor e de IA; política por prioridade; imperfeição ±10% | Aceite do DEV-025 | Aprovar a estrutura; ajustar números | ☐ ☐ ☐ |
+| 32 | H | H-01 a H-04 | Migração M1; fluxos de RNG; meta de 2 MB; snapshot v3 | DEV-011, 026 | Aprovar | ☐ ☐ ☐ |
+
+**Ordem sugerida de aprovação:** linha 1 → linhas 2 a 12 e 32 (destravam as ondas 1 a 3) → linhas 13 a 25 → linhas 26 a 31. As linhas 19, 22, 25, 26 e 31 podem ser aprovadas "em estrutura" e ajustadas depois no catálogo, sem bloquear o código.
+
+## 21. Programação paralela: oportunidades (revisão 3.0)
+
+Complementa a §15 com o que pode começar **antes** de G0, só como especificação e testes de referência, sem código de produção:
+
+| Frente | Agora (Q07, documental) | Arquivos | Conflito |
+| --- | --- | --- | --- |
+| FEM-CCD | Especificações DEV-011 (estado, módulos, migração H-01/H-02) e DEV-013 (A-01 a A-05) | `docs/entregas/DEV-011.md`, `DEV-013.md` | Nenhum |
+| FEM-CDX | Especificações DEV-012 (catálogo v2), DEV-014 e DEV-017 (B-02, B-03), com **tabelas de oráculo** em documento: amortização, multa GP-02/03, inflação encadeada, conferidas por cálculo exato | `docs/entregas/DEV-012.md`, `DEV-014.md`, `DEV-017.md` | Nenhum |
+| Responsável da 030.04 (ChatGPT, por decisão existente) | Conteúdo: 41 equipes, 60 patrocinadores, bibliotecas de nomes (B-09, G-02) | Novo catálogo de conteúdo, em PR próprio | Nenhum com código |
+| FEM-CCD (linha 0.4.0, PR nº 61) | TEC-SETORES-VARIAVEIS segue em paralelo e não toca nenhum arquivo da 0.2.0 | `docs/tech/` | Nenhum |
+
+**Depois de G0**, as ondas da §15 continuam válidas. Duas oportunidades novas:
+- o DEV-015 (FEM-CDX) e o DEV-019 (FEM-CCD) podem começar juntos, porque D-05 (jogador sem pessoas) elimina a dependência entre criação e quadro;
+- o DEV-022 pode começar assim que a porta da pessoa do DEV-019 estiver congelada, sem esperar a implementação dele.
+
+## 22. 49 circuitos e setores variáveis (revisão 3.0)
+
+- O PR nº 61 (rev. 1.1, `cb19bf1`) registra a decisão do criador da branch `docs/setores-configuraveis` (`f167c75`, sem PR):
+  - 49 circuitos;
+  - **10 com três setores** (IDs 005, 007, 008, 009, 010, 013, 014, 018, 023, 049) e 39 com cinco;
+  - oval 049 Empire Speedway, 4,02 km, anti-horário, quatro curvas.
+- Isso resolve a I11 desta revisão: o PR nº 61 já trata o oval como 49º circuito.
+- A V2-N14 fica respondida pela mesma decisão, como dado da 0.4.0.
+- **Na 0.2.0, nada muda:**
+  - nenhum catálogo de circuitos;
+  - nenhum campo de setor;
+  - nenhuma tela esportiva;
+  - os eventos do calendário não conhecem pista (DEV-013);
+  - a experiência por circuito é indexada por ID (DEV-022);
+  - os saves não guardam circuito nem setor (o PR nº 61, TSV-D07, confirma que não há migração).
+- O registro normativo (DS-01 e DS-08 do PR nº 61) continua pendente e entra na linha 1 da matriz (G0).
+
 ## Anexo A — Propostas para V2-B01 a V2-B14
 
 **Nenhuma proposta abaixo foi adotada.** Cada uma traz opções, evidência e uma recomendação do executor para decisão do criador. Os números citados já são aprovados ou saem de conta verificável. Os únicos valores novos são os que a própria decisão precisa fixar, marcados como "a decidir".
@@ -1348,7 +1572,7 @@ O DESIGN-001 registra decisões expressas do criador, mas o PR nº 44 está aber
 
 **Recomendação:** M1.
 
-## Anexo B — Grupos de decisão para aprovação
+## Anexo B — Grupos de decisão para aprovação (substituído pela §20 na revisão 3.0)
 
 **Nada aqui é decisão aprovada.** Cada grupo pode ser aprovado como está, com ajuste ou rejeitado. A ordem sugerida segue o caminho crítico (§14.2).
 
