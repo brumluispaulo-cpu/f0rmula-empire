@@ -1,6 +1,16 @@
 # V020-PLAN — Plano técnico da versão 0.2.0 (Gestão e pessoas)
 
-Revisão 1.1 | 08/12/2026 | Tarefas V020-PLAN e V020-PLAN — Compatibilização, destinatário FEM-CCH (Claude Chat) | Base: `main` `1cff3aa`.
+Revisão 2.0 | 09/12/2026 | Tarefas V020-PLAN, V020-PLAN — Compatibilização e V020-PLAN — Revisão 2, destinatário FEM-CCH (Claude Chat) | Base: `main` `1cff3aa`.
+
+**Revisão 2.0.** Acrescenta:
+- dependências revisadas e caminho crítico (§14);
+- matriz de execução simultânea entre FEM-CCD (Claude Code) e FEM-CDX (Codex) (§15);
+- divergências entre o DESIGN-001 e as regras anteriores (§16);
+- conferência de preservação de Q01–Q07 e GP-01–GP-06 (§17);
+- propostas para todas as 14 decisões bloqueantes (Anexo A, de A.1 a A.14);
+- agrupamento das decisões para aprovação (Anexo B).
+
+Incorpora também o PR nº 61 (TEC-SETORES-VARIAVEIS, FEM-CCD), que trata os setores variáveis da 0.4.0. **Nenhuma proposta foi adotada.** Q01–Q07 e GP-01–GP-06 permanecem integralmente.
 
 **Revisão 1.1.** Compatibiliza o plano com as diretrizes aprovadas pelo criador e transmitidas no comando de 08/12/2026, 23h21. Elas ainda **não estão registradas** no repositório (I08). O impacto está na §13. As propostas para V2-B01 a V2-B05 estão no Anexo A e **não foram adotadas**. Nenhuma funcionalidade da 0.3.0 ou da 0.4.0 entra na 0.2.0.
 
@@ -94,7 +104,7 @@ Q01 acrescenta a administração das equipes adversárias, com as mesmas regras 
 4. **Catálogo é de um PR por vez.** `manifest.json`, `catalog_schema.gd` e `catalog_content_rules.gd` são compartilhados. DEV-012 cria o conjunto v2 inteiro. Mudança posterior de catálogo é entrega própria e sequencial.
 5. **Ordem de merge = ordem de dependência.** Os conflitos de uma linha nos registros são resolvidos por quem integra depois, mantendo todas as linhas.
 6. **A atribuição de frente é sugestão** (V2-N06). Pelo `AGENTS.md` do PR nº 46, o Codex faz implementação DEV só quando expressamente atribuída.
-7. **Destinatário obrigatório (revisão 1.1).** Cada comando de entrega desta tabela identifica o destinatário pelo identificador oficial da frente. Uma frente que não for o destinatário não executa. O único identificador conhecido neste documento é FEM-CCH (Claude Chat); os demais devem ser fixados pela coordenação e não são inventados aqui (§13.4).
+7. **Destinatário obrigatório (revisão 1.1).** Cada comando de entrega desta tabela identifica o destinatário pelo identificador oficial da frente. Uma frente que não for o destinatário não executa. Identificadores em uso nos PRs abertos: FEM-CCH (Claude Chat, este documento), FEM-CCD (Claude Code, PRs nº 58 e nº 61) e FEM-CDX (Codex, PR nº 59). Os identificadores do ChatGPT e do Grok não aparecem no repositório e não são inventados aqui; cabe à coordenação registrá-los (§13.4).
 
 ### 4.2 Mapa de arquivos por entrega
 
@@ -116,7 +126,7 @@ Q01 acrescenta a administração das equipes adversárias, com as mesmas regras 
 
 ### 4.3 Ondas
 
-| Onda | Claude Code (sugestão) | Codex (sugestão) | Condição |
+| Onda | FEM-CCD, Claude Code (sugestão) | FEM-CDX, Codex (sugestão) | Condição |
 | --- | --- | --- | --- |
 | 0 | Especificações DEV-011, 013, 018, 019 | Especificações DEV-012, 014, 015, 016, 017 | Q07. Só documentação. Especificações seguintes conforme as decisões da §7 |
 | 1 | DEV-011 base modular | DEV-012 catálogos v2 | G0, V2-B03 |
@@ -760,7 +770,7 @@ Formato de cada entrega:
 
 ### 7.1 Bloqueantes
 
-Impedem a especificação ou o aceite das entregas indicadas. O plano não escolhe nenhuma.
+Impedem a especificação ou o aceite das entregas indicadas. O plano não escolhe nenhuma. Propostas para todas, não adotadas: Anexo A. Grupos para aprovação: Anexo B.
 
 | ID | Decisão | Por que não dá para inferir | Bloqueia |
 | --- | --- | --- | --- |
@@ -810,6 +820,8 @@ Podem ser decididas durante as especificações ou depois. Enquanto isso, a regr
 | I07 | O estado já tem um razão financeiro (DEV-006) | DEV-014 adota e migra esse razão; não cria outro |
 | I08 | (Revisão 1.1) As diretrizes de 08/12/2026 só existem no comando ao FEM-CCH. Não há registro versionado no repositório | Registrar em documento de decisões auditado antes de especificações que dependam delas (§13.4) |
 | I09 | (Revisão 1.1) A diretriz "motor compatível com três e cinco setores" e a "pista 49 com três setores" contrariam: 014.08 e 022.02 (cinco setores em todos os circuitos); 014.03, 030.11, 030.14 e 030.15 (48 circuitos, fixados permanentemente); 017.19; 021.27; 022.33; 026.06; 029E.2.02; 032A.16; GDD-CONSOLIDADO §1, §7, §9 e §10; ARQUITETURA ("percurso 2D vetorial 5 setores"); e, no PR nº 44, DESIGN-001 ("Nenhuma refatoração para três setores"), DESIGN-004 REG-D01, DESIGN-006 (Race Engine) e AGENTS.md | Pela regra de precedência (decisão expressa mais recente), a diretriz prevalece depois de registrada. A revisão desses documentos é listada na §13.4 e fica fora deste PR. O PR nº 44 precisa ser revisto antes do merge |
+| I11 | (Revisão 2.0) O PR nº 61 (DS-03) pergunta "se haverá ovais e quantos **entre os 48**". A diretriz fixa 49 circuitos, com o oval como pista 49, ou seja, um circuito a mais e não um dos 48 | O PR nº 61 deve ser ajustado: a DS-03 passa a tratar só das regras do oval (vácuo, ar sujo, inclinação), sem reduzir os 48 existentes |
+| I12 | (Revisão 2.0) A criação de carreira da 0.1.0 (`career_catalog.gd`, `_initial_offers`) oferece os cinco perfis, inclusive ambicioso e elite, com reputação 10. O DESIGN-001 exige reputação 30 para o ambicioso e 50 para o elite | Se o DESIGN-001 for integrado, a criação precisa mudar. É código da 0.1.0 e não cabe no DEV-010 (APK já especificado). Proposta: correção própria antes do DEV-015, ou dentro dele com migração (decisão do grupo G2, Anexo B) |
 | I10 | (Revisão 1.1) A 030.15 proíbe criar pistas **durante a carreira**. A pista 49 entra no universo inicial, o que é compatível em substância, mas o texto fixa "os 48 circuitos iniciais" | Nova decisão que substitua "48" por "49" na 030.15 e na 014.03 |
 
 ## 9. Aceite da versão 0.2.0 e condições
@@ -891,8 +903,8 @@ Os laboratórios só informam invariantes e cenários de teste. Nenhum código, 
 | --- | --- | --- | --- |
 | D-PLAT | Desenvolvimento **exclusivo para Android** até o jogo completo, funcional e testado; Windows e Linux só depois | Aceite da release passa pelo APK e pelo aparelho (R15, V2-N09). Interfaces DEV-027 a 030 só para toque e paisagem, sem atalho de teclado, mouse, janela redimensionável ou preset de desktop. As metas do 029F (avançar três dias, salvar, carregar, RAM e tamanho de save) são medidas no aparelho. `export_presets.cfg` continua só com os presets Android | Build de desktop vira entrega posterior ao jogo completo. Precisa de linha própria no plano (§13.4), sem data |
 | D-CORE | Núcleo independente da plataforma | Regra e teste de arquitetura no DEV-011. Os testes headless continuam rodando fora do aparelho, o que comprova a independência. O binário Linux do Godot usado no CI e nas ferramentas é **ferramenta de teste**, não produto (interpretação a confirmar, §13.5, V2-N12) | Facilita os builds de desktop futuros sem refatorar o domínio |
-| D-SECT | Motor de corrida compatível com três e cinco setores por circuito | **Nenhum.** O motor e os circuitos são da 0.4.0. A 0.2.0 não cria nenhuma estrutura com tamanho de setor fixo (DEV-013, DEV-022) | Motor, catálogo de circuitos (número de setores por circuito), telemetria por setor, mapa 2D, análises e histórico ficam genéricos para 3 ou 5. Exige decisões que substituam 014.08, 022.02, 029E.2.02 e outras (I09) |
-| D-OVAL | Pista 49, oval inspirada em Indianápolis, "Empire Speedway", com três setores | **Nenhum.** Nenhum catálogo de circuitos entra na 0.2.0. A experiência por circuito do DEV-022 é indexada por ID, sem tamanho fixo | O catálogo de circuitos passa de 48 para 49. Decisões novas da 0.4.0: distância (o GDD admite exceções ao 305 km), clima, exigências dos três setores (029E.2.02 distribui 100 pontos por setor), uso em quais calendários (030.14), revisão quinquenal e originalidade e direitos do nome e do traçado (GDD §1) |
+| D-SECT | Circuitos com três ou cinco setores; motor compatível com ambos (revisão 2.0: a diretriz vale para qualquer circuito, não só o Empire Speedway) | **Nenhum.** O motor e os circuitos são da 0.4.0. A 0.2.0 não cria nenhuma estrutura com tamanho de setor fixo (DEV-013, DEV-022) | Motor, catálogo de circuitos (número de setores por circuito), telemetria por setor, mapa 2D, análises e histórico ficam genéricos para 3 ou 5. Exige decisões que substituam 014.08, 022.02, 029E.2.02 e outras (I09) |
+| D-OVAL | 49 circuitos; a pista 49 é um oval inspirado em Indianápolis, "Empire Speedway", com três setores | **Nenhum.** Nenhum catálogo de circuitos entra na 0.2.0. A experiência por circuito do DEV-022 é indexada por ID, sem tamanho fixo | O catálogo de circuitos passa de 48 para 49. Decisões novas da 0.4.0: distância (o GDD admite exceções ao 305 km), clima, exigências dos três setores (029E.2.02 distribui 100 pontos por setor), uso em quais calendários (030.14), revisão quinquenal e originalidade e direitos do nome e do traçado (GDD §1) |
 | D-UI6 | Interface esportiva em seis telas | **Nenhum.** A Competição continua bloqueada com motivo na 0.2.0 (DEV-030). Leitura técnica: correspondem às abas do DESIGN-001 item 24 (Mapa, Tempos, Dados, Estratégia, Acerto, Sessão), a confirmar | Especificação das telas de sessão e corrida na 0.4.0, inclusive para 3 setores no mapa e nos tempos |
 | D-ID | Identidade visual Formula Empire Manager | Os textos de marca nas telas novas seguem a grafia da PD-01 (sem acento). A divergência com o DESIGN-001 (com acento) continua aberta (V2-N08). A paleta e o tema já são os do DESIGN-002 | Ícone, splash e artes seguem a PD-05 do DEV-010 até haver recursos aprovados |
 | D-DEST | Identificação obrigatória do destinatário nos comandos às IAs | Regra 7 da §4.1. Cada especificação DEV e cada atribuição traz o destinatário | Vale para todas as frentes e versões. Exige registro nos documentos de coordenação (§13.4) |
@@ -954,6 +966,9 @@ Nenhum foi alterado neste PR.
 | PR nº 46: `AGENTS.md`, `docs/COORDENACAO-CHATGPT.md` e o modelo de atribuição do DESIGN-006 (PR nº 44) | Modelo de comando e atribuição | D-DEST: campo de destinatário e regra de não execução |
 | `CLAUDE.md` (decisão do criador) | Fluxo de trabalho | D-DEST, se a regra também valer para o Claude Code |
 | PR nº 53 (DEV-010) | Nada obrigatório | O DEV-010 já é Android-only. Só confirmar a grafia (I18) |
+| PR nº 61 (TEC-SETORES-VARIAVEIS) | DS-03 ("entre os 48") | Revisão 2.0, I11: o oval é a pista 49 |
+| `docs/REGISTRO-DE-DECISOES.md` | 030.01 ("manter Fórmula 1000 como nome do projeto"); 029A.05, 029B.06/13, 029B (percentuais de nível) e 029D.27, quando o DESIGN-001 for integrado | Marca comercial Formula Empire Manager (D-ID, PD-01) e as divergências da §16, registradas como decisões novas sem apagar o histórico |
+| Documentos de coordenação (`AGENTS.md`, `COORDENACAO-CHATGPT.md`) | Lista de identificadores | Registrar FEM-CCH, FEM-CCD e FEM-CDX, que já aparecem nos PRs nº 58, 59 e 61, e os identificadores do ChatGPT e do Grok, que faltam |
 
 ### 13.5 Pontos a confirmar (não bloqueiam a 0.2.0)
 
@@ -961,9 +976,117 @@ Nenhum foi alterado neste PR.
 | --- | --- | --- |
 | V2-N12 | O binário Linux do Godot no CI e nas ferramentas continua permitido sob D-PLAT | Sim, como ferramenta de teste e de build, sem distribuir produto Linux |
 | V2-N13 | As "seis telas" de D-UI6 são as abas do DESIGN-001 item 24 | Sim, a confirmar na especificação da 0.4.0 |
-| V2-N14 | Só o Empire Speedway tem três setores, ou outros circuitos podem ter | A diretriz cita só a pista 49; o catálogo da 0.4.0 aceita 3 ou 5 por circuito, sem escolher outros |
+| V2-N14 | Quais circuitos, além do Empire Speedway, têm três setores | Respondido em parte na revisão 2.0: a diretriz admite 3 ou 5 em qualquer circuito. O critério por circuito é a DS-02 do PR nº 61, decisão da 0.4.0 |
 
-## Anexo A — Propostas para V2-B01 a V2-B05
+## 14. Dependências revisadas (revisão 2.0)
+
+### 14.1 Tipos de dependência
+
+- **Dura:** precisa do código integrado (estado, razão, entidade).
+- **De interface:** basta a porta, o DTO ou o comando estar congelado na especificação auditada da entrega anterior. A implementação pode correr em paralelo, com dublês de teste.
+- **De decisão:** um bloqueio da §7.
+
+| DEV | Dura | De interface | De decisão (§7, Anexo A) | Muda se a proposta do Anexo A for aprovada |
+| --- | --- | --- | --- | --- |
+| 011 | G0 | — | V2-B14 (desenho da migração), registro das diretrizes (I08, regra D-CORE) | A.14: migração por geração determinística define o ponto de extensão de "completar mundo" |
+| 012 | G0 | — | V2-B03, V2-B04 (inflação) | A.3 C1: espera a revisão e o merge do PR nº 44 |
+| 013 | 011 | — | V2-B01, V2-B02 | A.1 e A.2: sem migração de data; o avanço do jogador para em 31/12 |
+| 014 | 011, 012 | Porta de tempo (011) | — | — |
+| 015 | 014 | 013 (pagamentos datados), 018 (custo mínimo) | V2-B03, V2-B06, V2-B10 | A.6: só ofertas de patrocínio na temporada 1; a renovação de investidor sai da 0.2.0. I12: ajuste da criação |
+| 016 | 013, 014 | — | V2-B05 | A.5: datas fixadas |
+| 017 | 016 | — | V2-B04, V2-B05 | A.4 L1: utilitário de inteiro grande no núcleo (dentro do DEV-017 ou do DEV-014) |
+| 018 | 014 | 013 | V2-B03 | — |
+| 019 | 011 | 018 (consulta de capacidade) | V2-B08, V2-B09 | A.9 opção recomendada: atributos de funcionário adiados, o que remove o bloqueio V2-B09 da 0.2.0 |
+| 020 | 019, 021 | 022 | V2-B07, V2-B08 | A.7 e A.8 |
+| 021 | 014, 016, 019 | — | V2-B01 | — |
+| 022 | 019 | — | V2-B08 | A.8 |
+| 023 | 021, 022 | 018, 016 | V2-B05, V2-B13 | A.13: sem crescimento juvenil na 0.2.0 |
+| 024 | 022 | 013 | V2-B02, V2-B09, V2-B12 | A.12: só declínio e limites. Com A.2, o declínio é testado no domínio |
+| 025 | 014–023 | 024 | V2-B06, B07, B08, B10, B11 | A.10 e A.11 |
+| 026 | 011–025 | — | V2-B14 | A.14 |
+| 027 | — | DTOs 014–018 | PR nº 44 (visual) | — |
+| 028 | — | DTOs 019, 021–024 | PR nº 44 | — |
+| 029 | — | DTOs 020, 021 | PR nº 44 | — |
+| 030 | Todas | — | V2-N09 | R15 (aparelho Android) |
+
+### 14.2 Caminho crítico
+
+G0 → DEV-011 → DEV-014 → DEV-016 → DEV-021 → DEV-020 → DEV-025 → DEV-026 → DEV-030.
+
+DEV-012 corre em paralelo com o DEV-011, mas entra no caminho crítico se a V2-B03 esperar o PR nº 44. Os grupos de decisão que mais encurtam o caminho são G1 (calendário e datas) e G2 (dinheiro e catálogos), porque destravam as ondas 1 a 3 (Anexo B).
+
+### 14.3 Efeito das diretrizes nas dependências
+
+- Nenhuma dependência nova entre entregas da 0.2.0.
+- Duas dependências documentais novas: o registro das diretrizes (I08) antes da especificação do DEV-011, e a revisão do PR nº 44 por D-SECT e D-ID antes do merge dele (condiciona A.3).
+- O PR nº 61 é da linha 0.4.0 (sequência S0–S9 dele) e não é dependência de nenhuma entrega da 0.2.0.
+
+## 15. Execução simultânea FEM-CCD (Claude Code) e FEM-CDX (Codex)
+
+**Regra:**
+- duas entregas correm ao mesmo tempo quando os arquivos de produção são disjuntos (§4.2) e a dependência entre elas é só de interface;
+- o único arquivo compartilhado aceito é a linha de registro de módulo do DEV-011, resolvida mantendo as duas linhas;
+- a atribuição abaixo é sugestão (V2-N06).
+
+| Onda | FEM-CCD | FEM-CDX | Arquivos compartilhados | Risco de conflito | Condição para correr junto |
+| --- | --- | --- | --- | --- | --- |
+| 0 (agora, Q07) | Especificações 011, 013, 018, 019 | Especificações 012, 014, 015, 016, 017 | Nenhum (arquivos novos em `docs/entregas/`) | Baixo | Grupos de decisão correspondentes aprovados (Anexo B) |
+| 1 | DEV-011 | DEV-012 | Nenhum, se o loader de catálogo ficar com o DEV-012 | Baixo | G0; A.3 decidida |
+| 2 | DEV-013 | DEV-014 | Linha de registro | Baixo | Porta de tempo congelada no DEV-011 |
+| 3 | DEV-018 | DEV-016 e depois DEV-017 | Linha de registro | Baixo | DEV-013 e DEV-014 integrados |
+| 4 | DEV-019 | DEV-015 | Linha de registro | Baixo | Consulta de capacidade do DEV-018 congelada |
+| 5 | DEV-022 | DEV-021 | `modules/people/` em subpastas distintas | Médio: pessoa base do DEV-019 | Porta da pessoa congelada e integrada |
+| 6 | DEV-020 | DEV-023 | Linha de registro | Médio: os dois usam contratos (DEV-021) | DEV-021 integrado |
+| 7 | DEV-024 | DEV-025 | Nenhum direto | Médio: a IA usa todos os comandos | DEV-015 a DEV-023 integrados |
+| 8 | DEV-026 | DEV-027 (UI Empresa) | `ui/navigation/app_router.gd` só no DEV-027 | Baixo | V2-N07 (localização por módulo) |
+| 9 | DEV-030 | DEV-028 e depois DEV-029 | `app_router.gd` e a composição, em sequência | Alto se em paralelo | As UIs integram uma por vez; DEV-030 por último |
+
+**Capacidade:** o FEM-CDX também atua como auditor (PR nº 59). Se a mesma frente auditar e implementar, a auditoria independente de cada DEV deve vir de outra frente (DESIGN-006, Coordenação).
+
+**Proibido em paralelo:**
+- duas entregas no snapshot ou no codec (só o DEV-011 e, depois, o DEV-026);
+- duas entregas no conjunto de catálogos;
+- qualquer entrega da 0.2.0 no motor, nos circuitos ou nas telas esportivas (PR nº 61 e 0.4.0).
+
+## 16. Divergências entre o DESIGN-001 e as regras anteriores
+
+O DESIGN-001 registra decisões expressas do criador, mas o PR nº 44 está aberto. A coluna "Efeito na 0.2.0" diz o que muda se ele for integrado como está.
+
+| Item do DESIGN-001 | Regra anterior | Natureza | Efeito na 0.2.0 |
+| --- | --- | --- | --- |
+| Nome comercial "Fórmula Empire Manager" (com acento) | 030.01: "manter Fórmula 1000 como nome do projeto". PD-01 (PR nº 55) e a diretriz D-ID: "Formula Empire Manager" (sem acento) | Divergência de grafia entre decisões do próprio criador | Telas novas usam a grafia da PD-01 e da D-ID, as mais recentes. O DESIGN-001 e o 030.01 precisam de alinhamento (V2-N08) |
+| Categorias F Bronze, F Silver e F Gold, com IDs preservados | 030.02 manda criar denominações fictícias | Cumpre a 030.02; não diverge | Só nomes visíveis (V2-N08) |
+| "Manter CINCO setores… Nenhuma refatoração para três setores" (também nos itens 13 e 24) | 014.08 e outros | Superado pela diretriz D-SECT (I09) | Nenhum na 0.2.0. O PR nº 44 precisa de revisão |
+| Multa máxima do investidor 65%, escada intermediária pendente | 029A.05: 6 ou mais posições abaixo = 50% | Divergência numérica | Dormente na 0.2.0 (GP-06). O catálogo v2 grava 65% como máximo só se A.3 C1 for aprovada, sem a escada (V2-N01) |
+| Bônus máximo 25%, reputação inicial 10 | 029A.06, 029D.24 | Igual | — |
+| Elegibilidade de perfil: ambicioso 30, elite 50; demais 0/10/10 como proposta | Sem limiar no GDD; a criação da 0.1.0 oferece os cinco com reputação 10 | Regra nova | I12: muda a criação (código da 0.1.0). Só 30 e 50 são decisão; 0/10/10 é proposta (V2-N11) |
+| Melhorias com custo incremental × 1,5 a partir do nível 2 (multiplicadores 1 a 7,5) | Percentuais do 029B e do catálogo v1 | Divergência numérica | V2-B03. Conferido: centavos inteiros e acumulados exatos (A.3) |
+| Mínimos obrigatórios 1/3/5 por categoria | 029B.06 e 029B.13: 1/2/3 | Divergência numérica | Na 0.2.0 só vale o mínimo de entrada (1, igual nos dois). Os demais são dado de promoção (0.4.0) |
+| Promoção exige P1 a P3 de construtores, cumulativo com ≥ 50 pontos, reserva, instalações, vaga e aceitação | 029D.27–29 e GDD §1: pontos ≥ 50 e requisitos, sem Top 3 | Requisito acrescentado | Só dado no catálogo (Q02) |
+| Símbolos e capacetes com cores independentes do carro; uniformes com as cores da equipe | GDD §1: identidade com cores, símbolo e pintura, sem detalhar capacete e uniforme | Detalhamento novo (REG-D07) | Nenhum na 0.2.0. É personalização (0.1.0 ou entrega futura) |
+| Biblioteca proposta: 10 formatos, 30 símbolos, 48 cores e 10 pinturas | Catálogo v1: 8 símbolos e 4 pinturas | Proposta, não decisão ("biblioteca proposta") | Nenhum. Não entra no catálogo v2 sem aprovação |
+| Q1/Q2/Q3 de 18/15/12 min, com grids Bronze 32/22/10, Silver 28/20/10, Gold 24/18/10 | GDD §7: Q1 32/28/24, Q2 22/20/18, Q3 10 | Mesma regra, reorganizada | 0.4.0 |
+| Dois treinos livres de 35 min | 021.02 | Igual | 0.4.0 |
+| Tutorial: 9 módulos e 36 lições "propostas" | Tutorial opcional (GDD §9) | Proposta | 0.4.0 |
+| Item 15: "Cinco espaços" na criação | — | Ambíguo (pode ser vagas de carreira ou perfis) | Pedir esclarecimento na revisão do PR nº 44; nenhum efeito na 0.2.0 |
+
+## 17. Preservação de Q01–Q07 e GP-01–GP-06
+
+| Decisão | Onde o plano a aplica | As propostas do Anexo A preservam? |
+| --- | --- | --- |
+| Q01 (mesmas regras para a IA) | DEV-025, R12 | Sim. A.10 e A.11 usam os mesmos comandos e catálogos; sem tabela própria da IA |
+| Q02 (promoção, rebaixamento e regulamento na 0.4.0) | DEV-012 (dados inativos), A.2 | Sim. A.2 bloqueia o jogador em 31/12 e não executa transição |
+| Q03 (sem reputação por resultado, sem resultado fictício) | DEV-014, DEV-015, R08 | Sim. A.6 omite o fator de resultado das ofertas |
+| Q04 (catálogos antes do código) | DEV-012 primeiro | Sim. A.3 apenas escolhe a fonte dos números |
+| Q05 + GP-02 (rescisão proporcional ao tempo restante) | DEV-021 | Sim. A.1 fornece a duração dos meses sem alterá-la |
+| GP-03 (arredondamento só da multa final) | DEV-021 | Sim. A.4 usa a mesma convenção em **outros** lançamentos, por proposta própria, e não altera a regra da multa |
+| Q06 + GP-01 (declínio em reflexos e resistência) | DEV-024 | Sim. A.12 só propõe como sortear 1 a 3 |
+| GP-04 (um contrato ativo por pessoa) | DEV-021, DEV-020 | Sim |
+| GP-05 (base dos 150% = mensalidades pagas) | DEV-023 | Sim. A.5 e A.13 não acrescentam nada à base |
+| GP-06 (resultados esportivos desativados) | DEV-014, 015, 022 | Sim |
+| Q07 (especificação antes da 0.1.0, código depois) | Onda 0 | Sim |
+
+## Anexo A — Propostas para V2-B01 a V2-B14
 
 **Nenhuma proposta abaixo foi adotada.** Cada uma traz opções, evidência e uma recomendação do executor para decisão do criador. Os números citados já são aprovados ou saem de conta verificável. Os únicos valores novos são os que a própria decisão precisa fixar, marcados como "a decidir".
 
@@ -1072,3 +1195,180 @@ Nenhum foi alterado neste PR.
 **Ordem no mesmo instante** (liga-se à V2-N05): proposta de **receitas antes de despesas**. A obrigação só "vence sem pagamento" (031A.07) depois de todas as receitas do instante terem entrado. Alternativa: ordem fixa por tipo de lançamento, independente de sinal.
 
 **Recomendação:** a tabela acima. Ela não cria nenhum valor monetário; só fixa datas e ordem, que precisam de aprovação expressa.
+
+### A.6 V2-B06 — Ofertas comerciais
+
+**Fatos:**
+- as ofertas são anuais ou mensais e variam com reputação, metas, duração e resultados (GDD §2, 029A.11);
+- multiplicador comercial M = 0,75 + 0,005R (029D.26);
+- valores de referência do principal e dos secundários por categoria (029A);
+- sete espaços, um contrato por espaço; 15 investidores (5 com perfil inicial); 60 patrocinadores;
+- inflação só em oferta nova;
+- GP-06 desativa o que depende de resultado;
+- com A.2 (B2), o jogador não chega à renovação na 0.2.0.
+
+| Opção | Descrição | Prós | Contras |
+| --- | --- | --- | --- |
+| O1 (recomendada) | Na 0.2.0, só ofertas de **patrocínio** para espaços vagos na temporada 1. Valor da oferta = referência do espaço na categoria × M(reputação), arredondado pela regra de A.4. O fator de resultado fica omitido (GP-06). O fator de meta e de duração, sem número aprovado, também fica omitido até decisão. Patrocinador sorteado do catálogo por fluxo próprio do RNG. Investidor: o da criação, sem troca nem renovação na 0.2.0 | Só usa números aprovados. A renovação e a troca de investidor saem da 0.2.0, porque ocorrem na virada de temporada | Restam **a decidir**: quantas ofertas por espaço vago, em que momentos (por exemplo, em 1º de janeiro e quando o espaço fica vago), duração oferecida (1 a 5) e se pagamento é anual ou mensal (sorteado ou pela regra do patrocinador) |
+| O2 | Fórmula completa com reputação, meta, duração e resultados | Cumpre o GDD inteiro | Exige 3 a 4 coeficientes novos; o fator de resultado contraria a GP-06 na 0.2.0 |
+| O3 | Ofertas fixas de catálogo (lista roteirizada) | Previsível | Conteúdo novo grande e pouco variável |
+
+**Recomendação:** O1. Os itens "a decidir" vão para a especificação do DEV-015, como parâmetros a aprovar.
+
+### A.7 V2-B07 — Mercado: salário pedido e aceitação
+
+**Fatos:**
+- três marcos salariais de funcionário por função e ordem de interpolar duas faixas intermediárias (029B.19);
+- cinco faixas de piloto, reserva a 40% (029D.03);
+- interpolar conforme os atributos e variar as ofertas (031B.16);
+- a pessoa escolhe por salário, duração e reputação, sem garantia da maior oferta (031B.17);
+- GP-04: um contrato ativo por pessoa.
+
+| Parte | Proposta recomendada | Fundamento | Alternativa |
+| --- | --- | --- | --- |
+| Faixa de piloto | A faixa (iniciante a excepcional) é **atributo de geração** da pessoa (A.8), não calculada dos 16 atributos | Não há limiares aprovados (AUD-GROK-004 P-C); evita criar fórmula sobre os atributos | Limiares sobre atributos, que precisam de números novos |
+| Faixas intermediárias de funcionário | Ponto médio linear entre marcos vizinhos (por exemplo, engenheiro: 4.000, 7.000, 10.000, 17.500 e 25.000 dólares) | É a leitura linear mais direta de "interpolar" do 029B.19. Mesmo assim, é **interpretação a aprovar** | Interpolação por atributo, que depende de V2-B09 |
+| Salário pedido | Referência da faixa da pessoa, com inflação conforme A.4 (F1) | Usa só tabela aprovada | Variação por mercado (031B.16), com coeficiente **a decidir** |
+| Aceitação | Escore com três pesos (salário em relação ao pedido, duração, reputação da equipe), mais um ruído determinístico limitado, para não garantir a maior. Decisão no dia de resolução das propostas | Atende literalmente a 031B.17 | Pesos, amplitude do ruído e dia de resolução **a decidir**. Alternativa sem ruído: escolha lexicográfica, que pode garantir a maior e contrariar a 031B.17 |
+
+**Recomendação:** as quatro partes acima. Os números marcados "a decidir" ficam como parâmetros da especificação do DEV-020, para aprovação.
+
+### A.8 V2-B08 — Geração de pessoas e mundo inicial
+
+**Fatos:**
+- 42 equipes, com 2 titulares e 1 reserva cada (126 pilotos sob contrato);
+- quadro de funcionários limitado pelas vagas;
+- idade mínima de 18 anos na categoria principal; academia de 16 a 23;
+- 16 atributos e potencial por atributo;
+- nomes de pilotos iniciais parecidos com os reais, mas fictícios (030.07);
+- bibliotecas de nomes por nacionalidade (030.09), com 32 países no catálogo v1;
+- histórico inicial resumido (030.10);
+- conteúdo delegado ao ChatGPT (030.04).
+
+| Parte | Proposta recomendada | A decidir |
+| --- | --- | --- |
+| Estrutura | Geração determinística por fluxo próprio do RNG a partir de modelos de geração em catálogo (DEV-012 ou um catálogo de conteúdo), sem números no código | Distribuições de idade, de atributo e de potencial, e a mistura de faixas por categoria |
+| Pilotos iniciais | As 41 equipes adversárias nascem com 2 + 1 contratados. O mercado inicial tem um conjunto de livres | Tamanho do conjunto de livres |
+| Equipe do jogador | Começa **sem** pilotos e funcionários e contrata no mercado na pré-temporada (janeiro e fevereiro, sem corridas). Coerente com "contratar por setor" e com nenhuma falsa conclusão na criação (DEV-006) | Confirmação do criador. Alternativa: elenco inicial gerado |
+| Funcionários iniciais dos adversários | Quadro inicial por perfil, dentro das vagas das instalações mínimas | Número por função e perfil |
+| Geração anual | Novos profissionais por ano | Quantidade anual. Na 0.2.0, com A.2, só exercida em teste de domínio |
+| Nomes | Bibliotecas por nacionalidade como conteúdo (030.09) produzidas pelo responsável da 030.04 e aprovadas | Conteúdo |
+
+### A.9 V2-B09 — Atributos dos funcionários
+
+**Fatos:**
+- o GDD §3 dá atributos de 0 a 100 a funcionários, por setor, com engenheiros generalistas ou especialistas;
+- a evolução vai para atributos ligados à atividade (018F.23);
+- **na 0.2.0 nenhum funcionário executa atividade**: engenharia é da 0.3.0 e operação esportiva da 0.4.0.
+
+| Opção | Descrição | Prós | Contras |
+| --- | --- | --- | --- |
+| T1 (recomendada) | A 0.2.0 guarda função, departamento, faixa (A.7) e uma seção de atributos **reservada e bloqueada**, definida na especificação de engenharia da 0.3.0, com migração. A interface mostra "atributos disponíveis na 0.3.0" | Nenhum atributo inventado sem uso. Salário e mercado funcionam pela faixa | O GDD prevê atributos; a 0.2.0 os mostra como bloqueados (regra não implementada bloqueada, plano) |
+| T2 | Lista definida agora, por exemplo uma competência por área das sete áreas de desenvolvimento aprovadas e uma por setor operacional | Pessoa completa já na 0.2.0 | Nomes e número de atributos novos, sem consumidor; alto risco de retrabalho na 0.3.0 |
+
+**Recomendação:** T1. Com ela, a V2-B09 deixa de bloquear o DEV-019 e o DEV-024 e passa a bloquear a 0.3.0.
+
+### A.10 V2-B10 — Conteúdo: 41 equipes e 60 patrocinadores
+
+**Fatos:**
+- quantidades fixadas no GDD §1;
+- nomes inspirados nos reais, com diferenciação suficiente (030.03), e países reais diversificados (030.05);
+- catálogo de nomes delegado ao ChatGPT (030.04);
+- **15 investidores para 42 equipes:** o GDD não diz se um investidor apoia várias equipes;
+- capital inicial por perfil e categoria aprovado (029B.24).
+
+| Parte | Proposta recomendada | A decidir |
+| --- | --- | --- |
+| Responsável | Entrega de conteúdo própria (catálogo de equipes e patrocinadores), feita pelo responsável da 030.04 e aprovada pelo criador, antes do DEV-015 e do DEV-025 | Destinatário da tarefa |
+| Investidor dos adversários | Cada equipe adversária recebe um dos **cinco perfis** aprovados. Capital e meta saem da tabela 029B.24 da sua categoria. A entidade investidora pode repetir entre equipes | Se um investidor pode apoiar várias equipes (leitura necessária de "15 investidores") e a distribuição de perfis por categoria |
+| Instalações iniciais | Exatamente os mínimos obrigatórios da categoria (conforme A.3). Opcionais por perfil | Opcionais por perfil |
+| Caixa inicial | Capital do perfil menos as instalações, pelo catálogo, sem número novo | — |
+| Perfil de IA | Um dos seis perfis do GDD §8 por equipe | Distribuição |
+
+### A.11 V2-B11 — IA administrativa
+
+**Fatos:**
+- decisão mensal e compromissos nas datas (031A.26);
+- recursos agregados e sem infinito (031A.27);
+- mesmas regras (Q01);
+- seis perfis (GDD §8);
+- recuperação supervisionada, sem falência (031A.10);
+- sem *rubberband* (GDD §1);
+- reação só a dados observáveis; decisões imperfeitas por competência (GDD §8);
+- o GDD §8 trata como estatísticos os resultados das categorias não jogadas.
+
+| Parte | Proposta recomendada | A decidir |
+| --- | --- | --- |
+| Categorias não jogadas (I03) | "Estatístico" vale para **resultados esportivos** (0.4.0). A administração econômica das 41 equipes usa os mesmos comandos mensais em todas as categorias, com estado agregado (031A.27). Custo baixo, porque é mensal | Confirmação desta leitura |
+| Política | Regras por prioridade, uma tabela por perfil, executadas pelos comandos públicos dos módulos (por exemplo: a formadora prioriza academia; a comercial, espaços de patrocínio; a conservadora, reserva de caixa) | Ordem de prioridade e limiares de cada perfil |
+| Dia da decisão | Dia 1, depois dos lançamentos do dia (ordem de A.5) | Confirmação |
+| Imperfeição | Ruído determinístico limitado por competência | Amplitude |
+| Recuperação | Com relógio de insolvência aberto, a equipe entra em modo de recuperação: suspende gastos opcionais e usa só ações permitidas pelas regras (crédito dentro dos 30%, rescisões com multa). Sem capital gratuito | Critério de saída do modo |
+
+### A.12 V2-B12 — Evolução, declínio e aposentadoria
+
+**Fatos:**
+- ganho por atividade, até o teto por idade e o potencial (029D.09–10, 031B.15), menor perto do potencial (031B.02);
+- declínio de 1 a 3 a partir dos 33 anos em reflexos e resistência física (GP-01);
+- aposentadoria com probabilidade crescente desde os 35 (029D.14);
+- **na 0.2.0 não existe atividade de piloto** (sessões e testes são 0.4.0; treino de jovens, A.13).
+
+| Parte | Proposta recomendada | Alternativa |
+| --- | --- | --- |
+| Ganhos | Não há ganho na 0.2.0, por falta de atividade. A estrutura de limites anuais e de potencial é implementada e testada | Atividade genérica de treino, que pede parâmetros novos |
+| Declínio | Sorteio independente de 1, 2 ou 3 pontos, equiprováveis, por atributo elegível, por piloto com 33 anos ou mais, no fechamento anual, por fluxo próprio do RNG. Limitado a 0. **É proposta de distribuição a aprovar** | Um único sorteio por piloto aplicado aos dois atributos |
+| Aposentadoria | Desativada na 0.2.0, sem curva; nenhum piloto se aposenta. Com A.2 não há virada de ano no jogo | Curva **a decidir** na especificação da 0.4.0 |
+| Funcionários | Adiado com A.9 (T1) | — |
+
+### A.13 V2-B13 — Academia
+
+**Fatos:**
+- 16 a 23 anos, até um por nível do centro e no máximo quatro, 15.000 por mês, até três atributos prioritários;
+- fim do financiamento aos 24 anos; 150% das mensalidades pagas (GP-05);
+- prioridade de contratação (017.25);
+- categorias juvenis estatísticas.
+
+| Parte | Proposta recomendada | Alternativa |
+| --- | --- | --- |
+| Prioridade de contratação | Direito de preferência: enquanto financiado, e ao completar 18 anos ou chegar aos 24, o jovem só considera propostas da equipe financiadora durante uma janela; outra equipe só o contrata pagando os 150% | Contratação automática pela financiadora (pode contrariar a 031B.17); tamanho da janela **a decidir** |
+| Evolução juvenil | Sem crescimento de atributos na 0.2.0 (resultados juvenis estatísticos, como em A.12). As prioridades são guardadas | Fórmula juvenil, que pede parâmetros novos |
+| Mensalidade | Conforme A.5 (dia 1, proporcional na entrada e na saída) | — |
+
+### A.14 V2-B14 — Carreiras da 0.1.0
+
+**Fatos:**
+- a 032B.13 exige migração testada ou aviso, sem apagar;
+- as carreiras da 0.1.0 estão em `setup_pending` ou em `team_created`, em 1º de janeiro da temporada 1, sem tempo transcorrido (não há avanço na 0.1.0);
+- o RNG está salvo no snapshot.
+
+| Opção | Descrição | Prós | Contras |
+| --- | --- | --- | --- |
+| M1 (recomendada) | Migrar: preservar equipe, investidor, instalações, razão e data (com A.1 não há mudança de data). Gerar o mundo (A.8, A.10) por fluxo de RNG derivado de forma determinística do estado salvo, de modo que o resultado seja idêntico ao de uma carreira nova da 0.2.0 no mesmo ponto | Nada se perde; carreira equivalente a uma nova. Testável por comparação com a geração de carreira nova | Exige que a geração do mundo seja função pura do estado e do fluxo de RNG (exigência do DEV-011) |
+| M2 | Recusar com aviso, sem apagar | Simples | O jogador perde a carreira na prática; vai contra a preferência por migração da 032B.13 |
+
+**Recomendação:** M1.
+
+## Anexo B — Grupos de decisão para aprovação
+
+**Nada aqui é decisão aprovada.** Cada grupo pode ser aprovado como está, com ajuste ou rejeitado. A ordem sugerida segue o caminho crítico (§14.2).
+
+| Grupo | Decisões | Recomendações do executor | O que destrava | Ordem sugerida |
+| --- | --- | --- | --- | --- |
+| G0, registro (sem escolha de produto) | I08 (registrar as diretrizes de 08/12), I09–I11 (setores e 49 circuitos nos documentos normativos e nos PRs nº 44 e 61), identificadores das IAs | Registrar | Especificação do DEV-011 (regra D-CORE); merge do PR nº 44 | 1º |
+| G1, tempo | V2-B01, V2-B02, V2-B05 e V2-N05 (ordem no instante) | A1 com o dia da semana de 1º/1 **a decidir**; B2; tabela A.5 com "receitas antes de despesas" | DEV-013, 016, 021, 023 e 024 | 2º |
+| G2, dinheiro e catálogos | V2-B03, V2-B04, I12 | C1 (depois do PR nº 44); L1 e F1; ajuste da criação numa correção própria ou no DEV-015 | DEV-012, 014, 017 e 018 | 2º, junto com G1 |
+| G3, comercial | V2-B06 e V2-B10 (patrocinadores) | O1; entrega de conteúdo pela 030.04 | DEV-015 | 3º |
+| G4, pessoas e mercado | V2-B07, V2-B08, V2-B09 | A.7; A.8, inclusive o jogador começando sem pessoas; T1 | DEV-019 a 022 | 3º |
+| G5, evolução e academia | V2-B12, V2-B13 | A.12 (só declínio, sorteio 1–3 equiprovável); A.13 | DEV-023 e 024 | 4º |
+| G6, mundo e IA | V2-B10 (equipes), V2-B11 | A.10; A.11 | DEV-025 | 4º |
+| G7, persistência | V2-B14 | M1 | DEV-011 (desenho) e DEV-026 | Junto com G1, porque o DEV-011 vem primeiro |
+| G8, não bloqueantes | V2-N01 a V2-N14 | Conforme a §7.2 e a §13.5 | Refinamentos | A qualquer tempo |
+
+**Parâmetros "a decidir"** que as propostas deixam abertos, consolidados para não serem inventados:
+- dia da semana de 1º de janeiro da temporada 1 (A.1);
+- ofertas por espaço vago, momentos, duração e forma de pagamento (A.6);
+- pesos, ruído e dia de resolução das propostas (A.7);
+- distribuições de geração, tamanho do conjunto de livres, quadro inicial e geração anual (A.8);
+- distribuição de perfis, regra dos 15 investidores e opcionais por perfil (A.10);
+- prioridades, limiares, ruído e critério de saída da recuperação da IA (A.11);
+- janela de preferência da academia (A.13).
