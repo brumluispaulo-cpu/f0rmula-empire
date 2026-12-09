@@ -1,0 +1,10 @@
+# TEC-ANDROID-READY rev. 1.1 — repetição de tools/android/tests/test_android_tools.sh (parte 1, simulada) em 2026-12-09, commit 420e7d6
+# A parte 2 exige APK real (F1000_ANDROID_INTEGRATION=1) e não foi executada, por restrição da tarefa.
+
+[android-tests] parte 2 (integração com SDK real) PULADA: defina F1000_ANDROID_INTEGRATION=1
+[android-tests] RESUMO: 35 casos, 348 verificações, 348 aprovadas, 0 falhas
+[android-tests] RESULTADO: SUCESSO
+exit=0
+
+# casos executados:
+35
