@@ -1,0 +1,324 @@
+{
+ "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+ "checks": [
+  {
+   "category": "bronze",
+   "check": "orientation",
+   "expected": true,
+   "pass": true,
+   "pixels": [
+    385,
+    393,
+    332
+   ],
+   "readable": true,
+   "uncorrected": false,
+   "zone": "left.number"
+  },
+  {
+   "category": "bronze",
+   "check": "orientation",
+   "expected": true,
+   "pass": true,
+   "pixels": [
+    63,
+    63,
+    36
+   ],
+   "readable": true,
+   "uncorrected": false,
+   "zone": "top.number"
+  },
+  {
+   "category": "bronze",
+   "check": "orientation",
+   "expected": true,
+   "pass": true,
+   "pixels": [
+    396,
+    389,
+    332
+   ],
+   "readable": true,
+   "uncorrected": false,
+   "zone": "right.number"
+  },
+  {
+   "category": "bronze",
+   "check": "orientation",
+   "expected": false,
+   "pass": true,
+   "pixels": [
+    389,
+    396,
+    332
+   ],
+   "readable": false,
+   "uncorrected": true,
+   "zone": "right.number"
+  },
+  {
+   "category": "silver",
+   "check": "orientation",
+   "expected": true,
+   "pass": true,
+   "pixels": [
+    357,
+    377,
+    298
+   ],
+   "readable": true,
+   "uncorrected": false,
+   "zone": "left.number"
+  },
+  {
+   "category": "silver",
+   "check": "orientation",
+   "expected": true,
+   "pass": true,
+   "pixels": [
+    70,
+    70,
+    40
+   ],
+   "readable": true,
+   "uncorrected": false,
+   "zone": "top.number"
+  },
+  {
+   "category": "silver",
+   "check": "orientation",
+   "expected": true,
+   "pass": true,
+   "pixels": [
+    379,
+    361,
+    298
+   ],
+   "readable": true,
+   "uncorrected": false,
+   "zone": "right.number"
+  },
+  {
+   "category": "silver",
+   "check": "orientation",
+   "expected": false,
+   "pass": true,
+   "pixels": [
+    361,
+    379,
+    298
+   ],
+   "readable": false,
+   "uncorrected": true,
+   "zone": "right.number"
+  },
+  {
+   "category": "gold",
+   "check": "orientation",
+   "expected": true,
+   "pass": true,
+   "pixels": [
+    397,
+    364,
+    270
+   ],
+   "readable": true,
+   "uncorrected": false,
+   "zone": "left.number"
+  },
+  {
+   "category": "gold",
+   "check": "orientation",
+   "expected": true,
+   "pass": true,
+   "pixels": [
+    59,
+    58,
+    36
+   ],
+   "readable": true,
+   "uncorrected": false,
+   "zone": "top.number"
+  },
+  {
+   "category": "gold",
+   "check": "orientation",
+   "expected": true,
+   "pass": true,
+   "pixels": [
+    367,
+    399,
+    273
+   ],
+   "readable": true,
+   "uncorrected": false,
+   "zone": "right.number"
+  },
+  {
+   "category": "gold",
+   "check": "orientation",
+   "expected": false,
+   "pass": true,
+   "pixels": [
+    399,
+    367,
+    273
+   ],
+   "readable": false,
+   "uncorrected": true,
+   "zone": "right.number"
+  },
+  {
+   "category": "bronze",
+   "check": "modular_vs_merged",
+   "frac_over_4": 0.0000887345679012346,
+   "max": 42.0000050961971,
+   "mean": 0.00298611119768692,
+   "pass": true
+  },
+  {
+   "category": "silver",
+   "check": "modular_vs_merged",
+   "frac_over_4": 0.000121527777777778,
+   "max": 55.0000043213367,
+   "mean": 0.00433063292382738,
+   "pass": true
+  },
+  {
+   "category": "gold",
+   "check": "modular_vs_merged",
+   "frac_over_4": 0.000154320987654321,
+   "max": 45.0000049173832,
+   "mean": 0.00486689819843849,
+   "pass": true
+  },
+  {
+   "category": "bronze",
+   "check": "finishes",
+   "pass": true,
+   "stats": {
+    "brilhante": {
+     "mean": 0.539231542800173,
+     "p995": 1.0,
+     "pixels": 22487
+    },
+    "fosco": {
+     "mean": 0.493022805583146,
+     "p995": 0.922836083030701,
+     "pixels": 22487
+    },
+    "metalico": {
+     "mean": 0.289900240821324,
+     "p995": 0.740441584098339,
+     "pixels": 22487
+    }
+   }
+  },
+  {
+   "category": "silver",
+   "check": "finishes",
+   "pass": true,
+   "stats": {
+    "brilhante": {
+     "mean": 0.522712830500967,
+     "p995": 1.0,
+     "pixels": 20681
+    },
+    "fosco": {
+     "mean": 0.477094555639626,
+     "p995": 0.920031377315521,
+     "pixels": 20681
+    },
+    "metalico": {
+     "mean": 0.286391117629286,
+     "p995": 0.744095701527596,
+     "pixels": 20681
+    }
+   }
+  },
+  {
+   "category": "gold",
+   "check": "finishes",
+   "pass": true,
+   "stats": {
+    "brilhante": {
+     "mean": 0.524938104771281,
+     "p995": 1.0,
+     "pixels": 19426
+    },
+    "fosco": {
+     "mean": 0.47480162023968,
+     "p995": 0.923669808471203,
+     "pixels": 19426
+    },
+    "metalico": {
+     "mean": 0.298002485715662,
+     "p995": 0.74381256428957,
+     "pixels": 19426
+    }
+   }
+  },
+  {
+   "category": "bronze",
+   "check": "visible_zone_coverage",
+   "coverage": {
+    "left.number": 0.813,
+    "left.sponsor_main": 0.882,
+    "left.sponsor_nose": 0.987,
+    "left.team_symbol": 0.0,
+    "left.team_symbol_proposta_lab": 0.924,
+    "right.number": 0.811,
+    "right.sponsor_main": 0.882,
+    "right.sponsor_nose": 0.987,
+    "right.team_symbol": 0.0,
+    "right.team_symbol_proposta_lab": 0.913,
+    "top.number": 1.008,
+    "top.sponsor_main": 0.438,
+    "top.team_symbol": 0.841
+   },
+   "pass": true
+  },
+  {
+   "category": "silver",
+   "check": "visible_zone_coverage",
+   "coverage": {
+    "left.number": 0.832,
+    "left.sponsor_main": 0.992,
+    "left.sponsor_nose": 0.692,
+    "left.team_symbol": 0.0,
+    "left.team_symbol_proposta_lab": 0.944,
+    "right.number": 0.83,
+    "right.sponsor_main": 0.992,
+    "right.sponsor_nose": 0.693,
+    "right.team_symbol": 0.0,
+    "right.team_symbol_proposta_lab": 0.916,
+    "top.number": 0.968,
+    "top.sponsor_main": 0.384,
+    "top.team_symbol": 0.861
+   },
+   "pass": true
+  },
+  {
+   "category": "gold",
+   "check": "visible_zone_coverage",
+   "coverage": {
+    "left.number": 0.842,
+    "left.sponsor_main": 1.003,
+    "left.sponsor_nose": 0.711,
+    "left.team_symbol": 0.0,
+    "left.team_symbol_proposta_lab": 0.946,
+    "right.number": 0.84,
+    "right.sponsor_main": 1.003,
+    "right.sponsor_nose": 0.712,
+    "right.team_symbol": 0.0,
+    "right.team_symbol_proposta_lab": 0.923,
+    "top.number": 0.848,
+    "top.sponsor_main": 0.376,
+    "top.team_symbol": 0.816
+   },
+   "pass": true
+  }
+ ],
+ "renderer": "gl_compatibility"
+}

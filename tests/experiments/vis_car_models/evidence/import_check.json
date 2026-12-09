@@ -1,0 +1,318 @@
+[
+ {
+  "direct": {
+   "lod_levels_per_surface": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "materials": [
+    "car_accent",
+    "car_livery",
+    "car_trim"
+   ],
+   "surfaces": 20,
+   "tris": 2588,
+   "tris_lowest_lod": 2588
+  },
+  "file": "empire_bronze_lab_modular",
+  "import_file": true,
+  "imported": {
+   "lod_levels_per_surface": [
+    2,
+    2,
+    2,
+    2,
+    0,
+    0,
+    3,
+    0,
+    3,
+    1,
+    0,
+    2,
+    2,
+    0,
+    2,
+    0,
+    3,
+    1,
+    2,
+    0
+   ],
+   "materials": [
+    "car_accent",
+    "car_livery",
+    "car_trim"
+   ],
+   "surfaces": 20,
+   "tris": 2588,
+   "tris_lowest_lod": 836
+  },
+  "same": true
+ },
+ {
+  "direct": {
+   "lod_levels_per_surface": [
+    0,
+    0,
+    0
+   ],
+   "materials": [
+    "car_accent",
+    "car_livery",
+    "car_trim"
+   ],
+   "surfaces": 3,
+   "tris": 2588,
+   "tris_lowest_lod": 2588
+  },
+  "file": "empire_bronze_lab_merged",
+  "import_file": true,
+  "imported": {
+   "lod_levels_per_surface": [
+    4,
+    4,
+    1
+   ],
+   "materials": [
+    "car_accent",
+    "car_livery",
+    "car_trim"
+   ],
+   "surfaces": 3,
+   "tris": 2588,
+   "tris_lowest_lod": 90
+  },
+  "same": true
+ },
+ {
+  "direct": {
+   "lod_levels_per_surface": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "materials": [
+    "car_accent",
+    "car_livery",
+    "car_trim"
+   ],
+   "surfaces": 21,
+   "tris": 3250,
+   "tris_lowest_lod": 3250
+  },
+  "file": "empire_silver_lab_modular",
+  "import_file": true,
+  "imported": {
+   "lod_levels_per_surface": [
+    2,
+    2,
+    2,
+    2,
+    0,
+    0,
+    2,
+    1,
+    0,
+    3,
+    1,
+    0,
+    2,
+    3,
+    0,
+    2,
+    0,
+    4,
+    1,
+    3,
+    0
+   ],
+   "materials": [
+    "car_accent",
+    "car_livery",
+    "car_trim"
+   ],
+   "surfaces": 21,
+   "tris": 3250,
+   "tris_lowest_lod": 958
+  },
+  "same": true
+ },
+ {
+  "direct": {
+   "lod_levels_per_surface": [
+    0,
+    0,
+    0
+   ],
+   "materials": [
+    "car_accent",
+    "car_livery",
+    "car_trim"
+   ],
+   "surfaces": 3,
+   "tris": 3250,
+   "tris_lowest_lod": 3250
+  },
+  "file": "empire_silver_lab_merged",
+  "import_file": true,
+  "imported": {
+   "lod_levels_per_surface": [
+    4,
+    4,
+    2
+   ],
+   "materials": [
+    "car_accent",
+    "car_livery",
+    "car_trim"
+   ],
+   "surfaces": 3,
+   "tris": 3250,
+   "tris_lowest_lod": 120
+  },
+  "same": true
+ },
+ {
+  "direct": {
+   "lod_levels_per_surface": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "materials": [
+    "car_accent",
+    "car_livery",
+    "car_trim"
+   ],
+   "surfaces": 21,
+   "tris": 3878,
+   "tris_lowest_lod": 3878
+  },
+  "file": "empire_gold_lab_modular",
+  "import_file": true,
+  "imported": {
+   "lod_levels_per_surface": [
+    2,
+    2,
+    2,
+    2,
+    0,
+    1,
+    2,
+    1,
+    1,
+    3,
+    2,
+    1,
+    2,
+    2,
+    0,
+    2,
+    0,
+    3,
+    1,
+    3,
+    0
+   ],
+   "materials": [
+    "car_accent",
+    "car_livery",
+    "car_trim"
+   ],
+   "surfaces": 21,
+   "tris": 3878,
+   "tris_lowest_lod": 1088
+  },
+  "same": true
+ },
+ {
+  "direct": {
+   "lod_levels_per_surface": [
+    0,
+    0,
+    0
+   ],
+   "materials": [
+    "car_accent",
+    "car_livery",
+    "car_trim"
+   ],
+   "surfaces": 3,
+   "tris": 3878,
+   "tris_lowest_lod": 3878
+  },
+  "file": "empire_gold_lab_merged",
+  "import_file": true,
+  "imported": {
+   "lod_levels_per_surface": [
+    3,
+    4,
+    2
+   ],
+   "materials": [
+    "car_accent",
+    "car_livery",
+    "car_trim"
+   ],
+   "surfaces": 3,
+   "tris": 3878,
+   "tris_lowest_lod": 138
+  },
+  "same": true
+ }
+]
