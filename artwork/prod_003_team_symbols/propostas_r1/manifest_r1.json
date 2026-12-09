@@ -1,0 +1,1055 @@
+{
+  "schemaVersion": 1,
+  "delivery": "PROD-003 R1",
+  "status": "proposta_nao_aprovada",
+  "note": "Propostas separadas dos símbolos oficiais. Os arquivos oficiais e o manifest.json da PROD-003 não foram alterados.",
+  "idFormat": "team_symbol:NN_chave@r1s|r1a|r1b|r1c (s = simplificada; a, b, c = alternativas)",
+  "canvas": {
+    "viewBox": [
+      0,
+      0,
+      1024,
+      1024
+    ],
+    "contentMaxSide": 860
+  },
+  "maskEncoding": {
+    "R": "primary",
+    "G": "secondary",
+    "B": "não usado",
+    "A": "alfa"
+  },
+  "familiesProposal": {
+    "status": "proposta_nao_adotada",
+    "families": {
+      "animals": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        24
+      ],
+      "speed": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        16
+      ],
+      "heraldic": [
+        19,
+        20,
+        21,
+        22,
+        23,
+        30
+      ],
+      "geometric": [
+        13,
+        14,
+        15,
+        17,
+        18,
+        28
+      ],
+      "technological": [
+        25,
+        26,
+        27,
+        29
+      ]
+    }
+  },
+  "items": [
+    {
+      "proposalId": "team_symbol:03_wolf@r1s",
+      "replacesOfficialId": "team_symbol:03_wolf",
+      "kind": "simplificada",
+      "namePtBr": "Lobo (simplificado)",
+      "colorSlots": [
+        "primary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#A9BBCA",
+          "maskChannel": "R"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_03_wolf_r1s.svg",
+          "bytes": 2537,
+          "sha256": "45bc1ec06bd131ac01ae18856e29c70b2f74a9b629fcb3c842e670c328dddebe"
+        },
+        "png256": {
+          "file": "team_symbol_03_wolf_r1s_256.png",
+          "bytes": 7937,
+          "sha256": "922e9f651d40d6cf121457903f37ea5d06329dffe9fc84187c2faaf5685456f2",
+          "width": 256,
+          "height": 256
+        },
+        "png512": {
+          "file": "team_symbol_03_wolf_r1s_512.png",
+          "bytes": 16794,
+          "sha256": "6023f5755fd9e6d16488b74a46d6d0a4aaa30782b7e89f658e0e5cc555bcb7ad",
+          "width": 512,
+          "height": 512
+        },
+        "png2048": {
+          "file": "team_symbol_03_wolf_r1s_2048.png",
+          "bytes": 83326,
+          "sha256": "33a64d4c03186dbde6bd3311c11a472116d3acf10e74d8be52aa5e46d31a56ea",
+          "width": 2048,
+          "height": 2048
+        },
+        "mask256": {
+          "file": "team_symbol_03_wolf_r1s_mask_256.png",
+          "bytes": 5235,
+          "sha256": "4491ccbfec6ac0f4cf484e4d90a7d82fba7ab61cb6556785a814371dc78ad346",
+          "width": 256,
+          "height": 256
+        },
+        "mask512": {
+          "file": "team_symbol_03_wolf_r1s_mask_512.png",
+          "bytes": 12086,
+          "sha256": "2023c966c90bec2a81f7cf2cc4bf0c0319f0ec7512219243139a27c53ed58d7f",
+          "width": 512,
+          "height": 512
+        },
+        "mask2048": {
+          "file": "team_symbol_03_wolf_r1s_mask_2048.png",
+          "bytes": 65153,
+          "sha256": "60ad4716b2affb3603b865fca95359fa7070099fc533ffb4586ce235200b7d45",
+          "width": 2048,
+          "height": 2048
+        }
+      },
+      "legibility": {
+        "verdictBySize": {
+          "24": "ok",
+          "32": "ok",
+          "48": "ok",
+          "64": "ok"
+        },
+        "thinPct": {
+          "24": 2.3,
+          "32": 1.0,
+          "48": 0.4,
+          "64": 0.2
+        },
+        "fillInPct": {
+          "24": 3.9,
+          "32": 1.9,
+          "48": 0.8,
+          "64": 0.3
+        }
+      },
+      "contrast": {
+        "BACKGROUND": "ok",
+        "SURFACE": "ok",
+        "SURFACE_ELEVATED": "ok",
+        "BRANCO": "falha",
+        "CLARO_NEUTRO": "falha"
+      },
+      "maskProblems": [],
+      "note": "versão simplificada redesenhada em geometria limpa sobre o desenho aprovado; preserva pose, silhueta e elementos principais",
+      "status": "proposta_nao_aprovada"
+    },
+    {
+      "proposalId": "team_symbol:04_panther@r1s",
+      "replacesOfficialId": "team_symbol:04_panther",
+      "kind": "simplificada",
+      "namePtBr": "Pantera (simplificada)",
+      "colorSlots": [
+        "primary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F42C2B",
+          "maskChannel": "R"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_04_panther_r1s.svg",
+          "bytes": 1810,
+          "sha256": "33200d928a33df5c9f10da3491316b9d3baecc5ffb5a83f857b9bad4141b1a83"
+        },
+        "png256": {
+          "file": "team_symbol_04_panther_r1s_256.png",
+          "bytes": 6293,
+          "sha256": "9a990a68f36207968371aabdeb816e1219c86eecc786edfee16f6cdd6ae53226",
+          "width": 256,
+          "height": 256
+        },
+        "png512": {
+          "file": "team_symbol_04_panther_r1s_512.png",
+          "bytes": 13511,
+          "sha256": "bd4261e2c7f5ac2ded26d6320475c3cbda92707547bbb6141f797402d42e23f0",
+          "width": 512,
+          "height": 512
+        },
+        "png2048": {
+          "file": "team_symbol_04_panther_r1s_2048.png",
+          "bytes": 67046,
+          "sha256": "4b529a43918006e4252decfcb2575668be500806a24a4780913cc129b531e091",
+          "width": 2048,
+          "height": 2048
+        },
+        "mask256": {
+          "file": "team_symbol_04_panther_r1s_mask_256.png",
+          "bytes": 4359,
+          "sha256": "c006edd3dd78e87c06d5ff37e0ae094bcd4aed45cbed97d093ef5d3bbc5c47c7",
+          "width": 256,
+          "height": 256
+        },
+        "mask512": {
+          "file": "team_symbol_04_panther_r1s_mask_512.png",
+          "bytes": 10033,
+          "sha256": "296929f32aaece1a5a4638538e7f046c0916c4c20536519585b28e21442f955a",
+          "width": 512,
+          "height": 512
+        },
+        "mask2048": {
+          "file": "team_symbol_04_panther_r1s_mask_2048.png",
+          "bytes": 54431,
+          "sha256": "34ad4ae4f760ea712e4a87c975297d7cdaa63efeeccc5eb1e8530375982dc8eb",
+          "width": 2048,
+          "height": 2048
+        }
+      },
+      "legibility": {
+        "verdictBySize": {
+          "24": "ok",
+          "32": "ok",
+          "48": "ok",
+          "64": "ok"
+        },
+        "thinPct": {
+          "24": 2.3,
+          "32": 1.0,
+          "48": 0.3,
+          "64": 0.1
+        },
+        "fillInPct": {
+          "24": 2.1,
+          "32": 0.7,
+          "48": 0.3,
+          "64": 0.1
+        }
+      },
+      "contrast": {
+        "BACKGROUND": "ok",
+        "SURFACE": "ok",
+        "SURFACE_ELEVATED": "ok",
+        "BRANCO": "ok",
+        "CLARO_NEUTRO": "ok"
+      },
+      "maskProblems": [],
+      "note": "versão simplificada redesenhada em geometria limpa sobre o desenho aprovado; preserva pose, silhueta e elementos principais",
+      "status": "proposta_nao_aprovada"
+    },
+    {
+      "proposalId": "team_symbol:20_winged_star_shield@r1s",
+      "replacesOfficialId": "team_symbol:20_winged_star_shield",
+      "kind": "simplificada",
+      "namePtBr": "Escudo alado com estrela (simplificado)",
+      "colorSlots": [
+        "primary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F5C337",
+          "maskChannel": "R"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_20_winged_star_shield_r1s.svg",
+          "bytes": 2004,
+          "sha256": "825855aed01ce81f5cee386b6f9051fbedb0b310bfc05698010870f798cb0601"
+        },
+        "png256": {
+          "file": "team_symbol_20_winged_star_shield_r1s_256.png",
+          "bytes": 5552,
+          "sha256": "27ccf84fee9c3980c50d50dfaf28fdba9ad4365f0ff195556bcaa1899161dcc9",
+          "width": 256,
+          "height": 256
+        },
+        "png512": {
+          "file": "team_symbol_20_winged_star_shield_r1s_512.png",
+          "bytes": 11669,
+          "sha256": "8ae6a878f958e94250b9d003c60b22a52a44731ac0b5c5487bf68b7e7acd7114",
+          "width": 512,
+          "height": 512
+        },
+        "png2048": {
+          "file": "team_symbol_20_winged_star_shield_r1s_2048.png",
+          "bytes": 59334,
+          "sha256": "e368aec4cb5139eb4f2d184538eea10fad244e643c93913d99592fafac6147f4",
+          "width": 2048,
+          "height": 2048
+        },
+        "mask256": {
+          "file": "team_symbol_20_winged_star_shield_r1s_mask_256.png",
+          "bytes": 3813,
+          "sha256": "1475895106e65e620215afff1a394b583cf059643942fef2a90f7d4e04467d05",
+          "width": 256,
+          "height": 256
+        },
+        "mask512": {
+          "file": "team_symbol_20_winged_star_shield_r1s_mask_512.png",
+          "bytes": 8459,
+          "sha256": "dafd6efca36b790199a1a1db048dc57495cba62d8dce80a561235de4d6525a15",
+          "width": 512,
+          "height": 512
+        },
+        "mask2048": {
+          "file": "team_symbol_20_winged_star_shield_r1s_mask_2048.png",
+          "bytes": 48485,
+          "sha256": "db5beccfdb623317fadf61597a21db820ca1f0d6a01216179a3e9bcfe420acd6",
+          "width": 2048,
+          "height": 2048
+        }
+      },
+      "legibility": {
+        "verdictBySize": {
+          "24": "ok",
+          "32": "ok",
+          "48": "ok",
+          "64": "ok"
+        },
+        "thinPct": {
+          "24": 5.5,
+          "32": 3.2,
+          "48": 1.2,
+          "64": 0.7
+        },
+        "fillInPct": {
+          "24": 10.2,
+          "32": 5.7,
+          "48": 0.3,
+          "64": 0.2
+        }
+      },
+      "contrast": {
+        "BACKGROUND": "ok",
+        "SURFACE": "ok",
+        "SURFACE_ELEVATED": "ok",
+        "BRANCO": "falha",
+        "CLARO_NEUTRO": "falha"
+      },
+      "maskProblems": [],
+      "note": "versão simplificada redesenhada em geometria limpa sobre o desenho aprovado; preserva pose, silhueta e elementos principais",
+      "status": "proposta_nao_aprovada"
+    },
+    {
+      "proposalId": "team_symbol:21_laurel_star@r1s",
+      "replacesOfficialId": "team_symbol:21_laurel_star",
+      "kind": "simplificada",
+      "namePtBr": "Louros com estrela (simplificado)",
+      "colorSlots": [
+        "primary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F2F2F1",
+          "maskChannel": "R"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_21_laurel_star_r1s.svg",
+          "bytes": 5471,
+          "sha256": "13c040d769b7adc9d4096a22c465a07936912501fb53b6919cbdb53bb3d022b3"
+        },
+        "png256": {
+          "file": "team_symbol_21_laurel_star_r1s_256.png",
+          "bytes": 10865,
+          "sha256": "7d8f73b5a5c53c09fbd7d08fdf81ba8e9078311aec55379e98c8f30fbcdb517f",
+          "width": 256,
+          "height": 256
+        },
+        "png512": {
+          "file": "team_symbol_21_laurel_star_r1s_512.png",
+          "bytes": 23178,
+          "sha256": "4adfa3567dd23fc49381aff516d06498ab13a4175bfe3dd4d4e7d6b33d2d9cc0",
+          "width": 512,
+          "height": 512
+        },
+        "png2048": {
+          "file": "team_symbol_21_laurel_star_r1s_2048.png",
+          "bytes": 110287,
+          "sha256": "8ce31cd5567cea677e126c3cb5c129ec22e93cb8006d256a2074d16f8e7d30a9",
+          "width": 2048,
+          "height": 2048
+        },
+        "mask256": {
+          "file": "team_symbol_21_laurel_star_r1s_mask_256.png",
+          "bytes": 7348,
+          "sha256": "d8f135a5572619734eef1018c06a2a10eed2b67c4ca9271935beaa9274f5505b",
+          "width": 256,
+          "height": 256
+        },
+        "mask512": {
+          "file": "team_symbol_21_laurel_star_r1s_mask_512.png",
+          "bytes": 16647,
+          "sha256": "e1775532fd4f5ccc690d1ed0eb045eec8ca23e6fb2bb542e128129df5223d502",
+          "width": 512,
+          "height": 512
+        },
+        "mask2048": {
+          "file": "team_symbol_21_laurel_star_r1s_mask_2048.png",
+          "bytes": 89596,
+          "sha256": "ff541c328543ab463b619c7e87a04acce58cedd426d95aa535a08ee0aee272e5",
+          "width": 2048,
+          "height": 2048
+        }
+      },
+      "legibility": {
+        "verdictBySize": {
+          "24": "ok",
+          "32": "ok",
+          "48": "ok",
+          "64": "ok"
+        },
+        "thinPct": {
+          "24": 4.6,
+          "32": 2.3,
+          "48": 0.9,
+          "64": 0.5
+        },
+        "fillInPct": {
+          "24": 3.3,
+          "32": 1.8,
+          "48": 0.8,
+          "64": 0.5
+        }
+      },
+      "contrast": {
+        "BACKGROUND": "ok",
+        "SURFACE": "ok",
+        "SURFACE_ELEVATED": "ok",
+        "BRANCO": "falha",
+        "CLARO_NEUTRO": "falha"
+      },
+      "maskProblems": [],
+      "note": "versão simplificada redesenhada em geometria limpa sobre o desenho aprovado; preserva pose, silhueta e elementos principais",
+      "status": "proposta_nao_aprovada"
+    },
+    {
+      "proposalId": "team_symbol:16_slanted_bars@r1a",
+      "replacesOfficialId": "team_symbol:16_slanted_bars",
+      "kind": "alternativa",
+      "namePtBr": "Barras em ascensão",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F4F4F4",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#F30303",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_16_slanted_bars_r1a.svg",
+          "bytes": 500,
+          "sha256": "64ec95d2b3f4172a96c1a57517136c5a6420a98652477efab98ede852320070f"
+        },
+        "png256": {
+          "file": "team_symbol_16_slanted_bars_r1a_256.png",
+          "bytes": 3566,
+          "sha256": "4a1aa350d1cd6c1c82cb392a1d66d174d36904710fb0fa053701fbadb5c67c5e",
+          "width": 256,
+          "height": 256
+        },
+        "png512": {
+          "file": "team_symbol_16_slanted_bars_r1a_512.png",
+          "bytes": 11807,
+          "sha256": "590d80384261fbc825c591321d7a77173faaf20cb63f4ec63a480c0d719222ea",
+          "width": 512,
+          "height": 512
+        },
+        "png2048": {
+          "file": "team_symbol_16_slanted_bars_r1a_2048.png",
+          "bytes": 65155,
+          "sha256": "922648af3d5cb64ff0d0f618f176d3a71e0e7db645c4d58892c9662009e19c55",
+          "width": 2048,
+          "height": 2048
+        },
+        "mask256": {
+          "file": "team_symbol_16_slanted_bars_r1a_mask_256.png",
+          "bytes": 3253,
+          "sha256": "2244083ef389ef7e405d0d5a490a2beb23e0d9d9db24b04362d7d2c078da8bdc",
+          "width": 256,
+          "height": 256
+        },
+        "mask512": {
+          "file": "team_symbol_16_slanted_bars_r1a_mask_512.png",
+          "bytes": 9754,
+          "sha256": "b8f19574b2d1a508fd5175e54fd04f8d78fc58caf8a5a124e5c190f7683d42c8",
+          "width": 512,
+          "height": 512
+        },
+        "mask2048": {
+          "file": "team_symbol_16_slanted_bars_r1a_mask_2048.png",
+          "bytes": 55472,
+          "sha256": "9f737fb560fc0df17cd0f664ad95b77814404286e85ec603d190391b983e75d2",
+          "width": 2048,
+          "height": 2048
+        }
+      },
+      "legibility": {
+        "verdictBySize": {
+          "24": "ok",
+          "32": "ok",
+          "48": "ok",
+          "64": "ok"
+        },
+        "thinPct": {
+          "24": 0.7,
+          "32": 0.5,
+          "48": 0.2,
+          "64": 0.1
+        },
+        "fillInPct": {
+          "24": 0.0,
+          "32": 0.0,
+          "48": 0.0,
+          "64": 0.0
+        }
+      },
+      "contrast": {
+        "BACKGROUND": "ok",
+        "SURFACE": "ok",
+        "SURFACE_ELEVATED": "falha",
+        "BRANCO": "parcial",
+        "CLARO_NEUTRO": "parcial"
+      },
+      "maskProblems": [],
+      "note": "barras inclinadas de alturas crescentes; associação possível com ícone genérico de intensidade de sinal",
+      "status": "proposta_nao_aprovada"
+    },
+    {
+      "proposalId": "team_symbol:16_slanted_bars@r1b",
+      "replacesOfficialId": "team_symbol:16_slanted_bars",
+      "kind": "alternativa",
+      "namePtBr": "Rastro em degraus",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F4F4F4",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#F30303",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_16_slanted_bars_r1b.svg",
+          "bytes": 498,
+          "sha256": "7e2b510c775a594194f59a1e61a479a959c51ff7641dcd41ff4e2992151b130b"
+        },
+        "png256": {
+          "file": "team_symbol_16_slanted_bars_r1b_256.png",
+          "bytes": 2045,
+          "sha256": "fe0c63c11af2e881d60a9d688401dc2f8bdf8f4bba2ea1468598e6d20bc3c702",
+          "width": 256,
+          "height": 256
+        },
+        "png512": {
+          "file": "team_symbol_16_slanted_bars_r1b_512.png",
+          "bytes": 4754,
+          "sha256": "645fea5054d9c8ad1f8bf2569335ae8660504ce9506d89c29fe5d7b8cdf33255",
+          "width": 512,
+          "height": 512
+        },
+        "png2048": {
+          "file": "team_symbol_16_slanted_bars_r1b_2048.png",
+          "bytes": 32454,
+          "sha256": "87c995a61a7f035b34a22f611af02b9baadb961ecc6061f1a2322f5ece455d4d",
+          "width": 2048,
+          "height": 2048
+        },
+        "mask256": {
+          "file": "team_symbol_16_slanted_bars_r1b_mask_256.png",
+          "bytes": 1372,
+          "sha256": "7aa40f0db955a5ac589a111264a93168973c3818a51b2e8021a2bd9482b48aa2",
+          "width": 256,
+          "height": 256
+        },
+        "mask512": {
+          "file": "team_symbol_16_slanted_bars_r1b_mask_512.png",
+          "bytes": 4207,
+          "sha256": "f2ec6b1dd74659f7ca83d09c8ef079d740d81d40ae10e8b382c38553f4e1f327",
+          "width": 512,
+          "height": 512
+        },
+        "mask2048": {
+          "file": "team_symbol_16_slanted_bars_r1b_mask_2048.png",
+          "bytes": 31765,
+          "sha256": "f9a61c5e4c672c26859340e2ee26058729a69890adadab6c375d6b72b18be194",
+          "width": 2048,
+          "height": 2048
+        }
+      },
+      "legibility": {
+        "verdictBySize": {
+          "24": "ok",
+          "32": "ok",
+          "48": "ok",
+          "64": "ok"
+        },
+        "thinPct": {
+          "24": 1.2,
+          "32": 0.7,
+          "48": 0.3,
+          "64": 0.2
+        },
+        "fillInPct": {
+          "24": 1.3,
+          "32": 1.2,
+          "48": 1.2,
+          "64": 1.2
+        }
+      },
+      "contrast": {
+        "BACKGROUND": "ok",
+        "SURFACE": "ok",
+        "SURFACE_ELEVATED": "parcial",
+        "BRANCO": "falha",
+        "CLARO_NEUTRO": "falha"
+      },
+      "maskProblems": [],
+      "note": "três barras inclinadas em degraus diagonais; parentesco de tema com 11 (linhas de velocidade)",
+      "status": "proposta_nao_aprovada"
+    },
+    {
+      "proposalId": "team_symbol:16_slanted_bars@r1c",
+      "replacesOfficialId": "team_symbol:16_slanted_bars",
+      "kind": "alternativa",
+      "namePtBr": "Chevron duplo",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F4F4F4",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#F30303",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_16_slanted_bars_r1c.svg",
+          "bytes": 491,
+          "sha256": "5519eeb3903aa0f59e65b9d424364dbe065b59fdddf89bce06546fafd30ac352"
+        },
+        "png256": {
+          "file": "team_symbol_16_slanted_bars_r1c_256.png",
+          "bytes": 7376,
+          "sha256": "993edfcb605c0782f5c7c9c528d55cf239980cb75ce72bedbe47dfe31e24adde",
+          "width": 256,
+          "height": 256
+        },
+        "png512": {
+          "file": "team_symbol_16_slanted_bars_r1c_512.png",
+          "bytes": 16286,
+          "sha256": "3523f1a32a88f55e572033f03dafa7c82821d28980e11d20d458e8dbffe37356",
+          "width": 512,
+          "height": 512
+        },
+        "png2048": {
+          "file": "team_symbol_16_slanted_bars_r1c_2048.png",
+          "bytes": 81955,
+          "sha256": "4b1cf10ffa07430f9b0e38eb3d715261bfaa7d5ac51ede6933f6c2b5e02dfe42",
+          "width": 2048,
+          "height": 2048
+        },
+        "mask256": {
+          "file": "team_symbol_16_slanted_bars_r1c_mask_256.png",
+          "bytes": 4752,
+          "sha256": "68f5641a6dc73299d247ecea5b569520b079b18094ceb6f824f6c9e028c5aca2",
+          "width": 256,
+          "height": 256
+        },
+        "mask512": {
+          "file": "team_symbol_16_slanted_bars_r1c_mask_512.png",
+          "bytes": 13334,
+          "sha256": "7d7e0477bb258486aedec555b006fd5fd38c61f7ad7db56ea780614d2174ea6c",
+          "width": 512,
+          "height": 512
+        },
+        "mask2048": {
+          "file": "team_symbol_16_slanted_bars_r1c_mask_2048.png",
+          "bytes": 68432,
+          "sha256": "245cba6fcf3ed9bfa5f46e53d8ddcc1dbf21debeef35fbf49d2c71f731fc7db7",
+          "width": 2048,
+          "height": 2048
+        }
+      },
+      "legibility": {
+        "verdictBySize": {
+          "24": "ok",
+          "32": "ok",
+          "48": "ok",
+          "64": "ok"
+        },
+        "thinPct": {
+          "24": 0.5,
+          "32": 0.3,
+          "48": 0.1,
+          "64": 0.1
+        },
+        "fillInPct": {
+          "24": 0.0,
+          "32": 0.0,
+          "48": 0.0,
+          "64": 0.0
+        }
+      },
+      "contrast": {
+        "BACKGROUND": "ok",
+        "SURFACE": "ok",
+        "SURFACE_ELEVATED": "parcial",
+        "BRANCO": "falha",
+        "CLARO_NEUTRO": "falha"
+      },
+      "maskProblems": [],
+      "note": "dois chevrons espessos; forma genérica, lembra o ícone de avanço rápido de players",
+      "status": "proposta_nao_aprovada"
+    },
+    {
+      "proposalId": "team_symbol:18_delta_arrow@r1a",
+      "replacesOfficialId": "team_symbol:18_delta_arrow",
+      "kind": "alternativa",
+      "namePtBr": "Asa delta",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#E9E8E9",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#01ACF8",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_18_delta_arrow_r1a.svg",
+          "bytes": 515,
+          "sha256": "ac456f45e062b30dc6aecb655d251efaf3f32ddc5c34ca675bd2b6ae972af4c3"
+        },
+        "png256": {
+          "file": "team_symbol_18_delta_arrow_r1a_256.png",
+          "bytes": 4776,
+          "sha256": "a2be482bbe0651ed9a7faf0114fbcaa23aa1f01b9cdf69df3642ab74ffd95f4b",
+          "width": 256,
+          "height": 256
+        },
+        "png512": {
+          "file": "team_symbol_18_delta_arrow_r1a_512.png",
+          "bytes": 10011,
+          "sha256": "cafff4623d7999806d43cdc8dbc341df9da4620485eadda24aabb7e25c3c5cae",
+          "width": 512,
+          "height": 512
+        },
+        "png2048": {
+          "file": "team_symbol_18_delta_arrow_r1a_2048.png",
+          "bytes": 55665,
+          "sha256": "909ad939789dbf39743076dd806ef5a943f1bc16466e663922b3f4ba65c013ec",
+          "width": 2048,
+          "height": 2048
+        },
+        "mask256": {
+          "file": "team_symbol_18_delta_arrow_r1a_mask_256.png",
+          "bytes": 3737,
+          "sha256": "79d38d8ad53660a6f41c38afe3270f086276fba9d4172640336e225809308903",
+          "width": 256,
+          "height": 256
+        },
+        "mask512": {
+          "file": "team_symbol_18_delta_arrow_r1a_mask_512.png",
+          "bytes": 8088,
+          "sha256": "30ab74df6aa5eb8abcb2b9f642ce425dd6c1a4990091405eb8efd0e1e4bf0680",
+          "width": 512,
+          "height": 512
+        },
+        "mask2048": {
+          "file": "team_symbol_18_delta_arrow_r1a_mask_2048.png",
+          "bytes": 47356,
+          "sha256": "e3192ef47f482bdaeab98b7d381a372899eecfd8db850ef1cf6d86b375ceb6e3",
+          "width": 2048,
+          "height": 2048
+        }
+      },
+      "legibility": {
+        "verdictBySize": {
+          "24": "ok",
+          "32": "ok",
+          "48": "ok",
+          "64": "ok"
+        },
+        "thinPct": {
+          "24": 2.1,
+          "32": 1.2,
+          "48": 0.5,
+          "64": 0.3
+        },
+        "fillInPct": {
+          "24": 0.0,
+          "32": 0.0,
+          "48": 0.0,
+          "64": 0.0
+        }
+      },
+      "contrast": {
+        "BACKGROUND": "ok",
+        "SURFACE": "ok",
+        "SURFACE_ELEVATED": "ok",
+        "BRANCO": "falha",
+        "CLARO_NEUTRO": "falha"
+      },
+      "maskProblems": [],
+      "note": "planta de jato em delta com fuselagem central; sem letra A",
+      "status": "proposta_nao_aprovada"
+    },
+    {
+      "proposalId": "team_symbol:18_delta_arrow@r1b",
+      "replacesOfficialId": "team_symbol:18_delta_arrow",
+      "kind": "alternativa",
+      "namePtBr": "Delta em camadas",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#E9E8E9",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#01ACF8",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_18_delta_arrow_r1b.svg",
+          "bytes": 484,
+          "sha256": "fc182c38a13c02c947c5755cb7da7a704cffec890dcc0cc6e972c5251edc4fa3"
+        },
+        "png256": {
+          "file": "team_symbol_18_delta_arrow_r1b_256.png",
+          "bytes": 4022,
+          "sha256": "97ec61dda569ee34450c78e447f3d0070c77f635823e7bf0a81ee55e482fe54c",
+          "width": 256,
+          "height": 256
+        },
+        "png512": {
+          "file": "team_symbol_18_delta_arrow_r1b_512.png",
+          "bytes": 8552,
+          "sha256": "a21ceeb373cac4b0fbbdaa7e4d21afec23b8dd389b240f145973283e95eec7bb",
+          "width": 512,
+          "height": 512
+        },
+        "png2048": {
+          "file": "team_symbol_18_delta_arrow_r1b_2048.png",
+          "bytes": 46418,
+          "sha256": "4746f7acaeeec519e393d6164388121673f90dfb1b5af400054d5600a7666675",
+          "width": 2048,
+          "height": 2048
+        },
+        "mask256": {
+          "file": "team_symbol_18_delta_arrow_r1b_mask_256.png",
+          "bytes": 3071,
+          "sha256": "fcb8e2f71c54a17d928b705567c39008c5c94b51230f4480c60d6480a4dfd976",
+          "width": 256,
+          "height": 256
+        },
+        "mask512": {
+          "file": "team_symbol_18_delta_arrow_r1b_mask_512.png",
+          "bytes": 6810,
+          "sha256": "55cfe424431ffb327af9c8b47732904747fec3c1258e764a6fba37b29a58ad3d",
+          "width": 512,
+          "height": 512
+        },
+        "mask2048": {
+          "file": "team_symbol_18_delta_arrow_r1b_mask_2048.png",
+          "bytes": 40332,
+          "sha256": "15cfbfa2ec79f42c7fef2055fbf25cf52d53e07ce02bea8e351c27b4aa7356ee",
+          "width": 2048,
+          "height": 2048
+        }
+      },
+      "legibility": {
+        "verdictBySize": {
+          "24": "ok",
+          "32": "ok",
+          "48": "ok",
+          "64": "ok"
+        },
+        "thinPct": {
+          "24": 0.9,
+          "32": 0.6,
+          "48": 0.2,
+          "64": 0.1
+        },
+        "fillInPct": {
+          "24": 0.0,
+          "32": 0.0,
+          "48": 0.0,
+          "64": 0.0
+        }
+      },
+      "contrast": {
+        "BACKGROUND": "ok",
+        "SURFACE": "ok",
+        "SURFACE_ELEVATED": "ok",
+        "BRANCO": "falha",
+        "CLARO_NEUTRO": "falha"
+      },
+      "maskProblems": [],
+      "note": "triângulo dividido em três faixas horizontais com a ponta destacada; sem letra A",
+      "status": "proposta_nao_aprovada"
+    },
+    {
+      "proposalId": "team_symbol:18_delta_arrow@r1c",
+      "replacesOfficialId": "team_symbol:18_delta_arrow",
+      "kind": "alternativa",
+      "namePtBr": "Hexágono com seta",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#E9E8E9",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#01ACF8",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_18_delta_arrow_r1c.svg",
+          "bytes": 590,
+          "sha256": "b9926cf6fa9ae9431081999323edcdfa5bc4bd9c94ec11eefb73d8f28a0a664c"
+        },
+        "png256": {
+          "file": "team_symbol_18_delta_arrow_r1c_256.png",
+          "bytes": 6847,
+          "sha256": "a34929e3482d56f1d90b91167e4abb8fe570fa41a9da318c9c6f957c0ee217a9",
+          "width": 256,
+          "height": 256
+        },
+        "png512": {
+          "file": "team_symbol_18_delta_arrow_r1c_512.png",
+          "bytes": 14344,
+          "sha256": "64a473e1f243aedbf079612cf43d0f854d7bafe870244b085e351d69567db2da",
+          "width": 512,
+          "height": 512
+        },
+        "png2048": {
+          "file": "team_symbol_18_delta_arrow_r1c_2048.png",
+          "bytes": 80424,
+          "sha256": "908119da579de838e1faf628f6a5965a61434e5c5d51e6904a35173eef48c015",
+          "width": 2048,
+          "height": 2048
+        },
+        "mask256": {
+          "file": "team_symbol_18_delta_arrow_r1c_mask_256.png",
+          "bytes": 4506,
+          "sha256": "003dbf1fe5b769de7143a5e8b1733a86268de647b68c9923e4e4735e6c8b62ac",
+          "width": 256,
+          "height": 256
+        },
+        "mask512": {
+          "file": "team_symbol_18_delta_arrow_r1c_mask_512.png",
+          "bytes": 10518,
+          "sha256": "a601c452566413f888be94ef428bbfa14345958ade1a02fb41167918001842d9",
+          "width": 512,
+          "height": 512
+        },
+        "mask2048": {
+          "file": "team_symbol_18_delta_arrow_r1c_mask_2048.png",
+          "bytes": 66339,
+          "sha256": "07942eb3c9431e12e49b0de82c42d58589bbb73dda41be905a481a83fd398b5d",
+          "width": 2048,
+          "height": 2048
+        }
+      },
+      "legibility": {
+        "verdictBySize": {
+          "24": "ok",
+          "32": "ok",
+          "48": "ok",
+          "64": "ok"
+        },
+        "thinPct": {
+          "24": 0.5,
+          "32": 0.3,
+          "48": 0.1,
+          "64": 0.1
+        },
+        "fillInPct": {
+          "24": 1.4,
+          "32": 0.6,
+          "48": 0.2,
+          "64": 0.2
+        }
+      },
+      "contrast": {
+        "BACKGROUND": "ok",
+        "SURFACE": "ok",
+        "SURFACE_ELEVATED": "ok",
+        "BRANCO": "falha",
+        "CLARO_NEUTRO": "falha"
+      },
+      "maskProblems": [],
+      "note": "seta para cima dentro de anel hexagonal; parentesco de forma com 17 (anel hexagonal) e com ícones genéricos de atualização",
+      "status": "proposta_nao_aprovada"
+    }
+  ]
+}

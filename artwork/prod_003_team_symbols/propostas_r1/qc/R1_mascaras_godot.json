@@ -1,0 +1,44 @@
+{
+  "team_symbol_01_lion_mask_256.png": {
+    "rgbMeanAbs": 0.01,
+    "rgbP99": 0.0,
+    "alphaMaxAbs": 0.0,
+    "alphaMeanAbs": 0.0
+  },
+  "team_symbol_02_eagle_mask_256.png": {
+    "rgbMeanAbs": 0.01,
+    "rgbP99": 0.0,
+    "alphaMaxAbs": 0.0,
+    "alphaMeanAbs": 0.0
+  },
+  "team_symbol_15_cube_mask_256.png": {
+    "rgbMeanAbs": 0.01,
+    "rgbP99": 0.0,
+    "alphaMaxAbs": 0.0,
+    "alphaMeanAbs": 0.0
+  },
+  "team_symbol_16_slanted_bars_r1b_mask_256.png": {
+    "rgbMeanAbs": 0.0,
+    "rgbP99": 0.0,
+    "alphaMaxAbs": 0.0,
+    "alphaMeanAbs": 0.0
+  },
+  "team_symbol_18_delta_arrow_r1a_mask_256.png": {
+    "rgbMeanAbs": 0.0,
+    "rgbP99": 0.0,
+    "alphaMaxAbs": 0.0,
+    "alphaMeanAbs": 0.0
+  },
+  "team_symbol_19_checkered_shield_mask_256.png": {
+    "rgbMeanAbs": 0.02,
+    "rgbP99": 0.3,
+    "alphaMaxAbs": 0.0,
+    "alphaMeanAbs": 0.0
+  },
+  "team_symbol_27_atom_mask_256.png": {
+    "rgbMeanAbs": 0.01,
+    "rgbP99": 0.2,
+    "alphaMaxAbs": 0.0,
+    "alphaMeanAbs": 0.0
+  }
+}

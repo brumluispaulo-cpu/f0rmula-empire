@@ -1,0 +1,402 @@
+{
+  "team_symbol_01_lion": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": false,
+    "slotsDeclared": 1,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_02_eagle": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_03_wolf": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": false,
+    "slotsDeclared": 1,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_04_panther": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": false,
+    "slotsDeclared": 1,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_05_bull": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": false,
+    "slotsDeclared": 1,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_06_cobra": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_07_checkered_flag": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_08_speedometer": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_09_stylized_s": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_10_lightning": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": false,
+    "slotsDeclared": 1,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_11_speed_lines": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": false,
+    "slotsDeclared": 1,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_12_arrow_blade": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_13_hex_c": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_14_twin_peaks": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_15_cube": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_16_slanted_bars": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_17_hex_ring": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": false,
+    "slotsDeclared": 1,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_18_delta_arrow": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_19_checkered_shield": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.01,
+    "reconstructP99AbsErr": 0.3,
+    "problems": []
+  },
+  "team_symbol_20_winged_star_shield": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": false,
+    "slotsDeclared": 1,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_21_laurel_star": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": false,
+    "slotsDeclared": 1,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_22_crown": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": false,
+    "slotsDeclared": 1,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_23_tower_shield": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": false,
+    "slotsDeclared": 1,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_24_dragon": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_25_gear_wing": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_26_chip": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": false,
+    "slotsDeclared": 1,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_27_atom": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_28_hex_cluster": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_29_orbit_a": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_30_wings": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_03_wolf_r1s": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": false,
+    "slotsDeclared": 1,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_04_panther_r1s": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": false,
+    "slotsDeclared": 1,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_20_winged_star_shield_r1s": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": false,
+    "slotsDeclared": 1,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_21_laurel_star_r1s": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": false,
+    "slotsDeclared": 1,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_16_slanted_bars_r1a": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_16_slanted_bars_r1b": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_16_slanted_bars_r1c": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_18_delta_arrow_r1a": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_18_delta_arrow_r1b": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  },
+  "team_symbol_18_delta_arrow_r1c": {
+    "alphaMaxDiffVsColorPng": 0,
+    "blueChannelMax": 0,
+    "greenUsed": true,
+    "slotsDeclared": 2,
+    "visiblePixelsWithoutSlot": 0,
+    "reconstructMeanAbsErr": 0.0,
+    "reconstructP99AbsErr": 0.0,
+    "problems": []
+  }
+}

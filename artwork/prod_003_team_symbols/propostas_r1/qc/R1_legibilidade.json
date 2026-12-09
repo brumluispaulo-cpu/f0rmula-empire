@@ -1,0 +1,1362 @@
+{
+  "team_symbol_01_lion": {
+    "24": {
+      "thinPct": 18.8,
+      "thinGapPct": 100.0,
+      "fillInPct": 12.4,
+      "components": 6
+    },
+    "32": {
+      "thinPct": 9.9,
+      "thinGapPct": 100.0,
+      "fillInPct": 8.1,
+      "components": 9
+    },
+    "48": {
+      "thinPct": 4.6,
+      "thinGapPct": 55.5,
+      "fillInPct": 3.2,
+      "components": 9
+    },
+    "64": {
+      "thinPct": 2.6,
+      "thinGapPct": 18.7,
+      "fillInPct": 1.6,
+      "components": 10
+    },
+    "verdictBySize": {
+      "24": "atencao",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "atencao"
+  },
+  "team_symbol_02_eagle": {
+    "24": {
+      "thinPct": 13.2,
+      "thinGapPct": 100.0,
+      "fillInPct": 22.0,
+      "components": 5
+    },
+    "32": {
+      "thinPct": 7.6,
+      "thinGapPct": 100.0,
+      "fillInPct": 6.1,
+      "components": 6
+    },
+    "48": {
+      "thinPct": 4.1,
+      "thinGapPct": 100.0,
+      "fillInPct": 2.3,
+      "components": 7
+    },
+    "64": {
+      "thinPct": 2.1,
+      "thinGapPct": 100.0,
+      "fillInPct": 1.3,
+      "components": 8
+    },
+    "verdictBySize": {
+      "24": "atencao",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "atencao"
+  },
+  "team_symbol_03_wolf": {
+    "24": {
+      "thinPct": 20.7,
+      "thinGapPct": 0.0,
+      "fillInPct": 10.7,
+      "components": 6
+    },
+    "32": {
+      "thinPct": 7.9,
+      "thinGapPct": 0.0,
+      "fillInPct": 5.8,
+      "components": 5
+    },
+    "48": {
+      "thinPct": 3.3,
+      "thinGapPct": 0.0,
+      "fillInPct": 3.1,
+      "components": 4
+    },
+    "64": {
+      "thinPct": 2.2,
+      "thinGapPct": 0.0,
+      "fillInPct": 1.5,
+      "components": 3
+    },
+    "verdictBySize": {
+      "24": "atencao",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "atencao"
+  },
+  "team_symbol_04_panther": {
+    "24": {
+      "thinPct": 38.4,
+      "thinGapPct": 0.0,
+      "fillInPct": 7.8,
+      "components": 13
+    },
+    "32": {
+      "thinPct": 18.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 3.2,
+      "components": 10
+    },
+    "48": {
+      "thinPct": 4.7,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.8,
+      "components": 8
+    },
+    "64": {
+      "thinPct": 2.3,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.5,
+      "components": 5
+    },
+    "verdictBySize": {
+      "24": "risco_alto",
+      "32": "atencao",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "atencao",
+    "verdict24": "risco_alto"
+  },
+  "team_symbol_05_bull": {
+    "24": {
+      "thinPct": 6.8,
+      "thinGapPct": 49.2,
+      "fillInPct": 6.7,
+      "components": 3
+    },
+    "32": {
+      "thinPct": 3.1,
+      "thinGapPct": 29.8,
+      "fillInPct": 4.5,
+      "components": 1
+    },
+    "48": {
+      "thinPct": 1.1,
+      "thinGapPct": 8.2,
+      "fillInPct": 1.1,
+      "components": 3
+    },
+    "64": {
+      "thinPct": 0.5,
+      "thinGapPct": 6.5,
+      "fillInPct": 0.8,
+      "components": 2
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_06_cobra": {
+    "24": {
+      "thinPct": 17.2,
+      "thinGapPct": 100.0,
+      "fillInPct": 11.0,
+      "components": 8
+    },
+    "32": {
+      "thinPct": 10.6,
+      "thinGapPct": 100.0,
+      "fillInPct": 6.5,
+      "components": 11
+    },
+    "48": {
+      "thinPct": 4.5,
+      "thinGapPct": 35.3,
+      "fillInPct": 1.4,
+      "components": 18
+    },
+    "64": {
+      "thinPct": 2.5,
+      "thinGapPct": 24.6,
+      "fillInPct": 0.6,
+      "components": 13
+    },
+    "verdictBySize": {
+      "24": "atencao",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "atencao"
+  },
+  "team_symbol_07_checkered_flag": {
+    "24": {
+      "thinPct": 3.2,
+      "thinGapPct": 4.0,
+      "fillInPct": 1.8,
+      "components": 3
+    },
+    "32": {
+      "thinPct": 2.0,
+      "thinGapPct": 2.4,
+      "fillInPct": 1.1,
+      "components": 3
+    },
+    "48": {
+      "thinPct": 0.7,
+      "thinGapPct": 1.0,
+      "fillInPct": 0.5,
+      "components": 2
+    },
+    "64": {
+      "thinPct": 0.4,
+      "thinGapPct": 0.8,
+      "fillInPct": 0.4,
+      "components": 2
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_08_speedometer": {
+    "24": {
+      "thinPct": 17.7,
+      "thinGapPct": 0.0,
+      "fillInPct": 5.9,
+      "components": 4
+    },
+    "32": {
+      "thinPct": 9.7,
+      "thinGapPct": 0.0,
+      "fillInPct": 5.6,
+      "components": 7
+    },
+    "48": {
+      "thinPct": 5.2,
+      "thinGapPct": 0.0,
+      "fillInPct": 5.1,
+      "components": 11
+    },
+    "64": {
+      "thinPct": 3.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 3.5,
+      "components": 10
+    },
+    "verdictBySize": {
+      "24": "atencao",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "atencao"
+  },
+  "team_symbol_09_stylized_s": {
+    "24": {
+      "thinPct": 1.7,
+      "thinGapPct": 0.0,
+      "fillInPct": 3.5,
+      "components": 3
+    },
+    "32": {
+      "thinPct": 0.9,
+      "thinGapPct": 0.0,
+      "fillInPct": 2.3,
+      "components": 3
+    },
+    "48": {
+      "thinPct": 0.4,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.1,
+      "components": 3
+    },
+    "64": {
+      "thinPct": 0.2,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.1,
+      "components": 3
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_10_lightning": {
+    "24": {
+      "thinPct": 2.9,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.6,
+      "components": 2
+    },
+    "32": {
+      "thinPct": 1.6,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.3,
+      "components": 1
+    },
+    "48": {
+      "thinPct": 0.7,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.1,
+      "components": 2
+    },
+    "64": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.1,
+      "components": 1
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_11_speed_lines": {
+    "24": {
+      "thinPct": 3.3,
+      "thinGapPct": 0.0,
+      "fillInPct": 6.4,
+      "components": 3
+    },
+    "32": {
+      "thinPct": 1.7,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "48": {
+      "thinPct": 0.7,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "64": {
+      "thinPct": 0.5,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_12_arrow_blade": {
+    "24": {
+      "thinPct": 13.2,
+      "thinGapPct": 0.0,
+      "fillInPct": 8.8,
+      "components": 5
+    },
+    "32": {
+      "thinPct": 7.5,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.4,
+      "components": 4
+    },
+    "48": {
+      "thinPct": 3.3,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.2,
+      "components": 3
+    },
+    "64": {
+      "thinPct": 1.6,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.2,
+      "components": 5
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_13_hex_c": {
+    "24": {
+      "thinPct": 0.9,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.1,
+      "components": 2
+    },
+    "32": {
+      "thinPct": 0.5,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.1,
+      "components": 2
+    },
+    "48": {
+      "thinPct": 0.2,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 2
+    },
+    "64": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 2
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_14_twin_peaks": {
+    "24": {
+      "thinPct": 1.2,
+      "thinGapPct": 7.5,
+      "fillInPct": 7.8,
+      "components": 2
+    },
+    "32": {
+      "thinPct": 0.7,
+      "thinGapPct": 4.0,
+      "fillInPct": 0.6,
+      "components": 2
+    },
+    "48": {
+      "thinPct": 0.3,
+      "thinGapPct": 1.5,
+      "fillInPct": 0.2,
+      "components": 2
+    },
+    "64": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.9,
+      "fillInPct": 0.1,
+      "components": 2
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_15_cube": {
+    "24": {
+      "thinPct": 0.6,
+      "thinGapPct": 1.2,
+      "fillInPct": 4.4,
+      "components": 3
+    },
+    "32": {
+      "thinPct": 0.3,
+      "thinGapPct": 0.7,
+      "fillInPct": 1.3,
+      "components": 3
+    },
+    "48": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.4,
+      "fillInPct": 0.1,
+      "components": 3
+    },
+    "64": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.2,
+      "fillInPct": 0.1,
+      "components": 3
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_16_slanted_bars": {
+    "24": {
+      "thinPct": 1.2,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "32": {
+      "thinPct": 0.7,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "48": {
+      "thinPct": 0.2,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "64": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_17_hex_ring": {
+    "24": {
+      "thinPct": 1.5,
+      "thinGapPct": 0.0,
+      "fillInPct": 6.7,
+      "components": 2
+    },
+    "32": {
+      "thinPct": 0.9,
+      "thinGapPct": 0.0,
+      "fillInPct": 6.1,
+      "components": 4
+    },
+    "48": {
+      "thinPct": 0.2,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 5
+    },
+    "64": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 5
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_18_delta_arrow": {
+    "24": {
+      "thinPct": 5.4,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.4,
+      "components": 2
+    },
+    "32": {
+      "thinPct": 2.8,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.2,
+      "components": 3
+    },
+    "48": {
+      "thinPct": 1.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.1,
+      "components": 7
+    },
+    "64": {
+      "thinPct": 0.5,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.1,
+      "components": 3
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_19_checkered_shield": {
+    "24": {
+      "thinPct": 1.7,
+      "thinGapPct": 4.1,
+      "fillInPct": 3.0,
+      "components": 4
+    },
+    "32": {
+      "thinPct": 1.0,
+      "thinGapPct": 0.4,
+      "fillInPct": 0.3,
+      "components": 4
+    },
+    "48": {
+      "thinPct": 0.4,
+      "thinGapPct": 0.2,
+      "fillInPct": 0.2,
+      "components": 3
+    },
+    "64": {
+      "thinPct": 0.2,
+      "thinGapPct": 0.1,
+      "fillInPct": 0.1,
+      "components": 3
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_20_winged_star_shield": {
+    "24": {
+      "thinPct": 47.5,
+      "thinGapPct": 1.0,
+      "fillInPct": 19.9,
+      "components": 10
+    },
+    "32": {
+      "thinPct": 5.2,
+      "thinGapPct": 0.7,
+      "fillInPct": 19.1,
+      "components": 5
+    },
+    "48": {
+      "thinPct": 1.9,
+      "thinGapPct": 0.3,
+      "fillInPct": 1.8,
+      "components": 8
+    },
+    "64": {
+      "thinPct": 1.2,
+      "thinGapPct": 0.2,
+      "fillInPct": 0.1,
+      "components": 8
+    },
+    "verdictBySize": {
+      "24": "risco_alto",
+      "32": "atencao",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "atencao",
+    "verdict24": "risco_alto"
+  },
+  "team_symbol_21_laurel_star": {
+    "24": {
+      "thinPct": 17.0,
+      "thinGapPct": 100.0,
+      "fillInPct": 27.0,
+      "components": 12
+    },
+    "32": {
+      "thinPct": 9.4,
+      "thinGapPct": 100.0,
+      "fillInPct": 16.9,
+      "components": 11
+    },
+    "48": {
+      "thinPct": 3.8,
+      "thinGapPct": 100.0,
+      "fillInPct": 4.5,
+      "components": 13
+    },
+    "64": {
+      "thinPct": 1.2,
+      "thinGapPct": 100.0,
+      "fillInPct": 2.3,
+      "components": 14
+    },
+    "verdictBySize": {
+      "24": "atencao",
+      "32": "atencao",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "atencao",
+    "verdict24": "atencao"
+  },
+  "team_symbol_22_crown": {
+    "24": {
+      "thinPct": 1.3,
+      "thinGapPct": 1.9,
+      "fillInPct": 1.2,
+      "components": 1
+    },
+    "32": {
+      "thinPct": 0.6,
+      "thinGapPct": 1.1,
+      "fillInPct": 0.7,
+      "components": 1
+    },
+    "48": {
+      "thinPct": 0.3,
+      "thinGapPct": 0.5,
+      "fillInPct": 0.3,
+      "components": 1
+    },
+    "64": {
+      "thinPct": 0.2,
+      "thinGapPct": 0.3,
+      "fillInPct": 0.2,
+      "components": 1
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_23_tower_shield": {
+    "24": {
+      "thinPct": 0.2,
+      "thinGapPct": 3.4,
+      "fillInPct": 1.2,
+      "components": 1
+    },
+    "32": {
+      "thinPct": 0.1,
+      "thinGapPct": 1.7,
+      "fillInPct": 0.6,
+      "components": 1
+    },
+    "48": {
+      "thinPct": 0.0,
+      "thinGapPct": 0.1,
+      "fillInPct": 0.1,
+      "components": 1
+    },
+    "64": {
+      "thinPct": 0.0,
+      "thinGapPct": 0.1,
+      "fillInPct": 0.0,
+      "components": 1
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_24_dragon": {
+    "24": {
+      "thinPct": 4.1,
+      "thinGapPct": 100.0,
+      "fillInPct": 4.8,
+      "components": 2
+    },
+    "32": {
+      "thinPct": 2.1,
+      "thinGapPct": 67.2,
+      "fillInPct": 2.2,
+      "components": 2
+    },
+    "48": {
+      "thinPct": 1.0,
+      "thinGapPct": 34.5,
+      "fillInPct": 1.0,
+      "components": 3
+    },
+    "64": {
+      "thinPct": 0.3,
+      "thinGapPct": 11.7,
+      "fillInPct": 0.5,
+      "components": 4
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_25_gear_wing": {
+    "24": {
+      "thinPct": 3.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 10.0,
+      "components": 2
+    },
+    "32": {
+      "thinPct": 1.7,
+      "thinGapPct": 0.0,
+      "fillInPct": 7.6,
+      "components": 2
+    },
+    "48": {
+      "thinPct": 0.6,
+      "thinGapPct": 0.0,
+      "fillInPct": 1.4,
+      "components": 3
+    },
+    "64": {
+      "thinPct": 0.3,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.8,
+      "components": 3
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_26_chip": {
+    "24": {
+      "thinPct": 0.9,
+      "thinGapPct": 0.2,
+      "fillInPct": 1.0,
+      "components": 2
+    },
+    "32": {
+      "thinPct": 0.5,
+      "thinGapPct": 0.1,
+      "fillInPct": 0.6,
+      "components": 2
+    },
+    "48": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.1,
+      "components": 2
+    },
+    "64": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.1,
+      "components": 2
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_27_atom": {
+    "24": {
+      "thinPct": 14.9,
+      "thinGapPct": 0.0,
+      "fillInPct": 7.1,
+      "components": 12
+    },
+    "32": {
+      "thinPct": 5.7,
+      "thinGapPct": 0.0,
+      "fillInPct": 2.9,
+      "components": 10
+    },
+    "48": {
+      "thinPct": 2.9,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.4,
+      "components": 10
+    },
+    "64": {
+      "thinPct": 1.2,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.2,
+      "components": 9
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_28_hex_cluster": {
+    "24": {
+      "thinPct": 0.2,
+      "thinGapPct": 0.3,
+      "fillInPct": 0.4,
+      "components": 1
+    },
+    "32": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.2,
+      "fillInPct": 0.3,
+      "components": 1
+    },
+    "48": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.1,
+      "fillInPct": 0.1,
+      "components": 1
+    },
+    "64": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.1,
+      "fillInPct": 0.1,
+      "components": 1
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_29_orbit_a": {
+    "24": {
+      "thinPct": 8.0,
+      "thinGapPct": 0.0,
+      "fillInPct": 7.5,
+      "components": 5
+    },
+    "32": {
+      "thinPct": 5.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.7,
+      "components": 6
+    },
+    "48": {
+      "thinPct": 2.6,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.2,
+      "components": 5
+    },
+    "64": {
+      "thinPct": 1.2,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.1,
+      "components": 4
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_30_wings": {
+    "24": {
+      "thinPct": 4.7,
+      "thinGapPct": 0.0,
+      "fillInPct": 14.7,
+      "components": 6
+    },
+    "32": {
+      "thinPct": 2.7,
+      "thinGapPct": 0.0,
+      "fillInPct": 4.5,
+      "components": 3
+    },
+    "48": {
+      "thinPct": 1.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 3.8,
+      "components": 4
+    },
+    "64": {
+      "thinPct": 0.7,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 4
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_03_wolf_r1s": {
+    "24": {
+      "thinPct": 2.3,
+      "thinGapPct": 59.5,
+      "fillInPct": 3.9,
+      "components": 1
+    },
+    "32": {
+      "thinPct": 1.0,
+      "thinGapPct": 26.4,
+      "fillInPct": 1.9,
+      "components": 1
+    },
+    "48": {
+      "thinPct": 0.4,
+      "thinGapPct": 9.5,
+      "fillInPct": 0.8,
+      "components": 1
+    },
+    "64": {
+      "thinPct": 0.2,
+      "thinGapPct": 1.9,
+      "fillInPct": 0.3,
+      "components": 1
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_04_panther_r1s": {
+    "24": {
+      "thinPct": 2.3,
+      "thinGapPct": 38.6,
+      "fillInPct": 2.1,
+      "components": 2
+    },
+    "32": {
+      "thinPct": 1.0,
+      "thinGapPct": 12.6,
+      "fillInPct": 0.7,
+      "components": 1
+    },
+    "48": {
+      "thinPct": 0.3,
+      "thinGapPct": 4.9,
+      "fillInPct": 0.3,
+      "components": 2
+    },
+    "64": {
+      "thinPct": 0.1,
+      "thinGapPct": 1.9,
+      "fillInPct": 0.1,
+      "components": 1
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_20_winged_star_shield_r1s": {
+    "24": {
+      "thinPct": 5.5,
+      "thinGapPct": 7.4,
+      "fillInPct": 10.2,
+      "components": 6
+    },
+    "32": {
+      "thinPct": 3.2,
+      "thinGapPct": 4.1,
+      "fillInPct": 5.7,
+      "components": 4
+    },
+    "48": {
+      "thinPct": 1.2,
+      "thinGapPct": 1.2,
+      "fillInPct": 0.3,
+      "components": 6
+    },
+    "64": {
+      "thinPct": 0.7,
+      "thinGapPct": 0.6,
+      "fillInPct": 0.2,
+      "components": 6
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_21_laurel_star_r1s": {
+    "24": {
+      "thinPct": 4.6,
+      "thinGapPct": 0.0,
+      "fillInPct": 3.3,
+      "components": 9
+    },
+    "32": {
+      "thinPct": 2.3,
+      "thinGapPct": 0.0,
+      "fillInPct": 1.8,
+      "components": 3
+    },
+    "48": {
+      "thinPct": 0.9,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.8,
+      "components": 3
+    },
+    "64": {
+      "thinPct": 0.5,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.5,
+      "components": 3
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_16_slanted_bars_r1a": {
+    "24": {
+      "thinPct": 0.7,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "32": {
+      "thinPct": 0.5,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "48": {
+      "thinPct": 0.2,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "64": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_16_slanted_bars_r1b": {
+    "24": {
+      "thinPct": 1.2,
+      "thinGapPct": 0.0,
+      "fillInPct": 1.3,
+      "components": 2
+    },
+    "32": {
+      "thinPct": 0.7,
+      "thinGapPct": 0.0,
+      "fillInPct": 1.2,
+      "components": 2
+    },
+    "48": {
+      "thinPct": 0.3,
+      "thinGapPct": 0.0,
+      "fillInPct": 1.2,
+      "components": 2
+    },
+    "64": {
+      "thinPct": 0.2,
+      "thinGapPct": 0.0,
+      "fillInPct": 1.2,
+      "components": 3
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_16_slanted_bars_r1c": {
+    "24": {
+      "thinPct": 0.5,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 2
+    },
+    "32": {
+      "thinPct": 0.3,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 2
+    },
+    "48": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 2
+    },
+    "64": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 2
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_18_delta_arrow_r1a": {
+    "24": {
+      "thinPct": 2.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 5
+    },
+    "32": {
+      "thinPct": 1.2,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "48": {
+      "thinPct": 0.5,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "64": {
+      "thinPct": 0.3,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_18_delta_arrow_r1b": {
+    "24": {
+      "thinPct": 0.9,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "32": {
+      "thinPct": 0.6,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "48": {
+      "thinPct": 0.2,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "64": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.0,
+      "fillInPct": 0.0,
+      "components": 3
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  },
+  "team_symbol_18_delta_arrow_r1c": {
+    "24": {
+      "thinPct": 0.5,
+      "thinGapPct": 2.2,
+      "fillInPct": 1.4,
+      "components": 1
+    },
+    "32": {
+      "thinPct": 0.3,
+      "thinGapPct": 1.0,
+      "fillInPct": 0.6,
+      "components": 1
+    },
+    "48": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.4,
+      "fillInPct": 0.2,
+      "components": 2
+    },
+    "64": {
+      "thinPct": 0.1,
+      "thinGapPct": 0.2,
+      "fillInPct": 0.2,
+      "components": 2
+    },
+    "verdictBySize": {
+      "24": "ok",
+      "32": "ok",
+      "48": "ok",
+      "64": "ok"
+    },
+    "verdict": "ok",
+    "verdict24": "ok"
+  }
+}
