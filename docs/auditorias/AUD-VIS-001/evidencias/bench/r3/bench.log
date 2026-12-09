@@ -1,0 +1,13 @@
+VIS-LAB-001 --bench | 4.7.2-stable (official) | gl_compatibility | llvmpipe (LLVM 19.1.7, 256 bits) | AMD EPYC 9V45 96-Core Processor | janela (1280.0, 720.0)
+INFO pré-assar na CPU (GDScript): ícone 128×256 com decalques 12.5 ms; símbolo 256² 10.2 ms; corpo 512×256 33.3 ms; gerar máscara fixture 128×256 (SS 4×4) 191.4 ms
+BENCH vazio,300,2.422,2.912,6.0,0,0,48.83,54.94,47.99
+INFO montar 32 ícones com shader: 1.5 ms
+BENCH 2d_shader_32_estatico,300,8.764,32.685,11.8,26,26,48.83,54.94,48.29
+BENCH 2d_shader_32_uniforms_por_quadro,300,13.151,40.602,39.3,26,26,48.83,54.94,48.30
+INFO pré-assar e montar 32 ícones: 416.4 ms
+BENCH 2d_preassado_32_estatico,300,14.179,43.018,16.0,26,26,54.16,60.27,48.45
+INFO montar 32 cápsulas com shader: 2.4 ms
+BENCH 3d_shader_32_estatico,300,47.732,75.731,245.5,32,32,49.66,55.90,51.89
+BENCH 3d_shader_32_uniforms_por_quadro,300,32.368,40.957,31.6,32,32,49.66,55.90,51.89
+BENCH 3d_standard_preassado_32_estatico,300,37.919,48.334,65.9,32,32,70.99,77.24,52.12
+gravado <evidencias>/bench/r3/bench.csv

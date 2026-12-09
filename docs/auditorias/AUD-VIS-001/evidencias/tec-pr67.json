@@ -1,0 +1,731 @@
+{
+  "achados": [
+    {
+      "caminho": "",
+      "codigo": "orcamento_nao_configurado",
+      "mensagem": "orçamento não configurado; nenhum limite de tamanho imposto",
+      "severidade": "info"
+    }
+  ],
+  "codigo_saida": 0,
+  "contagem": {
+    "aviso": 0,
+    "erro": 0,
+    "info": 1,
+    "nao_verificado": 11
+  },
+  "formato": 1,
+  "inventario": {
+    "artes": [
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 5143,
+        "caminho": "assets/liveries/png_1024/livery_01_classic_mask_primary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "47e16d7dde033bb43a523f398a2199c1c4516ffbe269f430d76a29ed67c38a38",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 10127,
+        "caminho": "assets/liveries/png_1024/livery_01_classic_mask_rgb_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "fdbe5e2e95d149d9d3606a65b7be214347c35d956feef5768ac1cdf387da8a7b",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 3566,
+        "caminho": "assets/liveries/png_1024/livery_01_classic_mask_secondary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "e0039d23712cd70693077cd1ad4b6c8fdd1143c3804feda541ba44a61d1e2cdb",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 3998,
+        "caminho": "assets/liveries/png_1024/livery_01_classic_mask_tertiary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "3561add6cd397b80edec59bccede71166cff945d293cb94b95a79299691a659b",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 2263,
+        "caminho": "assets/liveries/png_1024/livery_02_stripes_mask_primary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "f8865c38808a2c63c782a666972d31111a8ffa7d4cb6169b7719585ed26293f2",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 4698,
+        "caminho": "assets/liveries/png_1024/livery_02_stripes_mask_rgb_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "e94ea3100cf4dd0c3795f8b9601be7ac347916fda51ffad7eda8ddf955de152b",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 1333,
+        "caminho": "assets/liveries/png_1024/livery_02_stripes_mask_secondary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "9e08443f991e00a64f03f24c0f0bc1603d1147b0cf343b837aa97035c162d89a",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 1198,
+        "caminho": "assets/liveries/png_1024/livery_02_stripes_mask_tertiary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "143198d00696bb7838cb9bac569c0604cda341badc117ee876c0cc36eaf832d6",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 12444,
+        "caminho": "assets/liveries/png_1024/livery_03_asymmetric_mask_primary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "468a1f0e5ed803b45b086d83f4eced89074f00375aad978974c6a59ffb0d9b8f",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 22915,
+        "caminho": "assets/liveries/png_1024/livery_03_asymmetric_mask_rgb_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "ebfaccb460f580f482d77dfbb039b662d55f2a7772b8008a58589c68cff34865",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 6047,
+        "caminho": "assets/liveries/png_1024/livery_03_asymmetric_mask_secondary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "823659b7ede3576f8de99bd6f3cc2af58371892641a2ffc3b8df6cc238914580",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 6360,
+        "caminho": "assets/liveries/png_1024/livery_03_asymmetric_mask_tertiary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "0310423b76ce9d3407d65ef546fbe3f01817e304312e8e8341b487b808b5b777",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 18345,
+        "caminho": "assets/liveries/png_1024/livery_04_geometric_mask_primary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "221eb3176a6ea162be98ab877d461908eac16dc648689baa29e899ffb17d7472",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 35212,
+        "caminho": "assets/liveries/png_1024/livery_04_geometric_mask_rgb_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "a4f0cb2c271b9b9529a2613d62389acdb9d83837ccac4a5b76c47871ae08c9c6",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 12996,
+        "caminho": "assets/liveries/png_1024/livery_04_geometric_mask_secondary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "0379b699e224285fbc2b2d3ccd8f0ffc6dac23698a50ae51171598cfc109656f",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 7788,
+        "caminho": "assets/liveries/png_1024/livery_04_geometric_mask_tertiary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "04823e6f58dab5d7c81303a596f4d42d311441e2020f119f141db0e3b5e6876e",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 7318,
+        "caminho": "assets/liveries/png_1024/livery_05_diagonal_mask_primary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "d5657a9d3cdf84f2b8b41258578537a50a86ebbf1f989b8046e8756b64fba366",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 27027,
+        "caminho": "assets/liveries/png_1024/livery_05_diagonal_mask_rgb_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "ddc693f618994f1a73b36ec78e50fecc85a3ca0be73ecf5948dc7ca2eedd7570",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 5307,
+        "caminho": "assets/liveries/png_1024/livery_05_diagonal_mask_secondary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "24d4cf0fb891b1f37610a974f80cdf0331cb03249b5f69c33c0fe81bdb92ef9e",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 4478,
+        "caminho": "assets/liveries/png_1024/livery_05_diagonal_mask_tertiary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "6f99bee1d36ecb3720ced35a3562eab0ec3b2dc8928957ab32bd151745cf8ea3",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 3978,
+        "caminho": "assets/liveries/png_1024/livery_06_horizon_mask_primary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "439956373c50fefef8c877951960d8cdb4008a740e3cc8841297f3a03bc7164e",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 10397,
+        "caminho": "assets/liveries/png_1024/livery_06_horizon_mask_rgb_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "38a00b5fe51226a11e5a7349578bb2c3894e717c16a8952b9284f155411ced80",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 3493,
+        "caminho": "assets/liveries/png_1024/livery_06_horizon_mask_secondary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "47ae579dc66a7d4bbb1826a21ecee868f2ccdb4ce4de1a032063f19faea381e6",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 5591,
+        "caminho": "assets/liveries/png_1024/livery_06_horizon_mask_tertiary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "cd36ad59c33d0e848cd26f0b0ff1d295a368ced9c5a14540786ed9d1c1330c3e",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 5925,
+        "caminho": "assets/liveries/png_1024/livery_07_tricolor_mask_primary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "a2933667b73ce264e6041ade2fd3f9c3f582f4a857d9575319539d179b5574e2",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 13738,
+        "caminho": "assets/liveries/png_1024/livery_07_tricolor_mask_rgb_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "5fdfc76659dd48a3c212e94f2fc39c89559da2176f3a943838ed1cf76ea6e91f",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 6781,
+        "caminho": "assets/liveries/png_1024/livery_07_tricolor_mask_secondary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "b73d63ec9b46e6ce4a1f88cd57424473207094b133e2ef8a00464063fcd280c0",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 5050,
+        "caminho": "assets/liveries/png_1024/livery_07_tricolor_mask_tertiary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "6dad9bc045c373ceef62bdca2a87c460f9f1930699c0a73c0373ba75e776a8d0",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 8764,
+        "caminho": "assets/liveries/png_1024/livery_08_vector_mask_primary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "18888304782532e11bc3fccf1966828529f64e958ce53d4e2fce07a0e35ca4fd",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 15664,
+        "caminho": "assets/liveries/png_1024/livery_08_vector_mask_rgb_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "36ebfe0af30ec808d2e2c52ca3a24253d982635f0a7dd63a1d79f78db3d0e569",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 4981,
+        "caminho": "assets/liveries/png_1024/livery_08_vector_mask_secondary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "815e0dc8a19ed80cdff6d70f8a5e71b0bf06f0391ac4544b90fb72d7aa8aa382",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 5017,
+        "caminho": "assets/liveries/png_1024/livery_08_vector_mask_tertiary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "2a384e6d85b34536d69f961fdbd6403adc2d0719e9a794cc74e2d5dcd96f6508",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 4017,
+        "caminho": "assets/liveries/png_1024/livery_09_digital_mask_primary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "4aa86d937824782158c296e3c33e164909aca06db81a8f94dba732a883a06f68",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 8298,
+        "caminho": "assets/liveries/png_1024/livery_09_digital_mask_rgb_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "661f83c2540430a85f7d6ccf01a4d3654d021e0f15ea8825d0a932b6671b6452",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 3731,
+        "caminho": "assets/liveries/png_1024/livery_09_digital_mask_secondary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "d2c4c596e21c05d63fe3dbb3deb2d80ec81b36347043f4a99d8bfd7b574a5590",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 2218,
+        "caminho": "assets/liveries/png_1024/livery_09_digital_mask_tertiary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "5bc9f60d6573c0e7c8db971d39d83415b348992e4030f8c82724d82c23b883fd",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 23402,
+        "caminho": "assets/liveries/png_1024/livery_10_evolution_mask_primary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "847832333dfbab0a2e8436a98db86976416323527c780289fa5c003057b418f7",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 42407,
+        "caminho": "assets/liveries/png_1024/livery_10_evolution_mask_rgb_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "af7dcc136ee4710c0724cff16e23c8eebe5dd97c87059136adfa872704e94072",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 13981,
+        "caminho": "assets/liveries/png_1024/livery_10_evolution_mask_secondary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "e3a81ad020737a39d41f55b8b10ab5095e713d4843509d23973aa755ea740efd",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 12081,
+        "caminho": "assets/liveries/png_1024/livery_10_evolution_mask_tertiary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "d36f9b81879550d7fe541428db14183f506290212adc1ce0c86679426ac5ed9e",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "canal",
+        "altura": 1024,
+        "bytes": 5707,
+        "caminho": "assets/liveries/png_1024/livery_atlas_zones_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "394be543623e0382aeb4c0cd77db5413f3cf8deefbb8fbc1a7ae52022ba0fb0c",
+        "tipo_cor": 6
+      },
+      {
+        "bytes": 900,
+        "caminho": "assets/liveries/svg/livery_01_classic.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "b761d128f4285f5fb6162abd1501ba5c5de767eeb967c27f56d4a2ddada80886"
+      },
+      {
+        "bytes": 888,
+        "caminho": "assets/liveries/svg/livery_02_stripes.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "7309e9378f7d3b83c52cb9bc8b11c5901a912516ba76b202dbf5012699939a08"
+      },
+      {
+        "bytes": 2608,
+        "caminho": "assets/liveries/svg/livery_03_asymmetric.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "35a81fb89d66abd395cfdb7979ddc5fbd04caf5ec708463fcfb95843ebf5f1a6"
+      },
+      {
+        "bytes": 1126,
+        "caminho": "assets/liveries/svg/livery_04_geometric.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "c5dc6b07bcff917fb9b412f6fe091ed715ba093e6edc56ed6ba89e37ec10fdef"
+      },
+      {
+        "bytes": 741,
+        "caminho": "assets/liveries/svg/livery_05_diagonal.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "980c973371cba5ce95bbc8497d84023b5e5a3343c02012f227868dfb7be96346"
+      },
+      {
+        "bytes": 2621,
+        "caminho": "assets/liveries/svg/livery_06_horizon.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "3c70494e4e986161d67b2a04965b9cdca5fcedd03ad7339d8ff5ad381ffb75de"
+      },
+      {
+        "bytes": 741,
+        "caminho": "assets/liveries/svg/livery_07_tricolor.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "e244beee5671a322655daf6f5d106af3f1e44c7fe5a87875c63b4999e79a3387"
+      },
+      {
+        "bytes": 862,
+        "caminho": "assets/liveries/svg/livery_08_vector.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "5fc88b568cc7d88d729da608be6e8d6576df1fb3ca58d715bfbae36cfe90ca67"
+      },
+      {
+        "bytes": 28870,
+        "caminho": "assets/liveries/svg/livery_09_digital.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "c46e35c1ad8adfa3b9ecb71795f39627f189d149752f418114ad670343531b54"
+      },
+      {
+        "bytes": 7325,
+        "caminho": "assets/liveries/svg/livery_10_evolution.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "2109786bc2f5bb5c2f9aa422b7b920097951d105659cfdd305a9c3e0b9a42bc6"
+      },
+      {
+        "bytes": 1233,
+        "caminho": "assets/liveries/svg/livery_atlas_zones.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "b44de8cfc3a4f3c1906425d1a4e5126c2ff8c6b2b21c93ecc3b984765f19a0c7"
+      }
+    ],
+    "nota": "rgba_estimado = largura x altura x 4 dos PNG: estimativa bruta, não é a VRAM real",
+    "rgba_estimado_total_bytes": 171966464,
+    "total_bytes": 451699
+  },
+  "limitacoes": [
+    "PNG: confere assinatura, estrutura e CRC dos chunks e o IHDR; os dados de imagem (IDAT) não são descomprimidos.",
+    "SVG: confere estrutura e elementos proibidos; não renderiza nem garante compatibilidade visual com o Godot.",
+    "WebP, GLB/glTF, fontes e .bin: só nome, hash, tamanho e manifesto; inspeção estrutural não realizada.",
+    "O perfil art001-preliminar reflete uma proposta não normativa (ART-001, D01–D06 pendentes)."
+  ],
+  "nao_verificado": [
+    {
+      "caminho": "assets/liveries/svg/livery_01_classic.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/liveries/svg/livery_02_stripes.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/liveries/svg/livery_03_asymmetric.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/liveries/svg/livery_04_geometric.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/liveries/svg/livery_05_diagonal.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/liveries/svg/livery_06_horizon.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/liveries/svg/livery_07_tricolor.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/liveries/svg/livery_08_vector.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/liveries/svg/livery_09_digital.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/liveries/svg/livery_10_evolution.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/liveries/svg/livery_atlas_zones.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    }
+  ],
+  "orcamento": {
+    "configurado": false,
+    "limites": {}
+  },
+  "pendencias_manuais": [
+    {
+      "descricao": "Margem de segurança (≥ 4 %) dos logotipos e zona segura de 264 px dos ícones adaptativos",
+      "id": "margem_zona_segura"
+    },
+    {
+      "descricao": "Contraste dos fundos com painéis e textos do tema (SISTEMA-VISUAL.md §3)",
+      "id": "contraste"
+    },
+    {
+      "descricao": "Aparência em 16:9 e 20:9 (área central dos fundos e sangria)",
+      "id": "proporcoes_16_9_20_9"
+    },
+    {
+      "descricao": "Transparência efetiva, fundo opaco e ausência de halo (o leitor não decodifica pixels)",
+      "id": "alfa_real"
+    },
+    {
+      "descricao": "Importação e renderização no Godot 4.7 (ThorVG, DPITexture, compressão, Compatibility)",
+      "id": "importacao_godot"
+    },
+    {
+      "descricao": "Licença, originalidade e propriedade intelectual: a ferramenta não verifica juridicamente",
+      "id": "licenciamento"
+    }
+  ],
+  "perfil": "art001-preliminar",
+  "perfil_normativo": false,
+  "resultado": "sem_impedimentos"
+}
