@@ -1,0 +1,8 @@
+cenario,media_ms_mediana,media_ms_min,media_ms_max,p95_ms_mediana,primeiro_quadro_ms_mediana,draw_calls,textura_mib,video_mib,estatica_mib
+vazio,4.165,4.112,4.237,5.291,10.1,0,48.83,54.94,47.99
+2d_shader_32_estatico,10.408,8.485,11.249,12.185,16.1,26,48.83,54.94,48.30
+2d_shader_32_uniforms_por_quadro,10.442,9.717,11.334,12.343,10.8,26,48.83,54.94,48.30
+2d_preassado_32_estatico,10.233,9.148,11.198,12.600,23.2,26,54.16,60.27,48.45
+3d_shader_32_estatico,70.330,63.505,71.400,85.200,202.5,32,49.66,55.90,51.89
+3d_shader_32_uniforms_por_quadro,64.586,58.226,65.273,75.970,57.2,32,49.66,55.90,51.89
+3d_standard_preassado_32_estatico,68.566,62.475,71.925,82.491,102.9,32,70.99,77.24,52.12
