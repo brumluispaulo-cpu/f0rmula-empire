@@ -1,6 +1,8 @@
 # TEC-SETORES-VARIAVEIS — Compatibilidade de circuitos com três e cinco setores
 
-Revisão 1.0 | 09/12/2026 | Base: `main` `1cff3aa` | Branch `docs/variable-track-sectors` | Executor: FEM-CCD (Claude Code)
+Revisão 1.1 | 09/12/2026 | Base: `main` `1cff3aa` | Branch `docs/variable-track-sectors` | PR nº 61 | Executor: FEM-CCD (Claude Code)
+
+**Histórico:** 1.0 (`0980d40`) análise inicial; 1.1 alinha a especificação à regra reenviada pelo criador (49 circuitos, Empire Speedway com três setores, oval inspirado em Indianápolis) e à decisão registrada em `docs/setores-configuraveis` (§1.1), e acrescenta velocidades 1x/2x/4x/8x (§11.1), boxes (TSV-M05), saves existentes (TSV-D07), benchmarks anteriores (§15.1) e PRs concorrentes (§1.2).
 
 **Situação: análise técnica e especificação.** Este documento:
 - não altera o motor, os laboratórios, os catálogos, os presets nem as regras;
@@ -10,6 +12,8 @@ Revisão 1.0 | 09/12/2026 | Base: `main` `1cff3aa` | Branch `docs/variable-track
 ## 0. Identificação
 
 A tarefa chegou como "TEC-003", mas esse identificador já está ocupado. O TEC-003 é a ferramenta de validação dos recursos gráficos (`docs/tech/TEC-003.md`, PR nº 33, integrado em `8fb8409`), e o TEC-004 aparece reservado como a etapa seguinte dele (`docs/tech/TEC-003.md`, linha 22). Para não colidir, este documento usa o identificador documental exclusivo **TEC-SETORES-VARIAVEIS** (abreviado **TSV** nos itens abaixo), no mesmo padrão do TEC-ANDROID-READY. Nenhum `TEC-00N` existente foi reaproveitado.
+
+**Reexecução (rev. 1.1).** A tarefa foi reenviada como "TEC-003" em 09/12/2026. A verificação confirmou: (a) TEC-003 continua ocupado (`docs/tech/TEC-003.md` na `main`, PR nº 33); (b) a tarefa já tinha sido executada neste mesmo documento, nesta branch, com o PR nº 61 aberto, sem parecer de auditoria e com CI `smoke` aprovado em `0980d40`. Para não criar PR duplicado nem um segundo identificador, a reexecução foi feita como **revisão 1.1 deste documento, no mesmo PR exclusivo**.
 
 ## 1. Regra nova e conflito normativo
 
@@ -33,6 +37,11 @@ A tarefa chegou como "TEC-003", mas esse identificador já está ocupado. O TEC-
 | `ARQUITETURA-TECNICA.md` | Linha 14 | "percurso 2D vetorial 5 setores" | "percurso 2D vetorial com os setores do catálogo" |
 | `GDD-MESTRE.md` | 014.08, linha 1703, 032A.16 e histórico de versões | Cinco setores | Não se reescreve (íntegra histórica). A decisão nova entra no registro e prevalece por ser mais recente |
 | `CATALOGOS.md` | Linha 171 (circuitos, "Pendente") | Sem esquema | Esquema do §13.2 quando o catálogo de circuitos for especificado |
+| `REGISTRO-DE-DECISOES.md` | 014.03 | "48 circuitos no universo inicial" | 49 (rev. 1.1) |
+| `REGISTRO-DE-DECISOES.md` | 017.19 | "cada um dos 48 circuitos permanentes" | "cada circuito permanente" |
+| `REGISTRO-DE-DECISOES.md` | 030.11, 030.14 | "48 circuitos fictícios"; "compartilhando alguns dos 48" | 49, com o oval 049 |
+| `REGISTRO-DE-DECISOES.md` | 030.15 | "manter permanentemente os 48 circuitos iniciais" | 49 iniciais. A proibição de criar pistas **durante a carreira** se mantém: o 049 entra no universo inicial |
+| `GDD-CONSOLIDADO.md` | Linha 10 | "48 circuitos permanentes fictícios" | 49 |
 
 **Continua válido e não muda:**
 - sem subdivisões internas (014.08);
@@ -41,6 +50,41 @@ A tarefa chegou como "TEC-003", mas esse identificador já está ocupado. O TEC-
 - distribuição de 100 pontos por setor entre cinco **dimensões técnicas** (029E.2.02).
 
 As cinco dimensões técnicas (potência/velocidade, aceleração, aerodinâmica, frenagem, aderência mecânica) **não são setores**. Não devem ser confundidas com a quantidade de setores.
+
+### 1.1 Regra reenviada e decisão do criador (rev. 1.1)
+
+**Regra do enunciado (09/12/2026):**
+- o motor aceita circuitos de três ou cinco setores, definidos individualmente no catálogo;
+- o **Empire Speedway** tem três setores;
+- o catálogo comporta **49 circuitos**, incluindo um oval inspirado em Indianápolis.
+
+**Decisão registrada pelo criador** em `docs/DECISAO-SETORES-3-5.md`, branch `docs/setores-configuraveis` (`f167c75`, 08/12/2026, **sem PR e fora da `main`**). Ela responde parte das decisões que a rev. 1.0 deixava em aberto:
+
+| Ponto | Conteúdo aprovado | Efeito nesta especificação |
+| --- | --- | --- |
+| Valores permitidos | Exclusivamente 3 ou 5 | Responde DS-06: `ALLOWED_SECTOR_COUNTS = {3, 5}` (V01) |
+| Distribuição | 49 circuitos: **10 com três setores** (IDs 005, 007, 008, 009, 010, 013, 014, 018, 023, 049) e **39 com cinco** | Responde DS-02. Conferido: 10 + 39 = 49 |
+| Critério | Até 4,50 km: três; 4,51–5,00 km: pela complexidade; acima de 5 km: cinco. Nordvik (028, 4,67 km) é exceção de cinco | Regra de autoria, não do motor. Extensões são referências das artes, sujeitas à validação geométrica |
+| Oval | 049 Empire Speedway, 4,02 km, três setores, **sentido anti-horário, quatro curvas**; regras especiais de competição **pendentes** | Responde em parte DS-03 (§9). Vácuo e ar sujo continuam DS-03 |
+| Setores | Não precisam ter a mesma extensão | Confirma V02–V04 (limites livres, sem divisão uniforme) |
+| Natureza | Todos autódromos permanentes | Sem efeito técnico |
+| Fora do escopo | Sessões esportivas e calendário de 24 provas por categoria não mudam | Nenhum efeito no LAB-005 |
+
+A decisão ainda precisa entrar no `REGISTRO-DE-DECISOES.md` da `main` (DS-01, DS-08). Até lá, a `main` diz "cinco setores" e "48 circuitos".
+
+### 1.2 Documentos e PRs concorrentes que repetem a regra antiga (rev. 1.1)
+
+Verificação por diferença contra a `main` em todas as branches remotas (busca de setor, oval, 48 e 49). Esta especificação **não edita** nenhum deles:
+
+| Local | Texto | Situação |
+| --- | --- | --- |
+| PR nº 44, `docs/design-consolidacao-2026-12-08` | "Manter CINCO setores por circuito… Nenhuma refatoração para três setores"; REG-D01 "cinco setores em circuitos, motor, mapas, telemetria e histórico"; mapa e análises "com cinco setores" | **Contraria a regra nova.** Revisar antes do merge do PR nº 44 (DS-09) |
+| PR nº 46, `docs/instrucoes-chatgpt-codex` | "Cinco setores por circuito enquanto a decisão vigente não…" | Condicional; fica correto quando DS-01 for registrada. Revisar o texto (DS-09) |
+| Branch `art/002-identidade-categorias` (sem PR) | "Preservar… cinco setores" | Revisar na próxima rodada de artes (DS-09) |
+| Branch `art/010-padronizacao-ativos` (sem PR) | "49 IDs, 10 circuitos de 3 setores e 39 de 5" | **Já alinhada** |
+| PR nº 60, `docs/v020-development-plan` | I09 e I10 apontam os mesmos conflitos (setores e 48→49); D-SECT e D-OVAL sem impacto na 0.2.0 | **Já alinhado**; confirma que nada da 0.2.0 fixa a quantidade |
+| PR nº 12, LAB-002 relatório | "030.11–15 definem o catálogo permanente de 48 circuitos" | Revisão documental do laboratório (§15) |
+| PR nº 42, LAB-018 relatório | "A integração deve fornecer os cinco setores" | Revisão documental do laboratório (§15) |
 
 ## 2. Método
 
@@ -119,6 +163,7 @@ O motor (LAB-001, a ser integrado) trabalha com distância acumulada em mm e tic
 4. **Volta.** A volta continua definida pela linha de chegada, que é o fim do último setor. Com N setores, a volta se completa quando o carro cruza o limite de índice N−1. Nada no motor usa a constante 5.
 5. **Peso de cada setor no tempo de volta.** O tempo de volta é a **soma dos tempos dos setores**, e cada setor contribui na proporção do **seu comprimento** (§7). Não se usa média simples por setor. É isso que torna comparáveis um circuito de 3 e um de 5 setores.
 6. **Sem efeito colateral na aleatoriedade.** O consumo do RNG não pode depender das travessias de setor (TSV-M04, §11).
+7. **Boxes (rev. 1.1, TSV-M05).** O LAB-002 liga os boxes à pista por duas âncoras. Um limite de setor ou a linha de chegada pode cair entre a entrada e a saída dos boxes, em qualquer quantidade de setores. Requisito: o progresso no pit lane é projetado em distância de volta de forma monotônica, entre a âncora de entrada e a de saída, e as travessias de limites dentro dessa janela são registradas na mesma ordem e com a mesma interpolação do §6. Nenhum setor é pulado ou contado duas vezes, e a volta é contada uma única vez. O limite de 80 km/h (024.12) é regra do pit lane, independente da quantidade de setores. Teste T-PIT-01.
 
 ## 6. Objetivo 4 — Cronometragem e classificação
 
@@ -172,16 +217,21 @@ Ele **não depende** da quantidade de setores e se aplica sem mudança.
 
 ## 9. Objetivo 7 — Circuitos ovais
 
-**Situação normativa.** Nenhum documento normativo menciona ovais: a busca por "oval" em `docs/` não teve resultado. Pela 030.15, o universo tem **48 circuitos permanentes** e não cria pistas novas. Um oval precisa, portanto, **ser um dos 48** (DS-03).
+**Situação normativa.** Na `main`, nenhum documento normativo menciona ovais: a busca por "oval" em `docs/` não teve resultado, e a 030.15 fixa 48 circuitos. **Rev. 1.1:** a regra reenviada e a decisão do §1.1 acrescentam o oval como **49º circuito do universo inicial**, o **049 Empire Speedway** (inspirado em Indianápolis): 4,02 km, três setores, sentido anti-horário, quatro curvas. Como entra no universo inicial, não contraria a proibição de criar pistas durante a carreira, mas exige trocar "48" por "49" nas decisões do §1 (DS-08).
 
 **Representação.** A geometria do LAB-002 (laço de controles com curvas, sentido pela ordem dos controles, boxes por âncoras) representa um oval sem mudança. Basta um `layout.kind` informativo (`road` ou `oval`) para a apresentação e a ficha técnica. O motor **não ramifica** pelo tipo (TSV-V01): o comportamento vem dos atributos dos setores.
 
-**Quantidade de setores.** O natural num oval é 3 setores: as duas curvas e as retas agrupadas, ou o arranjo que o autor escolher. Pela regra nova, isso é escolha de catálogo, por circuito.
+**Quantidade de setores.** O Empire Speedway tem 3 setores, por decisão. Com quatro curvas e setores de extensão livre, um arranjo natural é S1 = reta principal até a saída da curva 2, S2 = reta oposta até a saída da curva 4, S3 = trecho final até a linha; a divisão exata é autoria do catálogo, validada por V02–V04. Nenhum setor fica abaixo de `MIN_SECTOR_MM` com 4,02 km.
+
+**Sentido anti-horário.** A geometria do LAB-002 define o sentido **só pela ordem dos controles** (`loop_m`); os produtos vetoriais aparecem apenas no teste de interseção (`circuit_geometry.gd` l. 249–270), sem suposição de sentido horário. Requisito **TSV-V09:** nenhuma regra do catálogo, do mapa ou dos boxes presume sentido; os boxes do oval ficam do lado interno ou externo conforme as âncoras. Teste T-LAY-03 (§14).
+
+**Ritmo por tick.** O LAB-001 usa 25–35 m por tick. Num oval rápido, o avanço por tick é maior (a 330 km/h, cerca de 46 m em 0,5 s), ainda muito abaixo de qualquer setor do 049. Mesmo assim vale TSV-M01 (k travessias por tick), sem presumir 0 ou 1.
 
 **Pontos que exigem decisão (DS-03):**
 - **Vácuo.** A 022.18 proíbe simular vácuo, e a 022.19 aplica ar sujo fixo. Num oval, isso reduz o realismo das ultrapassagens. Manter as regras é coerente com o restante do jogo, e mudá-las é decisão do criador.
 - **Inclinação (banking).** Não há atributo para ela. A aproximação sem nova regra é refletir a inclinação na distribuição de 100 pontos do setor (mais "potência/velocidade" e "aderência mecânica").
-- **Distância de 305 km (014.07).** Um oval curto exige muitas voltas; por exemplo, 1,5 km dá cerca de 203 voltas. Isso aumenta os registros de telemetria (§12) e a duração da corrida delegada. A 014.07 já admite "exceções por circuito".
+- **Distância de 305 km (014.07).** Com 4,02 km, o Empire Speedway exige **76 voltas** (305 / 4,02 = 75,9, arredondado para cima), na faixa dos circuitos mais curtos do catálogo (Port Azure, 3,37 km, dá 91). O volume de telemetria fica dentro do estimado no §12. A 014.07 admite "exceções por circuito", e a distância do oval entra nas regras especiais pendentes (DS-10).
+- **Regras especiais de competição.** A decisão as declara **pendentes** (DS-10). O motor não deve receber ramificação por `kind`; qualquer regra especial futura entra como dado ou regra esportiva com decisão própria.
 - **Pneus.** O LAB-013 trata os eixos dianteiro e traseiro, não os lados. O desgaste assimétrico típico de oval **não** é modelado. Fica como limitação aceita, salvo decisão contrária.
 
 ## 10. Objetivo 8 — Mapas, interfaces e telemetria
@@ -202,11 +252,20 @@ Ele **não depende** da quantidade de setores e se aplica sem mudança.
 - **TSV-D02:** os vetores por setor da telemetria têm tamanho igual ao `sector_count` do layout referenciado. A leitura recusa vetores de tamanho diferente com erro explícito (`invalid_sector_count`) e nunca trunca nem completa.
 - **TSV-D03:** o layout de um circuito é **imutável por versão**. Mudar a quantidade ou os limites de setor cria uma nova `layoutVersion`. Os dados históricos continuam ligados à versão antiga, e as fichas antigas continuam legíveis. O catálogo mantém as versões referenciadas por saves existentes, ou define uma migração explícita (DS-07).
 - **TSV-D04:** o snapshot de corrida em andamento guarda só as distâncias, o relógio e o RNG, como no LAB-001. O setor atual e o cursor se **recalculam** da distância na restauração, e assim não há estado redundante que possa divergir.
+- **TSV-D07 (saves existentes, rev. 1.1):** os saves do DEV-008 na `main` não guardam circuito, setor nem telemetria de corrida (busca de "sector", "setor", "circuit" e "track" em `core/`, `persistence/`, `simulation/`, `data/` e `modules/` sem resultado em `1cff3aa`). **Nenhuma migração** de save é necessária hoje. Quando o catálogo de circuitos e a telemetria entrarem, o formato ganha campos novos com subida de versão e a regra de compatibilidade do DEV-008; saves anteriores, sem dados de corrida, continuam carregando sem conversão.
 
 **Determinismo:**
 - **TSV-D05:** com o mesmo layout e a mesma semente, o resultado é idêntico, inclusive com restauração de snapshot **no meio** de um setor e com lotes de 1, 2, 4 e 8 ticks, a mesma bateria do LAB-001.
 - **TSV-M04 (repetido aqui por ser de determinismo):** nenhuma retirada de RNG é condicionada a "cruzou um setor". As retiradas seguem a ordem tick → carro → subsistema já fixada no LAB-001. Do contrário, dois layouts fisicamente equivalentes (3 setores contra 5 com setores vizinhos iguais) consumiriam o RNG de forma diferente, e a propriedade T-EQ falharia.
 - **TSV-D06:** a interpolação do §6 usa só inteiros (int64), sem ponto flutuante no caminho que define o resultado.
+
+### 11.1 Velocidades 1x, 2x, 4x e 8x (rev. 1.1)
+
+A 021.10, a 022.05 e a 029E.2.03 mantêm as quatro velocidades com passo fixo de 0,5 s, e a 029F.18 proíbe degradar a precisão. A velocidade muda só **quantos ticks** a apresentação consome por quadro; a simulação é a mesma. Requisitos:
+- **TSV-VEL01:** as travessias de setor são **eventos do tick** (carro, setor, `t_cross_ms`) gerados no avanço, na ordem tick → carro → travessia. Nunca são detectados pela interface a cada quadro.
+- **TSV-VEL02:** a 8x, um quadro pode trazer vários ticks e várias travessias por carro (mais provável com 3 setores e no oval). A interface e a telemetria recebem a **fila completa**; nada é descartado nem fundido.
+- **TSV-VEL03:** a sequência de eventos de travessia, os tempos de setor e de volta, a classificação e o RNG são **idênticos** em 1x, 2x, 4x e 8x e na corrida delegada, para 3 e para 5 setores (T-VEL-01). É a mesma bateria de lotes 1/2/4/8 do LAB-001, estendida aos eventos.
+- **TSV-VEL04:** a quantidade de setores não altera o custo por tick (cursor O(1), TSV-M03); a 8x não muda de comportamento entre circuitos de 3 e de 5 setores.
 
 ## 12. Objetivo 10 — Desempenho computacional no Android
 
@@ -218,10 +277,10 @@ Ele **não depende** da quantidade de setores e se aplica sem mudança.
 | Interpolação de tempo | Só nos ticks com travessia: no máximo N + 1 por volta por carro. Desprezível frente ao avanço | Sem risco |
 | Memória do layout | N ≤ 5 inteiros por circuito, mais os atributos | Desprezível |
 | Telemetria por corrida (estimativa) | Registro por carro por volta: tempo de volta mais N tempos de setor em int32, ou (N + 1) × 4 bytes. Com 32 carros e cerca de 60 voltas: **46 KB** com N = 5 e **31 KB** com N = 3, sem compressão | Pequeno por corrida |
-| Telemetria por temporada (estimativa) | Se o universo guardasse tudo das 72 provas anuais (3 categorias × 24) com N = 5, seriam cerca de 3,3 MB por temporada, ou cerca de 100 MB em 30 temporadas sem compressão. **Acima** da meta 029F.09 | A regra "temporadas anteriores: Resumido" (026) é **necessária** de qualquer forma. Circuitos de 3 setores reduzem o volume em cerca de 1/3 nesses circuitos. Ovais com muitas voltas (§9) aumentam |
+| Telemetria por temporada (estimativa) | Se o universo guardasse tudo das 72 provas anuais (3 categorias × 24) com N = 5, seriam cerca de 3,3 MB por temporada, ou cerca de 100 MB em 30 temporadas sem compressão. **Acima** da meta 029F.09 | A regra "temporadas anteriores: Resumido" (026) é **necessária** de qualquer forma. Circuitos de 3 setores reduzem o volume em cerca de 1/3 nesses circuitos. O oval 049 (76 voltas, 3 setores) gera 76 × 4 × 4 = 1,2 KB por carro, abaixo de um circuito de 60 voltas com 5 setores (1,4 KB) |
 
 **Plano de medição (TSV-B01).** Medir no aparelho de referência (Android 10+, arm64, 4 GB), antes de aprovar a integração:
-- corrida delegada de 32 carros em circuito de 3 setores, de 5 setores e oval de muitas voltas;
+- corrida delegada de 32 carros em circuito de 3 setores, de 5 setores e no oval 049 (76 voltas);
 - 100 sementes, com p50, p95 e máximo;
 - RAM de pico.
 
@@ -287,7 +346,7 @@ O `dependency_checker.gd` existente já impede que `ui/` acesse `simulation/` di
 
 ## 14. Objetivo 12 — Testes para circuitos de três e cinco setores
 
-Fixtures: **C3** (circuito de 3 setores), **C5** (5 setores), **C5-eq** (5 setores com os setores 1–2 e 4–5 idênticos dois a dois), **C3-eq** (fusão de C5-eq: 3 setores com os mesmos atributos fundidos) e **OV3** (oval curto de 3 setores, muitas voltas).
+Fixtures: **C3** (circuito de 3 setores), **C5** (5 setores), **C5-eq** (5 setores com os setores 1–2 e 4–5 idênticos dois a dois), **C3-eq** (fusão de C5-eq: 3 setores com os mesmos atributos fundidos), **OV3** (oval curto de 3 setores, muitas voltas, teste de estresse) e, na rev. 1.1, **EMP3** (oval sintético de 4,02 km, quatro curvas, anti-horário, 3 setores, com as proporções do 049; não é a geometria definitiva) e **L001-5** (os cinco limites do LAB-001: 650, 1.550, 2.300, 3.100 e 4.000 m).
 
 | ID | Área | Caso | Esperado |
 | --- | --- | --- | --- |
@@ -310,6 +369,12 @@ Fixtures: **C3** (circuito de 3 setores), **C5** (5 setores), **C5-eq** (5 setor
 | T-OVT-01 | Ultrapassagem | Dificuldade lida do setor do carro atacante | Vem do setor certo em C3 e C5 |
 | T-FLG-01 | Bandeiras | Amarela no setor 2 de C3 e de C5 | Proibição limitada ao setor (ou à extensão de DS-04) |
 | T-PER-01 | Persistência | Round-trip de telemetria de C3 e C5 | Vetores de tamanho 3 e 5 preservados |
+| T-CAT-06 | Catálogo (rev. 1.1) | Catálogo real de 49 entradas | 49 IDs únicos; quantidade de setores de cada ID igual à tabela aprovada (10 com 3, 39 com 5); 049 com `kind = oval` e 3 setores |
+| T-LAY-03 | Layout (rev. 1.1) | EMP3 anti-horário e o mesmo traçado espelhado horário | Comprimento, limites e `sector_index_at` idênticos; validação aceita os dois sentidos (TSV-V09) |
+| T-PIT-01 | Boxes (rev. 1.1) | Entrada e saída dos boxes envolvendo um limite de setor e a linha, em C3, C5 e EMP3 | Travessias em ordem, sem pulo nem duplicidade, volta contada uma vez (TSV-M05) |
+| T-VEL-01 | Velocidades (rev. 1.1) | Mesma semente em 1x, 2x, 4x, 8x e delegada, em C3, C5 e EMP3 | Fila de eventos de travessia, tempos, classificação e RNG idênticos (TSV-VEL03) |
+| T-RES-01 | Restauração (rev. 1.1) | Snapshot salvo exatamente num limite de setor, um tick antes e um depois, em C3 e C5 | Setor e cursor recalculados iguais; continuação idêntica (TSV-D04) |
+| T-REG-01 | Regressão de 5 setores (rev. 1.1) | Motor novo com L001-5 contra os resultados do LAB-001 (32 carros, 10.800 ticks, mesmas sementes) | Distâncias, classificação, voltas e estado final do RNG **bit a bit iguais** (§15.1) |
 | T-PER-02 | Persistência | Vetor de tamanho errado para o layout; `layoutVersion` inexistente | Erro explícito, sem truncar |
 | T-UI-01 | Interface | Mapa e tabela de C3 e de C5, em pt-BR e en, paisagem | 3 e 5 colunas e cores; nenhum texto com "cinco" literal |
 | T-B01 | Desempenho | Plano TSV-B01 no aparelho | Dentro de 029F.08 |
@@ -328,17 +393,33 @@ O T-EQ-01 é o teste principal: é ele que prova que a quantidade de setores nã
 
 Esta especificação **não altera** nenhum laboratório. As revisões acima são tarefas futuras, cada uma com autorização própria.
 
+### 15.1 Efeito nos resultados dos benchmarks anteriores (rev. 1.1)
+
+**Esta revisão não reexecutou nenhum benchmark** (sem Godot nesta sessão e sem autorização para mexer em laboratório). A análise abaixo é estática, com as linhas citadas como evidência verificável.
+
+| Lab | O que o benchmark mede | Depende da quantidade de setores? | Efeito esperado |
+| --- | --- | --- | --- |
+| LAB-001 (PR nº 10) | `advance` de 32 carros por 10.800 ticks e classificação final; uma retirada `next_int` por carro por tick (`race_engine.gd` l. 46–49) | **Não.** O setor só é calculado em `progress_at` (l. 75–87), na consulta, fora do laço medido | Resultados (distâncias, líder, voltas, estado final do RNG) **inalterados**. O tempo do laço passa a incluir o cursor incremental (1 comparação por carro por tick) e precisa ser **remedido**; a comparação com a mediana de 529,561 ms fica no relatório da integração, sem limite inventado aqui |
+| LAB-002 (PR nº 12) | Construção da geometria e `pose_at` de 32 carros por tick, em 3 circuitos × 3 densidades (`run_lab.gd` l. 73–142) | **Não.** A consulta usa `pose_at`, não `sector_at`. Os setores só entram na construção (`_set_sectors`, l. 160–176) | Extensões, poses, somas de controle e p95/p99 **inalterados**. O tempo de construção pode variar de forma desprezível com a validação de 3 ou 5 limites; remedir na revisão do laboratório |
+| LAB-018 (PR nº 42) | Pontuação de um setor por chamada (T01–T04) | **Não.** O cálculo recebe um setor | Os valores de T02 para os cinco setores sintéticos **continuam válidos**. Acrescentar um caso de 3 setores não muda os existentes |
+| LAB-003 a LAB-017 | Economia, IA, calendário, pessoas e subsistemas em unidades contínuas | **Não** (§4) | Inalterados |
+
+**Requisito de regressão (TSV-R01):** a integração do motor só é aceita se reproduzir **bit a bit** os resultados do LAB-001 com o layout L001-5 (T-REG-01). É a prova de que a troca da constante por dados do catálogo não mudou a simulação de cinco setores, como pede a decisão do §1.1 ("regressão de cinco setores").
+
 ## 16. Decisões necessárias do criador
 
 | ID | Decisão | Recomendação do executor |
 | --- | --- | --- |
 | **DS-01** | Registrar formalmente a regra nova no `REGISTRO-DE-DECISOES.md`, substituindo a quantidade da 014.08 (mantendo "sem subdivisões") e atualizando 021.27, 022.02, 022.33, 026.06, 029E.2.02, 032A.16, o `GDD-CONSOLIDADO` e a `ARQUITETURA-TECNICA` (§1) | **Bloqueante** para qualquer implementação |
-| DS-02 | Critério de 3 ou 5 setores por circuito, e quem decide na autoria dos 48 | Decidir por circuito na autoria do catálogo; 3 para ovais e traçados curtos |
-| DS-03 | Ovais: se haverá, quantos entre os 48 (030.15), e se mantêm sem vácuo (022.18) e ar sujo fixo (022.19). Representação da inclinação | Manter as regras atuais; inclinação pelos pesos do setor |
+| DS-02 | Critério de 3 ou 5 setores por circuito | **Respondida** pela decisão do §1.1 (10 com 3, 39 com 5; critério por extensão e complexidade). Falta o registro (DS-01) |
+| DS-03 | Ovais: quantos, vácuo (022.18), ar sujo fixo (022.19), inclinação | **Em parte respondida:** um oval, o 049, com 3 setores, anti-horário, quatro curvas. Vácuo, ar sujo e inclinação continuam abertos; recomendação: manter as regras atuais e representar a inclinação pelos pesos do setor |
 | DS-04 | Bandeira amarela "no setor" (024.23) com setores de tamanhos tão diferentes | Manter "setor inteiro" na primeira versão e reavaliar depois de simulações |
 | DS-05 | Escala de `overtakingDifficulty` e se ela é atributo do setor ou derivada dos pesos | Atributo explícito de 0 a 100 |
-| DS-06 | Valores permitidos: exatamente {3, 5} ou qualquer N | {3, 5} no catálogo; motor genérico (§13.1) |
+| DS-06 | Valores permitidos: exatamente {3, 5} ou qualquer N | **Respondida:** exclusivamente 3 ou 5 (§1.1). Recomendação mantida: {3, 5} na validação do catálogo; motor genérico (§13.1) |
 | DS-07 | Mudança de layout entre versões do catálogo e dados históricos | Layout imutável por versão (TSV-D03) |
+| DS-08 (rev. 1.1) | Registrar 49 circuitos: 014.03, 017.19, 030.11, 030.14, 030.15 e `GDD-CONSOLIDADO` (§1) | **Bloqueante** para o catálogo de circuitos (S3); pode ir no mesmo registro da DS-01 |
+| DS-09 (rev. 1.1) | Revisar os textos concorrentes que mantêm cinco setores fixos: PR nº 44 (DESIGN-001, REG-D01), PR nº 46, branch `art/002` (§1.2) | Revisar o PR nº 44 **antes** do merge dele; os demais na próxima rodada de cada um |
+| DS-10 (rev. 1.1) | Regras especiais de competição do oval 049 (pendentes na decisão), inclusive distância | Decidir antes da S6; o motor continua sem ramificar por `kind` |
 
 ## 17. Objetivo 14 — Sequência de implementação futura
 
@@ -346,13 +427,13 @@ Cada etapa é uma entrega própria, com branch, PR, CI, auditoria e autorizaçã
 
 | Etapa | Conteúdo | Pré-requisito | Testes do §14 |
 | --- | --- | --- | --- |
-| S0 | Registro normativo (DS-01) e decisões DS-02 a DS-07 | — | — |
+| S0 | Registro normativo (DS-01, DS-08), revisão dos textos concorrentes (DS-09) e decisões DS-03 a DS-05, DS-07 e DS-10 | — | — |
 | S1 | `TrackLayout` e regras V01–V08 em `core/domain`, com fixtures C3, C5 e OV3 | S0 | T-CAT, T-LAY |
 | S2 | Revisão do LAB-002 (§15), como ferramenta de autoria | S1 | Testes do LAB-002 adaptados |
-| S3 | Especificação e entrega do catálogo de circuitos (48 entradas, `CATALOGOS.md`) no formato do §13.2 | S1, S2, DS-02 e DS-03 | T-CAT com dados reais |
-| S4 | Integração do motor (LAB-001 revisado): cursor, travessias e cronometragem | S1 | T-MOT, T-TMP, T-CLS, T-DET |
+| S3 | Especificação e entrega do catálogo de circuitos (**49 entradas**, `CATALOGOS.md`) no formato do §13.2 | S1, S2, DS-08 e geometria aprovada das artes | T-CAT com dados reais, T-CAT-06, T-LAY-03 |
+| S4 | Integração do motor (LAB-001 revisado): cursor, travessias, cronometragem, eventos por tick e boxes | S1 | T-MOT, T-TMP, T-CLS, T-DET, T-RES-01, T-VEL-01, T-PIT-01, **T-REG-01** |
 | S5 | Desempenho por setor (LAB-018) ponderado por comprimento | S4 | **T-EQ-01** |
-| S6 | Subsistemas (pneus, ERS, combustível), ultrapassagem e bandeiras | S5, DS-04 e DS-05 | T-SUB, T-OVT, T-FLG |
+| S6 | Subsistemas (pneus, ERS, combustível), ultrapassagem e bandeiras | S5, DS-04, DS-05 e DS-10 | T-SUB, T-OVT, T-FLG |
 | S7 | Telemetria e persistência | S4, DS-07 | T-PER |
 | S8 | Mapa, tabelas, ficha e localização | S3, S7 | T-UI |
 | S9 | Medição no Android | S6 | T-B01 |
@@ -372,19 +453,25 @@ O caminho crítico é S0 → S1 → S4 → S5. A S2 e a S3 podem andar em parale
 | R07 | Telemetria acima de 029F.09 com ovais de muitas voltas | Média | Médio | Resumo de temporadas (026) e medição (TSV-B01) |
 | R08 | Mudança de layout invalidar históricos | Baixa | Alto | TSV-D03 |
 | R09 | Desempenho no Android não medido | — | Desconhecido | TSV-B01 antes de aprovar a integração |
+| R10 (rev. 1.1) | PR nº 44 integrado antes da revisão, reinstalando "cinco setores" e "nenhuma refatoração para três" como regra vigente | Média | Alto: conflito normativo novo e mais recente que a regra | DS-09 antes do merge do PR nº 44 |
+| R11 (rev. 1.1) | Decisão do §1.1 continuar só numa branch sem PR | Média | Alto: a `main` segue dizendo 5 setores e 48 circuitos | DS-01 e DS-08 |
+| R12 (rev. 1.1) | Regras especiais do oval criarem ramificação por tipo no motor | Baixa | Médio: quebra o desenho orientado a dados | DS-10 como dado ou regra esportiva; TSV-V01 |
+| R13 (rev. 1.1) | Extensões das artes divergirem da geometria validada e mudarem a classe 3/5 de um circuito na faixa 4,51–5,00 km | Baixa | Baixo | A quantidade é decidida por ID na tabela aprovada, não recalculada pela extensão (T-CAT-06) |
 
 ## 19. Dependências
 
 **Normativas:**
-- DS-01, bloqueante;
-- DS-02 a DS-07.
+- DS-01 e DS-08, bloqueantes;
+- decisão do §1.1 integrada à `main` (hoje só na branch `docs/setores-configuraveis`, `f167c75`, sem PR);
+- DS-03 a DS-05, DS-07, DS-09 e DS-10.
 
 **Técnicas:**
 - motor de corrida (LAB-001) ainda não integrado;
 - catálogo de circuitos ainda não especificado (`CATALOGOS.md`, "Pendente");
-- LAB-002 e LAB-018 em PRs abertos.
+- LAB-001, LAB-002 e LAB-018 em PRs abertos (nº 10, 12 e 42);
+- geometria definitiva dos 49 circuitos (artes, ainda pendente).
 
-**De processo:** nenhuma implementação antes da autorização. Esta especificação não interfere no DEV-009 (Codex) nem no DEV-010.
+**De processo:** nenhuma implementação antes da autorização. Esta especificação não interfere no DEV-009 (Codex) nem no DEV-010, e a rev. 1.1 não tocou em nenhuma outra branch.
 
 ## 20. Revisão complementar (REF-001)
 
@@ -393,3 +480,9 @@ A mudança é **exclusivamente documental**, e por isso o `code-review` não se 
 - as decisões citadas foram conferidas no `REGISTRO-DE-DECISOES.md`.
 
 Recurso consultado como texto em `/root/ccgs-1.3.0-ref`: `perf-profile`, cujo critério "métrica sem medição é NÃO AVALIADA" foi aplicado no §12. Nenhuma recomendação amplia o escopo. Os achados fora do escopo (ovais, bandeira amarela) viraram decisões do criador (§16), sem correção por conta própria.
+
+**Rev. 1.1.** Também só documentação; `code-review` não se aplica. **Limitação:** o zip do CCGS não estava disponível nesta sessão, e nenhum arquivo do pacote foi lido; o critério do `perf-profile` da rev. 1.0 foi mantido sem releitura. Godot também não estava disponível, e nenhum teste ou benchmark foi executado (§15.1). Revisão documental feita:
+- tabela da decisão do §1.1 conferida linha a linha (10 IDs com 3 setores, 39 com 5);
+- decisões 014.03, 017.19, 030.11, 030.14, 030.15, 021.10, 022.05, 024.12 e 029F.18 conferidas no `REGISTRO-DE-DECISOES.md`;
+- linhas do LAB-001 (`race_engine.gd` l. 46–49, 75–87) e do LAB-002 (`circuit_geometry.gd` l. 160–176, 249–270; `run_lab.gd` l. 73–142) conferidas nas branches;
+- todas as branches remotas comparadas com a `main` para o §1.2.
