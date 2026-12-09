@@ -1,0 +1,2 @@
+# ART-007C — Centros de pesquisa [APROVADO]
+Criador aprovou a direção visual interna do painel corrigido geração 52d2e6c7-73bf-4fbe-899c-d423950af52c. Sete centros: aerodinâmica, carroceria de monopostos, unidade de potência, híbridos, transmissão, chassi/suspensão e auxiliares. Referências níveis 1/5/10. Preservar funções oficiais do GDD; ícone de carroceria deve representar monoposto, não carro de passeio. Imagens binárias e ativos finais pendentes.
