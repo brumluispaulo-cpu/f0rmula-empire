@@ -1,0 +1,869 @@
+# V020-PLAN — Plano técnico da versão 0.2.0 (Gestão e pessoas)
+
+Revisão 1.0 | 08/12/2026 | Tarefa V020-PLAN, destinatário FEM-CCH (Claude Chat) | Base: `main` `1cff3aa`.
+
+**Status: proposta documental de planejamento.** O plano não autoriza implementação, não altera GDD, registro, catálogos nem código, não integra laboratórios e não faz merge. As entregas DEV-011 a DEV-030 abaixo são **propostas** de numeração e recorte. Cada uma exige especificação própria em `docs/entregas/DEV-0NN.md`, auditoria e autorização antes do código (032B.07–08). Q07 permite preparar especificações agora. O código de produção continua condicionado à conclusão da 0.1.0.
+
+**Regra de redação.** Nenhum número aparece aqui que não esteja numa fonte normativa ou numa decisão expressa do criador. Onde falta valor, o plano aponta a decisão pendente (§7) e o que fica bloqueado. Hipóteses de laboratório não são regra (§11).
+
+## Fontes
+
+| Fonte | Versão consultada | Situação |
+| --- | --- | --- |
+| `docs/GDD-CONSOLIDADO.md` | rev. 1.2.0, `main` `1cff3aa` | Normativo |
+| `docs/GDD-MESTRE.md`, `docs/REGISTRO-DE-DECISOES.md` | `main` `1cff3aa` (015, 016, 017, 018F, 029A, 029B, 029D, 031A, 031B, 032B) | Normativo |
+| `docs/PLANO-DE-DESENVOLVIMENTO.md` | rev. 1.0 | Normativo |
+| `docs/ARQUITETURA-TECNICA.md`, `CLAUDE.md` | `main` `1cff3aa` | Normativo e operacional |
+| PR nº 51, AUD-GROK-002 (dependências e plano da 0.2.0) | `db0938cc` | Aberto, consultivo |
+| PR nº 52, Q01–Q07 | `ea06817f` | Aberto, decisões do criador |
+| PR nº 54, AUD-GROK-003 (economia) | `92f8bcdb` | Aberto, consultivo |
+| PR nº 56, AUD-GROK-004 (gestão de pessoas) | `6afb5608` | Aberto, consultivo |
+| PR nº 57, GP-01–GP-06 | `043959c1` | Aberto, decisões do criador |
+| PR nº 44, DESIGN-001 a 006 | `714815df` | Aberto, "apto com ressalvas" pelo DESIGN-005. Contém decisões expressas do criador que afetam a 0.2.0 (ver I01 na §8) |
+| PR nº 43, DEV-009 | `6d5720e` | Aberto, aprovado tecnicamente |
+| Código da `main` | `core/`, `simulation/`, `persistence/`, `data/catalogs/v1/` | Lido para mapear arquivos e estado atual |
+
+Os PRs nº 52 e nº 57 estão abertos. Pelo `AGENTS.md` do PR nº 44, "PR documental não integrado não constitui automaticamente linha de base de execução". Este plano trata Q01–Q07 e GP-01–GP-06 como decisões aprovadas pelo criador, e pede a integração delas antes da aprovação de qualquer especificação DEV (condição C02, §9).
+
+## 1. O que é a 0.2.0 e o que não é
+
+**Escopo do plano** (release 0.2.0): calendário gerencial, economia e teto, contratos, infraestrutura, funcionários, mercado, pilotos, formação, reputação e evolução.
+
+**Aceite do plano:**
+- depende da 0.1.0;
+- transações conservam recursos;
+- capacidades e contratos funcionam;
+- o tempo avança por horas e eventos;
+- os cinco investidores são viáveis;
+- as regras não implementadas ficam bloqueadas.
+
+Q01 acrescenta a administração das equipes adversárias, com as mesmas regras econômicas e administrativas do jogador.
+
+**Fora da 0.2.0:**
+- **0.3.0:** centros e projetos de engenharia, materiais, fornecedores, produção, testes, estoque, peças, manutenção e acertos.
+- **0.4.0:** circuitos, sessões, corrida, estratégia, IA esportiva, transições de temporada, promoção, rebaixamento e regulamentos (Q02).
+- **Resultados esportivos:** pela Q03 e pela GP-06, não existem resultados fictícios. Prêmios, bônus, multas e reputação que dependem de posição ficam **dormentes**.
+- **Laboratórios** (LAB-003 a LAB-010): não são integrados (§11).
+
+**Portão G0.** A 0.1.0 precisa estar na `main` (DEV-009 integrado e DEV-010 aceito) antes de qualquer merge de código da 0.2.0 (032B.02, Q07).
+
+## 2. Decisões aprovadas e efeito no plano
+
+| ID | Decisão | Efeito no plano |
+| --- | --- | --- |
+| Q01 | Administração adversária na 0.2.0, com as mesmas regras do jogador | DEV-025. Todos os módulos expõem comandos que servem ao jogador e à IA. Não pode haver segunda economia |
+| Q02 | Promoção, rebaixamento e regulamento ficam na 0.4.0; a 0.2.0 prepara as dependências | Os catálogos guardam os dados da promoção (DEV-012), mas nada os executa. A virada de ano tem pendência própria (V2-B02) |
+| Q03 | Nenhum ganho de reputação por vitória, pódio ou título até existirem corridas; nenhum resultado fictício | DEV-015: eventos de reputação por resultado ficam dormentes, e o núcleo econômico tem uma porta fechada para posição (DEV-014) |
+| Q04 | Catálogos versionados de todas as tabelas econômicas aprovadas antes da implementação | DEV-012 vem antes de qualquer módulo que lance dinheiro |
+| Q05 + GP-02 | Rescisão: 25% do salário do tempo efetivamente restante, proporcional à duração de cada mês do calendário simulado | DEV-021, mas depende da estrutura do calendário (V2-B01) |
+| GP-03 | Multa final arredondada ao centavo mais próximo, empate afastado de zero, sem arredondar valores intermediários. Vale **só** para a multa | DEV-021. Não vira política geral de arredondamento (V2-B04) |
+| Q06 + GP-01 | Declínio anual de 1 a 3 pontos a partir dos 33 anos, só em reflexos e resistência física | DEV-024. A distribuição individual do declínio continua pendente (V2-B12) |
+| GP-04 | Cada pessoa tem no máximo um contrato profissional ativo | Invariante de DEV-021, testado também na IA |
+| GP-05 | A base da compensação de 150% são as mensalidades efetivamente pagas | DEV-023 |
+| GP-06 | Prêmios, bônus e multas que dependem de resultado ficam desativados até as competições | DEV-014, DEV-015 e DEV-022. As tabelas continuam no catálogo, marcadas como inativas, sem serem apagadas |
+| Q07 | As especificações da 0.2.0 podem ser preparadas, auditadas e integradas antes da 0.1.0; o código não | Onda 0 (§4) |
+
+## 3. Estado atual da produção relevante (`main` `1cff3aa`)
+
+| Item | Onde | Consequência para a 0.2.0 |
+| --- | --- | --- |
+| Data da carreira com `DAYS_IN_MONTH` = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] | `core/domain/career/career_state.gd` | Provisório. O DEV-005 registra: "calendário definitivo 0.2.0 pode definir ano e migração". Ver V2-B01 |
+| Finanças da carreira: `capitalReceivedCents`, `infrastructureCostCents`, `cashCents` e `ledger` (lançamentos `investor_capital` e `facility_purchase`) | `career_state.gd`, `career_creation.gd` | O núcleo econômico (DEV-014) **adota e migra** esse razão; não cria outro |
+| Investidor e instalações da equipe no estado | `career_state.gd` (`INVESTOR_KEYS`, `FACILITY_KEYS`) | DEV-015 e DEV-018 estendem esses dados, com migração |
+| Snapshot v2 e formato de save 1 | `career_snapshot.gd`, `persistence/saves/save_file_format.gd` | Toda seção nova de estado entra pela estrutura de DEV-011, com migração (DEV-026) |
+| Catálogos v1 (10 arquivos, `catalogVersion` 1.0.0) | `data/catalogs/v1/`, `core/domain/catalogs/`, `persistence/catalogs/` | As tabelas econômicas do GDD não estão em catálogo (AUD-GROK-003 §3) |
+| `CommandDispatcher` com registro de comandos e consultas | `core/application/command_dispatcher.gd`, `career/career_handlers.gd` | Os módulos registram handlers. O ponto de registro é o local de conflito a controlar (§4) |
+| Relógio lógico em ticks de 500 ms | `simulation/logical_clock.gd` | É do motor esportivo. O calendário gerencial é outro serviço (DEV-013) |
+| Localização em duas tabelas (`localization/pt_br.gd`, `en.gd`) | PR nº 43 | Arquivo único por idioma: local de conflito entre UIs paralelas (V2-N07) |
+| `modules/` | Só o `README.md` | Os módulos da 0.2.0 nascem aqui (ARQUITETURA-TECNICA) |
+
+## 4. Organização para trabalho simultâneo (Claude Code e Codex)
+
+### 4.1 Princípios
+
+1. **Uma entrega, uma branch, um PR** (`dev/0NN-...`), especificada antes. Nenhuma frente edita uma branch de outra.
+2. **Concentrar o conflito no começo.** DEV-011 cria, num único PR, os pontos compartilhados:
+   - a seção de módulos no estado;
+   - o registro de módulos;
+   - o barramento de eventos de domínio;
+   - as seções de save e a estrutura de migração.
+   Depois dele, cada módulo vive em `modules/<módulo>/` e `tests/.../<módulo>/` e só acrescenta **uma linha** de registro.
+3. **Contrato antes de paralelo.** Duas entregas que dependem uma da outra só correm em paralelo se a interface (porta, DTO, comando) estiver congelada na especificação auditada da entrega anterior (AUD-GROK-002 §5).
+4. **Catálogo é de um PR por vez.** `manifest.json`, `catalog_schema.gd` e `catalog_content_rules.gd` são compartilhados. DEV-012 cria o conjunto v2 inteiro. Mudança posterior de catálogo é entrega própria e sequencial.
+5. **Ordem de merge = ordem de dependência.** Os conflitos de uma linha nos registros são resolvidos por quem integra depois, mantendo todas as linhas.
+6. **A atribuição de frente é sugestão** (V2-N06). Pelo `AGENTS.md` do PR nº 46, o Codex faz implementação DEV só quando expressamente atribuída.
+
+### 4.2 Mapa de arquivos por entrega
+
+| Área | Arquivos ou pastas | Dono único |
+| --- | --- | --- |
+| Estado, snapshot, registro de módulos, eventos, seções de save, estrutura de migração | `core/domain/career/career_state.gd`, `career_snapshot.gd`, `core/application/` (novos: registro de módulos e barramento), `persistence/saves/` | DEV-011; depois só DEV-026 |
+| Catálogos | `data/catalogs/v2/`, `core/domain/catalogs/`, `persistence/catalogs/`, `core/application/career/career_catalog_loader.gd` | DEV-012 |
+| Calendário | `modules/calendar/` | DEV-013 |
+| Economia | `modules/economy/` (DEV-014; DEV-016 e DEV-017 em subpastas próprias: `cashflow/`, `credit/`) | DEV-014 → 016 → 017 |
+| Comercial e reputação | `modules/commercial/` | DEV-015 |
+| Instalações | `modules/facilities/` | DEV-018 |
+| Pessoas | `modules/people/` (base e funcionários DEV-019; `contracts/` DEV-021; `drivers/` DEV-022; `development/` DEV-024) | Por subpasta |
+| Mercado | `modules/market/` | DEV-020 |
+| Academia | `modules/academy/` | DEV-023 |
+| Equipes adversárias | `modules/rivals/` | DEV-025 |
+| Interfaces | `ui/screens/company/`, `ui/screens/people/`, `ui/screens/market/`, `ui/screens/manager_home/` | DEV-027, 028, 029, 030 |
+| Navegação e composição | `ui/navigation/app_router.gd`, `ui/composition/` | DEV-027 a 030, **um por vez**, na ordem das ondas |
+| Localização | Conforme V2-N07: fragmentos por módulo ou tabela única serializada | Cada UI |
+
+### 4.3 Ondas
+
+| Onda | Claude Code (sugestão) | Codex (sugestão) | Condição |
+| --- | --- | --- | --- |
+| 0 | Especificações DEV-011, 013, 018, 019 | Especificações DEV-012, 014, 015, 016, 017 | Q07. Só documentação. Especificações seguintes conforme as decisões da §7 |
+| 1 | DEV-011 base modular | DEV-012 catálogos v2 | G0, V2-B03 |
+| 2 | DEV-013 calendário | DEV-014 núcleo econômico | DEV-011 e DEV-012 integrados; porta de data congelada no DEV-011 |
+| 3 | DEV-018 instalações | DEV-016 fluxo de caixa → DEV-017 crédito | DEV-013 e DEV-014 |
+| 4 | DEV-019 base de pessoas e funcionários | DEV-015 comercial e reputação | Onda 3; V2-B06, V2-B09, V2-B10 |
+| 5 | DEV-022 pilotos | DEV-021 contratos profissionais | DEV-019 com porta congelada; V2-B01 |
+| 6 | DEV-020 mercado | DEV-023 academia | V2-B07, V2-B08, V2-B13 |
+| 7 | DEV-024 evolução e envelhecimento | DEV-025 IA administrativa | V2-B02, V2-B11, V2-B12 |
+| 8 | DEV-026 persistência e migração | DEV-027 interface Empresa (pode começar na onda 4) | V2-B14 |
+| 9 | DEV-030 integração e aceite | DEV-028 Pessoas → DEV-029 Mercado (podem começar nas ondas 5–6) | Todas as anteriores |
+
+As UIs DEV-027 a 029 leem apenas DTOs. Elas podem começar assim que o DTO do módulo estiver congelado. Dependem do merge do PR nº 44 (DESIGN-002/003) para a referência visual.
+
+## 5. Mapa das entregas
+
+| DEV | Título | Tema do pedido | Depende de | Bloqueada por |
+| --- | --- | --- | --- | --- |
+| DEV-011 | Base modular da 0.2.0 | 15, 16 | G0 | V2-B14 (desenho da migração) |
+| DEV-012 | Catálogos econômicos e de pessoas v2 | 1 | G0 | V2-B03 |
+| DEV-013 | Calendário gerencial | 2 | 011 | V2-B01, V2-B02 |
+| DEV-014 | Núcleo econômico compartilhado | 3 | 011, 012 | — |
+| DEV-015 | Investidores, patrocinadores e reputação comercial | 4 | 014, 013 | V2-B03, V2-B06, V2-B10 |
+| DEV-016 | Receitas, despesas e fluxo de caixa | 5 | 013, 014 | V2-B05 |
+| DEV-017 | Empréstimos e insolvência | 6 | 016 | V2-B04, V2-B05 |
+| DEV-018 | Instalações e capacidades | 7 | 013, 014 | V2-B03 |
+| DEV-019 | Base de pessoas, funcionários e departamentos | 8 | 011, 018 | V2-B08, V2-B09 |
+| DEV-020 | Mercado de profissionais | 9 | 019, 021, 022 | V2-B07, V2-B08 |
+| DEV-021 | Contratação, rescisão e transferência | 10 | 014, 016, 019 | V2-B01 (rescisão parcial) |
+| DEV-022 | Gestão de pilotos | 11 | 019 | V2-B08 |
+| DEV-023 | Academia de jovens pilotos | 12 | 018, 021, 022 | V2-B05, V2-B13 |
+| DEV-024 | Evolução e envelhecimento | 13 | 013, 022 | V2-B02, V2-B09, V2-B12 |
+| DEV-025 | Administração das equipes adversárias | 14 | 014–024 | V2-B06, V2-B07, V2-B08, V2-B10, V2-B11 |
+| DEV-026 | Persistência e migração da 0.2.0 | 15 | 011–025 | V2-B14 |
+| DEV-027 | Interface Empresa (finanças, instalações, contratos comerciais) | 16 | DTOs de 014–018; PR nº 44 | — |
+| DEV-028 | Interface Pessoas (funcionários, pilotos, academia) | 16 | DTOs de 019, 021–024 | — |
+| DEV-029 | Interface Mercado (profissionais) | 16 | DTOs de 020, 021 | — |
+| DEV-030 | Início, avanço do tempo, notificações e aceite da 0.2.0 | 16 | Todas | — |
+
+## 6. Entregas
+
+Formato de cada entrega:
+- **Objetivo:** o resultado verificável.
+- **Escopo:** o que entra e o que fica fora.
+- **Dependências:** entregas e decisões anteriores necessárias.
+- **Aceite:** os critérios objetivos.
+- **Testes:** os testes exigidos. Determinismo e falha atômica valem para todas.
+- **Riscos:** os principais.
+- **Paralelo:** com quem pode correr e o que compartilha.
+- **Pendências:** as decisões da §7.
+
+### DEV-011 — Base modular da 0.2.0
+
+- **Objetivo:** criar, num só PR, os pontos compartilhados que os módulos da 0.2.0 vão usar. Depois dele, os módulos não editam mais os mesmos arquivos.
+- **Escopo:**
+  - **Inclui:**
+    - seção `modules` no estado da carreira, com validação por módulo registrado;
+    - registro de módulos (id, versão de estado, validador, handlers, codec da seção);
+    - barramento de eventos de domínio com ordem estável;
+    - valor de data simulada e porta de tempo (interface, sem calendário);
+    - estrutura de migração encadeada do snapshot (v2 → v3) e do formato de save;
+    - proposta de localização por módulo (V2-N07).
+  - **Exclui:** regras de jogo, catálogos e telas. Não cria módulo vazio (ARQUITETURA: "não simular módulos inexistentes").
+- **Dependências:** G0. O desenho da migração depende de V2-B14.
+- **Aceite:**
+  - uma carreira da 0.1.0 carrega e salva sem perda, com teste de ida e volta;
+  - um módulo de teste registrado em `tests/` (não em produção) grava, valida e restaura a própria seção;
+  - um registro duplicado falha com `CONFLICT`;
+  - comando que falha não altera estado nem eventos;
+  - os testes existentes da 0.1.0 continuam passando, com a mesma contagem e sem nenhum removido.
+- **Testes:**
+  - unidade: registro, barramento, data simulada (porta);
+  - integração: ida e volta de snapshot v2 → v3; save antigo carregado e regravado; save com seção de módulo desconhecida recusado com aviso, sem apagar;
+  - replay determinístico.
+- **Riscos:**
+  - generalizar demais (abstração sem uso);
+  - quebrar a validação estrita de chaves do `career_state.gd`;
+  - migração irreversível.
+- **Paralelo:** com DEV-012. Arquivos disjuntos se o loader de catálogo ficar com DEV-012.
+- **Pendências:** V2-B14, V2-N07.
+
+### DEV-012 — Catálogos econômicos e de pessoas v2
+
+- **Objetivo:** cumprir a Q04. Todas as tabelas aprovadas da economia e das pessoas ficam em catálogos versionados, validados e carregados, sem nenhum número novo.
+- **Escopo:**
+  - **Inclui o conjunto `data/catalogs/v2/`**, com o manifesto e com os dez arquivos da v1 migrados sem mudar valores. A exceção são as instalações, que dependem de V2-B03. Arquivos novos:
+    - referências de patrocínio e transmissão;
+    - prêmios por posição e prêmio linear de construtores (dados **inativos**, GP-06);
+    - operação por GP;
+    - acerto do investidor (multas e bônus, **inativos**);
+    - inflação de 3% e seu alcance (031A.04);
+    - empréstimo (1% ao mês, 12/24/36 meses, limite de 30% da 031A.05–06, fórmula da parcela);
+    - salários de referência de funcionários (três marcos por função);
+    - salários de pilotos (cinco faixas, reserva de 40%) e bônus (**inativos**);
+    - reputação (faixas, eventos com marca de ativo ou inativo, M = 0,75 + 0,005R, inicial 10);
+    - rescisão (25%, GP-02, GP-03);
+    - política de instalações (manutenção = base × nível; venda e cancelamento marcados como não executáveis, V2-N03);
+    - capacidades por nível (pessoas, jovens);
+    - limites etários de ganho (029D.09) e declínio (GP-01);
+    - academia (15.000 por mês, 150%, máximo de quatro, 16–23 anos);
+    - dados de promoção (**não executáveis**, Q02).
+  - **Exclui** tudo o que não tem número aprovado: faixas intermediárias de funcionários, limiares de faixa de pilotos, probabilidades e escada intermediária de multas (V2-N01).
+- **Dependências:** G0; V2-B03 para os valores de instalações, mínimos, multa máxima e elegibilidade de perfis.
+- **Aceite:**
+  - cada valor do catálogo tem a referência da decisão no arquivo ou no relatório;
+  - a conferência automática contra as tabelas do GDD bate (custos e prazos dos níveis, mínimos, teto, capitais e metas, salários);
+  - um catálogo ausente ou inválido faz o carregamento do conjunto falhar (AUD-GROK-003 T08);
+  - os registros inativos são carregados e marcados, mas nenhum handler os executa;
+  - os saves da v1 continuam abrindo (`catalogVersion` registrado).
+- **Testes:**
+  - schema e conteúdo;
+  - referências cruzadas;
+  - ida e volta de inteiros grandes (centavos, int64);
+  - controle negativo por campo;
+  - paridade com as tabelas do GDD.
+- **Riscos:**
+  - copiar valores do DESIGN-001 ou do 029B sem a decisão de precedência (I01);
+  - gravar um modo de arredondamento "provisório";
+  - conflito com qualquer PR que mexa em catálogo.
+- **Paralelo:** com DEV-011. Bloqueia todos os módulos que lançam dinheiro.
+- **Pendências:** V2-B03, V2-B04 (inflação), V2-N01.
+
+### DEV-013 — Calendário gerencial
+
+- **Objetivo:** avançar o tempo da carreira por horas simuladas. O turno de três dias é interrompido por evento obrigatório, e as atividades progridem só pelo tempo efetivamente transcorrido (031A.21–22).
+- **Escopo:**
+  - **Inclui:**
+    - data e hora simuladas;
+    - fila ordenada de eventos agendados (vencimentos, término de obra, aniversários, decisões mensais);
+    - comando "avançar" com limite de três dias e parada no primeiro evento obrigatório;
+    - nenhum relógio de parede;
+    - eventos da 0.4.0 reservados como tipos bloqueados (sem datas de GP).
+  - **Exclui:** corrida, fins de semana de GP, transição de temporada (Q02) e o que a V2-B02 não liberar na virada de ano.
+- **Dependências:** DEV-011, V2-B01 e V2-B02. A ordem de eventos no mesmo instante é V2-N05.
+- **Aceite:**
+  - avanço máximo de 72 horas;
+  - parada exatamente no instante do primeiro evento obrigatório;
+  - nenhum vencimento pulado ao atravessar um mês;
+  - mesmos comandos e semente produzem a mesma fila (AUD-GROK-002 A04, A10);
+  - avançar três dias leva no máximo 3 s no aparelho de referência (029F), medido na entrega que gerar APK.
+- **Testes:**
+  - fronteiras de mês e de ano conforme V2-B01;
+  - evento no meio do turno;
+  - vários eventos no mesmo instante;
+  - restauração da fila depois de save e load;
+  - desempenho headless com fila grande (42 equipes).
+- **Riscos:**
+  - mudar a duração dos meses depois de haver saves;
+  - misturar o relógio de ticks do motor com o calendário;
+  - eventos órfãos depois de load.
+- **Paralelo:** com DEV-014, usando a porta de tempo congelada no DEV-011.
+- **Pendências:** V2-B01, V2-B02, V2-N05.
+
+### DEV-014 — Núcleo econômico compartilhado
+
+- **Objetivo:** um único razão em centavos para jogador e adversários. Caixa, teto, reserva de margem e obrigações ficam num lugar só, com falha atômica.
+- **Escopo:**
+  - **Inclui:**
+    - adoção e migração do razão do DEV-006;
+    - lançamentos tipados;
+    - classificação dentro ou fora do teto (015.18, 029A.26–27);
+    - margem não acumulável e caixa acumulável;
+    - reserva do obrigatório já assumido, sem contar duas vezes (031A.01–02);
+    - recusa de gasto acima do caixa livre ou da margem;
+    - registro de obrigações com vencimento;
+    - **porta fechada** para lançamentos que exigem classificação oficial (GP-06), que recusa qualquer posição sintética.
+  - **Exclui:** geração de receita, empréstimos (DEV-017) e telas.
+- **Dependências:** DEV-011 e DEV-012.
+- **Aceite:**
+  - AUD-GROK-002 A02, A03 e A10;
+  - AUD-GROK-003 T01, T02, T06 e T07;
+  - a soma dos lançamentos é igual ao caixa em qualquer instante;
+  - o razão do DEV-006 migrado preserva o caixa.
+- **Testes:**
+  - unidade por tipo de lançamento;
+  - falha no meio de operação composta;
+  - propriedades: conservação, sem overflow int64;
+  - equivalência jogador e adversário (mesmo delta).
+- **Riscos:**
+  - duas economias (LAB-003 e LAB-004);
+  - classificar um salário no lado errado do teto;
+  - reserva contada duas vezes.
+- **Paralelo:** com DEV-013. Pode usar data de teste fixa pela porta do DEV-011.
+- **Pendências:** nenhuma bloqueante própria. Herda V2-B04 nos lançamentos que precisarem de resto.
+
+### DEV-015 — Investidores, patrocinadores e reputação comercial
+
+- **Objetivo:**
+  - contratos comerciais com aceite ou recusa, sem contraproposta (015.26);
+  - um investidor principal (capital integral, metas por construtores);
+  - sete espaços de patrocínio, um contrato por espaço (029A.08), pagamento anual ou mensal conforme a oferta (029A.11);
+  - transmissão integral no início da temporada (029A.17);
+  - reputação 0–100 com multiplicador comercial M = 0,75 + 0,005R.
+- **Escopo:**
+  - **Inclui:**
+    - contratos, espaços e vigência de 1 a 5 temporadas;
+    - valor vigente sem reindexação (031A.04);
+    - estado de reputação e eventos ativos (só os que não dependem de resultado);
+    - metas, multas e bônus do investidor registrados, mas **inativos** (GP-06);
+    - elegibilidade de perfil por reputação, se V2-B03 adotar o DESIGN-001.
+  - **Exclui:**
+    - geração de ofertas enquanto V2-B06 não for decidida (os testes injetam ofertas como dado);
+    - acerto de fim de temporada;
+    - promoção.
+- **Dependências:** DEV-013 e DEV-014; catálogos de patrocinadores e equipes (V2-B10).
+- **Aceite:**
+  - os cinco perfis abrem a temporada 1 com as instalações mínimas pagas e caixa não negativo, sem empréstimo (AUD-GROK-002 A07 e AUD-GROK-003 T09, que não provam a sustentabilidade da temporada);
+  - um espaço ocupado recusa um segundo contrato;
+  - contrato recusado não altera estado;
+  - acerto por posição recusado sem resultado oficial.
+- **Testes:**
+  - vigência e pagamentos ao longo do calendário;
+  - inflação só em oferta nova (quando V2-B04 permitir);
+  - M nos extremos 0 e 100;
+  - reputação limitada a 0–100.
+- **Riscos:**
+  - inventar fórmula de oferta;
+  - pagar multa ou bônus por posição inferida;
+  - reputação parada em 10 por toda a 0.2.0 parecer defeito (I06).
+- **Paralelo:** com DEV-018 e DEV-019.
+- **Pendências:** V2-B03, V2-B06, V2-B10, V2-N11.
+
+### DEV-016 — Receitas, despesas e fluxo de caixa
+
+- **Objetivo:** processar os vencimentos recorrentes pelo calendário e mostrar o fluxo de caixa: realizado e compromissos futuros já assumidos.
+- **Escopo:**
+  - **Inclui:**
+    - folha no dia 1, proporcional quando necessário (029B.21);
+    - manutenção mensal de instalações;
+    - patrocínio mensal e anual;
+    - transmissão;
+    - mensalidades da academia (ponto de extensão para DEV-023);
+    - relatório financeiro mensal (GDD §9);
+    - projeção dos compromissos contratados (sem estimar receita incerta).
+  - **Exclui:** prêmios e operação por GP (exigem corrida) e empréstimo.
+- **Dependências:** DEV-013, DEV-014, V2-B05.
+- **Aceite:**
+  - nenhum vencimento é perdido ou duplicado ao avançar ou ao fazer save e load no meio do mês;
+  - o total do relatório é igual à soma do razão;
+  - a projeção não inclui receita não contratada.
+- **Testes:**
+  - calendário completo de um ano conforme V2-B02;
+  - vencimentos no mesmo instante;
+  - proporcionalidade em mês de entrada;
+  - replay.
+- **Riscos:**
+  - datas de vencimento inventadas;
+  - projeção apresentada como garantia.
+- **Paralelo:** com DEV-018 (arquivos disjuntos). Antes de DEV-017 na mesma frente.
+- **Pendências:** V2-B05, V2-B02.
+
+### DEV-017 — Empréstimos e insolvência
+
+- **Objetivo:**
+  - empréstimos a 1% ao mês sobre o saldo devedor;
+  - prazos de 12, 24 ou 36 meses, com vários contratos simultâneos;
+  - quitação antecipada sem juros futuros;
+  - limite de 30% da receita contratual garantida (029A.20–24, 031A.05–06);
+  - insolvência pela obrigação vencida e não paga, com 90 dias (031A.07–08).
+- **Escopo:**
+  - **Inclui:**
+    - parcela pela fórmula aprovada;
+    - filtro de reputação e de capacidade sem limiar numérico (015.17), ou seja, só o que estiver aprovado;
+    - relógio de 90 dias por obrigação;
+    - encerramento da carreira na categoria de entrada se não houver regularização;
+    - reputação −10 por insolvência não regularizada.
+  - **Exclui:**
+    - juros de mora (V2-N02);
+    - tratamento entre o dia 90 e a virada para categorias superiores (V2-N04);
+    - recuperação supervisionada dos adversários (DEV-025).
+- **Dependências:** DEV-016, V2-B04 (resto da parcela), V2-B05.
+- **Aceite:**
+  - AUD-GROK-003 T03 e T04;
+  - a soma das parcelas fecha o principal mais juros com a regra de resto aprovada;
+  - a quitação antecipada corta os juros futuros;
+  - o game over é alcançável só pela regra.
+- **Testes:**
+  - limite nas fronteiras (igual a 30% e acima);
+  - empréstimo excluído da base do limite;
+  - caixa zero sem obrigação vencida;
+  - carga de save com o relógio de 90 dias em curso.
+- **Riscos:**
+  - base de 30% inflada por receita incerta;
+  - divergência no último centavo;
+  - game over por caixa zero.
+- **Paralelo:** com DEV-018 e DEV-019 (outra frente).
+- **Pendências:** V2-B04, V2-B05, V2-N02, V2-N04.
+
+### DEV-018 — Instalações e capacidades
+
+- **Objetivo:** construção e melhoria pagas integralmente no início, com prazo em dias, mantendo o nível anterior operacional (029B.05, 029B.09). Inclui manutenção = base × nível, mínimos obrigatórios e capacidade de pessoas e jovens por nível.
+- **Escopo:**
+  - **Inclui:**
+    - obras simultâneas;
+    - término por evento do calendário;
+    - consulta de capacidade (pessoas por instalação, jovens);
+    - bloqueio da venda de instalação obrigatória ou com atividade (029B.25).
+  - **Exclui:**
+    - venda a 60% e cancelamento a 50%, visíveis como indisponíveis até V2-N03;
+    - capacidades de projetos, fabricação, testes e almoxarifado (0.3.0).
+- **Dependências:** DEV-013, DEV-014, V2-B03 (custos de nível e mínimos).
+- **Aceite:**
+  - AUD-GROK-002 A05: contratar ou admitir acima da capacidade é recusado;
+  - o custo e o prazo de cada nível batem com o catálogo v2;
+  - a obra em curso sobrevive a save e load;
+  - falha atômica.
+- **Testes:**
+  - todos os níveis 1–10 (almoxarifado 1–5);
+  - obra terminando no mesmo instante de outro evento;
+  - capacidade reduzida nunca expulsa pessoas sem regra (registrar como pendência se ocorrer).
+- **Riscos:**
+  - adotar os custos do DESIGN-001 sem a decisão;
+  - ganho de caixa por venda.
+- **Paralelo:** com DEV-015, DEV-016 e DEV-017.
+- **Pendências:** V2-B03, V2-N03.
+
+### DEV-019 — Base de pessoas, funcionários e departamentos
+
+- **Objetivo:**
+  - entidade pessoa (nome, idade, nacionalidade, histórico individual, sem nota geral, sem moral; 016.18, 016.25);
+  - funcionários em seis departamentos, com alocação automática por competência e disponibilidade, sem atividades incompatíveis (016.20, 031A.20);
+  - quadro limitado pela capacidade das instalações.
+- **Escopo:**
+  - **Inclui:**
+    - pessoa base compartilhada com pilotos (porta congelada para DEV-022);
+    - funções e departamentos;
+    - mecânico também em montagem e manutenção sem duplicar disponibilidade;
+    - atributos de funcionário conforme V2-B09.
+  - **Exclui:** contratos (DEV-021), mercado (DEV-020) e evolução (DEV-024).
+- **Dependências:** DEV-011, DEV-018, V2-B08 (população inicial), V2-B09.
+- **Aceite:**
+  - AUD-GROK-004 T01;
+  - nenhuma pessoa em dois setores;
+  - quadro sempre dentro das vagas;
+  - nenhum atributo fora de 0–100;
+  - nenhum indicador geral exposto.
+- **Testes:**
+  - capacidade por instalação e nível;
+  - alocação determinística;
+  - ida e volta da pessoa no save;
+  - geração determinística por semente (quando V2-B08 existir).
+- **Riscos:**
+  - criar atributos de funcionário sem decisão;
+  - volume de dados de 42 equipes (meta de 50 MB em 30 temporadas, 029F).
+- **Paralelo:** com DEV-015 e DEV-017. DEV-022 começa quando a porta da pessoa estiver congelada.
+- **Pendências:** V2-B08, V2-B09.
+
+### DEV-020 — Mercado de profissionais
+
+- **Objetivo:** pilotos e funcionários livres e de outras equipes disponíveis para proposta. Uma pessoa escolhe entre propostas por salário, duração e reputação, sem garantia da maior (031B.17). Geração anual de profissionais fictícios (GDD §4).
+- **Escopo:**
+  - **Inclui:**
+    - lista de disponíveis com estimativas de atributos com incerteza (029D.11), sem revelar o valor interno;
+    - envio de proposta;
+    - resolução por regra aprovada;
+    - entrada de novos profissionais.
+  - **Exclui:**
+    - contraproposta;
+    - probabilidades e percentuais dos laboratórios;
+    - resolução de propostas enquanto V2-B07 não existir (os testes injetam o resultado como dado).
+- **Dependências:** DEV-019, DEV-021, DEV-022, V2-B07, V2-B08.
+- **Aceite:**
+  - AUD-GROK-004 T05, T08 e T10;
+  - o mesmo mercado e as mesmas regras para jogador e adversários;
+  - nenhuma pessoa com dois contratos (GP-04);
+  - desempate estável e determinístico.
+- **Testes:**
+  - várias propostas para a mesma pessoa;
+  - propostas simultâneas do jogador e de adversários;
+  - pessoa de rival (multa à equipe anterior);
+  - replay.
+- **Riscos:**
+  - "maior oferta sempre ganha";
+  - exploração por revelar o potencial;
+  - inflação do mercado sem regra.
+- **Paralelo:** com DEV-023.
+- **Pendências:** V2-B07, V2-B08.
+
+### DEV-021 — Contratação, rescisão e transferência
+
+- **Objetivo:** contratos profissionais de 1 a 5 temporadas, sem renovação automática:
+  - livre sem taxa;
+  - contratação de rival paga à equipe anterior a multa aplicável (029B.23, 029D.07–08);
+  - rescisão de 25% do salário do tempo restante (Q05, GP-02), com arredondamento da multa final (GP-03);
+  - um contrato ativo por pessoa (GP-04).
+- **Escopo:**
+  - **Inclui:**
+    - atos distintos: contratar, recusar, expirar, rescindir, transferir;
+    - folha via DEV-016;
+    - elenco de pilotos 2 + 1 (008, 017);
+    - contrato preservado na mudança de categoria (dado para a 0.4.0).
+  - **Exclui:** geração de oferta (DEV-020) e bônus por resultado (GP-06).
+- **Dependências:** DEV-014, DEV-016, DEV-019; V2-B01 para a duração dos meses usada na proporcionalidade.
+- **Aceite:**
+  - AUD-GROK-002 A06;
+  - AUD-GROK-004 T02, T03 e T04 (agora executável com GP-02, GP-03 e V2-B01);
+  - multa arredondada só no valor final;
+  - falha sem alterar estado.
+- **Testes:**
+  - rescisão no primeiro e no último instante de um mês;
+  - mês de duração diferente;
+  - empate de meio centavo;
+  - transferência no mesmo instante da folha;
+  - equivalência jogador e adversário.
+- **Riscos:**
+  - arredondar valores intermediários;
+  - usar a conta de meses inteiros do LAB-006;
+  - duplo vínculo por corrida de eventos.
+- **Paralelo:** com DEV-022.
+- **Pendências:** V2-B01.
+
+### DEV-022 — Gestão de pilotos
+
+- **Objetivo:**
+  - pilotos com 16 atributos de 0 a 100, sem nota geral (017.01);
+  - potencial individual por atributo, com incerteza de até cinco pontos (029D.10–11);
+  - idade mínima de 18 anos na categoria principal (017.06);
+  - elenco de dois titulares e um reserva; salário pela faixa e reserva a 40% (029D.03).
+- **Escopo:**
+  - **Inclui:**
+    - entidade piloto sobre a pessoa base;
+    - escolha de titular e reserva;
+    - consulta de estimativas;
+    - estados separados (experiência por circuito, adaptação, conhecimento do acerto, fadiga) **reservados** e sem fórmula na 0.2.0.
+  - **Exclui:**
+    - substituição em fim de semana (0.4.0);
+    - bônus (GP-06);
+    - classificação automática de faixa sem os limiares (V2-B07).
+- **Dependências:** DEV-019, V2-B08.
+- **Aceite:**
+  - AUD-GROK-004 T02, T08 e T12;
+  - nenhum atributo acima do potencial;
+  - a estimativa mostrada fica a no máximo cinco pontos do valor interno, que nunca aparece;
+  - quarto piloto do elenco recusado.
+- **Testes:**
+  - limites 0 e 100;
+  - consulta de leitura sem vazamento do valor interno;
+  - ida e volta no save;
+  - geração determinística.
+- **Riscos:**
+  - vazar potencial;
+  - somar experiência e fadiga aos atributos.
+- **Paralelo:** com DEV-021.
+- **Pendências:** V2-B07 (faixa), V2-B08.
+
+### DEV-023 — Academia de jovens pilotos
+
+- **Objetivo:**
+  - financiar jovens de 16 a 23 anos, até um por nível do centro de treinamento e no máximo quatro (018F.04, 029D.19);
+  - 15.000 por mês por jovem;
+  - até três atributos prioritários (029D.21);
+  - fim do financiamento aos 24 anos (029D.22);
+  - compensação de 150% das mensalidades pagas em transferência (029D.20, GP-05);
+  - prioridade de contratação (017.25).
+- **Escopo:**
+  - **Inclui:** vagas, mensalidade, prioridades, saída aos 24 anos e compensação.
+  - **Exclui:**
+    - categorias juvenis estatísticas e a conversão em atributos enquanto V2-B13 não for decidida;
+    - prioridade como contratação obrigatória sem decisão.
+- **Dependências:** DEV-018, DEV-021, DEV-022, V2-B05 e V2-B13.
+- **Aceite:**
+  - AUD-GROK-004 T09;
+  - a base dos 150% é exatamente a soma das mensalidades pagas;
+  - menor de 18 não assina vaga principal.
+- **Testes:**
+  - nível do centro de 1 a 4 e acima de 4;
+  - aniversário de 24 anos no meio do turno;
+  - transferência com mensalidade proporcional.
+- **Riscos:** academia barata demais ou inútil sem regra de progressão (AUD-GROK-004 §9).
+- **Paralelo:** com DEV-020.
+- **Pendências:** V2-B05, V2-B13.
+
+### DEV-024 — Evolução e envelhecimento
+
+- **Objetivo:**
+  - ganho anual limitado por idade (029D.09) e pelo potencial (029D.10), distribuído pelas atividades e não automático (031B.15);
+  - declínio de 1 a 3 pontos por ano a partir dos 33 anos, em reflexos e resistência física (GP-01);
+  - aposentadoria a partir dos 35 anos (029D.14);
+  - evolução de funcionários por trabalho e estudo (016, 018F.23).
+- **Escopo:**
+  - **Inclui:**
+    - contador anual por atributo;
+    - fechamento anual;
+    - declínio nos dois atributos;
+    - registro da evolução (histórico anual, GDD §9).
+  - **Exclui:**
+    - ganho sem atividade que consuma tempo (AUD-GROK-004 §9);
+    - aposentadoria sem curva aprovada (o evento não dispara);
+    - engenheiros × 0,8 (0.4.0).
+- **Dependências:** DEV-013, DEV-022, V2-B02 (virada de ano), V2-B09 e V2-B12.
+- **Aceite:**
+  - AUD-GROK-004 T06;
+  - aos 33 anos só reflexos e resistência caem, entre 1 e 3 pontos;
+  - nenhum ganho sem atividade;
+  - nenhum valor fora de 0–100;
+  - o teto anual não se acumula para o ano seguinte.
+- **Testes:**
+  - fronteiras de idade (20/21, 25/26, 30/31, 35/36, 32/33);
+  - ganho que estoura o teto ou o potencial;
+  - determinismo da variação individual por semente.
+- **Riscos:**
+  - progresso de graça;
+  - fórmula do LAB-007 copiada.
+- **Paralelo:** com DEV-025.
+- **Pendências:** V2-B02, V2-B09, V2-B12.
+
+### DEV-025 — Administração das equipes adversárias
+
+- **Objetivo:** as 41 equipes adversárias tomam decisões administrativas mensais e executam compromissos nas datas (031A.26), pelos **mesmos comandos** do jogador (Q01):
+  - orçamento, materiais e capacidade agregados, sem recursos ilimitados (031A.27);
+  - recuperação supervisionada, sem falência definitiva (031A.10);
+  - nenhuma decisão esportiva nem resultado sintético (limite do PR nº 52).
+- **Escopo:**
+  - **Inclui:**
+    - estado inicial das equipes a partir do catálogo (V2-B10);
+    - perfis administrativos;
+    - decisões de contratação, academia, instalações, contratos comerciais e crédito dentro das regras;
+    - visibilidade pública conforme GDD §8.
+  - **Exclui:**
+    - IA esportiva e de corrida;
+    - transição;
+    - probabilidades do LAB-004;
+    - detalhe das categorias não jogadas além do que V2-B11 decidir.
+- **Dependências:** DEV-014 a DEV-024, V2-B06, B07, B08, B10 e B11.
+- **Aceite:**
+  - AUD-GROK-003 T06 e AUD-GROK-004 T10 (mesmo delta);
+  - nenhum adversário com caixa ou recurso fora das regras;
+  - nenhum adversário falido definitivamente;
+  - decisões reproduzíveis por semente;
+  - nenhum dado privado do adversário exposto ao jogador.
+- **Testes:**
+  - um ano de decisões de 41 equipes, headless;
+  - insolvência adversária;
+  - mercado disputado;
+  - desempenho do avanço com 42 equipes.
+- **Riscos:**
+  - segunda economia;
+  - rubberband (proibido pelo GDD §1);
+  - custo de processamento no Android.
+- **Paralelo:** com DEV-024 e com as UIs.
+- **Pendências:** V2-B06, V2-B07, V2-B08, V2-B10, V2-B11.
+
+### DEV-026 — Persistência e migração da 0.2.0
+
+- **Objetivo:** fechar o formato de save da 0.2.0 com todas as seções dos módulos. A carreira da 0.1.0 é migrada com teste ou recusada com aviso, nunca apagada (032B.13, A09).
+- **Escopo:**
+  - **Inclui:**
+    - snapshot final da 0.2.0;
+    - migração 0.1.0 → 0.2.0 conforme V2-B14;
+    - verificação de integridade das seções;
+    - tamanho do save e tempos de salvar e carregar (029F);
+    - duas cópias e recuperação (DEV-008) com o estado maior.
+  - **Exclui:** importação e exportação.
+- **Dependências:** DEV-011 a DEV-025 e V2-B14.
+- **Aceite:**
+  - AUD-GROK-002 A09;
+  - ida e volta completa do mundo;
+  - save de 0.1.0 migrado ou recusado;
+  - nada apagado;
+  - medição de tamanho registrada contra a meta de 50 MB para 30 temporadas com cópias (estimativa por extrapolação declarada);
+  - salvar em até 2 s e carregar em até 3 s, medidos onde houver APK.
+- **Testes:**
+  - corrupção de cada seção;
+  - versão futura recusada;
+  - migração encadeada v2 → v3 → final;
+  - estresse de 42 equipes.
+- **Riscos:**
+  - save grande demais no Android;
+  - migração que depende de RNG não reproduzível.
+- **Paralelo:** com DEV-027 a DEV-029.
+- **Pendências:** V2-B14.
+
+### DEV-027 — Interface Empresa
+
+- **Objetivo:** a área Empresa (finanças, instalações, contratos) conforme o GDD §9 e o DESIGN-001 item 07 (PR nº 44): resumo, movimentações, empréstimos e caixa separado do teto.
+- **Escopo:**
+  - **Inclui:** telas que leem DTOs e enviam comandos; estados vazio, erro e bloqueado; textos em pt-BR e en.
+  - **Exclui:** regras na UI e dados de protótipo como reais (DESIGN-006).
+- **Dependências:** DTOs de DEV-014 a DEV-018; merge do PR nº 44.
+- **Aceite:**
+  - AUD-GROK-002 A08 e A11;
+  - ação recusada mostra o motivo traduzido;
+  - ações indisponíveis (venda, cancelamento, receitas por resultado) aparecem bloqueadas com motivo;
+  - layout nas resoluções do DEV-003 e com texto grande (DEV-009).
+- **Testes:** layout, navegação e voltar, paridade de chaves, capturas.
+- **Riscos:** conflito em `app_router.gd` e na localização (V2-N07).
+- **Paralelo:** com DEV-028 e DEV-029 se a localização for por módulo; senão, em sequência.
+- **Pendências:** V2-N07, V2-N08.
+
+### DEV-028 — Interface Pessoas
+
+- **Objetivo:** a área Pessoas (funcionários, pilotos, academia): atributos individuais, contratos, carreira e treinamento, sem nota geral (DESIGN-001 item 08).
+- **Escopo, aceite e testes:** como DEV-027. Inclui a exibição só da estimativa de potencial.
+- **Dependências:** DTOs de DEV-019 e DEV-021 a DEV-024; PR nº 44.
+- **Riscos:** revelar o valor interno; 32 pilotos em lista (DESIGN-006 UI/UX).
+- **Paralelo:** como DEV-027.
+- **Pendências:** V2-N07.
+
+### DEV-029 — Interface Mercado
+
+- **Objetivo:** a área Mercado para profissionais: propostas aceitas ou recusadas, sem contraproposta (DESIGN-001 item 11). Materiais e peças continuam bloqueados (0.3.0).
+- **Escopo, aceite e testes:** como DEV-027.
+- **Dependências:** DTOs de DEV-020 e DEV-021; PR nº 44.
+- **Riscos:** sugerir que a maior oferta sempre vence.
+- **Paralelo:** como DEV-027.
+- **Pendências:** V2-N07.
+
+### DEV-030 — Início, avanço do tempo, notificações e aceite da 0.2.0
+
+- **Objetivo:**
+  - painel Início com caixa, teto, data, próximo evento e pendências;
+  - avanço de três dias interrompido por evento;
+  - notificações internas;
+  - suíte de aceite da versão;
+  - relatório da release.
+- **Escopo:**
+  - **Inclui:**
+    - integração de todos os módulos na navegação;
+    - save manual fora de sessão esportiva (031A.29);
+    - suíte de aceite (§9);
+    - APK da 0.2.0 se autorizado (V2-N09).
+  - **Exclui:** corrida e transição.
+- **Dependências:** todas as entregas.
+- **Aceite:**
+  - os critérios da §9;
+  - CI verde no SHA da versão;
+  - nenhum módulo incompleto apresentado como pronto (032B.12).
+- **Testes:**
+  - suíte de aceite headless;
+  - simulação longa de gestão (meses e anos, conforme V2-B02) com várias sementes e os cinco perfis;
+  - aparelho, se houver APK.
+- **Riscos:**
+  - integração tardia expor conflitos de premissa;
+  - desempenho do avanço com 42 equipes.
+- **Paralelo:** é a última.
+- **Pendências:** V2-N09, V2-N10.
+
+## 7. Decisões pendentes
+
+### 7.1 Bloqueantes
+
+Impedem a especificação ou o aceite das entregas indicadas. O plano não escolhe nenhuma.
+
+| ID | Decisão | Por que não dá para inferir | Bloqueia |
+| --- | --- | --- | --- |
+| V2-B01 | Estrutura do calendário simulado: duração dos meses, existência de ano bissexto e dia da semana de 1º de janeiro da temporada 1 | O DEV-005 usa fevereiro com 28 dias, declarado provisório. GP-02 exige proporcionalidade pela duração de cada mês e diz para não inventá-la. 031A.23 usa dias da semana | DEV-013, 016, 021, 024 |
+| V2-B02 | O que a 0.2.0 executa na virada do ano, sem classificação nem transição (Q02): envelhecimento, expiração de contratos, inflação de 3%, nova margem de teto, transmissão do início da temporada, saída da academia aos 24. Ou se o avanço para no fim da temporada 1 | A 031A.30 ordena o fechamento junto com etapas da 0.4.0. Q02 só move promoção, rebaixamento e regulamento | DEV-013, 016, 024, 030 |
+| V2-B03 | Precedência para os catálogos v2 entre o 029A/029B (catálogo v1) e as decisões do DESIGN-001 (PR nº 44): custo de melhoria × 1,5 a partir do nível 2, mínimos 1/3/5, multa máxima de 65% e elegibilidade de perfil por reputação (ambicioso 30, elite 50) | O DESIGN-001 registra decisão expressa do criador, mas o PR nº 44 está aberto. As auditorias econômicas usaram os valores anteriores (I01) | DEV-012, 015, 018 |
+| V2-B04 | Regra de resto e arredondamento da parcela do empréstimo e da inflação de 3%. GP-03 vale só para a multa | 029A.20 e 031A.04 não definem resto | DEV-017; inflação em DEV-012/015 se V2-B02 liberar a virada |
+| V2-B05 | Datas de vencimento não fixadas: manutenção mensal, parcela de empréstimo, patrocínio mensal e mensalidade da academia. A folha no dia 1 já está aprovada | Nenhuma fonte fixa essas datas | DEV-016, 017, 023 |
+| V2-B06 | Ofertas comerciais: fórmula, frequência e calendário das ofertas de investidores e patrocinadores, inclusive dos dez investidores sem perfil inicial, e a renovação | 029A registra a fórmula das ofertas como pendente; as probabilidades do LAB-003 e do LAB-004 são hipótese | DEV-015, 025 |
+| V2-B07 | Mercado: geração de propostas para pessoas, salário oferecido (limiares das cinco faixas de pilotos e interpolação dos funcionários, 029B.19, 031B.16) e pesos de aceitação (031B.17) | Há âncoras salariais, mas não há limiar nem peso | DEV-020, 021 (aceitação), 022 (faixa), 025 |
+| V2-B08 | Geração de pessoas: população inicial do mundo (pilotos e funcionários das 42 equipes e livres), geração anual de profissionais, distribuições de idade, atributos e potencial, e bibliotecas de nomes por nacionalidade | O GDD diz "gerar profissionais fictícios anualmente" sem quantidade nem distribuição; o conteúdo é delegado, mas precisa ser produzido e aprovado | DEV-019, 020, 022, 025, 026 |
+| V2-B09 | Lista de atributos dos funcionários por função e setor, inclusive generalista e especialista | 016 pede atributos por setor; não há lista (AUD-GROK-004 H02, P-H) | DEV-019, 020, 024 |
+| V2-B10 | Conteúdo: catálogo das 41 equipes adversárias (identidade, país, perfil, investidor e instalações iniciais) e dos 60 patrocinadores | O GDD §1 fixa as quantidades e delega o conteúdo; ainda não existe | DEV-015, 025 |
+| V2-B11 | IA administrativa: regras da decisão mensal, comportamento dos seis perfis (inovadora, conservadora, agressiva, formadora, comercial, equilibrada), dia da decisão, recuperação supervisionada (031A.10) e nível de detalhe das categorias não jogadas | O GDD §8 diz "resultados estatísticos" para as outras categorias, e a Q01 pede as mesmas regras (I03) | DEV-025 |
+| V2-B12 | Evolução: produtividade das atividades e do treino, curva perto do potencial (031B.02), distribuição individual do declínio entre reflexos e resistência (GP-01) e curva de aposentadoria (029D.14) | As equações são delegadas pela 031B.28, mas o pedido proíbe inventá-las; precisam ser propostas e aprovadas | DEV-024 |
+| V2-B13 | Academia: mecanismo da prioridade de contratação e conversão do desempenho juvenil estatístico em atributos | 029D fecha custo, vaga, idade e 150%, mas não o algoritmo (AUD-GROK-004 H06) | DEV-023 |
+| V2-B14 | Carreiras da 0.1.0 na 0.2.0: completar o mundo (equipes, pessoas, contratos) de forma determinística a partir do estado salvo, ou recusar com aviso | 032B.13 exige migração testada ou aviso; a carreira da 0.1.0 não tem mundo | DEV-011 (desenho), DEV-026 |
+
+### 7.2 Não bloqueantes
+
+Podem ser decididas durante as especificações ou depois. Enquanto isso, a regra afetada fica dormente ou bloqueada na interface.
+
+| ID | Decisão | Tratamento até a decisão |
+| --- | --- | --- |
+| V2-N01 | Escada intermediária de multas do investidor (DESIGN-001: pendente) | Multas inativas na 0.2.0 (GP-06). O catálogo não grava valores intermediários não aprovados |
+| V2-N02 | Juros de mora | Nenhuma mora aplicada; obrigação vencida só abre o prazo de 90 dias |
+| V2-N03 | Método de correção da venda a 60% e critério de avanço físico do cancelamento a 50% (029B.10–11) | Ações visíveis como indisponíveis com motivo |
+| V2-N04 | Tratamento entre o dia 90 e a virada do ano nas categorias superiores (031A.09) | O jogador fica na categoria de entrada na 0.2.0; game over pela regra aprovada |
+| V2-N05 | Ordem dos eventos no mesmo instante (folha, manutenção, parcelas, término de obra, decisão mensal) | Proposta na especificação do DEV-013/014 (equação técnica delegada, 031B.28), aprovada na auditoria |
+| V2-N06 | Atribuição das frentes (Claude Code ou Codex) por entrega | Sugestão da §4.3; o criador redistribui |
+| V2-N07 | Localização por módulo (fragmentos registrados) ou tabela única serializada | Proposta no DEV-011. Sem ela, as UIs DEV-027 a 029 correm em sequência |
+| V2-N08 | Nomes visíveis das categorias (F Bronze, F Silver e F Gold, REG-D06) | Dependem do merge do PR nº 44; os IDs internos não mudam |
+| V2-N09 | APK da 0.2.0: momento e escopo | O plano prevê APK por grande release; decisão do criador |
+| V2-N10 | Simulações longas do 029F (100 temporadas) sem corrida | Na 0.2.0, só simulações de gestão no alcance da V2-B02; o 029F completo fica na 0.4.0 e na 1.0.0 |
+| V2-N11 | Limiares de reputação dos perfis conservador, moderado e competitivo (DESIGN-001 propõe 0/10/10) | Sem limiar além do aprovado; os três perfis ficam acessíveis na criação |
+
+## 8. Inconsistências entre fontes
+
+| ID | Divergência | Encaminhamento |
+| --- | --- | --- |
+| I01 | O DESIGN-001 (PR nº 44) muda valores que o catálogo v1 e as AUD-GROK-003/004 usam: melhorias × 1,5 a partir do nível 2 (o catálogo tem 75%, 100%... sobre o nível 1), mínimos 1/3/5 (o GDD tem 1/2/3), multa máxima de 65% (o GDD tem 50% para 6 ou mais posições) | V2-B03. Nenhum catálogo v2 sem a decisão |
+| I02 | O DEV-005 fixou fevereiro com 28 dias "para este modelo sem ano civil"; GP-02 diz para não inventar a duração dos meses | V2-B01. Qualquer mudança exige migração (DEV-011/026) |
+| I03 | GDD §8: as categorias não jogadas têm "resultados estatísticos" e estado agregado; a Q01 exige as mesmas regras econômicas | V2-B11. Agregação de representação não pode virar segunda tabela de preços (AUD-GROK-003 §7) |
+| I04 | O plano (0.4.0) lista "IA"; a Q01 traz a administração adversária para a 0.2.0. O PR nº 52 pede reconciliação documental | Este plano segue a Q01 só para a parte administrativa. Falta reconciliar o plano normativo em documento auditado |
+| I05 | A linha de status do plano ("DEV-001 especificado, aguardando implementação") está obsoleta (AUD-GROK-001 F08, AUD-GROK-002 G07) | Fora do escopo deste PR documental |
+| I06 | Com Q03 e GP-06, os eventos de reputação por meta, título e promoção ficam dormentes. Na 0.2.0 a reputação só se move por insolvência | Não é defeito. A interface deve explicar (DEV-015, DEV-027) |
+| I07 | O estado já tem um razão financeiro (DEV-006) | DEV-014 adota e migra esse razão; não cria outro |
+
+## 9. Aceite da versão 0.2.0 e condições
+
+**Condições para começar o código (todas):**
+- C01: G0, a 0.1.0 integrada;
+- C02: PRs nº 52 e nº 57 integrados, e PR nº 44 integrado ou decisão V2-B03;
+- C03: especificação da entrega auditada e aprovada;
+- C04: decisões bloqueantes da entrega respondidas;
+- C05: autorização operacional do criador.
+
+**Aceite da release** (detalha o plano e não o substitui; números só os aprovados):
+
+| ID | Critério | Origem |
+| --- | --- | --- |
+| R01 | 0.1.0 na `main` | Plano, A01 |
+| R02 | Comando que falha não altera nenhum estado | A02, T01 (AUD-GROK-003), T01 (AUD-GROK-004) |
+| R03 | Teto e caixa: gasto acima da margem ou do caixa livre recusado; o que fica fora do teto não debita o teto | A03, T02 |
+| R04 | Avanço até 72 h, parada no evento, nenhum vencimento perdido | A04, 031A.21–22 |
+| R05 | Capacidades das instalações respeitadas | A05 |
+| R06 | Contratos: um ativo por pessoa, 1–5 temporadas, rescisão GP-02/GP-03, elenco 2 + 1 | A06, GP-04 |
+| R07 | Os cinco perfis de investidor abrem a temporada 1 com caixa não negativo depois das instalações mínimas, sem empréstimo | Plano, A07, T09 |
+| R08 | Regras não implementadas (corrida, peças, receitas e reputação por resultado, venda e cancelamento de instalação) bloqueadas com motivo visível | Plano, A08, GP-06 |
+| R09 | Saves da 0.1.0 migrados ou recusados com aviso, nunca apagados | A09, 032B.13 |
+| R10 | Determinismo: mesma semente e mesmos comandos produzem o mesmo razão, a mesma fila e as mesmas pessoas | A10 |
+| R11 | Textos novos em pt-BR e en, sem código interno na tela | A11 |
+| R12 | Jogador e adversários: mesmo delta para a mesma operação; nenhuma falência definitiva de rival | Q01, T06, T10, 031A.10 |
+| R13 | Envelhecimento conforme GP-01, sem ganho sem atividade | GP-01, T06, T07 (AUD-GROK-004) |
+| R14 | CI headless no SHA da versão cobrindo R02–R13; aparelho só como evidência de APK autorizado | A12 |
+
+## 10. Riscos transversais
+
+- **Começar código antes de G0 ou com decisões abertas:** gera regra inventada (032B.07, Q07).
+- **Duas economias ou duas regras de mercado:** quebra a Q01 (LAB-003 e LAB-004 copiados).
+- **Snapshot e localização como gargalos de conflito:** mitigados pelo DEV-011 e pela V2-N07.
+- **Volume de estado de 42 equipes:** afeta as metas de save, tempo de avanço e RAM do 029F. É medido em DEV-013, DEV-025 e DEV-026.
+- **Interface sem nada movendo:** com resultados dormentes, a 0.2.0 tem pouca receita variável e reputação estática. O risco é parecer defeito; a mitigação é explicar na interface (I06).
+- **Decisões do PR nº 44 ainda não integradas:** podem invalidar o catálogo v2 se integradas depois (V2-B03).
+
+## 11. Laboratórios: uso permitido
+
+Os laboratórios só informam invariantes e cenários de teste. Nenhum código, coeficiente, probabilidade ou arredondamento deles entra em produção.
+
+| LAB (PR) | Pode informar | Não é regra |
+| --- | --- | --- |
+| LAB-005 calendário (nº 18, aberto) | Turno de 72 h, fila, parada em evento, atividade só no tempo decorrido | Datas de fim de semana, corrida sintética, temporada completa |
+| LAB-003 economia (nº 13, aberto) | Centavos, teto, 1% ao mês, 90 dias pela obrigação | Probabilidades de patrocínio, limite de 25%, reputação ≥ 5, arredondamento de laboratório |
+| LAB-004 administração adversária (nº 16, aberto) | Decisão mensal, mercado com desempate estável | Chances 42/72/50/74%, ofertas de 100–130%, escassez de três por mês |
+| LAB-006 contratos (nº 22, aberto) | Falha sem alterar estado; atos distintos; multa à equipe anterior | Meses inteiros, salário múltiplo de 4 centavos |
+| LAB-007 evolução (nº 24, aberto) | Teto etário, não passar do potencial, fechamento anual | Ganho da fixture e redução sorteada da fixture (a lista dos dois atributos agora é a GP-01) |
+| LAB-008 a 010 (nº 25, 26, 28) | Estados separados dos atributos | Fórmulas; são 0.3.0 e 0.4.0 |
+
+## 12. Revisão complementar e limitações
+
+**Revisão documental** (mudança exclusivamente documental; o `code-review` não se aplica):
+- cada número citado foi conferido no GDD consolidado, no registro, nas decisões dos PRs nº 52 e nº 57 ou no DESIGN-001;
+- cada arquivo de produção citado foi conferido na `main` `1cff3aa`.
+
+**Limitações:**
+- o GDD mestre e o registro não foram lidos na íntegra, só as decisões citadas;
+- nenhum teste nem laboratório foi executado;
+- os laboratórios foram avaliados pelos pareceres AUD-GROK-002 a 004, não pelo código;
+- a numeração DEV-011 a DEV-030 e a atribuição de frentes são propostas;
+- os PRs nº 44, 52 e 57 estão abertos, e uma mudança neles antes do merge pode exigir revisão deste plano;
+- o zip CCGS 1.3.0 do CLAUDE.md não estava disponível nesta sessão.
