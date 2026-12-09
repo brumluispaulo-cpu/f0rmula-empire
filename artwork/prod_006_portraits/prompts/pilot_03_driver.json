@@ -1,0 +1,10 @@
+{
+  "pilotId": "pilot:03",
+  "faceId": "face:0038",
+  "role": "driver",
+  "stage": "A",
+  "positive": "retrato semirrealista em pintura digital de uma mulher fictícia, cerca de 22 anos, pele muito clara (MST 1–2), rosto diamante, cabelo crespo tranças, preto, porte esguio, acessório de cabeça: nenhum, enquadramento do peito para cima, de frente, olhar para a câmera, expressão neutra e confiante, luz principal suave à esquerda da imagem a 45° e 30° acima, preenchimento frontal suave, contraluz fria discreta à direita, vestindo camiseta lisa de gola alta em cinza neutro 50%, sem logotipos, fundo liso cinza médio uniforme (#808080) para recorte, proporção 1:1, 2048 × 2048",
+  "negative": "pessoa real, celebridade, semelhança com pessoa conhecida, fotografia, logotipo, texto, marca-d'água, fundo com cenário, acessórios não pedidos, maquiagem exagerada, estilo cartum, distorção anatômica",
+  "positiveEn": "semi-realistic digital painting portrait of a fictional woman, about 22 years old, very light skin (MST 1-2), diamond-shaped face, black coily hair, braided, slim build, headwear: none, chest-up framing, facing camera, eyes to camera, neutral confident expression, soft key light from image left at 45 degrees and 30 degrees above, soft frontal fill, subtle cool rim light from image right, wearing a plain neutral 50% grey crew-neck top with no logos, flat uniform mid-grey (#808080) background for matting, 1:1 aspect ratio, 2048 x 2048",
+  "negativeEn": "real person, celebrity, resemblance to a known person, photograph, logo, text, watermark, scenic background, unrequested accessories, heavy makeup, cartoon style, anatomical distortion"
+}

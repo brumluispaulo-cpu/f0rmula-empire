@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "axes": {
+    "presentation": {
+      "values": [
+        "feminina",
+        "masculina"
+      ],
+      "target": [
+        0.5,
+        0.5
+      ]
+    },
+    "skinTone": {
+      "scale": "Monk Skin Tone (MST, 10 tons; Google, CC BY 4.0)",
+      "bands": {
+        "1": "MST 1–2",
+        "2": "MST 3–4",
+        "3": "MST 5–6",
+        "4": "MST 7–8",
+        "5": "MST 9–10"
+      },
+      "target": "uniforme entre as 5 faixas"
+    },
+    "baseStage": {
+      "values": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "target": [
+        0.3,
+        0.3,
+        0.25,
+        0.15
+      ]
+    },
+    "faceShape": {
+      "values": [
+        "oval",
+        "redondo",
+        "quadrado",
+        "alongado",
+        "coração",
+        "diamante"
+      ]
+    },
+    "hairTexture": {
+      "values": [
+        "liso",
+        "ondulado",
+        "cacheado",
+        "crespo"
+      ]
+    },
+    "hairStyle": {
+      "values": [
+        "raspado ou calvo",
+        "curto",
+        "médio",
+        "longo solto",
+        "longo preso",
+        "tranças"
+      ]
+    },
+    "hairColor": {
+      "values": [
+        "preto",
+        "castanho-escuro",
+        "castanho-claro",
+        "loiro",
+        "ruivo",
+        "grisalho"
+      ],
+      "rule": "grisalho mais provável nos estágios C e D"
+    },
+    "facialHair": {
+      "values": [
+        "nenhuma",
+        "barba por fazer",
+        "cavanhaque",
+        "barba curta",
+        "barba cheia",
+        "bigode"
+      ],
+      "rule": "só para apresentação masculina; nos estágios A, ao menos metade sem barba"
+    },
+    "eyewear": {
+      "values": [
+        "nenhum",
+        "óculos de armação fina",
+        "óculos de armação grossa"
+      ],
+      "target": [
+        0.8,
+        0.12,
+        0.08
+      ]
+    },
+    "build": {
+      "values": [
+        "esguio",
+        "médio",
+        "robusto"
+      ]
+    },
+    "distinguishing": {
+      "values": [
+        "nenhuma",
+        "sardas",
+        "pinta",
+        "cicatriz discreta na sobrancelha",
+        "covinha no queixo"
+      ],
+      "target": [
+        0.6,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ]
+    }
+  },
+  "weights": {
+    "presentation": 3,
+    "skinTone": 3,
+    "baseStage": 2,
+    "faceShape": 2,
+    "hairTexture": 2,
+    "hairStyle": 2,
+    "hairColor": 2,
+    "facialHair": 1.5,
+    "eyewear": 1,
+    "build": 1,
+    "distinguishing": 0.5
+  },
+  "notes": [
+    "nenhum eixo é ligado a nacionalidade, cargo ou desempenho",
+    "acoplamento opcional com a biblioteca de nomes por nacionalidade é decisão do criador (P04)"
+  ]
+}

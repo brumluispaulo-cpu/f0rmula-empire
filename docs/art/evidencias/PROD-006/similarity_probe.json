@@ -1,0 +1,16 @@
+{
+ "differentPeople": {
+  "n": 66,
+  "min": 0.136,
+  "median": 0.286,
+  "max": 0.393
+ },
+ "sameIdentityAgeTrio": {
+  "pairs": [
+   0.165,
+   0.235,
+   0.231
+  ]
+ },
+ "note": "descritor proxy (dHash+histograma+HOG da face); n\u00e3o \u00e9 reconhecimento facial"
+}

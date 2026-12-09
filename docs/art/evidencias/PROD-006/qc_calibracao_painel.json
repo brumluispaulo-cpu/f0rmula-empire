@@ -1,0 +1,196 @@
+{
+  "spec": "PROD-006 portrait_spec.json",
+  "size": 2048,
+  "count": 12,
+  "blockingIssues": 2,
+  "similarityThreshold": 0.18,
+  "closePairs": [
+    [
+      "panel_card_01.png",
+      "panel_card_03.png",
+      0.158
+    ],
+    [
+      "panel_card_01.png",
+      "panel_card_07.png",
+      0.159
+    ],
+    [
+      "panel_card_02.png",
+      "panel_card_08.png",
+      0.136
+    ],
+    [
+      "panel_card_03.png",
+      "panel_card_07.png",
+      0.142
+    ],
+    [
+      "panel_card_07.png",
+      "panel_card_09.png",
+      0.165
+    ]
+  ],
+  "pairDistance": {
+    "min": 0.136,
+    "median": 0.281
+  },
+  "items": {
+    "panel_card_01.png": {
+      "issues": [],
+      "warnings": [
+        "razão de luz 1.71 fora de [1.1, 1.45]",
+        "parecido com panel_card_03.png (distância 0.158 < 0.18): revisão humana",
+        "parecido com panel_card_07.png (distância 0.159 < 0.18): revisão humana"
+      ],
+      "framing": {
+        "faceCx": 0.531,
+        "faceTop": 0.071,
+        "faceH": 0.341,
+        "eyeLineEst": 0.215
+      },
+      "lightRatio": 1.706
+    },
+    "panel_card_02.png": {
+      "issues": [],
+      "warnings": [
+        "razão de luz 0.91 fora de [1.1, 1.45]",
+        "parecido com panel_card_08.png (distância 0.136 < 0.18): revisão humana"
+      ],
+      "framing": {
+        "faceCx": 0.563,
+        "faceTop": 0.058,
+        "faceH": 0.367,
+        "eyeLineEst": 0.212
+      },
+      "lightRatio": 0.905
+    },
+    "panel_card_03.png": {
+      "issues": [],
+      "warnings": [
+        "razão de luz 1.00 fora de [1.1, 1.45]",
+        "parecido com panel_card_07.png (distância 0.142 < 0.18): revisão humana"
+      ],
+      "framing": {
+        "faceCx": 0.532,
+        "faceTop": 0.075,
+        "faceH": 0.337,
+        "eyeLineEst": 0.216
+      },
+      "lightRatio": 1.002
+    },
+    "panel_card_04.png": {
+      "issues": [],
+      "warnings": [
+        "razão de luz 0.90 fora de [1.1, 1.45]"
+      ],
+      "framing": {
+        "faceCx": 0.549,
+        "faceTop": 0.084,
+        "faceH": 0.347,
+        "eyeLineEst": 0.23
+      },
+      "lightRatio": 0.903
+    },
+    "panel_card_05.png": {
+      "issues": [],
+      "warnings": [
+        "razão de luz 1.03 fora de [1.1, 1.45]"
+      ],
+      "framing": {
+        "faceCx": 0.532,
+        "faceTop": 0.083,
+        "faceH": 0.29,
+        "eyeLineEst": 0.205
+      },
+      "lightRatio": 1.031
+    },
+    "panel_card_06.png": {
+      "issues": [],
+      "warnings": [
+        "razão de luz 0.94 fora de [1.1, 1.45]"
+      ],
+      "framing": {
+        "faceCx": 0.537,
+        "faceTop": 0.094,
+        "faceH": 0.287,
+        "eyeLineEst": 0.215
+      },
+      "lightRatio": 0.936
+    },
+    "panel_card_07.png": {
+      "issues": [],
+      "warnings": [
+        "parecido com panel_card_09.png (distância 0.165 < 0.18): revisão humana"
+      ],
+      "framing": {
+        "faceCx": 0.548,
+        "faceTop": 0.056,
+        "faceH": 0.348,
+        "eyeLineEst": 0.202
+      },
+      "lightRatio": 1.119
+    },
+    "panel_card_08.png": {
+      "issues": [],
+      "warnings": [
+        "razão de luz 1.09 fora de [1.1, 1.45]"
+      ],
+      "framing": {
+        "faceCx": 0.563,
+        "faceTop": 0.051,
+        "faceH": 0.369,
+        "eyeLineEst": 0.206
+      },
+      "lightRatio": 1.09
+    },
+    "panel_card_09.png": {
+      "issues": [],
+      "warnings": [],
+      "framing": {
+        "faceCx": 0.553,
+        "faceTop": 0.051,
+        "faceH": 0.351,
+        "eyeLineEst": 0.199
+      },
+      "lightRatio": 1.356
+    },
+    "panel_card_10.png": {
+      "issues": [],
+      "warnings": [],
+      "framing": {
+        "faceCx": 0.554,
+        "faceTop": 0.053,
+        "faceH": 0.357,
+        "eyeLineEst": 0.203
+      },
+      "lightRatio": 1.282
+    },
+    "panel_card_11.png": {
+      "issues": [],
+      "warnings": [],
+      "framing": {
+        "faceCx": 0.558,
+        "faceTop": 0.071,
+        "faceH": 0.317,
+        "eyeLineEst": 0.205
+      },
+      "lightRatio": 1.296
+    },
+    "panel_card_12.png": {
+      "issues": [
+        "faceCx=0.584 fora de [0.44, 0.58]",
+        "eyeLineEst=0.167 fora de [0.19, 0.27]"
+      ],
+      "warnings": [],
+      "framing": {
+        "faceCx": 0.584,
+        "faceTop": 0.022,
+        "faceH": 0.344,
+        "eyeLineEst": 0.167
+      },
+      "lightRatio": 1.191
+    }
+  },
+  "result": "COM_IMPEDIMENTOS"
+}
