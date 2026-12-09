@@ -1,0 +1,2 @@
+# ART-007D — Revisão das instalações [APROVADO]
+Criador aprovou geração d0084526-0dd2-414c-a865-a18850fcc1f3 para túnel de vento, supercomputação e treinamento, substituindo referência ART-007B anterior. Sede, fábrica, garagem e almoxarifado preservam ART-007A. Almoxarifado limitado a cinco níveis. Sete centros mantêm ART-007C. Total 14 instalações; imagens estáticas. Aprovação visual, sem alteração de regras ou código. Logotipo divergente do painel não substitui ART-001. Binários pendentes. Sem merge ou APK.
