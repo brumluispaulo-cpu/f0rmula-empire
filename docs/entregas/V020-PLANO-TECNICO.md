@@ -1,6 +1,8 @@
 # V020-PLAN — Plano técnico da versão 0.2.0 (Gestão e pessoas)
 
-Revisão 1.0 | 08/12/2026 | Tarefa V020-PLAN, destinatário FEM-CCH (Claude Chat) | Base: `main` `1cff3aa`.
+Revisão 1.1 | 08/12/2026 | Tarefas V020-PLAN e V020-PLAN — Compatibilização, destinatário FEM-CCH (Claude Chat) | Base: `main` `1cff3aa`.
+
+**Revisão 1.1.** Compatibiliza o plano com as diretrizes aprovadas pelo criador e transmitidas no comando de 08/12/2026, 23h21. Elas ainda **não estão registradas** no repositório (I08). O impacto está na §13. As propostas para V2-B01 a V2-B05 estão no Anexo A e **não foram adotadas**. Nenhuma funcionalidade da 0.3.0 ou da 0.4.0 entra na 0.2.0.
 
 **Status: proposta documental de planejamento.** O plano não autoriza implementação, não altera GDD, registro, catálogos nem código, não integra laboratórios e não faz merge. As entregas DEV-011 a DEV-030 abaixo são **propostas** de numeração e recorte. Cada uma exige especificação própria em `docs/entregas/DEV-0NN.md`, auditoria e autorização antes do código (032B.07–08). Q07 permite preparar especificações agora. O código de produção continua condicionado à conclusão da 0.1.0.
 
@@ -92,6 +94,7 @@ Q01 acrescenta a administração das equipes adversárias, com as mesmas regras 
 4. **Catálogo é de um PR por vez.** `manifest.json`, `catalog_schema.gd` e `catalog_content_rules.gd` são compartilhados. DEV-012 cria o conjunto v2 inteiro. Mudança posterior de catálogo é entrega própria e sequencial.
 5. **Ordem de merge = ordem de dependência.** Os conflitos de uma linha nos registros são resolvidos por quem integra depois, mantendo todas as linhas.
 6. **A atribuição de frente é sugestão** (V2-N06). Pelo `AGENTS.md` do PR nº 46, o Codex faz implementação DEV só quando expressamente atribuída.
+7. **Destinatário obrigatório (revisão 1.1).** Cada comando de entrega desta tabela identifica o destinatário pelo identificador oficial da frente. Uma frente que não for o destinatário não executa. O único identificador conhecido neste documento é FEM-CCH (Claude Chat); os demais devem ser fixados pela coordenação e não são inventados aqui (§13.4).
 
 ### 4.2 Mapa de arquivos por entrega
 
@@ -177,6 +180,7 @@ Formato de cada entrega:
     - estrutura de migração encadeada do snapshot (v2 → v3) e do formato de save;
     - proposta de localização por módulo (V2-N07).
   - **Exclui:** regras de jogo, catálogos e telas. Não cria módulo vazio (ARQUITETURA: "não simular módulos inexistentes").
+  - **Regra de plataforma (revisão 1.1, D-PLAT):** `core/`, `simulation/` e `modules/` não usam API de sistema operacional, Android ou JNI. A dependência de plataforma fica só em adaptadores de `ui/composition/` e `persistence/`. O DEV-011 grava essa regra num teste de arquitetura, no mesmo estilo dos testes de escopo existentes.
 - **Dependências:** G0. O desenho da migração depende de V2-B14.
 - **Aceite:**
   - uma carreira da 0.1.0 carrega e salva sem perda, com teste de ida e volta;
@@ -245,7 +249,7 @@ Formato de cada entrega:
     - fila ordenada de eventos agendados (vencimentos, término de obra, aniversários, decisões mensais);
     - comando "avançar" com limite de três dias e parada no primeiro evento obrigatório;
     - nenhum relógio de parede;
-    - eventos da 0.4.0 reservados como tipos bloqueados (sem datas de GP).
+    - eventos da 0.4.0 reservados como tipos bloqueados (sem datas de GP). Nenhum tipo de evento conhece pista, setor ou número de circuitos (revisão 1.1, §13).
   - **Exclui:** corrida, fins de semana de GP, transição de temporada (Q02) e o que a V2-B02 não liberar na virada de ano.
 - **Dependências:** DEV-011, V2-B01 e V2-B02. A ordem de eventos no mesmo instante é V2-N05.
 - **Aceite:**
@@ -537,7 +541,7 @@ Formato de cada entrega:
     - entidade piloto sobre a pessoa base;
     - escolha de titular e reserva;
     - consulta de estimativas;
-    - estados separados (experiência por circuito, adaptação, conhecimento do acerto, fadiga) **reservados** e sem fórmula na 0.2.0.
+    - estados separados (experiência por circuito, adaptação, conhecimento do acerto, fadiga) **reservados** e sem fórmula na 0.2.0. A experiência por circuito é indexada pelo ID estável do circuito, sem tamanho fixo de 48 nem de 49 (revisão 1.1).
   - **Exclui:**
     - substituição em fim de semana (0.4.0);
     - bônus (GP-06);
@@ -734,7 +738,8 @@ Formato de cada entrega:
     - integração de todos os módulos na navegação;
     - save manual fora de sessão esportiva (031A.29);
     - suíte de aceite (§9);
-    - APK da 0.2.0 se autorizado (V2-N09).
+    - APK da 0.2.0 e teste no aparelho Android. Pela diretriz de Android exclusivo (§13), o aceite da release passa pelo aparelho; o momento continua sujeito à autorização (V2-N09);
+    - Competição e as seis telas esportivas continuam bloqueadas com motivo (0.4.0).
   - **Exclui:** corrida e transição.
 - **Dependências:** todas as entregas.
 - **Aceite:**
@@ -787,8 +792,8 @@ Podem ser decididas durante as especificações ou depois. Enquanto isso, a regr
 | V2-N05 | Ordem dos eventos no mesmo instante (folha, manutenção, parcelas, término de obra, decisão mensal) | Proposta na especificação do DEV-013/014 (equação técnica delegada, 031B.28), aprovada na auditoria |
 | V2-N06 | Atribuição das frentes (Claude Code ou Codex) por entrega | Sugestão da §4.3; o criador redistribui |
 | V2-N07 | Localização por módulo (fragmentos registrados) ou tabela única serializada | Proposta no DEV-011. Sem ela, as UIs DEV-027 a 029 correm em sequência |
-| V2-N08 | Nomes visíveis das categorias (F Bronze, F Silver e F Gold, REG-D06) | Dependem do merge do PR nº 44; os IDs internos não mudam |
-| V2-N09 | APK da 0.2.0: momento e escopo | O plano prevê APK por grande release; decisão do criador |
+| V2-N08 | Nomes visíveis das categorias (F Bronze, F Silver e F Gold, REG-D06) e grafia da marca nas telas da 0.2.0 ("Formula Empire Manager", PD-01 do PR nº 55, contra "Fórmula Empire Manager", DESIGN-001) | Dependem do merge do PR nº 44 e do alinhamento da grafia (I18 do PR nº 53); os IDs internos não mudam |
+| V2-N09 | APK da 0.2.0: momento e escopo | O plano prevê APK por grande release. Com a diretriz de Android exclusivo, o aceite da 0.2.0 inclui aparelho (R15). Só o momento da compilação continua para decisão |
 | V2-N10 | Simulações longas do 029F (100 temporadas) sem corrida | Na 0.2.0, só simulações de gestão no alcance da V2-B02; o 029F completo fica na 0.4.0 e na 1.0.0 |
 | V2-N11 | Limiares de reputação dos perfis conservador, moderado e competitivo (DESIGN-001 propõe 0/10/10) | Sem limiar além do aprovado; os três perfis ficam acessíveis na criação |
 
@@ -803,6 +808,9 @@ Podem ser decididas durante as especificações ou depois. Enquanto isso, a regr
 | I05 | A linha de status do plano ("DEV-001 especificado, aguardando implementação") está obsoleta (AUD-GROK-001 F08, AUD-GROK-002 G07) | Fora do escopo deste PR documental |
 | I06 | Com Q03 e GP-06, os eventos de reputação por meta, título e promoção ficam dormentes. Na 0.2.0 a reputação só se move por insolvência | Não é defeito. A interface deve explicar (DEV-015, DEV-027) |
 | I07 | O estado já tem um razão financeiro (DEV-006) | DEV-014 adota e migra esse razão; não cria outro |
+| I08 | (Revisão 1.1) As diretrizes de 08/12/2026 só existem no comando ao FEM-CCH. Não há registro versionado no repositório | Registrar em documento de decisões auditado antes de especificações que dependam delas (§13.4) |
+| I09 | (Revisão 1.1) A diretriz "motor compatível com três e cinco setores" e a "pista 49 com três setores" contrariam: 014.08 e 022.02 (cinco setores em todos os circuitos); 014.03, 030.11, 030.14 e 030.15 (48 circuitos, fixados permanentemente); 017.19; 021.27; 022.33; 026.06; 029E.2.02; 032A.16; GDD-CONSOLIDADO §1, §7, §9 e §10; ARQUITETURA ("percurso 2D vetorial 5 setores"); e, no PR nº 44, DESIGN-001 ("Nenhuma refatoração para três setores"), DESIGN-004 REG-D01, DESIGN-006 (Race Engine) e AGENTS.md | Pela regra de precedência (decisão expressa mais recente), a diretriz prevalece depois de registrada. A revisão desses documentos é listada na §13.4 e fica fora deste PR. O PR nº 44 precisa ser revisto antes do merge |
+| I10 | (Revisão 1.1) A 030.15 proíbe criar pistas **durante a carreira**. A pista 49 entra no universo inicial, o que é compatível em substância, mas o texto fixa "os 48 circuitos iniciais" | Nova decisão que substitua "48" por "49" na 030.15 e na 014.03 |
 
 ## 9. Aceite da versão 0.2.0 e condições
 
@@ -830,7 +838,9 @@ Podem ser decididas durante as especificações ou depois. Enquanto isso, a regr
 | R11 | Textos novos em pt-BR e en, sem código interno na tela | A11 |
 | R12 | Jogador e adversários: mesmo delta para a mesma operação; nenhuma falência definitiva de rival | Q01, T06, T10, 031A.10 |
 | R13 | Envelhecimento conforme GP-01, sem ganho sem atividade | GP-01, T06, T07 (AUD-GROK-004) |
-| R14 | CI headless no SHA da versão cobrindo R02–R13; aparelho só como evidência de APK autorizado | A12 |
+| R14 | CI headless no SHA da versão cobrindo R02–R13 | A12 |
+| R15 | (Revisão 1.1) APK da 0.2.0 testado em aparelho Android: avanço de três dias ≤ 3 s, salvar ≤ 2 s e carregar ≤ 3 s (029F), interface só por toque e paisagem. Nenhum build Windows ou Linux | Diretriz de Android exclusivo, 029F, plano ("APK por grande release") |
+| R16 | (Revisão 1.1) Núcleo independente de plataforma: o teste de arquitetura do DEV-011 passa | Diretriz de independência do núcleo |
 
 ## 10. Riscos transversais
 
@@ -867,3 +877,198 @@ Os laboratórios só informam invariantes e cenários de teste. Nenhum código, 
 - a numeração DEV-011 a DEV-030 e a atribuição de frentes são propostas;
 - os PRs nº 44, 52 e 57 estão abertos, e uma mudança neles antes do merge pode exigir revisão deste plano;
 - o zip CCGS 1.3.0 do CLAUDE.md não estava disponível nesta sessão.
+
+**Limitações acrescentadas na revisão 1.1:**
+- as diretrizes foram lidas no comando, não num registro versionado (I08);
+- os laboratórios foram avaliados por busca de texto nos arquivos de cada PR (setores, 48 circuitos, oval, dias da semana), sem execução;
+- as contas do Anexo A foram feitas em Python com frações exatas, fora do projeto. Elas servem de evidência para as propostas, não de implementação.
+
+## 13. Compatibilização com as diretrizes de 08/12/2026 (revisão 1.1)
+
+### 13.1 Diretrizes e efeito na 0.2.0
+
+| Código | Diretriz | Efeito na 0.2.0 | Efeito nas versões seguintes |
+| --- | --- | --- | --- |
+| D-PLAT | Desenvolvimento **exclusivo para Android** até o jogo completo, funcional e testado; Windows e Linux só depois | Aceite da release passa pelo APK e pelo aparelho (R15, V2-N09). Interfaces DEV-027 a 030 só para toque e paisagem, sem atalho de teclado, mouse, janela redimensionável ou preset de desktop. As metas do 029F (avançar três dias, salvar, carregar, RAM e tamanho de save) são medidas no aparelho. `export_presets.cfg` continua só com os presets Android | Build de desktop vira entrega posterior ao jogo completo. Precisa de linha própria no plano (§13.4), sem data |
+| D-CORE | Núcleo independente da plataforma | Regra e teste de arquitetura no DEV-011. Os testes headless continuam rodando fora do aparelho, o que comprova a independência. O binário Linux do Godot usado no CI e nas ferramentas é **ferramenta de teste**, não produto (interpretação a confirmar, §13.5, V2-N12) | Facilita os builds de desktop futuros sem refatorar o domínio |
+| D-SECT | Motor de corrida compatível com três e cinco setores por circuito | **Nenhum.** O motor e os circuitos são da 0.4.0. A 0.2.0 não cria nenhuma estrutura com tamanho de setor fixo (DEV-013, DEV-022) | Motor, catálogo de circuitos (número de setores por circuito), telemetria por setor, mapa 2D, análises e histórico ficam genéricos para 3 ou 5. Exige decisões que substituam 014.08, 022.02, 029E.2.02 e outras (I09) |
+| D-OVAL | Pista 49, oval inspirada em Indianápolis, "Empire Speedway", com três setores | **Nenhum.** Nenhum catálogo de circuitos entra na 0.2.0. A experiência por circuito do DEV-022 é indexada por ID, sem tamanho fixo | O catálogo de circuitos passa de 48 para 49. Decisões novas da 0.4.0: distância (o GDD admite exceções ao 305 km), clima, exigências dos três setores (029E.2.02 distribui 100 pontos por setor), uso em quais calendários (030.14), revisão quinquenal e originalidade e direitos do nome e do traçado (GDD §1) |
+| D-UI6 | Interface esportiva em seis telas | **Nenhum.** A Competição continua bloqueada com motivo na 0.2.0 (DEV-030). Leitura técnica: correspondem às abas do DESIGN-001 item 24 (Mapa, Tempos, Dados, Estratégia, Acerto, Sessão), a confirmar | Especificação das telas de sessão e corrida na 0.4.0, inclusive para 3 setores no mapa e nos tempos |
+| D-ID | Identidade visual Formula Empire Manager | Os textos de marca nas telas novas seguem a grafia da PD-01 (sem acento). A divergência com o DESIGN-001 (com acento) continua aberta (V2-N08). A paleta e o tema já são os do DESIGN-002 | Ícone, splash e artes seguem a PD-05 do DEV-010 até haver recursos aprovados |
+| D-DEST | Identificação obrigatória do destinatário nos comandos às IAs | Regra 7 da §4.1. Cada especificação DEV e cada atribuição traz o destinatário | Vale para todas as frentes e versões. Exige registro nos documentos de coordenação (§13.4) |
+
+### 13.2 Impacto por área
+
+**Planejamento:**
+- a ordem e o escopo das entregas DEV-011 a DEV-030 não mudam;
+- muda o aceite da release: R15 (aparelho Android) e R16 (independência do núcleo);
+- nenhuma entrega da 0.2.0 ganha funcionalidade de corrida, setor, circuito ou tela esportiva.
+
+**Catálogos:**
+- o DEV-012 não muda por causa das diretrizes; os catálogos de circuitos não fazem parte da 0.2.0;
+- na 0.4.0, o catálogo de circuitos precisará de um campo de número de setores (3 ou 5) e de 49 registros, conforme decisões a registrar;
+- o catálogo v2 não pode ter nenhuma referência a "48 circuitos".
+
+**Arquitetura:**
+- D-CORE vira regra testada no DEV-011;
+- D-SECT pede, na 0.4.0, um motor que não presuma cinco setores (arrays, telemetria e chaves de histórico por setor com tamanho vindo do circuito);
+- a ARQUITETURA-TECNICA precisa trocar "percurso 2D vetorial 5 setores" e registrar o Android como alvo exclusivo até o jogo completo.
+
+**Dependências:**
+- nenhuma nova dependência entre entregas da 0.2.0;
+- uma nova dependência documental: as diretrizes precisam ser registradas (I08), e o PR nº 44 precisa ser revisto para D-SECT antes do merge (I09). Essa revisão também condiciona a V2-B03.
+
+**Entregas futuras (0.3.0 e 0.4.0):**
+- especificações do motor, circuitos, sessões, telemetria, análises e histórico genéricas para 3 e 5 setores;
+- catálogo de 49 circuitos;
+- seis telas esportivas;
+- build de desktop depois do jogo completo.
+
+Nada disso é antecipado na 0.2.0.
+
+### 13.3 Laboratórios que precisam de revisão
+
+Busca de texto nos arquivos de cada PR de laboratório. Nenhum laboratório foi executado.
+
+| LAB (PR) | Ocorrências encontradas | Revisão necessária |
+| --- | --- | --- |
+| LAB-001 motor de corrida (nº 10) | 18 menções a setor | Verificar se a distância por setor e os pontos de controle supõem cinco setores; reexecutar com 3 e 5 quando o laboratório for revisto |
+| LAB-002 criador de circuitos (nº 12) | 81 menções a setor, 8 a "cinco setores" | É o mais afetado: precisa aceitar 3 setores e um traçado oval |
+| LAB-018 desempenho por setor (nº 42) | 28 menções a setor, 5 a "cinco setores" (T02 com cinco setores sintéticos) | Incluir cenário com três setores |
+| LAB-005 calendário (nº 18) | 48 IDs sintéticos de pistas; semana anual que reinicia em 1º de janeiro numa segunda-feira (hipótese) | Pool de 49 pistas; a semana anual é insumo para a V2-B01 (Anexo A), não regra |
+| LAB-008 experiência por circuito (nº 25) | 4 menções a 48 circuitos | Indexar por ID, sem 48 fixo |
+| LAB-011 combustível, LAB-013 pneus, LAB-014 clima, LAB-016 falhas por distância (nº 29, 32, 34, 38) | Sem menção a setor ou a 48 | Revisar só quando o oval tiver distância, clima e cargas decididos, porque o oval muda distância, clima e cargas |
+| LAB-003, 004, 006, 007, 009, 010, 012, 015, 017 | Sem efeito das diretrizes encontrado na busca | Nenhuma revisão por estas diretrizes |
+
+### 13.4 Documentos que precisarão de revisão
+
+Nenhum foi alterado neste PR.
+
+| Documento | Trecho | Motivo |
+| --- | --- | --- |
+| `docs/REGISTRO-DE-DECISOES.md` e `docs/GDD-MESTRE.md` (como complemento, sem apagar o histórico) | 014.03, 014.08, 017.19, 021.27, 022.02, 022.33, 026.06, 029E.2.02, 030.11, 030.14, 030.15, 032A.16 | D-SECT, D-OVAL; registro de D-PLAT, D-CORE, D-UI6, D-ID e D-DEST (I08, I09, I10) |
+| `docs/GDD-CONSOLIDADO.md` | §1 (48 circuitos, cinco setores), §7, §9 (análises), §10 (traçados, plataforma) | Idem |
+| `docs/PLANO-DE-DESENVOLVIMENTO.md` | Tabela de releases e status | Android exclusivo até o jogo completo; linha posterior para Windows e Linux; status obsoleto (I05) |
+| `docs/ARQUITETURA-TECNICA.md` | Organização, interface e ativos | D-CORE como regra; alvo Android; "percurso 2D vetorial 5 setores" |
+| PR nº 44: `DESIGN-001`, `DESIGN-004` (REG-D01), `DESIGN-006` (Race Engine), `AGENTS.md`, complemento do registro e GDD-CONSOLIDADO 1.3.0 proposto | "Manter cinco setores", "Nenhuma refatoração para três setores", grafia da marca | D-SECT e D-ID |
+| PR nº 46: `AGENTS.md`, `docs/COORDENACAO-CHATGPT.md` e o modelo de atribuição do DESIGN-006 (PR nº 44) | Modelo de comando e atribuição | D-DEST: campo de destinatário e regra de não execução |
+| `CLAUDE.md` (decisão do criador) | Fluxo de trabalho | D-DEST, se a regra também valer para o Claude Code |
+| PR nº 53 (DEV-010) | Nada obrigatório | O DEV-010 já é Android-only. Só confirmar a grafia (I18) |
+
+### 13.5 Pontos a confirmar (não bloqueiam a 0.2.0)
+
+| ID | Ponto | Leitura técnica proposta |
+| --- | --- | --- |
+| V2-N12 | O binário Linux do Godot no CI e nas ferramentas continua permitido sob D-PLAT | Sim, como ferramenta de teste e de build, sem distribuir produto Linux |
+| V2-N13 | As "seis telas" de D-UI6 são as abas do DESIGN-001 item 24 | Sim, a confirmar na especificação da 0.4.0 |
+| V2-N14 | Só o Empire Speedway tem três setores, ou outros circuitos podem ter | A diretriz cita só a pista 49; o catálogo da 0.4.0 aceita 3 ou 5 por circuito, sem escolher outros |
+
+## Anexo A — Propostas para V2-B01 a V2-B05
+
+**Nenhuma proposta abaixo foi adotada.** Cada uma traz opções, evidência e uma recomendação do executor para decisão do criador. Os números citados já são aprovados ou saem de conta verificável. Os únicos valores novos são os que a própria decisão precisa fixar, marcados como "a decidir".
+
+### A.1 V2-B01 — Estrutura do calendário
+
+**Fatos:**
+- o DEV-005 implementou 12 meses com fevereiro de 28 dias (365 dias), declarado provisório;
+- o LAB-005 usou o mesmo ano de 365 dias, com a hipótese de uma "semana anual" que reinicia toda temporada em 1º de janeiro numa segunda-feira;
+- a 031A.23 usa quinta a domingo nos fins de semana de GP (0.4.0);
+- a GP-02 pede proporcionalidade pela duração de cada mês, sem inventá-la.
+
+| Opção | Descrição | Prós | Contras |
+| --- | --- | --- | --- |
+| A1 (recomendada) | Ano fixo de 365 dias, com os meses atuais (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31) e **sem ano bissexto**. Dia de 24 horas. A semana é contínua entre temporadas (365 = 52 × 7 + 1, então o dia da semana de 1º de janeiro avança um dia por temporada) | Preserva todas as datas já salvas pela 0.1.0, sem migração de data. A duração dos meses é real e variável, coerente com a GP-02. O turno de 72 h cabe no dia de 24 h. Aritmética inteira simples | Fevereiro nunca tem 29 dias. Exige fixar o dia da semana de 1º de janeiro da temporada 1 (**a decidir**) |
+| A2 | Como A1, mas com a semana anual do LAB-005: cada temporada começa no mesmo dia da semana | Os fins de semana de GP caem nas mesmas datas todo ano, o que facilita o calendário quinquenal da 0.4.0 | 31 de dezembro e 1º de janeiro caem no mesmo dia da semana (a conta 364 mod 7 = 0 dá dois dias seguidos iguais). É uma descontinuidade artificial e precisa de decisão expressa |
+| A3 | Calendário gregoriano com bissexto | Realismo | Exige um ano civil inicial (**a decidir**) que o jogo não tem ("modelo sem ano civil", DEV-005). Fevereiro varia, o que afeta a proporcionalidade. Mais casos de teste |
+| A4 | Meses uniformes de 30 dias (360 dias) | Proporcionalidade trivial | Muda as datas da 0.1.0 (exige migração) e contraria a leitura da GP-02 de duração própria de cada mês. Não recomendada |
+
+**Recomendação:** A1. O criador fixa o dia da semana de 1º de janeiro da temporada 1. A2 fica como alternativa se a estabilidade das datas de GP pesar mais que a continuidade da semana.
+
+### A.2 V2-B02 — Virada de ano na 0.2.0
+
+**Fatos:**
+- a 031A.30 fecha a temporada nesta ordem: classificação, premiações, multas, bônus, envelhecimento, transições, novos contratos e abertura;
+- a Q02 leva transição, promoção e regulamento para a 0.4.0;
+- a Q03 e a GP-06 proíbem resultado fictício e desativam prêmios, bônus e multas por resultado;
+- o plano coloca "evolução" na 0.2.0.
+
+| Opção | Descrição | Prós | Contras |
+| --- | --- | --- | --- |
+| B1 | O avanço do jogador para em 31 de dezembro da temporada 1, com o motivo exibido | Nada antecipado. Nenhuma temporada "vazia" | Envelhecimento, inflação, expiração de contratos e a academia aos 24 anos ficam sem ocorrer no jogo da 0.2.0 |
+| B2 (recomendada) | Mesmo bloqueio para o jogador. Os processos anuais que **não** dependem de resultado (envelhecimento GP-01, expiração de contratos, inflação em ofertas novas, preços, salários de referência e teto, nova margem de teto, saída da academia aos 24) são implementados e testados no domínio, em testes headless que avançam o calendário. A interface não os alcança na 0.2.0 | Cumpre "evolução" do plano com teste verificável, sem temporada fictícia para o jogador. Na 0.4.0, o fechamento só encaixa as etapas esportivas antes e depois | O jogador não vê o envelhecimento na 0.2.0 |
+| B3 | O jogador atravessa o ano: o fechamento executa só as etapas sem resultado e marca as demais como "não apuradas" | Mostra todos os processos no jogo | Cria uma temporada sem campeonato, com metas do investidor não apuradas por regra nova. Fica perto de antecipar a 0.4.0 e de contrariar a Q03 no espírito. Não recomendada |
+
+**Recomendação:** B2. Ela pede uma frase expressa do criador sobre o bloqueio do jogador em 31 de dezembro e sobre a lista exata dos processos anuais testados no domínio.
+
+### A.3 V2-B03 — Precedência dos catálogos v2
+
+**Fatos:**
+- o DESIGN-001 registra como decisão expressa do criador:
+  - custo incremental das melhorias × 1,5 a partir do nível 2;
+  - mínimos obrigatórios 1/3/5;
+  - multa máxima de 65%, com a escada intermediária pendente;
+  - elegibilidade dos perfis por reputação (ambicioso 30, elite 50);
+- o PR nº 44 está aberto ("apto com ressalvas") e agora também precisa de revisão por D-SECT;
+- o CLAUDE.md manda prevalecer a decisão expressa mais recente.
+
+**Verificação feita nesta revisão** (catálogo v1 × multiplicadores do DESIGN-001, frações exatas):
+- os multiplicadores 1; 1,125; 1,5; 1,875; 2,25; 3; 3,75; 4,5; 6; 7,5 são exatamente os percentuais da v1 (100, 75, 100, 125, 150, 200, 250, 300, 400, 500%) × 1,5 a partir do nível 2;
+- todos os 14 preços-base × multiplicador dão **centavos inteiros**, sem arredondamento;
+- os acumulados das quatro obrigatórias conferem com o DESIGN-001: nível 1 US$ 1.400.000; nível 3 US$ 5.075.000; nível 5 US$ 10.850.000. A v1 dá US$ 1.400.000, 3.850.000 e 7.700.000; os US$ 2.450.000 e 3.850.000 do 029B são os acumulados dos níveis 2 e 3 da v1.
+
+| Opção | Descrição | Prós | Contras |
+| --- | --- | --- | --- |
+| C1 (recomendada) | O catálogo v2 adota os valores do DESIGN-001, depois da revisão do PR nº 44 (D-SECT) e do merge dele. A escada intermediária de multas fica fora (V2-N01). A elegibilidade entra só como 30 e 50, sem os limiares propostos 0/10/10 (V2-N11) | Um só conjunto v2, sem catálogo v3 nem migração de preço depois. Segue a precedência do CLAUDE.md. Conta verificada sem arredondamento | O DEV-012 espera o PR nº 44 |
+| C2 | O catálogo v2 usa o 029B (valores da v1); o DESIGN-001 entra num v3 | O DEV-012 não espera o PR nº 44 | Dois conjuntos em sequência, migração de catálogo e risco de carreira criada com preço superado |
+
+**Recomendação:** C1, condicionada à revisão e ao merge do PR nº 44.
+
+### A.4 V2-B04 — Resto da parcela e arredondamento da inflação
+
+**Fatos:**
+- parcela = P × i / (1 − (1 + i)^(−n)), com i = 1% ao mês e n de 12, 24 ou 36 meses;
+- a GP-03 vale só para a multa;
+- a ARQUITETURA exige dinheiro inteiro em centavos e arredondamentos definidos;
+- a 031B.01 pede precisão decimal interna.
+
+**Evidência** (frações exatas):
+- a parcela exata dá fração de centavo em todos os casos testados (por exemplo, P = 100.000.000 centavos e n = 12 dão 8.884.878,8678 centavos);
+- 101^n passa do int64 a partir de n = 10. A fórmula exata não cabe em inteiros de 64 bits nos prazos de 12, 24 e 36 meses.
+
+**Parcela, opções:**
+
+| Opção | Descrição | Prós | Contras |
+| --- | --- | --- | --- |
+| L1 (recomendada) | Parcela calculada com aritmética racional exata (inteiros de precisão arbitrária implementados no núcleo, sem dependência externa) e arredondada uma vez ao centavo, meio afastado de zero (mesma convenção da GP-03). Juros de cada mês = saldo × 1% arredondado do mesmo modo e lançado como entrada própria do razão. A última parcela fecha o saldo exatamente | Nenhum número novo. Conservação exata: nas simulações de prova, a soma dá principal + juros com saldo final zero (última parcela 8.884.876 contra 8.884.879, por exemplo) | Exige um pequeno utilitário de inteiro grande no núcleo |
+| L2 | Fator de parcela por prazo guardado no catálogo com N casas decimais | Implementação simples | N é parâmetro novo (**a decidir**); o erro depende de N |
+| L3 | Truncar em vez de arredondar | Nunca cobra mais que o exato | Diverge da convenção da GP-03 sem motivo |
+
+**Inflação de 3% ao ano, opções:**
+
+| Opção | Descrição | Evidência |
+| --- | --- | --- |
+| F1 (recomendada) | Encadeada por temporada: valor(k+1) = arredondar(valor(k) × 103 / 100), meio afastado de zero, sobre o valor de referência do catálogo. Só em ofertas novas, preços, salários de referência e teto; contratos vigentes não mudam (031A.04) | Cabe em int64 com folga. Depois de 30 temporadas, difere do cálculo exato em no máximo 3 centavos nos valores testados |
+| F2 | A partir da base: arredondar(base × 1,03^k) | 103^k passa do int64 a partir de k = 10, então precisa de inteiro grande. Mais fiel, porém mais caro |
+
+**Recomendação:** L1 e F1, com a mesma convenção de arredondamento da GP-03, aplicada a cada valor lançado e nunca a intermediários dentro de um mesmo cálculo. O prêmio linear de construtores fica dormente (GP-06) e não precisa de decisão agora.
+
+### A.5 V2-B05 — Datas de vencimento
+
+**Fatos:**
+- a folha vence no dia 1 (029B.21);
+- a transmissão é integral no início da temporada (029A.17);
+- a pré-temporada começa em 1º de janeiro (GDD §1);
+- o pagamento do patrocínio é anual ou mensal, conforme a oferta (029A.11);
+- nenhuma fonte fixa a data da manutenção, da parcela nem da academia.
+
+| Item | Opção recomendada | Fundamento | Alternativa |
+| --- | --- | --- | --- |
+| Manutenção mensal das instalações | Dia 1, junto com a folha | Uma data mensal única de despesas fixas facilita a reserva de caixa (031A.01–02) e a previsão do DEV-016. A manutenção é "mensal" (029B), como a folha | No dia do mês em que a obra terminou |
+| Parcela do empréstimo | No mesmo dia do mês da contratação; em mês mais curto, no último dia do mês (com A1 só acontece nos dias 29, 30 e 31) | Cada período de juros dura um mês inteiro, então não é preciso proporcionalizar juros (o 029A não prevê pro rata) | Dia 1 do mês seguinte, o que exige regra de juros proporcional para o primeiro período (parâmetro novo) |
+| Patrocínio mensal | Dia 1 | Mesmo dia da folha; a receita entra antes de despesas do mesmo dia (ver ordem abaixo) | Aniversário do contrato |
+| Patrocínio anual e transmissão | 1º de janeiro de cada temporada coberta (início da pré-temporada) | A 029A.17 diz "início da temporada", e o GDD §1 a abre em 1º de janeiro | Na data de assinatura, para o patrocínio anual assinado no meio da temporada (pede regra de proporcionalidade, parâmetro novo) |
+| Academia (mensalidade por jovem) | Dia 1, proporcional no mês de entrada e de saída, como a folha (029B.21) | Mesma natureza de pagamento mensal por pessoa. A base dos 150% são as mensalidades efetivamente pagas (GP-05) | Mês cheio sempre (mais simples, porém cobra período não financiado) |
+
+**Ordem no mesmo instante** (liga-se à V2-N05): proposta de **receitas antes de despesas**. A obrigação só "vence sem pagamento" (031A.07) depois de todas as receitas do instante terem entrado. Alternativa: ordem fixa por tipo de lançamento, independente de sinal.
+
+**Recomendação:** a tabela acima. Ela não cria nenhum valor monetário; só fixa datas e ordem, que precisam de aprovação expressa.
