@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="2048" height="2048">
+<title>Formula Empire Manager - capacete 05 Arrow (atlas 2D preliminar)</title>
+<g id="pattern">
+<path id="base_primary" fill="#14171B" fill-rule="evenodd" d="M2048.0 0.0 L2048.0 2048.0 L0.0 2048.0 L0.0 0.0 Z"/>
+<path id="layer_00_secondary" fill="#D7F000" fill-rule="evenodd" d="M1740.8 648.5 L1372.2 341.3 L1740.8 34.1 L1556.5 34.1 L1187.8 341.3 L1556.5 648.5 Z M860.2 600.7 L819.2 546.1 L0.0 573.4 L0.0 628.1 Z"/>
+<path id="layer_01_tertiary" fill="#F2F2F2" fill-rule="evenodd" d="M1884.2 532.5 L2007.0 532.5 L1761.3 341.3 L2007.0 150.2 L1884.2 150.2 L1638.4 341.3 Z"/>
+<path id="layer_02_secondary" fill="#D7F000" fill-rule="evenodd" d="M1065.0 1338.0 L1310.7 1338.0 L614.4 1024.0 L1310.7 710.0 L1065.0 710.0 L368.6 1024.0 Z"/>
+<path id="layer_03_tertiary" fill="#F2F2F2" fill-rule="evenodd" d="M1638.4 1228.8 L1781.8 1228.8 L1331.2 1024.0 L1781.8 819.2 L1638.4 819.2 L1187.8 1024.0 Z"/>
+<path id="layer_04_secondary" fill="#D7F000" fill-rule="evenodd" d="M1740.8 2013.9 L1372.2 1706.7 L1740.8 1399.5 L1556.5 1399.5 L1187.8 1706.7 L1556.5 2013.9 Z M860.2 1966.1 L819.2 1911.5 L0.0 1938.8 L0.0 1993.4 Z"/>
+<path id="layer_05_tertiary" fill="#F2F2F2" fill-rule="evenodd" d="M1884.2 1897.8 L2007.0 1897.8 L1761.3 1706.7 L2007.0 1515.5 L1884.2 1515.5 L1638.4 1706.7 Z"/>
+</g>
+</svg>

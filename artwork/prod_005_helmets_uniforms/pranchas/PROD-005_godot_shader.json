@@ -1,0 +1,36 @@
+{
+  "engine": "Godot 4.7.2-stable, renderizador Compatibility (OpenGL3), Xvfb/llvmpipe",
+  "unit": "níveis de 8 bits (0-255)",
+  "cases": {
+    "helmet_01_classic": {
+      "size": 512,
+      "meanAbs": 0.007,
+      "p99": 0.33,
+      "max": 0.67
+    },
+    "helmet_05_arrow": {
+      "size": 512,
+      "meanAbs": 0.005,
+      "p99": 0.24,
+      "max": 0.64
+    },
+    "helmet_09_digital": {
+      "size": 512,
+      "meanAbs": 0.014,
+      "p99": 0.44,
+      "max": 0.73
+    },
+    "uniform_01_driver": {
+      "size": 1024,
+      "meanAbs": 0.005,
+      "p99": 0.24,
+      "max": 0.66
+    },
+    "uniform_03_engineer": {
+      "size": 1024,
+      "meanAbs": 0.002,
+      "p99": 0.0,
+      "max": 0.69
+    }
+  }
+}

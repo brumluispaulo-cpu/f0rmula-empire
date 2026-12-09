@@ -1,0 +1,1911 @@
+{
+  "schemaVersion": 1,
+  "delivery": "PROD-005",
+  "part": "capacetes",
+  "title": "Formula Empire Manager - padrões de capacete dos pilotos",
+  "status": "rascunho",
+  "scope": "padrões e máscaras 2D preliminares; não há malha nem mapeamento UV aprovado; compatibilidade 3D NÃO validada",
+  "idFormat": "helmet:NN_chave (estável; NN = número do padrão no painel ART-005A)",
+  "approvedReference": {
+    "doc": "docs/ART-005A-CAPACETES.md (branch art/005-capacetes-uniformes)",
+    "panel": {
+      "driveFileId": "1OiAOoDqOp9wsfgXnSvZFxo6HEcZWEr3V",
+      "drivePath": "01 - MASTER/00 - CONCEITOS APROVADOS/ART-005A-capacetes.png",
+      "sha256": "86c648f694ad1c87ad1be10f8c0ad795077d8bee13d0508cb03d22756aab6a93",
+      "bytes": 2042627,
+      "panelId": "b46a04c4-2dfb-47e1-8c3d-4dbda8502d46"
+    }
+  },
+  "ownership": "pintura do piloto, independente da equipe; preservar a identidade individual nas transferências (ART-005A)",
+  "atlas": {
+    "masterSize": 2048,
+    "runtimeSize": 512,
+    "bands": [
+      {
+        "index": 0,
+        "name": "left",
+        "yRange": [
+          0,
+          0.3333333333333333
+        ],
+        "u": "0 frente (viseira) -> 1 nuca",
+        "v": "0 topo -> 1 borda inferior"
+      },
+      {
+        "index": 1,
+        "name": "top",
+        "yRange": [
+          0.3333333333333333,
+          0.6666666666666666
+        ],
+        "u": "0 frente -> 1 nuca",
+        "v": "0 lado esquerdo -> 1 lado direito"
+      },
+      {
+        "index": 2,
+        "name": "right",
+        "yRange": [
+          0.6666666666666666,
+          1
+        ],
+        "u": "0 frente (viseira) -> 1 nuca",
+        "v": "0 topo -> 1 borda inferior"
+      }
+    ],
+    "visorOpening": {
+      "bands": [
+        "left",
+        "right"
+      ],
+      "polygonUV": [
+        [
+          0.015,
+          0.4
+        ],
+        [
+          0.0416,
+          0.3893
+        ],
+        [
+          0.0706,
+          0.3799
+        ],
+        [
+          0.1017,
+          0.3716
+        ],
+        [
+          0.1346,
+          0.3645
+        ],
+        [
+          0.169,
+          0.3587
+        ],
+        [
+          0.2046,
+          0.3541
+        ],
+        [
+          0.2411,
+          0.3508
+        ],
+        [
+          0.2781,
+          0.3488
+        ],
+        [
+          0.3155,
+          0.348
+        ],
+        [
+          0.3528,
+          0.3485
+        ],
+        [
+          0.3899,
+          0.3504
+        ],
+        [
+          0.4263,
+          0.3536
+        ],
+        [
+          0.4619,
+          0.3581
+        ],
+        [
+          0.4962,
+          0.364
+        ],
+        [
+          0.529,
+          0.3713
+        ],
+        [
+          0.56,
+          0.38
+        ],
+        [
+          0.5731,
+          0.4108
+        ],
+        [
+          0.5825,
+          0.443
+        ],
+        [
+          0.5881,
+          0.4758
+        ],
+        [
+          0.59,
+          0.5088
+        ],
+        [
+          0.5881,
+          0.5412
+        ],
+        [
+          0.5825,
+          0.5727
+        ],
+        [
+          0.5731,
+          0.6024
+        ],
+        [
+          0.56,
+          0.63
+        ],
+        [
+          0.5295,
+          0.6355
+        ],
+        [
+          0.4983,
+          0.6408
+        ],
+        [
+          0.4662,
+          0.646
+        ],
+        [
+          0.4336,
+          0.6511
+        ],
+        [
+          0.4004,
+          0.6561
+        ],
+        [
+          0.3668,
+          0.6611
+        ],
+        [
+          0.3329,
+          0.6661
+        ],
+        [
+          0.2988,
+          0.6713
+        ],
+        [
+          0.2645,
+          0.6765
+        ],
+        [
+          0.2302,
+          0.6819
+        ],
+        [
+          0.196,
+          0.6874
+        ],
+        [
+          0.162,
+          0.6933
+        ],
+        [
+          0.1283,
+          0.6994
+        ],
+        [
+          0.095,
+          0.7059
+        ],
+        [
+          0.0622,
+          0.7127
+        ],
+        [
+          0.03,
+          0.72
+        ]
+      ],
+      "painted": false
+    },
+    "outOfAtlas": [
+      "viseira",
+      "borracha inferior",
+      "forro",
+      "aerofólio e saídas de ar"
+    ],
+    "remapPlan": "quando houver UV aprovado, reamostrar a geometria de p1_helmets.py no mapa UV real (sem redesenho)"
+  },
+  "decalZones": {
+    "units": "normalizado por faixa: [u0, v0, u1, v1]",
+    "zones": {
+      "left": {
+        "symbol": [
+          0.6,
+          0.1,
+          0.74,
+          0.34
+        ],
+        "sponsor_side": [
+          0.62,
+          0.44,
+          0.92,
+          0.62
+        ],
+        "sponsor_chin": [
+          0.05,
+          0.8,
+          0.32,
+          0.95
+        ]
+      },
+      "top": {
+        "symbol": [
+          0.4,
+          0.36,
+          0.58,
+          0.64
+        ],
+        "sponsor_top": [
+          0.68,
+          0.38,
+          0.92,
+          0.62
+        ]
+      },
+      "right": {
+        "symbol": [
+          0.6,
+          0.1,
+          0.74,
+          0.34
+        ],
+        "sponsor_side": [
+          0.62,
+          0.44,
+          0.92,
+          0.62
+        ],
+        "sponsor_chin": [
+          0.05,
+          0.8,
+          0.32,
+          0.95
+        ]
+      }
+    },
+    "types": {
+      "symbol": "símbolo (da equipe ou pessoal do piloto: pendência PROD-005-P05)",
+      "sponsor_side": "patrocinador lateral",
+      "sponsor_chin": "patrocinador da queixeira",
+      "sponsor_top": "patrocinador do topo traseiro"
+    },
+    "outOfAtlasDecals": [
+      "faixa superior da viseira (depende do modelo da viseira)"
+    ],
+    "note": "previsão preliminar; não substitui regras de contratos e patrocínios do GDD"
+  },
+  "maskEncoding": {
+    "independent": "uma máscara cinza de 8 bits por cor (mask_primary, mask_secondary, mask_tertiary); as três somam 255 em cada pixel",
+    "packed": "mask_rgb: R = primary, G = secondary, B = tertiary (mesmos valores das máscaras independentes)",
+    "formula": "cor = (P*primary + S*secondary + T*tertiary) / 255",
+    "layerOrder": "primary é a base; secondary e tertiary são camadas pintadas por cima, na ordem do SVG",
+    "runtimeDerivation": "média de blocos do MASTER, arredondada; a primária fecha a soma em 255 (erro máximo 1/255)"
+  },
+  "categories": {
+    "empire_bronze": {
+      "category": "F3000",
+      "compatibility": "conceitual",
+      "validated3D": false
+    },
+    "empire_silver": {
+      "category": "F2000",
+      "compatibility": "conceitual",
+      "validated3D": false
+    },
+    "empire_gold": {
+      "category": "F1000",
+      "compatibility": "conceitual",
+      "validated3D": false
+    },
+    "note": "o mesmo atlas serve às três categorias; nenhuma variação por categoria foi aprovada"
+  },
+  "finishes": {
+    "values": [
+      "fosco",
+      "brilhante",
+      "metálico"
+    ],
+    "note": "acabamento é parâmetro de material em tempo de execução, fora das máscaras; pendente do material 3D"
+  },
+  "decalSymbolPreview": {
+    "file": "team_symbol_13_hex_c_256.png",
+    "source": "PROD-003 (branch art/prod-003-simbolos-equipes), lido sem alteração",
+    "sha256": "552e4e230fd518948248d61921583b6729fd24ec736e3271648a38e4fdc86cda",
+    "use": "apenas nas pranchas demonstrativas"
+  },
+  "verification": {
+    "godotShaderRecolor": {
+      "engine": "Godot 4.7.2-stable, renderizador Compatibility (OpenGL3), Xvfb/llvmpipe",
+      "unit": "níveis de 8 bits (0-255)",
+      "cases": {
+        "helmet_01_classic": {
+          "size": 512,
+          "meanAbs": 0.007,
+          "p99": 0.33,
+          "max": 0.67
+        },
+        "helmet_05_arrow": {
+          "size": 512,
+          "meanAbs": 0.005,
+          "p99": 0.24,
+          "max": 0.64
+        },
+        "helmet_09_digital": {
+          "size": 512,
+          "meanAbs": 0.014,
+          "p99": 0.44,
+          "max": 0.73
+        },
+        "uniform_01_driver": {
+          "size": 1024,
+          "meanAbs": 0.005,
+          "p99": 0.24,
+          "max": 0.66
+        },
+        "uniform_03_engineer": {
+          "size": 1024,
+          "meanAbs": 0.002,
+          "p99": 0.0,
+          "max": 0.69
+        }
+      }
+    },
+    "minPairwiseMaskDiffPct": {
+      "pair": [
+        "helmet_09_digital",
+        "helmet_10_minimal"
+      ],
+      "meanDiffPct": 20.84
+    }
+  },
+  "items": [
+    {
+      "id": "helmet:01_classic",
+      "number": 1,
+      "key": "classic",
+      "namePtBr": "Clássico",
+      "nameEn": "Classic",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "previewColorsFromPanel": {
+        "primary": "#F2F2F2",
+        "secondary": "#C8102E",
+        "tertiary": "#14171B"
+      },
+      "coveragePct": {
+        "primary": 34.43,
+        "secondary": 26.29,
+        "tertiary": 39.29
+      },
+      "master": {
+        "svg": {
+          "file": "helmet_01_classic.svg",
+          "bytes": 2175,
+          "sha256": "5b04b217ed81a18a51c609a01b9ba9a786abbc87463a9b7246360114ecb17b0e"
+        },
+        "maskRgb2048": {
+          "file": "helmet_01_classic_mask_rgb_2048.png",
+          "bytes": 25286,
+          "sha256": "e0086d6d4f0ce3161aeb58b6bc7a20bc7a9b6323e9c802937dc56a6e54c5c0b8",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "preview2048": {
+          "file": "helmet_01_classic_preview_2048.png",
+          "bytes": 29561,
+          "sha256": "696375a06b9225bca3d9a8da8366ce4f7793ddb02e19bfd61679a71dbf38f2b8",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "mask_primary_2048": {
+          "file": "helmet_01_classic_mask_primary_2048.png",
+          "bytes": 11586,
+          "sha256": "0c8b29be5e014054bcd8aeee5f39cec718e794cf8681f1eba771f6d2a15940da",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_secondary_2048": {
+          "file": "helmet_01_classic_mask_secondary_2048.png",
+          "bytes": 9365,
+          "sha256": "4978f80c61c896d213c7eef37ba22d1ca231e6b4503ca0b32e4ee49710083bf7",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_tertiary_2048": {
+          "file": "helmet_01_classic_mask_tertiary_2048.png",
+          "bytes": 7106,
+          "sha256": "3b8d73b51170f246abbfb3c7b6c4ae4f41c3dc2f312d2dab19ecf117789fa8a4",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb512": {
+          "file": "helmet_01_classic_mask_rgb_512.png",
+          "bytes": 5323,
+          "sha256": "6c8370b3f9331355b94d606585eebb184ef1d15505b2d960a85cb5097769311a",
+          "width": 512,
+          "height": 512,
+          "mode": "RGB"
+        },
+        "mask_primary_512": {
+          "file": "helmet_01_classic_mask_primary_512.png",
+          "bytes": 3437,
+          "sha256": "fd467b49f20a2b371c0bd652c75dfed28a64fb964f93fe4ff96e69e9961ed078",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_secondary_512": {
+          "file": "helmet_01_classic_mask_secondary_512.png",
+          "bytes": 2697,
+          "sha256": "2caff0ca313c4618dd53c6be29edc30b83276c2640a374c668835db808924ec9",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_tertiary_512": {
+          "file": "helmet_01_classic_mask_tertiary_512.png",
+          "bytes": 1316,
+          "sha256": "98c089dde38de302cca3c55e731b607526eaaf6f774f697cf011326fae24fe1a",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 34.2,
+          "secondary": 14.6,
+          "tertiary": 51.2
+        },
+        "left.sponsor_side": {
+          "primary": 95.9,
+          "secondary": 4.1,
+          "tertiary": 0.0
+        },
+        "left.sponsor_chin": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "top.symbol": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        },
+        "top.sponsor_top": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        },
+        "right.symbol": {
+          "primary": 33.4,
+          "secondary": 14.6,
+          "tertiary": 52.1
+        },
+        "right.sponsor_side": {
+          "primary": 94.7,
+          "secondary": 5.3,
+          "tertiary": 0.0
+        },
+        "right.sponsor_chin": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        }
+      },
+      "checks": {
+        "sumMasterMaxErr": 0,
+        "sumRuntimeMaxErr": 0,
+        "derivationMaxErr": 0.625,
+        "packedEqualsIndependent": true
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "helmet:02_center_stripe",
+      "number": 2,
+      "key": "center_stripe",
+      "namePtBr": "Faixa Central",
+      "nameEn": "Center Stripe",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "previewColorsFromPanel": {
+        "primary": "#1F3FA6",
+        "secondary": "#F2F2F2",
+        "tertiary": "#C8102E"
+      },
+      "coveragePct": {
+        "primary": 76.58,
+        "secondary": 20.15,
+        "tertiary": 3.28
+      },
+      "master": {
+        "svg": {
+          "file": "helmet_02_center_stripe.svg",
+          "bytes": 3248,
+          "sha256": "881cecdf1b06b9699f56f86a22fd92c7471269cb380a30ad46512354e947fb21"
+        },
+        "maskRgb2048": {
+          "file": "helmet_02_center_stripe_mask_rgb_2048.png",
+          "bytes": 43196,
+          "sha256": "5721b673dc8ac636716f167e78c5a72364a31e0b5b004a71aea2270ce1082d4d",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "preview2048": {
+          "file": "helmet_02_center_stripe_preview_2048.png",
+          "bytes": 46569,
+          "sha256": "db1389db0cbea23a2628fc774fcc16b0c445695b36bb60614316bc14d6b9c5ca",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "mask_primary_2048": {
+          "file": "helmet_02_center_stripe_mask_primary_2048.png",
+          "bytes": 21921,
+          "sha256": "6b9edfd5f9cfed69dfd5f4808e50cc01528c3a9da1804803466b03a0d5c22cae",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_secondary_2048": {
+          "file": "helmet_02_center_stripe_mask_secondary_2048.png",
+          "bytes": 11552,
+          "sha256": "b765688e2c29c290561bc3d1c2b14618bea556dab4f21dc6b7556987c64ee363",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_tertiary_2048": {
+          "file": "helmet_02_center_stripe_mask_tertiary_2048.png",
+          "bytes": 12829,
+          "sha256": "41aabf4445958ef404ee71f82ebfda6b8f3ef1e9bef8450308fac3b74d8416de",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb512": {
+          "file": "helmet_02_center_stripe_mask_rgb_512.png",
+          "bytes": 8878,
+          "sha256": "e4a9e5a30dbf1647be4392a3fa3642d16c783980d40de767e3345e5b28d997ba",
+          "width": 512,
+          "height": 512,
+          "mode": "RGB"
+        },
+        "mask_primary_512": {
+          "file": "helmet_02_center_stripe_mask_primary_512.png",
+          "bytes": 5042,
+          "sha256": "2f3d07da976699ec1c68561d82ec7f0d09ecb09a5bfce90b045742f6f0d2610d",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_secondary_512": {
+          "file": "helmet_02_center_stripe_mask_secondary_512.png",
+          "bytes": 2495,
+          "sha256": "57f8cf6f7aaff2ab77405f089577ad52278dad652d8ff30cabc240d1191d4455",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_tertiary_512": {
+          "file": "helmet_02_center_stripe_mask_tertiary_512.png",
+          "bytes": 2797,
+          "sha256": "7896de1f02d29bc22441222b859eb98c09f6f9c9c643290931b11e8118247d97",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_side": {
+          "primary": 92.7,
+          "secondary": 0.1,
+          "tertiary": 7.2
+        },
+        "left.sponsor_chin": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.symbol": {
+          "primary": 0.2,
+          "secondary": 99.8,
+          "tertiary": 0.0
+        },
+        "top.sponsor_top": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "right.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_side": {
+          "primary": 92.5,
+          "secondary": 0.2,
+          "tertiary": 7.3
+        },
+        "right.sponsor_chin": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        }
+      },
+      "checks": {
+        "sumMasterMaxErr": 0,
+        "sumRuntimeMaxErr": 0,
+        "derivationMaxErr": 0.5,
+        "packedEqualsIndependent": true
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "helmet:03_double_stripe",
+      "number": 3,
+      "key": "double_stripe",
+      "namePtBr": "Dupla Faixa",
+      "nameEn": "Double Stripe",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "previewColorsFromPanel": {
+        "primary": "#14171B",
+        "secondary": "#F5B800",
+        "tertiary": "#F2F2F2"
+      },
+      "coveragePct": {
+        "primary": 76.73,
+        "secondary": 21.95,
+        "tertiary": 1.32
+      },
+      "master": {
+        "svg": {
+          "file": "helmet_03_double_stripe.svg",
+          "bytes": 1406,
+          "sha256": "23cfa0261dc5b8f75784cb2d92dd0f3105ccbeebbcf089eb2ab5c92762954b43"
+        },
+        "maskRgb2048": {
+          "file": "helmet_03_double_stripe_mask_rgb_2048.png",
+          "bytes": 44153,
+          "sha256": "385215df831fd21e2f1141002fff7ffff1e8a6963a7b983d31a5304be2971151",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "preview2048": {
+          "file": "helmet_03_double_stripe_preview_2048.png",
+          "bytes": 46627,
+          "sha256": "c71b86e3e783a428dce87efda3a4c61d79e0ff83fc6ee85c69af96ccdc3503a6",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "mask_primary_2048": {
+          "file": "helmet_03_double_stripe_mask_primary_2048.png",
+          "bytes": 22432,
+          "sha256": "9c6211694fe74fcc4d41d93033e39cc3a9114796c242a2452dbee5612380ac9e",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_secondary_2048": {
+          "file": "helmet_03_double_stripe_mask_secondary_2048.png",
+          "bytes": 20559,
+          "sha256": "d24fba893811d8ec9f9f836c5bbc56a795db7906d3a0be2a4cb156b6a61e1b91",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_tertiary_2048": {
+          "file": "helmet_03_double_stripe_mask_tertiary_2048.png",
+          "bytes": 5094,
+          "sha256": "85f2fde0f633bc3d533bf66b8a93c75a373c9103ef7140df2a224cc467bbe148",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb512": {
+          "file": "helmet_03_double_stripe_mask_rgb_512.png",
+          "bytes": 6906,
+          "sha256": "5199467ea4b059041d6b407e98c620d8fc04d67a6584160a84f2cb0a4c1c0176",
+          "width": 512,
+          "height": 512,
+          "mode": "RGB"
+        },
+        "mask_primary_512": {
+          "file": "helmet_03_double_stripe_mask_primary_512.png",
+          "bytes": 4918,
+          "sha256": "2ff80b6488c525569a0f25027153c76783d758baa984fb8b7b41369e8b821f2c",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_secondary_512": {
+          "file": "helmet_03_double_stripe_mask_secondary_512.png",
+          "bytes": 3165,
+          "sha256": "a21ae96036fd9dec436151e8794f8c262a3d3d55e479c7c6287111442863515a",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_tertiary_512": {
+          "file": "helmet_03_double_stripe_mask_tertiary_512.png",
+          "bytes": 800,
+          "sha256": "ddc685d8bb5217c6936f178004015ab8104c247136a3013111ee25f14dc2dc6f",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_side": {
+          "primary": 61.8,
+          "secondary": 38.2,
+          "tertiary": 0.0
+        },
+        "left.sponsor_chin": {
+          "primary": 81.1,
+          "secondary": 0.0,
+          "tertiary": 18.9
+        },
+        "top.symbol": {
+          "primary": 99.8,
+          "secondary": 0.2,
+          "tertiary": 0.0
+        },
+        "top.sponsor_top": {
+          "primary": 85.4,
+          "secondary": 0.0,
+          "tertiary": 14.6
+        },
+        "right.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_side": {
+          "primary": 61.6,
+          "secondary": 38.4,
+          "tertiary": 0.0
+        },
+        "right.sponsor_chin": {
+          "primary": 81.1,
+          "secondary": 0.0,
+          "tertiary": 18.9
+        }
+      },
+      "checks": {
+        "sumMasterMaxErr": 0,
+        "sumRuntimeMaxErr": 0,
+        "derivationMaxErr": 0.5,
+        "packedEqualsIndependent": true
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "helmet:04_diagonal",
+      "number": 4,
+      "key": "diagonal",
+      "namePtBr": "Diagonal",
+      "nameEn": "Diagonal",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "previewColorsFromPanel": {
+        "primary": "#F2F2F2",
+        "secondary": "#FF7A00",
+        "tertiary": "#14171B"
+      },
+      "coveragePct": {
+        "primary": 36.36,
+        "secondary": 21.99,
+        "tertiary": 41.66
+      },
+      "master": {
+        "svg": {
+          "file": "helmet_04_diagonal.svg",
+          "bytes": 1084,
+          "sha256": "4b0923377aa3379d016fb7876bbf654bf987cba6d6fdd4da480c484e42f20b11"
+        },
+        "maskRgb2048": {
+          "file": "helmet_04_diagonal_mask_rgb_2048.png",
+          "bytes": 52507,
+          "sha256": "7687565a351f1822fccfc47a14f90dc7b91e33c01af0cebb0c9f09bce206daca",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "preview2048": {
+          "file": "helmet_04_diagonal_preview_2048.png",
+          "bytes": 54409,
+          "sha256": "763fd13cb743078a8d1188469b5221cbbd186808d9154d553a7cfa8febcae04e",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "mask_primary_2048": {
+          "file": "helmet_04_diagonal_mask_primary_2048.png",
+          "bytes": 25477,
+          "sha256": "05880f0d159ff4af206829e04f2fc9a7a5bb4c3832cc47ad8a74f9bca3dcbf79",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_secondary_2048": {
+          "file": "helmet_04_diagonal_mask_secondary_2048.png",
+          "bytes": 25574,
+          "sha256": "04663730469be79a6388adce9e03ba25fe3683a86b25170925aa072955a64c02",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_tertiary_2048": {
+          "file": "helmet_04_diagonal_mask_tertiary_2048.png",
+          "bytes": 16423,
+          "sha256": "108f0036590ba4310a48973f6ed4aa75c74e55a6c16cbd4a4e412d1cf8aaa70b",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb512": {
+          "file": "helmet_04_diagonal_mask_rgb_512.png",
+          "bytes": 9478,
+          "sha256": "72c4774c22cce3cb84dc9083ddfa74a6bc2e6b7059f067ec688998be97ba6cec",
+          "width": 512,
+          "height": 512,
+          "mode": "RGB"
+        },
+        "mask_primary_512": {
+          "file": "helmet_04_diagonal_mask_primary_512.png",
+          "bytes": 4573,
+          "sha256": "61f3af8b34cf2b7571c67541371bf12fa39f8eb60a0adad7674c3f47893e7aec",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_secondary_512": {
+          "file": "helmet_04_diagonal_mask_secondary_512.png",
+          "bytes": 4068,
+          "sha256": "05a6c6f265c00b51465d1dff9d89ff63e2d98ef7fbfef940a88c26326be24a43",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_tertiary_512": {
+          "file": "helmet_04_diagonal_mask_tertiary_512.png",
+          "bytes": 2858,
+          "sha256": "f17cdb0eedc00acb72223724e39e70d8d768bd73049fd63cb601999ddd86cbfc",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 0.1,
+          "secondary": 31.1,
+          "tertiary": 68.8
+        },
+        "left.sponsor_side": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        },
+        "left.sponsor_chin": {
+          "primary": 69.3,
+          "secondary": 30.7,
+          "tertiary": 0.0
+        },
+        "top.symbol": {
+          "primary": 6.3,
+          "secondary": 93.7,
+          "tertiary": 0.0
+        },
+        "top.sponsor_top": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        },
+        "right.symbol": {
+          "primary": 0.1,
+          "secondary": 31.5,
+          "tertiary": 68.4
+        },
+        "right.sponsor_side": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        },
+        "right.sponsor_chin": {
+          "primary": 69.5,
+          "secondary": 30.5,
+          "tertiary": 0.0
+        }
+      },
+      "checks": {
+        "sumMasterMaxErr": 0,
+        "sumRuntimeMaxErr": 0,
+        "derivationMaxErr": 1.0,
+        "packedEqualsIndependent": true
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "helmet:05_arrow",
+      "number": 5,
+      "key": "arrow",
+      "namePtBr": "Flecha",
+      "nameEn": "Arrow",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "previewColorsFromPanel": {
+        "primary": "#14171B",
+        "secondary": "#D7F000",
+        "tertiary": "#F2F2F2"
+      },
+      "coveragePct": {
+        "primary": 85.07,
+        "secondary": 11.29,
+        "tertiary": 3.64
+      },
+      "master": {
+        "svg": {
+          "file": "helmet_05_arrow.svg",
+          "bytes": 1375,
+          "sha256": "700e331f6affde91913e986360d35803192c1a4b01490c89d16316914ab54d2e"
+        },
+        "maskRgb2048": {
+          "file": "helmet_05_arrow_mask_rgb_2048.png",
+          "bytes": 71797,
+          "sha256": "6e7c887dbf0370b6ca035390ad7328e3e4f3ac322acd30ea61f8cbf66de60b47",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "preview2048": {
+          "file": "helmet_05_arrow_preview_2048.png",
+          "bytes": 75921,
+          "sha256": "7e128a8cdf007531bc8df6c1f3451ec6cac8a48afed228dc1557bc7c435656f7",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "mask_primary_2048": {
+          "file": "helmet_05_arrow_mask_primary_2048.png",
+          "bytes": 31011,
+          "sha256": "adbaadd859365a37f0431029837f047bfcfc42843c1f93b5208a9c617b405376",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_secondary_2048": {
+          "file": "helmet_05_arrow_mask_secondary_2048.png",
+          "bytes": 22119,
+          "sha256": "4563361fc8d6ee9eab16dc9566e936e7d977cde62e61a82b9c691a37b8ba06c7",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_tertiary_2048": {
+          "file": "helmet_05_arrow_mask_tertiary_2048.png",
+          "bytes": 9286,
+          "sha256": "f2692e2f352d8a5bea65ddb7806c655a7ce13904d80902bcd74fabfc41de6ad7",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb512": {
+          "file": "helmet_05_arrow_mask_rgb_512.png",
+          "bytes": 10911,
+          "sha256": "f614b30163d681c26cb3b2d3545f47d27e134cb6370c42795aa2f9468dae53bb",
+          "width": 512,
+          "height": 512,
+          "mode": "RGB"
+        },
+        "mask_primary_512": {
+          "file": "helmet_05_arrow_mask_primary_512.png",
+          "bytes": 7079,
+          "sha256": "5f7b0632b1b256971c0708aa52eafc202ac8844b64ab01672ca169a66f97b620",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_secondary_512": {
+          "file": "helmet_05_arrow_mask_secondary_512.png",
+          "bytes": 3696,
+          "sha256": "c8ea3920c719900ad1948985d70da01df815a3c958af389e8ddca84f2facc245",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_tertiary_512": {
+          "file": "helmet_05_arrow_mask_tertiary_512.png",
+          "bytes": 1820,
+          "sha256": "38dfd8249d44a398aa7c8fc60f5e2086f20bf364e6aeedba35b796eb67d20d00",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 66.8,
+          "secondary": 33.2,
+          "tertiary": 0.0
+        },
+        "left.sponsor_side": {
+          "primary": 56.8,
+          "secondary": 23.2,
+          "tertiary": 19.9
+        },
+        "left.sponsor_chin": {
+          "primary": 46.9,
+          "secondary": 53.1,
+          "tertiary": 0.0
+        },
+        "top.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.sponsor_top": {
+          "primary": 91.9,
+          "secondary": 0.0,
+          "tertiary": 8.1
+        },
+        "right.symbol": {
+          "primary": 67.3,
+          "secondary": 32.7,
+          "tertiary": 0.0
+        },
+        "right.sponsor_side": {
+          "primary": 56.7,
+          "secondary": 23.4,
+          "tertiary": 19.9
+        },
+        "right.sponsor_chin": {
+          "primary": 46.9,
+          "secondary": 53.1,
+          "tertiary": 0.0
+        }
+      },
+      "checks": {
+        "sumMasterMaxErr": 0,
+        "sumRuntimeMaxErr": 0,
+        "derivationMaxErr": 0.5,
+        "packedEqualsIndependent": true
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "helmet:06_geometric",
+      "number": 6,
+      "key": "geometric",
+      "namePtBr": "Geométrico",
+      "nameEn": "Geometric",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "previewColorsFromPanel": {
+        "primary": "#14171B",
+        "secondary": "#1565FF",
+        "tertiary": "#5CC8FF"
+      },
+      "coveragePct": {
+        "primary": 68.6,
+        "secondary": 24.46,
+        "tertiary": 6.93
+      },
+      "master": {
+        "svg": {
+          "file": "helmet_06_geometric.svg",
+          "bytes": 1560,
+          "sha256": "a11cd70b22897df9932d12213976666183c5d635b1d6b2fcdf7488844bbf3a9b"
+        },
+        "maskRgb2048": {
+          "file": "helmet_06_geometric_mask_rgb_2048.png",
+          "bytes": 71178,
+          "sha256": "242b69891a033d092b1f4029da532d82b8d5eaf6ac7125ef6611197095eb8c1d",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "preview2048": {
+          "file": "helmet_06_geometric_preview_2048.png",
+          "bytes": 79317,
+          "sha256": "f83268f73bea5fdc71863579082dc97c23e772c3c3ffee8c6aa95ffac60b6109",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "mask_primary_2048": {
+          "file": "helmet_06_geometric_mask_primary_2048.png",
+          "bytes": 34677,
+          "sha256": "1ce0ea124b48483f77c165ec7c568b2817b842943fbd7990361cfeb442792995",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_secondary_2048": {
+          "file": "helmet_06_geometric_mask_secondary_2048.png",
+          "bytes": 26098,
+          "sha256": "38530fdc3a4ca7a9c006073ad191a0cee864bc89fa6ff809a5a69d060b593db0",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_tertiary_2048": {
+          "file": "helmet_06_geometric_mask_tertiary_2048.png",
+          "bytes": 13703,
+          "sha256": "02649cb59d7ebdda56a34ea64961656acfcfd2fa80b0ebe701920fae432d495c",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb512": {
+          "file": "helmet_06_geometric_mask_rgb_512.png",
+          "bytes": 12448,
+          "sha256": "af240560712cf022e5c574c6981a9c16dc3f14bbf8968419b8b2e11db6152d43",
+          "width": 512,
+          "height": 512,
+          "mode": "RGB"
+        },
+        "mask_primary_512": {
+          "file": "helmet_06_geometric_mask_primary_512.png",
+          "bytes": 8178,
+          "sha256": "5d6bc18e735c34db45f58c15b4d599614f07763f359cf0a49ab3790272ba1ba0",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_secondary_512": {
+          "file": "helmet_06_geometric_mask_secondary_512.png",
+          "bytes": 5367,
+          "sha256": "ef68e983e99348929292ce5f9f17fb663fdc35e35434e762ec4ee4d22b83628a",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_tertiary_512": {
+          "file": "helmet_06_geometric_mask_tertiary_512.png",
+          "bytes": 2659,
+          "sha256": "44ed12cd03cbb3712222c3bfc910aa1c6dee0efd9130eb1078edc4a1129aea88",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 19.8,
+          "secondary": 80.2,
+          "tertiary": 0.0
+        },
+        "left.sponsor_side": {
+          "primary": 37.1,
+          "secondary": 62.9,
+          "tertiary": 0.0
+        },
+        "left.sponsor_chin": {
+          "primary": 5.5,
+          "secondary": 94.5,
+          "tertiary": 0.0
+        },
+        "top.symbol": {
+          "primary": 66.0,
+          "secondary": 0.0,
+          "tertiary": 34.0
+        },
+        "top.sponsor_top": {
+          "primary": 66.7,
+          "secondary": 13.3,
+          "tertiary": 20.0
+        },
+        "right.symbol": {
+          "primary": 19.3,
+          "secondary": 80.7,
+          "tertiary": 0.0
+        },
+        "right.sponsor_side": {
+          "primary": 37.4,
+          "secondary": 62.6,
+          "tertiary": 0.0
+        },
+        "right.sponsor_chin": {
+          "primary": 5.3,
+          "secondary": 94.7,
+          "tertiary": 0.0
+        }
+      },
+      "checks": {
+        "sumMasterMaxErr": 0,
+        "sumRuntimeMaxErr": 0,
+        "derivationMaxErr": 0.688,
+        "packedEqualsIndependent": true
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "helmet:07_waves",
+      "number": 7,
+      "key": "waves",
+      "namePtBr": "Ondas",
+      "nameEn": "Waves",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "previewColorsFromPanel": {
+        "primary": "#F2F2F2",
+        "secondary": "#C8102E",
+        "tertiary": "#14171B"
+      },
+      "coveragePct": {
+        "primary": 62.46,
+        "secondary": 25.67,
+        "tertiary": 11.87
+      },
+      "master": {
+        "svg": {
+          "file": "helmet_07_waves.svg",
+          "bytes": 14965,
+          "sha256": "bfbbbabd59667416bd8ee76807cf936b4b95ca38dbea2c31c443c20a3073c89f"
+        },
+        "maskRgb2048": {
+          "file": "helmet_07_waves_mask_rgb_2048.png",
+          "bytes": 86633,
+          "sha256": "bc5c37e94a5521721d5b717aa727e3e2c7ae0e6b7ec7fd29f7c9214da3079a3c",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "preview2048": {
+          "file": "helmet_07_waves_preview_2048.png",
+          "bytes": 113013,
+          "sha256": "03c4a8e03a3ec54da8a0eb3ecab718010893a1d464eb8d116f3b7042bbc67d35",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "mask_primary_2048": {
+          "file": "helmet_07_waves_mask_primary_2048.png",
+          "bytes": 51854,
+          "sha256": "3f691e18764ec04ce79c8fd25cd24e6cc68e816a91360066874324a011c58228",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_secondary_2048": {
+          "file": "helmet_07_waves_mask_secondary_2048.png",
+          "bytes": 46848,
+          "sha256": "ad0f8aea20e404c75acc5eceadd093a21fe26356c02e9b3d039fd15c6cd402e0",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_tertiary_2048": {
+          "file": "helmet_07_waves_mask_tertiary_2048.png",
+          "bytes": 9320,
+          "sha256": "2e8c3ebcd791878a74328803c8d1b791384182533333ac71169078108de752e2",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb512": {
+          "file": "helmet_07_waves_mask_rgb_512.png",
+          "bytes": 22444,
+          "sha256": "3119b2c02a0c523e2dc420a8020964d0f96270a9c986e9d650a78a4f103fba79",
+          "width": 512,
+          "height": 512,
+          "mode": "RGB"
+        },
+        "mask_primary_512": {
+          "file": "helmet_07_waves_mask_primary_512.png",
+          "bytes": 13362,
+          "sha256": "6c198f17c5a9ce551eed59e1adc2049e1ec9bf526a7c57b39a8a822b988f85a4",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_secondary_512": {
+          "file": "helmet_07_waves_mask_secondary_512.png",
+          "bytes": 12046,
+          "sha256": "d880824a31b31e9d1d97ddf4fb6475d47ebce8dff0c7539ec3cbcbe138cee2e0",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_tertiary_512": {
+          "file": "helmet_07_waves_mask_tertiary_512.png",
+          "bytes": 1854,
+          "sha256": "a8e004331aca3ed20078170fc8d167e24f8d5e3092adee31482f4ec698fa931a",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 62.1,
+          "secondary": 37.9,
+          "tertiary": 0.0
+        },
+        "left.sponsor_side": {
+          "primary": 59.5,
+          "secondary": 40.5,
+          "tertiary": 0.0
+        },
+        "left.sponsor_chin": {
+          "primary": 22.0,
+          "secondary": 0.0,
+          "tertiary": 78.0
+        },
+        "top.symbol": {
+          "primary": 70.8,
+          "secondary": 29.2,
+          "tertiary": 0.0
+        },
+        "top.sponsor_top": {
+          "primary": 66.5,
+          "secondary": 33.5,
+          "tertiary": 0.0
+        },
+        "right.symbol": {
+          "primary": 62.1,
+          "secondary": 37.9,
+          "tertiary": 0.0
+        },
+        "right.sponsor_side": {
+          "primary": 58.2,
+          "secondary": 41.8,
+          "tertiary": 0.0
+        },
+        "right.sponsor_chin": {
+          "primary": 23.3,
+          "secondary": 0.0,
+          "tertiary": 76.7
+        }
+      },
+      "checks": {
+        "sumMasterMaxErr": 0,
+        "sumRuntimeMaxErr": 0,
+        "derivationMaxErr": 0.5,
+        "packedEqualsIndependent": true
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "helmet:08_asymmetric",
+      "number": 8,
+      "key": "asymmetric",
+      "namePtBr": "Assimétrico",
+      "nameEn": "Asymmetric",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "previewColorsFromPanel": {
+        "primary": "#14171B",
+        "secondary": "#7B2FF7",
+        "tertiary": "#F2F2F2"
+      },
+      "coveragePct": {
+        "primary": 48.97,
+        "secondary": 43.02,
+        "tertiary": 8.0
+      },
+      "master": {
+        "svg": {
+          "file": "helmet_08_asymmetric.svg",
+          "bytes": 1138,
+          "sha256": "a5f0c3add4cbd5800e82ab040bdbfcdf3e6437d108fab2b4d4d60863604df0ba"
+        },
+        "maskRgb2048": {
+          "file": "helmet_08_asymmetric_mask_rgb_2048.png",
+          "bytes": 32840,
+          "sha256": "99db8652c44da6442e5929da02a7f4f5e4d79fc0ad9533f4d8a27fe63097c46d",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "preview2048": {
+          "file": "helmet_08_asymmetric_preview_2048.png",
+          "bytes": 33357,
+          "sha256": "b63c53319508b4a1ce4b341e469decbd45ff7e9f8e6b95a8dd748dffdad421c7",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "mask_primary_2048": {
+          "file": "helmet_08_asymmetric_mask_primary_2048.png",
+          "bytes": 17287,
+          "sha256": "6d58fa33b190c62424eba91d11e19df9c63a291ce521a5a8ea4a4113b329e5ba",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_secondary_2048": {
+          "file": "helmet_08_asymmetric_mask_secondary_2048.png",
+          "bytes": 12367,
+          "sha256": "c78283b31f8d5248340b1c712ee56b77b69fb39d27d8fe411fdc950f5563f01a",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_tertiary_2048": {
+          "file": "helmet_08_asymmetric_mask_tertiary_2048.png",
+          "bytes": 16423,
+          "sha256": "63cdc2f19037a56fb9a41da993c30d564170478b6f635ff30b5cb9f3c18d5d9c",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb512": {
+          "file": "helmet_08_asymmetric_mask_rgb_512.png",
+          "bytes": 5849,
+          "sha256": "6606c23810127ff943258d06b723d836b3559c69a3b3b6f93052096c9905e981",
+          "width": 512,
+          "height": 512,
+          "mode": "RGB"
+        },
+        "mask_primary_512": {
+          "file": "helmet_08_asymmetric_mask_primary_512.png",
+          "bytes": 2800,
+          "sha256": "48e11454d9ff117a658a7bb667997693fa392fd582d34b7ea298472127d52337",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_secondary_512": {
+          "file": "helmet_08_asymmetric_mask_secondary_512.png",
+          "bytes": 2109,
+          "sha256": "dadc41b8fdd0fd18fb7051fc5a07939602e49d143787b73b59672baa1d3d4760",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_tertiary_512": {
+          "file": "helmet_08_asymmetric_mask_tertiary_512.png",
+          "bytes": 1733,
+          "sha256": "d76341ca00836116d2e5c25de32ace71f31ca6d3953fea8b422014252c62fd10",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 91.7,
+          "secondary": 0.0,
+          "tertiary": 8.3
+        },
+        "left.sponsor_side": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_chin": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "top.symbol": {
+          "primary": 38.0,
+          "secondary": 40.2,
+          "tertiary": 21.8
+        },
+        "top.sponsor_top": {
+          "primary": 38.7,
+          "secondary": 36.3,
+          "tertiary": 25.0
+        },
+        "right.symbol": {
+          "primary": 0.1,
+          "secondary": 58.9,
+          "tertiary": 41.0
+        },
+        "right.sponsor_side": {
+          "primary": 0.0,
+          "secondary": 100.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_chin": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        }
+      },
+      "checks": {
+        "sumMasterMaxErr": 0,
+        "sumRuntimeMaxErr": 0,
+        "derivationMaxErr": 0.938,
+        "packedEqualsIndependent": true
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "helmet:09_digital",
+      "number": 9,
+      "key": "digital",
+      "namePtBr": "Digital",
+      "nameEn": "Digital",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "previewColorsFromPanel": {
+        "primary": "#14171B",
+        "secondary": "#19D3E6",
+        "tertiary": "#F2F2F2"
+      },
+      "coveragePct": {
+        "primary": 85.89,
+        "secondary": 13.61,
+        "tertiary": 0.5
+      },
+      "master": {
+        "svg": {
+          "file": "helmet_09_digital.svg",
+          "bytes": 20529,
+          "sha256": "0df9802299d0912ccf8ba435e782d152ee98f95bc6e5d9f2dd34b4e7e4d3e1c2"
+        },
+        "maskRgb2048": {
+          "file": "helmet_09_digital_mask_rgb_2048.png",
+          "bytes": 21246,
+          "sha256": "fa8a72ab04948e5ebd7f4c792d23c38dff9bc0c83eb7c859751520e2cc737e29",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "preview2048": {
+          "file": "helmet_09_digital_preview_2048.png",
+          "bytes": 22197,
+          "sha256": "19baeb06016b325aed83c469781af60a9d1ba0f5d82eef91e3890b24d85967e5",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "mask_primary_2048": {
+          "file": "helmet_09_digital_mask_primary_2048.png",
+          "bytes": 10587,
+          "sha256": "c911b578148731eb123b7b102681d531e8e21b288b915a9c6b9086ba57df3263",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_secondary_2048": {
+          "file": "helmet_09_digital_mask_secondary_2048.png",
+          "bytes": 9801,
+          "sha256": "fa596c26fc22ce574122e9032b85c0e2b04722e9892e29e48e824e7895d785c5",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_tertiary_2048": {
+          "file": "helmet_09_digital_mask_tertiary_2048.png",
+          "bytes": 4930,
+          "sha256": "608e493559c312003b0376d05677b5b4d0b8e3de070aca8d7a1de947d311c8d6",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb512": {
+          "file": "helmet_09_digital_mask_rgb_512.png",
+          "bytes": 4481,
+          "sha256": "d24232627815fb0a087a5314597d942bfca0ee18c4c19349f04d29d5cd8bd059",
+          "width": 512,
+          "height": 512,
+          "mode": "RGB"
+        },
+        "mask_primary_512": {
+          "file": "helmet_09_digital_mask_primary_512.png",
+          "bytes": 3078,
+          "sha256": "bb49e850624f3bd5d0de7ab4f68dd8e0fe0dd472e26aae726c717aa7573bc6b3",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_secondary_512": {
+          "file": "helmet_09_digital_mask_secondary_512.png",
+          "bytes": 2884,
+          "sha256": "f1acf3c16600080907e7d2bc2a34924543bed83462b8f1cf41a8434ec9709f48",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_tertiary_512": {
+          "file": "helmet_09_digital_mask_tertiary_512.png",
+          "bytes": 660,
+          "sha256": "7629b435cdbd0924f6f28c8987b3330b79e6312424b188831a74726f307e0f92",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_side": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_chin": {
+          "primary": 59.8,
+          "secondary": 40.2,
+          "tertiary": 0.0
+        },
+        "top.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.sponsor_top": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_side": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_chin": {
+          "primary": 59.8,
+          "secondary": 40.2,
+          "tertiary": 0.0
+        }
+      },
+      "checks": {
+        "sumMasterMaxErr": 0,
+        "sumRuntimeMaxErr": 0,
+        "derivationMaxErr": 0.5,
+        "packedEqualsIndependent": true
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "helmet:10_minimal",
+      "number": 10,
+      "key": "minimal",
+      "namePtBr": "Minimalista",
+      "nameEn": "Minimal",
+      "colorSlots": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "previewColorsFromPanel": {
+        "primary": "#14171B",
+        "secondary": "#C9A227",
+        "tertiary": "#2B3038"
+      },
+      "coveragePct": {
+        "primary": 90.65,
+        "secondary": 3.32,
+        "tertiary": 6.03
+      },
+      "master": {
+        "svg": {
+          "file": "helmet_10_minimal.svg",
+          "bytes": 1748,
+          "sha256": "f585d8a4bee31cdaed62b772cada33d5abfd1befabe3a95019470ea65afc0c1b"
+        },
+        "maskRgb2048": {
+          "file": "helmet_10_minimal_mask_rgb_2048.png",
+          "bytes": 28316,
+          "sha256": "da83522385fdb025dbca145240016a8bb1e9f5bf3479c1b07da223d1b81cd948",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "preview2048": {
+          "file": "helmet_10_minimal_preview_2048.png",
+          "bytes": 30284,
+          "sha256": "916577d20cfa575fe91b48d3a6dbe8e75b1c4e00472a6162cfa9671401f4c9bf",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGB"
+        },
+        "mask_primary_2048": {
+          "file": "helmet_10_minimal_mask_primary_2048.png",
+          "bytes": 14758,
+          "sha256": "a1cb5b47f6d3843c91bfebde5fde827668d5fec73526bf6d6f85dde3e2ec1050",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_secondary_2048": {
+          "file": "helmet_10_minimal_mask_secondary_2048.png",
+          "bytes": 10790,
+          "sha256": "5083fb0666530c290976cb2962fac4751b0380f54dc34abe0cee8e5569cb2786",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        },
+        "mask_tertiary_2048": {
+          "file": "helmet_10_minimal_mask_tertiary_2048.png",
+          "bytes": 6071,
+          "sha256": "e6ec125686edaa850c35cc482a2e5549e283faf2ef603d737143576cb4812dce",
+          "width": 2048,
+          "height": 2048,
+          "mode": "L"
+        }
+      },
+      "runtime": {
+        "maskRgb512": {
+          "file": "helmet_10_minimal_mask_rgb_512.png",
+          "bytes": 6050,
+          "sha256": "cc3684bfa031e85e3c3cf57820062ccbcb1fbfe4fb40deb9f1442bfc3f9c44af",
+          "width": 512,
+          "height": 512,
+          "mode": "RGB"
+        },
+        "mask_primary_512": {
+          "file": "helmet_10_minimal_mask_primary_512.png",
+          "bytes": 4091,
+          "sha256": "d915beae590fc1cee500ec29ab8c0a72ac2a997ba877a528fb203ded7880c1fe",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_secondary_512": {
+          "file": "helmet_10_minimal_mask_secondary_512.png",
+          "bytes": 2994,
+          "sha256": "44f4c1849c226d150da0ddf78e6473587b4ca57369f2345a56ad7b46aaa34477",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        },
+        "mask_tertiary_512": {
+          "file": "helmet_10_minimal_mask_tertiary_512.png",
+          "bytes": 943,
+          "sha256": "dc46ac98c9d02b60e622b2ddbe03e97d6b33350c5a9d7a4f7559b5a02130302a",
+          "width": 512,
+          "height": 512,
+          "mode": "L"
+        }
+      },
+      "zoneSlotCoveragePct": {
+        "left.symbol": {
+          "primary": 90.9,
+          "secondary": 9.1,
+          "tertiary": 0.0
+        },
+        "left.sponsor_side": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "left.sponsor_chin": {
+          "primary": 0.0,
+          "secondary": 0.0,
+          "tertiary": 100.0
+        },
+        "top.symbol": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "top.sponsor_top": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.symbol": {
+          "primary": 90.9,
+          "secondary": 9.1,
+          "tertiary": 0.0
+        },
+        "right.sponsor_side": {
+          "primary": 100.0,
+          "secondary": 0.0,
+          "tertiary": 0.0
+        },
+        "right.sponsor_chin": {
+          "primary": 0.2,
+          "secondary": 0.0,
+          "tertiary": 99.8
+        }
+      },
+      "checks": {
+        "sumMasterMaxErr": 0,
+        "sumRuntimeMaxErr": 0,
+        "derivationMaxErr": 0.5,
+        "packedEqualsIndependent": true
+      },
+      "status": "rascunho"
+    }
+  ]
+}

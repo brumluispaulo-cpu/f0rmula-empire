@@ -1,0 +1,40 @@
+TEC-003 — validação dos recursos gráficos
+Perfil: art001-preliminar (preliminar, não normativo)
+Raiz: <copia-de-validacao>
+Artes finais: 92 | 690783 bytes | RGBA estimado: 168820736 bytes (estimativa bruta, não é VRAM real)
+
+INFO  orcamento_nao_configurado    orçamento não configurado; nenhum limite de tamanho imposto
+
+Não verificado automaticamente:
+  assets/helmets/svg/helmet_01_classic.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/helmets/svg/helmet_02_center_stripe.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/helmets/svg/helmet_03_double_stripe.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/helmets/svg/helmet_04_diagonal.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/helmets/svg/helmet_05_arrow.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/helmets/svg/helmet_06_geometric.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/helmets/svg/helmet_07_waves.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/helmets/svg/helmet_08_asymmetric.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/helmets/svg/helmet_09_digital.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/helmets/svg/helmet_10_minimal.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/helmets/svg/helmet_atlas_zones.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/uniforms/svg/uniform_01_driver.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/uniforms/svg/uniform_01_driver_zones.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/uniforms/svg/uniform_02_mechanic.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/uniforms/svg/uniform_02_mechanic_zones.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/uniforms/svg/uniform_03_engineer.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/uniforms/svg/uniform_03_engineer_zones.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/uniforms/svg/uniform_04_director.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/uniforms/svg/uniform_04_director_zones.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/uniforms/svg/uniform_05_support.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+  assets/uniforms/svg/uniform_05_support_zones.svg — renderizacao_godot: renderização e aparência no Godot não verificadas
+
+Verificações manuais pendentes:
+  - Margem de segurança (≥ 4 %) dos logotipos e zona segura de 264 px dos ícones adaptativos
+  - Contraste dos fundos com painéis e textos do tema (SISTEMA-VISUAL.md §3)
+  - Aparência em 16:9 e 20:9 (área central dos fundos e sangria)
+  - Transparência efetiva, fundo opaco e ausência de halo (o leitor não decodifica pixels)
+  - Importação e renderização no Godot 4.7 (ThorVG, DPITexture, compressão, Compatibility)
+  - Licença, originalidade e propriedade intelectual: a ferramenta não verifica juridicamente
+
+Orçamento: não configurado
+Resultado: SEM_IMPEDIMENTOS (saída 0) — 0 erro(s), 0 aviso(s), 1 info, 21 não verificado(s)
