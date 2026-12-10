@@ -1,0 +1,20 @@
+4.7.2.stable.official.ed1daf0bf
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[map2d] OK   t01_oval_049
+[map2d] OK   t02_setores_3_e_5
+[map2d] OK   t03_pit_lane
+[map2d] OK   t04_sim_deterministica
+[map2d] OK   t05_independencia_quadro
+[map2d] OK   t06_velocidades
+[map2d] OK   t07_paradas_e_setores
+[map2d] OK   t08_contraste
+[map2d]   bronze 32 carros: sobreposições médias nenhum 31.92 / afastar 0.23 / agrupar 0.53
+[map2d]   silver 28 carros: sobreposições médias nenhum 28.80 / afastar 0.20 / agrupar 0.92
+[map2d]   gold 24 carros: sobreposições médias nenhum 23.50 / afastar 1.12 / agrupar 0.47
+[map2d] OK   t09_sobreposicao
+[map2d] OK   t10_zoom_e_deslocamento
+[map2d] OK   t11_numeros_e_equipes
+[map2d] OK   t12_isolamento
+[map2d] 12 testes, 244 asserções, 0 falhas
+[map2d] RESULTADO: SUCESSO

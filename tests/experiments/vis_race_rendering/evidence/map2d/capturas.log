@@ -1,0 +1,12 @@
+01_049_gold24 tick=700 sobreposicoes=0 layout_us=194
+02_syn5_silver28 tick=700 sobreposicoes=0 layout_us=195
+03_syn5_bronze32 tick=700 sobreposicoes=1 layout_us=228
+04_syn3_bronze32 tick=700 sobreposicoes=1 layout_us=230
+05a_largada_sem_tratamento tick=24 sobreposicoes=39 layout_us=58
+05b_largada_afastar tick=24 sobreposicoes=0 layout_us=261
+05c_largada_agrupar tick=24 sobreposicoes=0 layout_us=159
+06_zoom_equipe_jogador tick=700 sobreposicoes=0 layout_us=159
+07_pit_lane_syn5 tick=340 sobreposicoes=0 layout_us=159
+08_pit_lane_049 tick=197 sobreposicoes=0 layout_us=97
+09_android_bronze32_zoom1 sobreposicoes=0
+09_android_bronze32_zoom2 sobreposicoes=0
