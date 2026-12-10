@@ -1,5 +1,10 @@
 # CLAUDE.md — instruções permanentes do executor (Claude Code)
 
+## Entrada obrigatória compartilhada — ORG-003
+Antes de qualquer tarefa, ler [AGENTS.md](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/blob/docs/org-003-instrucoes-unificadas/AGENTS.md) e [REGRAS-OBRIGATORIAS.md](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/blob/docs/org-003-instrucoes-unificadas/docs/REGRAS-OBRIGATORIAS.md). Conferir [decisões vigentes ORG-001](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/78) e [controle mestre ORG-002](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/79), diretamente nos arquivos das respectivas branches enquanto não integrados. Verificar main/HEAD e autorização real. Estas instruções estão em revisão, não autorizam nova tarefa ou merge. Preservar restrições específicas abaixo. Em divergência, aplicar decisão expressa comprovada ou bloquear ponto afetado.
+
+Claude Chat e Claude Code são frentes distintas; executar somente quando destinatário explícito. As restrições REF-001 abaixo permanecem integralmente aplicáveis quando pertinentes.
+
 Revisão 1.1 | 07/12/2026 (1.1: ajustes do parecer do PR nº 7) | Origem: instrução do criador sobre o uso do Claude Code Game Studios 1.3.0, com base em [`docs/REFERENCIAS-EXTERNAS.md`](docs/REFERENCIAS-EXTERNAS.md) (REF-001).
 
 **Este arquivo é operacional, não normativo.** As regras de jogo, os parâmetros, a arquitetura e o fluxo vêm de [`docs/GDD-MESTRE.md`](docs/GDD-MESTRE.md), [`docs/GDD-CONSOLIDADO.md`](docs/GDD-CONSOLIDADO.md), [`docs/REGISTRO-DE-DECISOES.md`](docs/REGISTRO-DE-DECISOES.md), [`docs/ARQUITETURA-TECNICA.md`](docs/ARQUITETURA-TECNICA.md), [`docs/PLANO-DE-DESENVOLVIMENTO.md`](docs/PLANO-DE-DESENVOLVIMENTO.md) e das especificações em [`docs/entregas/`](docs/entregas/). Se algo aqui divergir delas, elas prevalecem.
