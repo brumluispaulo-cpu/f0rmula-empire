@@ -1,10 +1,10 @@
 # AGENTS.md — Fórmula 1000 / Fórmula Empire Manager
 
 ## Entrada comum — ORG-003
-Núcleo único de entrada para ChatGPT, Claude Chat (FEM-CCH), Claude Code (FEM-CCD), Codex (FEM-CDX) e Grok. Os manuais específicos remetem a esta seção e contêm só exigências próprias.
+Núcleo único de entrada para ChatGPT, Claude Chat (FEM-CCH), Claude Code (FEM-CCD), e Codex (FEM-CDX). Os manuais específicos remetem a esta seção e contêm só exigências próprias. Decisão do criador em 10/12/2026: Grok retirado definitivamente da equipe ativa; seu [manual](GROK.md) e pareceres são exclusivamente históricos. Não atribuir novas tarefas ao Grok.
 1. Ler [REGRAS-OBRIGATORIAS](docs/REGRAS-OBRIGATORIAS.md), [DECISOES-VIGENTES](docs/DECISOES-VIGENTES.md) (ORG-001), [CONTROLE-MESTRE](docs/CONTROLE-MESTRE.md) (ORG-002) e [FILA-DE-TAREFAS](docs/FILA-DE-TAREFAS.md) (ORG-005) na versão vigente do repositório. Até a integração, esses arquivos estão nos PRs #78, #79, #80 e #82; ler o arquivo no HEAD do PR, sem fixar link em branch de transição nem em snapshot antigo.
 2. Confirmar no GitHub main/HEAD, PR, CI e autorização real; os inventários versionados são retratos históricos.
-3. Manual específico: Grok, [GROK.md](GROK.md) integral, somente leitura por padrão; Claude Chat/Code, [CLAUDE.md](CLAUDE.md), com as restrições REF-001; ChatGPT, [COORDENACAO-CHATGPT](docs/COORDENACAO-CHATGPT.md); tarefa visual de qualquer agente, [PROTOCOLO-VISUAL](docs/PROTOCOLO-VISUAL.md) antes de gerar, editar, revisar ou integrar imagens.
+3. Manual específico: Claude Chat/Code, [CLAUDE.md](CLAUDE.md), com as restrições REF-001; ChatGPT, [COORDENACAO-CHATGPT](docs/COORDENACAO-CHATGPT.md); tarefa visual de qualquer agente, [PROTOCOLO-VISUAL](docs/PROTOCOLO-VISUAL.md) antes de gerar, editar, revisar ou integrar imagens.
 4. Leitura e registro proporcionais ao risco (REGRAS-OBRIGATORIAS §1, §5 e §6). Estas instruções estão em revisão e não autorizam nova tarefa ou merge. Em divergência, aplicar decisão expressa comprovada ou bloquear o ponto afetado.
 
 Revisão 1.0 | 08/12/2026 | Instruções operacionais para Codex e agentes de execução.
