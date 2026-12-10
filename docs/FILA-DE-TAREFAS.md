@@ -1,7 +1,9 @@
 # FILA-DE-TAREFAS — ORG-005
-Revisão 1.1 | 10/12/2026 | Main observada 1cff3aa8c739a1915582a625268d15b18a5e3f9a.
+Revisão 1.2 | 10/12/2026 | Main observada 1cff3aa8c739a1915582a625268d15b18a5e3f9a.
 1.1 (ORG-CORR-001, AUD-ORG-001 #83): M04 trilha da fundação independente e disponível desde já, critérios DEV-010 conjuntos e #64 como evidência; B01 inventário único no CONTROLE-MESTRE §6, com esta fila restrita a prioridade, bloqueio, próximo ato e links.
 Autorização expressa nesta conversa: ChatGPT, ORG-005, reorganização documental. Não concede autorização a outros agentes, implementação, merge, fechamento de PR, APK ou alteração de permissões. Este documento é proposta de fila para revisão e integração, não o registro de autorizações confiável do ORG-004.
+
+1.2 (COORD-001): equipe ativa exclusiva de ChatGPT, Claude Chat, Claude Code e Codex. Grok retirado definitivamente por decisão do criador em 10/12/2026; preservar documentos históricos e não atribuir novas tarefas. Auditoria independente por Codex ou ChatGPT, sem auditar a própria implementação.
 
 ## Consulta e fontes
 ORG-001 #78 (DECISOES-VIGENTES), ORG-002 #79 (CONTROLE-MESTRE), ORG-003 #80 (REGRAS-OBRIGATORIAS), ORG-004 #81 (especificação piloto), AUD-DEV-010-R2 #66, main e metadados atuais de 61 PRs abertos. Todos os ORG anteriores ainda em PR. CI ORG-004 no SHA 11ba1a23c7a61c5352dc12b00225a9b647da356b: [governance-selftest](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/actions/runs/48455582946) e [regressão](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/actions/runs/48455582870) concluídas com sucesso, conforme API. Não reexecutadas nesta tarefa. Não confundir selftest aprovado com auditoria ou fiscalização ativa. Proteção automática indisponível conforme ORG-004. Parecer AUD-ORG-001 [#83](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/83) emitido sobre ORG-001–005. Atualizar consulta antes de qualquer ação.
