@@ -93,7 +93,7 @@ def validate(policy, pr, changes, evidence):
     for key, value in expected.items():
         if evidence.get(key) != value:
             errors.append("P04 evidence mismatch: " + key)
-    if evidence.get("sources") != task.get("sources") or not task.get("sources"):
+    if evidence.get("sources") != task.get("sources") or not isinstance(task.get("sources"), dict) or not task["sources"] or any(not valid_path(k) or not SHA.fullmatch(str(v)) for k, v in task["sources"].items()):
         errors.append("P04 source references absent or stale")
     for key in ("purpose", "result", "tests", "limitations", "handoff"):
         if not isinstance(evidence.get(key), str) or not evidence[key].strip():
@@ -140,6 +140,14 @@ def github_input(policy):
             if obj.get("encoding") != "base64" or obj.get("size", 0) > 65536:
                 raise ValueError("unsupported evidence file")
             evidence = json.loads(base64.b64decode(obj["content"], validate=False))
+    if len(matches) == 1:
+        for path, expected in policy["tasks"][matches[0]].get("sources", {}).items():
+            obj = api(repo, "/contents/" + urllib.parse.quote(path) + "?ref=" + pr["base_sha"])
+            if obj.get("sha") != expected or obj.get("type") != "file":
+                raise ValueError("trusted source changed; refresh authorization")
+    current = api(repo, "/pulls/" + str(number))
+    if current["head"]["sha"] != pr["head_sha"] or current["base"]["sha"] != pr["base_sha"] or current["changed_files"] != pr["changed_files"]:
+        raise ValueError("PR changed during file inventory")
     return pr, files, evidence
 
 def main():
