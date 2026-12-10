@@ -1,25 +1,55 @@
 # ORG-004 — Controle automatizado
-09/12/2026 | Especificação e implementação piloto. Base main 1cff3aa8c739a1915582a625268d15b18a5e3f9a. Dependências documentais ORG-001 #78, ORG-002 #79, ORG-003 #80; ainda não integradas. Autorização: criador solicitou ORG-004 nesta conversa. Escopo exclusivo: tools/governance, .project, workflows de governança e este documento. Nenhuma alteração de gameplay, Godot, smoke.yml, permissões, APK ou merge.
 
-## Objetivo e método
-Validador Python 3 sem dependências externas, separado de Godot. Registro confiável .project/authorizations.json na base do PR, não no HEAD do executor. Registro inicial vazio, modo observe: nenhum novo trabalho é autorizado por este arquivo. O ORG-005 deverá propor fila e autorizações reais para revisão. Não inventar autorização para obter CI verde.
-O workflow governance.yml usa pull_request_target, permissions contents/read e pull-requests/read, checkout exclusivo do SHA da base e credenciais não persistidas. Não executar código, scripts, workflows, artefatos ou comandos provenientes do HEAD do PR. Ler apenas metadados e JSON de evidência por API; verificar SHA atual e quantidade de arquivos, até limite API 3000, conferir nomes originais em renomeações, validar referências aos blobs da base. Falha de acesso, inventário incompleto ou alteração concorrente exige nova conferência, nunca aprovação silenciosa. Workflow separado governance-selftest.yml roda testes unitários do código da branch em evento pull_request, com permissões somente leitura, sem segredos adicionais, como CI comum; não é fonte confiável para autorizar o próprio PR.
+Piloto em observação. As correções A02, A03, M01 e M02 do [AUD-ORG-001](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/83) estão no [PR #81](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/81). ORG-001 a ORG-003 permanecem dependências documentais.
 
-## Contrato de autorização
-Cada tarefa autorizada deve existir no registro da main, após revisão e autorização expressa do criador. Exemplo meramente sintético (não inserir como autorização real):
+## Situação do piloto e da fila
+
+O registro da base permanece vazio em `observe`. O GitHub pode mostrar um check verde com `REVIEW_REQUIRED`: o resultado textual no resumo e no log vale para o PR, a base e o HEAD informados. `STRUCTURE_OK` indica que os dados satisfazem o contrato estrutural. A autenticidade da autorização, a validação do conteúdo e o aceite continuam sujeitos à revisão humana. Saídas do workflow: 0 para resultado estrutural ou alerta em `observe`, 1 para violação em `enforce`, 2 para erro operacional ou registro inválido. A opção local `--fixture` retorna 1 em caso de violação.
+
+A proteção de `main`, as rulesets e a exigência do check permanecem sem confirmação. Consultas anteriores retornaram HTTP 403. O [procedimento manual](../PROCEDIMENTO-PROTECAO-MAIN.md) segue como portão de merge. DEV-009 e DEV-010 podem prosseguir pelo fluxo manual vigente mediante autorização expressa do criador. O piloto não condiciona o APK, nem exige manifestos retroativos. Uma mudança para `enforce` exige evidência da eficácia do piloto e autorização específica.
+
+## Registro confiável e ciclo da autorização
+
+O workflow lê `.project/authorizations.json` somente do commit da base. Um PR comum não pode autorizar alterações no registro, inclusive por renomeação ou cópia. Para incluir, corrigir, encerrar ou revogar uma entrada, usar PR administrativo separado sob o procedimento manual, com revisão e autorização expressa do criador. O registro proposto no HEAD tem valor apenas como alteração administrativa a revisar.
+
+Exemplo sintético de entrada, mantido apenas na documentação:
+
 ```json
-{"schema":1,"mode":"observe","tasks":{"DEV-010":{"status":"validada"},"DEV-011":{"status":"autorizada","branch":"dev/011-base","agent":"FEM-CCD","action":"implementar","authorization_ref":"referência real do aceite do criador","dependencies":["DEV-010"],"allow":["core/application/"],"deny":["core/application/restricted/"],"protected_exact":[],"sources":{"AGENTS.md":"<blob SHA real de 40 hex>","docs/DECISOES-VIGENTES.md":"<blob SHA real>","docs/CONTROLE-MESTRE.md":"<blob SHA real>"}}}}
+{
+  "schema": 1,
+  "mode": "observe",
+  "tasks": {
+    "DEV-010": {"status": "validada"},
+    "DEV-011": {
+      "status": "autorizada",
+      "branch": "dev/011-base",
+      "pr": 999,
+      "author_id": 123,
+      "agent": "FEM-CCD",
+      "action": "implementar",
+      "authorization_ref": "<referência à decisão do criador>",
+      "dependencies": ["DEV-010"],
+      "allow": ["core/application/"],
+      "deny": ["core/application/restricted/"],
+      "protected_exact": [],
+      "sources": {"AGENTS.md": "<SHA Git blob real de 40 caracteres>"}
+    }
+  }
+}
 ```
-Chaves de sources são caminhos dos arquivos da base, valores são hashes Git blob, não commit; incluir regras e especificação pertinente, não usar texto fictício. Ações aceitas para PR de escrita: documentar, implementar, corrigir, auditar. Consulta/Grok somente leitura sem PR por padrão. Identificador de agente não é identidade autenticada. Os IDs novos do ORG-003 ainda são propostos: usar ChatGPT/Grok até aprovação. allow aceita caminho exato ou diretório com barra final, deny tem precedência. Caminhos de governança exigem autorização exata adicional, não wildcard. Dependências devem estar integradas/validadas no registro confiável. Alterações do próprio registro exigem revisão manual autorizada em PR administrativo separado; não usar registro alterado pelo próprio PR como prova de autorização. Não colocar senhas ou dados privados desnecessários.
-Evidência no HEAD: .project/evidence/ID.json, adicionada ou modificada no PR, não removida/renomeada. Campos id, agent, action, authorization_ref, base_sha (commit da base consultada), sources (mapa idêntico), purpose, result, tests, limitations, handoff, merge:false, apk:false. Testes não executados devem ser declarados, não inventados. Build autorizado separadamente não é objeto deste controle de PR. Atualização da main ou de fontes invalida evidência/registro desatualizado, revisar antes de reenviar. O registro é deliberadamente pequeno; não gerar um novo sistema de gerenciamento de projeto.
 
-## Verificações e limites
-- P01 base/SHA; P02 autorização única da branch, agente e ação declarados; P03 dependências, inventário completo, escopo, renomeações, caminhos protegidos; P04 evidências e referências, proibição de alegar merge/APK nesta entrega.
-- STRUCTURE_OK significa apenas estrutura consistente; não prova que IA leu documentos, que autorização referenciada é autêntica, que pessoa/IA declarada executou, que testes passaram, que regras de negócio foram cumpridas ou que Drive recebeu imagens. Auditor humano/independente e evidências continuam obrigatórios.
-- REVIEW_REQUIRED em observe é alerta no log JSON, saída 0 deliberada para não interromper PRs históricos durante implantação; nunca interpretar check verde como aprovação. Erro operacional saída 2. Em enforce violação saída 1; modo só pode mudar após revisão, integração dos documentos ORG e autorização explícita. Até existir proteção de branch, falha não impede merge tecnicamente.
-- API rulesets e proteção da main retornaram 403 nesta consulta. Preservar procedimento manual; sem upgrade, alteração de permissões ou exposição do repo. Não prometer bloqueio real. Workflows pull_request_target da base só passam a executar após integração e evento posterior; não alegar execução live neste PR.
-- O controle não impede tarefas em sessões externas, criação local de imagens ou código, nem detecta alterações sem PR. Controle visual ainda depende de inspeção/Drive. Não adicionar integração Drive automática sem necessidade e autorização.
-- Não integrar ORG-004 antes de revisão independente e compatibilização de ORG-001–003. PRs antigos continuam sujeitos ao procedimento manual, não exigir retroativamente manifestos nem fechar PRs automaticamente. ORG-005 fará triagem. A ativação em enforce, autorizações de tarefas e alterações de proteção são atos separados.
+Antes de publicar a entrada, conferir a decisão real do criador, o destinatário, o número do PR, o repositório/branch e o ID numérico da conta que abriu o PR, retornado pela API. O ID autentica a associação à conta informada pelo GitHub. Agente e ação são rótulos declarados. As ações aceitas são `documentar`, `implementar`, `corrigir` e `auditar`. Cada branch e cada PR só podem ter uma entrada ativa. `allow` e `deny` aceitam caminho exato ou diretório com barra final. `deny` prevalece. Caminhos de governança protegidos exigem exceção por caminho exato, exceto o registro, que segue o fluxo administrativo. Incluir em `sources` os blobs das regras e especificações aplicáveis.
 
-## Aceite e teste
-Executar python3 -m unittest discover -s tools/governance -p 'test_*.py' -v. Casos: positivo, branch sem autorização, agente incorreto, dependência pendente, escopo proibido, deny, rename, evidência ausente/removida, base/fontes antigas, tentativa de alterar registro, inventário incompleto, merge declarado, autorização vazia, consulta somente leitura, duplicidade de branch. Conferir workflow e segurança do pull_request_target por revisão independente. Após eventual integração autorizada, validar ao menos um PR piloto de teste positivo e negativo em observe; conferir log e SHA, antes de considerar enforce. Não gerar APK nem iniciar ORG-005 automaticamente.
+No aceite manual, conferir a decisão original, o destinatário, o escopo e o SHA exato a aceitar. Após o uso ou fechamento sem entrega, registrar `encerrada`. Para retirar uma autorização, registrar `revogada` e comunicar a retirada pelo procedimento manual imediatamente, inclusive enquanto a atualização do registro aguarda publicação. Preservar a referência da decisão no histórico administrativo. `publicada`, `encerrada`, `revogada`, `integrada` e `validada` são inativas para escrita. Somente `integrada` e `validada` satisfazem dependências. Uma reabertura ou substituição exige nova decisão do criador. O piloto lê o estado publicado e não atualiza o registro automaticamente.
+
+O manifesto no HEAD deve ser adicionado ou modificado em `.project/evidence/ID.json`. Campos obrigatórios: `id`, `pr`, `agent`, `action`, `authorization_ref`, `base_sha`, `sources`, `purpose`, `result`, `tests`, `limitations`, `handoff`, `merge: false` e `apk: false`. `base_sha` identifica o commit exato consultado. `sources` reproduz os blobs autorizados. Declarar os testes efetivamente executados. Durante a observação, registrar os casos de reemissão por avanço de base com fontes idênticas para avaliar o custo dessa exigência.
+
+## Fronteira de confiança e aceite manual
+
+`governance.yml` usa `pull_request_target` para PRs destinados a `main`. O job verifica o checkout do SHA da base, usa token de leitura e não persiste credenciais. O checkout dos dois workflows de governança está fixado ao commit de `actions/checkout` v4.2.2. O HEAD entra exclusivamente como dados via API. O inventário paginado aceita até 3.000 arquivos, confere contagem e duplicatas e considera o caminho anterior em renomeações e cópias. Metadados e referência de `main` são verificados antes e depois da leitura. Evidência e fontes são consultadas por SHA. O selftest separado usa `pull_request`, roda o código do PR com token somente leitura e não participa da decisão de autorização.
+
+O piloto recebe eventos de abertura, sincronização, reabertura, pronto para revisão e edição. Avançar `main` por si só não agenda execução para PRs abertos. No aceite manual, comparar os SHAs atuais de base e HEAD com o resultado textual da execução e tratar divergência como execução obsoleta. Para atualizar o sinal do piloto, usar uma nova execução acionada por evento elegível com o par atual. A conferência via API não é atômica com o merge e só cobre o fluxo de PR. Pushes diretos, builds e ações em sessões externas seguem os controles vigentes. O workflow confiável depende de integração autorizada e ainda não executa a partir deste PR.
+
+## Testes
+
+Executar `python3 -m unittest discover -s tools/governance -p 'test_*.py' -v` e `tools/run_tests.sh`. A suíte de governança usa registros e API simulados para testar associação e revogação, escopo, paginação, inventário, concorrência, blobs e códigos de saída. A validação live do piloto fica para depois da eventual integração autorizada em `observe`.

@@ -1,7 +1,7 @@
-name: project-governance
+name: project-governance-pilot
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
     branches: [main]
 permissions:
   contents: read
@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
@@ -19,4 +19,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TRUSTED_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: python3 tools/governance/check_pr.py --policy .project/authorizations.json
+        run: |
+          test "$(git rev-parse HEAD)" = "$TRUSTED_BASE_SHA"
+          python3 tools/governance/check_pr.py --policy .project/authorizations.json
