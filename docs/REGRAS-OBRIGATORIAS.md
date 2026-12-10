@@ -1,7 +1,8 @@
 # REGRAS-OBRIGATORIAS — ORG-003
-Revisão 1.1 | 10/12/2026 | Proposta operacional para auditoria e integração autorizada.
+Revisão 1.2 | 10/12/2026 | Proposta operacional para auditoria e integração autorizada.
 1.1 (ORG-CORR-001, AUD-ORG-001 #83): M03 referências aos documentos vigentes e registro do conteúdo absorvido (§10); B01 entrada única em AGENTS.md e leitura/registro proporcionais ao risco.
-Aplicável a ChatGPT, Claude Chat, Claude Code, Codex e Grok. Não modifica regras do jogo nem concede autorização de implementação, merge ou build.
+1.2 (COORD-001): retirada definitiva do Grok da equipe ativa por decisão expressa do criador em 10/12/2026; preservação do histórico.
+Aplicável exclusivamente a ChatGPT, Claude Chat, Claude Code e Codex. Não modifica regras do jogo nem concede autorização de implementação, merge ou build.
 
 ## 1. Entrada única e precedência
 Abrir a entrada comum de AGENTS.md e este documento antes de qualquer tarefa. A profundidade da leitura acompanha o risco: resposta de status ou consulta de leitura exige só a fonte que responde à pergunta, com ref/SHA e confirmação no GitHub; documentação, implementação, correção, integração, compilação e produção visual exigem leitura efetiva de DECISOES-VIGENTES, CONTROLE-MESTRE e FILA-DE-TAREFAS pertinentes, main remota, PR/HEAD, última auditoria, dependências e autorização. Até integração dos documentos ORG, ler o arquivo no HEAD do PR indicado em AGENTS.md, sem presumir que estão na main. Consultar GDD-CONSOLIDADO, REGISTRO-DE-DECISOES, especificação do módulo e arquivos técnicos pertinentes. GDD-MESTRE conserva histórico. Decisão expressa posterior comprovada prevalece no seu escopo; propostas, exemplos, LABs e planos não são decisões. Se houver contradição não resolvida, bloquear o trecho afetado e informar fontes e pergunta objetiva. Não usar memória do chat como única fonte. Se não houver acesso, declarar e solicitar somente a informação indispensável; não simular consulta. Para auditoria de leitura, não exigir criação de branch ou execução de testes quando não autorizadas.
@@ -13,8 +14,7 @@ Abrir a entrada comum de AGENTS.md e este documento antes de qualquer tarefa. A 
 | FEM-CCD | Claude Code | TEC, ferramentas, integração e Android; DEV quando atribuído |
 | FEM-CDX | Codex | LAB, algoritmos, testes e auditorias; DEV/TEC quando atribuído |
 | FEM-CHATGPT (proposto) | ChatGPT | Coordenação, especificações, design necessário, auditoria e handoff |
-| FEM-GROK (proposto) | Grok | Auditoria consultiva independente, somente leitura por padrão |
-Os dois novos identificadores são proposta organizacional desta entrega, não identificação de contas nem alteração de permissões. Usar nome explícito do agente enquanto não aprovados. Criador decide produto, prioridades, escopo, autorização de início, merge e aceite final. Coordenação prepara atribuições; não autoriza unilateralmente implementação, integração ou build. Só destinatário executa. Não tomar tarefa de outra frente. ChatGPT também obedece às regras de consulta, escopo, evidência e parada.
+FEM-CHATGPT permanece identificador proposto, não identificação de conta nem alteração de permissões. Usar ChatGPT como nome explícito. Grok não recebe novas atribuições; preservar seus manuais e pareceres como histórico. Auditorias independentes cabem ao Codex ou ChatGPT, sem autoaprovação de entrega própria. Criador decide produto, prioridades, escopo, autorização de início, merge e aceite final. Coordenação prepara atribuições; não autoriza unilateralmente implementação, integração ou build. Só destinatário executa. Não tomar tarefa de outra frente. ChatGPT também obedece às regras de consulta, escopo, evidência e parada.
 
 ## 3. Portões de controle
 P01 Consulta: registrar fontes realmente lidas, revisão ou SHA, estado da tarefa e trabalho existente; conferir se já foi entregue.
