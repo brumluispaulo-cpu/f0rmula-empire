@@ -10,6 +10,8 @@ A proteção de `main`, as rulesets e a exigência do check permanecem sem confi
 
 ## Registro confiável e ciclo da autorização
 
+Os agentes elegíveis para autorizações ativas são ChatGPT, FEM-CCH, FEM-CCD e FEM-CDX. A proteção do documento legado `GROK.md` continua vigente.
+
 O workflow lê `.project/authorizations.json` somente do commit da base. Um PR comum não pode autorizar alterações no registro, inclusive por renomeação ou cópia. Para incluir, corrigir, encerrar ou revogar uma entrada, usar PR administrativo separado sob o procedimento manual, com revisão e autorização expressa do criador. O registro proposto no HEAD tem valor apenas como alteração administrativa a revisar.
 
 Exemplo sintético de entrada, mantido apenas na documentação:

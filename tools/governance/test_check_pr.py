@@ -77,6 +77,21 @@ class ControlTests(unittest.TestCase):
         self.task["authorization_ref"]=""
         with self.assertRaisesRegex(ValueError, "invalid active authorization"):
             self.check()
+    def test_grok_active_authorization_is_rejected(self):
+        self.task["agent"] = self.evidence["agent"] = "Grok"
+        self.policy["mode"] = "observe"
+        with self.assertRaisesRegex(ValueError, "invalid active authorization"):
+            self.check()
+
+    def test_inactive_grok_record_is_preserved(self):
+        self.task.update(agent="Grok", status="revogada")
+        self.assertIn("P02 no active authorization for branch, PR and author", self.check())
+
+    def test_legacy_grok_document_is_protected(self):
+        self.task["allow"].append("GROK.md")
+        self.files[0]["filename"] = "GROK.md"
+        self.assertIn("P03 protected governance path: GROK.md", self.check())
+
     def test_read_only_action(self):
         self.task["action"]="consulta"
         self.evidence["action"]="consulta"

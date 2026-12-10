@@ -12,7 +12,7 @@ import urllib.request
 SHA = re.compile(r"[0-9a-f]{40}")
 ID = re.compile(r"[A-Z][A-Z0-9-]{2,63}")
 ACTIONS = {"documentar", "implementar", "corrigir", "auditar"}
-AGENTS = {"FEM-CCH", "FEM-CCD", "FEM-CDX", "ChatGPT", "Grok"}
+AGENTS = {"FEM-CCH", "FEM-CCD", "FEM-CDX", "ChatGPT"}
 DONE = {"integrada", "validada"}
 INACTIVE = DONE | {"publicada", "encerrada", "revogada"}
 REGISTRY = ".project/authorizations.json"
