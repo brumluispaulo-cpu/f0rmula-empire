@@ -1,6 +1,8 @@
 # DECISOES-VIGENTES — ORG-001
-Revisão 1.1 | 10/12/2026 | Consolidação documental para auditoria e autorização de integração. Não autoriza código, build ou merge.
+Revisão 1.2 | 10/12/2026 | Consolidação documental para auditoria e autorização de integração. Não autoriza código, build ou merge.
 1.1 (ORG-CORR-001, AUD-ORG-001 #83): A01 incorpora a distribuição aprovada de setores (ORG-D02a); M04 delimita o alcance da marca posterior e registra a PD-08 como aprovada. Nenhuma decisão anterior foi removida.
+
+1.2 (COORD-001): registra decisão expressa de retirada definitiva do Grok em 10/12/2026, preservando o histórico.
 
 ## Como utilizar
 Ler este índice antes de especificar ou implementar. A base integral das regras permanece no GDD-CONSOLIDADO.md (revisão 1.2.0, blob 22e8d88d699253e205f9529595d3bc256f9e2d90, main 1cff3aa8c739a1915582a625268d15b18a5e3f9a). O GDD-MESTRE e REGISTRO-DE-DECISOES conservam o histórico e a rastreabilidade. Não duplicar suas tabelas nem inferir revogação de regras não mencionadas aqui. Decisão expressa posterior do criador prevalece quando sua fonte e escopo são confirmados. Em conflito não resolvido, bloquear apenas o módulo afetado; registrar IDs, fontes e questão precisa. Proposta, plano, exemplo, protótipo, auditoria ou autorização de documentação não é aprovação de regra ou implementação.
@@ -41,8 +43,9 @@ Ler este índice antes de especificar ou implementar. A base integral das regras
 | ORG-D05 | Carros detalhados somente em entrada/admin; sessões esportivas usam círculos da cor da equipe com número do piloto. | Diretriz expressa do criador em 09/12 e TEC-VIS-ESCOPO #76. Abrange treinos/classificação/corrida conforme registro técnico. Técnica 2D por camadas é recomendação, não aprovação específica de implementação. |
 | ORG-D06 | Jogo pode ser simples como esquemas de teste, desde que tenha ótima jogabilidade. | Declaração expressa do criador de 09/12/2026. Priorizar função, não renderização sofisticada; não revoga regras funcionais nem critérios técnicos. Preservar artes existentes, não exigir novas vistas ou 3D sem necessidade comprovada. |
 | ORG-D07 | VIS-06 simplificado em três pranchas: catálogo dos dez padrões, personalização, aplicação nas categorias. | Criador autorizou seguir proposta simplificada; R02 enviado ao Drive, ainda não aprovado. Substitui planejamento de cinco partes/13 pranchas do #75, não descarta máscaras técnicas existentes. |
-| ORG-D08 | Instruções visuais valem para ChatGPT, Claude Chat/Code, Codex e Grok; leitura prévia, escopo, upload Drive verificado, revisão e aprovação explícita. | Solicitação expressa e PR #75. Grok permanece auditor somente leitura por padrão (#47). |
+| ORG-D08 | Instruções visuais valem para ChatGPT, Claude Chat/Code e Codex; leitura prévia, escopo, upload Drive verificado, revisão e aprovação explícita. | Solicitação expressa e PR #75. Aplicabilidade atualizada pela ORG-D10; o #47 é histórico. |
 | ORG-D09 | Identificar destinatário nas atribuições de IA; agente não destinatário não executa. | V020-PLAN #60 D-DEST; conciliar com #46/#47/#75 em ORG-003. |
+| ORG-D10 | Equipe ativa exclusiva: ChatGPT, Claude Chat (FEM-CCH), Claude Code (FEM-CCD) e Codex (FEM-CDX). Grok retirado definitivamente; não atribuir novas tarefas. | Decisão expressa do criador nesta conversa, 10/12/2026: “Vamos tirar o grok ele não vai voltar”. Preservar manuais e auditorias históricos. Não implica alteração de permissões. |
 
 ## Conflitos e pendências que não são novas decisões
 - DEV-010: alcance da marca ORG-D03 versus nome exibido D02/PD-01 (e PD-02 nos textos internos) decidido antes de alterar launcher e textos; applicationId PD-03 depende de verificação. PD-08 está aprovada para os termos aplicáveis do SDK; registrar no host efetivo o aceite realmente executado, sem ampliá-lo. A descrição do PR #55 ainda diz PD-08 pendente; vale o arquivo versionado (I15 do #53). Exposição transitória de senha em assinatura (AUD-DEV-010-R2 #66) requer aceite; não compartilhar segredo.
