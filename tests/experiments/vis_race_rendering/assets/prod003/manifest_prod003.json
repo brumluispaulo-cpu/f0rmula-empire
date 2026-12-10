@@ -1,0 +1,3410 @@
+{
+  "schemaVersion": 1,
+  "delivery": "PROD-003",
+  "title": "Formula Empire Manager - símbolos das equipes",
+  "status": "rascunho",
+  "count": 30,
+  "idFormat": "team_symbol:NN_key (estável; NN = posição no painel ART-003)",
+  "canvas": {
+    "viewBox": [
+      0,
+      0,
+      1024,
+      1024
+    ],
+    "contentMaxSide": 860,
+    "marginPct": 8.0,
+    "alignment": "centro da caixa do desenho"
+  },
+  "maskEncoding": {
+    "R": "primary",
+    "G": "secondary",
+    "B": "não usado",
+    "A": "alfa (cobertura)",
+    "note": "cor final = (R*primary + G*secondary)/(R+G), alfa = A; símbolos de uma camada só têm R"
+  },
+  "pngSizes": [
+    256,
+    512,
+    2048
+  ],
+  "source": {
+    "artId": "ART-003",
+    "file": "ART-003-simbolos.png",
+    "driveFileId": "1P2wmxZMGx6BXRY2-i7CaNVblut0sXZEo",
+    "drivePath": "01 - MASTER/00 - CONCEITOS APROVADOS/ART-003-simbolos.png",
+    "sha256": "65813df23f5d1969edb96074fe404e4bb0b7a9f3f48489df18936caf4b31f1a4",
+    "bytes": 1695632,
+    "size": [
+      1536,
+      1024
+    ],
+    "generationId": "c28cb7a4-fa0c-44e8-a516-c0f13d0695a2",
+    "origin": "imagem gerada por IA e aprovada pelo criador (ART-003)"
+  },
+  "tools": {
+    "segmentation": "Python 3 + numpy/scipy (p1_segment.py)",
+    "tracing": "potrace 1.16",
+    "render": "rsvg-convert (librsvg)",
+    "catalog": "Pillow"
+  },
+  "limitations": [
+    "fonte com cerca de 85 a 163 px no maior lado por símbolo; o vetor é traçado automático, não redesenho manual",
+    "PNG 512 e 2048 são renderizações do vetor; não acrescentam detalhe que não existia na fonte",
+    "gradientes da fonte foram achatados para uma cor por camada (necessário para máscara de cor)",
+    "regiões internas escuras viraram espaço negativo transparente",
+    "detalhes de cor menores que 3% da área foram incorporados à camada mais próxima (exceção: núcleo azul do 27)",
+    "família oficial mantida como no painel; familySuggested é proposta não adotada",
+    "originalidade avaliada só visualmente, sem busca em bases de marcas; não é parecer jurídico"
+  ],
+  "items": [
+    {
+      "id": "team_symbol:01_lion",
+      "number": 1,
+      "key": "lion",
+      "namePtBr": "Leão",
+      "nameEn": "Lion",
+      "familyPanel": "animals",
+      "familySuggested": "animals",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F1B730",
+          "maskChannel": "R"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_01_lion.svg",
+          "bytes": 14950,
+          "sha256": "878cc8802287be92b86eed3488e9afe7b2e8032f129db2e5e698ff04dc8778a7"
+        },
+        "png256": {
+          "file": "team_symbol_01_lion_256.png",
+          "bytes": 13107,
+          "sha256": "b5564778072c46d0d710b640dbdcfee91c4d16f9c8e74c6cc2aeb185fbbb862f",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_01_lion_512.png",
+          "bytes": 28155,
+          "sha256": "a5db85f238571ff0a91a0af969cb3f50c77d0a7ddfef3621f603d48517adcbd3",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_01_lion_2048.png",
+          "bytes": 132054,
+          "sha256": "2aa84c7014feeab1c99a01742aa1e34a7333db77c16ba97c4a9ca81910f8efa7",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_01_lion_mask_256.png",
+          "bytes": 8138,
+          "sha256": "609a8ef028cb88e563488e53fea9586ddc8fb5ae3136127e174169e1e78e271b",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_01_lion_mask_512.png",
+          "bytes": 19145,
+          "sha256": "11ecdf7c5bcb7e0c570357bb637dbf1d0ac5d92b04e8652fbecb5850eaa1b533",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_01_lion_mask_2048.png",
+          "bytes": 101464,
+          "sha256": "770f377eab7725511db59d5c23df63600aeeffee77c16f4d523b4798b229288e",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          342,
+          178,
+          561,
+          290
+        ],
+        "symbolBoxInCellPx": [
+          55,
+          8,
+          175,
+          108
+        ],
+        "sourceMaxSidePx": 120
+      },
+      "legibility": {
+        "verdict": "atencao",
+        "thinPct": {
+          "32": 56.6,
+          "48": 40.4,
+          "64": 30.8
+        },
+        "componentsAtSize": {
+          "32": 9,
+          "48": 9,
+          "64": 10
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo_medio",
+        "note": "leão de perfil dourado pode lembrar a Peugeot; desenho distinto"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:02_eagle",
+      "number": 2,
+      "key": "eagle",
+      "namePtBr": "Águia",
+      "nameEn": "Eagle",
+      "familyPanel": "animals",
+      "familySuggested": "animals",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F8F6F5",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#F10409",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_02_eagle.svg",
+          "bytes": 11404,
+          "sha256": "16b47f8be3410130b8b5dcbb262b7e8e5bfd9f91d104e08e719e82a3f20ce6eb"
+        },
+        "png256": {
+          "file": "team_symbol_02_eagle_256.png",
+          "bytes": 8045,
+          "sha256": "287251bfcb0b1074fc53ebf79dc813984ef9f8447f9c9f73f031d7d9f9bdba73",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_02_eagle_512.png",
+          "bytes": 17034,
+          "sha256": "270a9bfcaf47472f9a0e716427dabd3ac316ff779d3da86743d4c669c0b7e6c8",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_02_eagle_2048.png",
+          "bytes": 83737,
+          "sha256": "cc831660b4a7110644ede985810288335b1161a72f3b69a525f7b02945d0c0d2",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_02_eagle_mask_256.png",
+          "bytes": 5347,
+          "sha256": "7ba8a8b7bcf40eb0a3bd360389f1a05d36c0676e006852252711a3a49391ad6c",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_02_eagle_mask_512.png",
+          "bytes": 12135,
+          "sha256": "6f1dba8ef106ac69bce1068f4621f286ab50bbc69824fd28b130c6b2eb0d0e15",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_02_eagle_mask_2048.png",
+          "bytes": 67272,
+          "sha256": "e464e2e58b08581ceb069fd21448eb6d8e3b65ef885aa43df4adbc221f641161",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          577,
+          178,
+          791,
+          290
+        ],
+        "symbolBoxInCellPx": [
+          38,
+          21,
+          177,
+          94
+        ],
+        "sourceMaxSidePx": 139
+      },
+      "legibility": {
+        "verdict": "atencao",
+        "thinPct": {
+          "32": 52.0,
+          "48": 36.8,
+          "64": 28.0
+        },
+        "componentsAtSize": {
+          "32": 6,
+          "48": 7,
+          "64": 8
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:03_wolf",
+      "number": 3,
+      "key": "wolf",
+      "namePtBr": "Lobo",
+      "nameEn": "Wolf",
+      "familyPanel": "animals",
+      "familySuggested": "animals",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#A9BBCA",
+          "maskChannel": "R"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_03_wolf.svg",
+          "bytes": 13243,
+          "sha256": "99c52870ded0fe3ed5d5673335c15831dec6c99911fe3991118a05c0c3ca7c00"
+        },
+        "png256": {
+          "file": "team_symbol_03_wolf_256.png",
+          "bytes": 11859,
+          "sha256": "c4753e4ef4c01c4edf35ea978fd162e1a8028cc1f15e458c2d407d674c6dbd60",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_03_wolf_512.png",
+          "bytes": 25351,
+          "sha256": "1e224a3462943bfc15976b46d416022c425bc16365a0817188a447667d85ca91",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_03_wolf_2048.png",
+          "bytes": 120491,
+          "sha256": "a816237062cf777dbb06e60fd71b073223e5a92fd15c3dde8321aa15e6c22c51",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_03_wolf_mask_256.png",
+          "bytes": 7190,
+          "sha256": "cebf90883775e270dda639d2d8fe6fbabaa30e46233f98d865191d8599601dbd",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_03_wolf_mask_512.png",
+          "bytes": 16190,
+          "sha256": "e48e9623b869e2f92c40f20bc5aa2ae2a898227593069ff131b69916eec1b78b",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_03_wolf_mask_2048.png",
+          "bytes": 91432,
+          "sha256": "37ee5b1301c3a9431e4f18b69d8dff9e9e946ef3cd241cbbbaa80f241d5c2470",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          807,
+          178,
+          1025,
+          290
+        ],
+        "symbolBoxInCellPx": [
+          49,
+          8,
+          169,
+          105
+        ],
+        "sourceMaxSidePx": 120
+      },
+      "legibility": {
+        "verdict": "risco_alto",
+        "thinPct": {
+          "32": 66.4,
+          "48": 46.0,
+          "64": 34.8
+        },
+        "componentsAtSize": {
+          "32": 5,
+          "48": 4,
+          "64": 3
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:04_panther",
+      "number": 4,
+      "key": "panther",
+      "namePtBr": "Pantera",
+      "nameEn": "Panther",
+      "familyPanel": "animals",
+      "familySuggested": "animals",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F42C2B",
+          "maskChannel": "R"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_04_panther.svg",
+          "bytes": 10761,
+          "sha256": "d227cc5e3a445f8918eb87b43f1cbdeffb58044bfb8123a033a06879d1d30862"
+        },
+        "png256": {
+          "file": "team_symbol_04_panther_256.png",
+          "bytes": 8543,
+          "sha256": "07f7740c99abb43bebb54aa478807a3b84af2f3d7ebbcb35568d8d97d0c46d26",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_04_panther_512.png",
+          "bytes": 18201,
+          "sha256": "ae7fca48a2816d13a6c58db21872a3ec5168c3629e15bf28217d75c4d045fcb9",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_04_panther_2048.png",
+          "bytes": 88786,
+          "sha256": "fd45bc660084b58312b79bf3ba42d0c03c881cab1379cba654849644536228e7",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_04_panther_mask_256.png",
+          "bytes": 5292,
+          "sha256": "85130373b9051575f1de60f8ca688724e4029376d3f7f21ee9dbd034db2b6aeb",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_04_panther_mask_512.png",
+          "bytes": 12181,
+          "sha256": "eeb156b2fc3f2effb59b51c1677d144c9a680f697f352e012e615178635d2013",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_04_panther_mask_2048.png",
+          "bytes": 70233,
+          "sha256": "70823e7016bf289c8beaf708f56e7c4dae22be8ffb5cf27e2a72d821c4f78e97",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          1040,
+          178,
+          1268,
+          290
+        ],
+        "symbolBoxInCellPx": [
+          42,
+          15,
+          178,
+          95
+        ],
+        "sourceMaxSidePx": 136
+      },
+      "legibility": {
+        "verdict": "risco_alto",
+        "thinPct": {
+          "32": 79.5,
+          "48": 56.6,
+          "64": 42.7
+        },
+        "componentsAtSize": {
+          "32": 10,
+          "48": 8,
+          "64": 5
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:05_bull",
+      "number": 5,
+      "key": "bull",
+      "namePtBr": "Touro",
+      "nameEn": "Bull",
+      "familyPanel": "animals",
+      "familySuggested": "animals",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F8F7F8",
+          "maskChannel": "R"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_05_bull.svg",
+          "bytes": 7181,
+          "sha256": "e8b147efc50fd833088b66d5e168735c94ebc862a954b2b2396d1b3be92a7342"
+        },
+        "png256": {
+          "file": "team_symbol_05_bull_256.png",
+          "bytes": 7707,
+          "sha256": "fe216b407e17da31c1e4dd1209a25f00d27f4c50ae830152d42bc9f17cb19081",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_05_bull_512.png",
+          "bytes": 16758,
+          "sha256": "3b79ed0127ad79b255c15cfb1a592078a7467becf485fb8c9103e906b6799b30",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_05_bull_2048.png",
+          "bytes": 82516,
+          "sha256": "e2484820c21d497c31c082ff61dfb07cc872e2c2160383533a8e89a57258d7e3",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_05_bull_mask_256.png",
+          "bytes": 5662,
+          "sha256": "90bd34f9cae0fc5cb1ea62e509108fed4269f3ac6fe498815a41a68043b68210",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_05_bull_mask_512.png",
+          "bytes": 12678,
+          "sha256": "e82da0f9f64715d00a91cc35014cd52cf4d22b3a30b2ca84ee5a508b5fb67317",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_05_bull_mask_2048.png",
+          "bytes": 67659,
+          "sha256": "f48c02605ebd31acff125216c07a8de18cece942a144dd71a1b0e52ae52628fc",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          1283,
+          178,
+          1512,
+          290
+        ],
+        "symbolBoxInCellPx": [
+          61,
+          8,
+          176,
+          101
+        ],
+        "sourceMaxSidePx": 115
+      },
+      "legibility": {
+        "verdict": "ok",
+        "thinPct": {
+          "32": 39.5,
+          "48": 26.9,
+          "64": 19.9
+        },
+        "componentsAtSize": {
+          "32": 1,
+          "48": 3,
+          "64": 2
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo_medio",
+        "note": "cabeça de touro frontal associa-se a Red Bull e Lamborghini, embora o desenho seja diferente"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:06_cobra",
+      "number": 6,
+      "key": "cobra",
+      "namePtBr": "Cobra",
+      "nameEn": "Cobra",
+      "familyPanel": "speed",
+      "familySuggested": "animals",
+      "familySuggestedStatus": "proposta_nao_adotada",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#5CDF01",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#CDCCCD",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_06_cobra.svg",
+          "bytes": 11693,
+          "sha256": "fb35c2f20e0d69ea74f6ea1ae0c5f671bb424d8ed85646cd560075ca9f5f154f"
+        },
+        "png256": {
+          "file": "team_symbol_06_cobra_256.png",
+          "bytes": 11121,
+          "sha256": "34c73b87ade263a296d9a57fdbd9223eecf9d1d11aed1a02f70cf1b4f1d693e4",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_06_cobra_512.png",
+          "bytes": 23326,
+          "sha256": "89af0c5ea4d3dd8c0e3a7f2dea89dab027362d2c5c072ff4523277ebb779103c",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_06_cobra_2048.png",
+          "bytes": 111032,
+          "sha256": "718e3756d94c5f9a026d879976904d45d7795fe948823711ce85cced3fb269d9",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_06_cobra_mask_256.png",
+          "bytes": 7151,
+          "sha256": "6bf86687fc75b31a04d4917ba0c6f23f7524092ba4732707b11348b012bb8d57",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_06_cobra_mask_512.png",
+          "bytes": 15896,
+          "sha256": "61a45f5f66fc464addbc7faeefd0dd4721816da088ae9ef27b6c00772e9f58c5",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_06_cobra_mask_2048.png",
+          "bytes": 87477,
+          "sha256": "1486b396dcf6b374d2675be5a49bb4a20a7dc65f7c2b17e1c8372bb410af7559",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          342,
+          302,
+          561,
+          408
+        ],
+        "symbolBoxInCellPx": [
+          63,
+          11,
+          178,
+          98
+        ],
+        "sourceMaxSidePx": 115
+      },
+      "legibility": {
+        "verdict": "atencao",
+        "thinPct": {
+          "32": 54.7,
+          "48": 39.3,
+          "64": 30.1
+        },
+        "componentsAtSize": {
+          "32": 11,
+          "48": 18,
+          "64": 13
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:07_checkered_flag",
+      "number": 7,
+      "key": "checkered_flag",
+      "namePtBr": "Bandeira quadriculada",
+      "nameEn": "Checkered flag",
+      "familyPanel": "speed",
+      "familySuggested": "speed",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F9F9F9",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#F91302",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_07_checkered_flag.svg",
+          "bytes": 6403,
+          "sha256": "11a733c456282062ffa93fcb5ef32aedf4637b0dc5267d6737315b393c2435c6"
+        },
+        "png256": {
+          "file": "team_symbol_07_checkered_flag_256.png",
+          "bytes": 4403,
+          "sha256": "cf3ecf833c131183efad4ebae5405fb4c1fe4157178509dc5186ac8aed1dd14f",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_07_checkered_flag_512.png",
+          "bytes": 9305,
+          "sha256": "b539d694802de352b9021dab372d81ae7c7f332bf61a82d025e8e7bbf0463222",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_07_checkered_flag_2048.png",
+          "bytes": 49775,
+          "sha256": "dcc5f0f75f3cb161e79646197629b53ad01f7f1b7c3446dd208a624286d5b27b",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_07_checkered_flag_mask_256.png",
+          "bytes": 3175,
+          "sha256": "f792b503f7b99360f05dbfacef241c6ae9a5b39cc6e259c276aec31b2280703f",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_07_checkered_flag_mask_512.png",
+          "bytes": 7619,
+          "sha256": "a3584fa51bb9a94eb8c8f868860556acc0a1b3eace5ee82c84233c909cce313f",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_07_checkered_flag_mask_2048.png",
+          "bytes": 42538,
+          "sha256": "a1a8379269817ac4dd5bd93f70b343082b8e1667cca51787b8ca257f59cb05e9",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          577,
+          302,
+          791,
+          408
+        ],
+        "symbolBoxInCellPx": [
+          44,
+          21,
+          186,
+          82
+        ],
+        "sourceMaxSidePx": 142
+      },
+      "legibility": {
+        "verdict": "ok",
+        "thinPct": {
+          "32": 40.6,
+          "48": 28.3,
+          "64": 21.0
+        },
+        "componentsAtSize": {
+          "32": 3,
+          "48": 2,
+          "64": 2
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:08_speedometer",
+      "number": 8,
+      "key": "speedometer",
+      "namePtBr": "Velocímetro",
+      "nameEn": "Speedometer",
+      "familyPanel": "speed",
+      "familySuggested": "speed",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F8F7F7",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#F00302",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_08_speedometer.svg",
+          "bytes": 10511,
+          "sha256": "2f0557fb89d4d48ed9455fab93b00cbc439fd3e89dc1d33d7bdc97438f812110"
+        },
+        "png256": {
+          "file": "team_symbol_08_speedometer_256.png",
+          "bytes": 7210,
+          "sha256": "d00b696db891cf86827336784920b032e1ba5d165b98d531e7c0ed6b45ad35be",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_08_speedometer_512.png",
+          "bytes": 15135,
+          "sha256": "6a68807cad66b1427cb0f990580f4da48881f5955ef179578c562ab42558ad67",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_08_speedometer_2048.png",
+          "bytes": 75521,
+          "sha256": "3f77844d84d3b80ae46c53dd20fc5a6a6ecbaa5b41288d41f32783020e26cb4d",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_08_speedometer_mask_256.png",
+          "bytes": 4861,
+          "sha256": "2ba887db777dd8a5bd7e764f882f169dcfc1225527ec867fc3ca70744d0c15e4",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_08_speedometer_mask_512.png",
+          "bytes": 10623,
+          "sha256": "acd88e28d63f0f459e7190b28774e418924513f731f1010b2939ab9e17fa9686",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_08_speedometer_mask_2048.png",
+          "bytes": 62612,
+          "sha256": "1ed32510924f0dd5c43f40a21ff8a219c8efa9e5d80275e4c2c2ca67210d376b",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          807,
+          302,
+          1025,
+          408
+        ],
+        "symbolBoxInCellPx": [
+          34,
+          20,
+          180,
+          84
+        ],
+        "sourceMaxSidePx": 146
+      },
+      "legibility": {
+        "verdict": "atencao",
+        "thinPct": {
+          "32": 56.7,
+          "48": 41.3,
+          "64": 31.8
+        },
+        "componentsAtSize": {
+          "32": 7,
+          "48": 11,
+          "64": 10
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:09_stylized_s",
+      "number": 9,
+      "key": "stylized_s",
+      "namePtBr": "S estilizado",
+      "nameEn": "Stylized S",
+      "familyPanel": "speed",
+      "familySuggested": "speed",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F9F9F9",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#F91602",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_09_stylized_s.svg",
+          "bytes": 5000,
+          "sha256": "2e3dec4fe55e6f9ec413d861f6bbf0de28f7dbb435c7bbeb904a851bd6b5d2c9"
+        },
+        "png256": {
+          "file": "team_symbol_09_stylized_s_256.png",
+          "bytes": 4108,
+          "sha256": "1528b59bfe803ca20e431ce7cb39c721db9719a1be5355411a1db73411fd521f",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_09_stylized_s_512.png",
+          "bytes": 8783,
+          "sha256": "fb2a3c95cc8706c2e977457da30dec38bef0714fc0bd7b35803fc11e76064436",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_09_stylized_s_2048.png",
+          "bytes": 47584,
+          "sha256": "0e4d0650b172f0e696218a02d3222f259204412319d3f650be7992035a455c76",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_09_stylized_s_mask_256.png",
+          "bytes": 3096,
+          "sha256": "04e31b31871de4d0aa08ae93c46e9c493b3bcbe2cda24d338017af13d4eaae2f",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_09_stylized_s_mask_512.png",
+          "bytes": 7050,
+          "sha256": "1ce34dd84a10453863b5a1d2c2c17d36fc196dfaed18e9a25d1795c0c8ec75ed",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_09_stylized_s_mask_2048.png",
+          "bytes": 40673,
+          "sha256": "1dbb0f33d91e7fd5c356d15071f2a0f825a9332625b5286b67dfde67650279f2",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          1040,
+          302,
+          1268,
+          408
+        ],
+        "symbolBoxInCellPx": [
+          46,
+          18,
+          190,
+          87
+        ],
+        "sourceMaxSidePx": 144
+      },
+      "legibility": {
+        "verdict": "ok",
+        "thinPct": {
+          "32": 37.1,
+          "48": 25.4,
+          "64": 18.6
+        },
+        "componentsAtSize": {
+          "32": 3,
+          "48": 3,
+          "64": 3
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:10_lightning",
+      "number": 10,
+      "key": "lightning",
+      "namePtBr": "Raio",
+      "nameEn": "Lightning bolt",
+      "familyPanel": "speed",
+      "familySuggested": "speed",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F6BD29",
+          "maskChannel": "R"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_10_lightning.svg",
+          "bytes": 4314,
+          "sha256": "095f1003ca8bfa79175028cec934a807024f904ededb0f4aebb7583fdb9af5e9"
+        },
+        "png256": {
+          "file": "team_symbol_10_lightning_256.png",
+          "bytes": 6538,
+          "sha256": "791fddcab9d75cad503836a3d5d15c08c132652ce04874ff3754d7c86bed0798",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_10_lightning_512.png",
+          "bytes": 14079,
+          "sha256": "bec290ccb28bd7d0c2700bb6889e1b1e9131ad25e3ad16a743f4e2cc5eb626f6",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_10_lightning_2048.png",
+          "bytes": 71307,
+          "sha256": "996e1654747ec092360d9c2ade4d94f33eb9676545870cc79286e106fb3633e3",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_10_lightning_mask_256.png",
+          "bytes": 4188,
+          "sha256": "0e41831fd85ea05aa5ca8190bd6a88b3fa5ad2c011d41840bd06fb977d4936b1",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_10_lightning_mask_512.png",
+          "bytes": 9997,
+          "sha256": "f8ef55254aeff36beda87b1f51841af89f6da97080282de1aa7cd4665e569cc0",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_10_lightning_mask_2048.png",
+          "bytes": 56978,
+          "sha256": "2c0e2c094775c657a5d79f8ca3f68c18e1443ad0d22a92bce2ed097e341f173a",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          1283,
+          302,
+          1512,
+          408
+        ],
+        "symbolBoxInCellPx": [
+          74,
+          6,
+          165,
+          102
+        ],
+        "sourceMaxSidePx": 96
+      },
+      "legibility": {
+        "verdict": "ok",
+        "thinPct": {
+          "32": 27.6,
+          "48": 18.8,
+          "64": 14.0
+        },
+        "componentsAtSize": {
+          "32": 1,
+          "48": 2,
+          "64": 1
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "raio é motivo genérico; associação fraca com a Opel"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:11_speed_lines",
+      "number": 11,
+      "key": "speed_lines",
+      "namePtBr": "Linhas de velocidade",
+      "nameEn": "Speed lines",
+      "familyPanel": "geometric",
+      "familySuggested": "geometric",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F8F8F7",
+          "maskChannel": "R"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_11_speed_lines.svg",
+          "bytes": 2140,
+          "sha256": "ae32cbd64f46ac104d91de2f00c806cb256b1239c7162f881dcf6773aed92f52"
+        },
+        "png256": {
+          "file": "team_symbol_11_speed_lines_256.png",
+          "bytes": 2401,
+          "sha256": "29a00dcc79619919ba0605afb216d1f59429b1f28a7906772efeb5bdd7160d7b",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_11_speed_lines_512.png",
+          "bytes": 5003,
+          "sha256": "f2e613f2c3ef759e93f135297fdecbfe81d69ea5bf71894c8d27375c0dc06078",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_11_speed_lines_2048.png",
+          "bytes": 31824,
+          "sha256": "d2ea44fdf0caa8e7c47eab9633651d05e6fa1d772c2783adfa569575b04b290e",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_11_speed_lines_mask_256.png",
+          "bytes": 1900,
+          "sha256": "008b4427340fff4a09cf179e70c7be04fe68ea66413702652e7cd8446cf0208e",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_11_speed_lines_mask_512.png",
+          "bytes": 4137,
+          "sha256": "607268a872dbfa47e6a7fcb782dde0a6bd90d23ca7f8717642809e9bdf6cd60f",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_11_speed_lines_mask_2048.png",
+          "bytes": 28333,
+          "sha256": "1fde7656a87251eb7e10a605f7d2e328164c367e94f344d6df026686a0872e34",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          342,
+          421,
+          561,
+          524
+        ],
+        "symbolBoxInCellPx": [
+          51,
+          28,
+          192,
+          77
+        ],
+        "sourceMaxSidePx": 141
+      },
+      "legibility": {
+        "verdict": "atencao",
+        "thinPct": {
+          "32": 48.9,
+          "48": 33.8,
+          "64": 24.6
+        },
+        "componentsAtSize": {
+          "32": 3,
+          "48": 3,
+          "64": 3
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:12_arrow_blade",
+      "number": 12,
+      "key": "arrow_blade",
+      "namePtBr": "Lâmina em flecha",
+      "nameEn": "Arrow blade",
+      "familyPanel": "geometric",
+      "familySuggested": "geometric",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F80605",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#FAFAFA",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_12_arrow_blade.svg",
+          "bytes": 6926,
+          "sha256": "a54850b54fe72098e5d43b2aa792d82c08c849a810baa2c50b429efe1d2c88bf"
+        },
+        "png256": {
+          "file": "team_symbol_12_arrow_blade_256.png",
+          "bytes": 5146,
+          "sha256": "e65e48ccee27741baf9453511cc0c343a3d53c454f94507290aad9c8342ae69b",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_12_arrow_blade_512.png",
+          "bytes": 11060,
+          "sha256": "573cf3027bb50607b95711e1e02598768a38405ae8488430e0bc52f106ed3a82",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_12_arrow_blade_2048.png",
+          "bytes": 58420,
+          "sha256": "6065ec889b5ac12984154f7523b18e4d7e39cfc3d6d12c7748fd22d8ec121424",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_12_arrow_blade_mask_256.png",
+          "bytes": 3536,
+          "sha256": "68eddeb5bd0f605657a1ec1f612f95d4be40b9e48b5aae67da7b2729849f0bd9",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_12_arrow_blade_mask_512.png",
+          "bytes": 7963,
+          "sha256": "dfa735e573922aaaf73147c985579fe31f3ea32f466ca562e0c382c7d280ea47",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_12_arrow_blade_mask_2048.png",
+          "bytes": 48464,
+          "sha256": "5d5c0c8d4d5040ccfa0c049f6cb3a4da1da3de65b2ec3f924daead46e4820708",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          577,
+          421,
+          791,
+          524
+        ],
+        "symbolBoxInCellPx": [
+          39,
+          11,
+          180,
+          90
+        ],
+        "sourceMaxSidePx": 141
+      },
+      "legibility": {
+        "verdict": "atencao",
+        "thinPct": {
+          "32": 51.7,
+          "48": 36.4,
+          "64": 27.5
+        },
+        "componentsAtSize": {
+          "32": 4,
+          "48": 3,
+          "64": 5
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:13_hex_c",
+      "number": 13,
+      "key": "hex_c",
+      "namePtBr": "Hexágono C",
+      "nameEn": "Hex C",
+      "familyPanel": "geometric",
+      "familySuggested": "geometric",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F0EFEF",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#F70201",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_13_hex_c.svg",
+          "bytes": 5367,
+          "sha256": "0574222ad72feb98cdad399ad4e00d0ac16b2de52e95205f74961ad602191a82"
+        },
+        "png256": {
+          "file": "team_symbol_13_hex_c_256.png",
+          "bytes": 6160,
+          "sha256": "552e4e230fd518948248d61921583b6729fd24ec736e3271648a38e4fdc86cda",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_13_hex_c_512.png",
+          "bytes": 13420,
+          "sha256": "087a39fc3ad7d0caa6685d955bd61a02ffae2b4ad60428ecb0464b07f0c82ef3",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_13_hex_c_2048.png",
+          "bytes": 67932,
+          "sha256": "32bac86cc60e172bae93a693223609de36afce7d910ac85ee9f323028dddf37f",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_13_hex_c_mask_256.png",
+          "bytes": 4523,
+          "sha256": "09b976feaac3944773d2f075b38bd1e60a9578e4accb8a9cc3178cc31efc9571",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_13_hex_c_mask_512.png",
+          "bytes": 10604,
+          "sha256": "26953279e7305ff6c115d9680b567bcc15f6431560e9600ed756a10b486da3de",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_13_hex_c_mask_2048.png",
+          "bytes": 56629,
+          "sha256": "8a3187344ed655bed6b743c0a398fa14cbcb56efefa8fa98db86d8b5c9d8b8cf",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          807,
+          421,
+          1025,
+          524
+        ],
+        "symbolBoxInCellPx": [
+          62,
+          10,
+          168,
+          94
+        ],
+        "sourceMaxSidePx": 106
+      },
+      "legibility": {
+        "verdict": "ok",
+        "thinPct": {
+          "32": 30.0,
+          "48": 20.3,
+          "64": 14.9
+        },
+        "componentsAtSize": {
+          "32": 2,
+          "48": 2,
+          "64": 2
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:14_twin_peaks",
+      "number": 14,
+      "key": "twin_peaks",
+      "namePtBr": "Picos gêmeos",
+      "nameEn": "Twin peaks",
+      "familyPanel": "geometric",
+      "familySuggested": "geometric",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#EFEEED",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#0198F6",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_14_twin_peaks.svg",
+          "bytes": 5169,
+          "sha256": "3f3f3e3364c370b8c87e7f183db78cc5f05545063d296caf55fb7a02c69778bd"
+        },
+        "png256": {
+          "file": "team_symbol_14_twin_peaks_256.png",
+          "bytes": 6982,
+          "sha256": "24ecfd14d18f0e1ed1104e1f31f957ce692239d8a852db9930af0ec0db17eb3c",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_14_twin_peaks_512.png",
+          "bytes": 15245,
+          "sha256": "ea09e5fe8a65d27f6a734fe2a4286f7b45c32758aa776cd9aeb43005a9a44bb4",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_14_twin_peaks_2048.png",
+          "bytes": 75145,
+          "sha256": "e9b9639c69600d07694a6a1ab3834d3e71eacecac2f8187f04bae647b50c8e86",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_14_twin_peaks_mask_256.png",
+          "bytes": 4411,
+          "sha256": "1127e776200535ca773900edd2f4bb62c4c480b88b12714d9703eb8d5c5bafcb",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_14_twin_peaks_mask_512.png",
+          "bytes": 10444,
+          "sha256": "69aa3eb02775c02875a04151a68774a71f85c7fc9be7542de1fff968256e2eaf",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_14_twin_peaks_mask_2048.png",
+          "bytes": 61384,
+          "sha256": "b373ab871541b7c2bc1472dcd51628a495793b7fd7947271a6bdb95a58061c40",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          1040,
+          421,
+          1268,
+          524
+        ],
+        "symbolBoxInCellPx": [
+          57,
+          11,
+          179,
+          83
+        ],
+        "sourceMaxSidePx": 122
+      },
+      "legibility": {
+        "verdict": "ok",
+        "thinPct": {
+          "32": 40.4,
+          "48": 27.2,
+          "64": 20.1
+        },
+        "componentsAtSize": {
+          "32": 2,
+          "48": 2,
+          "64": 2
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:15_cube",
+      "number": 15,
+      "key": "cube",
+      "namePtBr": "Cubo",
+      "nameEn": "Cube",
+      "familyPanel": "geometric",
+      "familySuggested": "geometric",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#B9C3CD",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#0081F0",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_15_cube.svg",
+          "bytes": 12119,
+          "sha256": "6e43a51f74faf226b8c771348a5e6e5760bc2a944be82419fd99481bbb7ec1da"
+        },
+        "png256": {
+          "file": "team_symbol_15_cube_256.png",
+          "bytes": 10929,
+          "sha256": "a9a0fd49a583581ad9904e7f0f8c7a52171e6d93f3c6fd277b2d8737abbc8d22",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_15_cube_512.png",
+          "bytes": 23195,
+          "sha256": "7ee12c918ce841a6cf6a76ee005a315a9a02ffc62101f6d08f25a42e876210fe",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_15_cube_2048.png",
+          "bytes": 111563,
+          "sha256": "009b6d828f5cad37c040a5f6dbff4f9cde4983e20ecce4ea71b81236a6e439a9",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_15_cube_mask_256.png",
+          "bytes": 7197,
+          "sha256": "dd421a73ee744c5715628fb77362d5c219907b3184bb180ed4128d5eec45ac37",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_15_cube_mask_512.png",
+          "bytes": 17131,
+          "sha256": "d0009cd2bd534d75eb24def39316feefbf19532662de3a8512f1c1732a34bfc4",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_15_cube_mask_2048.png",
+          "bytes": 87322,
+          "sha256": "495a47afcd4ee2aefcff962768b3eafc48500e601e6de4071f04d3e51fcd82c1",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          1283,
+          421,
+          1512,
+          524
+        ],
+        "symbolBoxInCellPx": [
+          80,
+          7,
+          166,
+          95
+        ],
+        "sourceMaxSidePx": 88
+      },
+      "legibility": {
+        "verdict": "ok",
+        "thinPct": {
+          "32": 32.0,
+          "48": 21.5,
+          "64": 15.9
+        },
+        "componentsAtSize": {
+          "32": 3,
+          "48": 3,
+          "64": 3
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:16_slanted_bars",
+      "number": 16,
+      "key": "slanted_bars",
+      "namePtBr": "Barras inclinadas",
+      "nameEn": "Slanted bars",
+      "familyPanel": "heraldic",
+      "familySuggested": "speed",
+      "familySuggestedStatus": "proposta_nao_adotada",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F4F4F4",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#F30303",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_16_slanted_bars.svg",
+          "bytes": 5873,
+          "sha256": "29027a315197f4ba6aa3a64ba45d70b969fbf00621d31abf5ef59ff16d965480"
+        },
+        "png256": {
+          "file": "team_symbol_16_slanted_bars_256.png",
+          "bytes": 6429,
+          "sha256": "2e42d1eae80cc80fd7e854342b92ecef3ef294382f84f3396e70bc51a0f6d947",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_16_slanted_bars_512.png",
+          "bytes": 13835,
+          "sha256": "eba886a629b6006ea0661fb2d609faa0b42a4d12d3a4dbcc74d65ae8ba6353d6",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_16_slanted_bars_2048.png",
+          "bytes": 69785,
+          "sha256": "3b47082bdd7d9f4dce32ba965c85136d23a9f910ab5713970fb93b98692af905",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_16_slanted_bars_mask_256.png",
+          "bytes": 4454,
+          "sha256": "77dbc4706ca16049fd353068df3a20bb66cce71b270c1d0543eaf59f7c38a690",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_16_slanted_bars_mask_512.png",
+          "bytes": 10933,
+          "sha256": "c9651c255eae95a5ade275c7f44ba980b54608ee11fbef99b370959a7cba51d3",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_16_slanted_bars_mask_2048.png",
+          "bytes": 58194,
+          "sha256": "c6064458fece7cc2bf3cff68154d4ea656a31e9f0d7f9b57ac3a23f221a7bbdf",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          342,
+          537,
+          561,
+          640
+        ],
+        "symbolBoxInCellPx": [
+          59,
+          16,
+          180,
+          92
+        ],
+        "sourceMaxSidePx": 121
+      },
+      "legibility": {
+        "verdict": "ok",
+        "thinPct": {
+          "32": 31.1,
+          "48": 21.1,
+          "64": 15.6
+        },
+        "componentsAtSize": {
+          "32": 3,
+          "48": 3,
+          "64": 3
+        }
+      },
+      "originality": {
+        "similarityRisk": "medio_alto",
+        "note": "barras inclinadas brancas e vermelhas lembram o estilo do logotipo da Fórmula 1 (2018)"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:17_hex_ring",
+      "number": 17,
+      "key": "hex_ring",
+      "namePtBr": "Anel hexagonal",
+      "nameEn": "Hex ring",
+      "familyPanel": "heraldic",
+      "familySuggested": "geometric",
+      "familySuggestedStatus": "proposta_nao_adotada",
+      "colorSlots": [
+        "primary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F4B72F",
+          "maskChannel": "R"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_17_hex_ring.svg",
+          "bytes": 8005,
+          "sha256": "c21fd68b569c30f5ed8fcb7c0b54f34f51e144e66fb3fd3eb465e0a4df5bae9b"
+        },
+        "png256": {
+          "file": "team_symbol_17_hex_ring_256.png",
+          "bytes": 8304,
+          "sha256": "58f28c2e1d7a2926ee349f1d52b493d193ca35247ccb577386672313dd67ee6f",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_17_hex_ring_512.png",
+          "bytes": 17754,
+          "sha256": "00a2d3869e5c97b5fd88b8afa93096d5379f33e0e913feb4b11624809335fbc9",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_17_hex_ring_2048.png",
+          "bytes": 87643,
+          "sha256": "af9ce5ee9120b257cc09a499a8443bfac07713b089218c6dd456051336f9f7ef",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_17_hex_ring_mask_256.png",
+          "bytes": 5240,
+          "sha256": "0cb86d43ca11c4bbecdf655899422130d678a20c0bdcaf599438bc05ed729745",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_17_hex_ring_mask_512.png",
+          "bytes": 13559,
+          "sha256": "090aeec3af122b20c0c1e8f84accd8de794a78904fd8447c4702d346da219eab",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_17_hex_ring_mask_2048.png",
+          "bytes": 70113,
+          "sha256": "a7ee86078ceb059753a5fd6911ae9422f7bf7d41568b1fe1e1bb0b3fecfa71de",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          577,
+          537,
+          791,
+          640
+        ],
+        "symbolBoxInCellPx": [
+          65,
+          10,
+          164,
+          95
+        ],
+        "sourceMaxSidePx": 99
+      },
+      "legibility": {
+        "verdict": "ok",
+        "thinPct": {
+          "32": 35.1,
+          "48": 23.9,
+          "64": 17.8
+        },
+        "componentsAtSize": {
+          "32": 4,
+          "48": 5,
+          "64": 5
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:18_delta_arrow",
+      "number": 18,
+      "key": "delta_arrow",
+      "namePtBr": "Flecha delta",
+      "nameEn": "Delta arrow",
+      "familyPanel": "heraldic",
+      "familySuggested": "geometric",
+      "familySuggestedStatus": "proposta_nao_adotada",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#E9E8E9",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#01ACF8",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_18_delta_arrow.svg",
+          "bytes": 8675,
+          "sha256": "f4b4922895f49c89117fe5bf43b6445a79948eddebdc15c2e9a665ed62bfefc4"
+        },
+        "png256": {
+          "file": "team_symbol_18_delta_arrow_256.png",
+          "bytes": 7908,
+          "sha256": "471d1f62ef40f71df9edba2ac681ab51bd50a671c8469da7080e3d72e0c2c905",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_18_delta_arrow_512.png",
+          "bytes": 16816,
+          "sha256": "bf9352e48f04675bd87a71f22167808c19c9fb100106d43e32e1d418f72bada1",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_18_delta_arrow_2048.png",
+          "bytes": 83835,
+          "sha256": "22d5dd0aaebd10286974cbb3bf04005eb31e2f83280f81980e95f02f40229594",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_18_delta_arrow_mask_256.png",
+          "bytes": 4888,
+          "sha256": "de2302678e0442e0822f9a9df4da41c30612496077e90bccdb0330cac0757877",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_18_delta_arrow_mask_512.png",
+          "bytes": 11977,
+          "sha256": "ca37af9859b97015528c34e0506fbcfa2939e826674f6b2ad7828bb55834dd7d",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_18_delta_arrow_mask_2048.png",
+          "bytes": 68812,
+          "sha256": "4aa005000486dbcf1ee74f5bdc5554d015c5e91b698c925169b9b376c578c3c8",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          807,
+          537,
+          1025,
+          640
+        ],
+        "symbolBoxInCellPx": [
+          58,
+          9,
+          167,
+          94
+        ],
+        "sourceMaxSidePx": 109
+      },
+      "legibility": {
+        "verdict": "ok",
+        "thinPct": {
+          "32": 39.1,
+          "48": 26.8,
+          "64": 20.2
+        },
+        "componentsAtSize": {
+          "32": 3,
+          "48": 7,
+          "64": 3
+        }
+      },
+      "originality": {
+        "similarityRisk": "medio_alto",
+        "note": "a flecha em A sobre chevron lembra o logotipo da Alpine"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:19_checkered_shield",
+      "number": 19,
+      "key": "checkered_shield",
+      "namePtBr": "Escudo quadriculado",
+      "nameEn": "Checkered shield",
+      "familyPanel": "heraldic",
+      "familySuggested": "heraldic",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F10707",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#EDEBEA",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_19_checkered_shield.svg",
+          "bytes": 14013,
+          "sha256": "7523f03221bfe02df2ed63c451cfbca80bab7acf4566169a69c828a658883212"
+        },
+        "png256": {
+          "file": "team_symbol_19_checkered_shield_256.png",
+          "bytes": 14561,
+          "sha256": "29bed7ff989e261550aa7d5412e40516d5f0e184634735bcb4524a05e10938c5",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_19_checkered_shield_512.png",
+          "bytes": 30088,
+          "sha256": "daa3a6b55f1c2a49420f2fb3f4075d87ee5ae75df1f4066e9e6bdeedad00bf3d",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_19_checkered_shield_2048.png",
+          "bytes": 140484,
+          "sha256": "e81bc5c9f7f47117952967c98322122aa2aebec2aa549c161e7c76b804fbfa89",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_19_checkered_shield_mask_256.png",
+          "bytes": 10037,
+          "sha256": "22173074250cfc50351b25b8e946102cea1c2bcebc8eedc4ce862e4677857056",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_19_checkered_shield_mask_512.png",
+          "bytes": 22079,
+          "sha256": "b34abfcfc4f7d4bef111fc06b025507661f8df9f026027c1ccb7f332386af892",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_19_checkered_shield_mask_2048.png",
+          "bytes": 112274,
+          "sha256": "796f41e331d7cc57cca2320e87a3a820dfe7ce0cb1e4eb5cd0907f4eaf1e3c87",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          1040,
+          537,
+          1268,
+          640
+        ],
+        "symbolBoxInCellPx": [
+          76,
+          6,
+          163,
+          99
+        ],
+        "sourceMaxSidePx": 93
+      },
+      "legibility": {
+        "verdict": "ok",
+        "thinPct": {
+          "32": 39.4,
+          "48": 26.7,
+          "64": 19.8
+        },
+        "componentsAtSize": {
+          "32": 4,
+          "48": 3,
+          "64": 3
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:20_winged_star_shield",
+      "number": 20,
+      "key": "winged_star_shield",
+      "namePtBr": "Escudo alado com estrela",
+      "nameEn": "Winged star shield",
+      "familyPanel": "heraldic",
+      "familySuggested": "heraldic",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F5C337",
+          "maskChannel": "R"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_20_winged_star_shield.svg",
+          "bytes": 8587,
+          "sha256": "c75cab5c287524ec6cb3c0e7060e65db77b0d75dc621bff4b189141d8d07b606"
+        },
+        "png256": {
+          "file": "team_symbol_20_winged_star_shield_256.png",
+          "bytes": 6958,
+          "sha256": "c44a8a9360898ffc5759c0b685e7d870e461ef104eef231b7a267d2bebab5e02",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_20_winged_star_shield_512.png",
+          "bytes": 14477,
+          "sha256": "fad6a3f270720750300e74ac9742ebc906e43dc5900f17d191b1b6105fd14919",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_20_winged_star_shield_2048.png",
+          "bytes": 71537,
+          "sha256": "b1b8d1aee1ae6eef1011c6a2a2842b9d0fe50c3cb5b3ba4b4d16234e0c9830d7",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_20_winged_star_shield_mask_256.png",
+          "bytes": 4478,
+          "sha256": "7fe7250aeb7624e52b76ae404b5d569b8832fe48a4cc7966d8697f76d58adf24",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_20_winged_star_shield_mask_512.png",
+          "bytes": 9890,
+          "sha256": "adf599ac70d2c6b9e771ecfb2b891ef42283762c7a17379e7fda838136c56382",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_20_winged_star_shield_mask_2048.png",
+          "bytes": 56686,
+          "sha256": "9e843356e0be038611ef15282d2490552ea3962fb42dfa6e4382bdefa47c3f4a",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          1283,
+          537,
+          1512,
+          640
+        ],
+        "symbolBoxInCellPx": [
+          38,
+          13,
+          201,
+          95
+        ],
+        "sourceMaxSidePx": 163
+      },
+      "legibility": {
+        "verdict": "risco_alto",
+        "thinPct": {
+          "32": 76.8,
+          "48": 53.7,
+          "64": 39.9
+        },
+        "componentsAtSize": {
+          "32": 5,
+          "48": 8,
+          "64": 8
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "escudo alado com estrela é motivo militar e de aviação genérico"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:21_laurel_star",
+      "number": 21,
+      "key": "laurel_star",
+      "namePtBr": "Louros com estrela",
+      "nameEn": "Laurel star",
+      "familyPanel": "technological",
+      "familySuggested": "heraldic",
+      "familySuggestedStatus": "proposta_nao_adotada",
+      "colorSlots": [
+        "primary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F2F2F1",
+          "maskChannel": "R"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_21_laurel_star.svg",
+          "bytes": 15821,
+          "sha256": "7e73c5030f295d8fb43928fb28a8b5be00896a56b82d07f36b42180b8fa7e636"
+        },
+        "png256": {
+          "file": "team_symbol_21_laurel_star_256.png",
+          "bytes": 15152,
+          "sha256": "a54104f03be097d1d3a4fd747e57a0a7d5d4495de72ebac9e902a4826c0ac416",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_21_laurel_star_512.png",
+          "bytes": 32466,
+          "sha256": "740c0bb2ccfe031eb1b4d762b88cd1880334c5bc81bf4413663049df949008fd",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_21_laurel_star_2048.png",
+          "bytes": 152179,
+          "sha256": "4d50921ebbbf9c9ce5ee2af753d2abbd9ed79947fbadfeeba0f81035d4d2c57d",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_21_laurel_star_mask_256.png",
+          "bytes": 9772,
+          "sha256": "b6a671aa6ed366a59368b7d34efa945203c991c2ef8fcc62dbde15b121aa757b",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_21_laurel_star_mask_512.png",
+          "bytes": 22418,
+          "sha256": "7b5d7dee460cdff71d01d3db1e5e5f3937678c03caff181564075028ce66c57b",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_21_laurel_star_mask_2048.png",
+          "bytes": 120031,
+          "sha256": "ba02fe1478532f0d430a662447d985e63d8ea1039c7f94c08f81ce05b67821a2",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          342,
+          652,
+          561,
+          755
+        ],
+        "symbolBoxInCellPx": [
+          64,
+          9,
+          167,
+          91
+        ],
+        "sourceMaxSidePx": 103
+      },
+      "legibility": {
+        "verdict": "risco_alto",
+        "thinPct": {
+          "32": 67.6,
+          "48": 49.0,
+          "64": 37.5
+        },
+        "componentsAtSize": {
+          "32": 11,
+          "48": 13,
+          "64": 14
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:22_crown",
+      "number": 22,
+      "key": "crown",
+      "namePtBr": "Coroa",
+      "nameEn": "Crown",
+      "familyPanel": "technological",
+      "familySuggested": "heraldic",
+      "familySuggestedStatus": "proposta_nao_adotada",
+      "colorSlots": [
+        "primary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F6BD30",
+          "maskChannel": "R"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_22_crown.svg",
+          "bytes": 7554,
+          "sha256": "708077b7c2e8eb3b57e6ca987638529312b19bb68e9352cb98a4d6ce44576a2c"
+        },
+        "png256": {
+          "file": "team_symbol_22_crown_256.png",
+          "bytes": 6865,
+          "sha256": "21244c9394239a795204cd4535d1d188710b040649621bd75c80ccf733ec35fc",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_22_crown_512.png",
+          "bytes": 14935,
+          "sha256": "866c90d1d7f80d49d76ab85fab9d43677d1c55f0b788d9864e32a8ef9e2af188",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_22_crown_2048.png",
+          "bytes": 73207,
+          "sha256": "3a265b6f1bdaf918ae5a6e6d760ead3a6236420e108c9e669cd06206c22864be",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_22_crown_mask_256.png",
+          "bytes": 4335,
+          "sha256": "0ba3f17440d682c8007edd94223d4b240ba9e2e6c55a7c2dc2aa8fae776bbd0f",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_22_crown_mask_512.png",
+          "bytes": 10282,
+          "sha256": "eb1ac23d4cfa2e49bcf60a804375c2dfc2ec826465d492cca330f1abd2af439a",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_22_crown_mask_2048.png",
+          "bytes": 58420,
+          "sha256": "51290d59973e1221baa9acb9ea8a49b98e8810e64f941a4ffb7de3c5bcd2addf",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          577,
+          652,
+          791,
+          755
+        ],
+        "symbolBoxInCellPx": [
+          58,
+          14,
+          173,
+          80
+        ],
+        "sourceMaxSidePx": 115
+      },
+      "legibility": {
+        "verdict": "ok",
+        "thinPct": {
+          "32": 43.2,
+          "48": 28.9,
+          "64": 21.3
+        },
+        "componentsAtSize": {
+          "32": 1,
+          "48": 1,
+          "64": 1
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:23_tower_shield",
+      "number": 23,
+      "key": "tower_shield",
+      "namePtBr": "Escudo torre",
+      "nameEn": "Tower shield",
+      "familyPanel": "technological",
+      "familySuggested": "heraldic",
+      "familySuggestedStatus": "proposta_nao_adotada",
+      "colorSlots": [
+        "primary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#EDEDED",
+          "maskChannel": "R"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_23_tower_shield.svg",
+          "bytes": 3974,
+          "sha256": "0ed4469fd6ddd438669f5feea5cfdbee92b594407f423ca9d47bda103a13fd71"
+        },
+        "png256": {
+          "file": "team_symbol_23_tower_shield_256.png",
+          "bytes": 6866,
+          "sha256": "be509cd6d7b9bde93714ecb6f79071ba367bab94adc85b9708751b3f16347827",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_23_tower_shield_512.png",
+          "bytes": 14891,
+          "sha256": "8b2c114e0510e067d276e722d69affe2f68faa4b0dd69ed67b513378a46bacab",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_23_tower_shield_2048.png",
+          "bytes": 74122,
+          "sha256": "547729f54bfa5ead0b353a332a79983d5526822345d66455cd6027be3316ecb9",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_23_tower_shield_mask_256.png",
+          "bytes": 5169,
+          "sha256": "4b9d0c69705b13fe3ce9f39a59886561f8c3c7e7a309a5af929583748b25c866",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_23_tower_shield_mask_512.png",
+          "bytes": 11775,
+          "sha256": "937b60cc02c036d65dce4de56e2ce1c2861168ed5b44cf8a851aadcbf807d2f3",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_23_tower_shield_mask_2048.png",
+          "bytes": 60857,
+          "sha256": "86b9cd43a9b5776ad13ae6df016e5a321255760244a8877765ba292764c12785",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          807,
+          652,
+          1025,
+          755
+        ],
+        "symbolBoxInCellPx": [
+          78,
+          9,
+          146,
+          94
+        ],
+        "sourceMaxSidePx": 85
+      },
+      "legibility": {
+        "verdict": "ok",
+        "thinPct": {
+          "32": 26.3,
+          "48": 17.7,
+          "64": 12.9
+        },
+        "componentsAtSize": {
+          "32": 1,
+          "48": 1,
+          "64": 1
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:24_dragon",
+      "number": 24,
+      "key": "dragon",
+      "namePtBr": "Dragão",
+      "nameEn": "Dragon",
+      "familyPanel": "technological",
+      "familySuggested": "animals",
+      "familySuggestedStatus": "proposta_nao_adotada",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#EF0506",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#E2E0DF",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_24_dragon.svg",
+          "bytes": 12231,
+          "sha256": "a417d191c94ed0fcc46b9a9088617a3a71dc0bdac9bd090033e036df2ff731c5"
+        },
+        "png256": {
+          "file": "team_symbol_24_dragon_256.png",
+          "bytes": 11970,
+          "sha256": "dbffebae2c5b38d99d58963f781baf622a396934347796ec1f1d5ebacf8571dc",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_24_dragon_512.png",
+          "bytes": 24907,
+          "sha256": "730f16bbf5414c033511b11cefa7d8a12127aa3b732bd919358b0fc8f4c11e83",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_24_dragon_2048.png",
+          "bytes": 117603,
+          "sha256": "44c18516d7aa952af4fed0cf01132ec04bb4299d5083100997fc78cfb2c38493",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_24_dragon_mask_256.png",
+          "bytes": 7868,
+          "sha256": "0e18971f726ecd4b40648b0cc7c4590082d6cdf7fc4e460b072fa6edd9562c05",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_24_dragon_mask_512.png",
+          "bytes": 18007,
+          "sha256": "f3c3bbe5b776c3208c18ed22aa9da728e104243ff1efa1917df80847bfec510c",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_24_dragon_mask_2048.png",
+          "bytes": 93229,
+          "sha256": "fcc3e1c2040199867d105bbd4f42b4a7ce2232d608bb3ad59f369444a5cb193f",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          1040,
+          652,
+          1268,
+          755
+        ],
+        "symbolBoxInCellPx": [
+          66,
+          6,
+          166,
+          97
+        ],
+        "sourceMaxSidePx": 100
+      },
+      "legibility": {
+        "verdict": "ok",
+        "thinPct": {
+          "32": 34.1,
+          "48": 23.2,
+          "64": 17.3
+        },
+        "componentsAtSize": {
+          "32": 2,
+          "48": 3,
+          "64": 4
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:25_gear_wing",
+      "number": 25,
+      "key": "gear_wing",
+      "namePtBr": "Engrenagem alada",
+      "nameEn": "Winged gear",
+      "familyPanel": "technological",
+      "familySuggested": "technological",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F0EFEF",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#01B1F6",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_25_gear_wing.svg",
+          "bytes": 5922,
+          "sha256": "414352770d6ed983a52cbfc73f72508b137d891778fa4274b3b94b6e213a0441"
+        },
+        "png256": {
+          "file": "team_symbol_25_gear_wing_256.png",
+          "bytes": 6593,
+          "sha256": "a2eea672881520b8b01494f9963e04326bb03285fbd412f7c7c77b352159ba1d",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_25_gear_wing_512.png",
+          "bytes": 13748,
+          "sha256": "7332e0d276f931329bfa17accd514fe6f39dcf4d7b0aa6126e91e068f7961c0a",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_25_gear_wing_2048.png",
+          "bytes": 68829,
+          "sha256": "e5c4c6330c542f2914b942c791ad9298f30dba1d90a22b16f2cb4228d6862da0",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_25_gear_wing_mask_256.png",
+          "bytes": 4611,
+          "sha256": "b5219b256625d260038ac821b95606cfc7e6a6cd64ee5d48e0a44b649ba37535",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_25_gear_wing_mask_512.png",
+          "bytes": 10360,
+          "sha256": "4faa55a587456c8d2d6e7d5a80a5ecf9194e18f381508c38c0c33086d3b5a469",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_25_gear_wing_mask_2048.png",
+          "bytes": 56779,
+          "sha256": "e0e98185ce9429618b0065707dba2779a263b695988800d6687574bbe117cf1e",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          1283,
+          652,
+          1512,
+          755
+        ],
+        "symbolBoxInCellPx": [
+          66,
+          10,
+          180,
+          93
+        ],
+        "sourceMaxSidePx": 114
+      },
+      "legibility": {
+        "verdict": "atencao",
+        "thinPct": {
+          "32": 47.7,
+          "48": 32.6,
+          "64": 24.0
+        },
+        "componentsAtSize": {
+          "32": 2,
+          "48": 3,
+          "64": 3
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:26_chip",
+      "number": 26,
+      "key": "chip",
+      "namePtBr": "Chip",
+      "nameEn": "Chip",
+      "familyPanel": "abstract",
+      "familySuggested": "technological",
+      "familySuggestedStatus": "proposta_nao_adotada",
+      "colorSlots": [
+        "primary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#01A4F3",
+          "maskChannel": "R"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_26_chip.svg",
+          "bytes": 4761,
+          "sha256": "745f608a8d8e3f107081c804e31cd63c82970763441720500d0be925929229e3"
+        },
+        "png256": {
+          "file": "team_symbol_26_chip_256.png",
+          "bytes": 6966,
+          "sha256": "c11f53ea5f7a6118584666aa6e15d238f2643efb2b5f58471595b1e3662a52f7",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_26_chip_512.png",
+          "bytes": 14561,
+          "sha256": "c4cfcc37ae8c634a058fa2c81fc32fb16ced08b411c729ee885f20cdc9710148",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_26_chip_2048.png",
+          "bytes": 72943,
+          "sha256": "ea8152aebdf9cc393a3d5915e29328869088dde544e7f81e30c094a70a417a9b",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_26_chip_mask_256.png",
+          "bytes": 5321,
+          "sha256": "56ab767d85c367659e40a5193bb21e76b279271296fd3196cc4a2ff6f0397bf0",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_26_chip_mask_512.png",
+          "bytes": 11419,
+          "sha256": "82dd72a50ecec1764cc184edc88087b045c97bbe241dc083bac15ecf1aac9a92",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_26_chip_mask_2048.png",
+          "bytes": 60312,
+          "sha256": "f002bd29ef7b03f12c8ec9febc872dda0c87c0f722e63062214476881cb0c8b9",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          342,
+          767,
+          561,
+          869
+        ],
+        "symbolBoxInCellPx": [
+          74,
+          12,
+          165,
+          94
+        ],
+        "sourceMaxSidePx": 91
+      },
+      "legibility": {
+        "verdict": "ok",
+        "thinPct": {
+          "32": 43.6,
+          "48": 29.5,
+          "64": 21.3
+        },
+        "componentsAtSize": {
+          "32": 2,
+          "48": 2,
+          "64": 2
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:27_atom",
+      "number": 27,
+      "key": "atom",
+      "namePtBr": "Átomo",
+      "nameEn": "Atom",
+      "familyPanel": "abstract",
+      "familySuggested": "technological",
+      "familySuggestedStatus": "proposta_nao_adotada",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#DCECF2",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#07C1F4",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_27_atom.svg",
+          "bytes": 14897,
+          "sha256": "7eb65525fcbfabaf19867e21548754a3823cf73ea8448b51c365b8acaa4f6346"
+        },
+        "png256": {
+          "file": "team_symbol_27_atom_256.png",
+          "bytes": 13687,
+          "sha256": "6acc8e44cb596cea290c23ffeaf747a141143be870f4daa59ddd89e114c8a3d4",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_27_atom_512.png",
+          "bytes": 28966,
+          "sha256": "2df50d1cb34f7ba29f6af6fbc30e3158a905f380582dac09e237464da39c4058",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_27_atom_2048.png",
+          "bytes": 135026,
+          "sha256": "4f23556baf69cd9a3b4ab7fbf040be60b7c0ae549f4a1ab9cec5e2ebfaa99930",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_27_atom_mask_256.png",
+          "bytes": 8391,
+          "sha256": "f20f796409e46f231f7e9752522d96b7f9c3eb87eab9cc788dec35af6b971762",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_27_atom_mask_512.png",
+          "bytes": 18954,
+          "sha256": "07262231cc2b37facef2521f57066cd70497dd09bcc40b95d8b9a78516f8d1f7",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_27_atom_mask_2048.png",
+          "bytes": 104717,
+          "sha256": "b225f17652b7b0a5d87a1c0382e1e32db762381c087155d62499d0f6c18f455b",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          577,
+          767,
+          791,
+          869
+        ],
+        "symbolBoxInCellPx": [
+          64,
+          7,
+          165,
+          92
+        ],
+        "sourceMaxSidePx": 101
+      },
+      "legibility": {
+        "verdict": "atencao",
+        "thinPct": {
+          "32": 61.8,
+          "48": 43.2,
+          "64": 32.6
+        },
+        "componentsAtSize": {
+          "32": 10,
+          "48": 10,
+          "64": 9
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo_medio",
+        "note": "átomo com órbitas elípticas lembra o logotipo do React e outros ícones de átomo"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:28_hex_cluster",
+      "number": 28,
+      "key": "hex_cluster",
+      "namePtBr": "Colmeia hexagonal",
+      "nameEn": "Hex cluster",
+      "familyPanel": "abstract",
+      "familySuggested": "geometric",
+      "familySuggestedStatus": "proposta_nao_adotada",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#02A3F4",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#F1F3F5",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_28_hex_cluster.svg",
+          "bytes": 13038,
+          "sha256": "b34e99f27992001958666975a5a83e6def578b16000c4dea16feaf5b14d209f1"
+        },
+        "png256": {
+          "file": "team_symbol_28_hex_cluster_256.png",
+          "bytes": 9768,
+          "sha256": "eab1eaa3ec8ec4d1f6be880201ff9f464d2ca28cf38729514ea5c44c7fafa171",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_28_hex_cluster_512.png",
+          "bytes": 20358,
+          "sha256": "8eb4a90faf42543178398219a95bcae85b1cd17d68414fe9b65f25645ea0402a",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_28_hex_cluster_2048.png",
+          "bytes": 98083,
+          "sha256": "2d9d00362d92a2abc3e35f8f7c6d15337bfd8644c97d2835d7831b01ffb0b8a5",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_28_hex_cluster_mask_256.png",
+          "bytes": 6537,
+          "sha256": "b68c2e4ff96577d2f9cca814c6f8dc5b7ca2dd48cf3b98d15ea917561143db3b",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_28_hex_cluster_mask_512.png",
+          "bytes": 15262,
+          "sha256": "ad8804e24eacfa6e3f3aa4d3bf8c5ad1fbeeab9a095fbb2429df849f21432ad6",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_28_hex_cluster_mask_2048.png",
+          "bytes": 80440,
+          "sha256": "88d73a26f4de33e0326c7b7bc0f7d76f6e492250235c1fa3ccdad1258595b491",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          807,
+          767,
+          1025,
+          869
+        ],
+        "symbolBoxInCellPx": [
+          65,
+          6,
+          162,
+          94
+        ],
+        "sourceMaxSidePx": 97
+      },
+      "legibility": {
+        "verdict": "ok",
+        "thinPct": {
+          "32": 39.5,
+          "48": 26.2,
+          "64": 19.3
+        },
+        "componentsAtSize": {
+          "32": 1,
+          "48": 1,
+          "64": 1
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:29_orbit_a",
+      "number": 29,
+      "key": "orbit_a",
+      "namePtBr": "A orbital",
+      "nameEn": "Orbital A",
+      "familyPanel": "abstract",
+      "familySuggested": "abstract",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#01B4F6",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#EFEEEE",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_29_orbit_a.svg",
+          "bytes": 12285,
+          "sha256": "f46d2347b83c145d5c9f87e95ae8620568084d40c226aad6a096eac376766b40"
+        },
+        "png256": {
+          "file": "team_symbol_29_orbit_a_256.png",
+          "bytes": 8507,
+          "sha256": "84a1ce2d6a42c68f186ae0e021cabaf4ce9cc74da8cc4c11264cd67c68c2715e",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_29_orbit_a_512.png",
+          "bytes": 18042,
+          "sha256": "4d0a85452dfc6f7f21ed94974052aa4d594bd2e318fdd3a9f58eba1c44c3124e",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_29_orbit_a_2048.png",
+          "bytes": 87157,
+          "sha256": "6312aeb78a68287075c17f2f542e4bcb3960335bf41bdd347cee3f4d2d4c2d57",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_29_orbit_a_mask_256.png",
+          "bytes": 5431,
+          "sha256": "1f1aece4c2274cc211c3016b43bb411d84e934b94395d1e20cf6f30de8617edf",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_29_orbit_a_mask_512.png",
+          "bytes": 12685,
+          "sha256": "5332b66e29aba02215dc7a0428a67e9c97ca6b353415c65c01892ae73b6ad4b4",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_29_orbit_a_mask_2048.png",
+          "bytes": 70617,
+          "sha256": "f7b8183a2055665a40c4470faadb0293696574fac15974f41649dc240f701d5b",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          1040,
+          767,
+          1268,
+          869
+        ],
+        "symbolBoxInCellPx": [
+          51,
+          11,
+          180,
+          91
+        ],
+        "sourceMaxSidePx": 129
+      },
+      "legibility": {
+        "verdict": "atencao",
+        "thinPct": {
+          "32": 52.5,
+          "48": 36.5,
+          "64": 27.6
+        },
+        "componentsAtSize": {
+          "32": 6,
+          "48": 5,
+          "64": 4
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "motivo genérico; nenhuma semelhança marcante identificada na inspeção visual"
+      },
+      "status": "rascunho"
+    },
+    {
+      "id": "team_symbol:30_wings",
+      "number": 30,
+      "key": "wings",
+      "namePtBr": "Asas",
+      "nameEn": "Wings",
+      "familyPanel": "abstract",
+      "familySuggested": "abstract",
+      "familySuggestedStatus": "igual_ao_painel",
+      "colorSlots": [
+        "primary",
+        "secondary"
+      ],
+      "slots": [
+        {
+          "slot": "primary",
+          "sourceColor": "#F7F8F8",
+          "maskChannel": "R"
+        },
+        {
+          "slot": "secondary",
+          "sourceColor": "#04AFF6",
+          "maskChannel": "G"
+        }
+      ],
+      "files": {
+        "svg": {
+          "file": "team_symbol_30_wings.svg",
+          "bytes": 4411,
+          "sha256": "0e89ca1953bd7e0ffc6b95b17058ffcb53bc62a6573455661da4388dcedca4b6"
+        },
+        "png256": {
+          "file": "team_symbol_30_wings_256.png",
+          "bytes": 5165,
+          "sha256": "a4cd6ffb35b6c7708e458addbd75d9bc4094570568e3d1857582acac49889977",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "png512": {
+          "file": "team_symbol_30_wings_512.png",
+          "bytes": 10829,
+          "sha256": "3ba5659934eb186c5772e30d054a9fb629b63783022e5b74077d7ff3ca6b0ad3",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "png2048": {
+          "file": "team_symbol_30_wings_2048.png",
+          "bytes": 55540,
+          "sha256": "9127117e20714596b0e3d3ca3ab4d450370a34e50bf65eda34b79dfe87ed312e",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        },
+        "mask256": {
+          "file": "team_symbol_30_wings_mask_256.png",
+          "bytes": 3589,
+          "sha256": "026641e415f95a30239b17cee98f5d26ad6ed1951d9bd9f380491858ab1c77c7",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA"
+        },
+        "mask512": {
+          "file": "team_symbol_30_wings_mask_512.png",
+          "bytes": 8261,
+          "sha256": "1f5053ee32cbf2da37ff1369f8ea1dce97db9577be49f5e30c93f7b65c29fade",
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA"
+        },
+        "mask2048": {
+          "file": "team_symbol_30_wings_mask_2048.png",
+          "bytes": 47156,
+          "sha256": "f88a6e774a562390aa793f83cea5af0e63f0bf05766be9e60bf9c48bf11f54be",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA"
+        }
+      },
+      "source": {
+        "cellBoxPx": [
+          1283,
+          767,
+          1512,
+          869
+        ],
+        "symbolBoxInCellPx": [
+          55,
+          26,
+          196,
+          90
+        ],
+        "sourceMaxSidePx": 141
+      },
+      "legibility": {
+        "verdict": "atencao",
+        "thinPct": {
+          "32": 55.4,
+          "48": 38.5,
+          "64": 28.4
+        },
+        "componentsAtSize": {
+          "32": 3,
+          "48": 4,
+          "64": 4
+        }
+      },
+      "originality": {
+        "similarityRisk": "baixo",
+        "note": "asas estilizadas são motivo genérico em marcas automotivas"
+      },
+      "status": "rascunho"
+    }
+  ]
+}

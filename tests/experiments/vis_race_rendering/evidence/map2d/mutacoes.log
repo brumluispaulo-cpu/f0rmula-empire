@@ -1,0 +1,9 @@
+M1 relógio com deriva de 1% => [map2d] FALHA t06_velocidades [map2d] RESULTADO: FALHA 
+M2 um passo por quadro no máximo => [map2d] RESULTADO: SUCESSO 
+M3 PRNG global na simulação => [map2d] FALHA t04_sim_deterministica [map2d] FALHA t05_independencia_quadro [map2d] RESULTADO: FALHA 
+M4 aceita qualquer quantidade de setores => [map2d] FALHA t02_setores_3_e_5 [map2d] RESULTADO: FALHA 
+M5 número sempre branco => [map2d] FALHA t08_contraste [map2d] RESULTADO: FALHA 
+M6 afastamento desligado => [map2d] FALHA t09_sobreposicao [map2d] RESULTADO: FALHA 
+M7 sem limite de 80 km/h no box => [map2d] FALHA t07_paradas_e_setores [map2d] RESULTADO: FALHA 
+M8 mouse emulado não filtrado => [map2d] FALHA t10_zoom_e_deslocamento [map2d] RESULTADO: FALHA 
+M2 (após novo teste) => [map2d] FALHA t06_velocidades [map2d] RESULTADO: FALHA 
