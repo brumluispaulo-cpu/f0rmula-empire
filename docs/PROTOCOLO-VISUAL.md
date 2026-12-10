@@ -1,7 +1,7 @@
 # Protocolo obrigatório de produção visual — Fórmula Empire
 
-## Entrada obrigatória compartilhada — ORG-003
-Antes de qualquer tarefa, ler [AGENTS.md](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/blob/docs/org-003-instrucoes-unificadas/AGENTS.md) e [REGRAS-OBRIGATORIAS.md](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/blob/docs/org-003-instrucoes-unificadas/docs/REGRAS-OBRIGATORIAS.md). Conferir [decisões vigentes ORG-001](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/78) e [controle mestre ORG-002](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/79), diretamente nos arquivos das respectivas branches enquanto não integrados. Verificar main/HEAD e autorização real. Estas instruções estão em revisão, não autorizam nova tarefa ou merge. Preservar restrições específicas abaixo. Em divergência, aplicar decisão expressa comprovada ou bloquear ponto afetado.
+## Entrada — ORG-003
+Seguir a [entrada comum de AGENTS.md](../AGENTS.md#entrada-comum--org-003). Este protocolo contém só exigências da produção visual.
 Revisão 1.0 — 09/12/2026. Aplicável a ChatGPT, Claude Chat, Claude Code, Codex e Grok, em qualquer tarefa de geração, edição, revisão, seleção ou integração de imagens.
 
 ## 1. Consulta obrigatória antes de cada tarefa

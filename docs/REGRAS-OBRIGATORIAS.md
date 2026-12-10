@@ -1,9 +1,10 @@
 # REGRAS-OBRIGATORIAS — ORG-003
-Revisão 1.0 | 09/12/2026 | Proposta operacional para auditoria e integração autorizada.
+Revisão 1.1 | 10/12/2026 | Proposta operacional para auditoria e integração autorizada.
+1.1 (ORG-CORR-001, AUD-ORG-001 #83): M03 referências aos documentos vigentes e registro do conteúdo absorvido (§10); B01 entrada única em AGENTS.md e leitura/registro proporcionais ao risco.
 Aplicável a ChatGPT, Claude Chat, Claude Code, Codex e Grok. Não modifica regras do jogo nem concede autorização de implementação, merge ou build.
 
 ## 1. Entrada única e precedência
-Abrir AGENTS.md e este documento antes de qualquer tarefa, inclusive retomada, auditoria, imagem e resposta de status. Ler efetivamente CONTROLE-MESTRE e DECISOES-VIGENTES, confirmar main remota, PR/HEAD pertinente, última auditoria, dependências e autorização. Até integração dos documentos ORG, usar as referências explícitas em AGENTS.md, não presumir que estão na main. Consultar GDD-CONSOLIDADO, REGISTRO-DE-DECISOES, especificação do módulo e arquivos técnicos pertinentes. GDD-MESTRE conserva histórico. Decisão expressa posterior comprovada prevalece no seu escopo; propostas, exemplos, LABs e planos não são decisões. Se houver contradição não resolvida, bloquear o trecho afetado e informar fontes e pergunta objetiva. Não usar memória do chat como única fonte. Se não houver acesso, declarar e solicitar somente a informação indispensável; não simular consulta. Para auditoria de leitura, não exigir criação de branch ou execução de testes quando não autorizadas.
+Abrir a entrada comum de AGENTS.md e este documento antes de qualquer tarefa. A profundidade da leitura acompanha o risco: resposta de status ou consulta de leitura exige só a fonte que responde à pergunta, com ref/SHA e confirmação no GitHub; documentação, implementação, correção, integração, compilação e produção visual exigem leitura efetiva de DECISOES-VIGENTES, CONTROLE-MESTRE e FILA-DE-TAREFAS pertinentes, main remota, PR/HEAD, última auditoria, dependências e autorização. Até integração dos documentos ORG, ler o arquivo no HEAD do PR indicado em AGENTS.md, sem presumir que estão na main. Consultar GDD-CONSOLIDADO, REGISTRO-DE-DECISOES, especificação do módulo e arquivos técnicos pertinentes. GDD-MESTRE conserva histórico. Decisão expressa posterior comprovada prevalece no seu escopo; propostas, exemplos, LABs e planos não são decisões. Se houver contradição não resolvida, bloquear o trecho afetado e informar fontes e pergunta objetiva. Não usar memória do chat como única fonte. Se não houver acesso, declarar e solicitar somente a informação indispensável; não simular consulta. Para auditoria de leitura, não exigir criação de branch ou execução de testes quando não autorizadas.
 
 ## 2. Destinatários e autoridade
 | Identificador | Agente | Responsabilidade |
@@ -45,9 +46,11 @@ R19 Não duplicar tarefa de outra frente.
 R20 Encerrar após registrar resultado e próxima ação sugerida, sem executá-la.
 
 ## 5. Registro mínimo de entrada (antes de executar)
+Obrigatório integralmente para atos de escrita (documentar, implementar, corrigir, integrar, compilar, produzir arte). Para status e leitura basta: ID, destinatário, fontes lidas com ref/SHA e decisão LIBERADA ou BLOQUEADA.
 ID; destinatário; versão; tipo de ação; autorização (referência, não inventar); main SHA consultado; branch/HEAD existente ou base autorizada; fontes realmente lidas (caminho e ref/SHA); dependências e estado; trabalho existente e risco de duplicação; finalidade; arquivos permitidos/proibidos; aceite; decisão LIBERADA ou BLOQUEADA com motivo. Para tarefas de leitura, branch de escrita e testes podem ser não aplicáveis, com justificativa. Para ChatGPT sem worktree, informar consulta remota em vez de simular checkout.
 
 ## 6. Registro mínimo de saída
+Integral para atos de escrita; para status e leitura, resposta com fontes, SHA, limitações e parada.
 ID/destinatário; ação efetivamente realizada; arquivos e diff; branch/base/SHA/PR e links; testes, comandos, resultados e CI no SHA correto; separar relato de executor, revisão estática, execução independente e teste físico; limitações; pendências; estado comprovado; entrega visual inclui manifesto, link e listagem verificada; declaração de merge/APK (sim/não/não aplicável); handoff e parada. Não afirmar mudança de estado oficial sem registro autorizado. Não registrar segredos. Ações de leitura podem encerrar sem PR se escopo não exige publicação; encaminhar evidência ao coordenador.
 
 ## 7. Continuidade e proteção
@@ -58,3 +61,15 @@ Android exclusivo até jogo completo testado; núcleo independente de plataforma
 
 ## 9. Encaminhamento
 ORG-003 unifica instruções documentais, não cria automação, altera permissões, encerra PRs anteriores ou libera novas tarefas. ORG-004 e ORG-005 exigem autorização própria. As regras aqui são propostas de operacionalização da reorganização solicitada; revisão e integração seguem proteção da main.
+
+## 10. Transição e conteúdo absorvido
+Referências vigentes são caminhos do repositório; links para branches de PRs anteriores deixam de ser fonte após a integração. Os PRs de origem permanecem abertos e preservados até decisão do criador; nenhum fechamento é autorizado por este registro.
+| Origem | Conteúdo único | Destino no ORG-003 | Não absorvido |
+|---|---|---|---|
+| #44 `AGENTS.md` | Consultar DESIGN-001 a 006; PR documental não integrado não é linha de base; dados de mock não viram parâmetros; IDs estáveis e RNG determinístico; seção Grok | AGENTS.md §1 item 2 e §4; GROK.md | "Cinco setores conforme GDD" (superado por ORG-D02/D02a). Alterações do #44 em GDD-CONSOLIDADO e REGISTRO-DE-DECISOES com marca e categorias antigas e cinco setores fixos não entram aqui; compatibilizar no próprio #44 (V020-PLAN §14.3) |
+| #46 `AGENTS.md` | Base integral de AGENTS.md | AGENTS.md | Linha "cinco setores por circuito" (superada por ORG-D02/D02a) |
+| #46 `docs/COORDENACAO-CHATGPT.md` | Manual integral | docs/COORDENACAO-CHATGPT.md | Frase "Fórmula Empire Manager é direção visual aprovada", substituída pela divergência registrada em ORG-001 (ORG-D03) |
+| #47 `GROK.md` | Manual integral, somente leitura por padrão | GROK.md | — |
+| #75 `AGENTS.md`, `CLAUDE.md`, `GROK.md` | Leitura obrigatória do protocolo visual por todos os agentes | Entrada comum de AGENTS.md e entradas de CLAUDE.md e GROK.md | Instrução de ler a branch `docs/protocolo-visual-agentes` |
+| #75 `docs/PROTOCOLO-VISUAL.md` | Protocolo integral | docs/PROTOCOLO-VISUAL.md | Apresentação premium realista como padrão (substituída por ORG-D05/D06); planejamento VIS-06 R01 em 13 pranchas, mantido como histórico e superado por R02 em três pranchas (ORG-D07), pendente de aprovação |
+| main `CLAUDE.md` | REF-001 e instruções permanentes | CLAUDE.md, sem alteração de conteúdo | — |
