@@ -2,7 +2,7 @@
 
 ## Entrada — ORG-003
 Seguir a [entrada comum de AGENTS.md](../AGENTS.md#entrada-comum--org-003). Este protocolo contém só exigências da produção visual.
-Revisão 1.0 — 09/12/2026. Aplicável a ChatGPT, Claude Chat, Claude Code, Codex e Grok, em qualquer tarefa de geração, edição, revisão, seleção ou integração de imagens.
+Revisão 1.1 — 10/12/2026 (COORD-001). Aplicável exclusivamente a ChatGPT, Claude Chat, Claude Code e Codex, em qualquer tarefa de geração, edição, revisão, seleção ou integração de imagens.
 
 ## 1. Consulta obrigatória antes de cada tarefa
 - Abrir este documento na versão vigente; conferir GitHub, GDD, decisões recentes, DESIGN-001/002, ART-010 e especificação ART/PROD/LAB pertinente, inclusive branches e PRs ainda não integrados.
