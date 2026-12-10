@@ -1,4 +1,6 @@
-# GROK.md — instruções permanentes do auditor independente
+# GROK.md — manual histórico do auditor consultivo
+
+> **ARQUIVADO — 10/12/2026 (COORD-001).** O criador retirou definitivamente o Grok da equipe ativa. O conteúdo abaixo é preservado exclusivamente como histórico, não constitui instrução vigente nem autorização para novas atribuições. Não alterar permissões com base neste registro.
 
 ## Entrada — ORG-003
 Seguir a [entrada comum de AGENTS.md](AGENTS.md#entrada-comum--org-003). Tarefa visual: [PROTOCOLO-VISUAL](docs/PROTOCOLO-VISUAL.md). Este manual contém só exigências específicas do auditor.
