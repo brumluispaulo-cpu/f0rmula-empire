@@ -1,7 +1,9 @@
 # CONTROLE-MESTRE — ORG-002
-Revisão 1.1 | 10/12/2026 | Repositório brumluispaulo-cpu/F-rmula-1000-manager
+Revisão 1.2 | 10/12/2026 | Repositório brumluispaulo-cpu/F-rmula-1000-manager
 1.1 (ORG-CORR-001, AUD-ORG-001 #83): M03 fontes vigentes e bloqueios 0.2.0 do plano revisado; M04 trilhas independentes e critérios DEV-010; B01 inventário único com a classe da triagem.
 Snapshot da main: 1cff3aa8c739a1915582a625268d15b18a5e3f9a. Inventário de 58 PRs abertos antes deste PR. Documento operacional para revisão; não autoriza código, merge, build ou nova tarefa.
+
+1.2 (COORD-001): equipe ativa de quatro agentes por decisão expressa do criador em 10/12/2026; Grok retirado definitivamente, histórico preservado.
 
 ## 1. Ponto de entrada e fontes
 Antes de qualquer atribuição, conferir este controle contra main/HEAD/PR/CI atuais no GitHub; este documento é retrato histórico, não estado vivo. Fontes vigentes, por caminho no repositório: [GDD-CONSOLIDADO](GDD-CONSOLIDADO.md), [REGISTRO-DE-DECISOES](REGISTRO-DE-DECISOES.md), [DECISOES-VIGENTES](DECISOES-VIGENTES.md) (ORG-001), [FILA-DE-TAREFAS](FILA-DE-TAREFAS.md) (ORG-005), [AGENTS.md](../AGENTS.md) e [REGRAS-OBRIGATORIAS](REGRAS-OBRIGATORIAS.md) (ORG-003) e a especificação do módulo. Até a integração, esses arquivos ORG estão nos PRs #78, #80 e #82; não fixar leitura em branch de transição. ORG-003 consolida AGENTS/manual de coordenação #46, GROK #47, protocolo visual #75 e AGENTS #44, com o conteúdo absorvido registrado em REGRAS-OBRIGATORIAS §10. Não usar status histórico do PLANO-DE-DESENVOLVIMENTO como estado atual. Se este controle divergir do estado real, registrar divergência e não agir por suposição. Não inferir autorização por PR aberto, disponibilidade de IA ou proposta.
@@ -33,8 +35,9 @@ Retrato de 09/12/2026, sem valor de estado atual. Autorização observada então
 | Claude Chat / FEM-CCH | DEV funcional e interfaces | Reaproveitar plano #60, resolver bloqueios pertinentes | Sem nova atribuição |
 | Claude Code / FEM-CCD | TEC, integração Android, DEV atribuído | DEV-010 após portões #66 | Sem nova atribuição |
 | Codex / FEM-CDX | LABs, cálculos, auditoria e DEV atribuído | Parecer dirigido quando necessário; não repetir #65 | Sem nova atribuição |
-| Grok | Auditor consultivo, leitura por padrão | Revisão dirigida da consolidação se atribuída | Sem nova atribuição |
 | Criador | Regras, prioridades, aceite e autorização | Aprovar ou corrigir registros e liberar próximas etapas | Decisão necessária |
+
+Grok está fora da equipe ativa desde 10/12/2026. Os PRs #47, #50, #51, #54 e #56 permanecem como histórico/evidência, sem novas atribuições. Auditorias independentes ficam com Codex ou ChatGPT, desde que não sejam autores da entrega auditada.
 
 ## 4. Releases e entregas
 | Versão | Estado | Escopo / marco |
@@ -105,7 +108,7 @@ Retrato histórico único dos PRs abertos (58, todos abertos antes da publicaç�
 | [#44](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/44) | DESIGN-001 — Consolidação das aprovações visuais e regras | `docs/design-consolidacao-2026-12-08` | `714815df257ab9f10d6ee5031429b5e80c421331` | P1 | Design e decisões; compatibilizar ORG-001; não integrar versão conflitante |
 | [#45](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/45) | DEV-010 — Verificação de prontidão para o primeiro APK v0.1.0 (documental, não integrar sem autorização) | `docs/dev-010-prontidao` | `e787196e8e50b56edad291206379e3bd7de0e8dd` | SUPERSEDIDO | Prontidão documental histórica; consultar #66 |
 | [#46](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/46) | docs: instruções permanentes do ChatGPT e do Codex | `docs/instrucoes-chatgpt-codex` | `41af7c345c0e62da2cb1b82eb4afcb69f2436329` | SUPERSEDIDO | AGENTS e coordenação; consolidar ORG-003 |
-| [#47](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/47) | docs: instruções permanentes para Grok Free | `docs/grok-auditor-instructions` | `0846d019f1b401685f684b9c8d575185b59e85bd` | SUPERSEDIDO | Instruções Grok completas; consolidar ORG-003 |
+| [#47](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/47) | docs: instruções permanentes para Grok Free | `docs/grok-auditor-instructions` | `0846d019f1b401685f684b9c8d575185b59e85bd` | SUPERSEDIDO | Manual histórico; preservar, sem novas atribuições |
 | [#48](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/48) | docs: decisões aprovadas para DEV-010 | `docs/dev-010-approved-decisions` | `bac2fa0914c79524a27bbd84513aed3599d34a6e` | P0 | Decisões aprovadas; integrar após #43 conforme #66 |
 | [#49](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/49) | DEV-010 — Etapa preparatória do ambiente de compilação Android (documental, não integrar sem autorização) | `docs/dev-010-ambiente` | `c7230caf3d19ada9d9e04f2bf40e6a09472c8aab` | SUPERSEDIDO | Preparação documental; reaproveitar sem repetir |
 | [#50](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/50) | docs: relatório AUD-GROK-001 | `audit/grok-001` | `252920336e14dacf4deafb71f740f1df5237b36f` | EVIDENCIA | Auditoria consultiva; preservar |
