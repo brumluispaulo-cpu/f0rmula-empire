@@ -1,0 +1,9 @@
+test_annual_expenses_and_tv (test_f.StrategyFTests.test_annual_expenses_and_tv) ... ok
+test_full_season_conservation_determinism_and_player_equality (test_f.StrategyFTests.test_full_season_conservation_determinism_and_player_equality) ... ok
+test_isolation (test_f.StrategyFTests.test_isolation) ... ok
+test_sponsorship_integer_math_all_categories (test_f.StrategyFTests.test_sponsorship_integer_math_all_categories) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.394s
+
+OK
