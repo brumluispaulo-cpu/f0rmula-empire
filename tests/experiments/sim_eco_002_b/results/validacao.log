@@ -1,0 +1,6 @@
+OK controle_indexado             537600 registros  sha256 63cac89da098b629053c9b96a21f18b3985edee856efb171d919a519e95c1b0f
+OK reducao_despesas              537600 registros  sha256 430c81d08d1bef76ade02b7c1d00c18126ef16abb7ac663d044c8b0a5a4c0f7e
+6,400 verificações por bloco, 1,075,200 registros.
+OK controle_indexado reproduz receita_indexada publicada: 67,200 registros idênticos
+OK cobrança anual = nível × teto, em 24 parcelas, nos dois braços
+OK condições iniciais, perfis e níveis escolhidos idênticos na temporada 1
