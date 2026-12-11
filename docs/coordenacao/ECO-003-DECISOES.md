@@ -17,6 +17,7 @@
 | **ECO-003-D07** | **11/12/2026** | **Custos percentuais (logística, combustível, marketing e demais rubricas % do teto) sempre sobre o teto normal da categoria × I(t); o teto extra da D01 é só margem de gasto. Para equipe fundada na temporada t (GDD §2: vaga preenchida por equipe nova se necessário), bônus D01, teto extra e capital D05 são multiplicados por I(t)=1,03^(t−1). Mesma regra jogador/IA.** | **[E]** | Resposta do criador: "Aprovo" (11/12/2026 19:01 BRT), aprovando a recomendação P03 |
 | **ECO-003-D08** | **11/12/2026** | **Ativos de abertura: equipes com idade ≥1 (D02) recebem instalações, 60% dos componentes (D03) e pessoal já existentes, sem desembolso no dia 1; instalações no patrimônio pelo custo de construção acumulado, venda pela regra de 60%. Estreantes (idade 0, incluindo o jogador) pagam as instalações mínimas com o próprio caixa no dia 1 (GDD §4: "criação inicial paga instalações escolhidas"; Bronze 1,4 mi × I(t)); D03 também se aplica a elas. Todas começam sem dívidas/empréstimos, almoxarifado vazio e sem contrato de fornecedor de materiais (contratado no início). Mesma regra jogador/IA.** | **[E]** | Resposta do criador: "Aprovado vamos seguir" (11/12/2026 19:04 BRT), aprovando a recomendação P04 |
 | **ECO-003-D09** | **11/12/2026** | **Componentes de abertura (D03) contados por carro: Bronze 8 de 13 disponíveis (5 faltantes), Silver/Gold 9 de 15 (6 faltantes). Lista fixa e igual para todas as equipes: faltam asa dianteira, asa traseira, assoalho, sidepods e cobertura; Silver/Gold também freios. Os demais (chassi, motor, câmbio, suspensões, escape, radiador; ERS e turbo em S/G) já disponíveis. Faltantes comprados (D04) ou fabricados com capacidade e projeto válido. Mesma regra jogador/IA.** | **[E]** | Resposta do criador: "Aprovo a mais transparente" (11/12/2026 19:05 BRT), escolhendo a lista fixa em vez de sorteio |
+| **ECO-003-D10** | **11/12/2026** | **Atributos dos componentes de abertura (substitui a proposta de valores iguais, recusada pelo criador): valores com casas decimais, variando entre equipes, abaixo do topo e equilibrados, aceitando que não seja 100% justo. Físicos entre 92% e 104% da referência da categoria, nunca acima do ponto médio referência–máximo (faixa invertida para atributos em que menor é melhor). Confiabilidade e durabilidade entre 55,0 e 75,0. Complexidade entre 40,0 e 60,0 (proposta não contestada). Precisão: 1 casa nos 0–100; precisão natural da unidade nos físicos. Média dos desvios por equipe entre −1,5% e +1,5%. Dois carros com a mesma versão, variação por unidade até 3% (GDD). Peças novas, sem desgaste, condição 100%. Sorteio por semente; jogador = IA.** | **[E]** | Criador, 11/12/2026 19:08: "os atributos devem ser em números quebrados, mas não devem ser os melhores atributos, de forma balanceada, mas entendo que não vai ser 100% justo para todos"; 19:10: "confiabilidade e durabilidade ser um pouco mais alto entre 55 e 75. Peças sem desgastes novas condição em 100%" |
 
 ### ECO-003-D05 — fundamentação e critérios de teste
 
@@ -56,6 +57,12 @@ Critérios de teste: custo por GP idêntico para estreante e não estreante da m
 ### ECO-003-D09 — custo de referência dos faltantes (2 carros, material médio US$ 15 mil, T1)
 
 Bronze: compra externa ~0,77 mi; fabricação ~0,64 mi. Silver: ~1,94 mi; ~1,50 mi. Gold: ~4,29 mi; ~3,13 mi. Preço externo = 1,5 × fabricação + materiais (GDD §6.4); valores reais variam por atributos e qualidade (P06).
+
+### ECO-003-D10 — efeito esperado
+
+Vida teórica = vida base × (0,5 + durabilidade/100): com durabilidade 55–75, 1,05–1,25 × vida base (antes, com 50, 1,0×). Reduz a frequência de substituição na 1ª temporada. Valores de referência de atributos físicos sem número no GDD serão fixados no catálogo da especificação congelada e apresentados ao criador se houver questão de design.
+
+Critérios de teste: todos os valores dentro das faixas; média de desvios por equipe em [−1,5%, +1,5%]; condição inicial 100; determinismo por semente; nenhuma regra diferente para o jogador.
 
 ## Pendências de registro
 
