@@ -5,7 +5,7 @@
 | Item | Valor |
 | --- | --- |
 | Tarefa | SIM-ECO-002-E, protocolo comum SIM-ECO-002 |
-| Branch | `sim/eco-002-e`, criada a partir de `sim/eco-001` (`1a751dfc0a14b995749fcebf92afc487c6447eac`, PR #87), como 002-A (#88) e 002-B (#89) |
+| Branch | `sim/eco-002-e-cch`, criada a partir de `sim/eco-001` (`1a751dfc0a14b995749fcebf92afc487c6447eac`, PR #87), como 002-A (#88) e 002-B (#89). A branch atribuída, `sim/eco-002-e`, foi ocupada durante a execução pelo PR #91 (FEM-CCD) e não foi tocada (§11) |
 | Simulador | `tests/experiments/sim_eco_001/simulate.py` do PR #87, **sem edição** (SHA-256 `0b17b9d9…6ddd5`, fixado em teste). Variantes aplicadas por [`eco002e.py`](eco002e.py) |
 | Amostra | 128 mundos × 42 equipes (16/14/12) × 24 GPs × 100 temporadas, sementes 530001–530128. 537.600 equipes-temporada por braço |
 | Produção, `main`, merge, APK | Sem alteração e sem execução |
@@ -336,6 +336,22 @@ python eco002e.py eco_002_e --runs 1 --years 100 --first-seed 530001 --output /t
 
 ## 10. Encerramento
 
-- **Arquivos:** `tests/experiments/sim_eco_002_e/` (`eco002e.py`, `test_eco002e.py`, `verify.py`, `analyze_e.py`, `batch.sh`, `reproduzir.sh`, `plan.tsv`, `requirements.txt`, `.gitignore`, `RELATORIO.md` e `results/` com logs, 13 tabelas, 3 gráficos, brutos da E em partes e SHA256SUMS). Mais uma linha no Registro de uso de `docs/REFERENCIAS-EXTERNAS.md`.
+- **Arquivos:** `tests/experiments/sim_eco_002_e/` (`eco002e.py`, `test_eco002e.py`, `verify.py`, `analyze_e.py`, `batch.sh`, `reproduzir.sh`, `plan.tsv`, `requirements.txt`, `.gitignore`, `RELATORIO.md` e `results/` com logs, 13 tabelas, 3 gráficos, brutos da E em partes e SHA256SUMS). Mais uma linha no Registro de uso de `docs/REFERENCIAS-EXTERNAS.md`. Branch `sim/eco-002-e-cch` (§11).
 - **Distinções.** Isto é uma publicação experimental. Não é auditoria, integração, aceite nem validação física.
 - **Próxima ação sugerida** (para decisão do criador ou da coordenação, não iniciada): as três estratégias convergem no mesmo desequilíbrio do Gold. Antes de escolher entre elas, convém decidir sobre um freio ao dominante sustentado no Gold e revisar a definição do perfil ineficiente no simulador comum.
+
+## 11. Execução paralela no PR #91 (FEM-CCD)
+
+Durante esta execução, às 04:43–04:53 UTC, o agente FEM-CCD publicou na branch atribuída `sim/eco-002-e` o PR #91, "SIM-ECO-002-E-R1: reprodução independente da estratégia E". Para não sobrescrever o trabalho de outro agente nem fazer force-push, esta entrega foi publicada em `sim/eco-002-e-cch`. O PR #91 não foi alterado.
+
+As duas execuções usam o mesmo simulador, as mesmas sementes e a mesma técnica de parametrização do patrocínio, mas há uma diferença de parâmetro:
+
+| | Esta entrega (FEM-CCH) | PR #91 (FEM-CCD) |
+| --- | --- | --- |
+| Combustível | **Linear 1,5 / 2,375 / 3,25 / 4,125 / 5%**, como pede a tarefa e como no protocolo da 002-A | Mantido em 1,5 / 2,25 / 3 / 4 / 5% |
+| Controle | `protocolo` (controle da 002-A, combustível linear) | `controle_indexado` (controle da 002-B e 002-C) |
+| Bronze, Δ GPs ano 30 / ano 100 | +8,46 / +9,14 | +8,5 / +8,7 |
+| Gini do patrimônio, ano 100 | 0,641 → 0,545 | 0,642 → 0,542 |
+| Gold, janela 76–100, maior fatia de títulos (mediana) | 0,56 → 0,96 | 0,52 → 0,92 |
+
+As conclusões qualitativas coincidem: ganho forte no Bronze, desconcentração da riqueza e dinastia no Gold dominada pelo perfil ineficiente. A escolha entre as duas publicações, ou a consolidação delas, cabe ao criador ou à coordenação.
