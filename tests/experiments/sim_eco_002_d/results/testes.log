@@ -1,0 +1,55 @@
+== 14 testes originais (../sim_eco_001/test_simulate.py) ==
+test_cap_reservation_and_no_optional_negative_cash (test_simulate.EconomyTests.test_cap_reservation_and_no_optional_negative_cash) ... ok
+test_deliberately_asymmetric_sponsor_schedule (test_simulate.EconomyTests.test_deliberately_asymmetric_sponsor_schedule) ... ok
+test_fixed_nominal_investor_contract_and_exclusion_from_reducer (test_simulate.EconomyTests.test_fixed_nominal_investor_contract_and_exclusion_from_reducer) ... ok
+test_inflation_in_cents_over_a_century (test_simulate.EconomyTests.test_inflation_in_cents_over_a_century) ... ok
+test_interp_and_marketing_preserves_loss_sign (test_simulate.EconomyTests.test_interp_and_marketing_preserves_loss_sign) ... ok
+test_investor_table_and_exact_thresholds (test_simulate.EconomyTests.test_investor_table_and_exact_thresholds) ... ok
+test_ledger_conserves_cash_and_debt_no_rescue_pool (test_simulate.EconomyTests.test_ledger_conserves_cash_and_debt_no_rescue_pool) ... ok
+test_legacy_no_double_operation (test_simulate.EconomyTests.test_legacy_no_double_operation) ... ok
+test_player_ai_same_rules_for_matching_inputs (test_simulate.EconomyTests.test_player_ai_same_rules_for_matching_inputs) ... ok
+test_recovery_does_not_sell_core_facility (test_simulate.EconomyTests.test_recovery_does_not_sell_core_facility) ... ok
+test_replay_unaffected_by_batching (test_simulate.EconomyTests.test_replay_unaffected_by_batching) ... ok
+test_reused_tyres_only_replenish_and_discard_used_sets (test_simulate.EconomyTests.test_reused_tyres_only_replenish_and_discard_used_sets) ... ok
+test_schedule_champions_and_transfers (test_simulate.EconomyTests.test_schedule_champions_and_transfers) ... ok
+test_stable_category_ranking (test_simulate.EconomyTests.test_stable_category_ranking) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 2.004s
+
+OK
+
+== testes da 002-D ==
+test_charges_follow_category_tables (test_eco002d.CategoryCharges.test_charges_follow_category_tables) ... ok
+test_conservation_cap_and_cash (test_eco002d.CategoryCharges.test_conservation_cap_and_cash) ... ok
+test_initial_conditions_unchanged (test_eco002d.CategoryCharges.test_initial_conditions_unchanged) ... ok
+test_investors_first_season (test_eco002d.CategoryCharges.test_investors_first_season) ... ok
+test_public_revenue_unchanged_rules (test_eco002d.CategoryCharges.test_public_revenue_unchanged_rules) ... ok
+test_human_tables (test_eco002d.CategoryTables.test_human_tables) ... ok
+test_investor_values_are_base_times_reduction (test_eco002d.CategoryTables.test_investor_values_are_base_times_reduction) ... ok
+test_simulator_units (test_eco002d.CategoryTables.test_simulator_units) ... ok
+test_cap_reservation_and_no_optional_negative_cash (test_eco002d.CommonUnderD.test_cap_reservation_and_no_optional_negative_cash) ... ok
+test_deliberately_asymmetric_sponsor_schedule (test_eco002d.CommonUnderD.test_deliberately_asymmetric_sponsor_schedule) ... ok
+test_fixed_nominal_investor_contract_and_exclusion_from_reducer (test_eco002d.CommonUnderD.test_fixed_nominal_investor_contract_and_exclusion_from_reducer) ... ok
+test_inflation_in_cents_over_a_century (test_eco002d.CommonUnderD.test_inflation_in_cents_over_a_century) ... ok
+test_interp_and_marketing_preserves_loss_sign (test_eco002d.CommonUnderD.test_interp_and_marketing_preserves_loss_sign) ... ok
+test_investor_table_and_exact_thresholds (test_eco002d.CommonUnderD.test_investor_table_and_exact_thresholds) ... ok
+test_ledger_conserves_cash_and_debt_no_rescue_pool (test_eco002d.CommonUnderD.test_ledger_conserves_cash_and_debt_no_rescue_pool) ... ok
+test_legacy_no_double_operation (test_eco002d.CommonUnderD.test_legacy_no_double_operation) ... ok
+test_player_ai_same_rules_for_matching_inputs (test_eco002d.CommonUnderD.test_player_ai_same_rules_for_matching_inputs) ... ok
+test_recovery_does_not_sell_core_facility (test_eco002d.CommonUnderD.test_recovery_does_not_sell_core_facility) ... ok
+test_replay_unaffected_by_batching (test_eco002d.CommonUnderD.test_replay_unaffected_by_batching) ... ok
+test_reused_tyres_only_replenish_and_discard_used_sets (test_eco002d.CommonUnderD.test_reused_tyres_only_replenish_and_discard_used_sets) ... ok
+test_schedule_champions_and_transfers (test_eco002d.CommonUnderD.test_schedule_champions_and_transfers) ... ok
+test_stable_category_ranking (test_eco002d.CommonUnderD.test_stable_category_ranking) ... ok
+test_control_reproduces_published_sim_eco_001_data (test_eco002d.Determinism.test_control_reproduces_published_sim_eco_001_data) ... ok
+test_player_and_ai_same_rules (test_eco002d.Determinism.test_player_and_ai_same_rules) ... ok
+test_treatment_replay_and_batching (test_eco002d.Determinism.test_treatment_replay_and_batching) ... ok
+test_common_file_untouched_and_only_four_lines_edited (test_eco002d.Isolation.test_common_file_untouched_and_only_four_lines_edited) ... ok
+test_control_module_untouched (test_eco002d.Isolation.test_control_module_untouched) ... ok
+test_identity_core_reproduces_original (test_eco002d.Isolation.test_identity_core_reproduces_original) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 4.825s
+
+OK
