@@ -1,0 +1,23 @@
+indicador,C0,D (#94) principal,D (#94) progressao_categoria,F (#93) estrategia_f,G (#95) G1,G (#95) G2,G (#95) G3,S3,S4
+D:gps_started_mean · todas · ano 100,,10.538,23.031,,,,,,
+D:gps_started_mean · todas · ano 30,,14.993,22.149,,,,,,
+D:gps_started_mean · todas · ano 5,,15.727,18.602,,,,,,
+D:insolvent_pct_mean · todas · ano 100,,53.404,11.031,,,,,,
+D:insolvent_pct_mean · todas · ano 30,,38.635,15.532,,,,,,
+D:insolvent_pct_mean · todas · ano 5,,47.135,31.864,,,,,,
+D:real_cash_mean · todas · ano 100,,30.065,67.588,,,,,,
+D:real_cash_mean · todas · ano 30,,44.172,69.636,,,,,,
+D:real_cash_mean · todas · ano 5,,28.933,35.335,,,,,,
+career_end_acc_pct · Jogador · ano 100,83.594,,,,,,,26.562,20.312
+cash_real · Todas · ano 100,74.665,,,70.888,75.33,63.948,63.891,78.756,81.905
+distinct_champions · Gold · 51–100,7.156,,,4.719,7.281,3.672,3.711,3.0,2.969
+gini_cash · Todas · ano 100,0.694,,,0.562,0.692,0.628,0.628,0.591,0.558
+gini_wealth · Todas · ano 100,0.641,,,0.505,0.64,0.559,0.56,0.547,0.512
+gps_started · Bronze · ano 100,13.945,,,23.102,13.835,21.978,21.863,17.696,20.249
+gps_started · Bronze · ano 30,10.865,,,21.518,11.238,18.068,18.272,16.457,19.15
+hhi · Gold · 51–100,0.247,,,0.515,0.237,0.566,0.562,0.448,0.457
+insolvent_acc_pct · Bronze inicial pequenas · ano 100,100.0,,,100.0,97.656,100.0,99.87,83.203,67.969
+insolvent_acc_pct · Bronze inicial pequenas · ano 5,100.0,,,94.271,94.401,99.609,80.078,75.391,61.589
+reached_gold_pct · Bronze inicial pequenas · ano 100,64.844,,,38.932,63.281,47.396,47.135,62.5,61.068
+top_share_pct · Gold · 51–100,36.609,,,62.281,35.016,68.391,67.094,55.297,56.594
+wealth_real · Todas · ano 100,85.418,,,84.267,85.995,77.044,76.935,90.674,94.82
