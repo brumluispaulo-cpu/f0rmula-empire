@@ -1,0 +1,48 @@
+# SIM-ECO-004 — Comandos de atribuição (Fase 1)
+
+Base: branch `docs/coord-eco-003-decisoes`, commit `bf114c95d178dd2f532bc08fd310695365dc6b40` (PR #98).
+Hashes congelados (SHA-256):
+- `ESPECIFICACAO.md` `55e8507df48b0fc12f2e8f3d4b92f5e2edb28662364855da50df02125afd7536`
+- `catalogo-atributos.json` `d10ae9352de1dcc25470c93b9fc3681debfd426c1787de618d1ca54e0642e014`
+- `catalogo-pistas.json` `55b4200fe7c95cfaf4fd9e1cdba8934828397afe5fccdac9098c229a6baa1a06`
+- `ECO-003-DECISOES.md` `1894703eb16b44a1d84fc66b7ac0df4a0f2470db02ba39e3cd40e1a02288518e`
+
+---
+
+## FEM-CDX — SIM-ECO-004-IMPL — implementação e execução
+**Sessão:** NOVA sessão do Codex.
+
+**Objetivo único:** implementar o modelo da SIM-ECO-004 exatamente como especificado e executar Fase 2 (piloto). Não executar a amostra integral sem autorização do coordenador.
+
+**Fontes obrigatórias (ler integralmente antes de codificar):** `docs/coordenacao/sim-eco-004/ESPECIFICACAO.md`, `catalogo-atributos.json`, `catalogo-pistas.json`, `docs/coordenacao/ECO-003-DECISOES.md` no commit acima; código do #87 (`1a751df`) apenas como referência de estrutura e controle C0. Conferir os hashes; divergência = parar e reportar.
+
+**Escopo permitido:** `tests/experiments/sim_eco_004/` (código, testes próprios, relatório). Branch exclusiva `exp/sim-eco-004-cdx` a partir da main atual. PR em rascunho.
+
+**Escopo proibido:** main, produção, GDD, catálogos oficiais, CI, APK, merge, permissões; alterar parâmetros fora do §9 da especificação; consultar ou copiar trabalho do FEM-CCD; reexecutar o controle C0.
+
+**Entregáveis Fase 1–2:** pacote `model/` com o contrato §7 (funções puras, centavos inteiros); simulador; verificadores (conservação, limites, igualdade jogador/IA, cadeia produtiva, determinismo byte a byte); piloto 2 sementes (530001–530002) × 100 anos × braços A0–A3; relatório do piloto com indicadores D26 e calibrações registradas (valor anterior/novo/motivo/evidência); `requirements.txt` com versões fixas; SHA256SUMS; log de execução.
+
+**Testes obrigatórios:** testes próprios do contrato; os 14 testes originais do #87 aplicáveis (declarar inaplicáveis com motivo); regressão Godot e CI do branch, separando falhas herdadas (7 conhecidas) de novas. Quando a suíte do FEM-CCD (branch `exp/sim-eco-004-ccd-testes`) estiver publicada, o coordenador enviará comando de continuação nesta MESMA sessão para executá-la.
+
+**Aceite da fase:** todos os critérios A da D26 no piloto; determinismo comprovado; nenhum parâmetro alterado sem registro.
+
+**Formato da entrega:** ID, branch, SHA, PR, arquivos, testes executados × resultados (separar executado de alegado), CI, calibrações, limitações, hashes. Encerrar após a entrega.
+
+---
+
+## FEM-CCD — SIM-ECO-004-TESTES — suíte de contrato independente
+**Sessão:** NOVA sessão do Claude Code.
+
+**Objetivo único:** escrever, sem acesso à implementação do FEM-CDX, a suíte de testes de contrato da SIM-ECO-004, cobrindo cada decisão ECO-003-D01..D33 com casos de entrada e saída esperada calculados de forma independente (oráculo próprio na própria suíte, nunca importando o modelo para calcular o esperado).
+
+**Fontes obrigatórias:** as mesmas do FEM-CDX, no mesmo commit; conferir hashes; divergência = parar e reportar.
+
+**Escopo permitido:** `tests/experiments/sim_eco_004_contract/` (pytest), README de execução (`pytest --model-path <pasta>`), matriz decisão → testes. Branch exclusiva `exp/sim-eco-004-ccd-testes` a partir da main atual. PR em rascunho.
+
+**Escopo proibido:** ler, buscar ou importar código da branch `exp/sim-eco-004-cdx` ou de qualquer PR do FEM-CDX; implementar o simulador; main, produção, CI, APK, merge, permissões; instalar o framework CCGS no repositório.
+
+**Requisitos da suíte:** para cada função do §7: casos nominais, fronteiras (ex.: redutor em 25,00% e 25,01%; insolvência dia 29/30/119/120; idade 33/34/35/40; multa 7 e 8+ posições; pneus 6/7/10/11 jogos), arredondamento a centavo, inflação em t = 1, 2, 15; propriedades estatísticas com amostra e tolerância declaradas para funções com RNG (D10, D11, D14); testes de invariantes para os verificadores (conservação, igualdade jogador/IA). Marcar cada teste com o ID da decisão. Funções ausentes no modelo devem falhar com mensagem clara, não ser puladas silenciosamente.
+
+**Revisão complementar (CLAUDE.md, REF-001):** aplicar `code-review` à suíte; registrar no relatório e no "Registro de uso". Se o zip do CCGS não estiver disponível na sessão, registrar a limitação.
+
+**Formato da entrega:** ID, branch, SHA, PR, arquivos, número de testes por decisão, como executar, limitações. Encerrar após a entrega. A auditoria do código do FEM-CDX será uma tarefa POSTERIOR em NOVA sessão.
