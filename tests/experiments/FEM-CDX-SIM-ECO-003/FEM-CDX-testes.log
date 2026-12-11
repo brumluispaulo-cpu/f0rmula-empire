@@ -1,0 +1,13 @@
+test_engineering (test_fem_cdx.Checks.test_engineering) ... ok
+test_equity (test_fem_cdx.Checks.test_equity) ... ok
+test_isolation (test_fem_cdx.Checks.test_isolation) ... ok
+test_partial_academy (test_fem_cdx.Checks.test_partial_academy) ... ok
+test_person (test_fem_cdx.Checks.test_person) ... ok
+test_support (test_fem_cdx.Checks.test_support) ... ok
+test_symmetry (test_fem_cdx.Checks.test_symmetry) ... ok
+test_trade (test_fem_cdx.Checks.test_trade) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.247s
+
+OK

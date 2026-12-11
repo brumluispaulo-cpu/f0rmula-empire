@@ -1278,4 +1278,3 @@ class World:
                     self.gp(gp,month,date+5+8*j)
                     gp+=1
             yield self.close(year*365-1)
-

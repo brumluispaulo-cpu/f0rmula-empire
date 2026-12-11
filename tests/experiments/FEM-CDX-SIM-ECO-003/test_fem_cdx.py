@@ -81,3 +81,44 @@ class Checks(unittest.TestCase):
         w.trade(0,1,100,"sport_hiring","staff_transfer_in")
         assert b.cash.sum()==total and b.flows['staff_transfer_in'][0]==100
         assert ratio(2,25)==1
+    def test_transition(self):
+        w=self.world()
+        next(w.simulate(1))
+        w.access[:]=0
+        w.access[0]=50
+        w.position[0]=4
+        w.level[0]=5
+        w.book.cash[0]=100*M
+        w.late_since[0]=-1
+        before=w.attr.copy()
+        contracts=w.until.copy()
+        ids=w.ids.copy()
+        tech=w.tech.copy()
+        w.transitions()
+        assert w.tier[0]==1 and w.access[0]==0
+        assert np.array_equal(w.ids,ids) and np.array_equal(w.until,contracts)
+        assert np.array_equal(w.attr[:,:2],before[:,:2])
+        assert np.array_equal(w.tech,tech) and w.staff_skill[0]==.8*before[0,2,0]
+    def test_transfer_identity(self):
+        w=self.world()
+        next(w.simulate(1))
+        w.year=2
+        w.until[:,2]=1
+        w.until[0,2]=3
+        w.staff_skill[0]=45
+        w.staff_skill[1]=25
+        w.late_since[1]=-1
+        w.book.cash[1]=100*M
+        w.book.spent[1]=0
+        r=np.ones((w.n,16))
+        r[0,7]=r[1,8]=0
+        prior=(w.ids[0,2],w.age[0,2],w.staff_skill[0],w.limit[0,2,0])
+        w.transfers(w.until<w.year,np.zeros(w.n),np.zeros(w.n),r)
+        assert prior==(w.ids[1,2],w.age[1,2],w.staff_skill[1],w.limit[1,2,0])
+        assert w.ids[0,2]!=w.ids[1,2] and w.until[1,2]>=2
+    def test_investor_thresholds(self):
+        assert reducer(np.array([20,25,30,50,51,100,101,151,201]),100).tolist()==[100,100,90,90,75,75,50,25,10]
+        for s in [3,4]:
+            w=self.world(s)
+            w.initialize_season(1)
+            assert (w.applied_reducer==np.where(w.size==2,90,100)).all()

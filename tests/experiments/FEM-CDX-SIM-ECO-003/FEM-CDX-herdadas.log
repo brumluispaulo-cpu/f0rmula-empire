@@ -1,0 +1,7 @@
+[tests] FAIL test_dev003_t10_scope::test_ui_dependencies_and_purity
+[tests] FAIL test_dev004_t10_scope_export::test_layers_and_dependencies
+[tests] FAIL test_dev006_t08_architecture::test_checker_and_layers
+[tests] FAIL test_dev007_t09_architecture::test_layers_and_new_screens
+[tests] FAIL test_dev008_t05_t07_policy_determinism::test_t07_paths_isolation_and_architecture
+[tests] FAIL test_dev005_t10_r05::test_old_rules_preserved_and_project_clean
+[tests] FAIL test_t02_dependencies::test_project_has_no_violations

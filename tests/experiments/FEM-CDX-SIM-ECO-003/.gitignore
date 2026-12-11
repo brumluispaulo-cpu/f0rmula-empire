@@ -1,0 +1,4 @@
+__pycache__/
+tabelas/FEM-CDX-*-anos.csv.gz
+tabelas/FEM-CDX-*-titulos.csv.gz
+tabelas/FEM-CDX-anos.csv
