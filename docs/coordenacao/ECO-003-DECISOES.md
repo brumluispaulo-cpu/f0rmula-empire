@@ -85,6 +85,22 @@ Vida teórica = vida base × (0,5 + durabilidade/100): com durabilidade 55–75,
 
 Critérios de teste: todos os valores dentro das faixas; média de desvios por equipe em [−1,5%, +1,5%]; condição inicial 100; determinismo por semente; nenhuma regra diferente para o jogador.
 
+## Resoluções do coordenador por fonte (P22, P28 parcial, P30) — sem nova decisão do criador
+
+| Tema | Resolução | Fonte |
+|---|---|---|
+| Treinos | 2 × 35 min (TL1/TL2). A versão 3 × 60 min é ANTERIOR e foi substituída | GDD-MESTRE v0.20, observação final F1000-021 |
+| Acidentes em treinos/classificação | Não simulados; desgaste permanece | REGISTRO 021.23 |
+| Montagem | Prazos individuais da tabela do GDD ±20% por habilidade; regra "4 h fixa" sem fonte rastreável, descartada | GDD §6 |
+| Capacidade de centros/fábrica | Tabela do GDD por nível; "1 projeto/NV e 2 peças/NV" sem fonte rastreável, descartada | GDD §4 |
+| Mecânicos de pit | Equipe de pit sai dos mecânicos da garagem (6/NV); números 12/16/20 sem fonte rastreável, descartados; tempo de pit pelos atributos (D13) | GDD §4/§7; resolve o [D] da D18 |
+| Perfis de IA (Q43/Q44) | Substituídos por ECO-003-D28 | D28 |
+| Alertas 30/90 dias (Q45) | Substituídos por ECO-003-D27 | D27 |
+| Promoção (P22) | Regras do GDD + DESIGN-001 (Top 3, ≥50 pontos de acesso, vaga, instalações mínimas, reserva própria 5/15 mi × I(t)). IA elegível aceita a promoção; jogador escolhe | GDD §2, DESIGN-001 |
+| Escopo do modelo (P30) | SIM-ECO-004 em modo estatístico por corrida para as três categorias, com as fórmulas D31; sem simulação volta a volta; mecanismos validados isoladamente antes da rodada longitudinal; resultados não extrapolados para desempenho Android | GDD §8/§9 |
+
+Pendentes para o criador (P28): quantidade/reaproveitamento de pneus; probabilidade e severidade de acidentes em corrida.
+
 ## Pendências de registro
 
 - A Central de Acompanhamento e o Caderno no Drive não puderam ser editados pelo conector desta sessão (`canEdit=false`). Texto de registro entregue ao criador; não declarar como salvo na planilha até confirmação.
