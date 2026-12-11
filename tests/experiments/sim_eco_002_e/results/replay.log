@@ -1,0 +1,19 @@
+Reexecução integral e independente do braço eco_002_e (128 sementes, 100 temporadas, processo separado):
+86ac0310528c42d95ed02cfb6184ec6e0f281c4a70703d562f5a805159a96c56  /tmp/replay/eco_002_e.csv.gz
+86ac0310528c42d95ed02cfb6184ec6e0f281c4a70703d562f5a805159a96c56  results/raw/eco_002_e.csv.gz
+Resultado: SHA-256 idênticos.
+
+Controle `protocolo` x dados publicados de SIM-ECO-002-A (PR #88, results/raw/protocolo.csv.gz remontado das partes):
+9778e73558006bdb95a686c725c8fa41b10dfc608bb184a469101bb7889a1c62  (ambos)
+Resultado: idêntico bit a bit (537.600 registros).
+
+Controle `controle_indexado` x SIM-ECO-002-B (PR #89):
+  SHA-256 publicado em #89: 63cac89da098b629053c9b96a21f18b3985edee856efb171d919a519e95c1b0f
+  SHA-256 desta execução:   8a069d2ecf58b7fff9f8b0b70fff7d3ea3e8290028c199f9d59c133f36c038c3
+  Comparação com results/horizontes_brutos/controle_indexado.csv.gz de #89 (anos 1/5/10/20/30/50/100, 37.632 registros, 121 colunas):
+  120 colunas idênticas; `cap_pct` (float derivado) difere em 249 registros por no máximo 3,6e-15 (último bit).
+Estratégia B reexecutada com simulate_b.py do PR #89 (para a comparação A/B/E):
+  SHA-256 publicado em #89: 430c81d08d1bef76ade02b7c1d00c18126ef16abb7ac663d044c8b0a5a4c0f7e
+  SHA-256 desta execução:   d7980cb834362678d99ee1ae8d6563ce37279cb9b595fce35a157772bc39aaad
+  Comparação com horizontes_brutos/reducao_despesas.csv.gz de #89: 120 colunas idênticas; `cap_pct` difere no último bit (máx. 3,6e-15).
+  Causa provável: ambiente (#89 registrou Python 3.12.3; aqui Python 3.13.18, NumPy 2.3.5, pandas 2.2.3). Valores monetários e contagens são idênticos.

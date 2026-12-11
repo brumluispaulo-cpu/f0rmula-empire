@@ -1,0 +1,36 @@
+test_common_simulator_unchanged (test_eco002e.Eco002ETests.test_common_simulator_unchanged) ... ok
+test_conservation_cap_and_no_duplicates (test_eco002e.Eco002ETests.test_conservation_cap_and_no_duplicates) ... ok
+test_derived_module_is_pure_parameterisation (test_eco002e.Eco002ETests.test_derived_module_is_pure_parameterisation) ... ok
+test_determinism_and_batching (test_eco002e.Eco002ETests.test_determinism_and_batching) ... ok
+test_marketing_and_fuel_shares_of_cap (test_eco002e.Eco002ETests.test_marketing_and_fuel_shares_of_cap) ... ok
+test_player_ai_same_rules (test_eco002e.Eco002ETests.test_player_ai_same_rules) ... ok
+test_public_revenue_tv_and_constructors (test_eco002e.Eco002ETests.test_public_revenue_tv_and_constructors) ... ok
+test_reference_untouched_after_patching (test_eco002e.Eco002ETests.test_reference_untouched_after_patching) ... ok
+test_sponsor_split_in_season (test_eco002e.Eco002ETests.test_sponsor_split_in_season) ... ok
+test_tables_of_strategy (test_eco002e.Eco002ETests.test_tables_of_strategy) ... ok
+test_year_one_investor_unchanged (test_eco002e.Eco002ETests.test_year_one_investor_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 4.719s
+
+OK
+
+test_cap_reservation_and_no_optional_negative_cash (test_simulate.EconomyTests.test_cap_reservation_and_no_optional_negative_cash) ... ok
+test_deliberately_asymmetric_sponsor_schedule (test_simulate.EconomyTests.test_deliberately_asymmetric_sponsor_schedule) ... ok
+test_fixed_nominal_investor_contract_and_exclusion_from_reducer (test_simulate.EconomyTests.test_fixed_nominal_investor_contract_and_exclusion_from_reducer) ... ok
+test_inflation_in_cents_over_a_century (test_simulate.EconomyTests.test_inflation_in_cents_over_a_century) ... ok
+test_interp_and_marketing_preserves_loss_sign (test_simulate.EconomyTests.test_interp_and_marketing_preserves_loss_sign) ... ok
+test_investor_table_and_exact_thresholds (test_simulate.EconomyTests.test_investor_table_and_exact_thresholds) ... ok
+test_ledger_conserves_cash_and_debt_no_rescue_pool (test_simulate.EconomyTests.test_ledger_conserves_cash_and_debt_no_rescue_pool) ... ok
+test_legacy_no_double_operation (test_simulate.EconomyTests.test_legacy_no_double_operation) ... ok
+test_player_ai_same_rules_for_matching_inputs (test_simulate.EconomyTests.test_player_ai_same_rules_for_matching_inputs) ... ok
+test_recovery_does_not_sell_core_facility (test_simulate.EconomyTests.test_recovery_does_not_sell_core_facility) ... ok
+test_replay_unaffected_by_batching (test_simulate.EconomyTests.test_replay_unaffected_by_batching) ... ok
+test_reused_tyres_only_replenish_and_discard_used_sets (test_simulate.EconomyTests.test_reused_tyres_only_replenish_and_discard_used_sets) ... ok
+test_schedule_champions_and_transfers (test_simulate.EconomyTests.test_schedule_champions_and_transfers) ... ok
+test_stable_category_ranking (test_simulate.EconomyTests.test_stable_category_ranking) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.887s
+
+OK
