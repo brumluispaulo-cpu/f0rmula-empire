@@ -14,6 +14,7 @@
 | ECO-003-D04 | 11/12/2026 | Fornecedor externo: normal 7 dias, expresso 4 dias; adicional expresso B/S/G US$ 5/10/25 mil. | [E] | linha 19 |
 | **ECO-003-D05** | **11/12/2026** | **Capital de giro inicial = 8% do teto normal da categoria, igual para todos os portes: Bronze US$ 2,0 mi; Silver US$ 6,0 mi; Gold US$ 16,0 mi. Substitui (não se soma a) a dotação 20/25/30% por porte do braço S3/G1. O bônus D01 (+US$ 5 mi) permanece separado, só para estreantes Bronze (abertura total 7,0 mi). Lançado como patrimônio/caixa de abertura, não como receita operacional. Mesma regra jogador/IA.** | **[E]** | Resposta do criador nesta sessão: "Vamos seguir com suas orientações" (11/12/2026 18:58 BRT), aprovando a recomendação do coordenador |
 | **ECO-003-D06** | **11/12/2026** | **No primeiro contrato de investidor de cada equipe, o redutor por caixa livre desconsidera o capital de abertura (D05 + bônus D01). A partir da renovação, todo o caixa conta normalmente. Mesma regra jogador/IA.** | **[E]** | Resposta do criador: "Sim, aprovo" (11/12/2026 19:00 BRT), aprovando a recomendação P02 do coordenador |
+| **ECO-003-D07** | **11/12/2026** | **Custos percentuais (logística, combustível, marketing e demais rubricas % do teto) sempre sobre o teto normal da categoria × I(t); o teto extra da D01 é só margem de gasto. Para equipe fundada na temporada t (GDD §2: vaga preenchida por equipe nova se necessário), bônus D01, teto extra e capital D05 são multiplicados por I(t)=1,03^(t−1). Mesma regra jogador/IA.** | **[E]** | Resposta do criador: "Aprovo" (11/12/2026 19:01 BRT), aprovando a recomendação P03 |
 
 ### ECO-003-D05 — fundamentação e critérios de teste
 
@@ -27,7 +28,7 @@ Necessidade de caixa até a primeira corrida, calculada com as fórmulas do SIM-
 
 O porte (pequena/média/grande) altera a necessidade em ~5%; por isso não há diferenciação por porte. Diferenças entre equipes vêm de D02 (idade/infraestrutura).
 
-Pendências derivadas: P02 resolvida por ECO-003-D06. Ainda **não decididas**: P03 (base dos custos percentuais 25 ou 27 mi), P04 (natureza contábil dos ativos de abertura), indexação para equipes fundadas em anos futuros (P27).
+Pendências derivadas: P02 resolvida por ECO-003-D06; P03 por ECO-003-D07. Ainda **não decididas**: P04 (natureza contábil dos ativos de abertura), indexação das demais rubricas, TV e prêmios (P27).
 
 Critérios de teste na rodada experimental:
 1. Caixa inicial = 2,0/6,0/16,0 mi por categoria (+5,0 mi só estreantes Bronze), em centavos inteiros, sem variação por porte.
@@ -43,6 +44,12 @@ Critérios de teste:
 1. No 1º contrato: caixa livre para o redutor = caixa livre − min(caixa livre, D05 + D01 da equipe); estreantes Bronze recebem redutor 100% quando o restante ≤ 25% do teto.
 2. Renovações e novos contratos posteriores usam o caixa livre integral.
 3. Registrar por equipe o redutor aplicado no 1º contrato e o valor desconsiderado.
+
+### ECO-003-D07 — exemplo (temporada 15, I(15)=1,03^14≈1,5126)
+
+Teto normal Bronze 37,82 mi (custos percentuais sobre este valor); estreante Bronze fundada na T15: teto 40,84 mi no 1º ano, bônus 7,56 mi, D05 3,03 mi. Silver D05 9,08 mi; Gold 24,20 mi. Arredondamento a centavo com o arredondamento bancário já usado no simulador, a confirmar na especificação congelada.
+
+Critérios de teste: custo por GP idêntico para estreante e não estreante da mesma categoria, nível e ano; valores de abertura em T>1 = valor base × I(t) em centavos.
 
 ## Pendências de registro
 
