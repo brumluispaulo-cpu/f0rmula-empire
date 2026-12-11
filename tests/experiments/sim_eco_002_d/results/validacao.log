@@ -1,0 +1,13 @@
+OK controle_indexado idêntico ao controle publicado das estratégias B, C e E-R1: sha256 63cac89da098b629053c9b96a21f18b3985edee856efb171d919a519e95c1b0f
+Verificador original (sha256 62ece3c32048…), sem alteração, em controle_indexado:
+OK controle_indexado             537600 registros  sha256 63cac89da098b629053c9b96a21f18b3985edee856efb171d919a519e95c1b0f
+3,200 verificações por bloco, 537,600 registros.
+Verificador original (sha256 62ece3c32048…), sem alteração, em progressao_categoria:
+OK progressao_categoria          537600 registros  sha256 a1a18ac4018374ca5d8ee993d54beffc4ec485c2856ddac1bc85de12b9a3fa93
+3,200 verificações por bloco, 537,600 registros.
+OK controle_indexado reproduz receita_indexada publicada: 67,200 registros idênticos
+OK integridade: 2 × 537.600 registros, chaves únicas, 16/14/12 equipes por categoria em todo mundo-temporada
+OK logística, combustível e marketing pelas tabelas da categoria em todos os registros
+   construtores: 128 registros com diferença de 1 centavo na reconstrução (máx. 1)
+OK TV e construtores com os valores originais, indexados a 3%
+OK condições iniciais idênticas; investidores da temporada 1 = controle × (80, 70, 60)/60 por categoria
