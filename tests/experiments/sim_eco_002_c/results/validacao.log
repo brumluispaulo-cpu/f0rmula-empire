@@ -1,0 +1,11 @@
+OK controle_indexado idêntico ao controle publicado da 002-B: sha256 63cac89da098b629053c9b96a21f18b3985edee856efb171d919a519e95c1b0f
+OK controle_indexado             537600 registros  sha256 63cac89da098b629053c9b96a21f18b3985edee856efb171d919a519e95c1b0f
+OK equilibrio_misto              537600 registros  sha256 b9d884b483cdd3611d72b75d2bc5b8076400db509145087b437e89b0b6491421
+6,400 verificações por bloco, 1,075,200 registros.
+OK controle_indexado reproduz receita_indexada publicada: 67,200 registros idênticos
+OK cobrança anual = nível × teto, em 24 parcelas, nos dois braços
+OK condições iniciais, perfis, níveis escolhidos e redutor idênticos na temporada 1
+OK aporte de investidor na temporada 1 = 7/6 do controle (70% / 60% da base) em 5,376 equipes
+controle_indexado: 37,632 registros nos anos [1, 5, 10, 20, 30, 50, 100]
+OK recorte do controle idêntico ao publicado pela 002-B: 37,632 registros
+equilibrio_misto: 37,632 registros nos anos [1, 5, 10, 20, 30, 50, 100]
