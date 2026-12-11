@@ -1,0 +1,9 @@
+test_control_identical (test_g.TreatmentTest.test_control_identical) ... ok
+test_four_arms (test_g.TreatmentTest.test_four_arms) ... ok
+test_gp_prices (test_g.TreatmentTest.test_gp_prices) ... ok
+test_player_proxy_uses_same_rules (test_g.TreatmentTest.test_player_proxy_uses_same_rules) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.020s
+
+OK
