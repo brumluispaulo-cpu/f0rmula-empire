@@ -1,5 +1,7 @@
 # SIM-ECO-004 — Comandos de atribuição (Fase 1)
 
+**Autorização:** criador, 11/12/2026 20:55 BRT ("Autorizo"): envio dos dois comandos; rodada integral somente após conferência do piloto pelo coordenador.
+
 Base: branch `docs/coord-eco-003-decisoes`, commit `bf114c95d178dd2f532bc08fd310695365dc6b40` (PR #98).
 Hashes congelados (SHA-256):
 - `ESPECIFICACAO.md` `55e8507df48b0fc12f2e8f3d4b92f5e2edb28662364855da50df02125afd7536`
