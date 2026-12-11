@@ -1,0 +1,686 @@
+{
+	"career_defaults": [
+		{
+			"entryCategoryId": "category:f3000",
+			"id": "career_defaults:standard",
+			"initialReputation": 10,
+			"initialSeason": 1,
+			"startDay": 1,
+			"startMonth": 1
+		}
+	],
+	"categories": [
+		{
+			"annualCostCapCents": 2500000000,
+			"carsPerTeam": 2,
+			"entryCategory": true,
+			"gridSize": 16,
+			"id": "category:f3000",
+			"minimumCoreFacilityLevel": 1,
+			"nameEn": "Horizon Formula",
+			"namePtBr": "Fórmula Horizonte",
+			"order": 1,
+			"racesPerSeason": 24,
+			"reserveSlotsPerTeam": 1,
+			"tier": 1,
+			"titularSlotsPerTeam": 2
+		},
+		{
+			"annualCostCapCents": 7500000000,
+			"carsPerTeam": 2,
+			"entryCategory": false,
+			"gridSize": 14,
+			"id": "category:f2000",
+			"minimumCoreFacilityLevel": 2,
+			"nameEn": "Vector Formula",
+			"namePtBr": "Fórmula Vetor",
+			"order": 2,
+			"racesPerSeason": 24,
+			"reserveSlotsPerTeam": 1,
+			"tier": 2,
+			"titularSlotsPerTeam": 2
+		},
+		{
+			"annualCostCapCents": 20000000000,
+			"carsPerTeam": 2,
+			"entryCategory": false,
+			"gridSize": 12,
+			"id": "category:f1000",
+			"minimumCoreFacilityLevel": 3,
+			"nameEn": "Vertex Formula",
+			"namePtBr": "Fórmula Vértice",
+			"order": 3,
+			"racesPerSeason": 24,
+			"reserveSlotsPerTeam": 1,
+			"tier": 3,
+			"titularSlotsPerTeam": 2
+		}
+	],
+	"economy": [
+		{
+			"champion": 400000000,
+			"gp": 7500000,
+			"last": 50000000,
+			"race": [
+				15000000,
+				12000000,
+				10000000,
+				8000000,
+				6500000,
+				5000000,
+				4000000,
+				3000000,
+				2000000,
+				1000000
+			],
+			"sponsor_main": 300000000,
+			"sponsor_other": 60000000,
+			"tv": 200000000
+		},
+		{
+			"champion": 1200000000,
+			"gp": 22500000,
+			"last": 150000000,
+			"race": [
+				45000000,
+				36000000,
+				30000000,
+				24000000,
+				19500000,
+				15000000,
+				12000000,
+				9000000,
+				6000000,
+				3000000
+			],
+			"sponsor_main": 900000000,
+			"sponsor_other": 180000000,
+			"tv": 600000000
+		},
+		{
+			"champion": 3200000000,
+			"gp": 60000000,
+			"last": 400000000,
+			"race": [
+				120000000,
+				96000000,
+				80000000,
+				64000000,
+				52000000,
+				40000000,
+				32000000,
+				24000000,
+				16000000,
+				8000000
+			],
+			"sponsor_main": 2500000000,
+			"sponsor_other": 500000000,
+			"tv": 1600000000
+		}
+	],
+	"facilities": [
+		{
+			"baseBuildCents": 25000000,
+			"baseMonthlyMaintenanceCents": 500000,
+			"id": "facility:headquarters",
+			"mandatoryCore": true,
+			"maxLevel": 10,
+			"nameEn": "Administrative headquarters",
+			"namePtBr": "Sede administrativa",
+			"order": 1
+		},
+		{
+			"baseBuildCents": 65000000,
+			"baseMonthlyMaintenanceCents": 1200000,
+			"id": "facility:factory",
+			"mandatoryCore": true,
+			"maxLevel": 10,
+			"nameEn": "Factory",
+			"namePtBr": "Fábrica",
+			"order": 2
+		},
+		{
+			"baseBuildCents": 35000000,
+			"baseMonthlyMaintenanceCents": 800000,
+			"id": "facility:garage",
+			"mandatoryCore": true,
+			"maxLevel": 10,
+			"nameEn": "Garage",
+			"namePtBr": "Garagem",
+			"order": 3
+		},
+		{
+			"baseBuildCents": 15000000,
+			"baseMonthlyMaintenanceCents": 300000,
+			"id": "facility:warehouse",
+			"mandatoryCore": true,
+			"maxLevel": 5,
+			"nameEn": "Warehouse",
+			"namePtBr": "Almoxarifado",
+			"order": 4
+		},
+		{
+			"baseBuildCents": 120000000,
+			"baseMonthlyMaintenanceCents": 2000000,
+			"id": "facility:wind_tunnel",
+			"mandatoryCore": false,
+			"maxLevel": 10,
+			"nameEn": "Wind tunnel",
+			"namePtBr": "Túnel de vento",
+			"order": 5
+		},
+		{
+			"baseBuildCents": 90000000,
+			"baseMonthlyMaintenanceCents": 1500000,
+			"id": "facility:supercomputer",
+			"mandatoryCore": false,
+			"maxLevel": 10,
+			"nameEn": "Supercomputer",
+			"namePtBr": "Supercomputador",
+			"order": 6
+		},
+		{
+			"baseBuildCents": 20000000,
+			"baseMonthlyMaintenanceCents": 400000,
+			"id": "facility:training_center",
+			"mandatoryCore": false,
+			"maxLevel": 10,
+			"nameEn": "Training center",
+			"namePtBr": "Centro de treinamento",
+			"order": 7
+		},
+		{
+			"baseBuildCents": 35000000,
+			"baseMonthlyMaintenanceCents": 600000,
+			"id": "facility:research_aero",
+			"mandatoryCore": false,
+			"maxLevel": 10,
+			"nameEn": "Research: aerodynamics",
+			"namePtBr": "Pesquisa: aerodinâmica",
+			"order": 8
+		},
+		{
+			"baseBuildCents": 30000000,
+			"baseMonthlyMaintenanceCents": 500000,
+			"id": "facility:research_body",
+			"mandatoryCore": false,
+			"maxLevel": 10,
+			"nameEn": "Research: bodywork",
+			"namePtBr": "Pesquisa: carroceria",
+			"order": 9
+		},
+		{
+			"baseBuildCents": 50000000,
+			"baseMonthlyMaintenanceCents": 800000,
+			"id": "facility:research_power",
+			"mandatoryCore": false,
+			"maxLevel": 10,
+			"nameEn": "Research: power unit",
+			"namePtBr": "Pesquisa: unidade de potência",
+			"order": 10
+		},
+		{
+			"baseBuildCents": 45000000,
+			"baseMonthlyMaintenanceCents": 700000,
+			"id": "facility:research_hybrid",
+			"mandatoryCore": false,
+			"maxLevel": 10,
+			"nameEn": "Research: hybrid systems",
+			"namePtBr": "Pesquisa: sistemas híbridos",
+			"order": 11
+		},
+		{
+			"baseBuildCents": 30000000,
+			"baseMonthlyMaintenanceCents": 500000,
+			"id": "facility:research_transmission",
+			"mandatoryCore": false,
+			"maxLevel": 10,
+			"nameEn": "Research: transmission",
+			"namePtBr": "Pesquisa: transmissão",
+			"order": 12
+		},
+		{
+			"baseBuildCents": 35000000,
+			"baseMonthlyMaintenanceCents": 600000,
+			"id": "facility:research_chassis",
+			"mandatoryCore": false,
+			"maxLevel": 10,
+			"nameEn": "Research: chassis and suspension",
+			"namePtBr": "Pesquisa: chassi e suspensão",
+			"order": 13
+		},
+		{
+			"baseBuildCents": 25000000,
+			"baseMonthlyMaintenanceCents": 400000,
+			"id": "facility:research_auxiliary",
+			"mandatoryCore": false,
+			"maxLevel": 10,
+			"nameEn": "Research: auxiliary systems",
+			"namePtBr": "Pesquisa: sistemas auxiliares",
+			"order": 14
+		}
+	],
+	"facility_levels": [
+		{
+			"buildDays": 15,
+			"id": "facility_level:1",
+			"incrementalBuildPercent": 100,
+			"level": 1
+		},
+		{
+			"buildDays": 20,
+			"id": "facility_level:2",
+			"incrementalBuildPercent": 75,
+			"level": 2
+		},
+		{
+			"buildDays": 25,
+			"id": "facility_level:3",
+			"incrementalBuildPercent": 100,
+			"level": 3
+		},
+		{
+			"buildDays": 30,
+			"id": "facility_level:4",
+			"incrementalBuildPercent": 125,
+			"level": 4
+		},
+		{
+			"buildDays": 40,
+			"id": "facility_level:5",
+			"incrementalBuildPercent": 150,
+			"level": 5
+		},
+		{
+			"buildDays": 50,
+			"id": "facility_level:6",
+			"incrementalBuildPercent": 200,
+			"level": 6
+		},
+		{
+			"buildDays": 60,
+			"id": "facility_level:7",
+			"incrementalBuildPercent": 250,
+			"level": 7
+		},
+		{
+			"buildDays": 75,
+			"id": "facility_level:8",
+			"incrementalBuildPercent": 300,
+			"level": 8
+		},
+		{
+			"buildDays": 90,
+			"id": "facility_level:9",
+			"incrementalBuildPercent": 400,
+			"level": 9
+		},
+		{
+			"buildDays": 120,
+			"id": "facility_level:10",
+			"incrementalBuildPercent": 500,
+			"level": 10
+		}
+	],
+	"fines_lab": [
+		25,
+		20,
+		15,
+		10,
+		5,
+		0,
+		-5,
+		-10,
+		-20,
+		-30,
+		-40,
+		-50
+	],
+	"investor_profiles": [
+		{
+			"categoryReferences": [
+				{
+					"capitalCents": 1000000000,
+					"categoryId": "category:f3000",
+					"targetConstructorsPosition": 12
+				},
+				{
+					"capitalCents": 3000000000,
+					"categoryId": "category:f2000",
+					"targetConstructorsPosition": 11
+				},
+				{
+					"capitalCents": 8000000000,
+					"categoryId": "category:f1000",
+					"targetConstructorsPosition": 9
+				}
+			],
+			"id": "investor_profile:conservative",
+			"nameEn": "Conservative",
+			"namePtBr": "Conservador",
+			"order": 1
+		},
+		{
+			"categoryReferences": [
+				{
+					"capitalCents": 1500000000,
+					"categoryId": "category:f3000",
+					"targetConstructorsPosition": 9
+				},
+				{
+					"capitalCents": 4500000000,
+					"categoryId": "category:f2000",
+					"targetConstructorsPosition": 8
+				},
+				{
+					"capitalCents": 12000000000,
+					"categoryId": "category:f1000",
+					"targetConstructorsPosition": 7
+				}
+			],
+			"id": "investor_profile:moderate",
+			"nameEn": "Moderate",
+			"namePtBr": "Moderado",
+			"order": 2
+		},
+		{
+			"categoryReferences": [
+				{
+					"capitalCents": 2000000000,
+					"categoryId": "category:f3000",
+					"targetConstructorsPosition": 6
+				},
+				{
+					"capitalCents": 6000000000,
+					"categoryId": "category:f2000",
+					"targetConstructorsPosition": 5
+				},
+				{
+					"capitalCents": 16000000000,
+					"categoryId": "category:f1000",
+					"targetConstructorsPosition": 5
+				}
+			],
+			"id": "investor_profile:competitive",
+			"nameEn": "Competitive",
+			"namePtBr": "Competitivo",
+			"order": 3
+		},
+		{
+			"categoryReferences": [
+				{
+					"capitalCents": 2500000000,
+					"categoryId": "category:f3000",
+					"targetConstructorsPosition": 3
+				},
+				{
+					"capitalCents": 7500000000,
+					"categoryId": "category:f2000",
+					"targetConstructorsPosition": 3
+				},
+				{
+					"capitalCents": 20000000000,
+					"categoryId": "category:f1000",
+					"targetConstructorsPosition": 2
+				}
+			],
+			"id": "investor_profile:ambitious",
+			"nameEn": "Ambitious",
+			"namePtBr": "Ambicioso",
+			"order": 4
+		},
+		{
+			"categoryReferences": [
+				{
+					"capitalCents": 3000000000,
+					"categoryId": "category:f3000",
+					"targetConstructorsPosition": 1
+				},
+				{
+					"capitalCents": 9000000000,
+					"categoryId": "category:f2000",
+					"targetConstructorsPosition": 1
+				},
+				{
+					"capitalCents": 24000000000,
+					"categoryId": "category:f1000",
+					"targetConstructorsPosition": 1
+				}
+			],
+			"id": "investor_profile:elite",
+			"nameEn": "Elite",
+			"namePtBr": "Elite",
+			"order": 5
+		}
+	],
+	"investors": [
+		{
+			"id": "investor:arvenor",
+			"initialOfferProfileId": "investor_profile:conservative",
+			"nameEn": "Arvenor Capital",
+			"namePtBr": "Arvenor Capital",
+			"order": 1
+		},
+		{
+			"id": "investor:velmora",
+			"initialOfferProfileId": "investor_profile:moderate",
+			"nameEn": "Velmora Participações",
+			"namePtBr": "Velmora Participações",
+			"order": 2
+		},
+		{
+			"id": "investor:torvian",
+			"initialOfferProfileId": "investor_profile:competitive",
+			"nameEn": "Torvian Ventures",
+			"namePtBr": "Torvian Ventures",
+			"order": 3
+		},
+		{
+			"id": "investor:naverix",
+			"initialOfferProfileId": "investor_profile:ambitious",
+			"nameEn": "Naverix Investimentos",
+			"namePtBr": "Naverix Investimentos",
+			"order": 4
+		},
+		{
+			"id": "investor:orvantis",
+			"initialOfferProfileId": "investor_profile:elite",
+			"nameEn": "Orvantis Capital",
+			"namePtBr": "Orvantis Capital",
+			"order": 5
+		},
+		{
+			"id": "investor:selvarin",
+			"initialOfferProfileId": null,
+			"nameEn": "Selvarin Capital",
+			"namePtBr": "Selvarin Capital",
+			"order": 6
+		},
+		{
+			"id": "investor:merovex",
+			"initialOfferProfileId": null,
+			"nameEn": "Merovex Partners",
+			"namePtBr": "Merovex Partners",
+			"order": 7
+		},
+		{
+			"id": "investor:caldorin",
+			"initialOfferProfileId": null,
+			"nameEn": "Caldorin Investimentos",
+			"namePtBr": "Caldorin Investimentos",
+			"order": 8
+		},
+		{
+			"id": "investor:bravelyn",
+			"initialOfferProfileId": null,
+			"nameEn": "Bravelyn Holdings",
+			"namePtBr": "Bravelyn Holdings",
+			"order": 9
+		},
+		{
+			"id": "investor:alveriq",
+			"initialOfferProfileId": null,
+			"nameEn": "Alveriq Ventures",
+			"namePtBr": "Alveriq Ventures",
+			"order": 10
+		},
+		{
+			"id": "investor:novarven",
+			"initialOfferProfileId": null,
+			"nameEn": "Novarven Partners",
+			"namePtBr": "Novarven Partners",
+			"order": 11
+		},
+		{
+			"id": "investor:quintorel",
+			"initialOfferProfileId": null,
+			"nameEn": "Quintorel Capital",
+			"namePtBr": "Quintorel Capital",
+			"order": 12
+		},
+		{
+			"id": "investor:dravessa",
+			"initialOfferProfileId": null,
+			"nameEn": "Dravessa Participações",
+			"namePtBr": "Dravessa Participações",
+			"order": 13
+		},
+		{
+			"id": "investor:veridorn",
+			"initialOfferProfileId": null,
+			"nameEn": "Veridorn Investments",
+			"namePtBr": "Veridorn Investments",
+			"order": 14
+		},
+		{
+			"id": "investor:lorvatek",
+			"initialOfferProfileId": null,
+			"nameEn": "Lorvatek Holdings",
+			"namePtBr": "Lorvatek Holdings",
+			"order": 15
+		}
+	],
+	"loan_payments": {
+		"12": 88848788311,
+		"24": 47073471753,
+		"36": 33214309236
+	},
+	"profiles": {
+		"agressiva": {
+			"actions": [
+				"projeto",
+				"pesquisa",
+				"fabrica",
+				"academia",
+				"jovem"
+			],
+			"reserve_months": 1,
+			"salary_pct": 130,
+			"years": 2
+		},
+		"comercial": {
+			"actions": [
+				"pesquisa",
+				"academia",
+				"fabrica",
+				"projeto",
+				"jovem"
+			],
+			"reserve_months": 4,
+			"salary_pct": 120,
+			"years": 2
+		},
+		"conservadora": {
+			"actions": [
+				"fabrica",
+				"pesquisa",
+				"projeto",
+				"academia",
+				"jovem"
+			],
+			"reserve_months": 5,
+			"salary_pct": 100,
+			"years": 1
+		},
+		"equilibrada": {
+			"actions": [
+				"jovem",
+				"pesquisa",
+				"academia",
+				"fabrica",
+				"projeto"
+			],
+			"reserve_months": 3,
+			"salary_pct": 110,
+			"years": 2
+		},
+		"formadora": {
+			"actions": [
+				"jovem",
+				"academia",
+				"pesquisa",
+				"projeto",
+				"fabrica"
+			],
+			"reserve_months": 3,
+			"salary_pct": 105,
+			"years": 3
+		},
+		"inovadora": {
+			"actions": [
+				"pesquisa",
+				"projeto",
+				"fabrica",
+				"academia",
+				"jovem"
+			],
+			"reserve_months": 2,
+			"salary_pct": 115,
+			"years": 2
+		}
+	},
+	"wages": [
+		[
+			250000,
+			425000,
+			600000,
+			900000,
+			1200000
+		],
+		[
+			250000,
+			425000,
+			600000,
+			900000,
+			1200000
+		],
+		[
+			500000,
+			850000,
+			1200000,
+			2100000,
+			3000000
+		],
+		[
+			200000,
+			300000,
+			400000,
+			600000,
+			800000
+		],
+		[
+			300000,
+			500000,
+			700000,
+			1100000,
+			1500000
+		],
+		[
+			400000,
+			700000,
+			1000000,
+			1750000,
+			2500000
+		]
+	]
+}

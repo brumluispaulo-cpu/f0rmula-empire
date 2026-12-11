@@ -1,0 +1,16 @@
+:root { color-scheme: light; }
+body { background: #fbfaf7; color: #202930; font: 16px/1.65 system-ui,sans-serif; max-width: 72rem; margin: 2.5rem auto; padding: 0 1.4rem 3rem; }
+h1 { color: #17374a; line-height: 1.15; letter-spacing: -.03em; max-width: 52rem; }
+h2 { color: #17374a; border-top: 1px solid #d2d8da; padding-top: 1.4rem; margin-top: 2.3rem; line-height: 1.28; }
+h3 { color: #263f4b; }
+p, li { max-width: 76ch; }
+a { color: #125b77; }
+table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1.25rem 0; width: 100%; font-size: .86rem; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid #e1e4e4; padding: .38rem .65rem; white-space: nowrap; text-align: left; }
+thead { background: #e9eeee; }
+tbody tr:nth-child(even) { background: #f3f4f2; }
+figure { margin: 1.8rem 0; }
+figcaption { font-size: .9rem; color: #455962; }
+img { width: 100%; height: auto; }
+code { font-size: .9em; }
+@media print { body { background: #fff; } h2 { break-after: avoid; } table { display: table; } th, td { white-space: normal; } figure { break-inside: avoid; } }
