@@ -16,6 +16,7 @@
 | **ECO-003-D06** | **11/12/2026** | **No primeiro contrato de investidor de cada equipe, o redutor por caixa livre desconsidera o capital de abertura (D05 + bônus D01). A partir da renovação, todo o caixa conta normalmente. Mesma regra jogador/IA.** | **[E]** | Resposta do criador: "Sim, aprovo" (11/12/2026 19:00 BRT), aprovando a recomendação P02 do coordenador |
 | **ECO-003-D07** | **11/12/2026** | **Custos percentuais (logística, combustível, marketing e demais rubricas % do teto) sempre sobre o teto normal da categoria × I(t); o teto extra da D01 é só margem de gasto. Para equipe fundada na temporada t (GDD §2: vaga preenchida por equipe nova se necessário), bônus D01, teto extra e capital D05 são multiplicados por I(t)=1,03^(t−1). Mesma regra jogador/IA.** | **[E]** | Resposta do criador: "Aprovo" (11/12/2026 19:01 BRT), aprovando a recomendação P03 |
 | **ECO-003-D08** | **11/12/2026** | **Ativos de abertura: equipes com idade ≥1 (D02) recebem instalações, 60% dos componentes (D03) e pessoal já existentes, sem desembolso no dia 1; instalações no patrimônio pelo custo de construção acumulado, venda pela regra de 60%. Estreantes (idade 0, incluindo o jogador) pagam as instalações mínimas com o próprio caixa no dia 1 (GDD §4: "criação inicial paga instalações escolhidas"; Bronze 1,4 mi × I(t)); D03 também se aplica a elas. Todas começam sem dívidas/empréstimos, almoxarifado vazio e sem contrato de fornecedor de materiais (contratado no início). Mesma regra jogador/IA.** | **[E]** | Resposta do criador: "Aprovado vamos seguir" (11/12/2026 19:04 BRT), aprovando a recomendação P04 |
+| **ECO-003-D09** | **11/12/2026** | **Componentes de abertura (D03) contados por carro: Bronze 8 de 13 disponíveis (5 faltantes), Silver/Gold 9 de 15 (6 faltantes). Lista fixa e igual para todas as equipes: faltam asa dianteira, asa traseira, assoalho, sidepods e cobertura; Silver/Gold também freios. Os demais (chassi, motor, câmbio, suspensões, escape, radiador; ERS e turbo em S/G) já disponíveis. Faltantes comprados (D04) ou fabricados com capacidade e projeto válido. Mesma regra jogador/IA.** | **[E]** | Resposta do criador: "Aprovo a mais transparente" (11/12/2026 19:05 BRT), escolhendo a lista fixa em vez de sorteio |
 
 ### ECO-003-D05 — fundamentação e critérios de teste
 
@@ -29,7 +30,7 @@ Necessidade de caixa até a primeira corrida, calculada com as fórmulas do SIM-
 
 O porte (pequena/média/grande) altera a necessidade em ~5%; por isso não há diferenciação por porte. Diferenças entre equipes vêm de D02 (idade/infraestrutura).
 
-Pendências derivadas: P02 resolvida por ECO-003-D06; P03 por ECO-003-D07; P04 por ECO-003-D08. Ainda **não decididas**: indexação das demais rubricas, TV e prêmios (P27).
+Pendências derivadas: P02 resolvida por ECO-003-D06; P03 por ECO-003-D07; P04 por ECO-003-D08; P05 por ECO-003-D09. Ainda **não decididas**: indexação das demais rubricas, TV e prêmios (P27).
 
 Critérios de teste na rodada experimental:
 1. Caixa inicial = 2,0/6,0/16,0 mi por categoria (+5,0 mi só estreantes Bronze), em centavos inteiros, sem variação por porte.
@@ -51,6 +52,10 @@ Critérios de teste:
 Teto normal Bronze 37,82 mi (custos percentuais sobre este valor); estreante Bronze fundada na T15: teto 40,84 mi no 1º ano, bônus 7,56 mi, D05 3,03 mi. Silver D05 9,08 mi; Gold 24,20 mi. Arredondamento a centavo com o arredondamento bancário já usado no simulador, a confirmar na especificação congelada.
 
 Critérios de teste: custo por GP idêntico para estreante e não estreante da mesma categoria, nível e ano; valores de abertura em T>1 = valor base × I(t) em centavos.
+
+### ECO-003-D09 — custo de referência dos faltantes (2 carros, material médio US$ 15 mil, T1)
+
+Bronze: compra externa ~0,77 mi; fabricação ~0,64 mi. Silver: ~1,94 mi; ~1,50 mi. Gold: ~4,29 mi; ~3,13 mi. Preço externo = 1,5 × fabricação + materiais (GDD §6.4); valores reais variam por atributos e qualidade (P06).
 
 ## Pendências de registro
 
