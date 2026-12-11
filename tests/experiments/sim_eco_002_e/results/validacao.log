@@ -1,0 +1,15 @@
+OK controle_indexado idêntico ao controle publicado das estratégias B e C: sha256 63cac89da098b629053c9b96a21f18b3985edee856efb171d919a519e95c1b0f
+Verificador original (sha256 62ece3c32048…), sem alteração, no controle:
+OK controle_indexado             537600 registros  sha256 63cac89da098b629053c9b96a21f18b3985edee856efb171d919a519e95c1b0f
+3,200 verificações por bloco, 537,600 registros.
+Verificador original no braço E, com a TV de referência trocada por +50% (única linha alterada):
+OK patrocinio_publico            537600 registros  sha256 a17ee60825439b402c46164f4b78f204ca18cf6d41f4f5f0fb7a96a52354a320
+3,200 verificações por bloco, 537,600 registros.
+OK controle_indexado reproduz receita_indexada publicada: 67,200 registros idênticos
+OK TV = 1,5 × referência e construtores = 1,25 × referência, indexados, em todos os registros
+OK marketing 5-25% do teto; logística e combustível com os preços originais
+OK condições iniciais, perfis, níveis e investidores (60%, mesmo redutor) idênticos na temporada 1
+OK assinatura do patrocínio na temporada 1 = 1.600000 × controle (40% / 25% do mesmo contrato)
+controle_indexado: 37,632 registros nos anos [1, 5, 10, 20, 30, 50, 100]
+OK recorte do controle idêntico ao publicado pela 002-B e 002-C: 37,632 registros
+patrocinio_publico: 37,632 registros nos anos [1, 5, 10, 20, 30, 50, 100]
