@@ -15,6 +15,7 @@
 | **ECO-003-D05** | **11/12/2026** | **Capital de giro inicial = 8% do teto normal da categoria, igual para todos os portes: Bronze US$ 2,0 mi; Silver US$ 6,0 mi; Gold US$ 16,0 mi. Substitui (não se soma a) a dotação 20/25/30% por porte do braço S3/G1. O bônus D01 (+US$ 5 mi) permanece separado, só para estreantes Bronze (abertura total 7,0 mi). Lançado como patrimônio/caixa de abertura, não como receita operacional. Mesma regra jogador/IA.** | **[E]** | Resposta do criador nesta sessão: "Vamos seguir com suas orientações" (11/12/2026 18:58 BRT), aprovando a recomendação do coordenador |
 | **ECO-003-D06** | **11/12/2026** | **No primeiro contrato de investidor de cada equipe, o redutor por caixa livre desconsidera o capital de abertura (D05 + bônus D01). A partir da renovação, todo o caixa conta normalmente. Mesma regra jogador/IA.** | **[E]** | Resposta do criador: "Sim, aprovo" (11/12/2026 19:00 BRT), aprovando a recomendação P02 do coordenador |
 | **ECO-003-D07** | **11/12/2026** | **Custos percentuais (logística, combustível, marketing e demais rubricas % do teto) sempre sobre o teto normal da categoria × I(t); o teto extra da D01 é só margem de gasto. Para equipe fundada na temporada t (GDD §2: vaga preenchida por equipe nova se necessário), bônus D01, teto extra e capital D05 são multiplicados por I(t)=1,03^(t−1). Mesma regra jogador/IA.** | **[E]** | Resposta do criador: "Aprovo" (11/12/2026 19:01 BRT), aprovando a recomendação P03 |
+| **ECO-003-D08** | **11/12/2026** | **Ativos de abertura: equipes com idade ≥1 (D02) recebem instalações, 60% dos componentes (D03) e pessoal já existentes, sem desembolso no dia 1; instalações no patrimônio pelo custo de construção acumulado, venda pela regra de 60%. Estreantes (idade 0, incluindo o jogador) pagam as instalações mínimas com o próprio caixa no dia 1 (GDD §4: "criação inicial paga instalações escolhidas"; Bronze 1,4 mi × I(t)); D03 também se aplica a elas. Todas começam sem dívidas/empréstimos, almoxarifado vazio e sem contrato de fornecedor de materiais (contratado no início). Mesma regra jogador/IA.** | **[E]** | Resposta do criador: "Aprovado vamos seguir" (11/12/2026 19:04 BRT), aprovando a recomendação P04 |
 
 ### ECO-003-D05 — fundamentação e critérios de teste
 
@@ -28,7 +29,7 @@ Necessidade de caixa até a primeira corrida, calculada com as fórmulas do SIM-
 
 O porte (pequena/média/grande) altera a necessidade em ~5%; por isso não há diferenciação por porte. Diferenças entre equipes vêm de D02 (idade/infraestrutura).
 
-Pendências derivadas: P02 resolvida por ECO-003-D06; P03 por ECO-003-D07. Ainda **não decididas**: P04 (natureza contábil dos ativos de abertura), indexação das demais rubricas, TV e prêmios (P27).
+Pendências derivadas: P02 resolvida por ECO-003-D06; P03 por ECO-003-D07; P04 por ECO-003-D08. Ainda **não decididas**: indexação das demais rubricas, TV e prêmios (P27).
 
 Critérios de teste na rodada experimental:
 1. Caixa inicial = 2,0/6,0/16,0 mi por categoria (+5,0 mi só estreantes Bronze), em centavos inteiros, sem variação por porte.
