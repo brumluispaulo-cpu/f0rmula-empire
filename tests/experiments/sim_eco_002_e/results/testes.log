@@ -1,0 +1,59 @@
+# SIM-ECO-002-E — testes (2026-12-11T04:43Z, Python 3.12.3 NumPy 2.3.5 pandas 2.2.3)
+
+## 1. 14 testes dirigidos da SIM-ECO-001 (inalterados, simulador original)
+test_cap_reservation_and_no_optional_negative_cash (test_simulate.EconomyTests.test_cap_reservation_and_no_optional_negative_cash) ... ok
+test_deliberately_asymmetric_sponsor_schedule (test_simulate.EconomyTests.test_deliberately_asymmetric_sponsor_schedule) ... ok
+test_fixed_nominal_investor_contract_and_exclusion_from_reducer (test_simulate.EconomyTests.test_fixed_nominal_investor_contract_and_exclusion_from_reducer) ... ok
+test_inflation_in_cents_over_a_century (test_simulate.EconomyTests.test_inflation_in_cents_over_a_century) ... ok
+test_interp_and_marketing_preserves_loss_sign (test_simulate.EconomyTests.test_interp_and_marketing_preserves_loss_sign) ... ok
+test_investor_table_and_exact_thresholds (test_simulate.EconomyTests.test_investor_table_and_exact_thresholds) ... ok
+test_ledger_conserves_cash_and_debt_no_rescue_pool (test_simulate.EconomyTests.test_ledger_conserves_cash_and_debt_no_rescue_pool) ... ok
+test_legacy_no_double_operation (test_simulate.EconomyTests.test_legacy_no_double_operation) ... ok
+test_player_ai_same_rules_for_matching_inputs (test_simulate.EconomyTests.test_player_ai_same_rules_for_matching_inputs) ... ok
+test_recovery_does_not_sell_core_facility (test_simulate.EconomyTests.test_recovery_does_not_sell_core_facility) ... ok
+test_replay_unaffected_by_batching (test_simulate.EconomyTests.test_replay_unaffected_by_batching) ... ok
+test_reused_tyres_only_replenish_and_discard_used_sets (test_simulate.EconomyTests.test_reused_tyres_only_replenish_and_discard_used_sets) ... ok
+test_schedule_champions_and_transfers (test_simulate.EconomyTests.test_schedule_champions_and_transfers) ... ok
+test_stable_category_ranking (test_simulate.EconomyTests.test_stable_category_ranking) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 2.065s
+
+OK
+
+## 2. 30 testes da 002-E (16 próprios + os 14 originais contra o núcleo E)
+test_cap_reservation_and_no_optional_negative_cash (test_eco002e.CommonUnderE.test_cap_reservation_and_no_optional_negative_cash) ... ok
+test_deliberately_asymmetric_sponsor_schedule (test_eco002e.CommonUnderE.test_deliberately_asymmetric_sponsor_schedule) ... ok
+test_fixed_nominal_investor_contract_and_exclusion_from_reducer (test_eco002e.CommonUnderE.test_fixed_nominal_investor_contract_and_exclusion_from_reducer) ... ok
+test_inflation_in_cents_over_a_century (test_eco002e.CommonUnderE.test_inflation_in_cents_over_a_century) ... ok
+test_interp_and_marketing_preserves_loss_sign (test_eco002e.CommonUnderE.test_interp_and_marketing_preserves_loss_sign) ... ok
+test_investor_table_and_exact_thresholds (test_eco002e.CommonUnderE.test_investor_table_and_exact_thresholds) ... ok
+test_ledger_conserves_cash_and_debt_no_rescue_pool (test_eco002e.CommonUnderE.test_ledger_conserves_cash_and_debt_no_rescue_pool) ... ok
+test_legacy_no_double_operation (test_eco002e.CommonUnderE.test_legacy_no_double_operation) ... ok
+test_player_ai_same_rules_for_matching_inputs (test_eco002e.CommonUnderE.test_player_ai_same_rules_for_matching_inputs) ... ok
+test_recovery_does_not_sell_core_facility (test_eco002e.CommonUnderE.test_recovery_does_not_sell_core_facility) ... ok
+test_replay_unaffected_by_batching (test_eco002e.CommonUnderE.test_replay_unaffected_by_batching) ... ok
+test_reused_tyres_only_replenish_and_discard_used_sets (test_eco002e.CommonUnderE.test_reused_tyres_only_replenish_and_discard_used_sets) ... ok
+test_schedule_champions_and_transfers (test_eco002e.CommonUnderE.test_schedule_champions_and_transfers) ... ok
+test_stable_category_ranking (test_eco002e.CommonUnderE.test_stable_category_ranking) ... ok
+test_control_reproduces_published_sim_eco_001_data (test_eco002e.Determinism.test_control_reproduces_published_sim_eco_001_data) ... ok
+test_player_and_ai_same_rules (test_eco002e.Determinism.test_player_and_ai_same_rules) ... ok
+test_treatment_replay_and_batching (test_eco002e.Determinism.test_treatment_replay_and_batching) ... ok
+test_common_file_untouched_and_only_four_lines_edited (test_eco002e.Isolation.test_common_file_untouched_and_only_four_lines_edited) ... ok
+test_control_module_untouched (test_eco002e.Isolation.test_control_module_untouched) ... ok
+test_identity_core_reproduces_original (test_eco002e.Isolation.test_identity_core_reproduces_original) ... ok
+test_conservation_cap_and_cash (test_eco002e.PublicRevenueAndPrices.test_conservation_cap_and_cash) ... ok
+test_constructor_prize_formula (test_eco002e.PublicRevenueAndPrices.test_constructor_prize_formula) ... ok
+test_investors_and_initial_conditions_unchanged (test_eco002e.PublicRevenueAndPrices.test_investors_and_initial_conditions_unchanged) ... ok
+test_marketing_charge_and_unchanged_operations (test_eco002e.PublicRevenueAndPrices.test_marketing_charge_and_unchanged_operations) ... ok
+test_tables (test_eco002e.PublicRevenueAndPrices.test_tables) ... ok
+test_tv_indexed_and_fifty_percent_higher (test_eco002e.PublicRevenueAndPrices.test_tv_indexed_and_fifty_percent_higher) ... ok
+test_contract_totals_unchanged (test_eco002e.SponsorSplit.test_contract_totals_unchanged) ... ok
+test_full_performance_pays_the_whole_contract (test_eco002e.SponsorSplit.test_full_performance_pays_the_whole_contract) ... ok
+test_split_fractions_are_exact (test_eco002e.SponsorSplit.test_split_fractions_are_exact) ... ok
+test_split_inside_the_simulation (test_eco002e.SponsorSplit.test_split_inside_the_simulation) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 4.984s
+
+OK
