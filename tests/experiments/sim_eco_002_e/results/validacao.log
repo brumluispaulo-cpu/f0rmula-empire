@@ -1,0 +1,8 @@
+OK protocolo                     537600 registros  sha256 9778e73558006bdb95a686c725c8fa41b10dfc608bb184a469101bb7889a1c62
+OK controle_indexado             537600 registros  sha256 8a069d2ecf58b7fff9f8b0b70fff7d3ea3e8290028c199f9d59c133f36c038c3
+OK eco_002_e                     537600 registros  sha256 86ac0310528c42d95ed02cfb6184ec6e0f281c4a70703d562f5a805159a96c56
+9,600 verificações por bloco, 1,612,800 registros.
+
+real	0m22.778s
+user	0m22.120s
+sys	0m0.392s

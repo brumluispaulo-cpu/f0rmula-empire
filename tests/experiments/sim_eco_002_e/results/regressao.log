@@ -1,0 +1,878 @@
+4.7.2.stable.official.ed1daf0bf
+== [1/5] importação headless
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Unable to open Android 'build-tools' directory.
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (177 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   1% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   1% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   3% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   3% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   7% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   7% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  13% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  15% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  15% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  24% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  24% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  27% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  35% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  35% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  39% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  39% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  46% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  46% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  49% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  53% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  53% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  59% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  72% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  74% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  74% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  79% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  79% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  83% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  83% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  84% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  84% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  86% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  92% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  92% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  93% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  93% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  95% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  96% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  96% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  97% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  97% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  98% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  98% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (22 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | longitudinal.png[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | patrimonio_concentracao.png[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | pneus_promocao.png[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | sensibilidade.png[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | amostra.csv[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | atividade_classificacao.csv[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | bronze_ate_gold.csv[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | campeas_pareadas.csv[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | concentracao.csv[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | extremos.csv[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | faixas_investidores.csv[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | fluxos.csv[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | horizontes.csv[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | permanencia.csv[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | pneus_participacao.csv[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | porte_perfil.csv[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | promocoes.csv[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | recuperacao.csv[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | sensibilidade_pareada.csv[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | series_cenarios.csv[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | series_principal.csv[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | trajetorias_por_perfil.csv[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (22 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+[   0% ] [90m[1mreimport[22m | trajetorias_por_perfil.csv[39m[0m
+[   4% ] [90m[1mreimport[22m | series_principal.csv[39m[0m
+[   8% ] [90m[1mreimport[22m | series_cenarios.csv[39m[0m
+[  13% ] [90m[1mreimport[22m | sensibilidade_pareada.csv[39m[0m
+[  17% ] [90m[1mreimport[22m | recuperacao.csv[39m[0m
+[  21% ] [90m[1mreimport[22m | promocoes.csv[39m[0m
+[  26% ] [90m[1mreimport[22m | porte_perfil.csv[39m[0m
+[  30% ] [90m[1mreimport[22m | pneus_participacao.csv[39m[0m
+[  34% ] [90m[1mreimport[22m | permanencia.csv[39m[0m
+[  39% ] [90m[1mreimport[22m | horizontes.csv[39m[0m
+[  39% ] [90m[1mreimport[22m | horizontes.csv[39m[0m
+[  43% ] [90m[1mreimport[22m | fluxos.csv[39m[0m
+[  47% ] [90m[1mreimport[22m | faixas_investidores.csv[39m[0m
+[  52% ] [90m[1mreimport[22m | extremos.csv[39m[0m
+[  56% ] [90m[1mreimport[22m | concentracao.csv[39m[0m
+[  60% ] [90m[1mreimport[22m | campeas_pareadas.csv[39m[0m
+[  65% ] [90m[1mreimport[22m | bronze_ate_gold.csv[39m[0m
+[  69% ] [90m[1mreimport[22m | atividade_classificacao.csv[39m[0m
+[  73% ] [90m[1mreimport[22m | amostra.csv[39m[0m
+[  78% ] [90m[1mreimport[22m | trajetorias_por_perfil.csv[39m[0m
+[  82% ] [90m[1mreimport[22m | series_principal.csv[39m[0m
+[  86% ] [90m[1mreimport[22m | series_cenarios.csv[39m[0m
+[  91% ] [90m[1mreimport[22m | sensibilidade_pareada.csv[39m[0m
+[  95% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (22 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+[runner] OK: etapa 'import'
+== [2/5] smoke DEV-001
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[smoke] Godot 4.7.2-stable (official)
+[smoke] OK   motor é 4.7.2-stable
+[smoke] OK   nome de trabalho = Fórmula 1000
+[smoke] OK   cena principal = res://ui/composition/app_root.tscn
+[smoke] OK   renderizador desktop = Compatibility
+[smoke] OK   renderizador mobile = Compatibility
+[smoke] OK   orientação = paisagem
+[smoke] OK   viewport base = 1280x720
+[smoke] OK   cena raiz carrega
+[smoke] OK   cena raiz instancia como Control
+[smoke] OK   cena raiz está na árvore
+[smoke] OK   cena expõe get_status_text()
+[smoke] OK   texto de estado = "Fórmula 1000 — DEV-001 / Fundação em desenvolvimento" (obtido: "Fórmula 1000 — DEV-001 / Fundação em desenvolvimento")
+[smoke] OK   boot real: cena principal carrega
+[smoke] OK   boot real: instancia como Control
+[smoke] OK   boot real: abre no menu principal
+[smoke] OK   boot real: nenhuma carreira criada na abertura
+[smoke] OK   boot real: seis opções na ordem (["continue", "new", "load", "settings", "tutorial", "credits"])
+[smoke] OK   boot real: Continuar bloqueado e Nova carreira disponível
+[smoke] RESULTADO: SUCESSO
+[runner] OK: etapa 'smoke'
+== [3/5] testes (unit + integration)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[tests] Godot 4.7.2-stable (official)
+[tests] PASS test_c01_c02_session_guards::test_c01_last_valid_sequence_before_max (4 asserções)
+[tests] PASS test_c01_c02_session_guards::test_c01_sequence_at_int64_max_is_rejected_without_changes (5 asserções)
+[tests] PASS test_c01_c02_session_guards::test_c02_failed_rng_restore_blocks_session (10 asserções)
+[tests] PASS test_c01_c02_session_guards::test_c02_recovery_by_new_session_from_snapshot (4 asserções)
+[tests] PASS test_c01_c02_session_guards::test_c02_rollback_paths_all_checked (9 asserções)
+[tests] PASS test_c01_c02_session_guards::test_c02_successful_restore_keeps_session_usable (4 asserções)
+[tests] PASS test_c05_contract_integrity::test_command_fields_cannot_be_changed_after_creation (5 asserções)
+[tests] PASS test_c05_contract_integrity::test_mutating_to_registered_type_is_also_rejected (2 asserções)
+[tests] PASS test_c05_contract_integrity::test_private_payload_tampering_is_revalidated (2 asserções)
+[tests] PASS test_c05_contract_integrity::test_query_fields_protected_and_revalidated (4 asserções)
+[tests] PASS test_c05_contract_integrity::test_raw_objects_without_create_are_rejected (5 asserções)
+[tests] PASS test_c05_contract_integrity::test_validate_functions (4 asserções)
+[tests] PASS test_dev003_c01_c04::test_c01_chart_normalized_coordinates_finite (10 asserções)
+[tests] PASS test_dev003_c01_c04::test_c01_chart_preserves_original_values (3 asserções)
+[tests] PASS test_dev003_c01_c04::test_c01_chart_range_keeps_double_precision (4 asserções)
+[tests] PASS test_dev003_c01_c04::test_c01_chart_rejects_non_representable_range (4 asserções)
+[tests] PASS test_dev003_c01_c04::test_c01_progress_compares_ints_exactly (6 asserções)
+[tests] PASS test_dev003_c01_c04::test_c01_progress_mixed_non_representable_rejected (8 asserções)
+[tests] PASS test_dev003_c01_c04::test_c02_sort_icon_has_reserved_space (96 asserções)
+[tests] PASS test_dev003_c01_c04::test_c03_dialog_in_shell_uses_shell_insets (2 asserções)
+[tests] PASS test_dev003_c01_c04::test_c03_dialog_respects_safe_area_and_resizing (23 asserções)
+[tests] PASS test_dev003_c01_c04::test_c04_compact_nav_words_fit_when_nav_scrolls (28 asserções)
+[tests] PASS test_dev003_c01_c04::test_c04_nav_not_rebuilt_without_mode_change (9 asserções)
+[tests] PASS test_dev003_t03_buttons::test_disabled_never_emits_and_shows_reason (9 asserções)
+[tests] PASS test_dev003_t03_buttons::test_keyboard_activation_with_focus (3 asserções)
+[tests] PASS test_dev003_t03_buttons::test_real_mouse_click_emits_once (2 asserções)
+[tests] PASS test_dev003_t03_buttons::test_same_frame_double_activation_guard (1 asserções)
+[tests] PASS test_dev003_t03_buttons::test_touch_target_and_text_not_collapsed (4 asserções)
+[tests] PASS test_dev003_t03_buttons::test_variants_map_to_theme (3 asserções)
+[tests] PASS test_dev003_t04_cards_status::test_badge_never_color_only (11 asserções)
+[tests] PASS test_dev003_t04_cards_status::test_card_texts_and_slots (6 asserções)
+[tests] PASS test_dev003_t04_cards_status::test_content_states (10 asserções)
+[tests] PASS test_dev003_t04_cards_status::test_progress_states (36 asserções)
+[tests] PASS test_dev003_t05_form_modal::test_click_outside_does_not_confirm (3 asserções)
+[tests] PASS test_dev003_t05_form_modal::test_enter_on_initial_focus_cancels (1 asserções)
+[tests] PASS test_dev003_t05_form_modal::test_explicit_confirm_once (2 asserções)
+[tests] PASS test_dev003_t05_form_modal::test_field_edit_error_disabled (9 asserções)
+[tests] PASS test_dev003_t05_form_modal::test_initial_focus_is_cancel_and_escape_cancels (4 asserções)
+[tests] PASS test_dev003_t05_form_modal::test_keyboard_focus_is_trapped_in_dialog (2 asserções)
+[tests] PASS test_dev003_t05_form_modal::test_long_message_fits_or_scrolls (4 asserções)
+[tests] PASS test_dev003_t06_table_chart::test_chart_cases (21 asserções)
+[tests] PASS test_dev003_t06_table_chart::test_chart_draws_in_tree (2 asserções)
+[tests] PASS test_dev003_t06_table_chart::test_contained_scroll (5 asserções)
+[tests] PASS test_dev003_t06_table_chart::test_sort_is_intent_only (8 asserções)
+[tests] PASS test_dev003_t06_table_chart::test_zero_one_many_rows (6 asserções)
+[tests] PASS test_dev003_t07_responsive::test_asymmetric_safe_area (69 asserções)
+[tests] PASS test_dev003_t07_responsive::test_card_grid_columns (5 asserções)
+[tests] PASS test_dev003_t07_responsive::test_matrix_normal_profile (95 asserções)
+[tests] PASS test_dev003_t07_responsive::test_resize_switches_mode_without_duplication_or_per_frame_work (6 asserções)
+[tests] PASS test_dev003_t07_responsive::test_safe_area_conversion (9 asserções)
+[tests] PASS test_dev003_t07_responsive::test_threshold_plus_minus_one (95 asserções)
+[tests] PASS test_dev003_t08_text_language::test_demo_english_is_expanded (2 asserções)
+[tests] PASS test_dev003_t08_text_language::test_font_has_portuguese_glyphs (1 asserções)
+[tests] PASS test_dev003_t08_text_language::test_profile_change_keeps_component_state (11 asserções)
+[tests] PASS test_dev003_t08_text_language::test_profiles_and_languages_matrix (402 asserções)
+[tests] PASS test_dev003_t10_scope::test_preview_isolated_from_runtime (80 asserções)
+[tests] PASS test_dev003_t10_scope::test_ui_contains_only_scripts_no_third_party_assets (1 asserções)
+[tests] FAIL test_dev003_t10_scope::test_ui_dependencies_and_purity
+        - verificador DEV-002 sem violações — esperado: Array[String]([]) (Array), obtido: Array[String](["res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/economic_balance/economic_inputs.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/economic_balance/economic_rules.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/team_ai/inputs.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/team_ai/policy.gd"]) (Array)
+[tests] PASS test_dev003_t10_scope::test_visual_evidence_present (14 asserções)
+[tests] PASS test_dev004_c03_content_rules::test_c03_counts_per_catalog (9 asserções)
+[tests] PASS test_dev004_c03_content_rules::test_c03_entry_category_moved_coherently (3 asserções)
+[tests] PASS test_dev004_c03_content_rules::test_c03_facility_max_levels (6 asserções)
+[tests] PASS test_dev004_c03_content_rules::test_c03_mandatory_core_set (6 asserções)
+[tests] PASS test_dev004_c03_content_rules::test_c03_manifest_keys_must_be_string (5 asserções)
+[tests] PASS test_dev004_c03_content_rules::test_c03_payload_keys_must_be_string (5 asserções)
+[tests] PASS test_dev004_c03_content_rules::test_c03_profile_and_offer_removed_together (3 asserções)
+[tests] PASS test_dev004_c03_content_rules::test_c03_set_validator_keys_must_be_string (3 asserções)
+[tests] PASS test_dev004_c03_content_rules::test_c03_unmodified_set_still_opens (1 asserções)
+[tests] PASS test_dev004_c03_content_rules::test_c03_unvalidated_content_version_rejected (14 asserções)
+[tests] PASS test_dev004_c04_pck_tooling::test_c04_both_android_presets_exported_as_pack_only (6 asserções)
+[tests] PASS test_dev004_c04_pck_tooling::test_c04_checker_verifies_type_value_and_completion (4 asserções)
+[tests] PASS test_dev004_c04_pck_tooling::test_c04_no_hidden_logs_and_no_false_success (5 asserções)
+[tests] PASS test_dev004_t02_reading::test_base_port_unchanged (1 asserções)
+[tests] PASS test_dev004_t02_reading::test_copies_and_get_record (6 asserções)
+[tests] PASS test_dev004_t02_reading::test_error_codes (14 asserções)
+[tests] PASS test_dev004_t02_reading::test_reads_nine_real_catalogs_and_92_records (50 asserções)
+[tests] PASS test_dev004_t02_reading::test_through_port_type (3 asserções)
+[tests] PASS test_dev004_t06_references::test_categories_levels_and_defaults (34 asserções)
+[tests] PASS test_dev004_t06_references::test_duplicate_id_across_catalogs (4 asserções)
+[tests] PASS test_dev004_t06_references::test_duplicate_ids (28 asserções)
+[tests] PASS test_dev004_t06_references::test_investor_offers (12 asserções)
+[tests] PASS test_dev004_t06_references::test_profiles_categories_and_targets (16 asserções)
+[tests] PASS test_dev004_t06_references::test_references (20 asserções)
+[tests] PASS test_dev004_t06_references::test_ten_extra_investors_not_selectable (12 asserções)
+[tests] PASS test_dev004_t07_golden::test_categories (8 asserções)
+[tests] PASS test_dev004_t07_golden::test_countries (69 asserções)
+[tests] PASS test_dev004_t07_golden::test_facilities_and_totals (18 asserções)
+[tests] PASS test_dev004_t07_golden::test_facility_levels (12 asserções)
+[tests] PASS test_dev004_t07_golden::test_investor_profiles_capital_and_targets (17 asserções)
+[tests] PASS test_dev004_t07_golden::test_investors_15_identities_5_offers (32 asserções)
+[tests] PASS test_dev004_t07_golden::test_symbols_liveries_defaults (4 asserções)
+[tests] PASS test_dev004_t08_immutability::test_failure_never_publishes_partial_set (7 asserções)
+[tests] PASS test_dev004_t08_immutability::test_input_bytes_are_not_modified (10 asserções)
+[tests] PASS test_dev004_t08_immutability::test_no_rng_or_clock_in_catalog_code (6 asserções)
+[tests] PASS test_dev004_t08_immutability::test_reopen_is_deterministic (19 asserções)
+[tests] PASS test_dev004_t08_immutability::test_returned_data_is_a_private_copy (3 asserções)
+[tests] PASS test_dev004_t09_io_security::test_manifest_entries (24 asserções)
+[tests] PASS test_dev004_t09_io_security::test_manifest_paths_rejected (74 asserções)
+[tests] PASS test_dev004_t09_io_security::test_missing_large_and_failing_files (12 asserções)
+[tests] PASS test_dev004_t09_io_security::test_no_write_or_external_access_in_adapter (5 asserções)
+[tests] PASS test_dev004_t09_io_security::test_only_allowlisted_files_requested (2 asserções)
+[tests] PASS test_dev004_t09_io_security::test_production_source_guards (9 asserções)
+[tests] PASS test_dev004_t09_io_security::test_total_set_limit (2 asserções)
+[tests] PASS test_dev004_t10_scope_export::test_export_configuration_includes_catalogs (19 asserções)
+[tests] FAIL test_dev004_t10_scope_export::test_layers_and_dependencies
+        - verificador DEV-002 sem violações com os arquivos do DEV-004 — esperado: Array[String]([]) (Array), obtido: Array[String](["res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/economic_balance/economic_inputs.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/economic_balance/economic_rules.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/team_ai/inputs.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/team_ai/policy.gd"]) (Array)
+[tests] PASS test_dev004_t10_scope_export::test_runtime_does_not_use_tests_or_ui_composition (481 asserções)
+[tests] PASS test_dev004_t10_scope_export::test_scope_boundaries (4 asserções)
+[tests] PASS test_dev004_t12_port_consumer::test_consumer_does_not_know_the_adapter (3 asserções)
+[tests] PASS test_dev004_t12_port_consumer::test_consumer_reads_through_injected_port (7 asserções)
+[tests] PASS test_dev004_t12_port_consumer::test_errors_propagate (3 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c01_port_callbacks_cannot_reenter (12 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c01_reentrant_failing_validator (4 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c01_reentrant_validator_is_rejected (13 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c02_draw_out_of_range_rejected (12 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c02_golden_vectors_preserved (4 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c02_invalid_port_state_at_creation (8 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c02_lying_restore_blocks_session (6 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c02_port_invalid_after_opening_no_normal_snapshot (4 asserções)
+[tests] PASS test_dev005_c01_c02_atomicity_rng::test_c02_rng_snapshot_range_enforced (7 asserções)
+[tests] PASS test_dev005_c03_runner_t10::test_c03_invalid_mode_and_limit_fail (4 asserções)
+[tests] PASS test_dev005_c03_runner_t10::test_c03_positive_controls (3 asserções)
+[tests] PASS test_dev005_c03_runner_t10::test_c03_tee_failure_fails_even_with_exit0 (6 asserções)
+[tests] PASS test_dev005_c03_runner_t10::test_c03_unavailable_log_dir_fails (4 asserções)
+[tests] PASS test_dev005_c03_runner_t10::test_t10_exception_restricted_to_authorized_script (7 asserções)
+[tests] PASS test_dev005_t02_init::test_catalog_version_and_content_failures (6 asserções)
+[tests] PASS test_dev005_t02_init::test_defective_injected_catalog_fails_explicitly (10 asserções)
+[tests] PASS test_dev005_t02_init::test_failed_creation_does_not_consume_rng (4 asserções)
+[tests] PASS test_dev005_t02_init::test_invalid_seed_and_career_id (33 asserções)
+[tests] PASS test_dev005_t02_init::test_null_and_base_ports_rejected (6 asserções)
+[tests] PASS test_dev005_t02_init::test_port_errors_and_malformed_results (5 asserções)
+[tests] PASS test_dev005_t02_init::test_real_composition_defaults_with_exact_types (21 asserções)
+[tests] PASS test_dev005_t02_init::test_setup_has_no_resources (19 asserções)
+[tests] PASS test_dev005_t04_commands::test_clear_draft (22 asserções)
+[tests] PASS test_dev005_t04_commands::test_draft_does_not_consume_rng_or_ids (3 asserções)
+[tests] PASS test_dev005_t04_commands::test_invalid_inputs_all_or_nothing (50 asserções)
+[tests] PASS test_dev005_t04_commands::test_sequence_explicit_automatic_and_conflict (7 asserções)
+[tests] PASS test_dev005_t04_commands::test_ten_non_initial_investors_blocked (27 asserções)
+[tests] PASS test_dev005_t04_commands::test_unknown_commands_not_implemented (8 asserções)
+[tests] PASS test_dev005_t04_commands::test_valid_patch_and_multiple_fields (6 asserções)
+[tests] PASS test_dev005_t05_queries::test_authored_order (4 asserções)
+[tests] PASS test_dev005_t05_queries::test_creation_options_dto (50 asserções)
+[tests] PASS test_dev005_t05_queries::test_mutating_returned_dtos_is_isolated (6 asserções)
+[tests] PASS test_dev005_t05_queries::test_queries_have_no_side_effects (6 asserções)
+[tests] PASS test_dev005_t07_snapshot::test_blocked_session_has_no_misleading_snapshot (7 asserções)
+[tests] PASS test_dev005_t07_snapshot::test_failed_restore_does_not_touch_live_session (3 asserções)
+[tests] PASS test_dev005_t07_snapshot::test_invalid_snapshots_rejected_without_session (33 asserções)
+[tests] PASS test_dev005_t07_snapshot::test_restore_new_instance_and_replay_equivalence (9 asserções)
+[tests] PASS test_dev005_t07_snapshot::test_restore_rng_is_verified_and_independent (3 asserções)
+[tests] PASS test_dev005_t07_snapshot::test_snapshot_shape_and_contents (13 asserções)
+[tests] PASS test_dev005_t09_r04::test_context_exposes_only_scoped_draws (5 asserções)
+[tests] PASS test_dev005_t09_r04::test_draw_errors_roll_back (3 asserções)
+[tests] PASS test_dev005_t09_r04::test_independent_sessions (2 asserções)
+[tests] PASS test_dev005_t09_r04::test_malformed_and_out_of_range_source (5 asserções)
+[tests] PASS test_dev005_t09_r04::test_reentrancy_is_rejected_without_consuming_rng (10 asserções)
+[tests] PASS test_dev005_t09_r04::test_retained_scope_is_closed_on_every_path (22 asserções)
+[tests] PASS test_dev005_t11_benchmark::test_benchmark_runs_and_reports_metrics (30 asserções)
+[tests] PASS test_dev005_t11_benchmark::test_stats (1 asserções)
+[tests] PASS test_dev005_t11_benchmark::test_synthetic_data_is_deterministic_and_plain (3 asserções)
+[tests] PASS test_dev005_t12_runner::test_captured_mode_tolerates_intentional_errors (1 asserções)
+[tests] PASS test_dev005_t12_runner::test_full_runner_fails_on_each_guard (15 asserções)
+[tests] PASS test_dev005_t12_runner::test_runner_wires_every_godot_stage (7 asserções)
+[tests] PASS test_dev005_t12_runner::test_stage_failures (18 asserções)
+[tests] PASS test_dev005_t12_runner::test_stage_positive_control (2 asserções)
+[tests] PASS test_dev005_t12_runner::test_stage_timeout (3 asserções)
+[tests] PASS test_dev005_t13_flow::test_end_to_end_flow (17 asserções)
+[tests] PASS test_dev006_t03_selection::test_each_investor_and_center_selectable (15 asserções)
+[tests] PASS test_dev006_t03_selection::test_invalid_selections (36 asserções)
+[tests] PASS test_dev006_t03_selection::test_mandatory_always_included_in_quote (3 asserções)
+[tests] PASS test_dev006_t03_selection::test_options_classify_facilities (18 asserções)
+[tests] PASS test_dev006_t05_confirm::test_allocation_failure_and_post_command_validation (5 asserções)
+[tests] PASS test_dev006_t05_confirm::test_duplicate_and_tampered (15 asserções)
+[tests] PASS test_dev006_t05_confirm::test_each_offer_creates_exact_team (95 asserções)
+[tests] PASS test_dev006_t05_confirm::test_incomplete_draft_rolls_back (3 asserções)
+[tests] PASS test_dev006_t05_confirm::test_insufficient_budget_via_injected_catalog (5 asserções)
+[tests] PASS test_dev006_t06_state_snapshot::test_c02_diagnostic_paths_have_no_raw_keys (8 asserções)
+[tests] PASS test_dev006_t06_state_snapshot::test_c02_v1_name_incompatible_is_explicit (52 asserções)
+[tests] PASS test_dev006_t06_state_snapshot::test_copies_are_isolated (2 asserções)
+[tests] PASS test_dev006_t06_state_snapshot::test_created_state_forgeries_rejected (39 asserções)
+[tests] PASS test_dev006_t06_state_snapshot::test_roundtrip_pending_and_created (11 asserções)
+[tests] PASS test_dev006_t06_state_snapshot::test_v1_snapshot_upgraded_explicitly (8 asserções)
+[tests] PASS test_dev006_t07_ui::test_back_edit_keeps_draft_and_errors_visible (5 asserções)
+[tests] PASS test_dev006_t07_ui::test_c03_confirm_accepted_refresh_fails_then_recovers (18 asserções)
+[tests] PASS test_dev006_t07_ui::test_c03_initial_failure_each_query_blocks_until_retry (48 asserções)
+[tests] PASS test_dev006_t07_ui::test_c03_open_dialog_then_failure_then_retry (10 asserções)
+[tests] PASS test_dev006_t07_ui::test_c03_patch_accepted_refresh_fails (12 asserções)
+[tests] PASS test_dev006_t07_ui::test_c03_setup_refresh_failure_recoverable (4 asserções)
+[tests] PASS test_dev006_t07_ui::test_c03_stale_read_after_confirm_is_not_success (5 asserções)
+[tests] PASS test_dev006_t07_ui::test_c03_stale_selection_not_overwritten (12 asserções)
+[tests] PASS test_dev006_t07_ui::test_clear_requires_confirmation (4 asserções)
+[tests] PASS test_dev006_t07_ui::test_double_confirmation_executes_once (3 asserções)
+[tests] PASS test_dev006_t07_ui::test_full_flow_and_success_via_query (13 asserções)
+[tests] PASS test_dev006_t07_ui::test_preview_and_layouts (48 asserções)
+[tests] FAIL test_dev006_t08_architecture::test_checker_and_layers
+        - verificador sem violações — esperado: Array[String]([]) (Array), obtido: Array[String](["res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/economic_balance/economic_inputs.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/economic_balance/economic_rules.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/team_ai/inputs.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/team_ai/policy.gd"]) (Array)
+[tests] PASS test_dev006_t08_architecture::test_no_new_exceptions_and_boot_untouched (78 asserções)
+[tests] PASS test_dev006_t08_architecture::test_preview_outside_runtime_and_data_untouched (5 asserções)
+[tests] PASS test_dev006_t09_rng_exact::test_career_restore_uses_exact_compare (2 asserções)
+[tests] PASS test_dev006_t09_rng_exact::test_exact_compare (9 asserções)
+[tests] PASS test_dev006_t09_rng_exact::test_golden_vectors (3 asserções)
+[tests] PASS test_dev006_t09_rng_exact::test_int_float_swap_blocks (3 asserções)
+[tests] PASS test_dev006_t09_rng_exact::test_shared_dictionary_port_rolls_back_correctly (3 asserções)
+[tests] PASS test_dev007_c01_c03::test_c01_phase_guards (18 asserções)
+[tests] PASS test_dev007_c01_c03::test_c02_collision_checked_against_owned_identity (4 asserções)
+[tests] PASS test_dev007_c01_c03::test_c03_dashboard_failure_focus (4 asserções)
+[tests] PASS test_dev007_c01_c03::test_c03_menu_retry_read (6 asserções)
+[tests] PASS test_dev007_c01_c03::test_c03_root_dialog_bound_to_screen_and_session (6 asserções)
+[tests] PASS test_dev007_c01_c03::test_c04_continue_failure_recovers_on_menu (6 asserções)
+[tests] PASS test_dev007_c01_c03::test_c04_guard_failure_after_creation_then_recovery (11 asserções)
+[tests] PASS test_dev007_p05_text_entry::test_accents_and_burst_paste_like (3 asserções)
+[tests] PASS test_dev007_p05_text_entry::test_char_by_char_keeps_order_and_caret (13 asserções)
+[tests] PASS test_dev007_p05_text_entry::test_error_toggle_mid_typing_keeps_caret (7 asserções)
+[tests] PASS test_dev007_p05_text_entry::test_insert_select_replace_delete (6 asserções)
+[tests] PASS test_dev007_p05_text_entry::test_max_length_and_static_setters_only_on_change (2 asserções)
+[tests] PASS test_dev007_p05_text_entry::test_team_creation_name_and_colors (9 asserções)
+[tests] PASS test_dev007_t02_menu::test_blocked_options_do_nothing (3 asserções)
+[tests] PASS test_dev007_t02_menu::test_credits_real_and_back_preserves_session (12 asserções)
+[tests] PASS test_dev007_t02_menu::test_focus_order_and_keyboard (5 asserções)
+[tests] PASS test_dev007_t02_menu::test_menu_states_without_draft_and_created (67 asserções)
+[tests] PASS test_dev007_t03_new_career::test_career_id_format_and_seed_limits (9 asserções)
+[tests] PASS test_dev007_t03_new_career::test_new_career_success_cancel_failure_and_double_click (12 asserções)
+[tests] PASS test_dev007_t03_new_career::test_os_source_and_no_career_rng_consumption (5 asserções)
+[tests] PASS test_dev007_t03_new_career::test_rejection_limit_failures_and_collision (6 asserções)
+[tests] PASS test_dev007_t04_t06_flow_shell::test_back_and_modal_interception (12 asserções)
+[tests] PASS test_dev007_t04_t06_flow_shell::test_invalid_navigation_from_app_keeps_everything (4 asserções)
+[tests] PASS test_dev007_t04_t06_flow_shell::test_real_flow_and_round_trips (22 asserções)
+[tests] PASS test_dev007_t04_t06_flow_shell::test_router_contract (19 asserções)
+[tests] PASS test_dev007_t04_t06_flow_shell::test_shell_destinations_and_actions (23 asserções)
+[tests] PASS test_dev007_t05_overview::test_all_investors_min_and_max_selection (165 asserções)
+[tests] PASS test_dev007_t05_overview::test_dashboard_shows_real_values_and_unavailable_sections (38 asserções)
+[tests] PASS test_dev007_t05_overview::test_invalid_phase_params_and_unknown_reference (4 asserções)
+[tests] PASS test_dev007_t05_overview::test_restore_defensive_copy_and_no_side_effects (19 asserções)
+[tests] PASS test_dev007_t07_failures::test_creation_read_failure_does_not_enter_home (8 asserções)
+[tests] PASS test_dev007_t07_failures::test_dashboard_read_failure_and_retry (10 asserções)
+[tests] PASS test_dev007_t07_failures::test_late_modal_and_repeated_navigation (6 asserções)
+[tests] PASS test_dev007_t07_failures::test_menu_state_read_failure (5 asserções)
+[tests] PASS test_dev007_t08_ui::test_asymmetric_insets_and_modal (8 asserções)
+[tests] PASS test_dev007_t08_ui::test_long_team_name_on_dashboard (7 asserções)
+[tests] PASS test_dev007_t08_ui::test_matrix_menu_home_credits (125 asserções)
+[tests] PASS test_dev007_t09_architecture::test_boot_scenes_and_export (6 asserções)
+[tests] PASS test_dev007_t09_architecture::test_checker_negatives (6 asserções)
+[tests] PASS test_dev007_t09_architecture::test_core_only_gains_the_overview_query (3 asserções)
+[tests] PASS test_dev007_t09_architecture::test_entropy_and_io_restricted (627 asserções)
+[tests] FAIL test_dev007_t09_architecture::test_layers_and_new_screens
+        - verificador sem violações — esperado: Array[String]([]) (Array), obtido: Array[String](["res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/economic_balance/economic_inputs.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/economic_balance/economic_rules.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/team_ai/inputs.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/team_ai/policy.gd"]) (Array)
+[tests] PASS test_dev008_c01_c04::test_c01_any_incompatible_or_unknown_copy_blocks_writing (24 asserções)
+[tests] PASS test_dev008_c01_c04::test_c01_mixed_careers_and_cross_slot_collision (5 asserções)
+[tests] PASS test_dev008_c01_c04::test_c02_commit_unverified_is_reconciled (15 asserções)
+[tests] PASS test_dev008_c01_c04::test_c02_indeterminate_status_never_claims_not_published (3 asserções)
+[tests] PASS test_dev008_c01_c04::test_c02_uncertain_order_and_ties (6 asserções)
+[tests] PASS test_dev008_c01_c04::test_c03_continue_target_changed_and_v1_loaded (9 asserções)
+[tests] PASS test_dev008_c01_c04::test_c03_identity_avoids_all_slots_and_late_confirmation (9 asserções)
+[tests] PASS test_dev008_c01_c04::test_c04_symmetric_limits_retention_and_deflate_tail (6 asserções)
+[tests] PASS test_dev008_c05_c06::test_c05_listing_is_compact_dto_without_sessions (11 asserções)
+[tests] PASS test_dev008_c05_c06::test_c05_reread_failure_is_explicit_and_recovers (8 asserções)
+[tests] PASS test_dev008_c05_c06::test_c06_identity_and_compose_errors_show_on_slots (5 asserções)
+[tests] PASS test_dev008_c05_c06::test_c06_indeterminate_survives_later_precommit_failure (16 asserções)
+[tests] PASS test_dev008_c05_c06::test_c06_unproven_commit_stays_indeterminate (3 asserções)
+[tests] PASS test_dev008_t03_storage::test_delete_transactional_and_no_resurrection (10 asserções)
+[tests] PASS test_dev008_t03_storage::test_disk_full_and_permission (6 asserções)
+[tests] PASS test_dev008_t03_storage::test_identity_collisions_and_counter_overflow (4 asserções)
+[tests] PASS test_dev008_t03_storage::test_incompatible_temp_duplicates_and_wrong_slot (10 asserções)
+[tests] PASS test_dev008_t03_storage::test_injected_failure_at_every_delete_step (24 asserções)
+[tests] PASS test_dev008_t03_storage::test_injected_failure_at_every_write_step (36 asserções)
+[tests] PASS test_dev008_t03_storage::test_recovery_order_and_reads_do_not_modify (9 asserções)
+[tests] PASS test_dev008_t03_storage::test_slots_isolation_rotation_and_order (23 asserções)
+[tests] PASS test_dev008_t03_storage::test_store_reentrancy (2 asserções)
+[tests] PASS test_dev008_t04_ui::test_full_slots_cancel_unsaved_and_delete (12 asserções)
+[tests] PASS test_dev008_t04_ui::test_new_save_restart_continue (20 asserções)
+[tests] PASS test_dev008_t04_ui::test_quit_only_confirms_unsaved (2 asserções)
+[tests] PASS test_dev008_t04_ui::test_save_and_load_failures_keep_session (12 asserções)
+[tests] PASS test_dev008_t05_t07_policy_determinism::test_t05_autosave_only_once_per_confirmed_race (11 asserções)
+[tests] PASS test_dev008_t05_t07_policy_determinism::test_t05_manual_policy (6 asserções)
+[tests] PASS test_dev008_t05_t07_policy_determinism::test_t05_no_write_without_manual_save (2 asserções)
+[tests] PASS test_dev008_t05_t07_policy_determinism::test_t06_restore_is_deterministic (6 asserções)
+[tests] FAIL test_dev008_t05_t07_policy_determinism::test_t07_paths_isolation_and_architecture
+        - verificador sem violações — esperado: Array[String]([]) (Array), obtido: Array[String](["res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/economic_balance/economic_inputs.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/economic_balance/economic_rules.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/team_ai/inputs.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/team_ai/policy.gd"]) (Array)
+[tests] PASS test_dev008_t08_layout::test_insets_modal_and_save_status (14 asserções)
+[tests] PASS test_dev008_t08_layout::test_slots_matrix_states_and_focus (55 asserções)
+[tests] PASS test_t03_t04_command_query::test_catalog_port_contract_with_fake (5 asserções)
+[tests] PASS test_t03_t04_command_query::test_command_creation_validation (7 asserções)
+[tests] PASS test_t03_t04_command_query::test_command_payload_isolation (2 asserções)
+[tests] PASS test_t03_t04_command_query::test_dispatcher_registration (4 asserções)
+[tests] PASS test_t03_t04_command_query::test_dto_isolation_nested (5 asserções)
+[tests] PASS test_t03_t04_command_query::test_initial_state_isolation_and_validation (4 asserções)
+[tests] PASS test_t03_t04_command_query::test_invalid_commands_do_not_change_anything (10 asserções)
+[tests] PASS test_t03_t04_command_query::test_ports_base_are_not_implemented (3 asserções)
+[tests] PASS test_t03_t04_command_query::test_query_has_no_side_effects (9 asserções)
+[tests] PASS test_t03_t04_command_query::test_snapshot_port_contract_with_fake (8 asserções)
+[tests] PASS test_t03_t04_command_query::test_valid_command_changes_state_exactly_once (8 asserções)
+[tests] PASS test_t09_replay::test_batch_sizes_equivalent (4 asserções)
+[tests] PASS test_t09_replay::test_command_order_is_explicit (2 asserções)
+[tests] PASS test_t09_replay::test_different_seed_differs (1 asserções)
+[tests] PASS test_t09_replay::test_intermediate_restore_continues_identically (9 asserções)
+[tests] PASS test_t09_replay::test_invalid_record_rejected (2 asserções)
+[tests] PASS test_t09_replay::test_same_inputs_same_outputs (6 asserções)
+[tests] PASS test_t11_scope_regression::test_android_presets_preserved (13 asserções)
+[tests] PASS test_t11_scope_regression::test_boot_scene_unchanged (2 asserções)
+[tests] PASS test_t11_scope_regression::test_future_layers_have_no_business_code (5 asserções)
+[tests] PASS test_t11_scope_regression::test_no_autoloads_or_addons (2 asserções)
+[tests] PASS test_t11_scope_regression::test_no_network_or_secrets_in_sources (2 asserções)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unexpected NUL character
+[tests] PASS test_c03_strict_validation::test_command_and_query_types_strict (3 asserções)
+[tests] PASS test_c03_strict_validation::test_int64_text_rejects_line_endings_and_extras (15 asserções)
+[tests] PASS test_c03_strict_validation::test_money_rejects_line_endings_and_extras (15 asserções)
+[tests] PASS test_c03_strict_validation::test_stable_id_rejects_line_endings_and_extras (13 asserções)
+SCRIPT ERROR: Invalid access to property or key 'chave_inexistente_intencional' on a base object of type 'Dictionary'.
+          at: test_error_after_passing_assertion (res://tests/fixtures/runner_probe_suite.gd:11)
+          GDScript backtrace (most recent call first):
+              [0] test_error_after_passing_assertion (res://tests/fixtures/runner_probe_suite.gd:11)
+              [1] _run_one (res://tests/support/suite_runner.gd:41)
+              [2] run_script (res://tests/support/suite_runner.gd:33)
+              [3] test_errors_do_not_leak_between_tests (res://tests/unit/test_c04_runner_errors.gd:43)
+              [4] _run_one (res://tests/support/suite_runner.gd:41)
+              [5] run_script (res://tests/support/suite_runner.gd:33)
+              [6] _initialize (res://tests/run_tests.gd:22)
+              [7] run_script (res://tests/support/suite_runner.gd:34)
+              [8] _run_one (res://tests/support/suite_runner.gd:48)
+              [9] test_slots_matrix_states_and_focus (res://tests/integration/test_dev008_t08_layout.gd:95)
+              [10] settle (res://tests/support/ui_harness.gd:36)
+SCRIPT ERROR: Out of bounds get index '5' (on base: 'Array')
+          at: test_error_before_any_assertion (res://tests/fixtures/runner_probe_suite.gd:17)
+          GDScript backtrace (most recent call first):
+              [0] test_error_before_any_assertion (res://tests/fixtures/runner_probe_suite.gd:17)
+              [1] _run_one (res://tests/support/suite_runner.gd:41)
+              [2] run_script (res://tests/support/suite_runner.gd:33)
+              [3] test_errors_do_not_leak_between_tests (res://tests/unit/test_c04_runner_errors.gd:43)
+              [4] _run_one (res://tests/support/suite_runner.gd:41)
+              [5] run_script (res://tests/support/suite_runner.gd:33)
+              [6] _initialize (res://tests/run_tests.gd:22)
+              [7] run_script (res://tests/support/suite_runner.gd:34)
+              [8] _run_one (res://tests/support/suite_runner.gd:48)
+              [9] test_slots_matrix_states_and_focus (res://tests/integration/test_dev008_t08_layout.gd:95)
+              [10] settle (res://tests/support/ui_harness.gd:36)
+ERROR: push_error intencional do autoteste do runner
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] test_push_error_after_assertion (res://tests/fixtures/runner_probe_suite.gd:23)
+       [1] _run_one (res://tests/support/suite_runner.gd:41)
+       [2] run_script (res://tests/support/suite_runner.gd:33)
+       [3] test_errors_do_not_leak_between_tests (res://tests/unit/test_c04_runner_errors.gd:43)
+       [4] _run_one (res://tests/support/suite_runner.gd:41)
+       [5] run_script (res://tests/support/suite_runner.gd:33)
+       [6] _initialize (res://tests/run_tests.gd:22)
+       [7] run_script (res://tests/support/suite_runner.gd:34)
+       [8] _run_one (res://tests/support/suite_runner.gd:48)
+       [9] test_slots_matrix_states_and_focus (res://tests/integration/test_dev008_t08_layout.gd:95)
+       [10] settle (res://tests/support/ui_harness.gd:36)
+ERROR: Attempt to open script 'res://tests/fixtures/__inexistente__.gd' resulted in error 'File not found'.
+   at: load_source_code (modules/gdscript/gdscript.cpp:1139)
+   GDScript backtrace (most recent call first):
+       [0] run_script (res://tests/support/suite_runner.gd:18)
+       [1] test_missing_suite_fails (res://tests/unit/test_c04_runner_errors.gd:51)
+       [2] _run_one (res://tests/support/suite_runner.gd:41)
+       [3] run_script (res://tests/support/suite_runner.gd:33)
+       [4] _initialize (res://tests/run_tests.gd:22)
+       [5] run_script (res://tests/support/suite_runner.gd:34)
+       [6] _run_one (res://tests/support/suite_runner.gd:48)
+       [7] test_slots_matrix_states_and_focus (res://tests/integration/test_dev008_t08_layout.gd:95)
+       [8] settle (res://tests/support/ui_harness.gd:36)
+ERROR: Failed loading resource: res://tests/fixtures/__inexistente__.gd.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] run_script (res://tests/support/suite_runner.gd:18)
+       [1] test_missing_suite_fails (res://tests/unit/test_c04_runner_errors.gd:51)
+       [2] _run_one (res://tests/support/suite_runner.gd:41)
+       [3] run_script (res://tests/support/suite_runner.gd:33)
+       [4] _initialize (res://tests/run_tests.gd:22)
+       [5] run_script (res://tests/support/suite_runner.gd:34)
+       [6] _run_one (res://tests/support/suite_runner.gd:48)
+       [7] test_slots_matrix_states_and_focus (res://tests/integration/test_dev008_t08_layout.gd:95)
+       [8] settle (res://tests/support/ui_harness.gd:36)
+[tests] (os SCRIPT ERROR a seguir são intencionais: autoteste do runner, C04)
+SCRIPT ERROR: Invalid access to property or key 'chave_inexistente_intencional' on a base object of type 'Dictionary'.
+          at: test_error_after_passing_assertion (res://tests/fixtures/runner_probe_suite.gd:11)
+          GDScript backtrace (most recent call first):
+              [0] test_error_after_passing_assertion (res://tests/fixtures/runner_probe_suite.gd:11)
+              [1] _run_one (res://tests/support/suite_runner.gd:41)
+              [2] run_script (res://tests/support/suite_runner.gd:33)
+              [3] test_runtime_errors_fail_the_test (res://tests/unit/test_c04_runner_errors.gd:26)
+              [4] _run_one (res://tests/support/suite_runner.gd:41)
+              [5] run_script (res://tests/support/suite_runner.gd:33)
+              [6] _initialize (res://tests/run_tests.gd:22)
+              [7] run_script (res://tests/support/suite_runner.gd:34)
+              [8] _run_one (res://tests/support/suite_runner.gd:48)
+              [9] test_slots_matrix_states_and_focus (res://tests/integration/test_dev008_t08_layout.gd:95)
+              [10] settle (res://tests/support/ui_harness.gd:36)
+SCRIPT ERROR: Out of bounds get index '5' (on base: 'Array')
+          at: test_error_before_any_assertion (res://tests/fixtures/runner_probe_suite.gd:17)
+          GDScript backtrace (most recent call first):
+              [0] test_error_before_any_assertion (res://tests/fixtures/runner_probe_suite.gd:17)
+              [1] _run_one (res://tests/support/suite_runner.gd:41)
+              [2] run_script (res://tests/support/suite_runner.gd:33)
+              [3] test_runtime_errors_fail_the_test (res://tests/unit/test_c04_runner_errors.gd:26)
+              [4] _run_one (res://tests/support/suite_runner.gd:41)
+              [5] run_script (res://tests/support/suite_runner.gd:33)
+              [6] _initialize (res://tests/run_tests.gd:22)
+              [7] run_script (res://tests/support/suite_runner.gd:34)
+              [8] _run_one (res://tests/support/suite_runner.gd:48)
+              [9] test_slots_matrix_states_and_focus (res://tests/integration/test_dev008_t08_layout.gd:95)
+              [10] settle (res://tests/support/ui_harness.gd:36)
+ERROR: push_error intencional do autoteste do runner
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] test_push_error_after_assertion (res://tests/fixtures/runner_probe_suite.gd:23)
+       [1] _run_one (res://tests/support/suite_runner.gd:41)
+       [2] run_script (res://tests/support/suite_runner.gd:33)
+       [3] test_runtime_errors_fail_the_test (res://tests/unit/test_c04_runner_errors.gd:26)
+       [4] _run_one (res://tests/support/suite_runner.gd:41)
+       [5] run_script (res://tests/support/suite_runner.gd:33)
+       [6] _initialize (res://tests/run_tests.gd:22)
+       [7] run_script (res://tests/support/suite_runner.gd:34)
+       [8] _run_one (res://tests/support/suite_runner.gd:48)
+       [9] test_slots_matrix_states_and_focus (res://tests/integration/test_dev008_t08_layout.gd:95)
+       [10] settle (res://tests/support/ui_harness.gd:36)
+[tests] PASS test_c04_runner_errors::test_errors_do_not_leak_between_tests (1 asserções)
+[tests] PASS test_c04_runner_errors::test_missing_suite_fails (2 asserções)
+[tests] PASS test_c04_runner_errors::test_runtime_errors_fail_the_test (8 asserções)
+[tests] PASS test_dev003_t02_theme::test_components_do_not_mutate_shared_theme (3 asserções)
+[tests] PASS test_dev003_t02_theme::test_contrast_formula_and_spec_values (6 asserções)
+[tests] PASS test_dev003_t02_theme::test_font_profiles (25 asserções)
+[tests] PASS test_dev003_t02_theme::test_normative_palette_exact (6 asserções)
+[tests] PASS test_dev003_t02_theme::test_profile_change_is_local_and_inherited (4 asserções)
+[tests] PASS test_dev003_t02_theme::test_real_pairs_meet_thresholds (33 asserções)
+[tests] PASS test_dev003_t02_theme::test_theme_cache_and_invalid_profile (3 asserções)
+[tests] PASS test_dev003_t02_theme::test_theme_uses_palette (13 asserções)
+[tests] PASS test_dev004_c01_c02_parser::test_c01_negative_extremes_rejected (66 asserções)
+[tests] PASS test_dev004_c01_c02_parser::test_c01_plus_sign_rejected (6 asserções)
+[tests] PASS test_dev004_c01_c02_parser::test_c01_reader_rejects_int64_min_in_real_path (12 asserções)
+[tests] PASS test_dev004_c01_c02_parser::test_c01_values_inside_range_accepted (24 asserções)
+[tests] PASS test_dev004_c01_c02_parser::test_c02_ascii_and_multibyte_edges (15 asserções)
+[tests] PASS test_dev004_c01_c02_parser::test_c02_escape_edges (21 asserções)
+[tests] PASS test_dev004_c01_c02_parser::test_c02_keys_limited_too (3 asserções)
+[tests] PASS test_dev004_c01_c02_parser::test_c02_mixed_edges_and_decoded_value (7 asserções)
+[tests] PASS test_dev004_c01_c02_parser::test_c02_reader_rejects_escaped_long_string_in_real_file (4 asserções)
+[tests] PASS test_dev004_t03_structure::test_color_slots (8 asserções)
+[tests] PASS test_dev004_t03_structure::test_diagnostic_is_stable_and_has_no_content (5 asserções)
+[tests] PASS test_dev004_t03_structure::test_envelope_and_schema_version (43 asserções)
+[tests] PASS test_dev004_t03_structure::test_fields_missing_extra_types_ranges (72 asserções)
+[tests] PASS test_dev004_t03_structure::test_ids (40 asserções)
+[tests] PASS test_dev004_t03_structure::test_malformed_id_is_not_copied_to_diagnostic (5 asserções)
+[tests] PASS test_dev004_t03_structure::test_names (35 asserções)
+[tests] PASS test_dev004_t03_structure::test_payload_structure (20 asserções)
+[tests] PASS test_dev004_t04_strict_json::test_control_characters_and_invalid_strings (18 asserções)
+[tests] PASS test_dev004_t04_strict_json::test_duplicate_keys_including_escapes (9 asserções)
+[tests] PASS test_dev004_t04_strict_json::test_godot_json_parse_is_permissive_evidence (4 asserções)
+[tests] PASS test_dev004_t04_strict_json::test_invalid_utf8_and_bom (10 asserções)
+[tests] PASS test_dev004_t04_strict_json::test_keys_are_strings_without_coercion (5 asserções)
+[tests] PASS test_dev004_t04_strict_json::test_malformed_syntax (34 asserções)
+[tests] PASS test_dev004_t04_strict_json::test_non_finite_and_non_integer_numbers (34 asserções)
+[tests] PASS test_dev004_t04_strict_json::test_reader_rejects_set_on_json_defects (29 asserções)
+[tests] PASS test_dev004_t04_strict_json::test_size_and_depth_limits (10 asserções)
+[tests] PASS test_dev004_t04_strict_json::test_valid_documents_and_types (8 asserções)
+[tests] PASS test_dev004_t05_money::test_approved_values_are_exact_ints (6 asserções)
+[tests] PASS test_dev004_t05_money::test_int64_round_trip_via_text (15 asserções)
+[tests] PASS test_dev004_t05_money::test_reader_rejects_money_defects (24 asserções)
+[tests] PASS test_dev004_t05_money::test_schema_rejects_invalid_money_formats (50 asserções)
+[tests] PASS test_dev005_t03_state::test_cannot_insert_balance_facilities_or_team (10 asserções)
+[tests] PASS test_dev005_t03_state::test_dates_defaults_counter_and_phase (26 asserções)
+[tests] PASS test_dev005_t03_state::test_draft_references (16 asserções)
+[tests] PASS test_dev005_t03_state::test_exact_types (22 asserções)
+[tests] PASS test_dev005_t03_state::test_initial_state_is_valid (2 asserções)
+[tests] PASS test_dev005_t03_state::test_missing_extra_and_key_types (36 asserções)
+[tests] PASS test_dev005_t03_state::test_post_command_validation_and_atomicity (11 asserções)
+[tests] PASS test_dev005_t06_ids::test_batch_is_all_or_nothing (4 asserções)
+[tests] PASS test_dev005_t06_ids::test_format_namespace_and_counter (17 asserções)
+[tests] PASS test_dev005_t06_ids::test_int64_boundary (5 asserções)
+[tests] PASS test_dev005_t06_ids::test_many_unique_single_counter_and_continuity (404 asserções)
+[tests] PASS test_dev005_t06_ids::test_setup_never_allocates_and_survives_restore (5 asserções)
+[tests] PASS test_dev005_t08_r03::test_base_ports_return_explicit_errors (4 asserções)
+[tests] PASS test_dev005_t08_r03::test_invalid_result_code_is_explicit_internal_error (13 asserções)
+[tests] PASS test_dev005_t08_r03::test_is_wellformed (10 asserções)
+[tests] PASS test_dev005_t08_r03::test_malformed_handler_results (22 asserções)
+[tests] PASS test_dev005_t08_r03::test_malformed_port_results (4 asserções)
+[tests] PASS test_dev005_t08_r03::test_no_assert_as_guard_in_runtime (1 asserções)
+[tests] PASS test_dev005_t08_r03::test_rng_golden_and_float_preserved (53 asserções)
+[tests] PASS test_dev005_t10_r05::test_dynamic_construction_detected (10 asserções)
+[tests] PASS test_dev005_t10_r05::test_indirect_calls_detected (5 asserções)
+[tests] PASS test_dev005_t10_r05::test_legitimate_code_not_flagged (1 asserções)
+[tests] FAIL test_dev005_t10_r05::test_old_rules_preserved_and_project_clean
+        - projeto real sem violações — esperado: Array[String]([]) (Array), obtido: Array[String](["res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/economic_balance/economic_inputs.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/economic_balance/economic_rules.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/team_ai/inputs.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/team_ai/policy.gd"]) (Array)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Unpaired surrogate (d800)
+[tests] PASS test_dev006_t02_identity::test_c01_invisible_and_modifier_context (180 asserções)
+[tests] PASS test_dev006_t02_identity::test_color_warnings_do_not_block (8 asserções)
+[tests] PASS test_dev006_t02_identity::test_invalid_names (88 asserções)
+[tests] PASS test_dev006_t02_identity::test_references_and_colors (4 asserções)
+[tests] PASS test_dev006_t02_identity::test_valid_international_names_stored_verbatim (33 asserções)
+[tests] PASS test_dev006_t04_quote::test_all_640_combinations_exact (2 asserções)
+[tests] PASS test_dev006_t04_quote::test_offers_and_bounds (16 asserções)
+[tests] PASS test_dev006_t04_quote::test_pending_without_fabrication (3 asserções)
+[tests] PASS test_dev006_t04_quote::test_quote_has_no_side_effects (3 asserções)
+[tests] PASS test_dev006_t04_quote::test_zero_negative_overflow_with_domain_fixtures (6 asserções)
+Unicode parsing error: Overlong encoding (c0 80)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid UTF-8 leading byte (80)
+Unicode parsing error: Byte a0 is not a correct continuation byte after ed
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid UTF-8 leading byte (a0)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid UTF-8 leading byte (80)
+Unicode parsing error: Byte 90 is not a correct continuation byte after f4
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid UTF-8 leading byte (90)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid UTF-8 leading byte (80)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid UTF-8 leading byte (80)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Missing e2 82 UTF-8 continuation byte
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid UTF-8 leading byte (82)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid UTF-8 leading byte (80)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid UTF-8 leading byte (ff)
+[tests] PASS test_dev008_t02_codec::test_decode_rejects_malformed (14 asserções)
+[tests] PASS test_dev008_t02_codec::test_encode_rejects_out_of_format (9 asserções)
+[tests] PASS test_dev008_t02_codec::test_format_corruption_versions_and_limits (11 asserções)
+[tests] PASS test_dev008_t02_codec::test_snapshot_round_trip_and_format (8 asserções)
+[tests] PASS test_dev008_t02_codec::test_types_extremes_and_unicode (81 asserções)
+[tests] PASS test_dev008_t02_codec::test_v1_migration_without_touching_bytes (7 asserções)
+[tests] PASS test_t02_dependencies::test_core_and_simulation_are_scanned (1 asserções)
+[tests] PASS test_t02_dependencies::test_detects_application_to_simulation (1 asserções)
+[tests] PASS test_t02_dependencies::test_detects_cycle (1 asserções)
+[tests] PASS test_t02_dependencies::test_detects_forbidden_api (1 asserções)
+[tests] PASS test_t02_dependencies::test_detects_forbidden_layer_dependency (2 asserções)
+[tests] PASS test_t02_dependencies::test_detects_missing_reference (1 asserções)
+[tests] PASS test_t02_dependencies::test_detects_module_to_module_and_runtime_to_tests (1 asserções)
+[tests] FAIL test_t02_dependencies::test_project_has_no_violations
+        - projeto sem violações — esperado: Array[String]([]) (Array), obtido: Array[String](["res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/economic_balance/economic_inputs.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/economic_balance/economic_rules.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/team_ai/inputs.gd", "res://tests/experiments/sim_eco_001/export_labs.gd: referência inexistente res://tests/experiments/team_ai/policy.gd"]) (Array)
+[tests] PASS test_t05_ids_envelope::test_envelope_invalid_versions (11 asserções)
+[tests] PASS test_t05_ids_envelope::test_envelope_valid (4 asserções)
+[tests] PASS test_t05_ids_envelope::test_id_comparison_is_exact_and_case_sensitive (5 asserções)
+[tests] PASS test_t05_ids_envelope::test_identity_survives_display_name_change (4 asserções)
+[tests] PASS test_t05_ids_envelope::test_invalid_ids_rejected (17 asserções)
+[tests] PASS test_t05_ids_envelope::test_rejected_envelope_is_not_modified (1 asserções)
+[tests] PASS test_t05_ids_envelope::test_valid_ids (6 asserções)
+[tests] PASS test_t06_money::test_add_subtract_overflow (12 asserções)
+[tests] PASS test_t06_money::test_format_round_trip (25 asserções)
+[tests] PASS test_t06_money::test_from_cents (7 asserções)
+[tests] PASS test_t06_money::test_int64_multiply_limits (11 asserções)
+[tests] PASS test_t06_money::test_int64_textual_preservation (20 asserções)
+[tests] PASS test_t06_money::test_parse_exact_conversions (26 asserções)
+[tests] PASS test_t06_money::test_parse_overflow (3 asserções)
+[tests] PASS test_t06_money::test_parse_rejects_invalid (15 asserções)
+[tests] PASS test_t06_money::test_ratio_errors (6 asserções)
+[tests] PASS test_t06_money::test_ratio_rounding_negative (18 asserções)
+[tests] PASS test_t06_money::test_ratio_rounding_positive (18 asserções)
+[tests] PASS test_t07_rng::test_bounds_inclusive (104 asserções)
+[tests] PASS test_t07_rng::test_capture_restore (4 asserções)
+[tests] PASS test_t07_rng::test_golden_vector_seed_1 (2 asserções)
+[tests] PASS test_t07_rng::test_invalid_bound_does_not_mutate (7 asserções)
+[tests] PASS test_t07_rng::test_rejection_sampling_discards_biased_tail (5 asserções)
+[tests] PASS test_t07_rng::test_restore_invalid_does_not_mutate (9 asserções)
+[tests] PASS test_t07_rng::test_same_seed_same_sequence (3 asserções)
+[tests] PASS test_t07_rng::test_seed_limits (10 asserções)
+[tests] PASS test_t07_rng::test_unit_float_range (6 asserções)
+[tests] PASS test_t08_logical_clock::test_batches_are_equivalent (2 asserções)
+[tests] PASS test_t08_logical_clock::test_invalid_inputs_do_not_change (6 asserções)
+[tests] PASS test_t08_logical_clock::test_overflow_rejected (7 asserções)
+[tests] PASS test_t08_logical_clock::test_pause_generates_no_ticks (4 asserções)
+[tests] PASS test_t08_logical_clock::test_restore_validation (6 asserções)
+[tests] PASS test_t08_logical_clock::test_tick_is_500_ms (9 asserções)
+[tests] PASS test_t08_logical_clock::test_zero_ticks_is_noop (2 asserções)
+[tests] RESUMO: 72 arquivos, 424 testes, 417 aprovados, 7 falhos, 8551 asserções, 0 erros fora de testes, 0 avisos
+[tests] RESULTADO: FALHA
+WARNING: 21 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 11 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+[runner] FALHA: etapa 'tests' terminou com código 1
+== tools/run_tests.sh: FALHA (testes)
+== logs completos em /tmp/tmp.lf2TQawmFz
+
+real	1m50.216s
+user	1m33.075s
+sys	0m2.254s
