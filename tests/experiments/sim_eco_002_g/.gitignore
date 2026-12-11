@@ -1,0 +1,5 @@
+__pycache__/
+raw/
+drive-parts/
+controle-parts/
+results/tables/horizontes*_por_semente.csv.gz

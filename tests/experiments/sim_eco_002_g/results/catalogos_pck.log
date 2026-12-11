@@ -1,0 +1,14 @@
+[pck] preset: Android Debug (Gradle, API 29) (somente PCK, sem APK)
+[pck] category:f3000.annualCostCapCents = 2500000000 (TYPE_INT)
+[pck] leitor a partir do PCK: catalogVersion 1.0.0, 92 registros, 5 ofertas iniciais
+[pck] RESULTADO: SUCESSO
+[pck] preset: Android Debug (template, teste rapido) (somente PCK, sem APK)
+[pck] category:f3000.annualCostCapCents = 2500000000 (TYPE_INT)
+[pck] leitor a partir do PCK: catalogVersion 1.0.0, 92 registros, 5 ofertas iniciais
+[pck] RESULTADO: SUCESSO
+[pck] controle negativo: teto de category:f3000 alterado na cópia
+[pck] leitor a partir do PCK: catalogVersion 1.0.0, 92 registros, 5 ofertas iniciais
+[pck] FALHA: annualCostCapCents de category:f3000 = 2500000001 (esperado 2500000000)
+[pck] RESULTADO: FALHA
+[pck] controle negativo: falha detectada pelo motivo esperado
+[pck] verify_catalog_pck.sh: SUCESSO

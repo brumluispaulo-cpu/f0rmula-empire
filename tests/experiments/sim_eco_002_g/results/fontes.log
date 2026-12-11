@@ -1,0 +1,7 @@
+2067969 542d565950929cc6f97b21888d5d59341b4d88f1989e1fbf93a8233a07bb8eb4 input0
+67108864 53b2b565f39b38cb205299f045631ce14e943ac80c8704f2a9fd07dc72ea74cf input1
+64349977 6aa8dbea5438af1b5b783d9281413c63373e3514ba4c509eced9de04fd5fae38 input2
+131458841 63cac89da098b629053c9b96a21f18b3985edee856efb171d919a519e95c1b0f controle_indexado.csv.gz
+ZIP: teste CRC aprovado
+Manifesto da fonte: 82 entradas válidas; 81 arquivos idênticos no checkout do PR #87.
+3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]
