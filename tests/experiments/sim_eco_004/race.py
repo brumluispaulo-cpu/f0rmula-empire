@@ -90,6 +90,7 @@ def drive(t, car, p, track, weather, gp, seat):
     fraction = 1.0
     pit = 0
     distance = 0
+    trace = getattr(t.observer, "session", None)
     for j, minutes in enumerate((21, 21, 15, 90)):
         if j >= 2:
             fat *= 0.5
@@ -135,6 +136,10 @@ def drive(t, car, p, track, weather, gp, seat):
                     failure = True
                     fraction = r.random()
                     km *= fraction
+        if trace:
+            initial = {u.c: u.hp for u in units}
+            exposure = km
+            broken = None
         hazard = m.failure_hazard(car.conf, min(u.hp for u in units), temp, ag)
         if car.wear_rng.random() < -math.expm1(-hazard * km):
             weights = [u.d["complexidade"] * (1.1 - u.hp / 100) for u in units]
@@ -142,6 +147,7 @@ def drive(t, car, p, track, weather, gp, seat):
             for u, w in zip(units, weights):
                 draw -= w
                 if draw <= 0:
+                    broken = u.c
                     u.hp = 0
                     break
             t.breaks += 1
@@ -154,6 +160,22 @@ def drive(t, car, p, track, weather, gp, seat):
             u.hp = max(0, u.hp - u.rate * km * wear)
             if u.hp == 0:
                 failure = True
+        if trace:
+            trace(
+                t,
+                car,
+                gp,
+                seat,
+                j,
+                initial,
+                exposure,
+                km,
+                hazard,
+                temp,
+                ag,
+                broken,
+                failure,
+            )
         if failure:
             break
     t.km += distance
