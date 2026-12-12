@@ -1,6 +1,6 @@
 # SIM-ECO-004 — Especificação congelada
 
-**Revisão 1.0 · 11/12/2026 · Coordenação FEM-CCH · Criador: Luis Paulo**
+**Revisão 1.1 · 11/12/2026 (1.1: harmonização apontada pelo FEM-CDX — gatilho de crise da D28; limite do túnel conforme D25; parcela de GP por carro conforme D22) · Coordenação FEM-CCH · Criador: Luis Paulo**
 **Status:** [E] experimento autorizado, sem efeito normativo de produção. Sem merge, main, APK ou alteração de permissões.
 **Arquivos de parâmetros:** [`catalogo-atributos.json`](catalogo-atributos.json) (77 atributos específicos + peso, faixas B/S/G, pesos das 5 capacidades) e [`catalogo-pistas.json`](catalogo-pistas.json) (49 pistas sintéticas).
 **Fontes:** decisões `ECO-003-D01..D33` e resoluções por fonte em [`../ECO-003-DECISOES.md`](../ECO-003-DECISOES.md); GDD-CONSOLIDADO (main `1cff3aa`); DECISOES-VIGENTES (PR #78); catálogo [`catalogo-atributos.json`](catalogo-atributos.json).
@@ -57,7 +57,7 @@ Corrigidos por I(t): teto, TV, prêmios, preços (instalações, materiais, peç
 ### 2.4 Patrocínios (D22)
 - 7 espaços; valor = referência GDD × (0,75 + 0,005·R) × I(t); duração 1–3 sorteada (#87).
 - Divisão assinatura/GPs/fim: B 45/40/15, S 35/50/15, G 25/60/15.
-- Parcela de GP = (parcela GPs)/24 por GP **em que o carro do espaço largou**; espaços institucionais (cobertura, uniformes, capacetes, principal) consideram a equipe largou se ≥1 carro largou.
+- Parcela de GP = (parcela GPs)/24 por GP, dividida igualmente entre os dois carros; cada carro que não larga faz a equipe perder a metade correspondente daquele GP, em todos os espaços.
 - Parcela final: meta cumprida 100%; −20% por posição abaixo até 0; +5% por posição acima até +25%.
 - Meta = posição de construtores anterior + {−1, 0, +1} conforme espaço (`arange(7)%3−1`); estreante sem histórico: 12º (B).
 
@@ -133,7 +133,7 @@ Para cada equipe, componente e atributo do catálogo:
 - Custos/prazos de desenvolvimento: tabela GDD × custo {1; 3,3; 9,2} e prazo {1,0; 1,15; 1,30} (B/S/G). Fabricação: custo {1; 3; 8}, prazo {1,0; 1,10; 1,20}. Modalidade GDD (custo 80/100/150%, prazo 60/100/160%).
 - `Q = 0,40·E + 0,25·M + 0,15·K + 0,10·Mod + 0,10·V`; E = média dos engenheiros alocados de (0,7·área + 0,3·inovacao)/100; M = qualidade média da mistura/100; K = conhecimento/100 do atributo; Mod ∈ {0,6; 0,8; 1,0}; V ~ U(0,1).
 - Ganho no atributo priorizado a: `Δa = Q × (pa/100) × F × (limite − atual)`, F = 0,25 (calibrar no piloto; registrar). "−": distância até o mínimo. Não priorizados: U(−2, +1) em unidades de índice; atributos físicos: U(−2%, +1%) × (max − min).
-- Resultado real sorteado ao concluir o desenvolvimento, oculto. Estimativa: real × (1 + U(−m, +m)), m inicial 0,40. Teste: m ← max(0,05; m × (1 − r)), r = 0,25 + 0,25·precisao_média/100 + 0,01·nível_instalação, limitado a 0,60; túnel r×1,5 (máx. 0,75) só atributos aerodinâmicos; pista r×1,2 e revela confiabilidade com mesma margem. Revisão: custo 20% dev, prazo 25%, re-sorteia V; a equipe escolhe a versão com maior estimativa ponderada pelas prioridades; ≤2 revisões.
+- Resultado real sorteado ao concluir o desenvolvimento, oculto. Estimativa: real × (1 + U(−m, +m)), m inicial 0,40. Teste: m ← max(0,05; m × (1 − r)), r = 0,25 + 0,25·precisao_média/100 + 0,01·nível_instalação, limitado a 0,60; túnel r×1,5 (sem limite adicional; o piso de ±5% continua valendo) só atributos aerodinâmicos; pista r×1,2 e revela confiabilidade com mesma margem. Revisão: custo 20% dev, prazo 25%, re-sorteia V; a equipe escolhe a versão com maior estimativa ponderada pelas prioridades; ≤2 revisões.
 - Conhecimento: início 40 (20 para componente nunca trabalhado). XP do GDD (dev 8/12/18, teste 3/5, estudo 8) distribuído pelos pontos de prioridade; +1 quando XP acumulado ≥ tabela GDD da faixa (0–39:20, 40–59:40, 60–79:60, 80–89:100, 90–99:150). Regulamento (anos 6, 11, …): K ← 30 + 0,85·(K − 30) se K > 30; XP necessário ×0,5 até recuperar o K anterior.
 - Mudança de regulamento: limites (min/max do catálogo) dos atributos físicos de potência e aerodinâmica sobem +3% (sentido "+") ou caem −3% ("−"), para reabrir espaço; peças antigas incompatíveis (GDD).
 - Ganho esportivo só após fabricação, montagem e instalação da unidade. Teste nunca altera atributo.
@@ -166,7 +166,7 @@ Tempo de corrida = voltas × tempo base × (1 + δ) + paradas + penalidades + ru
 GDD (25…1, +1 volta rápida se classificado; ≥90% da distância). Pontos de acesso e promoção conforme GDD + DESIGN-001.
 
 ## 6. IA (D28)
-Mensalmente, cada equipe: (1) paga obrigações; (2) reserva = meses do perfil × (folha + manutenção) + 2 GPs; (3) dinheiro livre = caixa − reserva, limitado pela margem do teto nas rubricas dentro do teto; (4) divide pelos percentuais do perfil (engenharia, instalações, pessoal, academia, marketing); verba não usada no mês fica em caixa. Engenharia escolhe projetos pela maior razão ganho estimado/custo entre componentes com centro habilitado, com prioridades nos 2 atributos de maior peso nas capacidades mais fracas da equipe; troca preventiva de peças com condição <30%. Erros de decisão por §3.1 (administrativo, precisão). Mudança de perfil no encerramento: 2 temporadas em Restrição/Insolvência → 30% conservadora; 2 temporadas com caixa > 50% do teto → 30% inovadora ou agressiva (50/50). Sem multiplicadores de ritmo.
+Mensalmente, cada equipe: (1) paga obrigações; (2) reserva = meses do perfil × (folha + manutenção) + 2 GPs; (3) dinheiro livre = caixa − reserva, limitado pela margem do teto nas rubricas dentro do teto; (4) divide pelos percentuais do perfil (engenharia, instalações, pessoal, academia, marketing); verba não usada no mês fica em caixa. Engenharia escolhe projetos pela maior razão ganho estimado/custo entre componentes com centro habilitado, com prioridades nos 2 atributos de maior peso nas capacidades mais fracas da equipe; troca preventiva de peças com condição <30%. Erros de decisão por §3.1 (administrativo, precisão). Mudança de perfil no encerramento: 2 temporadas consecutivas em crise (crise = ao menos um episódio de atraso ≥90 dias na temporada, definição da D27) → 30% conservadora; 2 temporadas com caixa > 50% do teto → 30% inovadora ou agressiva (50/50). Sem multiplicadores de ritmo.
 
 ## 7. Contrato de interface (para os testes do FEM-CCD)
 
