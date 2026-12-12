@@ -47,7 +47,7 @@ Causa que restou: ~19,5 mil de ~25,8 mil ausências Bronze são "interrupção e
 - B16 (brutos do #97), ORG-D03 (nome do APK), falhas herdadas de CI (#91/#92), DEV-009/DEV-010 (merge/APK dependem de autorização), PRs de organização #78–#83 ainda abertos.
 
 ## 6.1 Regras de jogo pendentes de decisão (uma por vez)
-Resolvidas: treinos 2×35 (D45) e acidentes (já na D33). HIST-02 resolvida na D46 (inspeção automática de 20 min, só peças novas, qualquer carro). P-LOG-02 resolvida na D47 (mesma empresa, pacotes E1–E5 por GP, troca sem custo, fechamento no início do 1º treino, sem contrato). Resta: interface (trocas, compras, alerta de reserva). Decisões novas de regra de jogo vão em `ECO-003-REGRAS-DE-JOGO.md` enquanto a SIM-ECO-004 estiver congelada.
+Resolvidas: treinos 2×35 (D45) e acidentes (já na D33). HIST-02 resolvida na D46 (inspeção automática de 20 min, só peças novas, qualquer carro). P-LOG-02 resolvida na D47 (mesma empresa, pacotes E1–E5 por GP, troca sem custo, fechamento no início do 1º treino, sem contrato). Interface decidida na D48 (avisos a cada turno, sem compras automáticas). **As 6 regras de jogo pendentes estão resolvidas (D44–D48).** Decisões novas de regra de jogo vão em `ECO-003-REGRAS-DE-JOGO.md` enquanto a SIM-ECO-004 estiver congelada.
 
 ## 7. Próxima ação sugerida
 1. Criador avisa a entrega do Codex; coordenador confere SHA, CI e relatório no GitHub.
