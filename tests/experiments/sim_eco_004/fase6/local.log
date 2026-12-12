@@ -64,6 +64,6 @@ test_parallel (test_rev15.Rev15.test_parallel) ... ok
 test_travel (test_rev15.Rev15.test_travel) ... ok
 
 ----------------------------------------------------------------------
-Ran 64 tests in 0.888s
+Ran 64 tests in 0.792s
 
 OK
