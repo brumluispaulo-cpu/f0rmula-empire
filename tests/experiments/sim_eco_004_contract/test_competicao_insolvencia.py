@@ -10,7 +10,7 @@ import pytest
 
 import oraculo as o
 from auxiliares import real
-from convencoes import normalizar
+from convencoes import ATRIBUTOS_GERAIS_COMPONENTE, CONDICAO, FASES, GRAVIDADES
 
 
 # --------------------------------------------------------- D31 quebras
@@ -54,8 +54,9 @@ def test_failure_hazard_multiplicadores(contrato):
                                  (0.7999, "moderado"), (0.8, "grave"), (0.9499, "grave"), (0.95, "total"),
                                  (0.999999, "total")])
 def test_incident_severity_fronteiras(contrato, u, g):
-    """Leve 50%, moderado 30%, grave 15%, total 5%, intervalos [a, b) (C-14)."""
-    assert normalizar(contrato("incident_severity")(u)) == g == o.gravidade_incidente(u)
+    """Leve 50%, moderado 30%, grave 15%, total 5%, intervalos [a, b) (C-14).
+    Grafia exata da L15 (rev. 1.3)."""
+    assert contrato("incident_severity")(u) == g == o.gravidade_incidente(u)
 
 
 @pytest.mark.decisao("D33")
@@ -63,7 +64,8 @@ def test_incident_severity_frequencias(contrato):
     """u ~ U(0,1), 20.000 sorteios (semente 33): frequências 50/30/15/5% ± 5σ."""
     u = np.random.Generator(np.random.PCG64(np.random.SeedSequence(33))).random(20_000)
     f = contrato("incident_severity")
-    cont = Counter(normalizar(f(float(x))) for x in u)
+    cont = Counter(f(float(x)) for x in u)
+    assert set(cont) <= set(GRAVIDADES), f"rótulos fora da L15: {sorted(set(cont) - set(GRAVIDADES))}"
     for g, p in (("leve", 0.50), ("moderado", 0.30), ("grave", 0.15), ("total", 0.05)):
         sigma = math.sqrt(20_000 * p * (1 - p))
         assert abs(cont[g] - 20_000 * p) <= 5 * sigma, cont
@@ -215,20 +217,35 @@ def test_capability_scores_em_0_100(contrato, catalogo, cat):
         assert all(-1e-9 <= float(r[k]) <= 100 + 1e-9 for k in CAPACIDADES), r
 
 
-# ---------------------------------------------- regulamento (§4.2 rev. 1.2)
+# ------------------------------------- regulamento (§4.2 rev. 1.2, L10 rev. 1.3)
+
+@pytest.mark.decisao("D30", "D31")
+def test_regulamento_L10_resolve_no_catalogo(catalogo):
+    """Cada padrão da L10 corresponde a pelo menos um atributo do catálogo, e
+    cada '*' cobre componentes com faixas iguais (as leituras da A-04 coincidem)."""
+    alvos = o.atributos_regulamento(catalogo)
+    for padrao in o.PADROES_REGULAMENTO:
+        comp, attr = padrao.split(".")
+        achados = [(c, a) for c, a in alvos if a == attr and comp in ("*", c)]
+        assert achados, f"padrão da L10 sem atributo no catálogo: {padrao}"
+        faixas = {repr(catalogo["componentes"][c][a]["faixas"]) for c, a in achados}
+        assert len(faixas) == 1, f"{padrao}: faixas diferentes entre componentes"
+
 
 @pytest.mark.decisao("D30", "D31")
 @pytest.mark.parametrize("cat", ["B", "S", "G"])
 def test_regulamento_move_so_o_limite_de_desempenho(contrato, catalogo, cat):
-    """Rev. 1.2: no catálogo pós-regulamento, "+" tem max ×1,03 e "−" min ×0,97;
-    o outro limite não muda. Consequências testadas pelo modelo:
+    """Rev. 1.2/1.3: nos atributos da L10, "+" tem max ×1,03 e "−" min ×0,97; o
+    outro limite não muda. Consequências testadas pelo modelo:
     - valor no limite antigo de desempenho deixa de valer posição 1 (espaço reaberto);
     - valor no limite de pior desempenho continua com posição 0 (nada fica inválido);
     - a nota usa o catálogo recebido como argumento."""
-    alvos = o.ATRIBUTOS_REGULAMENTO_EXEMPLO
+    alvos = o.atributos_regulamento(catalogo)
     novo = o.catalogo_pos_regulamento(catalogo, alvos, cat)
     for comp, attr in alvos:
         s0, s1 = catalogo["componentes"][comp][attr], novo["componentes"][comp][attr]
+        if cat not in s0["faixas"]:
+            continue
         f0, f1 = s0["faixas"][cat], s1["faixas"][cat]
         if s0["sentido"] == "+":
             assert f1["min"] == f0["min"] and f1["max"] == pytest.approx(f0["max"] * 1.03)
@@ -243,6 +260,29 @@ def test_regulamento_move_so_o_limite_de_desempenho(contrato, catalogo, cat):
     assert depois["potencia_velocidade"] < antes["potencia_velocidade"] == pytest.approx(100.0)
     assert depois["aerodinamica"] < antes["aerodinamica"] == pytest.approx(100.0)
     assert f(pior, novo, cat)["potencia_velocidade"] == pytest.approx(0.0, abs=1e-9)
+
+
+@pytest.mark.decisao("D30", "D31")
+@pytest.mark.parametrize("cat,vezes,max_esperado", [("G", 3, 90 * 1.03 ** 3), ("G", 4, 100.0), ("G", 10, 100.0),
+                                                    ("S", 5, 85 * 1.03 ** 5), ("S", 6, 100.0),
+                                                    ("B", 7, 80 * 1.03 ** 7), ("B", 8, 100.0)])
+def test_regulamento_indices_saturam_em_100_L10(contrato, catalogo, cat, vezes, max_esperado):
+    """L10 (rev. 1.3): índice "+" tem max = min(100; max × 1,03) a cada mudança
+    (resolve o achado 2 da P-CCD-08). Fronteira: G 90 → 98,35 na 3ª mudança e
+    100 na 4ª (101,3 sem a saturação); S na 6ª; B na 8ª. O carro no novo limite
+    fica com capacidade em [0, 100] e igual ao oráculo."""
+    alvos = o.atributos_regulamento(catalogo)
+    novo = o.catalogo_pos_regulamento(catalogo, alvos, cat, vezes)
+    fx = novo["componentes"]["assoalho"]["efeito_solo"]["faixas"][cat]
+    assert fx["max"] == pytest.approx(max_esperado) and fx["max"] <= 100.0
+    for comp, attr in alvos:
+        s = novo["componentes"][comp][attr]
+        if s["unidade"] == "indice" and cat in s["faixas"]:
+            assert 0.0 <= s["faixas"][cat]["min"] and s["faixas"][cat]["max"] <= 100.0, (comp, attr)
+    carro = _carro(novo, cat, 1.0)
+    r = contrato("capability_scores")(carro, novo, cat)
+    _comparar(r, o.notas_capacidade(carro, novo, cat), f"{cat} após {vezes} mudanças")
+    assert all(-1e-9 <= float(r[k]) <= 100 + 1e-9 for k in CAPACIDADES), r
 
 
 @pytest.mark.decisao("D30")
@@ -263,34 +303,72 @@ def test_regulamento_reabre_espaco_de_desenvolvimento(contrato, catalogo, comp, 
     assert abs(lim_novo - atual) == pytest.approx(0.03 * abs(lim_antigo))
 
 
+@pytest.mark.decisao("D31")
+@pytest.mark.parametrize("cat", ["B", "G"])
+def test_capability_scores_ignora_atributos_gerais_L15(contrato, catalogo, cat):
+    """Carro na forma da L15 (com confiabilidade, durabilidade, complexidade e
+    condicao em cada componente): as capacidades são as mesmas do carro só com
+    os atributos do catálogo."""
+    carro = _carro_ref(catalogo, cat)
+    completo = {c: dict(a, **{g: 60.0 for g in ATRIBUTOS_GERAIS_COMPONENTE}, **{CONDICAO: 75.0})
+                for c, a in carro.items()}
+    f = contrato("capability_scores")
+    _comparar(f(completo, catalogo, cat), o.notas_capacidade(carro, catalogo, cat), f"{cat} carro L15")
+
+
 # ------------------------------------------------------------- D27 insolvência
 
 @pytest.mark.decisao("D27")
-@pytest.mark.parametrize("dias,fase", [(0, "alerta"), (1, "alerta"), (29, "alerta"), (30, "restricao"),
+@pytest.mark.parametrize("dias,fase", [(1, "alerta"), (29, "alerta"), (30, "restricao"),
                                        (31, "restricao"), (119, "restricao"), (120, "insolvencia"),
                                        (121, "insolvencia"), (400, "insolvencia")])
 def test_insolvency_phase(contrato, dias, fase):
-    assert normalizar(contrato("insolvency_phase")(dias)) == fase == o.fase_insolvencia(dias)
+    """Fronteiras 29/30 e 119/120 (§2.6); grafia exata da L15 (rev. 1.3)."""
+    assert contrato("insolvency_phase")(dias) == fase == o.fase_insolvencia(dias)
+
+
+@pytest.mark.decisao("D27")
+def test_insolvency_phase_dia_0(contrato):
+    """Dia 0 de atraso: "alerta" pelo §2.6 (Alerta 0–29). A L15 acrescenta a
+    fase "normal" sem dizer como ela chega à função (A-13): aceitas as duas."""
+    r = contrato("insolvency_phase")(0)
+    assert r in ("alerta", "normal"), r
+
+
+@pytest.mark.decisao("D27")
+def test_insolvency_phase_rotulos_da_L15(contrato):
+    """Todo rótulo devolvido pertence à enumeração da L15."""
+    f = contrato("insolvency_phase")
+    rotulos = {f(d) for d in range(0, 401)}
+    assert rotulos <= set(FASES), sorted(rotulos - set(FASES))
 
 
 @pytest.mark.decisao("D27")
 def test_insolvency_phase_90_dias_nao_e_insolvencia(contrato):
     """D27 amplia os 90 dias do GDD: 90 dias ainda é restrição."""
-    assert normalizar(contrato("insolvency_phase")(90)) == "restricao"
+    assert contrato("insolvency_phase")(90) == "restricao"
+
+
+def _obrigacoes(semente, n=25):
+    """Obrigações na forma da L15: {"tipo", "valor" (centavos), "vencimento" (dia)}.
+    Os valores são distintos para identificar cada obrigação sem chave extra."""
+    from convencoes import TIPOS_OBRIGACAO
+    rng = np.random.Generator(np.random.PCG64(semente))
+    valores = rng.choice(10**8 - 1, size=n, replace=False) + 1   # distintos, sem materializar o intervalo
+    return [{"tipo": str(rng.choice(TIPOS_OBRIGACAO)), "valor": int(v), "vencimento": int(rng.integers(0, 200))}
+            for v in valores]
 
 
 @pytest.mark.decisao("D27")
 @pytest.mark.parametrize("semente", [1, 2, 3])
 def test_payment_order(contrato, semente):
-    """salários → manutenção/fornecedores → parcelas → multas; nada some nem duplica."""
-    from convencoes import ORDEM_TIPO, TIPOS_OBRIGACAO
-    rng = np.random.Generator(np.random.PCG64(semente))
-    obrig = [{"id": i, "tipo": str(rng.choice(TIPOS_OBRIGACAO)), "valor": int(rng.integers(1, 10**8)),
-              "vencimento_dia": int(rng.integers(0, 200))} for i in range(25)]
-    r = list(contrato("payment_order")([dict(x) for x in obrig]))
-    assert sorted(x["id"] for x in r) == list(range(25)), "obrigações perdidas ou duplicadas"
-    originais = {x["id"]: x for x in obrig}
-    assert all(originais[x["id"]].items() <= dict(x).items() for x in r), "obrigações alteradas"
+    """salários → manutenção/fornecedores → parcelas → multas; nada some, duplica
+    ou muda (obrigações na forma da L15)."""
+    from convencoes import ORDEM_TIPO
+    obrig = _obrigacoes(semente)
+    r = [dict(x) for x in contrato("payment_order")([dict(x) for x in obrig])]
+    chave = lambda x: (x["tipo"], x["valor"], x["vencimento"])  # noqa: E731
+    assert sorted(map(chave, r)) == sorted(map(chave, obrig)), "obrigações perdidas, duplicadas ou alteradas"
     ordens = [ORDEM_TIPO[x["tipo"]] for x in r]
     assert ordens == sorted(ordens), [x["tipo"] for x in r]
 

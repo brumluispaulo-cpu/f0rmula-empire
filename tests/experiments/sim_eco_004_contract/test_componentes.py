@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 import oraculo as o
-from convencoes import ATRIBUTOS_GERAIS_COMPONENTE
+from convencoes import ATRIBUTOS_GERAIS_COMPONENTE, CONDICAO
 
 N_EQUIPES = 300          # amostra declarada para as propriedades estatísticas de D10
 TOL_EQUILIBRIO = 0.001   # 0,1 p.p. de folga sobre ±1,5% pela gravação com 1 casa decimal
@@ -65,7 +65,7 @@ def amostras(contrato):
 def _atributos_catalogo(equipe, catalogo, cat):
     for comp, attrs in equipe.items():
         for attr, valor in attrs.items():
-            if attr in ATRIBUTOS_GERAIS_COMPONENTE:
+            if attr in ATRIBUTOS_GERAIS_COMPONENTE or attr == CONDICAO:
                 continue
             spec = catalogo["componentes"][comp][attr]
             if cat in spec["faixas"]:
@@ -84,7 +84,10 @@ def test_opening_attributes_estrutura(contrato, catalogo, amostras, cat):
             esperados = {a for a, s in catalogo["componentes"][comp].items() if cat in s["faixas"]}
             faltando = (esperados | set(ATRIBUTOS_GERAIS_COMPONENTE)) - set(attrs)
             assert not faltando, f"{comp}: atributos ausentes {sorted(faltando)}"
-            assert set(attrs) <= esperados | set(ATRIBUTOS_GERAIS_COMPONENTE), f"{comp}: chaves estranhas"
+            extras = set(attrs) - esperados - set(ATRIBUTOS_GERAIS_COMPONENTE) - {CONDICAO}
+            assert not extras, f"{comp}: chaves fora do catálogo e da L15: {sorted(extras)}"
+            if CONDICAO in attrs:  # L15/SAT-11: condição opcional na abertura, em [0, 100]
+                assert 0 <= float(attrs[CONDICAO]) <= 100, f"{comp}: condicao {attrs[CONDICAO]}"
 
 
 @pytest.mark.decisao("D10")

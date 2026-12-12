@@ -9,8 +9,7 @@ import pytest
 import oraculo as o
 from auxiliares import eh_inteiro, real
 from convencoes import (AREAS_ENGENHEIRO, ATRIBUTOS_FUNCAO, FUNCOES_NAO_PILOTO, KIND_FUNCIONARIO,
-                        KIND_PILOTO, STATUS_CONTRATO_VIGENTE, STATUS_RESERVA, STATUS_SEM_CONTRATO,
-                        STATUS_TITULAR)
+                        KIND_PILOTO, RESERVA_OU_LIVRE, TITULAR)
 
 
 def _iguais(funcao, x):
@@ -140,14 +139,52 @@ def test_offer_score_duracao_por_idade(contrato, idade, preferida, anos):
     (100, 100, 50, 3, 30, True, 1.0), (130, 100, 40, 1, 36, True, 1.03), (90, 100, 70, 2, 26, False, 0.97),
 ])
 def test_offer_score_geral(contrato, oferta, ref, R, anos, idade, reserva, ruido):
-    real(contrato("offer_score")(oferta, ref, R, anos, idade, reserva, ruido),
-         o.nota_oferta(oferta, ref, R, anos, idade, reserva, ruido), "offer_score")
+    """Assinatura da rev. 1.3: (..., reserve, admin_bonus, noise); aqui admin_bonus = 0."""
+    real(contrato("offer_score")(oferta, ref, R, anos, idade, reserva, 0.0, ruido),
+         o.nota_oferta(oferta, ref, R, anos, idade, reserva, 0.0, ruido), "offer_score")
 
 
 @pytest.mark.decisao("D16")
-def test_offer_score_ruido_padrao_1(contrato):
+def test_offer_score_padroes_admin_0_ruido_1(contrato):
+    """Rev. 1.3: admin_bonus=0,0 e noise=1,0 por padrão."""
     f = contrato("offer_score")
-    assert f(110, 100, 30, 2, 25, False) == pytest.approx(f(110, 100, 30, 2, 25, False, 1.0), rel=1e-15)
+    base = f(110, 100, 30, 2, 25, False)
+    assert base == pytest.approx(f(110, 100, 30, 2, 25, False, 0.0), rel=1e-15)
+    assert base == pytest.approx(f(110, 100, 30, 2, 25, False, 0.0, 1.0), rel=1e-15)
+
+
+@pytest.mark.decisao("D16")
+@pytest.mark.parametrize("contratos,bonus", [(0, -0.05), (25, -0.025), (50, 0.0), (75, 0.025), (100, 0.05)])
+@pytest.mark.parametrize("ruido", [0.97, 1.0, 1.03])
+def test_offer_score_admin_bonus_antes_do_ruido_L06(contrato, contratos, bonus, ruido):
+    """L06 (rev. 1.3): admin_bonus = 0,05·(contratos − 50)/50, somado antes do
+    ruído: (base + admin_bonus) × noise. Vaga de titular (sem ×0,8)."""
+    assert o.bonus_administrativo(contratos) == pytest.approx(bonus)
+    esperado = (o.nota_oferta(110, 100, 30, 2, 25, False) + bonus) * ruido
+    real(contrato("offer_score")(110, 100, 30, 2, 25, False, bonus, ruido), esperado,
+         f"contratos {contratos} ruído {ruido}", rel=1e-12)
+
+
+@pytest.mark.decisao("D16")
+def test_offer_score_admin_bonus_muda_a_decisao_no_limiar(contrato):
+    """Fronteira do livre (0,8075): nota base 0,80 rejeita sem bônus e aceita com
+    o bônus máximo (+0,05); com o mínimo (−0,05) continua rejeitando."""
+    f, aceita = contrato("offer_score"), contrato("accepts")
+    oferta = 100 * (0.80 - 0.25 * 0.80 - 0.15) / 0.60       # S tal que a nota base = 0,80
+    assert o.nota_oferta(oferta, 100, 10, 2, 25, False) == pytest.approx(0.80)
+    assert not aceita(f(oferta, 100, 10, 2, 25, False, 0.0, 1.0), None)
+    assert aceita(f(oferta, 100, 10, 2, 25, False, 0.05, 1.0), None)
+    assert not aceita(f(oferta, 100, 10, 2, 25, False, -0.05, 1.0), None)
+
+
+@pytest.mark.decisao("D16")
+@pytest.mark.parametrize("bonus", [-0.05, 0.05])
+def test_offer_score_admin_bonus_com_reserva(contrato, bonus):
+    """Vaga de reserva com admin_bonus ≠ 0: o §3.3 põe o ajuste antes do ×0,8 e a
+    L06 diz só "antes do ruído" (A-12); aceitas as duas leituras."""
+    r = float(contrato("offer_score")(120, 100, 40, 3, 30, True, bonus, 1.02))
+    aceitos = [o.nota_oferta(120, 100, 40, 3, 30, True, bonus, 1.02, admin_antes_da_reserva=x) for x in (False, True)]
+    assert any(abs(r - e) <= 1e-9 * abs(e) for e in aceitos), f"{r} ∉ {aceitos}"
 
 
 @pytest.mark.decisao("D16")
@@ -172,14 +209,14 @@ def test_accepts_empregado(contrato, nova, atual, esperado):
 @pytest.mark.parametrize("idade,p", [(30, 0.0), (33, 0.0), (34, 0.0), (35, 0.10), (36, 0.20),
                                      (40, 0.60), (42, 0.80), (43, 0.85), (50, 0.85)])
 def test_retirement_prob_piloto_titular(contrato, idade, p):
-    real(contrato("retirement_prob")(KIND_PILOTO, idade, STATUS_TITULAR, False), p, f"idade {idade}",
+    real(contrato("retirement_prob")(KIND_PILOTO, idade, TITULAR, False), p, f"idade {idade}",
          abs_=1e-12)
 
 
 @pytest.mark.decisao("D17")
-@pytest.mark.parametrize("status,top5,idade", [(STATUS_RESERVA, False, 35), (STATUS_SEM_CONTRATO, False, 38),
-                                               (STATUS_TITULAR, True, 37), (STATUS_RESERVA, True, 40),
-                                               (STATUS_SEM_CONTRATO, True, 43)])
+@pytest.mark.parametrize("status,top5,idade", [(RESERVA_OU_LIVRE, False, 35), (RESERVA_OU_LIVRE, False, 38),
+                                               (TITULAR, True, 37), (RESERVA_OU_LIVRE, True, 40),
+                                               (RESERVA_OU_LIVRE, True, 43)])
 def test_retirement_prob_piloto_multiplicadores(contrato, status, top5, idade):
     """×1,3 reserva/sem contrato; ×0,8 top 5; min(0,85) antes dos multiplicadores."""
     esperado = o.prob_aposentadoria_piloto(idade, status, top5)
@@ -188,14 +225,13 @@ def test_retirement_prob_piloto_multiplicadores(contrato, status, top5, idade):
 
 @pytest.mark.decisao("D17")
 @pytest.mark.parametrize("status,top5,idade,p", [
-    (STATUS_RESERVA, False, 41, 0.7 * 1.3),        # 0,91: abaixo do teto
-    (STATUS_RESERVA, False, 42, 1.0),              # 0,8 × 1,3 = 1,04 → 1
-    (STATUS_SEM_CONTRATO, False, 42, 1.0),
-    (STATUS_RESERVA, False, 43, 1.0),              # 0,85 × 1,3 = 1,105 → 1
-    (STATUS_SEM_CONTRATO, False, 60, 1.0),
-    (STATUS_RESERVA, True, 42, 0.8 * 1.3 * 0.8),   # 0,832: o top 5 traz de volta para baixo de 1
-    (STATUS_RESERVA, True, 43, 0.85 * 1.3 * 0.8),  # 0,884: o teto de 0,85 vale para a base
-    (STATUS_TITULAR, False, 43, 0.85),
+    (RESERVA_OU_LIVRE, False, 41, 0.7 * 1.3),        # 0,91: abaixo do teto
+    (RESERVA_OU_LIVRE, False, 42, 1.0),              # 0,8 × 1,3 = 1,04 → 1
+    (RESERVA_OU_LIVRE, False, 43, 1.0),              # 0,85 × 1,3 = 1,105 → 1
+    (RESERVA_OU_LIVRE, False, 60, 1.0),
+    (RESERVA_OU_LIVRE, True, 42, 0.8 * 1.3 * 0.8),   # 0,832: o top 5 traz de volta para baixo de 1
+    (RESERVA_OU_LIVRE, True, 43, 0.85 * 1.3 * 0.8),  # 0,884: o teto de 0,85 vale para a base
+    (TITULAR, False, 43, 0.85),
 ])
 def test_retirement_prob_piloto_satura_em_1_rev12(contrato, status, top5, idade, p):
     """Rev. 1.2 (D17): p = min(1; min(0,85; 0,10·(idade−34)) × 1,3 × 0,8). Fronteira
@@ -208,11 +244,11 @@ def test_retirement_prob_piloto_satura_em_1_rev12(contrato, status, top5, idade,
 @pytest.mark.decisao("D17", "D26")
 def test_retirement_prob_sempre_em_0_1(contrato):
     """Saturação geral (§0 rev. 1.2): toda probabilidade em [0, 1], para todas as
-    combinações válidas de idade, status e top 5."""
+    combinações válidas de idade, reserve_or_free e top 5."""
     f = contrato("retirement_prob")
     fora = []
     for idade in range(16, 81):
-        for status in (STATUS_TITULAR, STATUS_RESERVA, STATUS_SEM_CONTRATO, STATUS_CONTRATO_VIGENTE):
+        for status in (TITULAR, RESERVA_OU_LIVRE):
             for top5 in (False, True):
                 for kind in (KIND_PILOTO, KIND_FUNCIONARIO):
                     v = float(f(kind, idade, status, top5))
@@ -237,18 +273,28 @@ def test_market_value_em_0_100(contrato):
 
 
 @pytest.mark.decisao("D17")
-@pytest.mark.parametrize("idade,p", [(35, 0.0), (39, 0.0), (40, 0.60), (41, 0.70), (45, 0.85)])
-def test_retirement_prob_piloto_contrato_vigente(contrato, idade, p):
-    """Com contrato em vigor cumpre até o fim, salvo idade ≥ 40."""
-    real(contrato("retirement_prob")(KIND_PILOTO, idade, STATUS_CONTRATO_VIGENTE, False), p,
-         f"vigente {idade}", abs_=1e-12)
+@pytest.mark.parametrize("idade,p", [(35, 0.10), (39, 0.50), (40, 0.60), (41, 0.70), (45, 0.85)])
+def test_retirement_prob_regra_dos_40_fica_com_o_chamador_L07(contrato, idade, p):
+    """L07 (rev. 1.3): "com contrato vigente só se idade ≥ 40" é aplicada fora da
+    função. Com reserve_or_free=False a função devolve a probabilidade-base
+    também abaixo de 40 (35 anos → 0,10, não 0)."""
+    real(contrato("retirement_prob")(KIND_PILOTO, idade, TITULAR, False), p, f"idade {idade}", abs_=1e-12)
+
+
+@pytest.mark.decisao("D17")
+@pytest.mark.parametrize("idade", [35, 40, 42])
+def test_retirement_prob_reserve_or_free_e_bool_L07(contrato, idade):
+    """L07: reserve_or_free é bool; True multiplica por 1,3 (até saturar em 1)."""
+    f = contrato("retirement_prob")
+    base = float(f(KIND_PILOTO, idade, False, False))
+    real(f(KIND_PILOTO, idade, True, False), min(1.0, base * 1.3), f"idade {idade}", abs_=1e-12)
 
 
 @pytest.mark.decisao("D17")
 @pytest.mark.parametrize("idade,p", [(45, 0.0), (59, 0.0), (60, 0.15), (61, 0.30), (64, 0.75), (65, 0.9),
                                      (71, 0.9), (72, 1.0), (75, 1.0)])
 def test_retirement_prob_funcionario(contrato, idade, p):
-    real(contrato("retirement_prob")(KIND_FUNCIONARIO, idade, STATUS_TITULAR, False), p, f"idade {idade}",
+    real(contrato("retirement_prob")(KIND_FUNCIONARIO, idade, TITULAR, False), p, f"idade {idade}",
          abs_=1e-12)
 
 

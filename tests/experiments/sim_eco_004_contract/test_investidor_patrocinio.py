@@ -101,35 +101,55 @@ def test_investor_settlement_arredondamento_bancario(contrato, anual, meta, pos,
 
 # ------------------------------------------------------------ D22 patrocínio
 
+def _cronograma(contrato, cat, valor):
+    r = tuple(contrato("sponsor_schedule")(cat, valor))
+    assert len(r) == 3, f"sponsor_schedule deve devolver (sign, 48 cotas, final): {r!r}"
+    sign, cotas, final = r
+    cotas = list(cotas)
+    assert len(cotas) == 48, f"{cat} {valor}: {len(cotas)} cotas (DIV-03: 24 GPs × 2 carros)"
+    for i, x in enumerate([sign, *cotas, final]):
+        assert eh_inteiro(x), f"{cat} {valor}: valor {i} não é centavo inteiro: {x!r}"
+    return int(sign), [int(x) for x in cotas], int(final)
+
+
 @pytest.mark.decisao("D22")
-@pytest.mark.parametrize("cat,esperado", [
-    ("B", (108_000_000, 4_000_000, 36_000_000)),
-    ("S", (84_000_000, 5_000_000, 36_000_000)),
-    ("G", (60_000_000, 6_000_000, 36_000_000)),
+@pytest.mark.parametrize("cat,sign,cota,final", [
+    ("B", 108_000_000, 2_000_000, 36_000_000),
+    ("S", 84_000_000, 2_500_000, 36_000_000),
+    ("G", 60_000_000, 3_000_000, 36_000_000),
 ])
-def test_sponsor_schedule_divisao_exata(contrato, cat, esperado):
-    """2,4 mi: B 45/40/15, S 35/50/15, G 25/60/15; parcela de GP = parcela/24."""
+def test_sponsor_schedule_divisao_exata(contrato, cat, sign, cota, final):
+    """2,4 mi: B 45/40/15, S 35/50/15, G 25/60/15; parcela de GP dividida em 48
+    cotas iguais (24 GPs × 2 carros, DIV-03 rev. 1.3); soma = valor."""
     v = 240_000_000
-    r = tuple(contrato("sponsor_schedule")(cat, v))
-    assert len(r) == 3
-    for x, e, nome in zip(r, esperado, ("assinatura", "por GP", "final")):
-        centavos(x, e, f"sponsor_schedule {cat} {nome}")
-    assert r[0] + 24 * r[1] + r[2] == v, "antecipação não pode alterar o total"
+    r = _cronograma(contrato, cat, v)
+    assert r == o.cronograma_patrocinio(cat, v) == (sign, [cota] * 48, final), r
+    assert r[0] + sum(r[1]) + r[2] == v
 
 
 @pytest.mark.decisao("D22", "D21")
 @pytest.mark.parametrize("cat", ["B", "S", "G"])
-@pytest.mark.parametrize("valor", [123_456_789, 100_000_001, 99_999_999])
-def test_sponsor_schedule_arredondamento(contrato, cat, valor):
-    """Valores não divisíveis: assinatura e parcela por GP arredondadas uma vez;
-    parcela final literal ou como resíduo (A-02); total nunca excede o valor
-    + 13 centavos (25 meios centavos de arredondamento)."""
-    sig, gp, finais = o.cronograma_patrocinio_aceitos(cat, valor)
-    r = tuple(contrato("sponsor_schedule")(cat, valor))
-    centavos(r[0], sig, "assinatura")
-    centavos(r[1], gp, "parcela por GP")
-    centavos(r[2], finais, "parcela final")
-    assert abs(r[0] + 24 * r[1] + r[2] - valor) <= 13
+@pytest.mark.parametrize("valor", [123_456_789, 100_000_001, 99_999_999, 240_000_047, 1_000, 47, 0])
+def test_sponsor_schedule_cotas_e_soma_exata_DIV03(contrato, cat, valor):
+    """DIV-03: sign = arred(V·s); final = arred(V·f); gp_total = V − sign − final;
+    cota = floor(gp_total/48) e as primeiras gp_total − 48·floor cotas recebem
+    +1 centavo, em ordem de calendário (GP1 carro 1, GP1 carro 2, …). Soma = V
+    exatamente. Inclui resto 0 e 47 e gp_total < 48 (cotas de 0 e 1 centavo)."""
+    esperado = o.cronograma_patrocinio(cat, valor)
+    r = _cronograma(contrato, cat, valor)
+    assert r[0] + sum(r[1]) + r[2] == valor, "a soma das parcelas deve ser exatamente o valor"
+    centavos(r[0], esperado[0], f"{cat} {valor} assinatura")
+    centavos(r[2], esperado[2], f"{cat} {valor} final")
+    assert r[1] == esperado[1], f"{cat} {valor}: cotas {r[1]} ≠ {esperado[1]}"
+
+
+@pytest.mark.decisao("D22")
+def test_sponsor_schedule_fronteira_do_resto_DIV03(contrato):
+    """B, V = 1.000: sign 450, final 150, gp_total 400 = 48·8 + 16 → 16 cotas de 9
+    e 32 de 8. V = 1.001: sign 450 (450,45), final 150 (150,15), gp_total 401 → 17
+    cotas de 9. O centavo extra vai para as primeiras cotas do calendário."""
+    assert _cronograma(contrato, "B", 1_000) == (450, [9] * 16 + [8] * 32, 150)
+    assert _cronograma(contrato, "B", 1_001) == (450, [9] * 17 + [8] * 31, 150)
 
 
 @pytest.mark.decisao("D22")

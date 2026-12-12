@@ -9,7 +9,7 @@ import pytest
 import oraculo as o
 from conftest import gerador
 from auxiliares import eh_inteiro
-from convencoes import PERFIS
+from convencoes import INSTALACOES, PERFIS
 
 N_MUNDOS = 400  # amostra declarada para a uniformidade dentro das faixas
 
@@ -82,6 +82,22 @@ def test_facility_increments_um_por_ano(contrato, perfil, cat, idades):
             assert all(eh_inteiro(v) and v >= 0 for v in r.values()), r
             assert sum(r.values()) == idade, f"{perfil}/{cat}/idade {idade}: soma {sum(r.values())} ≠ {idade}: {r}"
             assert all(v <= o.TETO_NIVEL_ABERTURA[cat] for v in r.values()), r
+
+
+@pytest.mark.decisao("D11")
+@pytest.mark.parametrize("perfil", PERFIS)
+@pytest.mark.parametrize("cat,idade", [("B", 8), ("S", 15), ("G", 20)])
+def test_facility_increments_nomes_da_L15_e_restricoes(contrato, perfil, cat, idade):
+    """Rev. 1.3: chaves = nomes de instalação da L15; almoxarifado ≤ 5; sem centro
+    híbrido na Bronze (§1, D11). 20 sorteios por caso."""
+    f = contrato("facility_increments")
+    for s in range(20):
+        r = f(perfil, cat, idade, gerador(31_000 + s))
+        fora = set(r) - set(INSTALACOES)
+        assert not fora, f"instalações fora da L15: {sorted(fora)}"
+        assert r.get("almoxarifado", 0) <= 5, r
+        if cat == "B":
+            assert r.get("centro_hibrido", 0) == 0, f"centro híbrido na Bronze: {r}"
 
 
 @pytest.mark.decisao("D11", "D26")

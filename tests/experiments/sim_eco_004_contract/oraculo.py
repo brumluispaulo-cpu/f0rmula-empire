@@ -1,7 +1,9 @@
 """SIM-ECO-004 — oráculo independente da suíte de contrato (FEM-CCD).
 
-Escrito só a partir de ESPECIFICACAO.md rev. 1.2 e ECO-003-DECISOES.md
-(commit 4c3ef05; rev. 1.1 em cef5b2c; rev. 1.0 em 07a04bc). Calcula os valores esperados sem importar o modelo sob
+Escrito só a partir de ESPECIFICACAO.md rev. 1.3 e ECO-003-DECISOES.md
+(commit a5d7c6a; rev. 1.2 em 4c3ef05; rev. 1.1 em cef5b2c; rev. 1.0 em
+07a04bc). Onde a rev. 1.3 (§11) prevalece sobre trechos anteriores, a regra
+aplicada é a do §11. Calcula os valores esperados sem importar o modelo sob
 teste (verificado por test_independencia.py). Dinheiro em centavos inteiros,
 com aritmética Decimal e arredondamento bancário único (§0, D21).
 """
@@ -113,19 +115,21 @@ def liquidacao_investidor(aporte_anual: int, meta: int, posicao: int) -> int:
 DIVISAO_PATROCINIO = {"B": (45, 40, 15), "S": (35, 50, 15), "G": (25, 60, 15)}
 
 
-def cronograma_patrocinio_aceitos(categoria: str, valor: int) -> tuple[int, int, set[int]]:
-    """(assinatura, parcela por GP, {finais aceitos}).
+def cronograma_patrocinio(categoria: str, valor: int) -> tuple[int, list[int], int]:
+    """(assinatura, 48 cotas, final) da DIV-03 (rev. 1.3, §11).
 
-    Leitura literal do §0: cada valor = arred(valor × fator). A parcela final
-    também é aceita como resíduo (valor − assinatura − 24·parcela), que fecha a
-    conservação (ambiguidade A-02).
+    sign = arred(V×s); final = arred(V×f); gp_total = V − sign − final;
+    48 cotas (24 GPs × 2 carros, ordem de calendário) = floor(gp_total/48), e
+    as primeiras gp_total − 48·floor recebem +1 centavo. Soma = V exatamente.
+    Substitui a leitura dupla da A-02 (rev. 1.0–1.2).
     """
-    a, g, f = DIVISAO_PATROCINIO[categoria]
+    a, _g, f = DIVISAO_PATROCINIO[categoria]
     assinatura = pct(valor, a)
-    por_gp = arred(Decimal(valor) * Decimal(g) / 100 / 24)
-    final_literal = pct(valor, f)
-    residuo = valor - assinatura - 24 * por_gp
-    return assinatura, por_gp, {final_literal, residuo}
+    final = pct(valor, f)
+    gp_total = valor - assinatura - final
+    base, resto = divmod(gp_total, 48)
+    cotas = [base + 1] * resto + [base] * (48 - resto)
+    return assinatura, cotas, final
 
 
 def parcela_final_patrocinio(base_final: int, meta: int, posicao: int) -> int:
@@ -225,14 +229,31 @@ def duracao_preferida(idade: int) -> int:
 
 
 def nota_oferta(oferta: float, referencia: float, reputacao: float, anos: int,
-                idade: int, reserva: bool, ruido: float = 1.0) -> float:
+                idade: int, reserva: bool, admin: float = 0.0, ruido: float = 1.0,
+                admin_antes_da_reserva: bool = False) -> float:
+    """Nota de aceitação (D16; L06 rev. 1.3: `(base + admin_bonus) × noise`).
+
+    A posição do admin_bonus em relação ao ×0,8 da vaga de reserva tem duas
+    leituras (A-12): o §3.3 lista "+ ajuste administrativo" logo após a soma
+    ponderada, antes do ×0,8; a L06 diz só "somado à nota antes do ruído".
+    Sem reserva, ou com admin_bonus = 0, as duas coincidem.
+    """
     s = oferta / referencia
     rf = 0.75 + 0.005 * reputacao
     d = 1 - 0.15 * abs(anos - duracao_preferida(idade))
     nota = 0.60 * s + 0.25 * rf + 0.15 * d
+    if admin_antes_da_reserva:
+        nota += admin
     if reserva:
         nota *= 0.8
+    if not admin_antes_da_reserva:
+        nota += admin
     return nota * ruido
+
+
+def bonus_administrativo(contratos: float) -> float:
+    """L06: admin_bonus = 0,05·(contratos − 50)/50 da equipe ofertante."""
+    return 0.05 * (contratos - 50) / 50
 
 
 NOTA_NEUTRA = 0.60 * 1 + 0.25 * 0.80 + 0.15 * 1          # 0,95
@@ -242,11 +263,11 @@ FATOR_MUDANCA = 1.10
 
 # -------------------------------------------------------- aposentadoria (D17)
 
-def prob_aposentadoria_piloto(idade: int, status: str, top5: bool) -> float:
-    if status == "contrato_vigente" and idade < 40:
-        return 0.0
+def prob_aposentadoria_piloto(idade: int, reserva_ou_livre: bool, top5: bool) -> float:
+    """D17. L07 (rev. 1.3): reserva_ou_livre é bool; a regra "com contrato
+    vigente só se idade ≥ 40" é aplicada pelo chamador, não aqui."""
     p = min(0.85, max(0.0, 0.10 * (idade - 34)))
-    if status in ("reserva", "sem_contrato"):
+    if reserva_ou_livre:
         p *= 1.3
     if top5:
         p *= 0.8
@@ -356,6 +377,9 @@ def gravidade_incidente(u: float) -> str:
 
 
 def fase_insolvencia(dias: int) -> str:
+    """§2.6: Alerta 0–29, Restrição 30–119, Insolvência a partir de 120. A L15
+    acrescenta a fase "normal" sem dizer como chega a insolvency_phase(days);
+    para days = 0 os testes aceitam "alerta" (§2.6) ou "normal" (A-13)."""
     if dias >= 120:
         return "insolvencia"
     if dias >= 30:
@@ -368,28 +392,42 @@ def delta_volta(C: float, P: float, A: float, Est: float, X: float, fadiga: floa
             + 0.003 * (50 - Est) / 100 + 0.0015 * (50 - X) / 100 + fadiga)
 
 
-# Exemplo para os testes: termos sem "*" e, no "*.arrasto", todos os componentes
-# que têm o atributo (faixas iguais), para que as leituras da A-04 coincidam.
-ATRIBUTOS_REGULAMENTO_EXEMPLO = (("motor", "potencia"), ("assoalho", "efeito_solo"),
-                                 ("assoalho", "eficiencia_difusor"),
-                                 ("asa_dianteira", "arrasto"), ("asa_traseira", "arrasto"),
-                                 ("assoalho", "arrasto"), ("sidepods", "arrasto"), ("cobertura", "arrasto"))
+# L10 (rev. 1.3): atributos afetados pela mudança de regulamento, em padrões.
+PADROES_REGULAMENTO = ("motor.potencia", "motor.torque", "ers.potencia", "turbo.pressao",
+                       "*.pressao_baixa_vel", "*.pressao_media_vel", "*.pressao_alta_vel",
+                       "assoalho.efeito_solo", "*.eficiencia_aero", "*.arrasto")
 
 
-def catalogo_pos_regulamento(catalogo: dict, alvos, categoria: str) -> dict:
-    """Cópia do catálogo após a mudança de regulamento (§4.2 rev. 1.2): nos
-    atributos `alvos`, só o limite de desempenho se move (max ×1,03 em "+",
-    min ×0,97 em "−"); o outro limite e o ref ficam iguais. O conjunto exato de
-    atributos de "potência e aerodinâmica" não é fixado pelo §4.2 (A-11); os
-    testes passam a lista explicitamente."""
+def atributos_regulamento(catalogo: dict) -> list[tuple[str, str]]:
+    """Padrões da L10 resolvidos contra o catálogo ('*' = todo componente que
+    tem o atributo). No catálogo congelado, cada '*' cobre componentes com
+    faixas iguais, de modo que as leituras da A-04 coincidem nos testes."""
+    alvos = []
+    for padrao in PADROES_REGULAMENTO:
+        comp, attr = padrao.split(".")
+        for c, attrs in catalogo["componentes"].items():
+            if attr in attrs and comp in ("*", c):
+                alvos.append((c, attr))
+    return alvos
+
+
+def catalogo_pos_regulamento(catalogo: dict, alvos, categoria: str, vezes: int = 1) -> dict:
+    """Cópia do catálogo após `vezes` mudanças de regulamento (§4.2 rev. 1.2 e
+    L10 rev. 1.3): nos atributos `alvos`, só o limite de desempenho se move
+    ("+": max ×1,03; "−": min ×0,97); o outro limite e o ref ficam iguais.
+    Índices (unidade "indice"): max = min(100; max × 1,03) e min ≥ 0."""
     novo = copy.deepcopy(catalogo)
-    for comp, attr in alvos:
-        s = novo["componentes"][comp][attr]
-        fx = s["faixas"][categoria]
-        if s["sentido"] == "+":
-            fx["max"] = fx["max"] * 1.03
-        else:
-            fx["min"] = fx["min"] * 0.97
+    for _ in range(vezes):
+        for comp, attr in alvos:
+            s = novo["componentes"][comp][attr]
+            if categoria not in s["faixas"]:
+                continue
+            fx = s["faixas"][categoria]
+            indice = s.get("unidade") == "indice"
+            if s["sentido"] == "+":
+                fx["max"] = min(100.0, fx["max"] * 1.03) if indice else fx["max"] * 1.03
+            else:
+                fx["min"] = max(0.0, fx["min"] * 0.97) if indice else fx["min"] * 0.97
     return novo
 
 

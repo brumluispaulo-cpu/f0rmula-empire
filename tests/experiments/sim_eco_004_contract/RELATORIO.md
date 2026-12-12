@@ -1,6 +1,6 @@
 # SIM-ECO-004-TESTES — relatório de entrega (FEM-CCD, Fase 1)
 
-**Data:** 12/12/2026 (atualizado para a rev. 1.1, §7, e para a rev. 1.2, §8) · **Autorização:** criador, 11/12/2026 20:55 · **Status:** [E] experimento, sem efeito normativo de produção.
+**Data:** 12/12/2026 (atualizado para a rev. 1.1, §7, para a rev. 1.2, §8, e para a rev. 1.3, §9) · **Autorização:** criador, 11/12/2026 20:55 · **Status:** [E] experimento, sem efeito normativo de produção.
 **Branch:** `exp/sim-eco-004-ccd-testes`, a partir da `main` `1cff3aa8c739a1915582a625268d15b18a5e3f9a`.
 **Escopo:** só `tests/experiments/sim_eco_004_contract/` e uma linha no "Registro de uso" de `docs/REFERENCIAS-EXTERNAS.md` (exigida pelo `COMANDOS.md`). Sem merge, main, produção, CI, APK ou permissões. Simulador não implementado.
 
@@ -146,3 +146,44 @@ Os dois são verificáveis por cálculo, ficam fora do §7 e não foram corrigid
    A saturação do §0 usa o [min, max] do catálogo vigente, não 0–100; a especificação não diz qual dos dois prevalece.
 
 **Revisão complementar desta rodada:** o zip do CCGS continua indisponível. Fiz a revisão nos eixos de `code-review`, só nos trechos alterados.
+
+## 9. Atualização para a especificação rev. 1.3 (12/12/2026)
+
+**Fontes:** branch `docs/coord-eco-003-decisoes`, commit `a5d7c6a391dd32999aec2836b1996bb0a7114e56`. O diff para `4c3ef05` toca só `ESPECIFICACAO.md` (cabeçalho, quatro linhas do §7 e a nova §11) e `COMANDOS.md` (hash e número da revisão). Os quatro SHA-256 conferem com o `COMANDOS.md`:
+
+| Arquivo | SHA-256 |
+|---|---|
+| `ESPECIFICACAO.md` | `2083d48bb99214c06aa4bd5fbcb592b593c79f8ea39c8c723af6e414a5509167` (mudou) |
+| `ECO-003-DECISOES.md` | `1a5c3e61bd493dffab4927eebcd91c316ad703c5a64f8a0915f8379ba240f282` |
+| `catalogo-atributos.json` | `d10ae9352de1dcc25470c93b9fc3681debfd426c1787de618d1ca54e0642e014` |
+| `catalogo-pistas.json` | `55b4200fe7c95cfaf4fd9e1cdba8934828397afe5fccdac9098c229a6baa1a06` |
+
+**O que mudou na suíte:**
+
+| Ponto da rev. 1.3 | Ajuste |
+|---|---|
+| §7 `offer_score(..., admin_bonus=0.0, noise=1.0)` e L06 | Aridade 8; chamadas passam `admin_bonus` na 7ª posição; testes de `(base + admin_bonus) × noise` com contratos 0/25/50/75/100 e ruído 0,97/1/1,03; fronteira do livre (base 0,80 rejeita, +0,05 aceita, −0,05 rejeita); padrões 0,0 e 1,0. Em vaga de reserva, a posição do bônus em relação ao ×0,8 tem duas leituras (A-12): aceitas as duas |
+| §7 `retirement_prob(kind, age, reserve_or_free, top5)` e L07 | `reserve_or_free` bool; o teste de "contrato vigente" saiu (a regra dos 40 é do chamador) e entrou o teste de que a função devolve a base também abaixo de 40 (35 anos → 0,10); fronteiras da rev. 1.2 (41/42 anos, top 5) mantidas com o bool |
+| §7 `tyre_purchase_valid(dry, wet)` e L14 | Nomes dos parâmetros; mais 8 casos de fronteira (Σ 10 com cada seco = 1, seco ausente com Σ válido, chuvas 3+7, 7+3, 3+8, 8+0) |
+| §7 `sponsor_schedule -> (sign, 48 cotas, final)` e DIV-03 | Oráculo novo e exato; testes de soma = V, 48 cotas inteiras, +1 centavo nas primeiras (B 1.000 → 16 de 9 e 32 de 8; B 1.001 → 17 de 9), resto 0 e 47, gp_total < 48 (V = 47) e V = 0. A leitura dupla da A-02 e a tolerância de 13 centavos saíram |
+| L15 enumerações | Fases e gravidades comparadas por igualdade exata (a normalização da C-13 saiu); `normal` incluída nas fases; instalações de `facility_increments` dentro da lista da L15, sem centro híbrido na Bronze e almoxarifado ≤ 5; obrigações na forma `{"tipo", "valor", "vencimento"}` (a suíte usava `vencimento_dia` e `id`); carro com `condicao` aceito em `opening_attributes` e ignorado por `capability_scores` |
+| L10 | Lista de atributos do regulamento resolvida no catálogo (cada padrão existe; cada `*` cobre faixas iguais); índices saturam em 100: fronteiras G 3ª/4ª, S 5ª/6ª e B 7ª/8ª mudança, com `capability_scores` no catálogo saturado |
+| `insolvency_phase(0)` | A L15 inclui `normal` sem dizer que `days` a produz; o §2.6 dá Alerta para 0–29 dias. Dia 0 aceita `alerta` ou `normal` (A-13); dias ≥ 1 exatos |
+
+Resolvidos pela rev. 1.3: A-02, A-11, P-CCD-05 e os dois achados da P-CCD-08 (fadiga: SAT-07; índices: L10). Novas: A-12, A-13 e P-CCD-09 (regras do §11 sem função no §7).
+
+**Execuções (Python 3.12.3, numpy 2.5.5, pytest 9.2.0), 694 casos coletados:**
+
+| Execução | Resultado |
+|---|---|
+| Dublê da rev. 1.2 contra a suíte nova | 92 falhas, todas nos pontos acima: aridade de `offer_score`, `offer_score` ×24, `retirement_prob` ×13, `sponsor_schedule` ×25, `insolvency_phase` ×11 (rótulos acentuados), `facility_increments` ×18 (nomes fora da L15) |
+| Dublê atualizado para a rev. 1.3 (fora do repositório, SHA-256 `550e0964…07a5`) | 686 passaram, 4 pulados (dados), 4 xfail (D08, D14, D18, D19) |
+| Sem modelo | 661 falharam com a mensagem de modelo ausente, 25 passaram (estrutura e oráculo), 4 pulados, 4 xfail |
+| Mutantes | 89/89 detectados (13 novos; 2 da rev. 1.2 retirados por falta de objeto) |
+| Variantes com a outra leitura de ambiguidades | 6/6 passam (A-01, A-03, A-07, A-12, A-13, `numpy.int64`); A-02 e C-13 deixaram de ser variantes e viraram mutantes |
+| pyflakes | limpo |
+
+O dublê da rev. 1.2 usava nomes de instalação inventados (`centro_motor`, `simulador`), e o teste novo da L15 os pegou: é o tipo de divergência de convenção que a L15 fecha.
+
+**Revisão complementar desta rodada:** o zip do CCGS continua indisponível. Fiz a revisão nos eixos de `code-review`, só nos trechos alterados. Achado e corrigido: o gerador de obrigações de `test_payment_order` usava `rng.choice(np.arange(1, 10**8), ...)`, que materializa o intervalo inteiro (793 MB de pico medidos) para sortear 25 valores; troquei por `rng.choice(10**8 - 1, ...) + 1` (30 MB), sem mudar a propriedade testada.
+

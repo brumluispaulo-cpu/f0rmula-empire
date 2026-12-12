@@ -24,16 +24,16 @@ ARGUMENTOS = {
     "facility_increments": ["profile", "category", "age", "rng"],
     "salary_reference": ["role", "market_value", "season"],
     "market_value": ["role", "attrs", "age", "potential_est"],
-    "offer_score": ["offer", "reference", "reputation", "years", "age", "reserve", "noise"],
+    "offer_score": ["offer", "reference", "reputation", "years", "age", "reserve", "admin_bonus", "noise"],
     "accepts": ["best_score", "current_score_or_None"],
-    "retirement_prob": ["kind", "age", "status", "top5"],
+    "retirement_prob": ["kind", "age", "reserve_or_free", "top5"],
     "fatigue_per_minute": ["resistance", "weather", "aggression"],
     "project_quality": ["E", "M", "K", "modality", "V"],
     "project_gain": ["Q", "points", "limit", "current", "direction", "F"],
     "test_margin": ["m", "precision", "level", "kind"], "knowledge_after_regulation": ["K"],
     "xp_needed": ["K"], "theoretical_life": ["base_km", "durability", "category"],
     "express_order": ["category", "n_parts", "season"], "cancel_refund": ["price"],
-    "tyre_purchase_valid": ["dry_sets", "wet_sets"],
+    "tyre_purchase_valid": ["dry", "wet"],
     "failure_hazard": ["conf", "cond_min", "temp", "aggression"], "incident_severity": ["u"],
     "insolvency_phase": ["days"], "payment_order": ["obligations"],
     "capability_scores": ["car", "catalog", "category"],
@@ -92,9 +92,10 @@ def test_funcoes_puras_sem_estado_global(contrato):
     for nome, args in casos:
         f = contrato(nome)
         assert f(*args) == f(*args), nome
-    obrig = [{"id": 1, "tipo": "multa"}, {"id": 2, "tipo": "salario"}]
+    original = [{"tipo": "multa", "valor": 500, "vencimento": 3}, {"tipo": "salario", "valor": 900, "vencimento": 7}]
+    obrig = [dict(x) for x in original]
     contrato("payment_order")(obrig)
-    assert obrig == [{"id": 1, "tipo": "multa"}, {"id": 2, "tipo": "salario"}], "payment_order mutou a entrada"
+    assert obrig == original, "payment_order mutou a entrada"
 
 
 # ------------------------------------------------------- independência

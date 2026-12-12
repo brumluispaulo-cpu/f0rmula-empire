@@ -205,8 +205,13 @@ def _chuva(inter, chuva):
     (_secos(7, 0, 0), False),   # sem médio/duro
     (_secos(5, 1, 1), True),
     (_secos(0, 4, 4), False),   # sem macio
+    (_secos(8, 1, 1), True),    # L14: 10 com cada seco = 1
+    (_secos(1, 1, 5), True),    # 7 com dois secos = 1
+    (_secos(1, 0, 6), False),   # 7 sem médio
+    (_secos(4, 4, 0), False),   # 8 sem duro
 ])
 def test_tyre_purchase_secos(contrato, secos, ok):
+    """L14 (rev. 1.3): dry = {macio, medio, duro}; 7 ≤ Σ ≤ 10 e cada seco ≥ 1."""
     chuva = _chuva(4, 4)
     assert o.compra_pneus_valida(secos, chuva) is ok
     assert bool(contrato("tyre_purchase_valid")(secos, chuva)) is ok
@@ -222,8 +227,13 @@ def test_tyre_purchase_secos(contrato, secos, ok):
     (_chuva(6, 2), False),  # chuva < 3
     (_chuva(3, 5), True),
     (_chuva(5, 3), True),
+    (_chuva(3, 7), True),   # L14: 10 com intermediário no mínimo
+    (_chuva(7, 3), True),   # 10 com chuva no mínimo
+    (_chuva(3, 8), False),  # 11
+    (_chuva(8, 0), False),  # sem chuva
 ])
 def test_tyre_purchase_chuva(contrato, chuva, ok):
+    """L14: wet = {intermediario, chuva}; 8 ≤ Σ ≤ 10, cada um ≥ 3."""
     secos = _secos(3, 2, 2)
     assert o.compra_pneus_valida(secos, chuva) is ok
     assert bool(contrato("tyre_purchase_valid")(secos, chuva)) is ok
