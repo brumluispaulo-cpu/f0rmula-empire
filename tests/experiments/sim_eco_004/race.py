@@ -192,6 +192,7 @@ def drive(t, car, p, track, weather, gp, seat):
             for u, w in zip(units, weights):
                 draw -= w
                 if draw <= 0:
+                    car.mech_failed = True
                     broken = u.c
                     if hasattr(u, "origin"):
                         t.audit[u.origin + "_falhas"] += 1
@@ -337,6 +338,7 @@ def event(group, gp, track, weather, day, nextday):
         t.cargo = []
         for car in t.cars:
             car.last_origin = None
+            car.mech_failed = False
             car.saved = ""
             car.swaps = []
             car.started = False
@@ -346,6 +348,10 @@ def event(group, gp, track, weather, day, nextday):
             p for p in t.staff[7] if p.reserve
         ]
         src.sample(t)
+        for car in t.cars:
+            if any(u.adapted for u in car.units.values()):
+                t.audit["carro_gp_adaptado"] += 1
+            assert all(u.regulation == (t.year - 1) // 5 for u in car.units.values())
         old = t.starts
         if t.observer:
             t.observer.before(t, drivers, gp)

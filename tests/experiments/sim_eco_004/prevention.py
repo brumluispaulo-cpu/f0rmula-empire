@@ -1,6 +1,7 @@
 """D41/D42. A condição é percentual e os valores são centavos nominais."""
 
 import model as m
+import projects as pj
 import sourcing as src
 from engineering import DATA, Unit
 
@@ -35,8 +36,7 @@ def normal(t, c):
 
 
 def external(t, c, day, seat):
-    v = {a: d["faixas"][t.c]["ref"] for a, d in t.catalog["componentes"][c].items()}
-    v.update(confiabilidade=50, durabilidade=50, complexidade=50, condicao=100)
+    v = pj.external_design(t, c)
     return Unit(t, c, v, day, "externo", seat)
 
 
@@ -51,7 +51,8 @@ def prepare(t, gp, days, day):
     tech = t.skill[2]
     duration = {
         c: DATA[c][4] * (1, 1.1, 1.2)[t.i] * (1 - 0.004 * (tech["velocidade"] - 50))
-        for c in t.valid
+        for c in t.versions
+        if t.versions[c]
     }
     state = dict(stock=t.spares, cars=t.cars, days=days, km_gp=495, duration=duration)
     level = t.f["fabrica"]
@@ -63,7 +64,7 @@ def prepare(t, gp, days, day):
         own = duration.get(c, 999) <= left and sum(x > day for x in t.factory) < cap
         stock = min(units, t.materials) if own else 0
         option = None
-        if t.market_arm == "C2" and c not in m.EXCLUDED:
+        if t.market_arm == "C3" or (t.market_arm == "C2" and c not in m.EXCLUDED):
             option = src.choose(
                 t,
                 c,

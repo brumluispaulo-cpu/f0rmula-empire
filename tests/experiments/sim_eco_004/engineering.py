@@ -4,6 +4,7 @@ import copy
 from functools import lru_cache
 
 import model as m
+import projects as pj
 import sourcing as src
 from people import ATTR, stream
 
@@ -78,6 +79,8 @@ class Unit:
         self.c = c
         self.ready = ready
         self.source = source
+        self.adapted = source == "fabrica" and t.design.get(c) == "adaptado"
+        self.regulation = (t.year - 1) // 5
         self.d = version.copy()
         key = (seat, c)
         if key not in t.unit_rng:
@@ -132,6 +135,8 @@ class Car:
                 if u.source != "reparo":
                     src.installed(getattr(self, "audit", None), u, old is not None)
                 self.units[c] = self.orders.pop(c)
+                if hasattr(self, "team"):
+                    pj.acquire(self.team, c, u)
                 self.changed = True
 
     def refresh(self, t):
@@ -160,12 +165,20 @@ def opening(t):
     t.catalog = regulation(t.c, (t.year - 1) // 5)
     t.jobs = {}
     t.factory = []
-    t.test_count = 0
-    t.sc_until = 0
+    old = getattr(t, "versions", {})
+    oldcat = getattr(t, "project_cat", t.c)
+    t.project_cat = t.c
+    t.tests = {"sc": 0, "tunel": 0, "pista": 0}
+    t.test_until = {"sc": 0, "tunel": 0}
+    t.margins = {}
     if t.year == 1 or t.switched:
         t.versions = m.opening_attributes(t.c, t.engine)
         t.estimates = t.versions.copy()
-        t.valid = set()
+        t.design = {c: "abertura" for c in t.versions}
+        t.recovery_targets = {}
+        for c in m.missing_components(t.c):
+            t.versions[c] = None
+            t.design.pop(c)
         t.setup = {}
         for car in sorted(t.cars, key=lambda x: x.uid):
             car.orders.clear()
@@ -177,7 +190,7 @@ def opening(t):
                     if c not in m.missing_components(t.c):
                         car.units[c] = Unit(t, c, v, 0, "abertura", car.uid % 2)
     if t.year > 1 and t.year % 5 == 1:
-        t.valid.clear()
+        pj.adapt(t, old.copy(), oldcat)
         for car in sorted(t.cars, key=lambda x: x.uid):
             car.units.clear()
             car.orders.clear()
@@ -185,10 +198,11 @@ def opening(t):
         for x in t.knowledge.values():
             x[2] = x[0]
             x[0] = m.knowledge_after_regulation(x[0])
-    for c, d in t.versions.items():
+    for c, d in t.estimates.items():
         for a in d:
             t.knowledge.setdefault((c, a), [40 if t.year == 1 else 20, 0, 0])
     for car in sorted(t.cars, key=lambda x: x.uid):
+        car.team = t
         car.audit = t.audit
         car.block.clear()
         car.rng = stream(t.seed, t.year, 11, car.uid)
@@ -214,7 +228,7 @@ def xp(t, c, attrs, amount):
 
 def finish(t, c, task):
     _day, prior, quality, mod, margin, review, mixture, engineers = task
-    base = t.versions[c]
+    base = t.versions[c] or t.estimates[c]
     r = t.engine
     attrs = t.catalog["componentes"][c]
 
@@ -242,7 +256,7 @@ def finish(t, c, task):
                 if margin < 0.4:
                     estimate = v[a] * (1 + r.uniform(-margin, margin))
                 observed[a] = m.clip(estimate, lo, hi)
-                score += (estimate - base[a]) * (1 if up else -1) / (hi - lo)
+                score += (observed[a] - base[a]) * (1 if up else -1) / (hi - lo)
             else:
                 if a not in deviations:
                     deviations[a] = r.uniform(-2, 1)
@@ -260,13 +274,29 @@ def finish(t, c, task):
         return score, v, observed
 
     best = version()
-    if review:
+    original = best[0]
+    assert 0 <= review <= 2
+    for _ in range(int(review)):
+        previous = best[0]
         alternate = version()
         if alternate[0] > best[0]:
             best = alternate
+        assert best[0] >= previous
+        t.audit["revisoes"] += 1
+        t.audit["melhorias_revisao"] += int(best[0] > previous)
+    t.audit["ganho_revisao"] += (best[0] - original) * 100 / len(prior)
     t.versions[c] = best[1]
     t.estimates[c] = best[2]
-    t.valid.add(c)
+    t.design[c] = "desenvolvido"
+    t.margins[c] = margin
+    t.audit["concluido_" + c] += 1
+    t.audit["modo_" + mod] += 1
+    if c in t.recovery_targets:
+        start, target = t.recovery_targets[c]
+        if m.performance(best[1], pj.limits(t.c, (t.year - 1) // 5, c)) >= target:
+            t.audit["recuperados"] += 1
+            t.audit["dias_recuperacao"] += 365 * (t.year - start) + _day
+            del t.recovery_targets[c]
     xp(
         t,
         c,
@@ -367,31 +397,24 @@ def develop(t, day):
     t.materials -= used
     t.audit["mix_" + str(round(mixture * 100))] += 1
     quality = (0.7 * s[ATTR[0][area]] + 0.3 * s["inovacao"]) / 100
-    margin = 0.4
-    review = False
-    level = t.f["supercomputador"]
-    fee = t.cost(10000 * t.mult)
-    if (
-        level
-        and t.test_count < min(7 * level, (50, 60, 70)[t.i])
-        and day >= t.sc_until
-        and cost + price + fee <= budget
-        and t.optional(fee)
-        and t.spend(fee, item="testes")
-    ):
-        before = current[c].copy()
-        margin = m.test_margin(0.4, s["precisao"], level, "sc")
-        assert before == current[c]
+    base_duration = duration
+    margin, fee = pj.test_plan(
+        t, c, day, duration, s["precisao"], budget - cost - price
+    )
+    review = 0
+    if fee:
         duration += 3
-        t.sc_until = day + duration
-        t.test_count += 1
-        if (
-            cost * 1.2 + price + fee <= budget
-            and t.optional(m.pct(cost, 20))
-            and t.spend(m.pct(cost, 20), item="projetos")
-        ):
-            review = True
-            duration += (duration - 3) * 0.25
+        while review < 2:
+            charge = m.pct(cost, 20)
+            if (
+                cost + price + fee + (review + 1) * charge > budget
+                or not t.optional(charge)
+                or not t.spend(charge, item="projetos")
+            ):
+                break
+            review += 1
+            duration += base_duration * 0.25
+            t.audit["custo_revisoes"] += charge
     t.jobs[c] = (
         day + duration,
         prior,
@@ -404,7 +427,7 @@ def develop(t, day):
     )
     t.audit["pico"] = max(t.audit["pico"], len(t.jobs))
     t.budget[0] -= (
-        cost + price + (fee if margin < 0.4 else 0) + (m.pct(cost, 20) if review else 0)
+        cost + price + (fee if margin < 0.4 else 0) + m.pct(cost, 20) * review
     )
     develop(t, day)
 
@@ -495,7 +518,7 @@ def service(t, day, next_gp, quote=False):
                     days * (1, 1.1, 1.2)[t.i] * (1 - 0.004 * (tech["velocidade"] - 50))
                 )
                 own = (
-                    (c in t.valid or (quote and c in t.jobs and t.jobs[c][0] <= day))
+                    bool(v)
                     and slots < capacity
                     and duration + assembly <= next_gp - day
                 )
@@ -512,12 +535,17 @@ def service(t, day, next_gp, quote=False):
                 express = not own and next_gp - day < 7 + assembly
                 used = False
                 selected = None
-                if express or (t.market_arm == "C2" and c not in m.EXCLUDED):
+                if express or (
+                    t.market_arm == "C3"
+                    or (t.market_arm == "C2" and c not in m.EXCLUDED)
+                ):
                     idx = DAYS.index(next_gp)
                     value = m.absence_value(value_state(t, idx), car.uid % 2)
                     minimum = t.minimum(day + int(day in DAYS and day < next_gp), idx)
                     limit = min(value - 1, funds(t, minimum))
-                    if t.market_arm == "C2" and c not in m.EXCLUDED:
+                    if t.market_arm == "C3" or (
+                        t.market_arm == "C2" and c not in m.EXCLUDED
+                    ):
                         selected = src.choose(
                             t,
                             c,
@@ -641,16 +669,7 @@ def service(t, day, next_gp, quote=False):
                     t.factory.append(day + duration)
                     t.built += 1
                 else:
-                    v = {
-                        a: d["faixas"][t.c]["ref"]
-                        for a, d in t.catalog["componentes"][c].items()
-                    }
-                    v.update(
-                        confiabilidade=50,
-                        durabilidade=50,
-                        complexidade=50,
-                        condicao=100,
-                    )
+                    v = pj.external_design(t, c)
                 car.orders[c] = Unit(
                     t, c, v, ready, "fabrica" if own else "externo", car.uid % 2
                 )

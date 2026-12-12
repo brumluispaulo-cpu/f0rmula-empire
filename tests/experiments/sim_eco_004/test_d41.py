@@ -68,6 +68,9 @@ class Weekend(unittest.TestCase):
         t.cars[0].units["freios"].hp = 0.01
 
     def test_express(self):
+        self.t.factory = [
+            DAYS[0]
+        ] * 5  # D53: com capacidade livre o freio inicial é fabricável.
         t = self.t
         pv.prepare(t, 0, DAYS, DAYS[0] - 4)
         self.assertEqual(

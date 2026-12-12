@@ -1,4 +1,4 @@
-"""Contrato SIM-ECO-004 rev. 2.0. Valores monetários em centavos."""
+"""Contrato SIM-ECO-004 rev. 2.1. Valores monetários em centavos."""
 
 import json
 import math
@@ -732,7 +732,7 @@ def used_offer(state, month, rng):
     for n in range(8):
         c = names[int(rng.integers(len(names)))]
         hp = float(rng.uniform(50, 75))
-        attrs = opening_attributes(state["category"], rng)[c]
+        attrs = offer_attributes(state["category"], c, rng)
         attrs["confiabilidade"] = round(
             max(0, attrs["confiabilidade"] - rng.uniform(5, 15)), 1
         )
@@ -776,3 +776,116 @@ def sourcing_choice(state, need, day):
         (v for v in feasible if v[0] == best or v[0] < 1.01 * best),
         key=lambda v: (v[1], v[0]),
     )[2]
+
+
+def current_version(state, component):
+    """Biblioteca única. Uma posição D09 sem projeto tem retorno vazio."""
+    return state["versions"].get(component) or {}
+
+
+def performance(version, catalog):
+    return fmean(
+        (version[k] - a["min"] if a["sentido"] == "+" else a["max"] - version[k])
+        / (a["max"] - a["min"])
+        for k, a in catalog.items()
+    )
+
+
+def adapted_version(version, catalog_old, catalog_new):
+    """Catálogos do componente já resolvidos para a divisão."""
+    v = dict(version)
+    for k, b in catalog_new.items():
+        a = catalog_old[k]
+        up = a["sentido"] == "+"
+        p = (v[k] - a["min"] if up else a["max"] - v[k]) / (a["max"] - a["min"])
+        assert -1e-10 <= p <= 1 + 1e-10
+        half = clip(p, 0, 1) * 0.5 * (b["max"] - b["min"])
+        v[k] = clip(b["min"] + half if up else b["max"] - half, b["min"], b["max"])
+    v["confiabilidade"] = round(0.6 * version["confiabilidade"], 1)
+    return v
+
+
+@lru_cache(None)
+def test_cost(kind, scope, owner, category, season):
+    if scope not in ("carro", "projeto") or (kind != "sc" and scope != "carro"):
+        raise ValueError((kind, scope))
+    if owner not in ("proprio", "externo"):
+        raise ValueError(owner)
+    fee = {"sc": (10000, 25000), "tunel": (20000, 50000), "pista": (40000, 40000)}[
+        kind
+    ][owner == "externo"]
+    return money(fee * 100 * (1, 3, 8)[index(category)], season)
+
+
+@lru_cache(None)
+def _opening_layout(category):
+    import numpy as np
+
+    starts = {}
+    lo = []
+    span = []
+    refs = []
+    idx = []
+    sign = []
+    for c, attrs in CAT["componentes"].items():
+        if category == "B" and c in ("ers", "turbo"):
+            continue
+        starts[c] = len(lo)
+        lo.extend((55, 55, 40))
+        span.extend((20, 20, 20))
+        for key, d in attrs.items():
+            f = d["faixas"][category]
+            r = f["ref"]
+            up = d["sentido"] == "+"
+            left = (
+                max(f["min"], 0.92 * r)
+                if up
+                else max(f["min"], (r + f["min"]) / 2, 0.96 * r)
+            )
+            right = min((r + f["max"]) / 2, 1.04 * r) if up else min(f["max"], 1.08 * r)
+            refs.append(r)
+            idx.append(len(lo))
+            sign.append(1 if up else -1)
+            lo.append(left)
+            span.append(right - left)
+    return (
+        starts,
+        np.array(lo),
+        np.array(span),
+        np.array(refs),
+        np.array(idx),
+        np.array(sign),
+    )
+
+
+def offer_attributes(category, component, rng):
+    """Mesmo fluxo D10. Só materializar o tipo oferecido quando o equilíbrio já é seguro."""
+    starts, lo, span, refs, idx, sign = _opening_layout(category)
+    seq = rng.random(len(lo))
+    values = lo + seq * span
+    # Longe da fronteira, contabilizar o pior erro de arredondamento dos índices.
+    if (
+        abs(((values[idx] / refs - 1) * sign).mean()) + 0.05 * (1 / refs).mean()
+        >= 0.015
+    ):
+
+        class Replay:
+            it = iter(seq.tolist())
+
+            def uniform(self, a, b):
+                return a + (b - a) * next(self.it)
+
+        return opening_attributes(category, Replay())[component]
+    i = starts[component]
+    a, b, c = values[i : i + 3].tolist()
+    attrs = dict(
+        confiabilidade=round(a, 1),
+        durabilidade=round(b, 1),
+        complexidade=round(c, 1),
+        condicao=100.0,
+    )
+    for j, (key, d) in enumerate(CAT["componentes"][component].items(), i + 3):
+        r = d["faixas"][category]["ref"]
+        x = r + (float(values[j]) - r)
+        attrs[key] = round(x, 1) if d["unidade"] == "indice" else x
+    return attrs

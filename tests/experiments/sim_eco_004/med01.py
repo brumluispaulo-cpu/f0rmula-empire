@@ -78,7 +78,7 @@ def observe(
         base * (1, 1.1, 1.2)[t.i] * (1 - 0.004 * (t.skill[2]["velocidade"] - 50))
         + assembly
     )
-    valid = c in t.valid
+    valid = bool(t.versions[c])
     within = materials = cheapest = True
     if kind in ("normal", "expresso") and valid and duration <= left and free > 0:
         mat = max(0, units - t.materials) * 15000

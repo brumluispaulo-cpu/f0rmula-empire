@@ -14,6 +14,8 @@ def capacity(t):
 
 def sample(t):
     n = occupied(t)
+    t.audit["ocupacao_n" + str(t.f["almoxarifado"])] += n
+    t.audit["amostras_n" + str(t.f["almoxarifado"])] += 1
     limit = capacity(t)
     assert 0 <= n <= limit
     t.audit["vagas_amostras"] += 1
@@ -32,7 +34,7 @@ def month(t, mo):
 
     expire(t)
     t.offer_month = mo
-    if t.market_arm == "C2":
+    if t.market_arm in ("C2", "C3"):
         prices = {c: normal(t, c) for c in t.versions if c not in m.EXCLUDED}
         t.offers = m.used_offer(
             dict(category=t.c, prices=prices, year=t.year), mo, t.offer_rng
@@ -47,6 +49,8 @@ def opening(t):
 
 
 def record(t, u, kind, price, lead):
+    if u.adapted:
+        t.audit["adaptadas_fabricadas"] += 1
     if u.c in m.EXCLUDED:
         return
     u.origin = kind
@@ -74,7 +78,11 @@ def choose(
     fab, units, _ = costs(t, c)
     full = t.cost(fab + 15000 * units)
     new = normal(t, c)
-    base = dict(component=c, condition=100, reliability=50)
+    base = dict(
+        component=c,
+        condition=100,
+        reliability=(t.versions[c] or {}).get("confiabilidade", 50),
+    )
     regular = t.available() if essential else limit
     options = [
         dict(base, kind="normal", price=new, days=7, limit=regular),

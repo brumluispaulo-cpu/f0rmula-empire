@@ -401,6 +401,7 @@ class Market:
                 keep = []
                 for p in group:
                     if age(p, t):
+                        t.audit["aposentadoria_" + str(role)] += 1
                         continue
                     if (
                         not p.left

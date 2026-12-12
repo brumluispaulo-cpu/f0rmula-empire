@@ -179,6 +179,12 @@ class Team:
             return
         oldest = min(o["vencimento"] for o in self.due)
         if now - oldest >= 90:
+            if not self.crisis:
+                for o in self.due:
+                    self.audit["vencido_" + o["tipo"]] += o["valor"]
+                self.audit[
+                    "gatilho_" + min(self.due, key=lambda o: o["vencimento"])["tipo"]
+                ] += 1
             self.crisis = True
         self.due = m.payment_order(self.due)
         need = sum(o["valor"] for o in self.due) - self.cash
@@ -438,6 +444,7 @@ class Team:
         mult = (1, 3, 8)[i]
         parts = 0
         for c, v in self.versions.items():
+            v = v or self.estimates[c]
             if cat == "B" and c in ("ers", "turbo"):
                 continue
             _, _, fab, _, _, mat, life, _ = DATA[c]
@@ -725,7 +732,13 @@ class Team:
 def world(seed, arm, years=100, observer=None, variant="V2", market_arm="C1"):
     if not __debug__:
         raise RuntimeError("Verificadores precisam de assert habilitado")
-    if seed not in (530001, 530002) or arm not in range(4) or not 1 <= years <= 100:
+    if not (
+        530001 <= seed <= 530128
+        and arm == 0
+        and variant == "V2"
+        and market_arm == "C3"
+        and 1 <= years <= 100
+    ) and not (seed in (530001, 530002) and arm == 0 and 1 <= years <= 100):
         raise ValueError("Somente piloto")
 
     def eligible(t, i):
@@ -824,7 +837,7 @@ def world(seed, arm, years=100, observer=None, variant="V2", market_arm="C1"):
                 assert (
                     t.audit["ofertadas"]
                     == t.audit["expiradas"] + t.audit["compradas"]
-                    == 96 * (market_arm == "C2")
+                    == 96 * (market_arm in ("C2", "C3"))
                 )
                 observer.annual(t, market)
             yield t.record(market)
