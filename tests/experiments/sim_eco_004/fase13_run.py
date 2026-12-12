@@ -195,7 +195,7 @@ if __name__ == "__main__":
         )
     with ProcessPoolExecutor(2) as pool:
         for base in [BASE, REPLAY] if pilot else [BASE]:
-            for seed in range(530001, 530003 if pilot else 530129, 2):
+            for seed in range(530001, 530003 if pilot else 530097, 2):
                 tasks = {pool.submit(run, (base, i)): i for i in (seed, seed + 1)}
                 for task in as_completed(tasks):
                     task.result()
@@ -207,7 +207,7 @@ if __name__ == "__main__":
                     status = "Em verificação" if pilot else "Aprovado"
                     progress = ROOT / "PROGRESSO.tmp"
                     progress.write_text(
-                        f"# SIM-ECO-004 · C3 A0 V2\n\nPortão · {status}. Série {base}. Último lote conferido {tasks[task]}.\n\n{len(nums)} mundos salvos, {len(nums) * 4200} registros.\n\n{', '.join(nums)}\n\nRetomar com `python -B fase13_run.py {sys.argv[1]}`.\n"
+                        f"# SIM-ECO-004 · C3 A0 V2\n\nFEM-CDX · 530001–530096. ChatGPT · 530097–530128 (32 mundos em 16 pares, Python 3.13.5, base 324dcb5). Recepção pendente do ZIP GPT-INT-A0. Após recebimento, validar todos e reproduzir somente as pontas 530097 e 530128.\n\nPortão · {status}. Série {base}. Último lote conferido {tasks[task]}.\n\n{len(nums)} mundos salvos, {len(nums) * 4200} registros.\n\n{', '.join(nums)}\n\nRetomar com `python -B fase13_run.py {sys.argv[1]}`.\n"
                     )
                     progress.replace(ROOT / "PROGRESSO.md")
             if pilot:
