@@ -1,6 +1,6 @@
 # SIM-ECO-004 — Rascunho da revisão 2.1 (D53–D56, simplificação de projetos)
 
-**Status:** rascunho do coordenador (FEM-CCH), 12/12/2026. **Não executar.** Não foi autorizado piloto nem alteração do código. Arquivo separado para não alterar os hashes da `ESPECIFICACAO.md` rev. 2.0 e de `ECO-003-DECISOES.md` usados pelo Codex. Quando o criador autorizar, a §19 abaixo entra na especificação (rev. 2.1), os hashes são refeitos nos `COMANDOS.md` e a suíte #99 é atualizada pelo FEM-CCD.
+**Status:** INCORPORADO à `ESPECIFICACAO.md` rev. 2.1 (§19) em 12/12/2026 16:58; este arquivo fica só como histórico da conferência com o GDD. Rascunho do coordenador (FEM-CCH), 12/12/2026. **Não executar.** Não foi autorizado piloto nem alteração do código. Arquivo separado para não alterar os hashes da `ESPECIFICACAO.md` rev. 2.0 e de `ECO-003-DECISOES.md` usados pelo Codex. Quando o criador autorizar, a §19 abaixo entra na especificação (rev. 2.1), os hashes são refeitos nos `COMANDOS.md` e a suíte #99 é atualizada pelo FEM-CCD.
 **Fontes das regras:** `../ECO-003-REGRAS-DE-JOGO.md` (D53–D56). Estado atual do modelo conferido em `engineering.py` do PR #100 (`4c12eb1`): conjunto `valid` por componente, zerado no ano 1 e a cada regulamento (ano 6, 11, …).
 
 ## Conferência com o GDD-CONSOLIDADO (linhas 223–224)

@@ -2,12 +2,18 @@
 
 **Autorização:** criador, 11/12/2026 20:55 BRT ("Autorizo"): envio dos dois comandos; rodada integral somente após conferência do piloto pelo coordenador.
 
-Base: branch `docs/coord-eco-003-decisoes` (PR #98), no commit informado na mensagem de comando do coordenador. Especificação rev. 2.0 (D50–D52).
+Base: branch `docs/coord-eco-003-decisoes` (PR #98), no commit informado na mensagem de comando do coordenador. Especificação rev. 2.1 (D50–D56).
 Hashes congelados (SHA-256):
-- `ESPECIFICACAO.md` `0663ee6e46a66fd1235216ba166f7fd63a775b12915161b390337290ea903428`
+- `ESPECIFICACAO.md` `60e123b0ed9da04cb606951cb9e5a11a62895cd56cf4524bc33faf29570d3ebf`
 - `catalogo-atributos.json` `d10ae9352de1dcc25470c93b9fc3681debfd426c1787de618d1ca54e0642e014`
 - `catalogo-pistas.json` `55b4200fe7c95cfaf4fd9e1cdba8934828397afe5fccdac9098c229a6baa1a06`
 - `ECO-003-DECISOES.md` `a37fd9df326d2a309cb6c9a343922f02fd5197845687ef7033e85cb881054a21`
+- `ECO-003-REGRAS-DE-JOGO.md` `d39582ba215961fc3daa63902d3898f2dae2ab8e643178ee3ffd73cd6fa16e39` (D53–D56, texto do criador)
+
+---
+
+## FEM-CDX — continuação 13 — rev. 2.1 (D53–D56) e rodada integral A0
+**Sessão:** a MESMA sessão do Codex (continuação 12). **Autorização:** criador, 12/12/2026 16:58 ("Aprovado / Vamos rodar teste integral, todas as regras completas…"; "Além do relatório para você"). **Escopo, portão, parâmetros do relatório e entregas:** `ESPECIFICACAO.md` §19 e §20. Resumo: implementar D53–D56; piloto C3 (A0 × 530001–530002, V2) como portão; se os verificadores e o critério A passarem, rodar A0 × 128 mundos (530001–530128) em lotes verificados e retomáveis; entregar o relatório do coordenador (resumo de 10 linhas no topo) e o PDF do criador. Falha em critério B não interrompe. Sem merge, main, APK, permissões, outros braços nem ajuste de parâmetros.
 
 ---
 
