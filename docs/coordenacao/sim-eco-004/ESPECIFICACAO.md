@@ -1,6 +1,6 @@
 # SIM-ECO-004 — Especificação congelada
 
-**Revisão 1.2 · 11/12/2026 (1.2: limites regulamentares no sorteio inicial, saturação de probabilidades e atributos, limites na mudança de regulamento — apontados pelo FEM-CDX; 1.1: harmonização apontada pelo FEM-CDX — gatilho de crise da D28; limite do túnel conforme D25; parcela de GP por carro conforme D22) · Coordenação FEM-CCH · Criador: Luis Paulo**
+**Revisão 1.3 · 11/12/2026 (1.3: §11 esclarecimentos DIV-01..04, SAT-01..11, L01..L15 da revisão completa do FEM-CDX; 1.2: limites regulamentares no sorteio inicial, saturação de probabilidades e atributos, limites na mudança de regulamento — apontados pelo FEM-CDX; 1.1: harmonização apontada pelo FEM-CDX — gatilho de crise da D28; limite do túnel conforme D25; parcela de GP por carro conforme D22) · Coordenação FEM-CCH · Criador: Luis Paulo**
 **Status:** [E] experimento autorizado, sem efeito normativo de produção. Sem merge, main, APK ou alteração de permissões.
 **Arquivos de parâmetros:** [`catalogo-atributos.json`](catalogo-atributos.json) (77 atributos específicos + peso, faixas B/S/G, pesos das 5 capacidades) e [`catalogo-pistas.json`](catalogo-pistas.json) (49 pistas sintéticas).
 **Fontes:** decisões `ECO-003-D01..D33` e resoluções por fonte em [`../ECO-003-DECISOES.md`](../ECO-003-DECISOES.md); GDD-CONSOLIDADO (main `1cff3aa`); DECISOES-VIGENTES (PR #78); catálogo [`catalogo-atributos.json`](catalogo-atributos.json).
@@ -184,7 +184,7 @@ Pacote `tests/experiments/sim_eco_004/model/` com funções puras (sem estado gl
 | `first_year_cap(category, age, season)` | `-> int` | D01/D07 |
 | `reducer_pct(free_cash, cap, first_contract, opening_capital)` | `-> int` | D06 |
 | `investor_settlement(annual, target, position)` | `-> int` (negativo = multa) | D24 |
-| `sponsor_schedule(category, value)` | `-> (sign, per_gp, final)` | D22 |
+| `sponsor_schedule(category, value)` | `-> (sign, gp_slots, final)` | D22 |
 | `sponsor_final(final_base, target, position)` | `-> int` | D22 |
 | `missing_components(category)` | `-> list[str]` | D09 |
 | `opening_attributes(category, rng)` | `-> dict` | D10 |
@@ -192,9 +192,9 @@ Pacote `tests/experiments/sim_eco_004/model/` com funções puras (sem estado gl
 | `facility_increments(profile, category, age, rng)` | `-> dict[str,int]` | D11 |
 | `salary_reference(role, market_value, season)` | `-> int` | D15 |
 | `market_value(role, attrs, age, potential_est)` | `-> float` | D15 |
-| `offer_score(offer, reference, reputation, years, age, reserve, noise=1.0)` | `-> float` | D16 |
+| `offer_score(offer, reference, reputation, years, age, reserve, admin_bonus=0.0, noise=1.0)` | `-> float` | D16 |
 | `accepts(best_score, current_score_or_None)` | `-> bool` | D16 |
-| `retirement_prob(kind, age, status, top5)` | `-> float` | D17 |
+| `retirement_prob(kind, age, reserve_or_free, top5)` | `-> float` | D17 |
 | `fatigue_per_minute(resistance, weather, aggression)` | `-> float` | D20 |
 | `project_quality(E, M, K, modality, V)` | `-> float` | D30 |
 | `project_gain(Q, points, limit, current, direction, F=0.25)` | `-> float` | D30 |
@@ -203,7 +203,7 @@ Pacote `tests/experiments/sim_eco_004/model/` com funções puras (sem estado gl
 | `xp_needed(K)` | `-> int` | D23 |
 | `theoretical_life(base_km, durability, category)` | `-> float` | D29 |
 | `express_order(category, n_parts, season)` / `cancel_refund(price)` | `-> int` | D04/D12 |
-| `tyre_purchase_valid(dry_sets, wet_sets)` | `-> bool` | D32 |
+| `tyre_purchase_valid(dry, wet)` | `dict,dict -> bool` | D32 |
 | `failure_hazard(conf, cond_min, temp, aggression)` | `-> float` | D31 |
 | `incident_severity(u)` | `-> str` | D33 |
 | `insolvency_phase(days)` | `-> str` | D27 |
@@ -237,3 +237,34 @@ Critérios A (obrigatórios) e B (metas) conforme D26. Falha em B → relatório
 5. Entrega do FEM-CDX: PR experimental em rascunho, SHA, código, `requirements.txt`, relatório, metodologia, CSVs, gráficos, logs, `SHA256SUMS`, instruções de reprodução, CI/regressão Godot com falhas herdadas identificadas; brutos no Drive (pasta de análise econômica) em partes compatíveis com o limite do conector, com tamanho e hash conferidos. Upload falho = registrar, nunca alegar concluído.
 
 Proibido em todas as fases: merge, alteração da main, produção, APK, mudança de permissões, alteração de parâmetros fora do §9.
+
+## 11. Esclarecimentos da revisão 1.3 (prevalecem sobre trechos anteriores desta especificação)
+
+Origem: revisão completa do FEM-CDX no commit 4c3ef05. Interpretações do coordenador, consistentes com o registro; nenhuma altera decisão do criador.
+
+### Divergências
+- **DIV-01 (D14):** unidade = pessoa; "potencial de mercado" = valor de mercado (§3.3) calculado com os potenciais. Ordinários: potencial por atributo = min(85; atual + U(10,45)) (jovens) ou min(85; atual + U(0,10)) (experientes). Especiais: 5% das pessoas novas; potencial por atributo = min(100; atual + U(10,45)) e, nos atributos principais da função (os de maior peso no valor de mercado), U(86,100). Indicador: fração de novos com potencial de mercado >85, esperada ≈5%.
+- **DIV-02 (D25):** `estimativa = atual + ganho_real × (1 + U(−m, +m))`, no sentido do atributo; a margem incide só sobre o ganho.
+- **DIV-03 (D22, centavos):** `sign = round(V×s)`, `final = round(V×f)`, `gp_total = V − sign − final`; 48 cotas (24 GPs × 2 carros) em ordem de calendário (GP1 carro 1, GP1 carro 2, …): cota = floor(gp_total/48) e as primeiras `gp_total − 48×floor` cotas recebem +1 centavo. Cota de carro que não larga não é paga. Parcela final ajustada (meta) arredondada uma vez. `sponsor_schedule` devolve `(sign, lista_de_48_cotas, final)`, soma = V.
+- **DIV-04 (A3):** o jogador está entre as 7 equipes do perfil substituído e também passa a "ineficiente" no A3, com o mesmo mecanismo de decisão. O A3 é diagnóstico e fica fora do aceite.
+
+### Saturações
+SAT-01 probabilidades em [0,1]. SAT-02 variação por unidade saturada em [min,max]. SAT-03 equilíbrio da D10 medido na versão do projeto, antes da variação por unidade. SAT-04 especialista: atual = min(95; valor+15), potencial = max(potencial, atual). SAT-05 estimativas exibidas saturadas em [0,100]. SAT-06 ganho limitado ao potencial; declínio com piso 0. SAT-07 fadiga em [0,100]. SAT-08 conhecimento máximo 100; XP excedente descartado. SAT-09 não priorizados saturados em [min,max]. SAT-10 reputação em [0,100]. SAT-11 condição com piso 0 (peça inutilizável); confiabilidade com piso 0.
+
+### Lacunas
+- **L01:** meta de patrocínio saturada em [1, grid].
+- **L02:** temporada 1: posição anterior das equipes estabelecidas = permutação sorteada (fluxo `ano 0, posicao_inicial`) das posições 1..(grid − estreantes); estreantes usam 12º (Bronze). Após mudança de categoria: posição anterior = round(grid_novo/2).
+- **L03:** prazo de fabricação × (1 − 0,20 × (velocidade − 50)/50); maior velocidade reduz o prazo.
+- **L04:** entradas de `lap_delta` em escala 0–100: A = 0,5·acerto do engenheiro de corrida + 0,5·conhecimento do acerto da pista; Est = 0,7·estrategia + 0,3·analise_dados; X = 0,5·experiência da pista + 0,5·adaptação; P = nota do piloto (§3.3) 0–100; C̄ 0–100.
+- **L05:** analise_dados conforme L04; comunicacao: ganho de conhecimento do acerto × (0,8 + 0,4·comunicacao/100); montagem: prazo de montagem × (1 − 0,20 × (montagem − 50)/50); renovação de patrocínio base = 0,62 + 0,0025·R (#87), + 0,10·(relacionamento − 50)/50, saturada em [0,1].
+- **L06:** `admin_bonus = 0,05·(contratos − 50)/50` da equipe ofertante, somado à nota antes do ruído: `(base + admin_bonus) × noise`.
+- **L07:** `reserve_or_free: bool` (reserva ou sem contrato → ×1,3); a regra "com contrato vigente só se ≥40" é aplicada fora da função, pelo chamador.
+- **L08:** jovens da academia: ganho = ganho máximo etário × (0,5 + treinamento/100) × U(0,5;1), sem fração de largadas; limitado ao potencial.
+- **L09:** conhecimento 40 em todos os componentes do catálogo da categoria inicial da equipe (inclusive os faltantes na abertura); 20 só para tipos de componente que a equipe nunca teve na categoria (ERS e turbo ao subir da Bronze).
+- **L10:** atributos afetados pelo regulamento: motor.potencia, motor.torque, ers.potencia, turbo.pressao, *.pressao_baixa_vel, *.pressao_media_vel, *.pressao_alta_vel, assoalho.efeito_solo, *.eficiencia_aero, *.arrasto (min −3%). Índices: max = min(100; max × 1,03) e min ≥ 0.
+- **L11:** coorte "Bronze pequenas" = equipes com idade inicial ≤2 na Bronze (6 por mundo: 3 estreantes + 1 de 1 ano + 2 de 2 anos).
+- **L12:** volta de referência 5,0 km (61 voltas ≈ 305 km). Tempo em pista por sessão: TL1 e TL2 = 60% de 35 min; quali = 15 min; km = minutos × 60 / (tempo base × (1 + δ)) × 5,0. Clima por GP (fluxo `ano, gp, clima`): chuva 15%, calor 25%, normal 60%. Temperatura do motor = 98 + 4·(agressividade − 3) + 6·calor + (50 − refrigeração média dos sidepods e radiador)/10 °C.
+- **L13:** se Σ complexidade = 0, média simples da confiabilidade.
+- **L14:** `dry = {"macio": n, "medio": n, "duro": n}`, `wet = {"intermediario": n, "chuva": n}`; válido se 7 ≤ Σdry ≤ 10, cada seco ≥1, 8 ≤ Σwet ≤ 10, intermediário ≥3, chuva ≥3.
+- **L15:** enumerações fixas: categorias `B,S,G`; funções `engenheiro_projeto, engenheiro_corrida, tecnico, mecanico, comercial, administrativo, desenvolvimento, piloto`; `kind` em `retirement_prob`: `piloto, funcionario`; instalações `sede, fabrica, garagem, almoxarifado, tunel, supercomputador, treinamento, centro_aero, centro_carroceria, centro_potencia, centro_hibrido, centro_transmissao, centro_chassi, centro_auxiliares`; fases `normal, alerta, restricao, insolvencia`; gravidades `leve, moderado, grave, total`; agressividade inteiro 1–5; clima `normal, calor, chuva`; modalidade `rapido, normal, prolongado`; tipo de teste `sc, tunel, pista`; obrigação `{"tipo": salario|manutencao|fornecedor|parcela|multa, "valor": int centavos, "vencimento": int dia}`; componentes e atributos com os nomes do `catalogo-atributos.json`; carro = `{componente: {atributo: valor, "confiabilidade", "durabilidade", "complexidade", "condicao"}}`.
+
