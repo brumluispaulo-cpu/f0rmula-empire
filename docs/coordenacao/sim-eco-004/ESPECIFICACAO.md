@@ -345,3 +345,11 @@ P-CCD-08 resolvido: fadiga satura em 100 (SAT-07); índices limitados a 100 por 
 - Parâmetros hipotéticos do coordenador (rotular e medir, não ajustar sem aprovação): folga de 1 GP; preço ×2; valor da ausência.
 - Pendências para o criador (não implementar): confirmação das compras pelo jogador na interface; inspeção; peças usadas; piloto 1/2.
 
+## 17. Revisão 1.9 — D43 mínimo para correr e travas de início de temporada (prevalece sobre D37 e D41 onde conflitarem)
+
+- **Travas no início da temporada** (recalculadas por GP à medida que as corridas passam): logística = E1 × GPs restantes; combustível = previsão em modo 100% × GPs restantes; marketing = custo do nível planejado × GPs restantes; **pneus = 50% do valor previsto** (preço × jogos mínimos da D32 × GPs restantes). Variante V1 (controle) usa 100% para pneus. Salários, manutenção, parcelas e reposição prevista continuam como na D37.
+- `minimum_to_run(state, day) -> int` = travas dos GPs restantes + obrigações vencendo antes do próximo GP (ordem D27). `committed_reserve` passa a incluir as travas.
+- **Gastos de prevenção, expresso e compra emergencial (D41/D42)** só ocorrem com `caixa − minimum_to_run > custo` e `custo < absence_value`. Sem isso, não são feitos e a ausência é aceita. "Completar o carro" (D37) continua essencial.
+- Restrição (D27): marketing nível 1 e trava recalculada. Jogador: sem bloqueio, só alerta.
+- **Execução:** A0 × 530001–530002 em duas variantes, V2 (pneus 50%, principal) e V1 (pneus 100%, controle); informar a diferença entre elas em ausências por caixa de pneus, crises e participação.
+

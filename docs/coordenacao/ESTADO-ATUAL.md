@@ -1,6 +1,6 @@
 # ESTADO-ATUAL — Fórmula Empire (coordenação)
 
-Atualizado: 12/12/2026 14:30 BRT | Responsável: Claude Chat (FEM-CCH, coordenador) | Natureza: operacional, não normativo. Em divergência, valem os documentos oficiais e `ECO-003-DECISOES.md`.
+Atualizado: 12/12/2026 14:45 BRT | Responsável: Claude Chat (FEM-CCH, coordenador) | Natureza: operacional, não normativo. Em divergência, valem os documentos oficiais e `ECO-003-DECISOES.md`.
 
 Regra de uso: ler este arquivo antes de reler o histórico. Atualizar só nos marcos (decisão, entrega, parecer). Não duplicar aqui o conteúdo das especificações.
 
@@ -12,14 +12,14 @@ Regra de uso: ler este arquivo antes de reler o histórico. Atualizar só nos ma
 - **ChatGPT:** auditoria independente quando solicitada (parecer parcial AUD-SIM-ECO-004 no PR #100) e consulta ao histórico das conversas antigas. Ver `INSTRUCOES-CHATGPT.md`.
 
 ## 2. Decisões
-- **ECO-003-D01..D42** registradas em `docs/coordenacao/ECO-003-DECISOES.md` (texto exato, data, fonte). Todas **[E] experimentais**: valem só para simulação, sem efeito normativo no GDD. Promoção ao GDD só com aprovação expressa e depois dos resultados.
-- Última: **D42** (12/12 14:07); antes D40 (12/12 09:48): troca obrigatória de componente com condição zero ou quebrado, com peça do estoque (base) ou transportada (circuito). Antes: D39 (transportadoras E1–E5).
+- **ECO-003-D01..D43** registradas em `docs/coordenacao/ECO-003-DECISOES.md` (texto exato, data, fonte). Todas **[E] experimentais**: valem só para simulação, sem efeito normativo no GDD. Promoção ao GDD só com aprovação expressa e depois dos resultados.
+- Última: **D43** (12/12 14:26: mínimo para correr, travas de início de temporada, pneus 50%); antes D42 (12/12 14:07); antes D40 (12/12 09:48): troca obrigatória de componente com condição zero ou quebrado, com peça do estoque (base) ou transportada (circuito). Antes: D39 (transportadoras E1–E5).
 - Não pedir de novo decisões já aprovadas.
 
 ## 3. PRs e SHAs (conferir HEAD atual antes de usar)
 | PR | Conteúdo | Estado |
 |---|---|---|
-| #98 | Registro de decisões, especificação rev. 1.8, comandos, este estado | rascunho; HEAD = ver GitHub |
+| #98 | Registro de decisões, especificação rev. 1.9, comandos, este estado | rascunho; HEAD = ver GitHub |
 | #99 | Suíte de contrato (Claude Code), 957 casos, 120/120 mutantes | SHA `a2f28f5c93f590a43fd393ce56646eb265617407`, congelada |
 | #100 | Código do Codex (`tests/experiments/sim_eco_004/`) | rascunho; SHA `e5883718352ef1fc7d7036e79cff22a2a4f8b4f2`; CI smoke ok |
 Nenhum merge, build ou APK autorizado. Rodada integral (128 mundos) **bloqueada** até o piloto passar e o criador autorizar.
@@ -36,6 +36,7 @@ Causa que restou: ~19,5 mil de ~25,8 mil ausências Bronze são "interrupção e
 ## 5. Em andamento
 - **Codex, D40 (`0432e1e`):** mediana Bronze 21 GPs, suíte #99 957/957. **Continuação 9 (`f28f0dd`, `ECONOMIA-BRONZE.md`):** 54% dos GPs perdidos são carros ausentes em sessão nos dois assentos; em 99,6% das ausências de sessão havia caixa para a compra normal, mas a entrega leva 7 dias (4 expressa) e quase não havia peça útil em estoque (468 de 35,8 mil) nem na carga (0). O resultado operacional da Bronze é levemente positivo; após o serviço da dívida fica negativo a partir do ano 6. Antecipar a compra pelo desgaste custaria só ~US$ 37–60 mil por equipe/ano (estimativa otimista, previsão perfeita). Zerar anos de crise só pela Bronze é impossível no mundo 530002 (Silver e Gold também excedem em alguns anos).
 - **Decididas (12/12 14:07):** D41 prevenção por desgaste previsto, IA valoriza a ausência acima do expresso/emergencial; D42 compra emergencial no GP (1 peça por equipe, exceto motor, câmbio e ERS). **Falta:** Codex implementar D41/D42 e repetir só A0 × 530001–530002 (continuação 10).
+- **Continuação 10 (Codex, `978d237`):** Bronze 24 GPs (meta ≥22 passou), promoção/HHI/campeãs/perfil ok; ausências de sessão 35,8 mil → 2,2 mil; mas anos com >10% de equipes em crise subiram para 37 e 30 de 96 (causa provável: gasto essencial fora da reserva). Criador decidiu a D43 (14:26); **falta** o Codex implementar e repetir A0 em V1/V2 (continuação 11).
 - ChatGPT: AUD-DOC-001 (PR #98) e inventário histórico em `INVENTARIO-HISTORICO-CHATGPT-2026-12-12.md` (recuperação, não normativo).
 
 ## 6. Pendências abertas
@@ -50,5 +51,5 @@ Causa que restou: ~19,5 mil de ~25,8 mil ausências Bronze são "interrupção e
 3. Piloto passando D26-B → pedir autorização para a rodada integral. Não antes.
 
 ## 8. Onde está o quê
-- Decisões: `docs/coordenacao/ECO-003-DECISOES.md`. Especificação: `docs/coordenacao/sim-eco-004/ESPECIFICACAO.md` (rev. 1.8). Comandos: `sim-eco-004/COMANDOS.md`.
+- Decisões: `docs/coordenacao/ECO-003-DECISOES.md`. Especificação: `docs/coordenacao/sim-eco-004/ESPECIFICACAO.md` (rev. 1.9). Comandos: `sim-eco-004/COMANDOS.md`.
 - Painel: Central de Acompanhamento (Google Sheets), editado pelo coordenador. Drive: só imagens e APKs.
