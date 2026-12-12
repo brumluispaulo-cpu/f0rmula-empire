@@ -42,6 +42,7 @@ Causa que restou: ~19,5 mil de ~25,8 mil ausências Bronze são "interrupção e
 - ChatGPT: AUD-DOC-001 (PR #98) e inventário histórico em `INVENTARIO-HISTORICO-CHATGPT-2026-12-12.md` (recuperação, não normativo).
 
 - **Continuação 12 (Codex, a enviar):** implementar §18 (D50–D52) e rodar só A0 × 530001/530002, V2, braços C1 (200 vagas, sem usadas) e C2 (200 vagas, com usadas); C0 = D43/V2 já publicado. Pergunta a responder: a IA passa a comprar sempre usada ou continua comprando novas e fabricando? Dominância = usada >80% das reposições elegíveis de uma divisão. Frete de 5.000 corrigido por I(t), confirmado pelo criador (15:31).
+- **Acréscimo de medição MED-01 (criador, 12/12 15:50, "Aprovado"):** a pedido do criador (compras de peças novas maiores que as fabricadas), o Codex registra, na continuação 12 e sem mudar parâmetro, o **motivo de cada compra nova** (prazo de fabricação não cabe, fábrica cheia, caixa/trava, vaga ou materiais) e a fatia fabricadas × compradas por divisão, ano e janela. Enviado como complemento do comando, fora da especificação, para não alterar os hashes. Incentivos à fabricação (folga maior da prevenção, cota de compras externas, preço da compra, capacidade da fábrica Bronze) só depois do diagnóstico.
 
 ## 6. Pendências abertas
 - **P-LOG-01 resolvida (D44, `ECO-003-REGRAS-DE-JOGO.md`):** Bronze com 6 a 12 mecânicos, afeta o tempo do pit stop; Silver/Gold fixos 16/20. Ainda a definir: curva do tempo e se afeta também a troca de componentes. P-LOG-02 resolvida (D47).
