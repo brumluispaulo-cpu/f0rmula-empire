@@ -41,13 +41,13 @@ Causa que restou: ~19,5 mil de ~25,8 mil ausências Bronze são "interrupção e
 - ChatGPT: AUD-DOC-001 (PR #98) e inventário histórico em `INVENTARIO-HISTORICO-CHATGPT-2026-12-12.md` (recuperação, não normativo).
 
 ## 6. Pendências abertas
-- **P-LOG-01 resolvida (D44, `ECO-003-REGRAS-DE-JOGO.md`):** Bronze com 6 a 12 mecânicos, afeta o tempo do pit stop; Silver/Gold fixos 16/20. Ainda a definir: curva do tempo e se afeta também a troca de componentes. P-LOG-02: prazos, limite de seleção, troca, envio emergencial e contrato das transportadoras (não localizados).
+- **P-LOG-01 resolvida (D44, `ECO-003-REGRAS-DE-JOGO.md`):** Bronze com 6 a 12 mecânicos, afeta o tempo do pit stop; Silver/Gold fixos 16/20. Ainda a definir: curva do tempo e se afeta também a troca de componentes. P-LOG-02 resolvida (D47).
 - Conflitos do inventário histórico a decidir (não alterar regras): INV-014 (3 treinos de 60 min) × spec (2×35); INV-051 (acidentes em treino/classificação) × D33; INV-040/P-LOG-01 (pit 12/16/20 × garagem 6/nível); HIST-02 (compra emergencial) e P-LOG-02.
 - Auditoria do código do Codex pelo Claude Code (nova sessão, quando houver franquia); atualizar suas funções à rev. 1.6 (D34–D39).
 - B16 (brutos do #97), ORG-D03 (nome do APK), falhas herdadas de CI (#91/#92), DEV-009/DEV-010 (merge/APK dependem de autorização), PRs de organização #78–#83 ainda abertos.
 
 ## 6.1 Regras de jogo pendentes de decisão (uma por vez)
-Resolvidas: treinos 2×35 (D45) e acidentes (já na D33). HIST-02 resolvida na D46 (inspeção automática de 20 min, só peças novas, qualquer carro). Restam: P-LOG-02 e interface (trocas, compras, alerta de reserva). Decisões novas de regra de jogo vão em `ECO-003-REGRAS-DE-JOGO.md` enquanto a SIM-ECO-004 estiver congelada.
+Resolvidas: treinos 2×35 (D45) e acidentes (já na D33). HIST-02 resolvida na D46 (inspeção automática de 20 min, só peças novas, qualquer carro). P-LOG-02 resolvida na D47 (mesma empresa, pacotes E1–E5 por GP, troca sem custo, fechamento no início do 1º treino, sem contrato). Resta: interface (trocas, compras, alerta de reserva). Decisões novas de regra de jogo vão em `ECO-003-REGRAS-DE-JOGO.md` enquanto a SIM-ECO-004 estiver congelada.
 
 ## 7. Próxima ação sugerida
 1. Criador avisa a entrega do Codex; coordenador confere SHA, CI e relatório no GitHub.
