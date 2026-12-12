@@ -1,0 +1,25 @@
+C1 530001 566243 pedidos. Gasto por equipe/ano e origens elegíveis conferidos.
+C1 530002 569332 pedidos. Gasto por equipe/ano e origens elegíveis conferidos.
+C2 530001 577954 pedidos. Gasto por equipe/ano e origens elegíveis conferidos.
+C2 530002 578043 pedidos. Gasto por equipe/ano e origens elegíveis conferidos.
+braco  origem      motivo  detalhe
+C1     emergencia  g       D42_circuito      24343
+       expresso    a       prazo              2610
+                   b       capacidade        17755
+                   g       sem_projeto       78932
+       normal      a       prazo                68
+                   b       capacidade       125235
+                   g       sem_projeto      652617
+C2     emergencia  g       D42_circuito      28188
+       expresso    a       prazo              2445
+                   b       capacidade        11336
+                   f       custo_efetivo      1457
+                   g       sem_projeto       62836
+       normal      a       prazo                70
+                   b       capacidade        94453
+                   f       custo_efetivo     12548
+                   g       sem_projeto      594567
+            n     media  curto  cabia
+braco
+C1     740508  6.731814   1551   1549
+C2     776405  6.731545   1543   1541

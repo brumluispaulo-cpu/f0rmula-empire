@@ -95,6 +95,17 @@ def report(x):
     purchases["cabia"] = purchases.prazo_fabrica.le(purchases.dias_ate_gp)
     purchases["com_projeto_e_livre"] = purchases.projeto.eq(1) & purchases.livres.gt(0)
     purchases["so_prazo"] = purchases.com_projeto_e_livre & ~purchases.cabia
+    counts = new.groupby(["braco", "origem", "motivo"], observed=True).size()
+    counts.reindex(
+        pd.MultiIndex.from_product(
+            [["C1", "C2"], NAMES, list("abcdefg")], names=counts.index.names
+        ),
+        fill_value=0,
+    ).rename("unidades").to_csv(ROOT / "med01_codigos.csv")
+    cash = new.groupby(["braco", "origem", "motivo", "detalhe"], observed=True).agg(
+        unidades=("ano", "size"), gasto=("usd_ano1", "sum")
+    )
+    cash.to_csv(ROOT / "med01_detalhes.csv", float_format="%.6f")
     for label, extra in [("anual", ["ano"]), ("janelas", ["janela"]), ("divisoes", [])]:
         keys = INDEX + extra
         a = shares(x, keys, "todos")
@@ -136,6 +147,13 @@ def report(x):
     p = purchases[purchases.etapa == "prevencao"].copy()
     p["cabia_ate_zero"] = p.dias_ate_zero.ge(p.prazo_fabrica)
     p["janela_a_mais"] = p.so_prazo & p.cabia_ate_zero
+    p.groupby(["braco", "dias_ate_gp"], observed=True).agg(
+        unidades=("ano", "size"),
+        sem_projeto=("projeto", lambda s: s.eq(0).sum()),
+        com_projeto_e_livre=("com_projeto_e_livre", "sum"),
+        prazo_curto=("so_prazo", "sum"),
+        cabia_ate_zero=("janela_a_mais", "sum"),
+    ).to_csv(ROOT / "med01_prevencao.csv")
     p.groupby(INDEX + ["janela", "origem"], observed=True).agg(
         unidades=("ano", "size"),
         zero_observavel=("dias_ate_zero", "count"),

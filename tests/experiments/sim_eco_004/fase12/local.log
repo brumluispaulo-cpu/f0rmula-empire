@@ -69,6 +69,8 @@ test_essential_in_restriction (test_diag.Diagnostic.test_essential_in_restrictio
 test_reserve_matches_essential_orders (test_diag.Diagnostic.test_reserve_matches_essential_orders) ... ok
 test_empty_replay_rejected (test_evidence.Evidence.test_empty_replay_rejected) ... ok
 test_opening_and_credit (test_evidence.Evidence.test_opening_and_credit) ... ok
+test_codes (test_med01.Measurement.test_codes) ... ok
+test_priority (test_med01.Measurement.test_priority) ... ok
 test_asymmetric_sponsor_schedule_D22 (test_regression.Regression.test_asymmetric_sponsor_schedule_D22) ... ok
 test_cap_reservation_and_no_optional_negative_cash (test_regression.Regression.test_cap_reservation_and_no_optional_negative_cash) ... ok
 test_fixed_nominal_investor_contract_and_exclusion_from_reducer (test_regression.Regression.test_fixed_nominal_investor_contract_and_exclusion_from_reducer) ... ok
@@ -98,6 +100,6 @@ test_external_bundle (test_sessions.SessionTests.test_external_bundle) ... ok
 test_reference (test_sessions.SessionTests.test_reference) ... ok
 
 ----------------------------------------------------------------------
-Ran 98 tests in 0.761s
+Ran 100 tests in 0.761s
 
 OK
