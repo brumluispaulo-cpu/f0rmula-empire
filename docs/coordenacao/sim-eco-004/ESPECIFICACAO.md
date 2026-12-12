@@ -1,6 +1,6 @@
 # SIM-ECO-004 — Especificação congelada
 
-**Revisão 1.1 · 11/12/2026 (1.1: harmonização apontada pelo FEM-CDX — gatilho de crise da D28; limite do túnel conforme D25; parcela de GP por carro conforme D22) · Coordenação FEM-CCH · Criador: Luis Paulo**
+**Revisão 1.2 · 11/12/2026 (1.2: limites regulamentares no sorteio inicial, saturação de probabilidades e atributos, limites na mudança de regulamento — apontados pelo FEM-CDX; 1.1: harmonização apontada pelo FEM-CDX — gatilho de crise da D28; limite do túnel conforme D25; parcela de GP por carro conforme D22) · Coordenação FEM-CCH · Criador: Luis Paulo**
 **Status:** [E] experimento autorizado, sem efeito normativo de produção. Sem merge, main, APK ou alteração de permissões.
 **Arquivos de parâmetros:** [`catalogo-atributos.json`](catalogo-atributos.json) (77 atributos específicos + peso, faixas B/S/G, pesos das 5 capacidades) e [`catalogo-pistas.json`](catalogo-pistas.json) (49 pistas sintéticas).
 **Fontes:** decisões `ECO-003-D01..D33` e resoluções por fonte em [`../ECO-003-DECISOES.md`](../ECO-003-DECISOES.md); GDD-CONSOLIDADO (main `1cff3aa`); DECISOES-VIGENTES (PR #78); catálogo [`catalogo-atributos.json`](catalogo-atributos.json).
@@ -19,6 +19,8 @@ Em qualquer divergência entre esta especificação e o registro `ECO-003-DECISO
 - RNG: `numpy.random.SeedSequence(semente_mundo)`; fluxos independentes derivados por `(ano, tipo_evento, id_entidade)` via `spawn_key`. Nenhum fluxo é compartilhado entre entidades. Mudar a ordem de iteração não pode mudar resultados.
 - Python 3.12, NumPy e pandas com versões fixadas em `requirements.txt`; registrar versões no relatório.
 - Igualdade jogador/IA: a equipe "jogador" (ID 0, estreante Bronze) usa exatamente as mesmas funções de decisão da IA, com perfil `equilibrada`.
+
+- **Saturação geral:** depois de qualquer cálculo ou alteração, todo atributo de peça fica em [min, max] do catálogo da categoria vigente; atributos de pessoas, conhecimento, condição, fadiga e reputação ficam em [0, 100]; atributos de pessoas nunca passam do potencial; toda probabilidade fica em [0, 1]. Saturar não substitui a regra específica: se uma regra puder gerar valor fora da faixa com entradas válidas, reportar.
 
 ## 1. Universo inicial
 
@@ -115,7 +117,7 @@ Distribuição de atributos iniciais: média alvo B 40 / S 52 / G 62, desvio 8 p
 - Decisão de contratação da IA: substitui o pior titular de uma função se o valor de mercado estimado do candidato ≥ titular + 3 e o caixa livre após 12 meses de salário ≥ reserva do perfil.
 
 ### 3.4 Envelhecimento (D17), academia (D19), fadiga (D20)
-- Pilotos: tabela de ganho etário do GDD; ganho efetivo = ganho máximo × fração de largadas × U(0,5;1), limitado ao potencial. Declínio ≥33: reflexos e resistência física −U{1,2,3} independentes. Aposentadoria no encerramento: p = min(0,85; 0,10·(idade−34)) × (1,3 se reserva/sem contrato) × (0,8 se top 5); com contrato vigente só se idade ≥40.
+- Pilotos: tabela de ganho etário do GDD; ganho efetivo = ganho máximo × fração de largadas × U(0,5;1), limitado ao potencial. Declínio ≥33: reflexos e resistência física −U{1,2,3} independentes. Aposentadoria no encerramento: p = min(1; min(0,85; 0,10·(idade−34)) × (1,3 se reserva/sem contrato) × (0,8 se top 5)) — o teto de 85% vale para a base e a probabilidade final satura em 100%; com contrato vigente só se idade ≥40.
 - Funcionários: ganho máximo/atributo/ano ≤25:4, 26–35:3, 36–45:2, 46–55:1, ≥56:0, × fração do ano trabalhada × U(0,5;1). Declínio ≥60: −1 em produtividade (engenheiros) ou velocidade (técnicos/mecânicos). Aposentadoria ≥60: p = min(0,9; 0,15·(idade−59)); obrigatória aos 72.
 - Academia: jovens 16–17 gerados anualmente (≈ 1 por equipe); até min(NV treinamento, 4) por equipe; US$ 15 mil/mês × I(t); 30 dias de exclusividade aos 24 (ou antes); outra equipe paga 150% das mensalidades efetivamente pagas.
 - Fadiga por minuto de pista = 0,5 × (1,25 − resistencia_fisica/200) × clima (1,2 calor/chuva) × agressividade {0,8; 0,9; 1,0; 1,15; 1,3}; recuperação 50% entre dias do evento; zera entre GPs; penalidade pela tabela GDD (máx. 5%). Em modo estatístico: tempo de pista por sessão = TL1 35 + TL2 35 + quali (minutos efetivos 15) + corrida (90).
@@ -124,9 +126,12 @@ Distribuição de atributos iniciais: média alvo B 40 / S 52 / G 62, desvio 8 p
 
 ### 4.1 Componentes iniciais (D10)
 Para cada equipe, componente e atributo do catálogo:
-- Físicos e índices (sentido "+"): `ref × U(0,92;1,04)`, limitado a `ref + (max − ref)/2`. Sentido "−": `ref × U(0,96;1,08)`, limitado a `ref − (ref − min)/2` no lado melhor.
+- Para cada atributo com faixa do catálogo [min, max] e referência ref:
+  - sentido "+": limite inferior `L = max(min, 0,92·ref)`, limite superior `U = min(ref + (max − ref)/2, 1,04·ref)`; valor ~ U(L, U).
+  - sentido "−": melhor limite `B = max(min, ref − (ref − min)/2, 0,96·ref)`, pior limite `W = min(max, 1,08·ref)`; valor ~ U(B, W).
+  - Por construção L ≤ ref ≤ U e B ≤ ref ≤ W, e todos os valores ficam dentro de [min, max] (critério A da D26).
 - Confiabilidade e durabilidade U(55,75); complexidade U(40,60).
-- Equilíbrio: desvio relativo médio da equipe (em sentido de desempenho) ∈ [−1,5%, +1,5%]; se fora, reescalar linearmente os desvios da equipe para o limite mais próximo.
+- Equilíbrio: desvio relativo médio da equipe (em sentido de desempenho, (valor − ref)/ref com sinal invertido para "−") ∈ [−1,5%, +1,5%]; se fora, multiplicar **todos** os desvios da equipe por k = 1,5%/|média| (aproxima de ref, preserva os limites).
 - Dois carros com a mesma versão; cada unidade × (1 + U(−3%, +3%) × (1 − precisao_tecnico/100)) nos atributos físicos. Condição 100.
 
 ### 4.2 Projetos (D30, D25, D23, D29)
@@ -135,7 +140,7 @@ Para cada equipe, componente e atributo do catálogo:
 - Ganho no atributo priorizado a: `Δa = Q × (pa/100) × F × (limite − atual)`, F = 0,25 (calibrar no piloto; registrar). "−": distância até o mínimo. Não priorizados: U(−2, +1) em unidades de índice; atributos físicos: U(−2%, +1%) × (max − min).
 - Resultado real sorteado ao concluir o desenvolvimento, oculto. Estimativa: real × (1 + U(−m, +m)), m inicial 0,40. Teste: m ← max(0,05; m × (1 − r)), r = 0,25 + 0,25·precisao_média/100 + 0,01·nível_instalação, limitado a 0,60; túnel r×1,5 (sem limite adicional; o piso de ±5% continua valendo) só atributos aerodinâmicos; pista r×1,2 e revela confiabilidade com mesma margem. Revisão: custo 20% dev, prazo 25%, re-sorteia V; a equipe escolhe a versão com maior estimativa ponderada pelas prioridades; ≤2 revisões.
 - Conhecimento: início 40 (20 para componente nunca trabalhado). XP do GDD (dev 8/12/18, teste 3/5, estudo 8) distribuído pelos pontos de prioridade; +1 quando XP acumulado ≥ tabela GDD da faixa (0–39:20, 40–59:40, 60–79:60, 80–89:100, 90–99:150). Regulamento (anos 6, 11, …): K ← 30 + 0,85·(K − 30) se K > 30; XP necessário ×0,5 até recuperar o K anterior.
-- Mudança de regulamento: limites (min/max do catálogo) dos atributos físicos de potência e aerodinâmica sobem +3% (sentido "+") ou caem −3% ("−"), para reabrir espaço; peças antigas incompatíveis (GDD).
+- Mudança de regulamento: nos atributos de potência e aerodinâmica, só o limite de desempenho se move: `max` +3% (sentido "+") ou `min` −3% ("−"); o outro limite fica igual, para reabrir espaço sem tornar inválidos os valores existentes; peças antigas incompatíveis (GDD).
 - Ganho esportivo só após fabricação, montagem e instalação da unidade. Teste nunca altera atributo.
 - Capacidade: tabela do GDD (engenheiros por centro, projetos simultâneos, unidades na fábrica). Sem fila.
 
