@@ -1,0 +1,399 @@
+"""SIM-ECO-004 — oráculo independente da suíte de contrato (FEM-CCD).
+
+Escrito só a partir de ESPECIFICACAO.md rev. 1.0 e ECO-003-DECISOES.md
+(commit 07a04bc). Calcula os valores esperados sem importar o modelo sob
+teste (verificado por test_independencia.py). Dinheiro em centavos inteiros,
+com aritmética Decimal e arredondamento bancário único (§0, D21).
+"""
+
+from __future__ import annotations
+
+import math
+from decimal import ROUND_HALF_EVEN, Decimal
+
+# ---------------------------------------------------------------- dinheiro (§0)
+
+MI = 100_000_000  # US$ 1 milhão em centavos
+MIL = 100_000     # US$ 1 mil em centavos
+
+
+def fator_inflacao(t: int) -> Decimal:
+    """I(t) = 1,03^(t−1), exato em Decimal (D21)."""
+    if t < 1:
+        raise ValueError("temporada é 1-indexada")
+    return Decimal("1.03") ** (t - 1)
+
+
+def arred(valor: Decimal | int) -> int:
+    """Arredondamento bancário a centavo inteiro (§0)."""
+    return int(Decimal(valor).quantize(Decimal(1), rounding=ROUND_HALF_EVEN))
+
+
+def corrigido(base_centavos: int, t: int, *, exigir_folga: bool = True) -> int:
+    """base × I(t), arredondado uma única vez (D21).
+
+    Com exigir_folga, recusa casos em que a parte fracionária fica a menos de
+    1e-3 centavo de 0,5: ali um float64 do modelo poderia arredondar para o
+    outro lado sem erro de regra. O caso de teste deve então ser trocado.
+    """
+    exato = Decimal(base_centavos) * fator_inflacao(t)
+    frac = exato - int(exato)
+    if exigir_folga and abs(abs(frac) - Decimal("0.5")) < Decimal("0.001"):
+        raise AssertionError(f"caso ambíguo para float64: {base_centavos} × I({t})")
+    return arred(exato)
+
+
+def pct(valor_centavos: int, percentual: Decimal | int | str) -> int:
+    """valor × percentual/100, arredondado uma vez."""
+    return arred(Decimal(valor_centavos) * Decimal(percentual) / 100)
+
+
+# ---------------------------------------------------- abertura (D01, D05, D07)
+
+TETO_NORMAL = {"B": 25 * MI, "S": 75 * MI, "G": 200 * MI}
+CAPITAL_D05 = {"B": 2 * MI, "S": 6 * MI, "G": 16 * MI}   # 8% do teto
+BONUS_D01 = 5 * MI
+TETO_EXTRA_D01 = 2 * MI
+
+
+def eh_estreante_bronze(categoria: str, idade: int) -> bool:
+    return categoria == "B" and idade == 0
+
+
+def caixa_abertura_aceitos(categoria: str, idade: int, t: int) -> set[int]:
+    """Valores aceitos para opening_cash.
+
+    Estreante Bronze: D05 e D01 são valores contabilizados separadamente (D01),
+    mas o §1 os soma. Aceitam-se arred(7,0 mi × I) e arred(2,0×I)+arred(5,0×I)
+    (ambiguidade A-01 do README). Demais: arred(D05 × I).
+    """
+    d05 = corrigido(CAPITAL_D05[categoria], t)
+    if not eh_estreante_bronze(categoria, idade):
+        return {d05}
+    return {corrigido(CAPITAL_D05["B"] + BONUS_D01, t), d05 + corrigido(BONUS_D01, t)}
+
+
+def teto_primeiro_ano_aceitos(categoria: str, idade: int, t: int) -> set[int]:
+    normal = corrigido(TETO_NORMAL[categoria], t)
+    if not eh_estreante_bronze(categoria, idade):
+        return {normal}
+    return {corrigido(TETO_NORMAL["B"] + TETO_EXTRA_D01, t), normal + corrigido(TETO_EXTRA_D01, t)}
+
+
+# --------------------------------------------------------- investidor (D06/D24)
+
+def redutor_pct(caixa_livre: int, teto: int, primeiro_contrato: bool, capital_abertura: int) -> int:
+    """Faixas do §2.3 com fronteiras fechadas à direita, em aritmética inteira."""
+    efetivo = caixa_livre
+    if primeiro_contrato:
+        efetivo = caixa_livre - min(caixa_livre, capital_abertura)
+    # razão r = efetivo/teto; comparar 100·efetivo com k·teto evita float.
+    x = 100 * efetivo
+    for limite, reducao in ((25, 100), (50, 90), (100, 75), (150, 50), (200, 25)):
+        if x <= limite * teto:
+            return reducao
+    return 10
+
+
+MULTA_INVESTIDOR = {1: 5, 2: 10, 3: 20, 4: 30, 5: 40, 6: 50, 7: 60}  # 8+ → 65
+
+
+def liquidacao_investidor(aporte_anual: int, meta: int, posicao: int) -> int:
+    """Negativo = multa; positivo = bônus (D24). Posição 1 é a melhor."""
+    abaixo = posicao - meta
+    if abaixo > 0:
+        return -pct(aporte_anual, MULTA_INVESTIDOR.get(abaixo, 65))
+    acima = -abaixo
+    return pct(aporte_anual, min(5 * acima, 25))
+
+
+# --------------------------------------------------------- patrocínio (D22)
+
+DIVISAO_PATROCINIO = {"B": (45, 40, 15), "S": (35, 50, 15), "G": (25, 60, 15)}
+
+
+def cronograma_patrocinio_aceitos(categoria: str, valor: int) -> tuple[int, int, set[int]]:
+    """(assinatura, parcela por GP, {finais aceitos}).
+
+    Leitura literal do §0: cada valor = arred(valor × fator). A parcela final
+    também é aceita como resíduo (valor − assinatura − 24·parcela), que fecha a
+    conservação (ambiguidade A-02).
+    """
+    a, g, f = DIVISAO_PATROCINIO[categoria]
+    assinatura = pct(valor, a)
+    por_gp = arred(Decimal(valor) * Decimal(g) / 100 / 24)
+    final_literal = pct(valor, f)
+    residuo = valor - assinatura - 24 * por_gp
+    return assinatura, por_gp, {final_literal, residuo}
+
+
+def parcela_final_patrocinio(base_final: int, meta: int, posicao: int) -> int:
+    abaixo = posicao - meta
+    if abaixo > 0:
+        fator = max(0, 100 - 20 * abaixo)
+    else:
+        fator = 100 + min(5 * (-abaixo), 25)
+    return pct(base_final, fator)
+
+
+# -------------------------------------------------------- componentes (D09)
+
+COMPONENTES_FALTANTES = {
+    "B": {"asa_dianteira", "asa_traseira", "assoalho", "sidepods", "cobertura"},
+    "S": {"asa_dianteira", "asa_traseira", "assoalho", "sidepods", "cobertura", "freios"},
+    "G": {"asa_dianteira", "asa_traseira", "assoalho", "sidepods", "cobertura", "freios"},
+}
+COMPONENTES_DISPONIVEIS = {"B": 13, "S": 15, "G": 15}
+SEM_ERS_TURBO = {"ers", "turbo"}
+
+
+def componentes_da_categoria(catalogo: dict, categoria: str) -> list[str]:
+    comps = list(catalogo["componentes"])
+    if categoria == "B":
+        comps = [c for c in comps if c not in SEM_ERS_TURBO]
+    return comps
+
+
+# ---------------------------------------------- atributos de abertura (D10)
+
+def faixa_abertura(faixa: dict, sentido: str) -> tuple[float, float]:
+    """Intervalo admissível de um atributo de abertura (§4.1)."""
+    mn, ref, mx = faixa["min"], faixa["ref"], faixa["max"]
+    if sentido == "+":
+        return ref * 0.92, min(ref * 1.04, ref + (mx - ref) / 2)
+    return max(ref * 0.96, ref - (ref - mn) / 2), ref * 1.08
+
+
+def desvio_desempenho(valor: float, ref: float, sentido: str) -> float:
+    """Desvio relativo no sentido de desempenho (positivo = melhor)."""
+    return (valor - ref) / ref if sentido == "+" else (ref - valor) / ref
+
+
+# ------------------------------------------------------- idades (D02/D11)
+
+DISTRIBUICAO_IDADES = {
+    "B": [((a, a), n) for a, n in ((0, 3), (1, 1), (2, 2), (3, 1), (4, 3), (5, 2), (6, 1), (7, 2), (8, 1))],
+    "S": [((1, 5), 3), ((6, 10), 4), ((11, 15), 7)],
+    "G": [((6, 10), 3), ((11, 15), 4), ((16, 20), 5)],
+}
+GRID = {"B": 16, "S": 14, "G": 12}
+TETO_NIVEL_ABERTURA = {"B": 3, "S": 5, "G": 7}
+
+
+# ------------------------------------------------------------ pessoas (D15)
+
+def valor_mercado(funcao: str, attrs: dict, idade: int, potencial_est: float, areas: tuple) -> float:
+    if funcao == "engenheiro_projeto":
+        ordenadas = sorted((attrs[a] for a in areas), reverse=True)
+        base = 0.4 * ordenadas[0] + 0.2 * ordenadas[1] + 0.4 * (
+            attrs["inovacao"] + attrs["precisao"] + attrs["produtividade"]) / 3
+    elif funcao == "piloto":
+        outros = [v for k, v in attrs.items() if k not in ("velocidade", "classificacao", "consistencia")]
+        if len(outros) != 13:
+            raise ValueError("piloto tem 16 atributos")
+        base = (0.20 * attrs["velocidade"] + 0.12 * attrs["classificacao"]
+                + 0.12 * attrs["consistencia"] + 0.56 * sum(outros) / 13)
+    else:
+        raise ValueError("pesos não especificados para esta função; use atributos iguais")
+    if idade <= 23:
+        base += 0.25 * (potencial_est - base)
+    return base
+
+
+PONTOS_SALARIO_PILOTO = ((0, 6), (45, 10), (60, 25), (70, 60), (80, 150), (90, 350))  # mil US$
+
+
+def interp(pontos: tuple, x: float) -> float:
+    if x <= pontos[0][0]:
+        return pontos[0][1]
+    for (x0, y0), (x1, y1) in zip(pontos, pontos[1:]):
+        if x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return pontos[-1][1]
+
+
+# --------------------------------------------------------- aceitação (D16)
+
+def duracao_preferida(idade: int) -> int:
+    if idade <= 27:
+        return 2
+    if idade <= 33:
+        return 3
+    return 5
+
+
+def nota_oferta(oferta: float, referencia: float, reputacao: float, anos: int,
+                idade: int, reserva: bool, ruido: float = 1.0) -> float:
+    s = oferta / referencia
+    rf = 0.75 + 0.005 * reputacao
+    d = 1 - 0.15 * abs(anos - duracao_preferida(idade))
+    nota = 0.60 * s + 0.25 * rf + 0.15 * d
+    if reserva:
+        nota *= 0.8
+    return nota * ruido
+
+
+NOTA_NEUTRA = 0.60 * 1 + 0.25 * 0.80 + 0.15 * 1          # 0,95
+LIMIAR_LIVRE = 0.85 * NOTA_NEUTRA                          # 0,8075
+FATOR_MUDANCA = 1.10
+
+
+# -------------------------------------------------------- aposentadoria (D17)
+
+def prob_aposentadoria_piloto(idade: int, status: str, top5: bool) -> float:
+    if status == "contrato_vigente" and idade < 40:
+        return 0.0
+    p = min(0.85, max(0.0, 0.10 * (idade - 34)))
+    if status in ("reserva", "sem_contrato"):
+        p *= 1.3
+    if top5:
+        p *= 0.8
+    return p
+
+
+def prob_aposentadoria_funcionario(idade: int) -> float:
+    if idade >= 72:
+        return 1.0
+    if idade < 60:
+        return 0.0
+    return min(0.9, 0.15 * (idade - 59))
+
+
+# ------------------------------------------------------------- fadiga (D20)
+
+FATOR_AGRESSIVIDADE_FADIGA = {1: 0.8, 2: 0.9, 3: 1.0, 4: 1.15, 5: 1.3}
+
+
+def fadiga_minuto(resistencia: float, clima: str, agressividade: int) -> float:
+    c = 1.2 if clima in ("calor", "chuva") else 1.0
+    return 0.5 * (1.25 - resistencia / 200) * c * FATOR_AGRESSIVIDADE_FADIGA[agressividade]
+
+
+# ------------------------------------------------------ projetos (D23/D25/D30)
+
+MOD = {"rapido": 0.6, "normal": 0.8, "prolongado": 1.0}
+
+
+def qualidade_projeto(E: float, M: float, K: float, modalidade: str, V: float) -> float:
+    return 0.40 * E + 0.25 * M + 0.15 * K + 0.10 * MOD[modalidade] + 0.10 * V
+
+
+def ganho_projeto(Q: float, pontos: float, limite: float, atual: float, F: float = 0.25) -> float:
+    """Magnitude do ganho; para sentido '−' o limite é o mínimo."""
+    return Q * (pontos / 100) * F * abs(limite - atual)
+
+
+def margem_apos_teste(m: float, precisao: float, nivel: int, tipo: str) -> float:
+    r = min(0.60, 0.25 + 0.25 * precisao / 100 + 0.01 * nivel)
+    if tipo == "tunel":
+        r = min(0.75, r * 1.5)
+    elif tipo == "pista":
+        r = r * 1.2
+    return max(0.05, m * (1 - r))
+
+
+def conhecimento_regulamento(K: float) -> float:
+    return 30 + 0.85 * (K - 30) if K > 30 else K
+
+
+def xp_necessario(K: int) -> int:
+    for teto, xp in ((39, 20), (59, 40), (79, 60), (89, 100), (99, 150)):
+        if K <= teto:
+            return xp
+    raise ValueError("K=100 fora da tabela")
+
+
+# -------------------------------------------------------- peças (D04/D12/D29)
+
+FATOR_VIDA = {"B": 1.074, "S": 0.835, "G": 0.612}
+ADICIONAL_EXPRESSO = {"B": 5 * MIL, "S": 10 * MIL, "G": 25 * MIL}
+
+
+def vida_teorica(base_km: float, durabilidade: float, categoria: str) -> float:
+    return base_km * (0.5 + durabilidade / 100) * FATOR_VIDA[categoria]
+
+
+def adicional_expresso_aceitos(categoria: str, n: int, t: int) -> set[int]:
+    """Adicional por peça (D12). Para n>1 com t>1 aceitam-se n×arred(f×I) e
+    arred(n×f×I) (ambiguidade A-03)."""
+    por_peca = corrigido(ADICIONAL_EXPRESSO[categoria], t)
+    return {n * por_peca, corrigido(n * ADICIONAL_EXPRESSO[categoria], t)}
+
+
+def reembolso_cancelamento(preco: int) -> int:
+    return pct(preco, 50)
+
+
+def compra_pneus_valida(secos: dict, chuva: dict) -> bool:
+    ts, tc = sum(secos.values()), sum(chuva.values())
+    return (7 <= ts <= 10 and all(secos.get(k, 0) >= 1 for k in ("macio", "medio", "duro"))
+            and 8 <= tc <= 10 and chuva.get("intermediario", 0) >= 3 and chuva.get("chuva", 0) >= 3)
+
+
+# ------------------------------------------------------- competição (D31/D33)
+
+H0 = -math.log(0.97) / 305
+FATOR_AGRESSIVIDADE_QUEBRA = {1: 0.6, 2: 0.8, 3: 1.0, 4: 1.4, 5: 1.9}
+
+
+def risco_falha(conf: float, cond_min: float, temp: float, agressividade: int) -> float:
+    fcond = 1 + 4 * ((30 - cond_min) / 30) ** 2 if cond_min < 30 else 1.0
+    ftemp = 1.5 if temp > 110 else 1.0
+    return H0 * (1.5 - conf / 100) * fcond * ftemp * FATOR_AGRESSIVIDADE_QUEBRA[agressividade]
+
+
+def gravidade_incidente(u: float) -> str:
+    """Inversa da distribuição 50/30/15/5 com intervalos [a, b) (C-14)."""
+    if u < 0.50:
+        return "leve"
+    if u < 0.80:
+        return "moderado"
+    if u < 0.95:
+        return "grave"
+    return "total"
+
+
+def fase_insolvencia(dias: int) -> str:
+    if dias >= 120:
+        return "insolvencia"
+    if dias >= 30:
+        return "restricao"
+    return "alerta"
+
+
+def delta_volta(C: float, P: float, A: float, Est: float, X: float, fadiga: float) -> float:
+    return (0.015 * (50 - C) / 100 + 0.0075 * (50 - P) / 100 + 0.003 * (50 - A) / 100
+            + 0.003 * (50 - Est) / 100 + 0.0015 * (50 - X) / 100 + fadiga)
+
+
+def posicao(valor: float, faixa: dict, sentido: str) -> float:
+    mn, mx = faixa["min"], faixa["max"]
+    return (valor - mn) / (mx - mn) if sentido == "+" else (mx - valor) / (mx - mn)
+
+
+def notas_capacidade(carro: dict, catalogo: dict, categoria: str) -> dict[str, float | None]:
+    """Ck = 100 × Σ w·posição, '*' = média das posições nos componentes do
+    carro que têm o atributo, termos ausentes renormalizados (§5.1).
+
+    Os casos de teste usam carros em que cada atributo '*' tem a mesma posição
+    em todos os componentes, de modo que 'média das posições' e 'posição da
+    média' coincidem (ambiguidade A-04).
+    """
+    comps = catalogo["componentes"]
+    notas = {}
+    for cap, pesos in catalogo["capacidades"].items():
+        soma_w = soma = 0.0
+        for termo, w in pesos.items():
+            comp, attr = termo.split(".")
+            alvos = [c for c in carro if attr in carro[c] and attr in comps.get(c, {})] if comp == "*" \
+                else ([comp] if comp in carro and attr in carro[comp] else [])
+            alvos = [c for c in alvos if categoria in comps[c][attr]["faixas"]]
+            if not alvos:
+                continue
+            ps = [posicao(carro[c][attr], comps[c][attr]["faixas"][categoria], comps[c][attr]["sentido"])
+                  for c in alvos]
+            soma += w * sum(ps) / len(ps)
+            soma_w += w
+        # Sem nenhum termo presente a nota não é definida pelo §5.1 (A-09).
+        notas[cap] = 100 * soma / soma_w if soma_w else None
+    return notas
