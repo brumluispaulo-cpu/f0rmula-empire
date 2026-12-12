@@ -1,6 +1,6 @@
 # ESTADO-ATUAL — Fórmula Empire (coordenação)
 
-Atualizado: 12/12/2026 14:45 BRT | Responsável: Claude Chat (FEM-CCH, coordenador) | Natureza: operacional, não normativo. Em divergência, valem os documentos oficiais e `ECO-003-DECISOES.md`.
+Atualizado: 12/12/2026 15:40 BRT | Responsável: Claude Chat (FEM-CCH, coordenador) | Natureza: operacional, não normativo. Em divergência, valem os documentos oficiais e `ECO-003-DECISOES.md`.
 
 Regra de uso: ler este arquivo antes de reler o histórico. Atualizar só nos marcos (decisão, entrega, parecer). Não duplicar aqui o conteúdo das especificações.
 
@@ -12,8 +12,8 @@ Regra de uso: ler este arquivo antes de reler o histórico. Atualizar só nos ma
 - **ChatGPT:** auditoria independente quando solicitada (parecer parcial AUD-SIM-ECO-004 no PR #100) e consulta ao histórico das conversas antigas. Ver `INSTRUCOES-CHATGPT.md`.
 
 ## 2. Decisões
-- **ECO-003-D01..D43** registradas em `docs/coordenacao/ECO-003-DECISOES.md` (texto exato, data, fonte). Todas **[E] experimentais**: valem só para simulação, sem efeito normativo no GDD. Promoção ao GDD só com aprovação expressa e depois dos resultados.
-- Última: **D43** (12/12 14:26: mínimo para correr, travas de início de temporada, pneus 50%); antes D42 (12/12 14:07); antes D40 (12/12 09:48): troca obrigatória de componente com condição zero ou quebrado, com peça do estoque (base) ou transportada (circuito). Antes: D39 (transportadoras E1–E5).
+- **ECO-003-D01..D52** registradas em `docs/coordenacao/ECO-003-DECISOES.md` (texto exato, data, fonte). Todas **[E] experimentais**: valem só para simulação, sem efeito normativo no GDD. Promoção ao GDD só com aprovação expressa e depois dos resultados.
+- Última: **D50–D52** (12/12 15:29: almoxarifado nível 1 = 200 vagas; frete das usadas 5.000 por peça; mercado de peças usadas, 8 ofertas/mês por equipe). Antes: **D43** (12/12 14:26: mínimo para correr, travas de início de temporada, pneus 50%); antes D42 (12/12 14:07); antes D40 (12/12 09:48): troca obrigatória de componente com condição zero ou quebrado, com peça do estoque (base) ou transportada (circuito). Antes: D39 (transportadoras E1–E5).
 - Não pedir de novo decisões já aprovadas.
 
 ## 3. PRs e SHAs (conferir HEAD atual antes de usar)
@@ -41,6 +41,8 @@ Causa que restou: ~19,5 mil de ~25,8 mil ausências Bronze são "interrupção e
 - **Continuação 11 (Codex, D43, `f4132b6`, CI verde, suíte #99 957/957 por variante):** Bronze 24 GPs nas duas variantes (V1 pneus 100%, V2 pneus 50%); anos com >10% de equipes em crise 27/19 (V2) e 24/20 (V1), antes 37/30; D26-B ainda falha em crises anuais e em metas de idade. V1 × V2 sem diferença que sustente preferência. Codex sugere investigar vencimentos e reposição obrigatória nos anos em crise. Em aberto: diagnóstico das crises por divisão (inclui Silver e Gold).
 - ChatGPT: AUD-DOC-001 (PR #98) e inventário histórico em `INVENTARIO-HISTORICO-CHATGPT-2026-12-12.md` (recuperação, não normativo).
 
+- **Continuação 12 (Codex, a enviar):** implementar §18 (D50–D52) e rodar só A0 × 530001/530002, V2, braços C1 (200 vagas, sem usadas) e C2 (200 vagas, com usadas); C0 = D43/V2 já publicado. Pergunta a responder: a IA passa a comprar sempre usada ou continua comprando novas e fabricando? Dominância = usada >80% das reposições elegíveis de uma divisão. Confirmar com o criador se o frete de 5.000 leva I(t) ou é nominal.
+
 ## 6. Pendências abertas
 - **P-LOG-01 resolvida (D44, `ECO-003-REGRAS-DE-JOGO.md`):** Bronze com 6 a 12 mecânicos, afeta o tempo do pit stop; Silver/Gold fixos 16/20. Ainda a definir: curva do tempo e se afeta também a troca de componentes. P-LOG-02 resolvida (D47).
 - Conflitos do inventário histórico a decidir (não alterar regras): INV-014 (3 treinos de 60 min) × spec (2×35); INV-051 (acidentes em treino/classificação) × D33; INV-040/P-LOG-01 (pit 12/16/20 × garagem 6/nível); HIST-02 (compra emergencial) e P-LOG-02.
@@ -56,5 +58,5 @@ Resolvidas: treinos 2×35 (D45) e acidentes (já na D33). HIST-02 resolvida na D
 3. Piloto passando D26-B → pedir autorização para a rodada integral. Não antes.
 
 ## 8. Onde está o quê
-- Decisões: `docs/coordenacao/ECO-003-DECISOES.md`. Especificação: `docs/coordenacao/sim-eco-004/ESPECIFICACAO.md` (rev. 1.9). Comandos: `sim-eco-004/COMANDOS.md`.
+- Decisões: `docs/coordenacao/ECO-003-DECISOES.md`. Especificação: `docs/coordenacao/sim-eco-004/ESPECIFICACAO.md` (rev. 2.0). Comandos: `sim-eco-004/COMANDOS.md`.
 - Painel: Central de Acompanhamento (Google Sheets), editado pelo coordenador. Drive: só imagens e APKs.
