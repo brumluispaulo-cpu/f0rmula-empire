@@ -3,7 +3,7 @@
 **Autorização:** criador, 11/12/2026 20:55 BRT ("Autorizo"): envio dos dois comandos; rodada integral somente após conferência do piloto pelo coordenador.
 
 Base: branch `docs/coord-eco-003-decisoes` (PR #98), no commit informado na mensagem de comando do coordenador. Especificação rev. 2.1 (D50–D56).
-Hashes congelados (SHA-256):
+Hashes da **rev. 2.1** (commit `3d6522f`, continuação 13; a rev. 2.2 tem hashes próprios no bloco da continuação 15):
 - `ESPECIFICACAO.md` `60e123b0ed9da04cb606951cb9e5a11a62895cd56cf4524bc33faf29570d3ebf`
 - `catalogo-atributos.json` `d10ae9352de1dcc25470c93b9fc3681debfd426c1787de618d1ca54e0642e014`
 - `catalogo-pistas.json` `55b4200fe7c95cfaf4fd9e1cdba8934828397afe5fccdac9098c229a6baa1a06`
@@ -14,6 +14,11 @@ Hashes congelados (SHA-256):
 
 ## FEM-CDX — continuação 13 — rev. 2.1 (D53–D56) e rodada integral A0
 **Sessão:** a MESMA sessão do Codex (continuação 12). **Autorização:** criador, 12/12/2026 16:58 ("Aprovado / Vamos rodar teste integral, todas as regras completas…"; "Além do relatório para você"). **Escopo, portão, parâmetros do relatório e entregas:** `ESPECIFICACAO.md` §19 e §20. Resumo: implementar D53–D56; piloto C3 (A0 × 530001–530002, V2) como portão; se os verificadores e o critério A passarem, rodar A0 × 128 mundos (530001–530128) em lotes verificados e retomáveis; entregar o relatório do coordenador (resumo de 10 linhas no topo) e o PDF do criador. Falha em critério B não interrompe. Sem merge, main, APK, permissões, outros braços nem ajuste de parâmetros.
+
+---
+
+## FEM-CDX — continuação 15 — rev. 2.2 (D57–D61) e piloto C4 — **NÃO ENVIADO** (aguarda ordem do criador e o fim da rodada integral)
+**Sessão:** a mesma do Codex. Base: PR #98, commit a informar na mensagem de comando. Hashes da rev. 2.2: `ESPECIFICACAO.md` `84c2e0b8ed01878e014bf31aae22bc9da2c1d17e031e920e7cc49b7b74b9990d`; `ECO-003-REGRAS-DE-JOGO.md` `e7f7f00994ae1c82a811e74405171674e6105151eb3f87f2088be27f5db0afaf`; `ECO-003-DECISOES.md` `a37fd9df326d2a309cb6c9a343922f02fd5197845687ef7033e85cb881054a21`; catálogos inalterados. **Escopo:** §21 da especificação: implementar D57–D61 e rodar só o piloto C4 (A0 × 530001–530002, V2, 100 anos), comparando com o C3 de `fase13/piloto`. Sem rodada integral, outros braços, merge, main, APK, permissões nem ajuste de parâmetros fora da §21.
 
 ---
 
