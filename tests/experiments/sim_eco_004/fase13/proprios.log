@@ -107,6 +107,6 @@ test_external_bundle (test_sessions.SessionTests.test_external_bundle) ... ok
 test_reference (test_sessions.SessionTests.test_reference) ... ok
 
 ----------------------------------------------------------------------
-Ran 107 tests in 1.268s
+Ran 107 tests in 0.769s
 
 OK

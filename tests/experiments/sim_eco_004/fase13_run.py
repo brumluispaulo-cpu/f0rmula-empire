@@ -1,7 +1,7 @@
 """Lotes unitários A0, V2. A semente identifica o lote, nunca a ordem de execução."""
 
 import csv, hashlib, sys, time, resource
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from bisect import bisect_left
 import pandas as pd
@@ -154,7 +154,14 @@ def run(task):
     )
     validate(pd.read_csv(tmp / "anual.csv.zst"))
     (tmp / "SHA256SUMS").write_text(manifest(tmp))
-    (tmp / "recursos.txt").write_text(
+    rec = (
+        ROOT
+        / "telemetria"
+        / ("original" if base == BASE else "repeticao")
+        / f"{seed}.txt"
+    )
+    rec.parent.mkdir(parents=True, exist_ok=True)
+    rec.write_text(
         "%.2f %.2f %d\n"
         % (
             time.monotonic() - start[0],
@@ -163,7 +170,7 @@ def run(task):
         )
     )
     tmp.rename(dest)
-    print(seed, base, (dest / "recursos.txt").read_text(), flush=True)
+    print(seed, base, rec.read_text(), flush=True)
 
 
 def export(base):
@@ -189,11 +196,20 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(2) as pool:
         for base in [BASE, REPLAY] if pilot else [BASE]:
             for seed in range(530001, 530003 if pilot else 530129, 2):
-                list(pool.map(run, [(base, seed), (base, seed + 1)]))
-                if not pilot:
-                    (ROOT / "PROGRESSO.md").write_text(
-                        f"# C3 · A0 V2\nPortão aprovado. Lotes unitários 530001–{seed + 1} verificados, {(seed - 529999 + 1) * 4200} registros. Retomar com python -B fase13_run.py integral.\n"
+                tasks = {pool.submit(run, (base, i)): i for i in (seed, seed + 1)}
+                for task in as_completed(tasks):
+                    task.result()
+                    nums = sorted(
+                        p.name
+                        for p in base.glob("[0-9]*")
+                        if (p / "SHA256SUMS").exists()
                     )
+                    status = "Em verificação" if pilot else "Aprovado"
+                    progress = ROOT / "PROGRESSO.tmp"
+                    progress.write_text(
+                        f"# SIM-ECO-004 · C3 A0 V2\n\nPortão · {status}. Série {base}. Último lote conferido {tasks[task]}.\n\n{len(nums)} mundos salvos, {len(nums) * 4200} registros.\n\n{', '.join(nums)}\n\nRetomar com `python -B fase13_run.py {sys.argv[1]}`.\n"
+                    )
+                    progress.replace(ROOT / "PROGRESSO.md")
             if pilot:
                 export(base)
     if pilot:

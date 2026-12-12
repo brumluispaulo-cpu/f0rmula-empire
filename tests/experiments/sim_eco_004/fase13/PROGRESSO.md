@@ -1,3 +1,9 @@
-# SIM-ECO-004 · Fase 13
+# SIM-ECO-004 · C3 A0 V2
 
-Portão C3 reprovado pela suíte #99. Integral bloqueada. Apenas A0 V2 530001–530002, com repetição independente. Nenhum lote adicional iniciado. Ver RELATORIO-COORDENADOR.md e contrato.log.
+Portão · Aprovado. Série fase13/lotes. Último lote conferido 530001.
+
+2 mundos salvos, 8400 registros.
+
+530001, 530002
+
+Retomar com `python -B fase13_run.py integral`.

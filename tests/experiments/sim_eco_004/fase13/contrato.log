@@ -23,7 +23,7 @@ collected 957 items
 ../../../../../tmp/s10/tests/experiments/sim_eco_004_contract/test_idades_instalacoes.py . [ 51%]
 ....................................................                     [ 56%]
 ../../../../../tmp/s10/tests/experiments/sim_eco_004_contract/test_invariantes.py . [ 56%]
-.............F.                                                          [ 58%]
+...............                                                          [ 58%]
 ../../../../../tmp/s10/tests/experiments/sim_eco_004_contract/test_investidor_patrocinio.py . [ 58%]
 ........................................................................ [ 66%]
 ................                                                         [ 67%]
@@ -34,23 +34,8 @@ collected 957 items
 ../../../../../tmp/s10/tests/experiments/sim_eco_004_contract/test_projetos_pecas.py . [ 88%]
 ........................................................................ [ 96%]
 ...................................                                      [100%]
-
-=================================== FAILURES ===================================
-_____________________ test_dados_determinismo_byte_a_byte ______________________
-
-pasta_dados = PosixPath('fase13/lotes')
-pasta_dados_rerun = PosixPath('/tmp/c3-replay')
-
-    @pytest.mark.decisao("D26")
-    def test_dados_determinismo_byte_a_byte(pasta_dados, pasta_dados_rerun):
-        erros = inv.diferencas_determinismo(pasta_dados, pasta_dados_rerun, ignorar=(".log",))
->       assert not erros, "\n".join(erros[:30])
-E       AssertionError: bytes diferentes: 530001/recursos.txt
-E         bytes diferentes: 530002/recursos.txt
-E       assert not ['bytes diferentes: 530001/recursos.txt', 'bytes diferentes: 530002/recursos.txt']
-
-/tmp/s10/tests/experiments/sim_eco_004_contract/test_invariantes.py:107: AssertionError
 ========== SIM-ECO-004: testes por decisão (total / contra o modelo) ===========
+
 D01: 27 / 26
 D02: 13 / 13
 D03: 3 / 3
@@ -85,6 +70,4 @@ D31: 67 / 64
 D32: 24 / 24
 D33: 11 / 11
 INFRA: 11 / 0
-=========================== short test summary info ============================
-FAILED ../../../../../tmp/s10/tests/experiments/sim_eco_004_contract/test_invariantes.py::test_dados_determinismo_byte_a_byte
-======================== 1 failed, 956 passed in 1.51s =========================
+============================= 957 passed in 1.53s ==============================
