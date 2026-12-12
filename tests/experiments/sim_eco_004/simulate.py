@@ -1,6 +1,7 @@
 """Piloto restrito. Executar da pasta do experimento."""
 
 import csv
+from collections import Counter
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
@@ -96,17 +97,20 @@ class Team:
     def cost(self, x):
         return cost(x, self.year)
 
-    def receive(self, amount):
+    def receive(self, amount, item="R_transferencias"):
         assert amount >= 0
         self.cash += amount
         self.inflow += amount
+        self.audit[item] += amount
 
-    def spend(self, amount, inside=True):
+    def spend(self, amount, inside=True, item=None):
         assert amount >= 0
         if amount > self.cash or (inside and amount > self.available()):
             return False
         self.cash -= amount
         self.outflow += amount
+        if item:
+            self.audit["D_" + item] += amount
         if inside:
             self.spent += amount
         return True
@@ -127,7 +131,7 @@ class Team:
     def borrow(self, amount, n):
         if amount <= 0:
             return
-        self.receive(amount)
+        self.receive(amount, "R_credito")
         self.borrowed += amount
         self.loans.append([amount, n, round(amount * 0.01 / (1 - 1.01 ** (-n)))])
 
@@ -166,8 +170,10 @@ class Team:
                 k: min(self.f[k], 1 + 2 * self.i) if k in m.FAC[:4] else 0
                 for k in self.f
             }
-            self.receive(self.cost(0.6 * max(0, worth(self.f) - worth(basic))))
-            self.receive(self.cost(self.materials * 10500))
+            self.receive(
+                self.cost(0.6 * max(0, worth(self.f) - worth(basic))), "R_liquidacao"
+            )
+            self.receive(self.cost(self.materials * 10500), "R_liquidacao")
             self.materials = 0
             self.f = basic
             self.work = None
@@ -212,8 +218,8 @@ class Team:
             ]
             self.term = int(r.integers(1, 6))
             self.first = False
-        self.receive(self.investor)
-        self.receive(self.cost((3500000, 8100000, 16000000)[i]))
+        self.receive(self.investor, "R_investidor")
+        self.receive(self.cost((3500000, 8100000, 16000000)[i]), "R_tv")
         self.term -= 1
         self.guarantee = self.investor
         self.slots = [0] * 48
@@ -244,7 +250,7 @@ class Team:
             sp[0] -= 1
             sign, slots, end = m.sponsor_schedule(self.c, sp[1])
             assert sign + sum(slots) + end == sp[1]
-            self.receive(sign)
+            self.receive(sign, "R_assinatura")
             self.guarantee += sign
             self.slots = [x + y for x, y in zip(self.slots, slots)]
             self.finals.append((end, sp[2]))
@@ -252,6 +258,17 @@ class Team:
     def begin(self, y):
         self.year = y
         self.set_cat()
+        self.audit = Counter()
+        self.audit["atraso_inicial"] = sum(o["valor"] for o in self.due)
+        self.reset_reason = (
+            "regulamento"
+            if y > 1 and y % 5 == 1
+            else "mudanca_divisao"
+            if self.switched
+            else "abertura"
+            if y == 1
+            else "desgaste"
+        )
         self.before = self.cash
         self.inflow = self.outflow = self.spent = self.borrowed = self.protected = 0
         self.points = self.starts = self.participation = self.breaks = (
@@ -277,14 +294,16 @@ class Team:
             for v, n in zip((2950, 2800, 2385, 2800, 2950), (2, 2, 3, 4, 4))
         )
         self.gp_cost = self.logistics + self.fuel + 2 * self.tyre_price
-        if not self.age and not self.spend(self.balance["day1_payment"], False):
+        if not self.age and not self.spend(
+            self.balance["day1_payment"], False, "abertura"
+        ):
             raise ArithmeticError
         self.contracts()
 
         # Fornecedor anual, material médio para um lote de duas peças por carro.
         self.protected = 12 * self.inside + 24 * self.gp_cost
         lot = max(0, 4 * (2 + self.i) - self.materials)
-        if not self.due and self.spend(self.cost(15000 * lot)):
+        if not self.due and self.spend(self.cost(15000 * lot), item="materiais"):
             self.materials += lot
         opening(self)
         self.switched = False
@@ -334,15 +353,21 @@ class Team:
             for p in group:
                 p.months += 1
 
+        for role, value in zip(m.ROLES, self.pay):
+            self.audit["D_" + role] += value
         self.invoice("salario", self.inside, day, True)
         self.invoice("salario", sum(self.pay[4:]), day)
         for p in self.school:
+            self.audit["D_academia"] += self.cost(15000)
             self.invoice("fornecedor", self.cost(15000), day)
             self.due[-1]["student"] = p
+        self.audit["D_manutencao"] += self.maintenance
         self.invoice("manutencao", self.maintenance, day)
         for l in self.loans:
             interest = m.pct(l[0], 1)
             payment = l[2] if l[1] > 1 else l[0] + interest
+            self.audit["D_juros"] += interest
+            self.audit["D_principal"] += payment - interest
             self.invoice("parcela", payment, day)
             l[0] -= payment - interest
             l[1] -= 1
@@ -367,7 +392,7 @@ class Team:
             for level in range(0 if self.delay >= 30 else 4, -1, -1):
                 price = self.cost(base * (1 + level * 0.5)) * count
                 if (price <= self.budget[4] or self.delay >= 30) and self.spend(
-                    price, False
+                    price, False, "marketing"
                 ):
                     self.mark = level
                     break
@@ -391,7 +416,7 @@ class Team:
                     )
             if options:
                 _, k, price = min(options)
-                if not self.spend(price, False):
+                if not self.spend(price, False, "obras"):
                     raise ArithmeticError
                 self.work = (day + TERM[self.f[k]], k)
         nxt = next((x for x in DAYS if x >= day), 365)
@@ -404,19 +429,22 @@ class Team:
         self.receive(
             self.cost(
                 (500000 + 3500000 * (self.grid - pos) / (self.grid - 1)) * self.mult
-            )
+            ),
+            "R_premios",
         )
         for end, target in self.finals:
-            self.receive(m.sponsor_final(end, target, pos))
+            self.receive(m.sponsor_final(end, target, pos), "R_final")
         adj = m.investor_settlement(self.investor, self.target, pos)
         if adj >= 0:
-            self.receive(adj)
+            self.receive(adj, "R_bonus_investidor")
         else:
+            self.audit["D_multas"] += -adj
             self.invoice("multa", -adj, 364)
         self.reputation(4 if pos < self.target else 2 if pos == self.target else -3)
         if pos == 1:
             self.reputation(5)
             for p in self.staff[7]:
+                self.audit["D_piloto"] += p.salary
                 self.invoice("salario", p.salary, 364)
         self.settle(364)
         self.ever_failed |= self.insolvent
@@ -496,12 +524,14 @@ class Team:
         )
 
 
-def world(seed, arm, years=100):
+def world(seed, arm, years=100, observer=None):
     if not __debug__:
         raise RuntimeError("Verificadores precisam de assert habilitado")
     if seed not in (530001, 530002) or arm not in range(4) or not 1 <= years <= 100:
         raise ValueError("Somente piloto")
     teams = [Team(seed, arm, j, *data) for j, data in enumerate(initial(seed))]
+    for t in teams:
+        t.observer = observer
     market = Market(seed, teams)
     for y in range(1, years + 1):
         for t in teams:
@@ -559,10 +589,13 @@ def world(seed, arm, years=100):
             )
             for pos, t in enumerate(group, 1):
                 if champion in t.staff[7]:
+                    t.audit["D_piloto"] += champion.salary * 2
                     t.invoice("salario", champion.salary * 2, 364)
                 t.close(pos)
         market.close(teams, y)
         for t in teams:
+            if observer:
+                observer.annual(t, market)
             yield t.record(market)
             rich = t.cash > t.normal / 2
             profiles = m.PROFILES + ["ineficiente"]

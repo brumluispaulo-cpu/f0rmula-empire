@@ -151,6 +151,9 @@ def drive(t, car, p, track, weather, gp, seat):
         if failure:
             break
     t.km += distance
+    t.audit["km"] += distance
+    for u in units:
+        t.audit["vida_" + u.c] += distance * wear * u.rate / 100
     t.setup[track] = min(
         100,
         setup
@@ -191,23 +194,31 @@ def event(group, gp, track, weather, day, nextday):
             p for p in t.staff[7] if p.reserve
         ]
         old = t.starts
-        if t.spend(t.logistics):
+        if t.observer:
+            t.observer.before(t, drivers, gp)
+        if t.spend(t.logistics, item="logistica"):
+            t.audit["viagens"] += 1
             for seat, p in enumerate(drivers[:2]):
                 car = t.cars[seat]
-                if not t.spend(t.tyre_price):
+                if not t.spend(t.tyre_price, item="pneus"):
                     continue
+                car.paid = True
                 used = (0, 0, 0, 3, 3) if weather == "chuva" else (2, 2, 2, 0, 0)
                 car.tyres = [
                     v + b - u for v, b, u in zip(car.tyres, (2, 2, 3, 4, 4), used)
                 ]
                 result = drive(t, car, p, track, weather, gp, seat)
+                car.started = bool(result)
                 if result:
                     results.append(result)
             liters = (24, 30, 35)[t.i] * t.km / 100
             reference = (24, 30, 35)[t.i] * 9.9
+            t.audit["D_combustivel"] += round(t.fuel * liters / reference)
             t.invoice("fornecedor", round(t.fuel * liters / reference), day, True)
         t.participation += int(t.starts > old)
-        t.receive(t.sponsor_gp)
+        if t.observer:
+            t.observer.after(t, gp)
+        t.receive(t.sponsor_gp, "R_gp")
         if t.due:
             t.settle(day)
         if gp < 23:
@@ -228,10 +239,12 @@ def event(group, gp, track, weather, day, nextday):
         t.points += points
         p.points += points
         if j < 10:
-            t.receive(t.cost(PRIZES[j] * 1000 * t.mult))
+            t.receive(t.cost(PRIZES[j] * 1000 * t.mult), "R_premios")
         if j < 3:
             t.reputation(0.5 if not j else 0.2)
+            t.audit["D_piloto"] += m.pct(p.salary, (30, 20, 10)[j])
             t.invoice("salario", m.pct(p.salary, (30, 20, 10)[j]), day)
     if results:
         _, _, _, _, t, p, _ = results[0]
+        t.audit["D_piloto"] += m.pct(p.salary, 10)
         t.invoice("salario", m.pct(p.salary, 10), day)

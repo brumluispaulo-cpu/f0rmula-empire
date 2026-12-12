@@ -100,12 +100,22 @@ class Car:
         self.units = {}
         self.orders = {}
         self.tyres = [0] * 5
+        self.block = {}
         self.changed = True
 
     def install(self, day):
         for c, u in list(self.orders.items()):
             if u.ready <= day:
                 assert u.source in ("fabrica", "externo", "reparo")
+                if getattr(self, "audit", None) is not None:
+                    key = (
+                        "reparo_"
+                        if u.source == "reparo"
+                        else "troca_"
+                        if c in self.units
+                        else "kit_"
+                    )
+                    self.audit[key + c] += 1
                 self.units[c] = self.orders.pop(c)
                 self.changed = True
 
@@ -160,6 +170,8 @@ def opening(t):
         for a in d:
             t.knowledge.setdefault((c, a), [40 if t.year == 1 else 20, 0, 0])
     for car in t.cars:
+        car.audit = t.audit
+        car.block.clear()
         car.rng = stream(t.seed, t.year, 11, car.uid)
         car.wear_rng = stream(t.seed, t.year, 12, car.uid)
         car.quota = {}
@@ -246,6 +258,14 @@ def finish(t, c, task):
         {"rapido": 8, "normal": 12, "prolongado": 18}[mod] + (3 if margin < 0.4 else 0),
     )
     t.projects += 1
+    for a in prior:
+        f = attrs[a]["faixas"][t.c]
+        t.audit["ganho"] += (
+            (best[1][a] - base[a])
+            * (1 if attrs[a]["sentido"] == "+" else -1)
+            * 100
+            / ((f["max"] - f["min"]) * len(prior))
+        )
 
 
 def develop(t, day):
@@ -296,7 +316,7 @@ def develop(t, day):
         * (1 - (0, 0.12, 0.2, 0.26, 0.3)[n - 1])
         * (1 - 0.003 * (s["produtividade"] - 50))
     )
-    if cost > budget or not t.spend(cost):
+    if cost > budget or not t.spend(cost, item="projetos"):
         return
     quality = (0.7 * s[ATTR[0][area]] + 0.3 * s["inovacao"]) / 100
     margin = 0.4
@@ -307,14 +327,14 @@ def develop(t, day):
         level
         and t.test_count < min(7 * level, (50, 60, 70)[t.i])
         and cost + fee <= budget
-        and t.spend(fee)
+        and t.spend(fee, item="testes")
     ):
         before = current[c].copy()
         margin = m.test_margin(0.4, s["precisao"], level, "sc")
         assert before == current[c]
         duration += 3
         t.test_count += 1
-        if cost * 1.2 + fee <= budget and t.spend(m.pct(cost, 20)):
+        if cost * 1.2 + fee <= budget and t.spend(m.pct(cost, 20), item="projetos"):
             review = True
             duration += (duration - 3) * 0.25
     t.jobs[c] = (
@@ -367,7 +387,9 @@ def service(t, day, next_gp):
                 and u.hp + (100 - u.hp) * (0.15 + 0.0005 * tech["reparo"]) >= 30
             ):
                 ready = day + max(1, days * (1, 1.1, 1.2)[t.i] / 2) + assembly
-                if ready <= next_gp and t.spend(t.cost((fab + mat) / 4)):
+                if ready <= next_gp and t.spend(
+                    t.cost((fab + mat) / 4), item="reparos"
+                ):
                     u.hp += (100 - u.hp) * (0.15 + 0.0005 * tech["reparo"])
                     u.repairs += 1
                     u.d["confiabilidade"] = max(0, u.d["confiabilidade"] - 5)
@@ -390,13 +412,18 @@ def service(t, day, next_gp):
                 or t.materials + sum(len(x.orders) for x in t.cars)
                 >= 145 * t.f["almoxarifado"]
             ):
+                car.block[c] = "prazo_ano" if ready > 365 else "estoque"
                 continue
             stock = min(t.materials, material_units) if own else 0
             price = t.cost(fab * (1 if own else 1.5) + mat - stock * 15000) + (
                 m.express_order(t.c, 1, t.year) if express else 0
             )
-            if not t.spend(price):
+            if not t.spend(price, item="fabricacao" if own else "externa"):
+                car.block[c] = "caixa" if t.cash < price else "teto"
                 continue
+            if not u or u.hp <= 0:
+                t.audit["essencial_" + m.insolvency_phase(t.delay)] += 1
+            car.block[c] = "fabrica" if own else "entrega4" if express else "entrega7"
             if own:
                 t.materials -= stock
                 t.estimates[c] = v

@@ -331,7 +331,7 @@ class Market:
                 and (bid + t.inside) * (11 - month) + bid + t.fuel * 4 > t.cap - t.spent
             ):
                 continue
-            t.spend(fee + severance, False)
+            t.spend(fee + severance, False, "contratacoes")
             if old:
                 old.staff[role].remove(p)
                 old.receive(fee)
@@ -347,6 +347,7 @@ class Market:
                 self.free[role].append(worst)
             # Contrato começa no segundo turno. Primeiro mês proporcional.
             remaining = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[month]
+            t.audit["D_" + m.ROLES[role]] += round(bid * (remaining - 3) / remaining)
             t.invoice(
                 "salario",
                 round(bid * (remaining - 3) / remaining),
