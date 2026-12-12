@@ -131,3 +131,7 @@ def liquidate_used(t):
             t.receive(m.resale_value(t.cost(fab + 15000 * units), u.hp), "R_liquidacao")
             t.spares.remove(u)
             t.audit["usadas_vendidas"] += 1
+
+
+# Observador opcional MED-01. Não participa da escolha nem consome aleatoriedade.
+observe_order = None

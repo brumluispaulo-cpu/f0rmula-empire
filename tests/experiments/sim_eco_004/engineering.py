@@ -575,6 +575,24 @@ def service(t, day, next_gp, quote=False):
                     slots += int(own)
                     virtual += 1 - stock
                     continue
+                if src.observe_order and price <= t.available():
+                    src.observe_order(
+                        t,
+                        car.uid % 2,
+                        c,
+                        day,
+                        next_gp,
+                        "kit" if u is None else "obrigatoria",
+                        "usada"
+                        if used
+                        else "fabrica"
+                        if own
+                        else "expresso"
+                        if express
+                        else "normal",
+                        price,
+                        assembly,
+                    )
                 if express or used:
                     warn(t, minimum, price)
                 if not t.spend(price, item="fabricacao" if own else "externa"):

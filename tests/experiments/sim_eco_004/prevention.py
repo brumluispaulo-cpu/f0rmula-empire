@@ -108,6 +108,10 @@ def prepare(t, gp, days, day):
         log(t, seat, "base", c, kind, left, price, value, status)
         if status != "ok":
             continue
+        if src.observe_order:
+            src.observe_order(
+                t, seat, c, day, day + left, "prevencao", kind, price, 0, minimum, value
+            )
         warn(t, minimum, price)
         if not t.spend(price, item="fabricacao" if own else "externa"):
             raise ArithmeticError
@@ -163,6 +167,10 @@ def rescue(t, car, session, seat, day):
             log(t, seat, session, c, "emergencia", 0, price, value, why)
         return
     c, price = result
+    if src.observe_order:
+        src.observe_order(
+            t, seat, c, day, day, session, "emergencia", price, 0, minimum, value
+        )
     warn(t, minimum, price)
     if not t.spend(price, item="externa"):
         raise ArithmeticError
