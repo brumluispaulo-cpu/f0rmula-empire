@@ -30,7 +30,7 @@ def causes(f, b, version, arm, seed):
     )
 
 
-def extract():
+def extract(version_id="45ccb7a"):
     final = []
     profile = []
     causes_list = []
@@ -50,7 +50,7 @@ def extract():
         seed = a.seed.iloc[0]
         f = read(data / ("faltas-" + name))
         b = a[a.category == "B"]
-        causes_list.append(causes(f, b, "45ccb7a", arm, seed))
+        causes_list.append(causes(f, b, version_id, arm, seed))
         t = read(data / ("contas-" + name)).fillna(0)
         assert len(t) == 4200
         pick = lambda key, frame=t: frame.filter(regex="^" + key).sum().sum()
@@ -81,7 +81,7 @@ def extract():
     for version, x in [
         ("40d95be", pd.concat([read(Path("piloto") / k) for k in FILES])),
         ("302114e", old["302114e"]),
-        ("45ccb7a", pd.concat(final)),
+        (version_id, pd.concat(final)),
     ]:
         analyze.OUT = out / version
         analyze.OUT.mkdir(exist_ok=True)
@@ -111,14 +111,14 @@ def extract():
         pd.concat(
             [
                 read(out / v / (key + ".csv")).assign(base=v)
-                for v in ["40d95be", "302114e", "45ccb7a"]
+                for v in ["40d95be", "302114e", version_id]
             ]
         ).to_csv(out / (key + ".csv"), index=False)
 
 
-def pack(replay):
+def pack(replay, expected=25):
     files = sorted(data.glob("*.csv"))
-    assert len(files) == 25
+    assert len(files) == expected
     with (out / "replay.log").open("w") as f:
         for p in files:
             raw = p.read_bytes()
