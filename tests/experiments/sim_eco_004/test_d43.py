@@ -1,28 +1,29 @@
 import unittest
+
 import model as m
-from simulate import Team, Market
-from race import DAYS
 from prevention import funds, warn
+from race import DAYS
+from simulate import Market, Team
 
 
 class Minimum(unittest.TestCase):
     def setUp(self):
-        self.s = dict(
-            days=[10, 20],
-            next_gp=10,
-            obligations=[
-                dict(tipo="multa", vencimento=9, valor=5),
-                dict(tipo="salario", vencimento=-1, valor=3),
-                dict(tipo="parcela", vencimento=10, valor=40),
+        self.s = {
+            "days": [10, 20],
+            "next_gp": 10,
+            "obligations": [
+                {"tipo": "multa", "vencimento": 9, "valor": 5},
+                {"tipo": "salario", "vencimento": -1, "valor": 3},
+                {"tipo": "parcela", "vencimento": 10, "valor": 40},
             ],
-            e1=11,
-            fuel=9,
-            marketing=[4, 8],
-            level=1,
-            delay=-1,
-            tyre_price=12,
-            variant="V2",
-        )
+            "e1": 11,
+            "fuel": 9,
+            "marketing": [4, 8],
+            "level": 1,
+            "delay": -1,
+            "tyre_price": 12,
+            "variant": "V2",
+        }
 
     def test_cutoff(self):
         self.assertEqual(m.minimum_to_run(self.s, 2), 88)
