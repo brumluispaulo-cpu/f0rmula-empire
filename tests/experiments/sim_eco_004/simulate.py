@@ -85,6 +85,7 @@ class Team:
         self.loans = []
         self.cars = [Car(uid, j) for j in range(2)]
         self.spares = []
+        self.prizes = []
         for car in self.cars:
             car.spares = self.spares
         self.knowledge = {}
@@ -168,6 +169,7 @@ class Team:
         self.loans.append([amount, n, round(amount * 0.01 / (1 - 1.01 ** (-n)))])
 
     def settle(self, day):
+        self.last_settle = day
         now = (self.year - 1) * 365 + day
         if not self.due:
             self.delay = -1
@@ -289,6 +291,7 @@ class Team:
 
     def begin(self, y):
         self.year = y
+        self.last_settle = 0
         if self.career == "rebaixamento":
             self.career = False
         self.set_cat()
@@ -559,6 +562,7 @@ class Team:
             ),
             "R_premios",
         )
+        self.prizes = (self.prizes + [self.audit["R_premios"]])[-3:]
         for end, target in self.finals:
             self.receive(m.sponsor_final(end, target, pos), "R_final")
         adj = m.investor_settlement(self.investor, self.target, pos)

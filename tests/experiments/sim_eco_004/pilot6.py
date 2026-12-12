@@ -31,6 +31,19 @@ class Audit:
             car.lack = missing(t, car)
 
     def after(self, t, gp):
+        if hasattr(self, "actions"):
+            key = [t.seed, t.year, t.id, t.c, gp + 1]
+            for row in t.express_log + t.actions:
+                self.actions.writerow(key + row)
+            t.express_log.clear()
+            self.actions.writerow(
+                key + [0, "fim", "", "sobras", 0, 0, 0, "|".join(u.c for u in t.cargo)]
+            )
+            for seat, car in enumerate(t.cars, 1):
+                if car.started and car.saved:
+                    self.actions.writerow(
+                        key + [seat, "fim", "", "evitada", 0, 0, 0, car.saved]
+                    )
         if hasattr(self, "swaps"):
             for seat, car in enumerate(t.cars, 1):
                 for n, row in enumerate(car.swaps):
@@ -44,7 +57,11 @@ class Audit:
                             seat,
                             *row,
                             int(car.started),
-                            int(car.started and n == len(car.swaps) - 1),
+                            int(
+                                car.started
+                                and car.saved != "emergencia"
+                                and n == len(car.swaps) - 1
+                            ),
                         ]
                     )
         assert t.starts - self.start == sum(car.started for car in t.cars)
@@ -121,10 +138,15 @@ def run(task):
     with (
         (folder / f"faltas-A{arm}-{seed}.csv").open("w") as f,
         path.open("w") as out,
+        (folder / f"acoes-A{arm}-{seed}.csv").open("w") as actions,
         (folder / f"trocas-A{arm}-{seed}.csv").open("w") as swaps,
         (folder / f"logistica-A{arm}-{seed}.csv").open("w") as ship,
     ):
         observer = Audit(csv.writer(f, lineterminator="\n"))
+        observer.actions = csv.writer(actions, lineterminator="\n")
+        observer.actions.writerow(
+            "seed year id category gp seat session component kind days price value status".split()
+        )
         observer.swaps = csv.writer(swaps, lineterminator="\n")
         observer.swaps.writerow(
             [

@@ -152,6 +152,7 @@ class Car:
 
 
 def opening(t):
+    t.express_log = []
     t.unit_rng = {}
     t.engine = stream(t.seed, t.year, 10, t.id)
     t.catalog = regulation(t.c, (t.year - 1) // 5)
@@ -482,6 +483,9 @@ def service(t, day, next_gp, quote=False):
                         u.source = "reparo"
                         car.orders[c] = car.units.pop(c)
                         continue
+                if not mandatory:
+                    # D41 substitui a compra por limiar fixo. Preservar reparos.
+                    continue
                 duration = (
                     days * (1, 1.1, 1.2)[t.i] * (1 - 0.004 * (tech["velocidade"] - 50))
                 )
@@ -510,11 +514,38 @@ def service(t, day, next_gp, quote=False):
                     materials -= stock
                     slots += int(own)
                     continue
-                if not mandatory and not t.optional(price):
-                    continue
+                if express:
+                    from race import DAYS
+                    from prevention import value_state, funds
+
+                    if next_gp not in DAYS:
+                        continue
+                    value = m.absence_value(
+                        value_state(t, DAYS.index(next_gp)), car.uid % 2
+                    )
+                    if price >= value or price > funds(t):
+                        # Reposição obrigatória continua disponível pelo prazo normal.
+                        price -= m.express_order(t.c, 1, t.year)
+                        ready += 3
+                        express = False
+                        if ready > 365:
+                            continue
                 if not t.spend(price, item="fabricacao" if own else "externa"):
                     car.block[c] = "caixa" if t.cash < price else "teto"
                     continue
+                if express:
+                    t.express_log.append(
+                        [
+                            car.uid % 2 + 1,
+                            "base",
+                            c,
+                            "expresso_obrigatorio",
+                            next_gp - day,
+                            price,
+                            value,
+                            "ok",
+                        ]
+                    )
                 if not u or u.hp <= 0:
                     t.audit["essencial_" + m.insolvency_phase(t.delay)] += 1
                 car.block[c] = (

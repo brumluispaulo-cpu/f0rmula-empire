@@ -3,6 +3,7 @@ import math
 from pathlib import Path
 
 import model as m
+import prevention as pv
 from engineering import service, DATA, PARTS
 
 TRACKS = json.loads(Path("model/catalogo-pistas.json").read_text())["pistas"]
@@ -89,7 +90,7 @@ def manifest(t, capacity):
         cost = fab * 1000 * t.mult + 15000 * (
             mat + t.i * (2 if u.c in ("motor", "chassi") else 1)
         )
-        return hp, -cost, PARTS.index(u.c), -u.hp
+        return not getattr(u, "preventive", False), hp, -cost, PARTS.index(u.c), -u.hp
 
     return sorted(t.spares, key=priority)[:capacity]
 
@@ -104,6 +105,7 @@ def swap(t, car, session):
         old = car.units[c]
         car.units[c] = u
         car.changed = True
+        car.saved = "prevencao" if getattr(u, "preventive", False) else "D40"
         car.swaps.append((session, origin, c, old.hp, u.hp))
     return bool(plan)
 
@@ -223,6 +225,8 @@ def drive(t, car, p, track, weather, gp, seat):
             if failure:
                 swap(t, car, ("TL1", "TL2", "Q", "GP")[j + 1])
                 if not complete(t, car):
+                    pv.rescue(t, car, ("TL2", "Q", "GP")[j], seat, DAYS[gp])
+                if not complete(t, car):
                     break
                 units = list(car.units.values())
                 grid_penalty |= register_units(t, car)
@@ -320,12 +324,14 @@ def transport(t, gp, day, eligible):
 def event(group, gp, track, weather, day, nextday):
     results = []
     for t in group:
+        pv.prepare(t, gp, DAYS[gp:], max(day - 7, t.last_settle))
         t.settle(day)
         if gp == 0 and t.year == 1:
             t.early = t.insolvent
         t.km = t.sponsor_gp = 0
         t.cargo = []
         for car in t.cars:
+            car.saved = ""
             car.swaps = []
             car.started = False
             car.install(day)

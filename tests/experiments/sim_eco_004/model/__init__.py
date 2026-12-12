@@ -1,4 +1,4 @@
-"""Contrato SIM-ECO-004 rev. 1.7. Valores monetários em centavos."""
+"""Contrato SIM-ECO-004 rev. 1.8. Valores monetários em centavos."""
 
 import json
 import math
@@ -624,3 +624,58 @@ def mandatory_swaps(state, session):
         if options:
             swaps.append((c, origin, max(options, key=lambda u: u.hp)))
     return swaps
+
+
+def wear_forecast(state, component, gps_ahead):
+    """Condição em pontos percentuais. A taxa da unidade é por km."""
+    return max(0.0, component.hp - state["km_gp"] * component.rate * gps_ahead)
+
+
+def absence_value(state, car):
+    prizes = state["prizes"][-3:]
+    expected = round(fmean(prizes)) if prizes else state["last_place"]
+    return state["slots"][2 * state["gp"] + car] + expected
+
+
+def prevention_orders(state, day):
+    """Candidatos por assento e tipo, descontando a cobertura compartilhada."""
+    from collections import Counter
+
+    held = Counter()
+    for u in state["stock"]:
+        if wear_forecast(state, u, 1) > 0 and not getattr(u, "broken", False):
+            held[u.c] += 1
+    result = []
+    for i, car in enumerate(state["cars"]):
+        for c, u in car.units.items():
+            if c in car.orders:
+                continue
+            if u.hp <= 0:
+                if held[c]:
+                    held[c] -= 1
+                continue
+            # O GP anterior ao primeiro início previsto com condição zero.
+            n = max(0, math.ceil(u.hp / (state["km_gp"] * u.rate)) - 1)
+            if n >= len(state["days"]):
+                continue
+            left = state["days"][n] - day
+            if left > max(7, state["duration"].get(c, 0)):
+                continue
+            if held[c]:
+                held[c] -= 1
+                continue
+            result.append((i, c, left))
+    return result
+
+
+def emergency_purchase(state, session):
+    """Retorna tipo e preço em centavos para uma janela entre sessões."""
+    if session not in ("TL2", "Q", "GP") or state["hours"] < 4 or state["used"]:
+        return None
+    for c in state["missing"]:
+        if c in ("motor", "cambio", "ers") or c in state["available"]:
+            continue
+        price = 2 * state["prices"][c]
+        if price < absence_value(state, state["seat"]) and price <= state["funds"]:
+            return c, price
+    return None

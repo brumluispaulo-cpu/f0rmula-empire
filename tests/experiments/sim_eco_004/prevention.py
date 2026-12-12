@@ -1,0 +1,135 @@
+"""D41/D42. A condição é percentual e os valores são centavos nominais."""
+
+import model as m
+from engineering import DATA, Unit
+
+
+def funds(t):
+    return min(t.available(), t.cash - sum(o["valor"] for o in t.due))
+
+
+def value_state(t, gp):
+    return dict(
+        prizes=t.prizes, last_place=t.cost(500000 * t.mult), slots=t.slots, gp=gp
+    )
+
+
+def costs(t, c):
+    _, _, fab, _, days, mat, _, _ = DATA[c]
+    units = mat + t.i * (2 if c in ("motor", "chassi") else 1)
+    return fab * 1000 * t.mult, units, days
+
+
+def normal(t, c):
+    fab, units, _ = costs(t, c)
+    return t.cost(1.5 * fab + 15000 * units)
+
+
+def external(t, c, day, seat):
+    v = {a: d["faixas"][t.c]["ref"] for a, d in t.catalog["componentes"][c].items()}
+    v.update(confiabilidade=50, durabilidade=50, complexidade=50, condicao=100)
+    return Unit(t, c, v, day, "externo", seat)
+
+
+def log(t, seat, session, c, kind, lead, price, value, status):
+    t.actions.append([seat + 1, session, c, kind, lead, price, value, status])
+
+
+def prepare(t, gp, days, day):
+    t.actions = []
+    t.emergency_used = False
+    t.values = value_state(t, gp)
+    tech = t.skill[2]
+    duration = {
+        c: DATA[c][4] * (1, 1.1, 1.2)[t.i] * (1 - 0.004 * (tech["velocidade"] - 50))
+        for c in t.valid
+    }
+    state = dict(stock=t.spares, cars=t.cars, days=days, km_gp=495, duration=duration)
+    level = t.f["fabrica"]
+    cap = 1 if level <= 3 else 3 if level <= 6 else 4 if level <= 9 else 5
+    for seat, c, left in m.prevention_orders(state, day):
+        value = m.absence_value(t.values, seat)
+        fab, units, _ = costs(t, c)
+        own = duration.get(c, 999) <= left and sum(x > day for x in t.factory) < cap
+        stock = min(units, t.materials) if own else 0
+        express = not own and left < 7
+        kind = "fabrica" if own else "expresso" if express else "normal"
+        price = (
+            t.cost(fab + 15000 * (units - stock))
+            if own
+            else normal(t, c) + (m.express_order(t.c, 1, t.year) if express else 0)
+        )
+        lead = duration[c] if own else 4 if express else 7
+        status = (
+            "prazo"
+            if lead > left
+            else "valor"
+            if price >= value
+            else "recursos"
+            if price > funds(t)
+            else "estoque"
+            if len(t.spares) >= 30
+            or t.materials + sum(len(car.orders) for car in t.cars)
+            >= 145 * t.f["almoxarifado"]
+            else "ok"
+        )
+        log(t, seat, "base", c, kind, left, price, value, status)
+        if status != "ok":
+            continue
+        if not t.spend(price, item="fabricacao" if own else "externa"):
+            raise ArithmeticError
+        if own:
+            t.materials -= stock
+            t.factory.append(day + lead)
+            t.built += 1
+            t.estimates[c] = t.versions[c]
+            u = Unit(t, c, t.versions[c], day + lead, "fabrica", seat)
+        else:
+            u = external(t, c, day + lead, seat)
+        u.preventive = True
+        t.spares.append(u)
+
+
+def rescue(t, car, session, seat, day):
+    missing = [
+        c for c, u in car.units.items() if u.hp <= 0 or getattr(u, "broken", False)
+    ]
+    available = {
+        u.c for u in t.spares + t.cargo if u.hp > 0 and not getattr(u, "broken", False)
+    }
+    s = dict(
+        t.values,
+        missing=missing,
+        available=available,
+        prices={c: normal(t, c) for c in missing},
+        seat=seat,
+        used=t.emergency_used,
+        hours=4,
+        funds=funds(t),
+    )
+    result = m.emergency_purchase(s, session)
+    value = m.absence_value(s, seat)
+    if not result:
+        for c in missing:
+            price = 2 * s["prices"][c]
+            why = (
+                "vedada"
+                if c in ("motor", "cambio", "ers")
+                else "estoque"
+                if c in available
+                else "limite"
+                if t.emergency_used
+                else "valor"
+                if price >= value
+                else "recursos"
+            )
+            log(t, seat, session, c, "emergencia", 0, price, value, why)
+        return
+    c, price = result
+    if not t.spend(price, item="externa"):
+        raise ArithmeticError
+    t.emergency_used = True
+    car.units[c] = external(t, c, day + 4 / 24, seat)
+    car.changed = True
+    car.saved = "emergencia"
+    log(t, seat, session, c, "emergencia", 0, price, value, "ok")
