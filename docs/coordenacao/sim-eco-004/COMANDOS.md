@@ -2,12 +2,12 @@
 
 **Autorização:** criador, 11/12/2026 20:55 BRT ("Autorizo"): envio dos dois comandos; rodada integral somente após conferência do piloto pelo coordenador.
 
-Base: branch `docs/coord-eco-003-decisoes` (PR #98), no commit informado na mensagem de comando do coordenador. Especificação rev. 1.7.
+Base: branch `docs/coord-eco-003-decisoes` (PR #98), no commit informado na mensagem de comando do coordenador. Especificação rev. 1.8.
 Hashes congelados (SHA-256):
-- `ESPECIFICACAO.md` `6f79e5c59285b699092279a83a91aac83402ea42d651b591aee7f291cccdeecf`
+- `ESPECIFICACAO.md` `41ea11f1e9c3eb8d2d5f09816ce6f367e037ff3f8656758a89dbdd19b6a5f3bf`
 - `catalogo-atributos.json` `d10ae9352de1dcc25470c93b9fc3681debfd426c1787de618d1ca54e0642e014`
 - `catalogo-pistas.json` `55b4200fe7c95cfaf4fd9e1cdba8934828397afe5fccdac9098c229a6baa1a06`
-- `ECO-003-DECISOES.md` `3b58d466968773f1171913cd0a235f3247b639aa519fc96e30a9f514f2074820`
+- `ECO-003-DECISOES.md` `0a3b4c2e0725334624c186013200d41c9d318f0df64826d2d64edba46ac38c7d`
 
 ---
 

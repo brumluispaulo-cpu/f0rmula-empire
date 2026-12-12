@@ -334,3 +334,14 @@ P-CCD-08 resolvido: fadiga satura em 100 (SAT-07); índices limitados a 100 por 
 - Peças extras: a IA continua escolhendo a empresa pela regra de §14; a lista de extras prioriza, nesta ordem, componentes com menor condição restante e depois os de maior custo, até a capacidade (hipótese do coordenador, registrar no relatório).
 - **Pendência de interface (não implementar):** confirmação da troca pelo jogador.
 
+## 16. Revisão 1.8 — D41 prevenção e D42 compra emergencial (prevalecem sobre §4, D36, D37 e D40 onde conflitarem)
+
+- **D41 prevenção.** Antes de cada GP, para cada componente instalado e do estoque, calcular a condição prevista no início de cada GP seguinte (km por GP × taxa de desgaste do componente). Encomendar ou fabricar a unidade substituta quando `dias_até_o_GP_em_que_a_condição_prevista ≤ 0, menos 1 GP de folga` for menor ou igual ao prazo: 7 dias (compra), 4 dias (compra com adicional expresso D12) ou o prazo de fabricação da especificação. Se o prazo normal não cabe e a ausência custa mais que o expresso, usar o expresso.
+- **Valor da ausência** `absence_value(state, car) = cota de patrocínio por GP do carro + prêmio esperado (média da equipe nas últimas 3 temporadas ou, sem histórico, prêmio do último colocado)`. A IA aceita gasto de prevenção, expresso e compra emergencial se `custo < absence_value`. Gasto essencial (D37): usa o caixa total, sem violar obrigações vencidas.
+- **Extras:** a lista de peças levadas (D39/D40) prioriza as unidades de prevenção, depois a regra do §15, sempre dentro da capacidade da transportadora.
+- **D42 compra emergencial no GP.** 1 peça por equipe por GP, nunca motor, câmbio ou ERS; preço externo normal × 2; instalação entre sessões (4 h). Compra apenas se a peça faltante não está no estoque nem entre as extras transportadas e `custo < absence_value`. Sem inspeção, sem peças usadas, sem piloto 1/2 (pendentes).
+- **Registrar** por GP: prevenções feitas (componente, antecedência), expressos, compras emergenciais, ausências evitadas e peças levadas que não foram usadas.
+- Funções novas: `wear_forecast(state, component, gps_ahead) -> float`, `prevention_orders(state, day) -> list`, `absence_value(state, car) -> int`, `emergency_purchase(state, session) -> optional`.
+- Parâmetros hipotéticos do coordenador (rotular e medir, não ajustar sem aprovação): folga de 1 GP; preço ×2; valor da ausência.
+- Pendências para o criador (não implementar): confirmação das compras pelo jogador na interface; inspeção; peças usadas; piloto 1/2.
+
