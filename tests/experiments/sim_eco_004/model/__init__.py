@@ -1,4 +1,4 @@
-"""Contrato SIM-ECO-004 rev. 1.6. Valores monetários em centavos."""
+"""Contrato SIM-ECO-004 rev. 1.7. Valores monetários em centavos."""
 
 import json
 import math
@@ -603,3 +603,24 @@ def choose_logistics(state, day):
     ):
         return "E1"
     return company
+
+
+def mandatory_swaps(state, session):
+    """Plano sem mutação. Peças físicas com c, hp e indicador broken opcional."""
+    origin = "estoque" if session == "TL1" else "transportada"
+    if session not in ("TL1", "TL2", "Q", "GP"):
+        raise ValueError(session)
+    stock = state[origin]
+    swaps = []
+    for c in CAT["componentes"]:
+        old = state["units"].get(c)
+        if old is None or (old.hp > 0 and not getattr(old, "broken", False)):
+            continue
+        options = [
+            u
+            for u in stock
+            if u.c == c and u.hp > 0 and not getattr(u, "broken", False)
+        ]
+        if options:
+            swaps.append((c, origin, max(options, key=lambda u: u.hp)))
+    return swaps

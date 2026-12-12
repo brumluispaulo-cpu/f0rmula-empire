@@ -3,7 +3,7 @@ import math
 from pathlib import Path
 
 import model as m
-from engineering import service
+from engineering import service, DATA, PARTS
 
 TRACKS = json.loads(Path("model/catalogo-pistas.json").read_text())["pistas"]
 DEMAND = [
@@ -40,15 +40,11 @@ def penalty(x):
 
 def complete(t, car):
     return len(car.units) == len(t.versions) and all(
-        u.hp > 0 for u in car.units.values()
+        u.hp > 0 and not getattr(u, "broken", False) for u in car.units.values()
     )
 
 
-def drive(t, car, p, track, weather, gp, seat):
-    r = car.rng
-    units = list(car.units.values())
-    if not complete(t, car):
-        return None
+def register_units(t, car):
     grid_penalty = False
     for key, limit in [
         ("motor", 5 if t.i < 2 else 4),
@@ -64,12 +60,12 @@ def drive(t, car, p, track, weather, gp, seat):
         if car.units[key] not in used:
             used.add(car.units[key])
             grid_penalty |= len(used) > limit
-    car.refresh(t)
+    return grid_penalty
+
+
+def pace(t, car, p, weather, ag, track):
     s = t.skill[1]
-    mech = t.skill[3]
     a = p.a
-    rain = weather == "chuva"
-    ag = int(r.integers(1, 6)) if t.profile == 6 else 3
     temp = 98 + 4 * (ag - 3) + 6 * (weather == "calor") + (50 - car.cool) / 10
     wear = (0.75, 0.90, 1, 1.2, 1.45)[ag - 1] * (1.5 if temp > 110 else 1)
     score = sum(x * y for x, y in zip(car.scores, DEMAND[track]))
@@ -83,6 +79,50 @@ def drive(t, car, p, track, weather, gp, seat):
         (exp + a["adaptabilidade"]) / 2,
         0,
     )
+    return temp, wear, delta
+
+
+def manifest(t, capacity):
+    def priority(u):
+        hp = min((car.units[u.c].hp if u.c in car.units else 0) for car in t.cars)
+        _, _, fab, _, _, mat, *_ = DATA[u.c]
+        cost = fab * 1000 * t.mult + 15000 * (
+            mat + t.i * (2 if u.c in ("motor", "chassi") else 1)
+        )
+        return hp, -cost, PARTS.index(u.c), -u.hp
+
+    return sorted(t.spares, key=priority)[:capacity]
+
+
+def swap(t, car, session):
+    state = dict(units=car.units, estoque=t.spares, transportada=t.cargo)
+    plan = m.mandatory_swaps(state, session)
+    for c, origin, u in plan:
+        t.spares.remove(u)
+        if origin == "transportada":
+            t.cargo.remove(u)
+        old = car.units[c]
+        car.units[c] = u
+        car.changed = True
+        car.swaps.append((session, origin, c, old.hp, u.hp))
+    return bool(plan)
+
+
+def drive(t, car, p, track, weather, gp, seat):
+    r = car.rng
+    units = list(car.units.values())
+    if not complete(t, car):
+        return None
+    grid_penalty = register_units(t, car)
+    car.refresh(t)
+    s = t.skill[1]
+    mech = t.skill[3]
+    a = p.a
+    rain = weather == "chuva"
+    ag = int(r.integers(1, 6)) if t.profile == 6 else 3
+    temp, wear, delta = pace(t, car, p, weather, ag, track)
+    exp = p.experience.get(track, 0)
+    setup = t.setup.get(track, 0)
     f = m.fatigue_per_minute(a["resistencia_fisica"], weather, ag)
     fat = 0
     qual = 0
@@ -176,12 +216,22 @@ def drive(t, car, p, track, weather, gp, seat):
                 broken,
                 failure,
             )
-        if failure:
-            break
+        for u in units:
+            t.audit["vida_" + u.c] += km * wear * u.rate / 100
+        if j < 3:
+            yield
+            if failure:
+                swap(t, car, ("TL1", "TL2", "Q", "GP")[j + 1])
+                if not complete(t, car):
+                    break
+                units = list(car.units.values())
+                grid_penalty |= register_units(t, car)
+                car.refresh(t)
+                temp, wear, delta = pace(t, car, p, weather, ag, track)
+                failure = False
+                fraction = 1.0
     t.km += distance
     t.audit["km"] += distance
-    for u in units:
-        t.audit["vida_" + u.c] += distance * wear * u.rate / 100
     t.setup[track] = min(
         100,
         setup
@@ -247,6 +297,7 @@ def transport(t, gp, day, eligible):
             sent = min(extras, m.logistics_capacity(company, t.c)["extras"])
         else:
             company = ""
+    t.sent = sent
     if getattr(t.observer, "shipping", None):
         t.observer.shipping.writerow(
             [
@@ -273,8 +324,12 @@ def event(group, gp, track, weather, day, nextday):
         if gp == 0 and t.year == 1:
             t.early = t.insolvent
         t.km = t.sponsor_gp = 0
+        t.cargo = []
         for car in t.cars:
+            car.swaps = []
+            car.started = False
             car.install(day)
+            swap(t, car, "TL1")
         drivers = [p for p in t.staff[7] if not p.reserve] + [
             p for p in t.staff[7] if p.reserve
         ]
@@ -285,7 +340,9 @@ def event(group, gp, track, weather, day, nextday):
             t, gp, day, any(complete(t, car) for car in t.cars[: len(drivers)])
         )
         if travel:
+            t.cargo = manifest(t, t.sent) if t.sent else []
             t.audit["viagens"] += 1
+            active = []
             for seat, p in enumerate(drivers[:2]):
                 car = t.cars[seat]
                 if not complete(t, car) or not t.spend(t.tyre_price, item="pneus"):
@@ -295,10 +352,18 @@ def event(group, gp, track, weather, day, nextday):
                 car.tyres = [
                     v + b - u for v, b, u in zip(car.tyres, (2, 2, 3, 4, 4), used)
                 ]
-                result = drive(t, car, p, track, weather, gp, seat)
-                car.started = bool(result)
-                if result:
-                    results.append(result)
+                active.append((car, drive(t, car, p, track, weather, gp, seat)))
+            # Uma fronteira de sessão por vez. Desempate pelo assento.
+            for _ in range(4):
+                for car, runner in active[:]:
+                    try:
+                        next(runner)
+                    except StopIteration as end:
+                        active.remove((car, runner))
+                        car.started = bool(end.value)
+                        if end.value:
+                            results.append(end.value)
+            assert not active
             liters = (24, 30, 35)[t.i] * t.km / 100
             reference = (24, 30, 35)[t.i] * 9.9
             t.audit["D_combustivel"] += round(t.fuel * liters / reference)

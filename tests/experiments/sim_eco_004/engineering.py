@@ -420,6 +420,12 @@ def service(t, day, next_gp, quote=False):
     reserved = 0
     level = t.f["fabrica"]
     capacity = 1 if level <= 3 else 3 if level <= 6 else 4 if level <= 9 else 5
+    # Separar as unidades próprias antes de cotar/comprar. Montar na base pré-TL1.
+    from collections import Counter
+
+    held = Counter(
+        u.c for u in t.spares if u.hp > 0 and not getattr(u, "broken", False)
+    )
     for mandatory in [True] if quote else [True, False]:
         for car in sorted(t.cars, key=lambda x: x.uid):
             tech = t.skill[2]
@@ -428,9 +434,12 @@ def service(t, day, next_gp, quote=False):
                 u = car.units.get(c)
                 if (
                     c in car.orders
-                    or (u and u.hp >= 30)
-                    or mandatory != (not u or u.hp <= 0)
+                    or (u and u.hp >= 30 and not getattr(u, "broken", False))
+                    or mandatory != (not u or u.hp <= 0 or getattr(u, "broken", False))
                 ):
+                    continue
+                if mandatory and u and held[c]:
+                    held[c] -= 1
                     continue
                 if not mandatory and (t.delay >= 30 or t.recovery):
                     continue

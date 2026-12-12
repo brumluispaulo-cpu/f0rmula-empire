@@ -31,6 +31,22 @@ class Audit:
             car.lack = missing(t, car)
 
     def after(self, t, gp):
+        if hasattr(self, "swaps"):
+            for seat, car in enumerate(t.cars, 1):
+                for n, row in enumerate(car.swaps):
+                    self.swaps.writerow(
+                        [
+                            t.seed,
+                            t.year,
+                            t.id,
+                            t.c,
+                            gp + 1,
+                            seat,
+                            *row,
+                            int(car.started),
+                            int(car.started and n == len(car.swaps) - 1),
+                        ]
+                    )
         assert t.starts - self.start == sum(car.started for car in t.cars)
         assert t.sponsor_gp == sum(
             t.slots[2 * gp + i] for i, car in enumerate(t.cars) if car.started
@@ -105,9 +121,28 @@ def run(task):
     with (
         (folder / f"faltas-A{arm}-{seed}.csv").open("w") as f,
         path.open("w") as out,
+        (folder / f"trocas-A{arm}-{seed}.csv").open("w") as swaps,
         (folder / f"logistica-A{arm}-{seed}.csv").open("w") as ship,
     ):
         observer = Audit(csv.writer(f, lineterminator="\n"))
+        observer.swaps = csv.writer(swaps, lineterminator="\n")
+        observer.swaps.writerow(
+            [
+                "seed",
+                "year",
+                "id",
+                "category",
+                "gp",
+                "seat",
+                "sessao",
+                "origem",
+                "componente",
+                "anterior",
+                "condicao",
+                "largou",
+                "evitada",
+            ]
+        )
         observer.shipping = csv.writer(ship, lineterminator="\n")
         observer.shipping.writerow(
             [
