@@ -52,6 +52,7 @@ def initial(seed):
 
 class Team:
     def __init__(self, seed, arm, uid, c, age, profile, rank):
+        self.observer = None
         self.seed = seed
         self.arm = arm
         self.id = uid
@@ -316,8 +317,12 @@ class Team:
         self.maintenance = self.cost(
             sum(v * MAINT[k] * 1000 for k, v in self.f.items())
         )
+        nxt = next((x for x in DAYS if x >= day), 365)
+        self.required = service(self, day, nxt, quote=True)
         self.reserve = (
-            self.policy[0] * (self.wage + self.maintenance) + 2 * self.gp_cost
+            self.required
+            + self.policy[0] * (self.wage + self.maintenance)
+            + 2 * self.gp_cost
         )
         if self.profile == 6:
             self.policy = POLICY[int(self.ai.integers(6))]
@@ -391,8 +396,10 @@ class Team:
             self.mark = 0
             for level in range(0 if self.delay >= 30 else 4, -1, -1):
                 price = self.cost(base * (1 + level * 0.5)) * count
-                if (price <= self.budget[4] or self.delay >= 30) and self.spend(
-                    price, False, "marketing"
+                if (
+                    self.cash - price >= self.required
+                    and (price <= self.budget[4] or self.delay >= 30)
+                    and self.spend(price, False, "marketing")
                 ):
                     self.mark = level
                     break

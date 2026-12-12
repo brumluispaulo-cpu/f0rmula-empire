@@ -38,10 +38,16 @@ def penalty(x):
     )
 
 
+def complete(t, car):
+    return len(car.units) == len(t.versions) and all(
+        u.hp > 0 for u in car.units.values()
+    )
+
+
 def drive(t, car, p, track, weather, gp, seat):
     r = car.rng
     units = list(car.units.values())
-    if len(units) != len(t.versions) or min(u.hp for u in units) <= 0:
+    if not complete(t, car):
         return None
     grid_penalty = False
     for key, limit in [
@@ -200,7 +206,7 @@ def event(group, gp, track, weather, day, nextday):
             t.audit["viagens"] += 1
             for seat, p in enumerate(drivers[:2]):
                 car = t.cars[seat]
-                if not t.spend(t.tyre_price, item="pneus"):
+                if not complete(t, car) or not t.spend(t.tyre_price, item="pneus"):
                     continue
                 car.paid = True
                 used = (0, 0, 0, 3, 3) if weather == "chuva" else (2, 2, 2, 0, 0)

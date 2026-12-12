@@ -347,94 +347,123 @@ def develop(t, day):
     )
 
 
-def service(t, day, next_gp):
-    for c, job in list(t.jobs.items()):
-        if job[0] <= day:
-            finish(t, c, t.jobs.pop(c))
-    t.factory = [x for x in t.factory if x > day]
+def service(t, day, next_gp, quote=False):
+    """Orçar sem consumir caixa, materiais, capacidade ou aleatoriedade."""
+    if not quote:
+        for c, job in list(t.jobs.items()):
+            if job[0] <= day:
+                finish(t, c, t.jobs.pop(c))
+        t.factory = [x for x in t.factory if x > day]
+        for car in t.cars:
+            car.install(day)
+    slots = sum(x > day for x in t.factory)
+    materials = t.materials
+    reserved = 0
     level = t.f["fabrica"]
     capacity = 1 if level <= 3 else 3 if level <= 6 else 4 if level <= 9 else 5
-    for car in t.cars:
-        car.install(day)
-        tech = t.skill[2]
-        for c, v in t.versions.items():
-            u = car.units.get(c)
-            if c in car.orders or (u and u.hp >= 30):
-                continue
-            _, _, fab, _, days, mat, _, hours = DATA[c]
-            assembly = (
-                hours
-                / 24
-                * (1 - 0.004 * (tech["montagem"] - 50))
-                * (1 - 0.004 * (t.skill[3]["manutencao"] - 50))
-            )
-            fab *= 1000 * t.mult
-            material_units = mat + t.i * (2 if c in ("motor", "chassi") else 1)
-            mat = material_units * 15000
-            if (
-                u
-                and 0 < u.hp < 30
-                and u.repairs < 2
-                and c
-                in (
-                    "motor",
-                    "turbo",
-                    "cambio",
-                    "suspensao_dianteira",
-                    "suspensao_traseira",
-                    "radiador",
-                )
-                and u.hp + (100 - u.hp) * (0.15 + 0.0005 * tech["reparo"]) >= 30
-            ):
-                ready = day + max(1, days * (1, 1.1, 1.2)[t.i] / 2) + assembly
-                if ready <= next_gp and t.spend(
-                    t.cost((fab + mat) / 4), item="reparos"
+    for mandatory in [True] if quote else [True, False]:
+        for car in t.cars:
+            tech = t.skill[2]
+            for c, v in t.versions.items():
+                u = car.units.get(c)
+                if (
+                    c in car.orders
+                    or (u and u.hp >= 30)
+                    or mandatory != (not u or u.hp <= 0)
                 ):
-                    u.hp += (100 - u.hp) * (0.15 + 0.0005 * tech["reparo"])
-                    u.repairs += 1
-                    u.d["confiabilidade"] = max(0, u.d["confiabilidade"] - 5)
-                    u.ready = ready
-                    u.source = "reparo"
-                    car.orders[c] = car.units.pop(c)
                     continue
-            duration = (
-                days * (1, 1.1, 1.2)[t.i] * (1 - 0.004 * (tech["velocidade"] - 50))
-            )
-            own = (
-                c in t.valid
-                and len(t.factory) < capacity
-                and duration + assembly <= next_gp - day
-            )
-            express = not own and next_gp - day < 7 + assembly
-            ready = day + (duration if own else 4 if express else 7) + assembly
-            if (
-                ready > 365
-                or t.materials + sum(len(x.orders) for x in t.cars)
-                >= 145 * t.f["almoxarifado"]
-            ):
-                car.block[c] = "prazo_ano" if ready > 365 else "estoque"
-                continue
-            stock = min(t.materials, material_units) if own else 0
-            price = t.cost(fab * (1 if own else 1.5) + mat - stock * 15000) + (
-                m.express_order(t.c, 1, t.year) if express else 0
-            )
-            if not t.spend(price, item="fabricacao" if own else "externa"):
-                car.block[c] = "caixa" if t.cash < price else "teto"
-                continue
-            if not u or u.hp <= 0:
-                t.audit["essencial_" + m.insolvency_phase(t.delay)] += 1
-            car.block[c] = "fabrica" if own else "entrega4" if express else "entrega7"
-            if own:
-                t.materials -= stock
-                t.estimates[c] = v
-                t.factory.append(day + duration)
-                t.built += 1
-            else:
-                v = {
-                    a: d["faixas"][t.c]["ref"]
-                    for a, d in t.catalog["componentes"][c].items()
-                }
-                v.update(
-                    confiabilidade=50, durabilidade=50, complexidade=50, condicao=100
+                if not mandatory and t.delay >= 30:
+                    continue
+
+                _, _, fab, _, days, mat, _, hours = DATA[c]
+                assembly = (
+                    hours
+                    / 24
+                    * (1 - 0.004 * (tech["montagem"] - 50))
+                    * (1 - 0.004 * (t.skill[3]["manutencao"] - 50))
                 )
-            car.orders[c] = Unit(t, c, v, ready, "fabrica" if own else "externo")
+                fab *= 1000 * t.mult
+                material_units = mat + t.i * (2 if c in ("motor", "chassi") else 1)
+                mat = material_units * 15000
+                if (
+                    u
+                    and 0 < u.hp < 30
+                    and u.repairs < 2
+                    and c
+                    in (
+                        "motor",
+                        "turbo",
+                        "cambio",
+                        "suspensao_dianteira",
+                        "suspensao_traseira",
+                        "radiador",
+                    )
+                    and u.hp + (100 - u.hp) * (0.15 + 0.0005 * tech["reparo"]) >= 30
+                ):
+                    ready = day + max(1, days * (1, 1.1, 1.2)[t.i] / 2) + assembly
+                    if ready <= next_gp and t.spend(
+                        t.cost((fab + mat) / 4), item="reparos"
+                    ):
+                        u.hp += (100 - u.hp) * (0.15 + 0.0005 * tech["reparo"])
+                        u.repairs += 1
+                        u.d["confiabilidade"] = max(0, u.d["confiabilidade"] - 5)
+                        u.ready = ready
+                        u.source = "reparo"
+                        car.orders[c] = car.units.pop(c)
+                        continue
+                duration = (
+                    days * (1, 1.1, 1.2)[t.i] * (1 - 0.004 * (tech["velocidade"] - 50))
+                )
+                own = (
+                    (c in t.valid or (quote and c in t.jobs and t.jobs[c][0] <= day))
+                    and slots < capacity
+                    and duration + assembly <= next_gp - day
+                )
+                express = not own and next_gp - day < 7 + assembly
+                ready = day + (duration if own else 4 if express else 7) + assembly
+                if (
+                    ready > 365
+                    or t.materials + sum(len(x.orders) for x in t.cars)
+                    >= 145 * t.f["almoxarifado"]
+                ):
+                    if quote:
+                        continue
+                    car.block[c] = "prazo_ano" if ready > 365 else "estoque"
+                    continue
+                stock = min(materials, material_units) if own else 0
+                price = t.cost(fab * (1 if own else 1.5) + mat - stock * 15000) + (
+                    m.express_order(t.c, 1, t.year) if express else 0
+                )
+                if quote:
+                    reserved += price
+                    materials -= stock
+                    slots += int(own)
+                    continue
+                if not t.spend(price, item="fabricacao" if own else "externa"):
+                    car.block[c] = "caixa" if t.cash < price else "teto"
+                    continue
+                if not u or u.hp <= 0:
+                    t.audit["essencial_" + m.insolvency_phase(t.delay)] += 1
+                car.block[c] = (
+                    "fabrica" if own else "entrega4" if express else "entrega7"
+                )
+                if own:
+                    slots += 1
+                    materials -= stock
+                    t.materials -= stock
+                    t.estimates[c] = v
+                    t.factory.append(day + duration)
+                    t.built += 1
+                else:
+                    v = {
+                        a: d["faixas"][t.c]["ref"]
+                        for a, d in t.catalog["componentes"][c].items()
+                    }
+                    v.update(
+                        confiabilidade=50,
+                        durabilidade=50,
+                        complexidade=50,
+                        condicao=100,
+                    )
+                car.orders[c] = Unit(t, c, v, ready, "fabrica" if own else "externo")
+    return reserved

@@ -76,6 +76,10 @@ class Regression(unittest.TestCase):
 
     def test_tyres_keep_unused_and_discard_used_D32(self):
         t = self.t
+        # O carro precisa estar completo para inscrever o piloto no evento.
+        from engineering import service
+
+        service(t, 0, DAYS[0])
         for gp, weather in enumerate(["normal", "chuva"]):
             event([t], gp, 1, weather, DAYS[gp], DAYS[gp + 1])
         self.assertEqual(t.cars[0].tyres, [2, 2, 4, 5, 5])
