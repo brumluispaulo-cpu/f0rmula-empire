@@ -1,9 +1,9 @@
 # SIM-ECO-004 · C3 A0 V2
 
-Portão · Aprovado. Série fase13/lotes. Último lote conferido 530001.
+Portão · Aprovado. Série fase13/lotes. Último lote conferido 530032.
 
-2 mundos salvos, 8400 registros.
+32 mundos salvos, 134400 registros.
 
-530001, 530002
+530001, 530002, 530003, 530004, 530005, 530006, 530007, 530008, 530009, 530010, 530011, 530012, 530013, 530014, 530015, 530016, 530017, 530018, 530019, 530020, 530021, 530022, 530023, 530024, 530025, 530026, 530027, 530028, 530029, 530030, 530031, 530032
 
 Retomar com `python -B fase13_run.py integral`.
