@@ -60,6 +60,8 @@ class Team:
         self.f = m.facility_increments(
             m.PROFILES[profile], c, age, stream(seed, 0, 4, uid)
         )
+        for name in m.FAC[:4]:
+            self.f[name] += 1 + 2 * m.index(c)
         self.profile = 6 if arm == 3 and profile == 5 else profile
         self.materials = 0
         self.rep = 10

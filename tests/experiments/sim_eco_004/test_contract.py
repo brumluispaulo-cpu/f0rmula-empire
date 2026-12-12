@@ -94,12 +94,16 @@ class Contract(unittest.TestCase):
                 dev = []
                 for c, vals in car.items():
                     self.assertEqual(vals["condicao"], 100)
+                    for k in ("confiabilidade", "complexidade", "durabilidade"):
+                        self.assertEqual(vals[k], round(vals[k], 1))
                     for k in ("confiabilidade", "durabilidade"):
                         self.assertTrue(55 <= vals[k] <= 75)
                     self.assertTrue(40 <= vals["complexidade"] <= 60)
                     for a, d in m.CAT["componentes"][c].items():
                         f = d["faixas"][cat]
                         v = vals[a]
+                        if d["unidade"] == "indice":
+                            self.assertEqual(v, round(v, 1))
                         self.assertTrue(f["min"] <= v <= f["max"])
                         dev.append(
                             (v / f["ref"] - 1) * (1 if d["sentido"] == "+" else -1)
@@ -112,7 +116,16 @@ class Contract(unittest.TestCase):
                 levels = m.facility_increments(
                     profile, c, age, stream(530001, 0, 11, age)
                 )
-                self.assertEqual(sum(levels.values()), 4 * low + age)
+                self.assertEqual(sum(levels.values()), age)
+                self.assertFalse(
+                    any(
+                        m.facility_increments(
+                            profile, c, 0, stream(530001, 0, 11, age)
+                        ).values()
+                    )
+                )
+                for name in m.FAC[:4]:
+                    levels[name] += low
                 self.assertLessEqual(max(levels.values()), low + 2)
                 self.assertLessEqual(levels["almoxarifado"], 5)
                 if c == "B":

@@ -95,9 +95,9 @@ def opening_attributes(category, rng):
         if category == "B" and c in ("ers", "turbo"):
             continue
         car[c] = dict(
-            confiabilidade=rng.uniform(55, 75),
-            durabilidade=rng.uniform(55, 75),
-            complexidade=rng.uniform(40, 60),
+            confiabilidade=round(rng.uniform(55, 75), 1),
+            durabilidade=round(rng.uniform(55, 75), 1),
+            complexidade=round(rng.uniform(40, 60), 1),
             condicao=100.0,
         )
         for a, data in attrs.items():
@@ -114,7 +114,30 @@ def opening_attributes(category, rng):
             dev.append((c, a, r, v, (v / r - 1) * (1 if up else -1)))
     k = 0.015 / max(0.015, abs(fmean(x[-1] for x in dev)))
     for c, a, r, v, _ in dev:
-        car[c][a] = r + k * (v - r)
+        value = r + k * (v - r)
+        if CAT["componentes"][c][a]["unidade"] == "indice":
+            value = round(value, 1)
+        car[c][a] = value
+
+    # O arredondamento pode ultrapassar o limite de equilíbrio por alguns
+    # centésimos de ponto percentual. Recolher décimos em direção à referência.
+    def gap(item):
+        c, a, r, _, _ = item
+        sign = 1 if CAT["componentes"][c][a]["sentido"] == "+" else -1
+        return sign * (car[c][a] / r - 1)
+
+    average = fmean(map(gap, dev))
+    while abs(average) > 0.015:
+        c, a, r, _, _ = max(
+            (
+                item
+                for item in dev
+                if CAT["componentes"][item[0]][item[1]]["unidade"] == "indice"
+            ),
+            key=lambda item: average * gap(item),
+        )
+        car[c][a] = round(car[c][a] + math.copysign(0.1, r - car[c][a]), 1)
+        average = fmean(map(gap, dev))
     return car
 
 
@@ -135,8 +158,30 @@ def age_distribution(category, rng):
     return ages
 
 
-FAC = ["sede", "fabrica", "garagem", "almoxarifado", "tunel", "supercomputador", "treinamento", "centro_aero", "centro_carroceria", "centro_potencia", "centro_hibrido", "centro_transmissao", "centro_chassi", "centro_auxiliares"]
-PROFILES = ["inovadora", "conservadora", "agressiva", "formadora", "comercial", "equilibrada"]
+FAC = [
+    "sede",
+    "fabrica",
+    "garagem",
+    "almoxarifado",
+    "tunel",
+    "supercomputador",
+    "treinamento",
+    "centro_aero",
+    "centro_carroceria",
+    "centro_potencia",
+    "centro_hibrido",
+    "centro_transmissao",
+    "centro_chassi",
+    "centro_auxiliares",
+]
+PROFILES = [
+    "inovadora",
+    "conservadora",
+    "agressiva",
+    "formadora",
+    "comercial",
+    "equilibrada",
+]
 
 
 def facility_increments(profile, category, age, rng):
@@ -164,10 +209,19 @@ def facility_increments(profile, category, age, rng):
         new = rng.random() < 0.5
         options = [f for f in valid if (levels[f] == 0) == new] or valid
         levels[options[rng.integers(len(options))]] += 1
-    return levels
+    return {f: n - (low if f in FAC[:4] else 0) for f, n in levels.items()}
 
 
-ROLES = ["engenheiro_projeto", "engenheiro_corrida", "tecnico", "mecanico", "comercial", "administrativo", "desenvolvimento", "piloto"]
+ROLES = [
+    "engenheiro_projeto",
+    "engenheiro_corrida",
+    "tecnico",
+    "mecanico",
+    "comercial",
+    "administrativo",
+    "desenvolvimento",
+    "piloto",
+]
 WAGES = (
     (4000, 10000, 25000),
     (5000, 12000, 30000),

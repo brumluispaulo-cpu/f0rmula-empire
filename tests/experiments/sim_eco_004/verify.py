@@ -81,7 +81,13 @@ def validate(df):
 def verify(folder, replay):
     if not __debug__:
         raise RuntimeError("Executar sem -O")
-    assert sorted(p.name for p in folder.glob("*.csv")) == FILES
+    names = sorted(FILES + ["registros_financeiros.csv"])
+    for source in (folder, replay):
+        assert sorted(p.name for p in source.glob("*.csv")) == names
+    financial = "registros_financeiros.csv"
+    data = (folder / financial).read_bytes()
+    assert data == (replay / financial).read_bytes()
+    print(financial, 33600, len(data), sha256(data).hexdigest(), "OK")
     for name in FILES:
         p = folder / name
         df = pd.read_csv(p)
@@ -90,7 +96,7 @@ def verify(folder, replay):
         data = p.read_bytes()
         assert data == (replay / name).read_bytes(), name
         print(name, len(df), len(data), sha256(data).hexdigest(), "OK")
-    print("33600 registros, 8 pares idênticos byte a byte")
+    print("33600 registros, 9 pares idênticos byte a byte")
 
 
 if __name__ == "__main__":

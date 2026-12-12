@@ -32,6 +32,8 @@ test_D30 (test_contract.Contract.test_D30) ... ok
 test_D31 (test_contract.Contract.test_D31) ... ok
 test_D32 (test_contract.Contract.test_D32) ... ok
 test_D33 (test_contract.Contract.test_D33) ... ok
+test_empty_replay_rejected (test_evidence.Evidence.test_empty_replay_rejected) ... ok
+test_opening_and_credit (test_evidence.Evidence.test_opening_and_credit) ... ok
 test_asymmetric_sponsor_schedule_D22 (test_regression.Regression.test_asymmetric_sponsor_schedule_D22) ... ok
 test_cap_reservation_and_no_optional_negative_cash (test_regression.Regression.test_cap_reservation_and_no_optional_negative_cash) ... ok
 test_fixed_nominal_investor_contract_and_exclusion_from_reducer (test_regression.Regression.test_fixed_nominal_investor_contract_and_exclusion_from_reducer) ... ok
@@ -48,6 +50,6 @@ test_stable_category_ranking (test_regression.Regression.test_stable_category_ra
 test_tyres_keep_unused_and_discard_used_D32 (test_regression.Regression.test_tyres_keep_unused_and_discard_used_D32) ... ok
 
 ----------------------------------------------------------------------
-Ran 48 tests in 0.316s
+Ran 50 tests in 0.527s
 
 OK
