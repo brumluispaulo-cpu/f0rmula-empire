@@ -41,7 +41,7 @@ Em qualquer divergência entre esta especificação e o registro `ECO-003-DECISO
 - Teto normal B/S/G = 25/75/200 mi × I(t). Custos percentuais sempre sobre o teto normal (D07).
 - Dentro do teto: desenvolvimento, fabricação, materiais, salários de engenharia/fabricação/operação, logística, combustível, pneus, adicional expresso (D12).
 - Fora do teto: instalações (construção, melhoria, manutenção), pilotos, demais setores, marketing.
-- Logística por GP = teto normal × {4,5; 5,75; 6,5}% ÷ 24 (D29).
+- Logística por GP: **ver §14 (D39, transportadoras E1–E5)**; a regra fixa da D29 foi substituída.
 - Combustível por GP = litros consumidos × preço/L, com preço/L calibrado para que um GP com modo 100% e distância de referência custe teto × {2; 2,625; 3}% ÷ 24 (D29).
 - Pneus: preço por jogo B macio 2.950, médio/intermediário 2.800, duro 2.385, chuva 2.950; ×3 S, ×8 G, × I(t). Compra por piloto/evento: 7–10 secos (≥1 de cada composto) e 8–10 de chuva (≥3 intermediários, ≥3 chuva); não usados passam ao evento seguinte; usados descartados; emergência 2× (D32).
 - Marketing: níveis 1–5 = {5; 7,5; 10; 12,5; 15}% B, {7,5; 11,25; 15; 18,75; 22,5}% S, {10; 15; 20; 25; 30}% G do teto ÷ 24 por GP; fora do teto; efeito em reputação conforme #87 (`POS_REP`/`NEG_REP`). Na fase de Restrição, nível 1 (D27).
@@ -305,3 +305,22 @@ P-CCD-08 resolvido: fadiga satura em 100 (SAT-07); índices limitados a 100 por 
 - **D37:** reserva da temporada. `comprometido(t)` = soma, até o fim da temporada, de logística, combustível previsto (modo 100%), pneus mínimos (D32), salários, manutenção, parcelas e reposição prevista de peças (km restantes ÷ vida teórica × custo da unidade). IA: gastos essenciais (completar carro, logística) usam o caixa total; opcionais (obras, marketing > nível 1, desenvolvimento, testes, expresso não essencial, troca preventiva) só com `caixa − comprometido − meses_do_perfil × (folha + manutenção) > custo`. Jogador: sem bloqueio; registrar no simulador quando o proxy do jogador gastaria dentro do comprometido (para a UX futura). Função nova: `committed_reserve(state, day) -> int`.
 - **D38:** insolvência do jogador em S/G decidida no encerramento: viável = após vendas e refinanciamento em 36 meses, caixa ≥ reserva D37 da temporada seguinte na categoria inferior; com substituta elegível (regras de promoção) → desce; sem substituta → permanece sob restrições de crise; inviável → fim de jogo; equipe segue como IA com marcador.
 
+## 14. Revisão 1.6 — D39 transportadoras (prevalece sobre §2.1, §2.6 e D37 onde conflitar)
+
+- **D39:** logística por transportadora. Cada GP, a equipe contrata uma de cinco empresas E1–E5. Custo = `normal_cap × pct[categoria][empresa] ÷ 24 × I(t)`, centavos inteiros, arredondamento bancário uma vez.
+
+| Empresa | Bronze | Silver | Gold | Peças extras | Engenheiros | Mecânicos B | Mecânicos S | Mecânicos G |
+|---|---|---|---|---|---|---|---|---|
+| E1 | 3,0% | 4,0% | 4,5% | 10 | 6 | 12 | 16 | 20 |
+| E2 | 4,0% | 5,0% | 5,5% | 15 | 8 | 14 | 18 | 22 |
+| E3 | 5,0% | 6,0% | 6,5% | 20 | 10 | 16 | 20 | 24 |
+| E4 | 6,0% | 7,0% | 7,5% | 25 | 12 | 18 | 22 | 26 |
+| E5 | 7,0% | 8,0% | 8,5% | 30 | 14 | 20 | 24 | 28 |
+
+- Valores aproximados por GP com I(t)=1 (teto normal 25/75/200 mi): Bronze 31.250 / 41.667 / 52.083 / 62.500 / 72.917; Silver 125.000 / 156.250 / 187.500 / 218.750 / 250.000; Gold 375.000 / 458.333 / 541.667 / 625.000 / 708.333.
+- Componentes dos dois carros sempre transportados. A equipe de pit é fixa em 12/16/20 (B/S/G) e cabe em qualquer empresa.
+- **Reserva (D37):** `comprometido(t)` usa a **E1** em todos os GPs restantes (piso para correr todas as corridas). Escolher empresa acima da E1 é gasto opcional da IA: só se `caixa − comprometido − meses_do_perfil × (folha + manutenção) > diferença para a E1`. Jogador: sem bloqueio, só alerta.
+- **Escolha da IA:** a menor empresa cuja capacidade de peças extras cobre as unidades de reposição que a IA quer levar (limitadas a 30); se não houver caixa livre para a diferença, usa a E1 e leva só o que cabe. Sem efeito de desempenho nesta fase: o simulador registra, por GP, empresa, custo e peças extras que ficaram em terra (indicador novo). Engenheiros e mecânicos transportados não alteram o resultado nesta fase.
+- Funções novas: `logistics_cost(category, company, normal_cap_cents, year) -> int`, `logistics_capacity(company, category) -> dict` (extras, engenheiros, mecânicos), `choose_logistics(state, day) -> company`.
+- Parâmetros de teste: com I(t)=1 e teto normal da categoria, cada custo por GP acima é o valor esperado ±1 centavo; E1 < E2 < E3 < E4 < E5 em todas as categorias.
+- **Pendências para o criador (não implementar):** P-LOG-01 equipe de pit 12/16/20 × garagem 6 mecânicos por nível (GDD); P-LOG-02 prazos de transporte, momento limite da seleção, troca de transportadora, envio emergencial e condições contratuais (não localizados).
