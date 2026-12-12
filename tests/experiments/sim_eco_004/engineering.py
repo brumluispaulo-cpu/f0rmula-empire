@@ -1,0 +1,413 @@
+"""Projetos, unidades físicas e prazos em dias."""
+
+import copy
+from functools import lru_cache
+
+import model as m
+from people import ATTR, stream
+
+PARTS = list(m.CAT["componentes"])
+# GDD em ordem do catálogo: centro, dev/fab em milhares, dias, materiais, vida e horas
+DATA = dict(
+    zip(
+        PARTS,
+        zip(
+            [0, 0, 0, 1, 1, 2, 3, 2, 4, 2, 5, 5, 5, 6, 6],
+            [100, 120, 200, 100, 80, 350, 300, 180, 200, 60, 400, 120, 120, 100, 80],
+            [20, 25, 40, 25, 15, 80, 70, 40, 50, 15, 100, 25, 25, 20, 15],
+            [9, 12, 15, 9, 9, 24, 21, 15, 18, 6, 30, 12, 12, 9, 6],
+            [2, 2, 3, 2, 2, 5, 4, 3, 4, 1, 6, 2, 2, 2, 1],
+            [2, 2, 4, 3, 2, 6, 4, 2, 4, 1, 8, 2, 2, 2, 1],
+            [
+                2000,
+                2500,
+                2500,
+                3000,
+                3000,
+                2500,
+                3000,
+                2500,
+                3500,
+                2000,
+                6000,
+                2500,
+                2500,
+                1500,
+                3000,
+            ],
+            [0.5, 0.75, 2, 1, 1, 4, 3, 2, 3, 1, 8, 2, 2, 1, 1],
+        ),
+    )
+)
+
+
+@lru_cache(None)
+def regulation(cat, cycle):
+    catalog = copy.deepcopy(m.CAT)
+    if cat == "B":
+        for c in ["ers", "turbo"]:
+            del catalog["componentes"][c]
+    for c, attrs in catalog["componentes"].items():
+        for a, d in attrs.items():
+            f = d["faixas"][cat]
+            affected = (
+                a == "arrasto"
+                or c + "." + a
+                in (
+                    "motor.potencia",
+                    "motor.torque",
+                    "ers.potencia",
+                    "turbo.pressao",
+                    "assoalho.efeito_solo",
+                )
+                or a
+                in (
+                    "pressao_baixa_vel",
+                    "pressao_media_vel",
+                    "pressao_alta_vel",
+                    "eficiencia_aero",
+                )
+            )
+            f["min"], f["max"] = m.regulated_limits(d, cat, cycle, affected)
+    return catalog
+
+
+class Unit:
+    def __init__(self, t, c, version, ready, source):
+        self.c = c
+        self.ready = ready
+        self.source = source
+        self.d = version.copy()
+        precision = t.skill[2]["precisao"]
+        for a, data in t.catalog["componentes"][c].items():
+            f = data["faixas"][t.c]
+            if data["unidade"] != "indice":
+                self.d[a] = m.clip(
+                    version[a]
+                    * (1 + t.engine.uniform(-0.03, 0.03) * (1 - precision / 100)),
+                    f["min"],
+                    f["max"],
+                )
+            assert f["min"] <= self.d[a] <= f["max"]
+        self.rate = 100 / m.theoretical_life(DATA[c][6], version["durabilidade"], t.c)
+        self.hp = 100.0
+        self.repairs = 0
+
+
+class Car:
+    def __init__(self, tid, seat):
+        self.uid = 2 * tid + seat
+        self.units = {}
+        self.orders = {}
+        self.tyres = [0] * 5
+        self.changed = True
+
+    def install(self, day):
+        for c, u in list(self.orders.items()):
+            if u.ready <= day:
+                assert u.source in ("fabrica", "externo", "reparo")
+                self.units[c] = self.orders.pop(c)
+                self.changed = True
+
+    def refresh(self, t):
+        if not self.changed:
+            return
+        self.changed = False
+        self.scores = list(
+            m.capability_scores(
+                {c: u.d for c, u in self.units.items()}, t.catalog, t.c
+            ).values()
+        )
+        units = list(self.units.values())
+        den = sum(u.d["complexidade"] for u in units)
+        self.conf = sum(
+            u.d["confiabilidade"] * (u.d["complexidade"] if den else 1) for u in units
+        ) / (den or len(units))
+        self.cool = (
+            sum(self.units[c].d["refrigeracao"] for c in ("sidepods", "radiador")) / 2
+        )
+
+
+def opening(t):
+    t.engine = stream(t.seed, t.year, 10, t.id)
+    t.catalog = regulation(t.c, (t.year - 1) // 5)
+    t.jobs = {}
+    t.factory = []
+    t.test_count = 0
+    if t.year == 1 or t.switched:
+        t.versions = m.opening_attributes(t.c, t.engine)
+        t.estimates = t.versions.copy()
+        t.valid = set()
+        t.setup = {}
+        for car in t.cars:
+            car.orders.clear()
+            car.units.clear()
+            car.changed = True
+            if t.year == 1:
+                for c, v in t.versions.items():
+                    if c not in m.missing_components(t.c):
+                        car.units[c] = Unit(t, c, v, 0, "abertura")
+    if t.year > 1 and t.year % 5 == 1:
+        t.valid.clear()
+        for car in t.cars:
+            car.units.clear()
+            car.orders.clear()
+            car.changed = True
+        for x in t.knowledge.values():
+            x[2] = x[0]
+            x[0] = m.knowledge_after_regulation(x[0])
+    for c, d in t.versions.items():
+        for a in d:
+            t.knowledge.setdefault((c, a), [40 if t.year == 1 else 20, 0, 0])
+    for car in t.cars:
+        car.rng = stream(t.seed, t.year, 11, car.uid)
+        car.wear_rng = stream(t.seed, t.year, 12, car.uid)
+        car.quota = {}
+        if t.year > 1:
+            car.install(365)
+
+
+def xp(t, c, attrs, amount):
+    for a in attrs:
+        state = t.knowledge[c, a]
+        k, q, old = state
+        q += amount / len(attrs)
+        while k < 100:
+            need = m.xp_needed(k) * (0.5 if k < old else 1)
+            if q < need:
+                break
+            q -= need
+            k = min(100, k + 1)
+        state[:2] = k, q if k < 100 else 0
+
+
+def finish(t, c, task):
+    _day, prior, quality, mod, margin, review = task
+    base = t.versions[c]
+    r = t.engine
+    attrs = t.catalog["componentes"][c]
+
+    deviations = {}
+
+    def version():
+        v = base.copy()
+        score = 0
+        draw = r.random()
+        for a, data in attrs.items():
+            f = data["faixas"][t.c]
+            lo = f["min"]
+            hi = f["max"]
+            up = data["sentido"] == "+"
+            if a in prior:
+                q = m.project_quality(
+                    quality, 0.45, t.knowledge[c, a][0] / 100, mod, draw
+                )
+                gain = m.project_gain(
+                    q, 100 / len(prior), hi if up else lo, v[a], data["sentido"]
+                )
+                v[a] = m.clip(v[a] + (gain if up else -gain), lo, hi)
+                estimate = base[a] + (v[a] - base[a]) * (1 + r.uniform(-margin, margin))
+                score += (estimate - base[a]) * (1 if up else -1) / (hi - lo)
+            else:
+                if a not in deviations:
+                    deviations[a] = r.uniform(-2, 1)
+                v[a] = m.clip(
+                    v[a]
+                    + deviations[a]
+                    * (1 if data["unidade"] == "indice" else (hi - lo) / 100),
+                    lo,
+                    hi,
+                )
+        for a in ("confiabilidade", "durabilidade", "complexidade"):
+            if a not in deviations:
+                deviations[a] = r.uniform(-2, 1)
+            v[a] = m.clip(v[a] + deviations[a])
+        return score, v
+
+    best = version()
+    if review:
+        alternate = version()
+        if alternate[0] > best[0]:
+            best = alternate
+    t.versions[c] = best[1]
+    t.estimates[c] = base.copy()
+    for a in prior:
+        f = attrs[a]["faixas"][t.c]
+        t.estimates[c][a] = m.clip(
+            base[a] + (best[1][a] - base[a]) * (1 + r.uniform(-margin, margin)),
+            f["min"],
+            f["max"],
+        )
+    t.valid.add(c)
+    xp(
+        t,
+        c,
+        prior,
+        {"rapido": 8, "normal": 12, "prolongado": 18}[mod] + (3 if margin < 0.4 else 0),
+    )
+    t.projects += 1
+
+
+def develop(t, day):
+    if t.due or t.jobs or not t.staff[0]:
+        return
+    budget = min(t.budget[0], t.available())
+    if budget < t.cost(48000) or day > 320:
+        return
+    current = t.estimates
+    cars = [car for car in t.cars if len(car.units) == len(current)]
+    scores = m.capability_scores(
+        {c: u.d for c, u in cars[0].units.items()} if cars else current, t.catalog, t.c
+    )
+    choices = []
+    for c, d in t.catalog["componentes"].items():
+        area, dev, _, days, *_ = DATA[c]
+        if not t.f[m.FAC[7 + area]]:
+            continue
+        weights = {}
+        for key, w in t.catalog["capacidades"].items():
+            for a, data in d.items():
+                coeff = w.get(c + "." + a, w.get("*." + a, 0))
+                if not coeff:
+                    continue
+                f = data["faixas"][t.c]
+                room = abs(
+                    f["max" if data["sentido"] == "+" else "min"] - current[c][a]
+                ) / (f["max"] - f["min"])
+                weights[a] = weights.get(a, 0) + coeff * (100 - scores[key]) * room
+        prior = sorted(weights, key=weights.get, reverse=True)[:2]
+        if prior:
+            choices.append((sum(weights[a] for a in prior) / dev, c, prior))
+    if not choices:
+        return
+    _, c, prior = (
+        max(choices) if t.profile != 6 else choices[t.engine.integers(len(choices))]
+    )
+    area, dev, _, days, *_ = DATA[c]
+    j = 1 if t.profile != 6 else int(t.engine.integers(3))
+    cost = t.cost(dev * (1000, 3300, 9200)[t.i] * (0.8, 1, 1.5)[j])
+    n = min(5, len(t.staff[0]))
+    staff = sorted(t.staff[0], key=lambda p: p.a[ATTR[0][area]], reverse=True)[:n]
+    s = {a: sum(p.a[a] for p in staff) / n for a in ATTR[0]}
+    duration = (
+        days
+        * (1, 1.15, 1.3)[t.i]
+        * (0.6, 1, 1.6)[j]
+        * (1 - (0, 0.12, 0.2, 0.26, 0.3)[n - 1])
+        * (1 - 0.003 * (s["produtividade"] - 50))
+    )
+    if cost > budget or not t.spend(cost):
+        return
+    quality = (0.7 * s[ATTR[0][area]] + 0.3 * s["inovacao"]) / 100
+    margin = 0.4
+    review = False
+    level = t.f["supercomputador"]
+    fee = t.cost(10000 * t.mult)
+    if (
+        level
+        and t.test_count < min(7 * level, (50, 60, 70)[t.i])
+        and cost + fee <= budget
+        and t.spend(fee)
+    ):
+        before = current[c].copy()
+        margin = m.test_margin(0.4, s["precisao"], level, "sc")
+        assert before == current[c]
+        duration += 3
+        t.test_count += 1
+        if cost * 1.2 + fee <= budget and t.spend(m.pct(cost, 20)):
+            review = True
+            duration += (duration - 3) * 0.25
+    t.jobs[c] = (
+        day + duration,
+        prior,
+        quality,
+        ("rapido", "normal", "prolongado")[j],
+        margin,
+        review,
+    )
+
+
+def service(t, day, next_gp):
+    for c, job in list(t.jobs.items()):
+        if job[0] <= day:
+            finish(t, c, t.jobs.pop(c))
+    t.factory = [x for x in t.factory if x > day]
+    level = t.f["fabrica"]
+    capacity = 1 if level <= 3 else 3 if level <= 6 else 4 if level <= 9 else 5
+    for car in t.cars:
+        car.install(day)
+        tech = t.skill[2]
+        for c, v in t.versions.items():
+            u = car.units.get(c)
+            if c in car.orders or (u and u.hp >= 30):
+                continue
+            _, _, fab, _, days, mat, _, hours = DATA[c]
+            assembly = (
+                hours
+                / 24
+                * (1 - 0.004 * (tech["montagem"] - 50))
+                * (1 - 0.004 * (t.skill[3]["manutencao"] - 50))
+            )
+            fab *= 1000 * t.mult
+            material_units = mat + t.i * (2 if c in ("motor", "chassi") else 1)
+            mat = material_units * 15000
+            if (
+                u
+                and 0 < u.hp < 30
+                and u.repairs < 2
+                and c
+                in (
+                    "motor",
+                    "turbo",
+                    "cambio",
+                    "suspensao_dianteira",
+                    "suspensao_traseira",
+                    "radiador",
+                )
+                and u.hp + (100 - u.hp) * (0.15 + 0.0005 * tech["reparo"]) >= 30
+            ):
+                ready = day + max(1, days * (1, 1.1, 1.2)[t.i] / 2) + assembly
+                if ready <= next_gp and t.spend(t.cost((fab + mat) / 4)):
+                    u.hp += (100 - u.hp) * (0.15 + 0.0005 * tech["reparo"])
+                    u.repairs += 1
+                    u.d["confiabilidade"] = max(0, u.d["confiabilidade"] - 5)
+                    u.ready = ready
+                    u.source = "reparo"
+                    car.orders[c] = car.units.pop(c)
+                    continue
+            duration = (
+                days * (1, 1.1, 1.2)[t.i] * (1 - 0.004 * (tech["velocidade"] - 50))
+            )
+            own = (
+                c in t.valid
+                and len(t.factory) < capacity
+                and duration + assembly <= next_gp - day
+            )
+            express = not own and next_gp - day < 7 + assembly
+            ready = day + (duration if own else 4 if express else 7) + assembly
+            if (
+                ready > 365
+                or t.materials + sum(len(x.orders) for x in t.cars)
+                >= 145 * t.f["almoxarifado"]
+            ):
+                continue
+            stock = min(t.materials, material_units) if own else 0
+            price = t.cost(fab * (1 if own else 1.5) + mat - stock * 15000) + (
+                m.express_order(t.c, 1, t.year) if express else 0
+            )
+            if not t.spend(price):
+                continue
+            if own:
+                t.materials -= stock
+                t.estimates[c] = v
+                t.factory.append(day + duration)
+                t.built += 1
+            else:
+                v = {
+                    a: d["faixas"][t.c]["ref"]
+                    for a, d in t.catalog["componentes"][c].items()
+                }
+                v.update(
+                    confiabilidade=50, durabilidade=50, complexidade=50, condicao=100
+                )
+            car.orders[c] = Unit(t, c, v, ready, "fabrica" if own else "externo")

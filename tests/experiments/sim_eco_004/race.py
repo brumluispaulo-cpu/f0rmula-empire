@@ -1,0 +1,237 @@
+import json
+import math
+from pathlib import Path
+
+import model as m
+from engineering import service
+
+TRACKS = json.loads(Path("model/catalogo-pistas.json").read_text())["pistas"]
+DEMAND = [
+    [
+        sum(s["fracao_tempo"] * s["exigencias"][k] / 100 for s in p["setores"])
+        for k in m.CAT["capacidades"]
+    ]
+    for p in TRACKS
+]
+MONTHS = [2, 2, 3, 3, 3, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8, 8, 8, 9, 9, 10, 10, 10, 11, 11]
+FIRST = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365]
+DAYS = [
+    FIRST[mo] + (j + 1) * (FIRST[mo + 1] - FIRST[mo]) // MONTHS.count(mo) - 2
+    for mo in range(2, 12)
+    for j in range(MONTHS.count(mo))
+]
+POINTS = (25, 18, 15, 12, 10, 8, 6, 4, 2, 1)
+PRIZES = (150, 120, 100, 80, 65, 50, 40, 30, 20, 10)
+
+
+def penalty(x):
+    return (
+        0
+        if x <= 20
+        else 0.005
+        if x <= 40
+        else 0.015
+        if x <= 60
+        else 0.03
+        if x <= 80
+        else 0.05
+    )
+
+
+def drive(t, car, p, track, weather, gp, seat):
+    r = car.rng
+    units = list(car.units.values())
+    if len(units) != len(t.versions) or min(u.hp for u in units) <= 0:
+        return None
+    grid_penalty = False
+    for key, limit in [
+        ("motor", 5 if t.i < 2 else 4),
+        ("turbo", 5 if t.i < 2 else 4),
+        ("ers", 5 if t.i < 2 else 4),
+        ("cambio", 6 - t.i),
+        ("escape", 8),
+        ("chassi", 4),
+    ]:
+        if key not in car.units:
+            continue
+        used = car.quota.setdefault(key, set())
+        if car.units[key] not in used:
+            used.add(car.units[key])
+            grid_penalty |= len(used) > limit
+    car.refresh(t)
+    s = t.skill[1]
+    mech = t.skill[3]
+    a = p.a
+    rain = weather == "chuva"
+    ag = int(r.integers(1, 6)) if t.profile == 6 else 3
+    temp = 98 + 4 * (ag - 3) + 6 * (weather == "calor") + (50 - car.cool) / 10
+    wear = (0.75, 0.90, 1, 1.2, 1.45)[ag - 1] * (1.5 if temp > 110 else 1)
+    score = sum(x * y for x, y in zip(car.scores, DEMAND[track]))
+    exp = p.experience.get(track, 0)
+    setup = t.setup.get(track, 0)
+    delta = m.lap_delta(
+        score,
+        p.value,
+        (s["acerto"] + setup) / 2,
+        0.7 * s["estrategia"] + 0.3 * s["analise_dados"],
+        (exp + a["adaptabilidade"]) / 2,
+        0,
+    )
+    f = m.fatigue_per_minute(a["resistencia_fisica"], weather, ag)
+    fat = 0
+    qual = 0
+    failure = False
+    fraction = 1.0
+    pit = 0
+    distance = 0
+    for j, minutes in enumerate((21, 21, 15, 90)):
+        if j >= 2:
+            fat *= 0.5
+        fat = min(100, fat + minutes * f)
+        if j == 3:
+            assert math.isclose(
+                fat,
+                m.fatigue_after_event(
+                    [42, 15, 90], a["resistencia_fisica"], weather, ag
+                ),
+            )
+        loss = penalty(fat)
+        lap = 90 * (1 + delta + loss)
+        km = 305 if j == 3 else minutes * 300 / lap
+        if j == 2:
+            qual = lap + r.normal(0, 0.002 * 90 * (1 - a["consistencia"] / 200))
+        if j == 3:
+            p.starts += 1
+            t.starts += 1
+            t.sponsor_gp += m.sponsor_gp_payment(t.slots, gp, seat == 0, seat == 1)
+            pit = (
+                20
+                + 2.5
+                + 2.5 * (1 - (mech["velocidade"] + mech["trabalho_equipe"]) / 200)
+            )
+            if r.random() < 0.01 + 0.04 * (1 - mech["precisao"] / 100):
+                pit += r.uniform(1, 8)
+            if r.random() < 0.04 * m.AGR[ag - 1] * (
+                1.3 - a["concentracao"] / 200 - a["consistencia"] / 200
+            ) * (1.3 if rain else 1) * (1 + 10 * loss):
+                severity = m.incident_severity(r.random())
+                t.incidents += 1
+                lo, hi, x, y = {
+                    "leve": (1, 2, 5, 15),
+                    "moderado": (2, 3, 15, 35),
+                    "grave": (3, 5, 35, 70),
+                    "total": (5, 8, 70, 100),
+                }[severity]
+                for idx in r.choice(len(units), r.integers(lo, hi + 1), replace=False):
+                    u = units[idx]
+                    u.hp = max(0, u.hp - r.uniform(x, y))
+                if severity == "total" or min(u.hp for u in units) == 0:
+                    failure = True
+                    fraction = r.random()
+                    km *= fraction
+        hazard = m.failure_hazard(car.conf, min(u.hp for u in units), temp, ag)
+        if car.wear_rng.random() < -math.expm1(-hazard * km):
+            weights = [u.d["complexidade"] * (1.1 - u.hp / 100) for u in units]
+            draw = car.wear_rng.random() * sum(weights)
+            for u, w in zip(units, weights):
+                draw -= w
+                if draw <= 0:
+                    u.hp = 0
+                    break
+            t.breaks += 1
+            failure = True
+            portion = car.wear_rng.random()
+            fraction *= portion
+            km *= portion
+        distance += km
+        for u in units:
+            u.hp = max(0, u.hp - u.rate * km * wear)
+            if u.hp == 0:
+                failure = True
+        if failure:
+            break
+    t.km += distance
+    t.setup[track] = min(
+        100,
+        setup
+        + distance
+        / 90
+        * (0.8 + 0.004 * s["comunicacao"])
+        * (0.5 + a["feedback_tecnico"] / 100),
+    )
+    p.experience[track] = min(
+        100, exp + sum((2, 2, 1, 4)[: j + 1]) * (0.75 + 0.005 * a["aprendizado"])
+    )
+    if j < 3:
+        return None
+    if failure and fraction == 1:
+        fraction = 0.89
+    time = lap * 61 + pit + r.normal(0, 0.004 * (1 - a["consistencia"] / 200) * 5490)
+    return (
+        qual + 1000 * grid_penalty,
+        car.uid,
+        time,
+        fraction,
+        t,
+        p,
+        lap + r.normal(0, 0.18),
+    )
+
+
+def event(group, gp, track, weather, day, nextday):
+    results = []
+    for t in group:
+        t.settle(day)
+        if gp == 0 and t.year == 1:
+            t.early = t.insolvent
+        t.km = t.sponsor_gp = 0
+        for car in t.cars:
+            car.install(day)
+        drivers = [p for p in t.staff[7] if not p.reserve] + [
+            p for p in t.staff[7] if p.reserve
+        ]
+        old = t.starts
+        if t.spend(t.logistics):
+            for seat, p in enumerate(drivers[:2]):
+                car = t.cars[seat]
+                if not t.spend(t.tyre_price):
+                    continue
+                used = (0, 0, 0, 3, 3) if weather == "chuva" else (2, 2, 2, 0, 0)
+                car.tyres = [
+                    v + b - u for v, b, u in zip(car.tyres, (2, 2, 3, 4, 4), used)
+                ]
+                result = drive(t, car, p, track, weather, gp, seat)
+                if result:
+                    results.append(result)
+            liters = (24, 30, 35)[t.i] * t.km / 100
+            reference = (24, 30, 35)[t.i] * 9.9
+            t.invoice("fornecedor", round(t.fuel * liters / reference), day, True)
+        t.participation += int(t.starts > old)
+        t.receive(t.sponsor_gp)
+        if t.due:
+            t.settle(day)
+        if gp < 23:
+            service(t, day, nextday)
+    results.sort()
+    finish = sorted(
+        (
+            (-frac, time + pos * 0.25, uid, t, p, fast)
+            for pos, (_, uid, time, frac, t, p, fast) in enumerate(results)
+            if frac >= 0.9
+        )
+    )
+    if not finish:
+        return
+    best = min(finish, key=lambda row: row[-1])[2]
+    for j, (_, _, uid, t, p, _) in enumerate(finish):
+        points = (POINTS[j] if j < 10 else 0) + int(uid == best)
+        t.points += points
+        p.points += points
+        if j < 10:
+            t.receive(t.cost(PRIZES[j] * 1000 * t.mult))
+        if j < 3:
+            t.reputation(0.5 if not j else 0.2)
+            t.invoice("salario", m.pct(p.salary, (30, 20, 10)[j]), day)
+    if results:
+        _, _, _, _, t, p, _ = results[0]
+        t.invoice("salario", m.pct(p.salary, 10), day)

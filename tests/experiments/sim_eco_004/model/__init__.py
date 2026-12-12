@@ -1,0 +1,493 @@
+"""Contrato SIM-ECO-004 rev. 1.4. Valores monetários em centavos."""
+
+import json
+import math
+from fractions import Fraction
+from functools import lru_cache
+from pathlib import Path
+from statistics import fmean
+
+CAT = json.loads(Path(__file__).with_name("catalogo-atributos.json").read_text())
+M = 100_000_000
+
+
+def clip(x, a=0, b=100):
+    return max(a, min(b, x))
+
+
+def index(c):
+    return "BSG".index(c)
+
+
+def inflation(t):
+    return 1.03 ** (t - 1)
+
+
+@lru_cache(None)
+def factor(t):
+    return Fraction(103, 100) ** (t - 1)
+
+
+def money(base, t):
+    return round(Fraction(str(base)) * factor(t))
+
+
+def pct(value, n):
+    return round(Fraction(int(value) * int(n), 100))
+
+
+def opening_cash(category, age, season):
+    return money(
+        ((2, 6, 16)[index(category)] + 5 * (category == "B" and age == 0)) * M, season
+    )
+
+
+def first_year_cap(category, age, season):
+    return money(
+        ((25, 75, 200)[index(category)] + 2 * (category == "B" and age == 0)) * M,
+        season,
+    )
+
+
+def reducer_pct(free_cash, cap, first_contract, opening_capital):
+    if first_contract:
+        free_cash -= min(free_cash, opening_capital)
+    return next(
+        (
+            rate
+            for threshold, rate in zip((25, 50, 100, 150, 200), (100, 90, 75, 50, 25))
+            if 100 * free_cash <= threshold * cap
+        ),
+        10,
+    )
+
+
+def investor_settlement(annual, target, position):
+    d = position - target
+    return pct(
+        annual,
+        min(25, -5 * d) if d <= 0 else -(5, 10, 20, 30, 40, 50, 60, 65)[min(8, d) - 1],
+    )
+
+
+def sponsor_schedule(category, value):
+    sign = pct(value, (45, 35, 25)[index(category)])
+    final = pct(value, 15)
+    q, r = divmod(value - sign - final, 48)
+    return sign, [q + 1] * r + [q] * (48 - r), final
+
+
+def sponsor_final(final_base, target, position):
+    d = target - position
+    return pct(final_base, clip(100 + d * (5 if d > 0 else 20), 0, 125))
+
+
+def missing_components(category):
+    return ["asa_dianteira", "asa_traseira", "assoalho", "sidepods", "cobertura"] + (
+        ["freios"] if category != "B" else []
+    )
+
+
+def opening_attributes(category, rng):
+    car = {}
+    dev = []
+    for c, attrs in CAT["componentes"].items():
+        if category == "B" and c in ("ers", "turbo"):
+            continue
+        car[c] = dict(
+            confiabilidade=rng.uniform(55, 75),
+            durabilidade=rng.uniform(55, 75),
+            complexidade=rng.uniform(40, 60),
+            condicao=100.0,
+        )
+        for a, data in attrs.items():
+            f = data["faixas"][category]
+            r = f["ref"]
+            l = f["min"]
+            h = f["max"]
+            up = data["sentido"] == "+"
+            v = (
+                rng.uniform(max(l, 0.92 * r), min((r + h) / 2, 1.04 * r))
+                if up
+                else rng.uniform(max(l, (r + l) / 2, 0.96 * r), min(h, 1.08 * r))
+            )
+            dev.append((c, a, r, v, (v / r - 1) * (1 if up else -1)))
+    k = 0.015 / max(0.015, abs(fmean(x[-1] for x in dev)))
+    for c, a, r, v, _ in dev:
+        car[c][a] = r + k * (v - r)
+    return car
+
+
+def age_distribution(category, rng):
+    ages = (
+        [0, 0, 0, 1, 2, 2, 3, 4, 4, 4, 5, 5, 6, 7, 7, 8]
+        if category == "B"
+        else [
+            int(rng.integers(lo, lo + 5))
+            for lo, n in zip(
+                (1, 6, 11) if category == "S" else (6, 11, 16),
+                (3, 4, 7 if category == "S" else 5),
+            )
+            for _ in range(n)
+        ]
+    )
+    rng.shuffle(ages)
+    return ages
+
+
+FAC = ["sede", "fabrica", "garagem", "almoxarifado", "tunel", "supercomputador", "treinamento", "centro_aero", "centro_carroceria", "centro_potencia", "centro_hibrido", "centro_transmissao", "centro_chassi", "centro_auxiliares"]
+PROFILES = ["inovadora", "conservadora", "agressiva", "formadora", "comercial", "equilibrada"]
+
+
+def facility_increments(profile, category, age, rng):
+    weights = [
+        [20, 40, 35, 5],
+        [50, 30, 15, 5],
+        [25, 40, 30, 5],
+        [25, 30, 15, 30],
+        [40, 30, 20, 10],
+        [30, 35, 25, 10],
+    ][PROFILES.index(profile)]
+    low = 1 + index(category) * 2
+    levels = {f: low if f in FAC[:4] else 0 for f in FAC}
+    for _ in range(age):
+        choices = []
+        for group, w in zip((FAC[:4], FAC[7:], FAC[4:6], FAC[6:7]), weights):
+            valid = [
+                f
+                for f in group
+                if levels[f] < min(low + 2, 5 if f == FAC[3] else 10)
+                and not (category == "B" and f == FAC[10])
+            ]
+            choices.extend([valid] * w if valid else [])
+        valid = choices[rng.integers(len(choices))]
+        new = rng.random() < 0.5
+        options = [f for f in valid if (levels[f] == 0) == new] or valid
+        levels[options[rng.integers(len(options))]] += 1
+    return levels
+
+
+ROLES = ["engenheiro_projeto", "engenheiro_corrida", "tecnico", "mecanico", "comercial", "administrativo", "desenvolvimento", "piloto"]
+WAGES = (
+    (4000, 10000, 25000),
+    (5000, 12000, 30000),
+    (2500, 6000, 12000),
+    (2500, 6000, 12000),
+    (3000, 7000, 15000),
+    (2000, 4000, 8000),
+    (3000, 8000, 18000),
+)
+
+
+def salary_reference(role, market_value, season):
+    if role.startswith("piloto") or role == "reserva":
+        nodes = [0, 45, 60, 70, 80, 90]
+        prices = [6000, 10000, 25000, 60000, 150000, 350000]
+    else:
+        a, b, c = WAGES[ROLES.index(role)]
+        nodes = [0, 30, 60, 90]
+        prices = [7 * a // 10, a, b, c]
+    x = Fraction(str(clip(market_value, 0, 90)))
+    j = next(i for i in range(1, len(nodes)) if nodes[i] >= x)
+    price = prices[j - 1] + (prices[j] - prices[j - 1]) * (x - nodes[j - 1]) / (
+        nodes[j] - nodes[j - 1]
+    )
+    return round(price * (40 if "reserva" in role else 100) * factor(season))
+
+
+def market_value(role, attrs, age, potential_est):
+    def score(d):
+        if role == ROLES[0]:
+            other = ("inovacao", "precisao", "produtividade")
+            a, b = sorted((v for k, v in d.items() if k not in other), reverse=True)[:2]
+            return 0.4 * a + 0.2 * b + 0.4 * fmean(d[k] for k in other)
+        if role.startswith("piloto"):
+            return sum(
+                v
+                * {"velocidade": 0.2, "classificacao": 0.12, "consistencia": 0.12}.get(
+                    k, 0.56 / 13
+                )
+                for k, v in d.items()
+            )
+        return fmean(d.values())
+
+    v = score(attrs)
+    if age > 23:
+        return v
+    return v + 0.25 * (
+        (score(potential_est) if isinstance(potential_est, dict) else potential_est) - v
+    )
+
+
+def offer_score(
+    offer, reference, reputation, years, age, reserve, admin_bonus=0.0, noise=1.0
+):
+    pref = 2 if age <= 27 else 3 if age <= 33 else 5
+    base = (
+        0.6 * offer / reference
+        + 0.25 * (0.75 + 0.005 * reputation)
+        + 0.15 * (1 - 0.15 * abs(years - pref))
+    )
+    return (base * (0.8 if reserve else 1) + admin_bonus) * noise
+
+
+def accepts(best_score, current_score_or_None):
+    return best_score + 1e-14 >= (
+        0.85 * 0.95 if current_score_or_None is None else 1.1 * current_score_or_None
+    )
+
+
+def retirement_prob(kind, age, reserve_or_free, top5):
+    if kind == "funcionario":
+        return 1.0 if age >= 72 else clip(0.15 * (age - 59), 0, 0.9)
+    return clip(
+        min(0.85, 0.1 * (age - 34))
+        * (1.3 if reserve_or_free else 1)
+        * (0.8 if top5 else 1),
+        0,
+        1,
+    )
+
+
+def fatigue_per_minute(resistance, weather, aggression):
+    return (
+        0.5
+        * (1.25 - resistance / 200)
+        * (1 if weather == "normal" else 1.2)
+        * (0.8, 0.9, 1, 1.15, 1.3)[aggression - 1]
+    )
+
+
+def project_quality(E, M, K, modality, V):
+    return (
+        0.4 * E
+        + 0.25 * M
+        + 0.15 * K
+        + 0.1 * {"rapido": 0.6, "normal": 0.8, "prolongado": 1}.get(modality, modality)
+        + 0.1 * V
+    )
+
+
+def project_gain(Q, points, limit, current, direction, F=0.25):
+    return (
+        Q
+        * points
+        / 100
+        * F
+        * (limit - current if direction == "+" else current - limit)
+    )
+
+
+def test_margin(m, precision, level, kind):
+    return max(
+        0.05,
+        m
+        * (
+            1
+            - min(0.6, 0.25 + 0.0025 * precision + 0.01 * level)
+            * {"sc": 1, "tunel": 1.5, "pista": 1.2}[kind]
+        ),
+    )
+
+
+def knowledge_after_regulation(K):
+    return 30 + 0.85 * (K - 30) if K > 30 else K
+
+
+def xp_needed(K):
+    return 20 if K < 40 else 40 if K < 60 else 60 if K < 80 else 100 if K < 90 else 150
+
+
+def theoretical_life(base_km, durability, category):
+    return base_km * (0.5 + durability / 100) * (1.074, 0.835, 0.612)[index(category)]
+
+
+def express_order(category, n_parts, season):
+    return money(n_parts * (5, 10, 25)[index(category)] * 100000, season)
+
+
+def cancel_refund(price):
+    return pct(price, 50)
+
+
+def tyre_purchase_valid(dry, wet):
+    return (
+        set(dry) == {"macio", "medio", "duro"}
+        and set(wet) == {"intermediario", "chuva"}
+        and all(isinstance(x, int) for x in (*dry.values(), *wet.values()))
+        and 7 <= sum(dry.values()) <= 10
+        and min(dry.values()) >= 1
+        and 8 <= sum(wet.values()) <= 10
+        and min(wet.values()) >= 3
+    )
+
+
+AGR = (0.6, 0.8, 1, 1.4, 1.9)
+
+
+def failure_hazard(conf, cond_min, temp, aggression):
+    return (
+        -math.log(0.97)
+        / 305
+        * (1.5 - conf / 100)
+        * (1 + 4 * (max(0, 30 - cond_min) / 30) ** 2)
+        * (1.5 if temp > 110 else 1)
+        * AGR[aggression - 1]
+    )
+
+
+def incident_severity(u):
+    return (
+        "leve"
+        if u < 0.5
+        else "moderado"
+        if u < 0.8
+        else "grave"
+        if u < 0.95
+        else "total"
+    )
+
+
+def insolvency_phase(days):
+    return (
+        "normal"
+        if days is None or days < 0
+        else "alerta"
+        if days < 30
+        else "restricao"
+        if days < 120
+        else "insolvencia"
+    )
+
+
+def payment_order(obligations):
+    return sorted(
+        obligations,
+        key=lambda o: (
+            {"salario": 0, "manutencao": 1, "fornecedor": 1, "parcela": 2, "multa": 3}[
+                o["tipo"]
+            ],
+            o["vencimento"],
+        ),
+    )
+
+
+def capability_scores(car, catalog, category):
+    out = {}
+    for key, weights in catalog["capacidades"].items():
+        num = den = 0
+        for name, w in weights.items():
+            part, a = name.split(".")
+            values = []
+            for c in car if part == "*" else (part,):
+                if c not in car or a not in car[c]:
+                    continue
+                attr = catalog["componentes"][c][a]
+                f = attr["faixas"][category]
+                pos = (car[c][a] - f["min"]) / (f["max"] - f["min"])
+                values.append(pos if attr["sentido"] == "+" else 1 - pos)
+            if values:
+                num += w * fmean(values)
+                den += w
+        out[key] = clip(100 * num / den) if den else 0
+    return out
+
+
+def lap_delta(C, P, A, Est, X, fatigue_pen):
+    return (
+        0.015 * (50 - C)
+        + 0.0075 * (50 - P)
+        + 0.003 * (50 - A)
+        + 0.003 * (50 - Est)
+        + 0.0015 * (50 - X)
+    ) / 100 + fatigue_pen
+
+
+BUILD = dict(
+    zip(FAC, (250, 650, 350, 150, 1200, 900, 200, 350, 300, 500, 450, 300, 350, 250))
+)
+INCREMENT = (1, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5)
+
+
+def opening_balance(category, age, facility_levels, season):
+    book = money(
+        sum(
+            int(BUILD[k] * 100000 * sum(INCREMENT[:n]))
+            for k, n in facility_levels.items()
+        ),
+        season,
+    )
+    payment = money(140000000, season) if age == 0 and category == "B" else 0
+    return dict(
+        cash=opening_cash(category, age, season) - payment,
+        day1_payment=payment,
+        facility_book_value=book,
+        debt=0,
+        stock_units=0,
+    )
+
+
+def initial_staff_counts(category, facility_levels):
+    f = facility_levels
+    return dict(
+        zip(
+            ROLES,
+            [
+                max(2, 3 * sum(f.get(k, 0) for k in FAC[7:])),
+                2,
+                3 * f["fabrica"],
+                6 * f["garagem"],
+                2 * f["sede"],
+                2 * f["sede"],
+                min(8, 2 * f.get("treinamento", 0)),
+                3,
+            ],
+        )
+    )
+
+
+def market_top_up(employed, free):
+    return {k: max(0, (n + 4) // 5 - free.get(k, 0)) for k, n in employed.items()}
+
+
+def academy_transfer_fee(paid_fees_cents):
+    return pct(paid_fees_cents, 150)
+
+
+def sponsor_gp_payment(slots, gp_index, started_car1, started_car2):
+    if not 0 <= gp_index < 24:
+        raise IndexError(gp_index)
+    return (slots[2 * gp_index] if started_car1 else 0) + (
+        slots[2 * gp_index + 1] if started_car2 else 0
+    )
+
+
+def profile_change(profile, crisis_streak, rich_streak, u):
+    if u < 0.30:
+        if crisis_streak >= 2:
+            return "conservadora"
+        if rich_streak >= 2:
+            return "inovadora" if u < 0.15 else "agressiva"
+    return profile
+
+
+def regulated_limits(entry, category, n_changes, affected):
+    f = entry["faixas"][category]
+    lo, hi = f["min"], f["max"]
+    if affected:
+        if entry["sentido"] == "+":
+            hi *= 1.03**n_changes
+        else:
+            lo *= 0.97**n_changes
+        if entry["unidade"] == "indice":
+            lo = max(0, lo)
+            hi = min(100, hi)
+    return lo, hi
+
+
+def fatigue_after_event(minutes_by_day, resistance, weather, aggression):
+    rate = fatigue_per_minute(resistance, weather, aggression)
+    fatigue = 0.0
+    for day in minutes_by_day:
+        fatigue = clip(0.5 * fatigue + day * rate)
+    return fatigue
