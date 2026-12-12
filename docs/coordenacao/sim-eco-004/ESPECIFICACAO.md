@@ -1,6 +1,6 @@
 # SIM-ECO-004 — Especificação congelada
 
-**Revisão 1.3 · 11/12/2026 (1.3: §11 esclarecimentos DIV-01..04, SAT-01..11, L01..L15 da revisão completa do FEM-CDX; 1.2: limites regulamentares no sorteio inicial, saturação de probabilidades e atributos, limites na mudança de regulamento — apontados pelo FEM-CDX; 1.1: harmonização apontada pelo FEM-CDX — gatilho de crise da D28; limite do túnel conforme D25; parcela de GP por carro conforme D22) · Coordenação FEM-CCH · Criador: Luis Paulo**
+**Revisão 1.4 · 11/12/2026 (1.4: §12 funções adicionais de contrato e tabela salarial, apontadas pelo FEM-CCD P-CCD-01/05/06/07/08 — acréscimo, sem alterar regras; 1.3: §11 esclarecimentos DIV-01..04, SAT-01..11, L01..L15 da revisão completa do FEM-CDX; 1.2: limites regulamentares no sorteio inicial, saturação de probabilidades e atributos, limites na mudança de regulamento — apontados pelo FEM-CDX; 1.1: harmonização apontada pelo FEM-CDX — gatilho de crise da D28; limite do túnel conforme D25; parcela de GP por carro conforme D22) · Coordenação FEM-CCH · Criador: Luis Paulo**
 **Status:** [E] experimento autorizado, sem efeito normativo de produção. Sem merge, main, APK ou alteração de permissões.
 **Arquivos de parâmetros:** [`catalogo-atributos.json`](catalogo-atributos.json) (77 atributos específicos + peso, faixas B/S/G, pesos das 5 capacidades) e [`catalogo-pistas.json`](catalogo-pistas.json) (49 pistas sintéticas).
 **Fontes:** decisões `ECO-003-D01..D33` e resoluções por fonte em [`../ECO-003-DECISOES.md`](../ECO-003-DECISOES.md); GDD-CONSOLIDADO (main `1cff3aa`); DECISOES-VIGENTES (PR #78); catálogo [`catalogo-atributos.json`](catalogo-atributos.json).
@@ -267,4 +267,33 @@ SAT-01 probabilidades em [0,1]. SAT-02 variação por unidade saturada em [min,m
 - **L13:** se Σ complexidade = 0, média simples da confiabilidade.
 - **L14:** `dry = {"macio": n, "medio": n, "duro": n}`, `wet = {"intermediario": n, "chuva": n}`; válido se 7 ≤ Σdry ≤ 10, cada seco ≥1, 8 ≤ Σwet ≤ 10, intermediário ≥3, chuva ≥3.
 - **L15:** enumerações fixas: categorias `B,S,G`; funções `engenheiro_projeto, engenheiro_corrida, tecnico, mecanico, comercial, administrativo, desenvolvimento, piloto`; `kind` em `retirement_prob`: `piloto, funcionario`; instalações `sede, fabrica, garagem, almoxarifado, tunel, supercomputador, treinamento, centro_aero, centro_carroceria, centro_potencia, centro_hibrido, centro_transmissao, centro_chassi, centro_auxiliares`; fases `normal, alerta, restricao, insolvencia`; gravidades `leve, moderado, grave, total`; agressividade inteiro 1–5; clima `normal, calor, chuva`; modalidade `rapido, normal, prolongado`; tipo de teste `sc, tunel, pista`; obrigação `{"tipo": salario|manutencao|fornecedor|parcela|multa, "valor": int centavos, "vencimento": int dia}`; componentes e atributos com os nomes do `catalogo-atributos.json`; carro = `{componente: {atributo: valor, "confiabilidade", "durabilidade", "complexidade", "condicao"}}`.
+
+## 12. Acréscimos da revisão 1.4 (contrato e dados; nenhuma regra alterada)
+
+Origem: relatório FEM-CCD (PR #99), pendências P-CCD-01, 05, 06, 07 e 08. Sem estas funções, D08, D14, D18, D19, D22, D28 e o regulamento não seriam testáveis, o que comprometeria o critério A da D26.
+
+### 12.1 Salários de referência do GDD (USD/mês, temporada 1)
+| Função | Inicial (valor 30) | Intermediário (60) | Especialista (90) |
+|---|---|---|---|
+| engenheiro_projeto | 4.000 | 10.000 | 25.000 |
+| tecnico | 2.500 | 6.000 | 12.000 |
+| mecanico | 2.500 | 6.000 | 12.000 |
+| engenheiro_corrida | 5.000 | 12.000 | 30.000 |
+| administrativo | 2.000 | 4.000 | 8.000 |
+| comercial | 3.000 | 7.000 | 15.000 |
+| desenvolvimento | 3.000 | 8.000 | 18.000 |
+
+### 12.2 Funções adicionais do contrato §7
+| Função | Assinatura | Regra |
+|---|---|---|
+| `opening_balance(category, age, facility_levels, season)` | `-> dict{cash, day1_payment, facility_book_value, debt, stock_units}` | D05/D01/D07/D08: idade 0 paga as instalações mínimas no dia 1 (`day1_payment`, já descontado de `cash`); idade ≥1 não paga; `facility_book_value` = custo de construção acumulado × I(t); `debt = 0`, `stock_units = 0` |
+| `initial_staff_counts(category, facility_levels)` | `-> dict{funcao: int}` | D18 e §3.2 (comercial = ceil(metade da sede), administrativo = o resto; treinamento máx. 8; engenheiros max(2, round(0,6·5·Σ níveis dos centros)); +2 eng. corrida; pilotos 2 titulares + 1 reserva) |
+| `market_top_up(employed, free)` | `dict,dict -> dict{funcao: int}` | D14: novos = max(0, ceil(0,20·empregados) − livres) por função |
+| `academy_transfer_fee(paid_fees_cents)` | `int -> int` | D19: round(1,5 × mensalidades efetivamente pagas) |
+| `sponsor_gp_payment(slots, gp_index, started_car1, started_car2)` | `-> int` | D22: soma das cotas do GP para os carros que largaram (DIV-03) |
+| `profile_change(profile, crisis_streak, rich_streak, u)` | `str,int,int,float -> str` | D28: se crisis_streak ≥2 e u < 0,30 → "conservadora"; senão se rich_streak ≥2 e u < 0,30 → "inovadora" se u < 0,15, senão "agressiva"; senão mantém. Crise tem precedência |
+| `regulated_limits(entry, category, n_changes, affected)` | `-> (min, max)` | D23/L10: se `affected`, sentido "+": max × 1,03^n (índices: min(100, …)); sentido "−": min × 0,97^n (índices: ≥0); o outro limite inalterado |
+| `fatigue_after_event(minutes_by_day, resistance, weather, aggression)` | `-> float` | D20: acumula por dia, recupera 50% entre dias, satura em 100 (SAT-07). Distribuição padrão dos dias: dia 1 TL1+TL2, dia 2 quali, dia 3 corrida |
+
+P-CCD-08 resolvido: fadiga satura em 100 (SAT-07); índices limitados a 100 por L10, que prevalece sobre o [min, max] vigente quando este passar de 100.
 
