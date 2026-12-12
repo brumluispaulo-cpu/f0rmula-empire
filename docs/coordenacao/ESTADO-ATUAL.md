@@ -1,6 +1,6 @@
 # ESTADO-ATUAL — Fórmula Empire (coordenação)
 
-Atualizado: 12/12/2026 09:30 BRT | Responsável: Claude Chat (FEM-CCH, coordenador) | Natureza: operacional, não normativo. Em divergência, valem os documentos oficiais e `ECO-003-DECISOES.md`.
+Atualizado: 12/12/2026 14:10 BRT | Responsável: Claude Chat (FEM-CCH, coordenador) | Natureza: operacional, não normativo. Em divergência, valem os documentos oficiais e `ECO-003-DECISOES.md`.
 
 Regra de uso: ler este arquivo antes de reler o histórico. Atualizar só nos marcos (decisão, entrega, parecer). Não duplicar aqui o conteúdo das especificações.
 
@@ -34,11 +34,13 @@ Dentro da meta: mercado, HHI, campeãs, perfil líder (A0). Suíte #99: 957/957;
 Causa que restou: ~19,5 mil de ~25,8 mil ausências Bronze são "interrupção em treino/classificação" (antes ~1,1 mil). Peças extras não influem na largada no código atual (hipótese do criador em verificação).
 
 ## 5. Em andamento
-- Diagnóstico das ausências "Sessão" entregue pelo Codex (PR #100, `6672a71`): 88% por desgaste até zero, 12% quebra sorteada, acidentes 0. Criador decidiu a D40. **Falta:** Codex implementar a D40 e repetir o piloto A0 (porta da rodada integral).
+- **Codex, D40 (`0432e1e`):** mediana Bronze 21 GPs, suíte #99 957/957. **Continuação 9 (`f28f0dd`, `ECONOMIA-BRONZE.md`):** 54% dos GPs perdidos são carros ausentes em sessão nos dois assentos; em 99,6% das ausências de sessão havia caixa para a compra normal, mas a entrega leva 7 dias (4 expressa) e quase não havia peça útil em estoque (468 de 35,8 mil) nem na carga (0). O resultado operacional da Bronze é levemente positivo; após o serviço da dívida fica negativo a partir do ano 6. Antecipar a compra pelo desgaste custaria só ~US$ 37–60 mil por equipe/ano (estimativa otimista, previsão perfeita). Zerar anos de crise só pela Bronze é impossível no mundo 530002 (Silver e Gold também excedem em alguns anos).
+- **Decisão aguardando o criador:** prevenção por desgaste previsto (comprar/fabricar antes de zerar, levar como extra) e destino da compra emergencial HIST-02.
+- ChatGPT: AUD-DOC-001 (PR #98) e inventário histórico em `INVENTARIO-HISTORICO-CHATGPT-2026-12-12.md` (recuperação, não normativo).
 
 ## 6. Pendências abertas
 - P-LOG-01: pit 12/16/20 × garagem 6 mecânicos por nível (GDD). P-LOG-02: prazos, limite de seleção, troca, envio emergencial e contrato das transportadoras (não localizados).
-- Regra de troca de componente com peças extras no fim de semana: a decidir após o diagnóstico.
+- Conflitos do inventário histórico a decidir (não alterar regras): INV-014 (3 treinos de 60 min) × spec (2×35); INV-051 (acidentes em treino/classificação) × D33; INV-040/P-LOG-01 (pit 12/16/20 × garagem 6/nível); HIST-02 (compra emergencial) e P-LOG-02.
 - Auditoria do código do Codex pelo Claude Code (nova sessão, quando houver franquia); atualizar suas funções à rev. 1.6 (D34–D39).
 - B16 (brutos do #97), ORG-D03 (nome do APK), falhas herdadas de CI (#91/#92), DEV-009/DEV-010 (merge/APK dependem de autorização), PRs de organização #78–#83 ainda abertos.
 
