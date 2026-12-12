@@ -4,10 +4,10 @@
 
 Base: branch `docs/coord-eco-003-decisoes` (PR #98), no commit informado na mensagem de comando do coordenador. Especificação rev. 2.0 (D50–D52).
 Hashes congelados (SHA-256):
-- `ESPECIFICACAO.md` `a40f8f93956b16ccd6f00a41c3e8c872f134b947b0f343f655f72403106f4ace`
+- `ESPECIFICACAO.md` `0663ee6e46a66fd1235216ba166f7fd63a775b12915161b390337290ea903428`
 - `catalogo-atributos.json` `d10ae9352de1dcc25470c93b9fc3681debfd426c1787de618d1ca54e0642e014`
 - `catalogo-pistas.json` `55b4200fe7c95cfaf4fd9e1cdba8934828397afe5fccdac9098c229a6baa1a06`
-- `ECO-003-DECISOES.md` `21ddfe497e4a44b23fc10e8b192a9e4c93284810a0db2d119a54020ee806adf6`
+- `ECO-003-DECISOES.md` `a37fd9df326d2a309cb6c9a343922f02fd5197845687ef7033e85cb881054a21`
 
 ---
 
