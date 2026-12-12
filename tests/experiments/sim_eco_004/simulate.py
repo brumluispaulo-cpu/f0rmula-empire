@@ -8,6 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import model as m
+import sourcing as src
 from engineering import DATA, Car, develop, opening, service
 from people import POLICY, Market, stats, stream
 from race import DAYS, FIRST, MONTHS, event
@@ -87,6 +88,7 @@ class Team:
         self.spares = []
         self.prizes = []
         self.variant = "V2"
+        self.market_arm = "C1"
         for car in self.cars:
             car.spares = self.spares
         self.knowledge = {}
@@ -210,6 +212,7 @@ class Team:
             )
             self.receive(self.cost(self.materials * 10500), "R_liquidacao")
             self.materials = 0
+            src.liquidate_used(self)
             self.f = basic
             self.work = None
             self.rep = max(0, self.rep - 10)
@@ -346,6 +349,8 @@ class Team:
         if self.switched or y % 5 == 1:
             self.spares.clear()
         opening(self)
+        src.opening(self)
+        lot = min(lot, max(0, src.capacity(self) - src.occupied(self)))
         self.maintenance = self.cost(
             sum(v * MAINT[k] * 1000 for k, v in self.f.items())
         )
@@ -717,7 +722,7 @@ class Team:
         )
 
 
-def world(seed, arm, years=100, observer=None, variant="V2"):
+def world(seed, arm, years=100, observer=None, variant="V2", market_arm="C1"):
     if not __debug__:
         raise RuntimeError("Verificadores precisam de assert habilitado")
     if seed not in (530001, 530002) or arm not in range(4) or not 1 <= years <= 100:
@@ -738,6 +743,7 @@ def world(seed, arm, years=100, observer=None, variant="V2"):
     for t in teams:
         t.observer = observer
         t.variant = variant
+        t.market_arm = market_arm
     market = Market(seed, teams)
     for y in range(1, years + 1):
         for t in teams:
@@ -753,6 +759,7 @@ def world(seed, arm, years=100, observer=None, variant="V2"):
         ]
         for mo in range(12):
             for t in teams:
+                src.month(t, mo)
                 if t.due:
                     t.settle(FIRST[mo])
                 t.plan(mo)
@@ -813,6 +820,12 @@ def world(seed, arm, years=100, observer=None, variant="V2"):
         market.close(teams, y)
         for t in teams:
             if observer:
+                src.expire(t)
+                assert (
+                    t.audit["ofertadas"]
+                    == t.audit["expiradas"] + t.audit["compradas"]
+                    == 96 * (market_arm == "C2")
+                )
                 observer.annual(t, market)
             yield t.record(market)
             rich = t.cash > t.normal / 2

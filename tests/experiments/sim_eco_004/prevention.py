@@ -1,6 +1,7 @@
 """D41/D42. A condição é percentual e os valores são centavos nominais."""
 
 import model as m
+import sourcing as src
 from engineering import DATA, Unit
 
 
@@ -61,6 +62,22 @@ def prepare(t, gp, days, day):
         fab, units, _ = costs(t, c)
         own = duration.get(c, 999) <= left and sum(x > day for x in t.factory) < cap
         stock = min(units, t.materials) if own else 0
+        option = None
+        if t.market_arm == "C2" and c not in m.EXCLUDED:
+            option = src.choose(
+                t,
+                c,
+                day,
+                day + left,
+                own,
+                duration.get(c),
+                stock,
+                min(value - 1, funds(t, minimum)),
+            )
+            if option:
+                own = option["kind"] == "fabrica"
+                if not own:
+                    stock = 0
         express = not own and left < 7
         kind = "fabrica" if own else "expresso" if express else "normal"
         price = (
@@ -69,6 +86,14 @@ def prepare(t, gp, days, day):
             else normal(t, c) + (m.express_order(t.c, 1, t.year) if express else 0)
         )
         lead = duration[c] if own else 4 if express else 7
+        if option:
+            kind = option["kind"]
+            price = (
+                option["price"]
+                + option.get("freight", 0)
+                - option.get("stock_credit", 0)
+            )
+            lead = option["days"]
         status = (
             "prazo"
             if lead > left
@@ -77,9 +102,7 @@ def prepare(t, gp, days, day):
             else "recursos"
             if price > funds(t, minimum)
             else "estoque"
-            if len(t.spares) >= 30
-            or t.materials + sum(len(car.orders) for car in t.cars)
-            >= 145 * t.f["almoxarifado"]
+            if src.occupied(t) >= src.capacity(t)
             else "ok"
         )
         log(t, seat, "base", c, kind, left, price, value, status)
@@ -94,8 +117,11 @@ def prepare(t, gp, days, day):
             t.built += 1
             t.estimates[c] = t.versions[c]
             u = Unit(t, c, t.versions[c], day + lead, "fabrica", seat)
+        elif kind == "usada":
+            u = src.take(t, option, day + lead, seat)
         else:
             u = external(t, c, day + lead, seat)
+        src.record(t, u, kind, price, lead)
         u.preventive = True
         t.spares.append(u)
 
@@ -142,6 +168,9 @@ def rescue(t, car, session, seat, day):
         raise ArithmeticError
     t.emergency_used = True
     car.units[c] = external(t, c, day + 4 / 24, seat)
+    src.record(t, car.units[c], "emergencia", price, 4 / 24)
+    src.installed(t.audit, car.units[c], True)
+    car.last_origin = "emergencia"
     car.changed = True
     car.saved = "emergencia"
     log(t, seat, session, c, "emergencia", 0, price, value, "ok")

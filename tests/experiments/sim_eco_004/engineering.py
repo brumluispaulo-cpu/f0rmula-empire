@@ -4,6 +4,7 @@ import copy
 from functools import lru_cache
 
 import model as m
+import sourcing as src
 from people import ATTR, stream
 
 PARTS = list(m.CAT["componentes"])
@@ -114,7 +115,7 @@ class Car:
     def install(self, day):
         for c, u in list(self.orders.items()):
             if u.ready <= day:
-                assert u.source in ("fabrica", "externo", "reparo")
+                assert u.source in ("fabrica", "externo", "reparo", "usada")
                 if getattr(self, "audit", None) is not None:
                     key = (
                         "reparo_"
@@ -127,8 +128,9 @@ class Car:
                 old = self.units.get(c)
                 if old and old.hp > 0:
                     self.spares.append(old)
-                    if len(self.spares) > 30:
-                        self.spares.remove(min(self.spares, key=lambda part: part.hp))
+
+                if u.source != "reparo":
+                    src.installed(getattr(self, "audit", None), u, old is not None)
                 self.units[c] = self.orders.pop(c)
                 self.changed = True
 
@@ -417,6 +419,8 @@ def service(t, day, next_gp, quote=False):
         for car in sorted(t.cars, key=lambda x: x.uid):
             car.install(day)
     slots = sum(x > day for x in t.factory)
+    offers = t.offers.copy()
+    virtual = src.occupied(t)
     materials = t.materials
     reserved = 0
     level = t.f["fabrica"]
@@ -458,6 +462,7 @@ def service(t, day, next_gp, quote=False):
                 if (
                     u
                     and 0 < u.hp < 30
+                    and src.occupied(t) < src.capacity(t)
                     and u.repairs < 2
                     and c
                     in (
@@ -494,46 +499,83 @@ def service(t, day, next_gp, quote=False):
                     and slots < capacity
                     and duration + assembly <= next_gp - day
                 )
-                express = not own and next_gp - day < 7 + assembly
-                ready = day + (duration if own else 4 if express else 7) + assembly
-                if (
-                    ready > 365
-                    or t.materials + sum(len(x.orders) for x in t.cars)
-                    >= 145 * t.f["almoxarifado"]
-                ):
-                    if quote:
-                        continue
-                    car.block[c] = "prazo_ano" if ready > 365 else "estoque"
+                from race import DAYS
+                from prevention import value_state, funds, warn
+
+                if next_gp not in DAYS:
+                    continue
+                if (virtual if quote else src.occupied(t)) >= src.capacity(t):
+                    if not quote:
+                        car.block[c] = "estoque"
                     continue
                 stock = min(materials, material_units) if own else 0
-                price = t.cost(fab * (1 if own else 1.5) + mat - stock * 15000) + (
-                    m.express_order(t.c, 1, t.year) if express else 0
+                express = not own and next_gp - day < 7 + assembly
+                used = False
+                selected = None
+                if express or (t.market_arm == "C2" and c not in m.EXCLUDED):
+                    idx = DAYS.index(next_gp)
+                    value = m.absence_value(value_state(t, idx), car.uid % 2)
+                    minimum = t.minimum(day + int(day in DAYS and day < next_gp), idx)
+                    limit = min(value - 1, funds(t, minimum))
+                    if t.market_arm == "C2" and c not in m.EXCLUDED:
+                        selected = src.choose(
+                            t,
+                            c,
+                            day,
+                            next_gp - assembly,
+                            own,
+                            duration,
+                            stock,
+                            limit,
+                            True,
+                            offers,
+                        )
+                        if selected:
+                            own = selected["kind"] == "fabrica"
+                            used = selected["kind"] == "usada"
+                            express = selected["kind"] == "expresso"
+                        else:
+                            if not quote:
+                                car.block[c] = (
+                                    "caixa"
+                                    if t.cash < t.cost(fab * 1.5 + mat)
+                                    else "teto"
+                                    if t.available() < t.cost(fab * 1.5 + mat)
+                                    else "prazo"
+                                )
+                            continue
+                    elif (
+                        express
+                        and t.cost(fab * 1.5 + mat) + m.express_order(t.c, 1, t.year)
+                        > limit
+                    ):
+                        express = False
+                if not own:
+                    stock = 0
+                ready = (
+                    day
+                    + (duration if own else 2 if used else 4 if express else 7)
+                    + assembly
                 )
+                if ready > 365:
+                    if not quote:
+                        car.block[c] = "prazo_ano"
+                    continue
+                price = (
+                    selected["price"] + selected["freight"]
+                    if used
+                    else t.cost(fab * (1 if own else 1.5) + mat - stock * 15000)
+                    + (m.express_order(t.c, 1, t.year) if express else 0)
+                )
+                if used:
+                    offers = [o for o in offers if o["number"] != selected["number"]]
                 if quote:
                     reserved += price
                     materials -= stock
                     slots += int(own)
+                    virtual += 1 - stock
                     continue
-                if express:
-                    from race import DAYS
-                    from prevention import value_state, funds, warn
-
-                    if next_gp not in DAYS:
-                        continue
-                    value = m.absence_value(
-                        value_state(t, DAYS.index(next_gp)), car.uid % 2
-                    )
-                    minimum = t.minimum(
-                        day + int(day in DAYS and day < next_gp), DAYS.index(next_gp)
-                    )
-                    if price >= value or price > funds(t, minimum):
-                        # Reposição obrigatória continua disponível pelo prazo normal.
-                        price -= m.express_order(t.c, 1, t.year)
-                        ready += 3
-                        express = False
-                        if ready > 365:
-                            continue
-                if express:
+                if express or used:
                     warn(t, minimum, price)
                 if not t.spend(price, item="fabricacao" if own else "externa"):
                     car.block[c] = "caixa" if t.cash < price else "teto"
@@ -556,6 +598,23 @@ def service(t, day, next_gp, quote=False):
                 car.block[c] = (
                     "fabrica" if own else "entrega4" if express else "entrega7"
                 )
+                if u is None and c not in m.EXCLUDED:
+                    origin = (
+                        "usada"
+                        if used
+                        else "fabrica"
+                        if own
+                        else "expresso"
+                        if express
+                        else "normal"
+                    )
+                    t.audit[origin + "_kit"] += 1
+                    t.audit[origin + "_kit_custo"] += price
+                if used:
+                    car.block[c] = "entrega2"
+                    car.orders[c] = src.take(t, selected, ready, car.uid % 2)
+                    src.record(t, car.orders[c], "usada", price, ready - day)
+                    continue
                 if own:
                     slots += 1
                     materials -= stock
@@ -576,5 +635,12 @@ def service(t, day, next_gp, quote=False):
                     )
                 car.orders[c] = Unit(
                     t, c, v, ready, "fabrica" if own else "externo", car.uid % 2
+                )
+                src.record(
+                    t,
+                    car.orders[c],
+                    "fabrica" if own else "expresso" if express else "normal",
+                    price,
+                    ready - day,
                 )
     return reserved

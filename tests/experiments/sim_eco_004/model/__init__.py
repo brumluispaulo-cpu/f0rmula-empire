@@ -1,4 +1,4 @@
-"""Contrato SIM-ECO-004 rev. 1.9. Valores monetários em centavos."""
+"""Contrato SIM-ECO-004 rev. 2.0. Valores monetários em centavos."""
 
 import json
 import math
@@ -701,3 +701,78 @@ def emergency_purchase(state, session):
         if price < absence_value(state, state["seat"]) and price <= state["funds"]:
             return c, price
     return None
+
+
+EXCLUDED = frozenset(("motor", "cambio", "ers"))
+
+
+def warehouse_capacity(level):
+    return {1: 200, 2: 290, 3: 435, 4: 580, 5: 725}[level]
+
+
+def used_price(new_price, condition):
+    if not 50 <= condition <= 75:
+        raise ValueError(condition)
+    return round(new_price * (0.60 + 0.15 * (condition - 50) / 25))
+
+
+@lru_cache(None)
+def used_freight(season):
+    return money(500000, season)
+
+
+def resale_value(manufacturing_with_materials, condition):
+    return round(manufacturing_with_materials * 0.60 * condition / 100)
+
+
+def used_offer(state, month, rng):
+    """Oito ofertas independentes por equipe. Sorteio D10 antes da penalidade."""
+    names = [c for c in state["prices"] if c not in EXCLUDED]
+    offers = []
+    for n in range(8):
+        c = names[int(rng.integers(len(names)))]
+        hp = float(rng.uniform(50, 75))
+        attrs = opening_attributes(state["category"], rng)[c]
+        attrs["confiabilidade"] = round(
+            max(0, attrs["confiabilidade"] - rng.uniform(5, 15)), 1
+        )
+        attrs["condicao"] = hp
+        offers.append(
+            dict(
+                component=c,
+                month=month,
+                number=n,
+                kind="usada",
+                days=2,
+                condition=hp,
+                reliability=attrs["confiabilidade"],
+                attrs=attrs,
+                price=used_price(state["prices"][c], hp),
+                freight=used_freight(state["year"]),
+            )
+        )
+    return offers
+
+
+def sourcing_choice(state, need, day):
+    """Custo por condição útil. O desempate compara todos com o mínimo."""
+    feasible = []
+    for o in state["options"]:
+        if o["component"] != need["component"] or day + o["days"] > need["deadline"]:
+            continue
+        if o["kind"] == "usada" and (
+            o["component"] in EXCLUDED or o["month"] != state["month"]
+        ):
+            continue
+        utility = o["condition"] / 100 * o["reliability"] / 65
+        total = o["price"] + o.get("freight", 0)
+        outlay = total - o.get("stock_credit", 0)
+        if utility > 0 and outlay <= o.get("limit", math.inf):
+            feasible.append((total / utility, outlay, o))
+    if not feasible:
+        return None
+    best = min(v[0] for v in feasible)
+    return min(
+        (v for v in feasible if v[0] == best or v[0] < 1.01 * best),
+        key=lambda v: (v[1], v[0]),
+    )[2]

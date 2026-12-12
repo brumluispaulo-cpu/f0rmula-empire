@@ -182,7 +182,16 @@ def run(task):
                 "terra",
             ]
         )
-        for j, row in enumerate(world(seed, arm, 100, observer, variant)):
+        for j, row in enumerate(
+            world(
+                seed,
+                arm,
+                100,
+                observer,
+                variant,
+                options[1] if len(options) > 1 else "C1",
+            )
+        ):
             if not j:
                 w = csv.DictWriter(out, row, lineterminator="\n")
                 w.writeheader()

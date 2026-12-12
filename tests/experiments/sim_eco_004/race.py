@@ -3,6 +3,7 @@ import math
 from pathlib import Path
 
 import model as m
+import sourcing as src
 import prevention as pv
 from engineering import service, DATA, PARTS
 
@@ -104,6 +105,8 @@ def swap(t, car, session):
             t.cargo.remove(u)
         old = car.units[c]
         car.units[c] = u
+        src.installed(t.audit, u, True)
+        car.last_origin = getattr(u, "origin", None)
         car.changed = True
         car.saved = "prevencao" if getattr(u, "preventive", False) else "D40"
         car.swaps.append((session, origin, c, old.hp, u.hp))
@@ -190,6 +193,8 @@ def drive(t, car, p, track, weather, gp, seat):
                 draw -= w
                 if draw <= 0:
                     broken = u.c
+                    if hasattr(u, "origin"):
+                        t.audit[u.origin + "_falhas"] += 1
                     u.hp = 0
                     break
             t.breaks += 1
@@ -331,6 +336,7 @@ def event(group, gp, track, weather, day, nextday):
         t.km = t.sponsor_gp = 0
         t.cargo = []
         for car in t.cars:
+            car.last_origin = None
             car.saved = ""
             car.swaps = []
             car.started = False
@@ -339,6 +345,7 @@ def event(group, gp, track, weather, day, nextday):
         drivers = [p for p in t.staff[7] if not p.reserve] + [
             p for p in t.staff[7] if p.reserve
         ]
+        src.sample(t)
         old = t.starts
         if t.observer:
             t.observer.before(t, drivers, gp)
@@ -374,6 +381,9 @@ def event(group, gp, track, weather, day, nextday):
             reference = (24, 30, 35)[t.i] * 9.9
             t.audit["D_combustivel"] += round(t.fuel * liters / reference)
             t.invoice("fornecedor", round(t.fuel * liters / reference), day, True)
+        for car in t.cars:
+            if car.started and car.last_origin:
+                t.audit[car.last_origin + "_evitadas"] += 1
         t.participation += int(t.starts > old)
         if t.observer:
             t.observer.after(t, gp)
