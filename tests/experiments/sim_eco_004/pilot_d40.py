@@ -8,11 +8,13 @@ from financial import project
 from pilot6 import run
 
 
-def main(folder):
+def main(folder, variant="V2"):
+    if variant not in ("V1", "V2"):
+        raise ValueError(variant)
     folder.mkdir(exist_ok=False)
     seeds = (530001, 530002)
     with ProcessPoolExecutor(2) as pool:
-        list(pool.map(run, [(folder, seed, 0) for seed in seeds]))
+        list(pool.map(run, [(folder, seed, 0, variant) for seed in seeds]))
     n = 0
     with (folder / "registros_financeiros.csv").open("w") as out:
         for seed in seeds:
@@ -29,4 +31,4 @@ def main(folder):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), *sys.argv[2:])

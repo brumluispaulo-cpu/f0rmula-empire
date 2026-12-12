@@ -133,7 +133,8 @@ class Audit:
 
 
 def run(task):
-    folder, seed, arm = task
+    folder, seed, arm, *options = task
+    variant = options[0] if options else "V2"
     path = folder / f"A{arm}-{seed}.csv"
     with (
         (folder / f"faltas-A{arm}-{seed}.csv").open("w") as f,
@@ -181,7 +182,7 @@ def run(task):
                 "terra",
             ]
         )
-        for j, row in enumerate(world(seed, arm, 100, observer)):
+        for j, row in enumerate(world(seed, arm, 100, observer, variant)):
             if not j:
                 w = csv.DictWriter(out, row, lineterminator="\n")
                 w.writeheader()

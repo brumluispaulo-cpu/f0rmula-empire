@@ -516,20 +516,25 @@ def service(t, day, next_gp, quote=False):
                     continue
                 if express:
                     from race import DAYS
-                    from prevention import value_state, funds
+                    from prevention import value_state, funds, warn
 
                     if next_gp not in DAYS:
                         continue
                     value = m.absence_value(
                         value_state(t, DAYS.index(next_gp)), car.uid % 2
                     )
-                    if price >= value or price > funds(t):
+                    minimum = t.minimum(
+                        day + int(day in DAYS and day < next_gp), DAYS.index(next_gp)
+                    )
+                    if price >= value or price > funds(t, minimum):
                         # Reposição obrigatória continua disponível pelo prazo normal.
                         price -= m.express_order(t.c, 1, t.year)
                         ready += 3
                         express = False
                         if ready > 365:
                             continue
+                if express:
+                    warn(t, minimum, price)
                 if not t.spend(price, item="fabricacao" if own else "externa"):
                     car.block[c] = "caixa" if t.cash < price else "teto"
                     continue

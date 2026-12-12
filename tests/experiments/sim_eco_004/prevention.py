@@ -4,8 +4,16 @@ import model as m
 from engineering import DATA, Unit
 
 
-def funds(t):
-    return min(t.available(), t.cash - sum(o["valor"] for o in t.due))
+def funds(t, minimum):
+    room = min(t.available(), t.cash - sum(o["valor"] for o in t.due))
+    if t.id == 0 and t.career != "fim":
+        return room
+    return min(room, t.cash - minimum - 1)
+
+
+def warn(t, minimum, price):
+    if t.id == 0 and t.career != "fim" and t.cash - price <= minimum:
+        t.audit["alerta_D43"] += 1
 
 
 def value_state(t, gp):
@@ -47,6 +55,7 @@ def prepare(t, gp, days, day):
     state = dict(stock=t.spares, cars=t.cars, days=days, km_gp=495, duration=duration)
     level = t.f["fabrica"]
     cap = 1 if level <= 3 else 3 if level <= 6 else 4 if level <= 9 else 5
+    minimum = t.minimum(day, gp)
     for seat, c, left in m.prevention_orders(state, day):
         value = m.absence_value(t.values, seat)
         fab, units, _ = costs(t, c)
@@ -66,7 +75,7 @@ def prepare(t, gp, days, day):
             else "valor"
             if price >= value
             else "recursos"
-            if price > funds(t)
+            if price > funds(t, minimum)
             else "estoque"
             if len(t.spares) >= 30
             or t.materials + sum(len(car.orders) for car in t.cars)
@@ -76,6 +85,7 @@ def prepare(t, gp, days, day):
         log(t, seat, "base", c, kind, left, price, value, status)
         if status != "ok":
             continue
+        warn(t, minimum, price)
         if not t.spend(price, item="fabricacao" if own else "externa"):
             raise ArithmeticError
         if own:
@@ -97,6 +107,7 @@ def rescue(t, car, session, seat, day):
     available = {
         u.c for u in t.spares + t.cargo if u.hp > 0 and not getattr(u, "broken", False)
     }
+    minimum = t.minimum(day, t.values["gp"], True)
     s = dict(
         t.values,
         missing=missing,
@@ -105,7 +116,7 @@ def rescue(t, car, session, seat, day):
         seat=seat,
         used=t.emergency_used,
         hours=4,
-        funds=funds(t),
+        funds=funds(t, minimum),
     )
     result = m.emergency_purchase(s, session)
     value = m.absence_value(s, seat)
@@ -126,6 +137,7 @@ def rescue(t, car, session, seat, day):
             log(t, seat, session, c, "emergencia", 0, price, value, why)
         return
     c, price = result
+    warn(t, minimum, price)
     if not t.spend(price, item="externa"):
         raise ArithmeticError
     t.emergency_used = True

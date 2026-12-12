@@ -1,4 +1,4 @@
-"""Contrato SIM-ECO-004 rev. 1.8. Valores monetários em centavos."""
+"""Contrato SIM-ECO-004 rev. 1.9. Valores monetários em centavos."""
 
 import json
 import math
@@ -551,8 +551,30 @@ def conservative_exit(original_profile, calm_streak, u):
     return original_profile if calm_streak >= 2 and u < 0.30 else "conservadora"
 
 
+def gp_locks(state, day):
+    """Travas a vencer, em centavos, sem repetir pagamentos já feitos."""
+    tyres = {"V1": 2, "V2": 1}[state["variant"]] * state["tyre_price"]
+    marketing = state["marketing"][0 if state["delay"] >= 30 else state["level"]]
+    return sum(
+        state["fuel"]
+        + (0 if d == state.get("dispatched") else state["e1"] + tyres)
+        + (0 if d <= state.get("marketing_paid_until", -1) else marketing)
+        for d in state["days"]
+        if d >= day
+    )
+
+
+def minimum_to_run(state, day):
+    """Datas no ano corrente. Inclui atrasos e vencimentos anteriores ao GP."""
+    cutoff = state["next_gp"]
+    due = [o for o in state["obligations"] if o["vencimento"] < cutoff]
+    return gp_locks(state, day) + sum(o["valor"] for o in payment_order(due))
+
+
 def committed_reserve(state, day):
     """Fluxos em centavos por dia de vencimento, inclusive hoje."""
+    if isinstance(state, dict):
+        return gp_locks(state, day) + committed_reserve(state["flows"], day)
     return sum(amount for date, amount in state if day <= date < 365)
 
 

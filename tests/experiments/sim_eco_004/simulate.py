@@ -86,6 +86,7 @@ class Team:
         self.cars = [Car(uid, j) for j in range(2)]
         self.spares = []
         self.prizes = []
+        self.variant = "V2"
         for car in self.cars:
             car.spares = self.spares
         self.knowledge = {}
@@ -292,6 +293,9 @@ class Team:
     def begin(self, y):
         self.year = y
         self.last_settle = 0
+        self.marketing_paid_until = -1
+        self.mark = 0
+        self.paid_month = -1
         if self.career == "rebaixamento":
             self.career = False
         self.set_cat()
@@ -360,21 +364,73 @@ class Team:
         self.audit["D_multas"] += amount
         self.invoice("multa", amount, day)
 
+    def locks(self, lower=False):
+        i = self.i - int(lower)
+        year = self.year + int(lower)
+        base = (25, 75, 200)[i] * 1e6
+        return dict(
+            days=DAYS,
+            variant=self.variant,
+            e1=m.logistics_cost("BSG"[i], "E1", (25, 75, 200)[i] * M, year),
+            fuel=cost(base * (0.02, 0.02625, 0.03)[i] / 24, year),
+            tyre_price=self.tyre_price
+            if not lower
+            else sum(
+                cost(v * (1, 3)[i], year) * n
+                for v, n in zip((2950, 2800, 2385, 2800, 2950), (2, 2, 3, 4, 4))
+            ),
+            marketing=[
+                cost(base * (0.05, 0.075, 0.10)[i] / 24 * (1 + k * 0.5), year)
+                for k in range(5)
+            ],
+            level=0 if lower else self.mark,
+            delay=self.delay,
+            marketing_paid_until=-1 if lower else self.marketing_paid_until,
+        )
+
+    def minimum(self, day, gp, circuit=False):
+        state = self.locks()
+        if circuit:
+            state["dispatched"] = DAYS[gp]
+        cutoff = (DAYS[gp + 1] if gp < 23 else 365) if circuit else DAYS[gp]
+        due = [
+            dict(
+                tipo=o.get("tipo", "fornecedor"),
+                valor=o["valor"],
+                vencimento=o.get("vencimento", 0) - 365 * (self.year - 1),
+            )
+            for o in self.due
+        ]
+        # Obrigações mensais ainda não faturadas, sem duplicar o mês liquidado.
+        balances = [loan[0] for loan in self.loans]
+        for j in range(self.paid_month + 1, 12):
+            if FIRST[j] >= cutoff:
+                break
+            n = j - self.paid_month - 1
+            loans = 0
+            for k, (_, months, payment) in enumerate(self.loans):
+                if months <= n:
+                    continue
+                balances[k] += m.pct(balances[k], 1)
+                installment = payment if months > n + 1 else balances[k]
+                balances[k] -= installment
+                loans += installment
+            fine = j - max(1, self.paid_month + 1)
+            for kind, amount in (
+                ("salario", self.wage),
+                ("manutencao", self.maintenance),
+                ("fornecedor", len(self.school) * self.cost(15000)),
+                ("parcela", loans),
+                ("multa", self.fines[fine] if 0 <= fine < len(self.fines) else 0),
+            ):
+                due.append(dict(tipo=kind, valor=amount, vencimento=FIRST[j]))
+        return m.minimum_to_run(dict(state, next_gp=cutoff, obligations=due), day)
+
     def forecast(self, day, first_month, lower=False):
         i = self.i - int(lower)
         cat = "BSG"[i]
         year = self.year + int(lower)
         mult = (1, 3, 8)[i]
-        gp = (
-            self.gp_cost
-            if not lower
-            else sum(
-                cost(v * mult, year) * n * 2
-                for v, n in zip((2950, 2800, 2385, 2800, 2950), (2, 2, 3, 4, 4))
-            )
-            + cost((25e6, 75e6)[i] * (0.02, 0.02625)[i] / 24, year)
-            + m.logistics_cost(cat, "E1", (25, 75)[i] * M, year)
-        )
         parts = 0
         for c, v in self.versions.items():
             if cat == "B" and c in ("ers", "turbo"):
@@ -383,7 +439,7 @@ class Team:
             units = mat + i * (2 if c in ("motor", "chassi") else 1)
             price = cost(fab * 1000 * mult + units * 15000, year)
             parts += 990 * price / m.theoretical_life(life, v["durabilidade"], cat)
-        flows = [(d, gp + round(parts)) for d in DAYS]
+        flows = [(d, round(parts)) for d in DAYS]
         maintenance = cost(sum(v * MAINT[k] * 1000 for k, v in self.f.items()), year)
         for j in range(first_month, 12):
             flows.append(
@@ -395,7 +451,7 @@ class Team:
                 )
             )
         flows.append((day, sum(self.fines) + sum(o["valor"] for o in self.due)))
-        return m.committed_reserve(flows, day)
+        return m.committed_reserve(dict(self.locks(lower), flows=flows), day)
 
     def prevent(self):
         need = min(
@@ -507,6 +563,7 @@ class Team:
         self.protected = (11 - mo) * self.inside + sum(x >= mo for x in MONTHS) * (
             self.fuel * 12 // 10
         )
+        self.paid_month = mo
         self.plan(mo, True)
         count = MONTHS.count(mo)
         if count:
@@ -525,7 +582,12 @@ class Team:
                 ):
                     self.audit["marketing_pago"] += count
                     self.mark = level
+                    self.marketing_paid_until = FIRST[mo + 1] - 1
                     break
+            self.commitment = self.forecast(day, mo + 1) + self.required
+            self.reserve = self.commitment + self.policy[0] * (
+                self.wage + self.maintenance
+            )
         if not self.due and not self.work and not self.recovery:
             options = []
             for k, n in self.f.items():
@@ -655,7 +717,7 @@ class Team:
         )
 
 
-def world(seed, arm, years=100, observer=None):
+def world(seed, arm, years=100, observer=None, variant="V2"):
     if not __debug__:
         raise RuntimeError("Verificadores precisam de assert habilitado")
     if seed not in (530001, 530002) or arm not in range(4) or not 1 <= years <= 100:
@@ -675,6 +737,7 @@ def world(seed, arm, years=100, observer=None):
     teams = [Team(seed, arm, j, *data) for j, data in enumerate(initial(seed))]
     for t in teams:
         t.observer = observer
+        t.variant = variant
     market = Market(seed, teams)
     for y in range(1, years + 1):
         for t in teams:
