@@ -187,6 +187,63 @@ def drive(t, car, p, track, weather, gp, seat):
     )
 
 
+def transport(t, gp, day, eligible):
+    extras = len(t.spares)
+    t.logistics = m.logistics_cost(t.c, "E1", t.base_cap, t.year)
+    company = ""
+    paid = sent = 0
+    if eligible:
+        if extras > 10:
+            committed = t.forecast(day, MONTHS[gp] + 1)
+            state = dict(
+                category=t.c,
+                year=t.year,
+                normal_cap_cents=t.base_cap,
+                extras=extras,
+                cash=t.cash,
+                flows=[(day, committed)],
+                buffer=t.policy[0] * (t.wage + t.maintenance),
+                restricted=t.delay >= 30 or t.recovery,
+                available=t.available(),
+            )
+            company = m.choose_logistics(state, day)
+            if t.id == 0 and company == "E1":
+                wanted = m.choose_logistics(dict(state, human=True), day)
+                difference = (
+                    m.logistics_cost(t.c, wanted, t.base_cap, t.year) - t.logistics
+                )
+                if (
+                    t.cash >= t.logistics + difference
+                    and t.cash - difference < committed
+                ):
+                    t.audit["proxy_logistica"] += 1
+        else:
+            company = "E1"
+        t.logistics = m.logistics_cost(t.c, company, t.base_cap, t.year)
+        if t.spend(t.logistics, item="logistica"):
+            paid = t.logistics
+            sent = min(extras, m.logistics_capacity(company, t.c)["extras"])
+        else:
+            company = ""
+    if getattr(t.observer, "shipping", None):
+        t.observer.shipping.writerow(
+            [
+                t.seed,
+                t.arm,
+                t.year,
+                t.id,
+                t.c,
+                gp + 1,
+                company,
+                paid,
+                extras,
+                sent,
+                extras - sent,
+            ]
+        )
+    return bool(company)
+
+
 def event(group, gp, track, weather, day, nextday):
     results = []
     for t in group:
@@ -202,9 +259,10 @@ def event(group, gp, track, weather, day, nextday):
         old = t.starts
         if t.observer:
             t.observer.before(t, drivers, gp)
-        if any(complete(t, car) for car in t.cars[: len(drivers)]) and t.spend(
-            t.logistics, item="logistica"
-        ):
+        travel = transport(
+            t, gp, day, any(complete(t, car) for car in t.cars[: len(drivers)])
+        )
+        if travel:
             t.audit["viagens"] += 1
             for seat, p in enumerate(drivers[:2]):
                 car = t.cars[seat]

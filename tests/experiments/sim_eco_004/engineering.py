@@ -106,6 +106,7 @@ class Car:
         self.uid = 2 * tid + seat
         self.units = {}
         self.orders = {}
+        self.spares = []
         self.tyres = [0] * 5
         self.block = {}
         self.changed = True
@@ -123,6 +124,11 @@ class Car:
                         else "kit_"
                     )
                     self.audit[key + c] += 1
+                old = self.units.get(c)
+                if old and old.hp > 0:
+                    self.spares.append(old)
+                    if len(self.spares) > 30:
+                        self.spares.remove(min(self.spares, key=lambda part: part.hp))
                 self.units[c] = self.orders.pop(c)
                 self.changed = True
 

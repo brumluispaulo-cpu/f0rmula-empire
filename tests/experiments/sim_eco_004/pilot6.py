@@ -1,4 +1,4 @@
-"""Instrumentação passiva do A0. Rodar em cada revisão em pasta separada."""
+"""Piloto instrumentado A0–A3 com registro por equipe e GP."""
 
 import csv
 import sys
@@ -102,8 +102,28 @@ class Audit:
 def run(task):
     folder, seed, arm = task
     path = folder / f"A{arm}-{seed}.csv"
-    with (folder / f"faltas-A{arm}-{seed}.csv").open("w") as f, path.open("w") as out:
+    with (
+        (folder / f"faltas-A{arm}-{seed}.csv").open("w") as f,
+        path.open("w") as out,
+        (folder / f"logistica-A{arm}-{seed}.csv").open("w") as ship,
+    ):
         observer = Audit(csv.writer(f, lineterminator="\n"))
+        observer.shipping = csv.writer(ship, lineterminator="\n")
+        observer.shipping.writerow(
+            [
+                "seed",
+                "arm",
+                "year",
+                "id",
+                "category",
+                "gp",
+                "empresa",
+                "centavos",
+                "extras",
+                "levadas",
+                "terra",
+            ]
+        )
         for j, row in enumerate(world(seed, arm, 100, observer)):
             if not j:
                 w = csv.DictWriter(out, row, lineterminator="\n")

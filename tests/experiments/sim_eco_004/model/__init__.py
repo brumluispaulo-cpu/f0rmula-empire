@@ -1,4 +1,4 @@
-"""Contrato SIM-ECO-004 rev. 1.4. Valores monetários em centavos."""
+"""Contrato SIM-ECO-004 rev. 1.6. Valores monetários em centavos."""
 
 import json
 import math
@@ -559,3 +559,47 @@ def committed_reserve(state, day):
 def fine_schedule(amount):
     share = amount // 6
     return [share] * 5 + [amount - 5 * share]
+
+
+COMPANIES = ("E1", "E2", "E3", "E4", "E5")
+
+
+@lru_cache(None)
+def logistics_cost(category, company, normal_cap_cents, year):
+    """Teto nominal do ano-base. Uma única aproximação, ao centavo."""
+    rate = (30, 40, 45)[index(category)] + 10 * COMPANIES.index(company)
+    return round(normal_cap_cents * rate * factor(year) / 24000)
+
+
+def logistics_capacity(company, category):
+    n = COMPANIES.index(company)
+    return dict(
+        extras=10 + 5 * n,
+        engenheiros=6 + 2 * n,
+        mecanicos=12 + 4 * index(category) + 2 * n,
+    )
+
+
+def choose_logistics(state, day):
+    """Estado da equipe no GP. O proxy simulado segue a política da IA."""
+    desired = clip(state["extras"], 0, 30)
+    category = state["category"]
+    company = next(
+        k for k in COMPANIES if logistics_capacity(k, category)["extras"] >= desired
+    )
+    if company == "E1":
+        return company
+    year = state["year"]
+    cap = state["normal_cap_cents"]
+    price = logistics_cost(category, company, cap, year)
+    extra = price - logistics_cost(category, "E1", cap, year)
+    if state.get("human", False):
+        return company
+    free = state["cash"] - committed_reserve(state["flows"], day) - state["buffer"]
+    if (
+        state.get("restricted", False)
+        or free <= extra
+        or state.get("available", price) < price
+    ):
+        return "E1"
+    return company

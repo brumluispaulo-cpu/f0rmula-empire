@@ -84,6 +84,9 @@ class Team:
         self.due = []
         self.loans = []
         self.cars = [Car(uid, j) for j in range(2)]
+        self.spares = []
+        for car in self.cars:
+            car.spares = self.spares
         self.knowledge = {}
         self.switched = False
         self.year = 1
@@ -314,9 +317,8 @@ class Team:
         self.policy = POLICY[
             self.profile if self.profile < 6 else int(self.ai.integers(6))
         ]
-        self.logistics = self.cost(
-            (25, 75, 200)[self.i] * 1e6 * (0.045, 0.0575, 0.065)[self.i] / 24
-        )
+        self.base_cap = (25, 75, 200)[self.i] * M
+        self.logistics = m.logistics_cost(self.c, "E1", self.base_cap, y)
         self.fuel = self.cost(
             (25, 75, 200)[self.i] * 1e6 * (0.02, 0.02625, 0.03)[self.i] / 24
         )
@@ -334,6 +336,8 @@ class Team:
         # Fornecedor anual, material médio para um lote de duas peças por carro.
         self.protected = 12 * self.inside + 24 * self.gp_cost
         lot = max(0, 4 * (2 + self.i) - self.materials)
+        if self.switched or y % 5 == 1:
+            self.spares.clear()
         opening(self)
         self.maintenance = self.cost(
             sum(v * MAINT[k] * 1000 for k, v in self.f.items())
@@ -365,7 +369,8 @@ class Team:
                 cost(v * mult, year) * n * 2
                 for v, n in zip((2950, 2800, 2385, 2800, 2950), (2, 2, 3, 4, 4))
             )
-            + cost((25e6, 75e6)[i] * (0.065, 0.08375)[i] / 24, year)
+            + cost((25e6, 75e6)[i] * (0.02, 0.02625)[i] / 24, year)
+            + m.logistics_cost(cat, "E1", (25, 75)[i] * M, year)
         )
         parts = 0
         for c, v in self.versions.items():

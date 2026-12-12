@@ -42,11 +42,11 @@ class Regression(unittest.TestCase):
             self.assertEqual(m.sponsor_schedule(c, 4800), (sign, [per] * 48, 720))
 
     def test_legacy_no_double_operation(self):
-        self.assertEqual(self.t.logistics, 4687500)
+        self.assertEqual(self.t.logistics, 3125000)
         self.assertEqual(self.t.fuel, 2083333)
         self.assertEqual(
             self.t.gp_cost,
-            4687500
+            3125000
             + 2083333
             + 2 * 100 * (2 * 2950 + 2 * 2800 + 3 * 2385 + 4 * 2800 + 4 * 2950),
         )
