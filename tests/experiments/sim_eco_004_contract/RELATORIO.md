@@ -1,6 +1,6 @@
 # SIM-ECO-004-TESTES — relatório de entrega (FEM-CCD, Fase 1)
 
-**Data:** 12/12/2026 (atualizado para a rev. 1.1, §7) · **Autorização:** criador, 11/12/2026 20:55 · **Status:** [E] experimento, sem efeito normativo de produção.
+**Data:** 12/12/2026 (atualizado para a rev. 1.1, §7, e para a rev. 1.2, §8) · **Autorização:** criador, 11/12/2026 20:55 · **Status:** [E] experimento, sem efeito normativo de produção.
 **Branch:** `exp/sim-eco-004-ccd-testes`, a partir da `main` `1cff3aa8c739a1915582a625268d15b18a5e3f9a`.
 **Escopo:** só `tests/experiments/sim_eco_004_contract/` e uma linha no "Registro de uso" de `docs/REFERENCIAS-EXTERNAS.md` (exigida pelo `COMANDOS.md`). Sem merge, main, produção, CI, APK ou permissões. Simulador não implementado.
 
@@ -90,3 +90,59 @@ Base: `docs/coord-eco-003-decisoes` @ `cef5b2c64b6bcc99319b32eb6db3bb716902dcfe`
 Execuções após o ajuste: dublê atualizado (SHA-256 `40415301e07c8ddc8acd15929a13b06c48d4786df48bf6e3471e8b0a1e164967`, fora do repositório) com 583 passed, 4 skipped, 4 xfailed; 72/72 mutantes detectados (o do túnel foi trocado pela regra da rev. 1.0); 6/6 variantes de ambiguidade passam; sem modelo, 564 failed com mensagem, 19 passed; `pyflakes` sem achados. 591 casos coletados. O dublê expôs um erro num caso novo da própria suíte (r base calculado errado: precisão 80 dá 0,50, não 0,55), corrigido antes do commit.
 
 Revisão complementar desta rodada: zip do CCGS continua indisponível; revisão pelo executor nos eixos de `code-review`, só nos trechos alterados, sem achados novos além do caso corrigido acima.
+
+## 8. Atualização para a especificação rev. 1.2 (12/12/2026)
+
+Base: `docs/coord-eco-003-decisoes` @ `4c3ef05bfd4ea41d634d1e8a0852c80d5107591e`. SHA-256 obtidos, todos iguais aos do `COMANDOS.md` rev. 1.2:
+
+| Arquivo | SHA-256 |
+|---|---|
+| `ESPECIFICACAO.md` | `9e0da89b23733e06ba138edf1d3f5daac41f8611e8dac75e8b62fcc0fbeeec37` |
+| `catalogo-atributos.json` | `d10ae9352de1dcc25470c93b9fc3681debfd426c1787de618d1ca54e0642e014` (inalterado) |
+| `catalogo-pistas.json` | `55b4200fe7c95cfaf4fd9e1cdba8934828397afe5fccdac9098c229a6baa1a06` (inalterado) |
+| `ECO-003-DECISOES.md` | `1a5c3e61bd493dffab4927eebcd91c316ad703c5a64f8a0915f8379ba240f282` |
+
+`git diff cef5b2c 4c3ef05` altera `COMANDOS.md`, `ESPECIFICACAO.md` (§0, §3.4, §4.1, §4.2 e cabeçalho) e as linhas D10 e D17 do registro. A tabela do §7 não mudou.
+
+| Mudança | Efeito na suíte |
+|---|---|
+| §4.1/D10: sorteio em [L, U] ("+") e [B, W] ("−"), sempre dentro de [min, max] do catálogo | `faixa_abertura` do oráculo reescrito. No catálogo atual a faixa muda em 4 casos: `cambio.eficiencia_transmissao` B/S/G (0,92·ref abaixo do mínimo; B 85,56 → 90) e `motor.rpm_max` G (11.960 → 12.000); nos atributos "−", B e W nunca são cortados. Testes novos: 100% dos valores em [min, max] sem tolerância; as 4 fronteiras (nenhum valor abaixo de L = min); L e U calculados à mão; L ≤ ref ≤ U e B ≤ ref ≤ W em todo o catálogo |
+| §0: saturação geral | Testes de faixa novos: `retirement_prob` em [0, 1] (idades 16–80 × status × top 5 × tipo); `market_value` em [0, 100]; `capability_scores` em [0, 100] (42 carros dentro do catálogo); `project_gain` sem passar do limite; `knowledge_after_regulation` em [0, 100] |
+| §3.4/D17: aposentadoria de piloto limitada a 100% | Oráculo com `min(1, …)`. Teste novo com a fronteira 41 anos (0,91) / 42 anos (1,04 → 1), o teto de 0,85 aplicado à base e o top 5 trazendo o valor de volta para baixo de 1. A-06 resolvida |
+| §4.2: regulamento move só o limite de desempenho | Sem função no §7 (P-CCD-07, A-11). O oráculo monta o catálogo pós-regulamento (`max` ×1,03 em "+", `min` ×0,97 em "−", o outro limite igual). Testes: a capacidade de um carro no limite antigo de desempenho cai abaixo de 100; no limite de pior desempenho continua 0 (nada fica inválido); o modelo usa o catálogo recebido; `project_gain` tem ganho 0 antes e 3% do limite depois |
+
+**Execuções após o ajuste:**
+- Dublê ainda na rev. 1.1: 14 falhas, todas em testes novos ou alterados da D10 e da D17. Isso confirma que esses testes detectam a regra antiga.
+- Dublê atualizado para a rev. 1.2 (SHA-256 `f1723e04216e6572c3ea93c80592193bffe1788b43e3300effbe9dde2e44466b`, fora do repositório): 616 passed, 4 skipped, 4 xfailed.
+- Mutantes: 78/78 detectados. São os 72 anteriores (2 adaptados à nova forma do sorteio) e 6 da rev. 1.2: L sem o mínimo do catálogo, W sem o máximo, aposentadoria sem saturação, saturação antes dos fatores, capacidade que ignora o catálogo recebido e ganho que passa do limite.
+- Variantes de ambiguidade: 6/6 passam.
+- Sem modelo: 592 failed com mensagem clara, 24 passed.
+- `pyflakes` sem achados; 624 casos coletados.
+
+Dois erros da própria suíte foram corrigidos antes do commit:
+- O oráculo passou a importar `copy`, que não estava na lista do teste de independência.
+- O primeiro desenho do teste de regulamento movia `*.pressao_alta_vel` em um só componente, o que desfaz a coincidência das duas leituras da A-04.
+
+### Achados da saturação (§0: "reportar"), P-CCD-08
+
+Os dois são verificáveis por cálculo, ficam fora do §7 e não foram corrigidos pela suíte.
+
+1. **Fadiga acumulada acima de 100.** No pior caso da D20 (chuva ×1,2, agressividade 5 ×1,3), supondo dia 1 = TL1 + TL2 (70 min), quali de 15 min no dia 2 e corrida de 90 min no dia 3, com 50% de recuperação entre dias, a fadiga no fim da corrida fica assim:
+
+   | Resistência física | Fadiga por minuto | Fadiga no fim da corrida |
+   |---|---|---|
+   | 0 | 0,975 | 112,1 |
+   | 20 | — | 103,2 |
+   | 26 | — | 100,5 |
+   | 30 | — | 98,7 |
+   | 50 | — | 89,7 |
+
+   Com entradas válidas, a regra passa de 100 quando a resistência física é ≤ 26. A saturação corta o valor, mas o §0 pede que o caso seja reportado. A distribuição das sessões pelos dias do evento é suposição minha: o §3.4 só dá os minutos de cada sessão.
+2. **Índices de aerodinâmica acima de 100 depois de várias mudanças de regulamento.** A nota do catálogo diz que os atributos "indice" vão de 0 a 100, mas o `max` ×1,03 a cada mudança (anos 6, 11, 16, …) passa de 100:
+   - Gold (max 90): na 4ª mudança, temporada 21 (101,3);
+   - Silver (85): na 6ª mudança, temporada 31;
+   - Bronze (80): na 8ª mudança, temporada 41.
+
+   A saturação do §0 usa o [min, max] do catálogo vigente, não 0–100; a especificação não diz qual dos dois prevalece.
+
+**Revisão complementar desta rodada:** o zip do CCGS continua indisponível. Fiz a revisão nos eixos de `code-review`, só nos trechos alterados.

@@ -100,7 +100,7 @@ def test_funcoes_puras_sem_estado_global(contrato):
 # ------------------------------------------------------- independência
 
 MODULOS_SUITE = ("oraculo.py", "convencoes.py", "auxiliares.py", "invariantes.py")
-IMPORTS_PERMITIDOS = {"__future__", "math", "decimal", "numbers", "statistics", "unicodedata", "numpy",
+IMPORTS_PERMITIDOS = {"__future__", "copy", "math", "decimal", "numbers", "statistics", "unicodedata", "numpy",
                       "csv", "hashlib", "pathlib", "collections", "itertools", "dataclasses"}
 
 

@@ -90,8 +90,9 @@ def test_opening_attributes_estrutura(contrato, catalogo, amostras, cat):
 @pytest.mark.decisao("D10")
 @pytest.mark.parametrize("cat", ["B", "S", "G"])
 def test_opening_attributes_faixas_por_atributo(catalogo, amostras, cat):
-    """+: [0,92·ref, min(1,04·ref, ponto médio ref–max)]; −: [max(0,96·ref, ponto
-    médio min–ref), 1,08·ref]. 100% dos valores."""
+    """Rev. 1.2: "+" em [L, U] = [max(min, 0,92·ref), min(ponto médio ref–max, 1,04·ref)];
+    "−" em [B, W] = [max(min, ponto médio min–ref, 0,96·ref), min(max, 1,08·ref)].
+    100% dos valores (folga só de arredondamento)."""
     erros = []
     for i, equipe in enumerate(amostras[cat]):
         for comp, attr, v, spec in _atributos_catalogo(equipe, catalogo, cat):
@@ -100,6 +101,62 @@ def test_opening_attributes_faixas_por_atributo(catalogo, amostras, cat):
             if not (lo - tol <= v <= hi + tol):
                 erros.append(f"equipe {i} {comp}.{attr}={v} fora de [{lo:.4g},{hi:.4g}]")
     assert not erros, "\n".join(erros[:20])
+
+
+@pytest.mark.decisao("D10", "D26")
+@pytest.mark.parametrize("cat", ["B", "S", "G"])
+def test_opening_attributes_dentro_do_catalogo_sem_folga(catalogo, amostras, cat):
+    """Rev. 1.2 (§4.1 e saturação geral do §0): todo atributo de peça em
+    [min, max] do catálogo da categoria, sem tolerância (critério A da D26)."""
+    erros = []
+    for i, equipe in enumerate(amostras[cat]):
+        for comp, attr, v, spec in _atributos_catalogo(equipe, catalogo, cat):
+            fx = spec["faixas"][cat]
+            if not fx["min"] <= v <= fx["max"]:
+                erros.append(f"equipe {i} {comp}.{attr}={v} fora de [{fx['min']}, {fx['max']}]")
+    assert not erros, "\n".join(erros[:20])
+
+
+# Atributos em que o limite do catálogo corta a faixa 0,92–1,04·ref (rev. 1.2).
+FRONTEIRAS_CATALOGO = [
+    ("B", "cambio", "eficiencia_transmissao", 90.0, 94.5),
+    ("S", "cambio", "eficiencia_transmissao", 92.0, 95.75),
+    ("G", "cambio", "eficiencia_transmissao", 94.0, 97.0),
+    ("G", "motor", "rpm_max", 12000.0, 13500.0),
+]
+
+
+@pytest.mark.decisao("D10", "INFRA")
+@pytest.mark.parametrize("cat,comp,attr,L,U", FRONTEIRAS_CATALOGO)
+def test_faixa_abertura_oraculo_fronteiras_rev12(catalogo, cat, comp, attr, L, U):
+    """Valores de L e U calculados à mão (ex.: B 90/93/96: 0,92·93 = 85,56 < 90 → L = 90;
+    ponto médio 94,5 < 1,04·93 = 96,72 → U = 94,5). Na rev. 1.0 L seria 85,56."""
+    s = catalogo["componentes"][comp][attr]
+    assert o.faixa_abertura(s["faixas"][cat], s["sentido"]) == pytest.approx((L, U))
+
+
+@pytest.mark.decisao("INFRA", "D10")
+def test_faixa_abertura_contem_ref_e_fica_no_catalogo(catalogo):
+    """Por construção L ≤ ref ≤ U e B ≤ ref ≤ W, dentro de [min, max] (§4.1)."""
+    for comp, attrs in catalogo["componentes"].items():
+        for attr, s in attrs.items():
+            for cat, fx in s["faixas"].items():
+                lo, hi = o.faixa_abertura(fx, s["sentido"])
+                assert fx["min"] <= lo <= fx["ref"] <= hi <= fx["max"], (comp, attr, cat, lo, hi)
+
+
+@pytest.mark.decisao("D10", "D26")
+@pytest.mark.parametrize("cat,comp,attr,L,U", FRONTEIRAS_CATALOGO)
+def test_opening_attributes_fronteira_do_catalogo(amostras, cat, comp, attr, L, U):
+    """Fronteiras da rev. 1.2 nos atributos em que o catálogo corta a faixa: aqui
+    L = min do catálogo, então nenhum valor pode ficar abaixo, sem folga (na rev.
+    1.0 cerca de metade dos sorteios brutos de eficiencia_transmissao ficaria
+    abaixo do mínimo). Do lado de U vale a folga de arredondamento do teste de
+    faixas (a precisão natural da unidade não é fixada)."""
+    vs = [float(e[comp][attr]) for e in amostras[cat] if comp in e]
+    assert len(vs) == len(amostras[cat]), f"{comp} ausente em alguma equipe"
+    assert min(vs) >= L, f"mínimo {min(vs)} < L={L}"
+    assert max(vs) <= U + TOL_FISICO_REL * U, f"máximo {max(vs)} > U={U}"
 
 
 @pytest.mark.decisao("D10")

@@ -102,6 +102,27 @@ def test_test_margin_sequencia_converge_ao_piso(contrato):
 
 # ----------------------------------------------------------------- D23
 
+@pytest.mark.decisao("D30", "D26")
+@pytest.mark.parametrize("sentido", ["+", "-"])
+def test_project_gain_nunca_ultrapassa_o_limite(contrato, sentido):
+    """Saturação geral (§0 rev. 1.2): com entradas válidas (Q ≤ 1, pontos ≤ 100,
+    F ≤ 1) o ganho não leva o atributo além do limite regulamentar."""
+    f = contrato("project_gain")
+    for Q in (0.0, 0.5, 1.0):
+        for pts in (0, 50, 100):
+            for F in (0.25, 1.0):
+                lim, atual = (80.0, 79.0) if sentido == "+" else (20.0, 21.0)
+                d = abs(float(f(Q, pts, lim, atual, sentido, F=F)))
+                assert d <= abs(lim - atual) + 1e-12, (Q, pts, F, d)
+
+
+@pytest.mark.decisao("D23", "D26")
+def test_knowledge_after_regulation_em_0_100(contrato):
+    f = contrato("knowledge_after_regulation")
+    for K in [x / 2 for x in range(0, 201)]:
+        assert 0.0 <= float(f(K)) <= 100.0, K
+
+
 @pytest.mark.decisao("D23")
 @pytest.mark.parametrize("K,esperado", [(0, 0), (20, 20), (30, 30), (31, 30.85), (40, 38.5), (70, 64.0),
                                         (100, 89.5)])

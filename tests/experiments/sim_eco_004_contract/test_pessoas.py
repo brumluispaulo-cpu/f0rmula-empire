@@ -3,6 +3,7 @@ aposentadoria e fadiga."""
 
 from __future__ import annotations
 
+import numpy as np
 import pytest
 
 import oraculo as o
@@ -180,11 +181,59 @@ def test_retirement_prob_piloto_titular(contrato, idade, p):
                                                (STATUS_TITULAR, True, 37), (STATUS_RESERVA, True, 40),
                                                (STATUS_SEM_CONTRATO, True, 43)])
 def test_retirement_prob_piloto_multiplicadores(contrato, status, top5, idade):
-    """×1,3 reserva/sem contrato; ×0,8 top 5; min(0,85) antes dos multiplicadores
-    (casos escolhidos com p ≤ 1; acima de 1 é a ambiguidade A-06)."""
+    """×1,3 reserva/sem contrato; ×0,8 top 5; min(0,85) antes dos multiplicadores."""
     esperado = o.prob_aposentadoria_piloto(idade, status, top5)
-    assert esperado <= 1
     real(contrato("retirement_prob")(KIND_PILOTO, idade, status, top5), esperado, f"{status}/{top5}/{idade}")
+
+
+@pytest.mark.decisao("D17")
+@pytest.mark.parametrize("status,top5,idade,p", [
+    (STATUS_RESERVA, False, 41, 0.7 * 1.3),        # 0,91: abaixo do teto
+    (STATUS_RESERVA, False, 42, 1.0),              # 0,8 × 1,3 = 1,04 → 1
+    (STATUS_SEM_CONTRATO, False, 42, 1.0),
+    (STATUS_RESERVA, False, 43, 1.0),              # 0,85 × 1,3 = 1,105 → 1
+    (STATUS_SEM_CONTRATO, False, 60, 1.0),
+    (STATUS_RESERVA, True, 42, 0.8 * 1.3 * 0.8),   # 0,832: o top 5 traz de volta para baixo de 1
+    (STATUS_RESERVA, True, 43, 0.85 * 1.3 * 0.8),  # 0,884: o teto de 0,85 vale para a base
+    (STATUS_TITULAR, False, 43, 0.85),
+])
+def test_retirement_prob_piloto_satura_em_1_rev12(contrato, status, top5, idade, p):
+    """Rev. 1.2 (D17): p = min(1; min(0,85; 0,10·(idade−34)) × 1,3 × 0,8). Fronteira
+    da saturação para reserva/sem contrato entre 41 (0,91) e 42 anos (1,04 → 1)."""
+    assert o.prob_aposentadoria_piloto(idade, status, top5) == pytest.approx(p)
+    real(contrato("retirement_prob")(KIND_PILOTO, idade, status, top5), p, f"{status}/{top5}/{idade}",
+         abs_=1e-12)
+
+
+@pytest.mark.decisao("D17", "D26")
+def test_retirement_prob_sempre_em_0_1(contrato):
+    """Saturação geral (§0 rev. 1.2): toda probabilidade em [0, 1], para todas as
+    combinações válidas de idade, status e top 5."""
+    f = contrato("retirement_prob")
+    fora = []
+    for idade in range(16, 81):
+        for status in (STATUS_TITULAR, STATUS_RESERVA, STATUS_SEM_CONTRATO, STATUS_CONTRATO_VIGENTE):
+            for top5 in (False, True):
+                for kind in (KIND_PILOTO, KIND_FUNCIONARIO):
+                    v = float(f(kind, idade, status, top5))
+                    if not 0.0 <= v <= 1.0:
+                        fora.append((kind, idade, status, top5, v))
+    assert not fora, fora[:10]
+
+
+@pytest.mark.decisao("D15", "D26")
+def test_market_value_em_0_100(contrato):
+    """Saturação geral (§0 rev. 1.2): com atributos e potencial em [0, 100], o valor
+    de mercado (média ponderada + bônus de juventude) fica em [0, 100]."""
+    from conftest import gerador
+    rng = gerador(1717)
+    f = contrato("market_value")
+    for funcao in ATRIBUTOS_FUNCAO:
+        for _ in range(60):
+            attrs = {a: float(np.round(rng.uniform(0, 100), 1)) for a in ATRIBUTOS_FUNCAO[funcao]}
+            for idade, pot in ((18, 100.0), (18, 0.0), (23, 100.0), (30, 50.0)):
+                v = float(f(funcao, attrs, idade, pot))
+                assert 0.0 <= v <= 100.0, (funcao, idade, pot, v)
 
 
 @pytest.mark.decisao("D17")

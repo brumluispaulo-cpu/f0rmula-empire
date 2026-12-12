@@ -193,6 +193,76 @@ def test_capability_scores_renormaliza_componentes_ausentes(contrato, catalogo, 
     _comparar(contrato("capability_scores")(carro, catalogo, cat), esperado, f"{cat} sem {ausentes}")
 
 
+@pytest.mark.decisao("D31", "D26")
+@pytest.mark.parametrize("cat", ["B", "S", "G"])
+def test_capability_scores_em_0_100(contrato, catalogo, cat):
+    """Saturação geral (§0 rev. 1.2): carros com todos os atributos dentro de
+    [min, max] do catálogo dão capacidades em [0, 100] (40 carros sorteados,
+    semente 4101, mais os dois extremos)."""
+    from conftest import gerador
+    rng = gerador(4101)
+    f = contrato("capability_scores")
+    carros = [_carro(catalogo, cat, 0.0), _carro(catalogo, cat, 1.0)]
+    for _ in range(40):
+        carro = _carro(catalogo, cat, 0.5)
+        for c in carro:
+            for a in carro[c]:
+                fx = catalogo["componentes"][c][a]["faixas"][cat]
+                carro[c][a] = float(rng.uniform(fx["min"], fx["max"]))
+        carros.append(carro)
+    for carro in carros:
+        r = f(carro, catalogo, cat)
+        assert all(-1e-9 <= float(r[k]) <= 100 + 1e-9 for k in CAPACIDADES), r
+
+
+# ---------------------------------------------- regulamento (§4.2 rev. 1.2)
+
+@pytest.mark.decisao("D30", "D31")
+@pytest.mark.parametrize("cat", ["B", "S", "G"])
+def test_regulamento_move_so_o_limite_de_desempenho(contrato, catalogo, cat):
+    """Rev. 1.2: no catálogo pós-regulamento, "+" tem max ×1,03 e "−" min ×0,97;
+    o outro limite não muda. Consequências testadas pelo modelo:
+    - valor no limite antigo de desempenho deixa de valer posição 1 (espaço reaberto);
+    - valor no limite de pior desempenho continua com posição 0 (nada fica inválido);
+    - a nota usa o catálogo recebido como argumento."""
+    alvos = o.ATRIBUTOS_REGULAMENTO_EXEMPLO
+    novo = o.catalogo_pos_regulamento(catalogo, alvos, cat)
+    for comp, attr in alvos:
+        s0, s1 = catalogo["componentes"][comp][attr], novo["componentes"][comp][attr]
+        f0, f1 = s0["faixas"][cat], s1["faixas"][cat]
+        if s0["sentido"] == "+":
+            assert f1["min"] == f0["min"] and f1["max"] == pytest.approx(f0["max"] * 1.03)
+        else:
+            assert f1["max"] == f0["max"] and f1["min"] == pytest.approx(f0["min"] * 0.97)
+    melhor = _carro(catalogo, cat, 1.0)   # tudo no limite antigo de desempenho
+    pior = _carro(catalogo, cat, 0.0)     # tudo no limite de pior desempenho
+    f = contrato("capability_scores")
+    for carro, ctx in ((melhor, "melhor"), (pior, "pior")):
+        _comparar(f(carro, novo, cat), o.notas_capacidade(carro, novo, cat), f"{cat} pós-regulamento {ctx}")
+    antes, depois = f(melhor, catalogo, cat), f(melhor, novo, cat)
+    assert depois["potencia_velocidade"] < antes["potencia_velocidade"] == pytest.approx(100.0)
+    assert depois["aerodinamica"] < antes["aerodinamica"] == pytest.approx(100.0)
+    assert f(pior, novo, cat)["potencia_velocidade"] == pytest.approx(0.0, abs=1e-9)
+
+
+@pytest.mark.decisao("D30")
+@pytest.mark.parametrize("comp,attr", [("motor", "potencia"), ("asa_traseira", "arrasto")])
+def test_regulamento_reabre_espaco_de_desenvolvimento(contrato, catalogo, comp, attr):
+    """Peça no limite antigo de desempenho: ganho 0 antes do regulamento e
+    Q·p/100·F·(3% do limite) depois, medido até o novo limite."""
+    s = catalogo["componentes"][comp][attr]
+    fx = s["faixas"]["G"]
+    novo = o.catalogo_pos_regulamento(catalogo, [(comp, attr)], "G")["componentes"][comp][attr]["faixas"]["G"]
+    sentido = s["sentido"]
+    atual, lim_antigo, lim_novo = ((fx["max"], fx["max"], novo["max"]) if sentido == "+"
+                                   else (fx["min"], fx["min"], novo["min"]))
+    f = contrato("project_gain")
+    real(abs(float(f(0.8, 50, lim_antigo, atual, sentido))), 0.0, "sem espaço antes", abs_=1e-12)
+    real(abs(float(f(0.8, 50, lim_novo, atual, sentido))), 0.8 * 0.5 * 0.25 * abs(lim_novo - atual),
+         "espaço reaberto")
+    assert abs(lim_novo - atual) == pytest.approx(0.03 * abs(lim_antigo))
+
+
 # ------------------------------------------------------------- D27 insolvência
 
 @pytest.mark.decisao("D27")

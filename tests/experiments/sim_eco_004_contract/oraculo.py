@@ -1,13 +1,14 @@
 """SIM-ECO-004 — oráculo independente da suíte de contrato (FEM-CCD).
 
-Escrito só a partir de ESPECIFICACAO.md rev. 1.1 e ECO-003-DECISOES.md
-(commit cef5b2c; rev. 1.0 em 07a04bc). Calcula os valores esperados sem importar o modelo sob
+Escrito só a partir de ESPECIFICACAO.md rev. 1.2 e ECO-003-DECISOES.md
+(commit 4c3ef05; rev. 1.1 em cef5b2c; rev. 1.0 em 07a04bc). Calcula os valores esperados sem importar o modelo sob
 teste (verificado por test_independencia.py). Dinheiro em centavos inteiros,
 com aritmética Decimal e arredondamento bancário único (§0, D21).
 """
 
 from __future__ import annotations
 
+import copy
 import math
 from decimal import ROUND_HALF_EVEN, Decimal
 
@@ -157,11 +158,12 @@ def componentes_da_categoria(catalogo: dict, categoria: str) -> list[str]:
 # ---------------------------------------------- atributos de abertura (D10)
 
 def faixa_abertura(faixa: dict, sentido: str) -> tuple[float, float]:
-    """Intervalo admissível de um atributo de abertura (§4.1)."""
+    """Intervalo de sorteio de um atributo de abertura (§4.1 rev. 1.2), em ordem
+    numérica: "+" → (L, U); "−" → (B, W)."""
     mn, ref, mx = faixa["min"], faixa["ref"], faixa["max"]
     if sentido == "+":
-        return ref * 0.92, min(ref * 1.04, ref + (mx - ref) / 2)
-    return max(ref * 0.96, ref - (ref - mn) / 2), ref * 1.08
+        return max(mn, 0.92 * ref), min(ref + (mx - ref) / 2, 1.04 * ref)
+    return max(mn, ref - (ref - mn) / 2, 0.96 * ref), min(mx, 1.08 * ref)
 
 
 def desvio_desempenho(valor: float, ref: float, sentido: str) -> float:
@@ -248,7 +250,7 @@ def prob_aposentadoria_piloto(idade: int, status: str, top5: bool) -> float:
         p *= 1.3
     if top5:
         p *= 0.8
-    return p
+    return min(1.0, p)  # rev. 1.2: a probabilidade final satura em 100%
 
 
 def prob_aposentadoria_funcionario(idade: int) -> float:
@@ -364,6 +366,31 @@ def fase_insolvencia(dias: int) -> str:
 def delta_volta(C: float, P: float, A: float, Est: float, X: float, fadiga: float) -> float:
     return (0.015 * (50 - C) / 100 + 0.0075 * (50 - P) / 100 + 0.003 * (50 - A) / 100
             + 0.003 * (50 - Est) / 100 + 0.0015 * (50 - X) / 100 + fadiga)
+
+
+# Exemplo para os testes: termos sem "*" e, no "*.arrasto", todos os componentes
+# que têm o atributo (faixas iguais), para que as leituras da A-04 coincidam.
+ATRIBUTOS_REGULAMENTO_EXEMPLO = (("motor", "potencia"), ("assoalho", "efeito_solo"),
+                                 ("assoalho", "eficiencia_difusor"),
+                                 ("asa_dianteira", "arrasto"), ("asa_traseira", "arrasto"),
+                                 ("assoalho", "arrasto"), ("sidepods", "arrasto"), ("cobertura", "arrasto"))
+
+
+def catalogo_pos_regulamento(catalogo: dict, alvos, categoria: str) -> dict:
+    """Cópia do catálogo após a mudança de regulamento (§4.2 rev. 1.2): nos
+    atributos `alvos`, só o limite de desempenho se move (max ×1,03 em "+",
+    min ×0,97 em "−"); o outro limite e o ref ficam iguais. O conjunto exato de
+    atributos de "potência e aerodinâmica" não é fixado pelo §4.2 (A-11); os
+    testes passam a lista explicitamente."""
+    novo = copy.deepcopy(catalogo)
+    for comp, attr in alvos:
+        s = novo["componentes"][comp][attr]
+        fx = s["faixas"][categoria]
+        if s["sentido"] == "+":
+            fx["max"] = fx["max"] * 1.03
+        else:
+            fx["min"] = fx["min"] * 0.97
+    return novo
 
 
 def posicao(valor: float, faixa: dict, sentido: str) -> float:
