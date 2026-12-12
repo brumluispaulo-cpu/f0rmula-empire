@@ -1,7 +1,7 @@
 """SIM-ECO-004 — oráculo independente da suíte de contrato (FEM-CCD).
 
-Escrito só a partir de ESPECIFICACAO.md rev. 1.3 e ECO-003-DECISOES.md
-(commit a5d7c6a; rev. 1.2 em 4c3ef05; rev. 1.1 em cef5b2c; rev. 1.0 em
+Escrito só a partir de ESPECIFICACAO.md rev. 1.4 e ECO-003-DECISOES.md
+(commit 63f8857; rev. 1.3 em a5d7c6a; rev. 1.2 em 4c3ef05; rev. 1.1 em cef5b2c; rev. 1.0 em
 07a04bc). Onde a rev. 1.3 (§11) prevalece sobre trechos anteriores, a regra
 aplicada é a do §11. Calcula os valores esperados sem importar o modelo sob
 teste (verificado por test_independencia.py). Dinheiro em centavos inteiros,
@@ -462,3 +462,122 @@ def notas_capacidade(carro: dict, catalogo: dict, categoria: str) -> dict[str, f
         # Sem nenhum termo presente a nota não é definida pelo §5.1 (A-09).
         notas[cap] = 100 * soma / soma_w if soma_w else None
     return notas
+
+
+# ================================================== §12 (rev. 1.4): funções novas
+
+# 12.1 Salários de referência de funcionários (USD/mês, temporada 1), em centavos.
+SALARIO_FUNCIONARIO = {
+    "engenheiro_projeto": (4_000, 10_000, 25_000),
+    "tecnico": (2_500, 6_000, 12_000),
+    "mecanico": (2_500, 6_000, 12_000),
+    "engenheiro_corrida": (5_000, 12_000, 30_000),
+    "administrativo": (2_000, 4_000, 8_000),
+    "comercial": (3_000, 7_000, 15_000),
+    "desenvolvimento": (3_000, 8_000, 18_000),
+}
+
+
+def salario_funcionario(funcao: str, valor: float, t: int = 1) -> int:
+    """§3.3 + 12.1: 0→70% do inicial, 30→inicial, 60→intermediário, 90+→especialista,
+    linear; × I(t), arredondado uma vez (Decimal)."""
+    ini, inter, esp = (Decimal(x) * 100 for x in SALARIO_FUNCIONARIO[funcao])
+    pts = ((Decimal(0), ini * Decimal("0.7")), (Decimal(30), ini), (Decimal(60), inter), (Decimal(90), esp))
+    x = Decimal(str(valor))
+    if x >= 90:
+        y = esp
+    else:
+        y = pts[0][1]
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            if x0 <= x <= x1:
+                y = y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+                break
+    return arred(y * fator_inflacao(t))
+
+
+# D08 / opening_balance
+PAGAMENTO_DIA1_ESTREANTE = 140 * MI // 100   # Bronze 1,4 mi (D08)
+INSTALACOES_MINIMAS = {"B": 1, "S": 3, "G": 5}
+BASICAS = ("sede", "fabrica", "garagem", "almoxarifado")   # C-15 (as 4 básicas do §1)
+
+
+def saldo_abertura_aceitos(categoria: str, idade: int, t: int) -> tuple[set[int], int]:
+    """({cash aceitos}, day1_payment). Idade 0 paga 1,4 mi × I(t) no dia 1, já
+    descontado do caixa de abertura (as duas leituras da A-01 continuam)."""
+    dia1 = corrigido(PAGAMENTO_DIA1_ESTREANTE, t) if eh_estreante_bronze(categoria, idade) else 0
+    return {c - dia1 for c in caixa_abertura_aceitos(categoria, idade, t)}, dia1
+
+
+# D18 / initial_staff_counts (§3.2 e §12.2)
+def quadro_inicial(niveis: dict) -> dict[str, int]:
+    nv = lambda k: int(niveis.get(k, 0))  # noqa: E731
+    sede = 4 * nv("sede")
+    comercial = -(-sede // 2)
+    centros = sum(int(v) for k, v in niveis.items() if k.startswith("centro_"))
+    return {
+        "comercial": comercial, "administrativo": sede - comercial,
+        "tecnico": 3 * nv("fabrica"), "mecanico": 6 * nv("garagem"),
+        "desenvolvimento": min(8, 2 * nv("treinamento")),
+        "engenheiro_projeto": max(2, 3 * centros),   # arred(0,6·5·Σ) = 3·Σ, sempre inteiro
+        "engenheiro_corrida": 2, "piloto": 3,
+    }
+
+
+# D14 / market_top_up: ceil(0,20·e) exato = ceil(e/5), em inteiros.
+def reposicao_mercado(empregados: int, livres: int) -> int:
+    return max(0, -(-int(empregados) // 5) - int(livres))
+
+
+# D19 / academy_transfer_fee: arred(1,5 × pago), meio para o par.
+def taxa_transferencia_academia(pago: int) -> int:
+    return arred(Decimal(pago) * Decimal("1.5"))
+
+
+# D22 / sponsor_gp_payment
+def pagamento_gp(cotas: list[int], gp: int, larg1: bool, larg2: bool, base: int) -> int:
+    """GP `gp` com numeração a partir de `base` (0 ou 1: ambiguidade A-14)."""
+    i = 2 * (gp - base)
+    return (cotas[i] if larg1 else 0) + (cotas[i + 1] if larg2 else 0)
+
+
+# D28 / profile_change
+def mudanca_perfil(perfil: str, crise: int, rico: int, u: float) -> str:
+    if crise >= 2 and u < 0.30:
+        return "conservadora"
+    if rico >= 2 and u < 0.30:
+        return "inovadora" if u < 0.15 else "agressiva"
+    return perfil
+
+
+# D23/L10 / regulated_limits
+def limites_regulados(entrada: dict, categoria: str, n: int, afetado: bool) -> tuple[float, float]:
+    fx = entrada["faixas"][categoria]
+    mn, mx = fx["min"], fx["max"]
+    if not afetado or n == 0:
+        return mn, mx
+    indice = entrada.get("unidade") == "indice"
+    if entrada["sentido"] == "+":
+        mx = mx * 1.03 ** n
+        mx = min(100.0, mx) if indice else mx
+    else:
+        mn = mn * 0.97 ** n
+        mn = max(0.0, mn) if indice else mn
+    return mn, mx
+
+
+# D20 / fatigue_after_event
+def fadiga_evento(minutos: list, resistencia: float, clima: str, agressividade: int,
+                  saturar_por_dia: bool = True) -> float:
+    """Acumula por dia, recupera 50% entre dias, satura em 100 (SAT-07). Saturar
+    ao fim de cada dia ou só no fim do evento é a ambiguidade A-15; as duas
+    leituras coincidem quando nenhum dia antes do último passa de 100."""
+    r = fadiga_minuto(resistencia, clima, agressividade)
+    f = 0.0
+    for i, m in enumerate(minutos):
+        if i:
+            f *= 0.5
+        f += m * r
+        if saturar_por_dia:
+            f = min(100.0, f)
+    return min(100.0, f)
+

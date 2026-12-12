@@ -38,6 +38,14 @@ ARGUMENTOS = {
     "insolvency_phase": ["days"], "payment_order": ["obligations"],
     "capability_scores": ["car", "catalog", "category"],
     "lap_delta": ["C", "P", "A", "Est", "X", "fatigue_pen"],
+    "opening_balance": ["category", "age", "facility_levels", "season"],
+    "initial_staff_counts": ["category", "facility_levels"],
+    "market_top_up": ["employed", "free"],
+    "academy_transfer_fee": ["paid_fees_cents"],
+    "sponsor_gp_payment": ["slots", "gp_index", "started_car1", "started_car2"],
+    "profile_change": ["profile", "crisis_streak", "rich_streak", "u"],
+    "regulated_limits": ["entry", "category", "n_changes", "affected"],
+    "fatigue_after_event": ["minutes_by_day", "resistance", "weather", "aggression"],
 }
 assert set(ARGUMENTOS) == set(FUNCOES_CONTRATO)
 
@@ -92,6 +100,13 @@ def test_funcoes_puras_sem_estado_global(contrato):
     for nome, args in casos:
         f = contrato(nome)
         assert f(*args) == f(*args), nome
+    entrada = {"unidade": "indice", "sentido": "+", "faixas": {"G": {"min": 30, "ref": 60, "max": 90}}}
+    copia = {"unidade": "indice", "sentido": "+", "faixas": {"G": {"min": 30, "ref": 60, "max": 90}}}
+    contrato("regulated_limits")(entrada, "G", 3, True)
+    assert entrada == copia, "regulated_limits mutou a entrada do catálogo"
+    empregados, livres = {"tecnico": 9}, {"tecnico": 1}
+    contrato("market_top_up")(empregados, livres)
+    assert (empregados, livres) == ({"tecnico": 9}, {"tecnico": 1}), "market_top_up mutou a entrada"
     original = [{"tipo": "multa", "valor": 500, "vencimento": 3}, {"tipo": "salario", "valor": 900, "vencimento": 7}]
     obrig = [dict(x) for x in original]
     contrato("payment_order")(obrig)

@@ -137,10 +137,19 @@ FUNCOES_CONTRATO = {
     "payment_order": ("D27",),
     "capability_scores": ("D31",),
     "lap_delta": ("D31",),
+    # §12.2 (rev. 1.4)
+    "opening_balance": ("D05", "D01", "D07", "D08"),
+    "initial_staff_counts": ("D18",),
+    "market_top_up": ("D14",),
+    "academy_transfer_fee": ("D19",),
+    "sponsor_gp_payment": ("D22",),
+    "profile_change": ("D28",),
+    "regulated_limits": ("D23", "D30"),
+    "fatigue_after_event": ("D20",),
 }
 
 DECISOES = tuple(f"D{n:02d}" for n in range(1, 34))
 
-# Decisões sem função no §7: a suíte não consegue testá-las contra o modelo.
-# Registradas como pendência P-CCD-01 no README (D26-A exige teste para D01–D25).
-DECISOES_SEM_FUNCAO_NO_CONTRATO = ("D08", "D14", "D18", "D19")
+# Decisões sem função no §7. Até a rev. 1.3: D08, D14, D18 e D19 (P-CCD-01);
+# o §12 da rev. 1.4 deu função a todas.
+DECISOES_SEM_FUNCAO_NO_CONTRATO: tuple[str, ...] = ()

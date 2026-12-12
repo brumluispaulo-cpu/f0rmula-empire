@@ -1,6 +1,6 @@
 # SIM-ECO-004-TESTES — relatório de entrega (FEM-CCD, Fase 1)
 
-**Data:** 12/12/2026 (atualizado para a rev. 1.1, §7, para a rev. 1.2, §8, e para a rev. 1.3, §9) · **Autorização:** criador, 11/12/2026 20:55 · **Status:** [E] experimento, sem efeito normativo de produção.
+**Data:** 12/12/2026 (atualizado para a rev. 1.1, §7, para a rev. 1.2, §8, para a rev. 1.3, §9, e para a rev. 1.4, §10) · **Autorização:** criador, 11/12/2026 20:55 · **Status:** [E] experimento, sem efeito normativo de produção.
 **Branch:** `exp/sim-eco-004-ccd-testes`, a partir da `main` `1cff3aa8c739a1915582a625268d15b18a5e3f9a`.
 **Escopo:** só `tests/experiments/sim_eco_004_contract/` e uma linha no "Registro de uso" de `docs/REFERENCIAS-EXTERNAS.md` (exigida pelo `COMANDOS.md`). Sem merge, main, produção, CI, APK ou permissões. Simulador não implementado.
 
@@ -186,4 +186,42 @@ Resolvidos pela rev. 1.3: A-02, A-11, P-CCD-05 e os dois achados da P-CCD-08 (fa
 O dublê da rev. 1.2 usava nomes de instalação inventados (`centro_motor`, `simulador`), e o teste novo da L15 os pegou: é o tipo de divergência de convenção que a L15 fecha.
 
 **Revisão complementar desta rodada:** o zip do CCGS continua indisponível. Fiz a revisão nos eixos de `code-review`, só nos trechos alterados. Achado e corrigido: o gerador de obrigações de `test_payment_order` usava `rng.choice(np.arange(1, 10**8), ...)`, que materializa o intervalo inteiro (793 MB de pico medidos) para sortear 25 valores; troquei por `rng.choice(10**8 - 1, ...) + 1` (30 MB), sem mudar a propriedade testada.
+
+## 10. Atualização para a especificação rev. 1.4 (12/12/2026)
+
+**Fontes:** branch `docs/coord-eco-003-decisoes`, commit `63f88574923304d14a6ae8b22d2ea4c50fe22c68`. O diff para `a5d7c6a` toca só `ESPECIFICACAO.md` (cabeçalho e o novo §12, sem alterar regras) e `COMANDOS.md` (hash e número da revisão). Os quatro SHA-256 conferem com o `COMANDOS.md`: `ESPECIFICACAO.md` `eeb233f017acd6ed1a79cef7994803fd8307358ebc18926e3e345bc5172e4f3a` (mudou); `ECO-003-DECISOES.md` `1a5c3e61…f282`, `catalogo-atributos.json` `d10ae935…e014` e `catalogo-pistas.json` `55b4200f…1a06` inalterados.
+
+O coordenador aprovou o PR até `59bcfab` (rev. 1.2). Esta rodada parte de `a23bed7`, que já trazia a rev. 1.3 (§11) descrita no §9 deste relatório; os pontos da §11 listados no comando (DIV-01..04, SAT-01..11, L01..L15, contrato com `admin_bonus`, `reserve_or_free`, `dry`/`wet`, 48 cotas, enumerações da L15) já estavam testados lá e não mudaram.
+
+**O que mudou na suíte (arquivo novo `test_funcoes_rev14.py`):**
+
+| §12 | Testes |
+|---|---|
+| 12.1 tabela salarial | `salary_reference` dos 7 funcionários em valores absolutos (centavos/mês) nos valores de mercado 0, 15, 30, 37, 45, 60, 75, 90 e 100, e com I(t) em t = 2 e 15 |
+| `opening_balance` (D08, com D01/D05/D07) | Estreante Bronze: `day1_payment` = 1,4 mi × I(t), já descontado de `cash` (as duas leituras da A-01 continuam), patrimônio = pagamento do dia 1, sem dívida nem estoque; idade ≥ 1: nada pago, `cash` = abertura; patrimônio monotônico nos níveis e corrigido por I(t). Os custos por nível não estão na especificação, então só a monotonia é testada |
+| `initial_staff_counts` (D18) | 4 quadros completos; desenvolvimento 2/NV com máximo 8 (fronteira 4 → 8, 5 → 8); engenheiros max(2, 3·Σ centros) (0 → 2, 1 → 3); túnel, supercomputador e almoxarifado fora da soma |
+| `market_top_up` (D14) | Fronteiras nos múltiplos de 5 (5 → 1, 6 → 2, 10 → 2, 11 → 3) e nos livres que já bastam (20 com 3 → 1, com 4 → 0); 8 funções simultâneas |
+| `academy_transfer_fee` (D19) | 150%, com os meios centavos indo para o par (1 → 2, 3 → 4, 5 → 8, 7 → 10) |
+| `sponsor_gp_payment` (D22) | Cotas distintas revelam o índice usado: só os carros que largaram recebem, numeração consistente nos 24 GPs (A-14: a partir de 0 ou de 1); temporada completa = soma das 48 cotas; sem largar = 0 |
+| `profile_change` (D28) | Fronteiras da sequência (1/2), de u (0,15 e 0,30) e da precedência da crise, para os 6 perfis |
+| `regulated_limits` (D23/L10) | Todos os atributos da L10 contra o oráculo, n = 0..10, nas 3 categorias; saturação dos índices na 3ª/4ª (G), 5ª/6ª (S) e 7ª/8ª (B) mudança; atributo não índice sem teto; `affected = False` e n = 0 sem efeito |
+| `fatigue_after_event` (D20/SAT-07) | Caso do achado da P-CCD-08 (112,1 → 100), 98,7 abaixo do teto, recuperação de 50% entre dias, faixa [0, 100] em toda a grade; saturação num dia intermediário aceita as duas leituras (A-15) |
+| Cobertura | `DECISOES_SEM_FUNCAO_NO_CONTRATO` ficou vazio; os 4 XFAIL de D08, D14, D18 e D19 saíram e o teste de cobertura passou a exigir teste contra o modelo para as 33 decisões |
+
+Resolvidos pela rev. 1.4: P-CCD-01 (exceto a proporção estatística de especiais da D14, que segue em P-CCD-09), P-CCD-06, P-CCD-07 e P-CCD-08. Novas: A-14, A-15 e a convenção C-15 (as "4 básicas" do §1 = sede, fábrica, garagem, almoxarifado).
+
+**Execuções (Python 3.12.3, numpy 2.5.5, pytest 9.2.0), 957 casos coletados:**
+
+| Execução | Resultado |
+|---|---|
+| Dublê da rev. 1.3 contra a suíte nova | 253 falhas, todas nas 8 funções novas e na tabela 12.1 |
+| Dublê atualizado para a rev. 1.4 (fora do repositório, SHA-256 `b19f96ca…cff8`) | 953 passaram, 4 pulados (dados), **nenhum XFAIL** |
+| Sem modelo | 928 falharam com a mensagem de modelo ausente, 25 passaram, 4 pulados |
+| Mutantes | 120/120 detectados (31 novos para o §12; 2 retirados por serem equivalentes, ver abaixo) |
+| Variantes com a outra leitura de ambiguidades | 8/8 passam (A-01, A-03, A-07, A-12, A-13, A-14, A-15, `numpy.int64`) |
+| pyflakes | limpo |
+
+**Erro meu encontrado pelos mutantes:** eu tinha posto em `test_market_top_up` um comentário dizendo que `0,2·15` em float daria 3,0000000000000004, e um mutante com `math.ceil(0.2 * e)` para provar isso. O mutante sobreviveu: `0.2*15` dá exatamente 3.0 e `ceil(0,2·e)` coincide com `ceil(e/5)` para todo e de 0 a 2000 (verificado). O comentário saiu e o mutante foi retirado como equivalente, junto com "pagamento do dia 1 para idade 0 em qualquer categoria", também equivalente porque só a Bronze tem idade 0 (D02/D11).
+
+**Revisão complementar desta rodada:** o zip do CCGS continua indisponível. Fiz a revisão nos eixos de `code-review`, só nos trechos alterados; o único achado foi o comentário falso acima.
 
