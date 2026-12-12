@@ -23,7 +23,7 @@ class Diagnostic(unittest.TestCase):
 
     def test_reserve_matches_essential_orders(self):
         t = self.t
-        base = t.policy[0] * (t.wage + t.maintenance) + 2 * t.gp_cost
+        base = t.policy[0] * (t.wage + t.maintenance) + t.forecast(0,0)
         before = t.cash
         service(t, 0, DAYS[0])
         self.assertGreater(before, t.cash)

@@ -249,7 +249,7 @@ class Contract(unittest.TestCase):
         t.begin(1)
         car = t.cars[0]
         old = deepcopy(car.units["motor"].d)
-        finish(t, "motor", (0, ["potencia", "torque"], 0.7, "normal", 0.1, True))
+        finish(t, "motor", (0, ["potencia", "torque"], 0.7, "normal", 0.1, True, 0.45, ()))
         self.assertEqual(old, car.units["motor"].d)
         car.orders["motor"] = Unit(t, "motor", t.versions["motor"], 6, "fabrica")
         car.install(5)

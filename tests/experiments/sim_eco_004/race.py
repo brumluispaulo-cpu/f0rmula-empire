@@ -202,7 +202,9 @@ def event(group, gp, track, weather, day, nextday):
         old = t.starts
         if t.observer:
             t.observer.before(t, drivers, gp)
-        if t.spend(t.logistics, item="logistica"):
+        if any(complete(t, car) for car in t.cars[: len(drivers)]) and t.spend(
+            t.logistics, item="logistica"
+        ):
             t.audit["viagens"] += 1
             for seat, p in enumerate(drivers[:2]):
                 car = t.cars[seat]
@@ -228,6 +230,8 @@ def event(group, gp, track, weather, day, nextday):
         if t.due:
             t.settle(day)
         if gp < 23:
+            t.commitment = t.forecast(day + 1, MONTHS[gp] + 1)
+            t.reserve = t.commitment + t.policy[0] * (t.wage + t.maintenance)
             service(t, day, nextday)
     results.sort()
     finish = sorted(
@@ -249,8 +253,8 @@ def event(group, gp, track, weather, day, nextday):
         if j < 3:
             t.reputation(0.5 if not j else 0.2)
             t.audit["D_piloto"] += m.pct(p.salary, (30, 20, 10)[j])
-            t.invoice("salario", m.pct(p.salary, (30, 20, 10)[j]), day)
+            t.invoice("salario", m.pct(p.salary, (30, 20, 10)[j]), day, creditor=p)
     if results:
         _, _, _, _, t, p, _ = results[0]
         t.audit["D_piloto"] += m.pct(p.salary, 10)
-        t.invoice("salario", m.pct(p.salary, 10), day)
+        t.invoice("salario", m.pct(p.salary, 10), day, creditor=p)

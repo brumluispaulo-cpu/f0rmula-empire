@@ -545,3 +545,17 @@ def fatigue_after_event(minutes_by_day, resistance, weather, aggression):
     for day in minutes_by_day:
         fatigue = clip(0.5 * fatigue + day * rate)
     return fatigue
+
+
+def conservative_exit(original_profile, calm_streak, u):
+    return original_profile if calm_streak >= 2 and u < 0.30 else "conservadora"
+
+
+def committed_reserve(state, day):
+    """Fluxos em centavos por dia de vencimento, inclusive hoje."""
+    return sum(amount for date, amount in state if day <= date < 365)
+
+
+def fine_schedule(amount):
+    share = amount // 6
+    return [share] * 5 + [amount - 5 * share]

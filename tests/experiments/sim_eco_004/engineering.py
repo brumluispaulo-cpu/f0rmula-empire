@@ -73,18 +73,25 @@ def regulation(cat, cycle):
 
 
 class Unit:
-    def __init__(self, t, c, version, ready, source):
+    def __init__(self, t, c, version, ready, source, seat=0):
         self.c = c
         self.ready = ready
         self.source = source
         self.d = version.copy()
+        key = (seat, c)
+        if key not in t.unit_rng:
+            t.unit_rng[key] = stream(
+                t.seed, t.year, 30 + PARTS.index(c), 2 * t.id + seat
+            )
         precision = t.skill[2]["precisao"]
         for a, data in t.catalog["componentes"][c].items():
             f = data["faixas"][t.c]
             if data["unidade"] != "indice":
                 self.d[a] = m.clip(
                     version[a]
-                    * (1 + t.engine.uniform(-0.03, 0.03) * (1 - precision / 100)),
+                    * (
+                        1 + t.unit_rng[key].uniform(-0.03, 0.03) * (1 - precision / 100)
+                    ),
                     f["min"],
                     f["max"],
                 )
@@ -139,27 +146,30 @@ class Car:
 
 
 def opening(t):
+    t.unit_rng = {}
     t.engine = stream(t.seed, t.year, 10, t.id)
     t.catalog = regulation(t.c, (t.year - 1) // 5)
     t.jobs = {}
     t.factory = []
     t.test_count = 0
+    t.sc_until = 0
     if t.year == 1 or t.switched:
         t.versions = m.opening_attributes(t.c, t.engine)
         t.estimates = t.versions.copy()
         t.valid = set()
         t.setup = {}
-        for car in t.cars:
+        for car in sorted(t.cars, key=lambda x: x.uid):
             car.orders.clear()
             car.units.clear()
             car.changed = True
             if t.year == 1:
-                for c, v in t.versions.items():
+                for c in sorted(t.versions, key=PARTS.index):
+                    v = t.versions[c]
                     if c not in m.missing_components(t.c):
-                        car.units[c] = Unit(t, c, v, 0, "abertura")
+                        car.units[c] = Unit(t, c, v, 0, "abertura", car.uid % 2)
     if t.year > 1 and t.year % 5 == 1:
         t.valid.clear()
-        for car in t.cars:
+        for car in sorted(t.cars, key=lambda x: x.uid):
             car.units.clear()
             car.orders.clear()
             car.changed = True
@@ -169,7 +179,7 @@ def opening(t):
     for c, d in t.versions.items():
         for a in d:
             t.knowledge.setdefault((c, a), [40 if t.year == 1 else 20, 0, 0])
-    for car in t.cars:
+    for car in sorted(t.cars, key=lambda x: x.uid):
         car.audit = t.audit
         car.block.clear()
         car.rng = stream(t.seed, t.year, 11, car.uid)
@@ -194,7 +204,7 @@ def xp(t, c, attrs, amount):
 
 
 def finish(t, c, task):
-    _day, prior, quality, mod, margin, review = task
+    _day, prior, quality, mod, margin, review, mixture, engineers = task
     base = t.versions[c]
     r = t.engine
     attrs = t.catalog["componentes"][c]
@@ -203,6 +213,7 @@ def finish(t, c, task):
 
     def version():
         v = base.copy()
+        observed = base.copy()
         score = 0
         draw = r.random()
         for a, data in attrs.items():
@@ -212,13 +223,16 @@ def finish(t, c, task):
             up = data["sentido"] == "+"
             if a in prior:
                 q = m.project_quality(
-                    quality, 0.45, t.knowledge[c, a][0] / 100, mod, draw
+                    quality, mixture, t.knowledge[c, a][0] / 100, mod, draw
                 )
                 gain = m.project_gain(
                     q, 100 / len(prior), hi if up else lo, v[a], data["sentido"]
                 )
                 v[a] = m.clip(v[a] + (gain if up else -gain), lo, hi)
-                estimate = base[a] + (v[a] - base[a]) * (1 + r.uniform(-margin, margin))
+                estimate = v[a] * (1 + r.uniform(-0.4, 0.4))
+                if margin < 0.4:
+                    estimate = v[a] * (1 + r.uniform(-margin, margin))
+                observed[a] = m.clip(estimate, lo, hi)
                 score += (estimate - base[a]) * (1 if up else -1) / (hi - lo)
             else:
                 if a not in deviations:
@@ -234,7 +248,7 @@ def finish(t, c, task):
             if a not in deviations:
                 deviations[a] = r.uniform(-2, 1)
             v[a] = m.clip(v[a] + deviations[a])
-        return score, v
+        return score, v, observed
 
     best = version()
     if review:
@@ -242,14 +256,7 @@ def finish(t, c, task):
         if alternate[0] > best[0]:
             best = alternate
     t.versions[c] = best[1]
-    t.estimates[c] = base.copy()
-    for a in prior:
-        f = attrs[a]["faixas"][t.c]
-        t.estimates[c][a] = m.clip(
-            base[a] + (best[1][a] - base[a]) * (1 + r.uniform(-margin, margin)),
-            f["min"],
-            f["max"],
-        )
+    t.estimates[c] = best[2]
     t.valid.add(c)
     xp(
         t,
@@ -268,10 +275,25 @@ def finish(t, c, task):
         )
 
 
+def capacity(level):
+    return (0, 1, 1, 1, 3, 3, 3, 4, 4, 4, 5)[level]
+
+
+def material(t, units, budget):
+    # Lote de desenvolvimento. Estoque contratado médio e mercado avulso.
+    for price, q in [(40000, 85), (25000, 65), (15000, 45), (8000, 20)]:
+        for used in range(min(t.materials, units) + 1):
+            value = t.cost(price * (units - used))
+            if value <= budget:
+                return value, ((units - used) * q + used * 45) / (100 * units), used
+
+
 def develop(t, day):
-    if t.due or t.jobs or not t.staff[0]:
+    if t.due or t.recovery or not t.staff[0]:
         return
     budget = min(t.budget[0], t.available())
+    if not t.optional(t.cost(48000)):
+        return
     if budget < t.cost(48000) or day > 320:
         return
     current = t.estimates
@@ -282,7 +304,12 @@ def develop(t, day):
     choices = []
     for c, d in t.catalog["componentes"].items():
         area, dev, _, days, *_ = DATA[c]
-        if not t.f[m.FAC[7 + area]]:
+        level = t.f[m.FAC[7 + area]]
+        if (
+            not level
+            or c in t.jobs
+            or sum(DATA[k][0] == area for k in t.jobs) >= capacity(level)
+        ):
             continue
         weights = {}
         for key, w in t.catalog["capacidades"].items():
@@ -300,14 +327,18 @@ def develop(t, day):
             choices.append((sum(weights[a] for a in prior) / dev, c, prior))
     if not choices:
         return
+    busy = {uid for job in t.jobs.values() for uid in job[-1]}
+    free = [p for p in t.staff[0] if p.uid not in busy]
+    if not free:
+        return
     _, c, prior = (
         max(choices) if t.profile != 6 else choices[t.engine.integers(len(choices))]
     )
     area, dev, _, days, *_ = DATA[c]
     j = 1 if t.profile != 6 else int(t.engine.integers(3))
     cost = t.cost(dev * (1000, 3300, 9200)[t.i] * (0.8, 1, 1.5)[j])
-    n = min(5, len(t.staff[0]))
-    staff = sorted(t.staff[0], key=lambda p: p.a[ATTR[0][area]], reverse=True)[:n]
+    n = min(5, len(free))
+    staff = sorted(free, key=lambda p: p.a[ATTR[0][area]], reverse=True)[:n]
     s = {a: sum(p.a[a] for p in staff) / n for a in ATTR[0]}
     duration = (
         days
@@ -316,8 +347,16 @@ def develop(t, day):
         * (1 - (0, 0.12, 0.2, 0.26, 0.3)[n - 1])
         * (1 - 0.003 * (s["produtividade"] - 50))
     )
-    if cost > budget or not t.spend(cost, item="projetos"):
+    units = DATA[c][5] + t.i * (2 if c in ("motor", "chassi") else 1)
+    mix = material(t, units, min(budget, t.cash - t.reserve - 1) - cost)
+    if not mix:
         return
+    price, mixture, used = mix
+    if not t.optional(cost + price) or not t.spend(cost, item="projetos"):
+        return
+    assert t.spend(price, item="materiais")
+    t.materials -= used
+    t.audit["mix_" + str(round(mixture * 100))] += 1
     quality = (0.7 * s[ATTR[0][area]] + 0.3 * s["inovacao"]) / 100
     margin = 0.4
     review = False
@@ -326,15 +365,22 @@ def develop(t, day):
     if (
         level
         and t.test_count < min(7 * level, (50, 60, 70)[t.i])
-        and cost + fee <= budget
+        and day >= t.sc_until
+        and cost + price + fee <= budget
+        and t.optional(fee)
         and t.spend(fee, item="testes")
     ):
         before = current[c].copy()
         margin = m.test_margin(0.4, s["precisao"], level, "sc")
         assert before == current[c]
         duration += 3
+        t.sc_until = day + duration
         t.test_count += 1
-        if cost * 1.2 + fee <= budget and t.spend(m.pct(cost, 20), item="projetos"):
+        if (
+            cost * 1.2 + price + fee <= budget
+            and t.optional(m.pct(cost, 20))
+            and t.spend(m.pct(cost, 20), item="projetos")
+        ):
             review = True
             duration += (duration - 3) * 0.25
     t.jobs[c] = (
@@ -344,7 +390,14 @@ def develop(t, day):
         ("rapido", "normal", "prolongado")[j],
         margin,
         review,
+        mixture,
+        tuple(p.uid for p in staff),
     )
+    t.audit["pico"] = max(t.audit["pico"], len(t.jobs))
+    t.budget[0] -= (
+        cost + price + (fee if margin < 0.4 else 0) + (m.pct(cost, 20) if review else 0)
+    )
+    develop(t, day)
 
 
 def service(t, day, next_gp, quote=False):
@@ -354,7 +407,7 @@ def service(t, day, next_gp, quote=False):
             if job[0] <= day:
                 finish(t, c, t.jobs.pop(c))
         t.factory = [x for x in t.factory if x > day]
-        for car in t.cars:
+        for car in sorted(t.cars, key=lambda x: x.uid):
             car.install(day)
     slots = sum(x > day for x in t.factory)
     materials = t.materials
@@ -362,9 +415,10 @@ def service(t, day, next_gp, quote=False):
     level = t.f["fabrica"]
     capacity = 1 if level <= 3 else 3 if level <= 6 else 4 if level <= 9 else 5
     for mandatory in [True] if quote else [True, False]:
-        for car in t.cars:
+        for car in sorted(t.cars, key=lambda x: x.uid):
             tech = t.skill[2]
-            for c, v in t.versions.items():
+            for c in sorted(t.versions, key=PARTS.index):
+                v = t.versions[c]
                 u = car.units.get(c)
                 if (
                     c in car.orders
@@ -372,7 +426,7 @@ def service(t, day, next_gp, quote=False):
                     or mandatory != (not u or u.hp <= 0)
                 ):
                     continue
-                if not mandatory and t.delay >= 30:
+                if not mandatory and (t.delay >= 30 or t.recovery):
                     continue
 
                 _, _, fab, _, days, mat, _, hours = DATA[c]
@@ -401,8 +455,10 @@ def service(t, day, next_gp, quote=False):
                     and u.hp + (100 - u.hp) * (0.15 + 0.0005 * tech["reparo"]) >= 30
                 ):
                     ready = day + max(1, days * (1, 1.1, 1.2)[t.i] / 2) + assembly
-                    if ready <= next_gp and t.spend(
-                        t.cost((fab + mat) / 4), item="reparos"
+                    if (
+                        ready <= next_gp
+                        and t.optional(t.cost((fab + mat) / 4))
+                        and t.spend(t.cost((fab + mat) / 4), item="reparos")
                     ):
                         u.hp += (100 - u.hp) * (0.15 + 0.0005 * tech["reparo"])
                         u.repairs += 1
@@ -439,6 +495,8 @@ def service(t, day, next_gp, quote=False):
                     materials -= stock
                     slots += int(own)
                     continue
+                if not mandatory and not t.optional(price):
+                    continue
                 if not t.spend(price, item="fabricacao" if own else "externa"):
                     car.block[c] = "caixa" if t.cash < price else "teto"
                     continue
@@ -465,5 +523,7 @@ def service(t, day, next_gp, quote=False):
                         complexidade=50,
                         condicao=100,
                     )
-                car.orders[c] = Unit(t, c, v, ready, "fabrica" if own else "externo")
+                car.orders[c] = Unit(
+                    t, c, v, ready, "fabrica" if own else "externo", car.uid % 2
+                )
     return reserved

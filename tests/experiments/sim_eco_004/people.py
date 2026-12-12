@@ -204,6 +204,7 @@ class Market:
 
     def bids(self, teams, month):
         # Propostas simultâneas no primeiro turno do mês. Resposta no turno seguinte.
+        teams = sorted(teams, key=lambda t: t.id)
         offers = defaultdict(list)
         owners = {}
         for t in teams:
@@ -216,6 +217,8 @@ class Market:
             salary, years = t.policy[-2:]
             if (
                 not t.due
+                and not t.recovery
+                and t.optional(t.cost(15000))
                 and len(t.school) < min(4, t.f["treinamento"])
                 and t.budget[3] >= t.cost(15000)
                 and self.juniors
@@ -257,6 +260,8 @@ class Market:
                 choices = [
                     p for p in choices if month or p.school is None or p.school is t
                 ]
+                t.audit["observados"] += len(set(choices))
+                t.audit["universo"] += len(pool)
                 if not choices:
                     continue
                 error = max(1, 5 * (1 - t.skill[6]["observacao"] / 100))
@@ -293,6 +298,7 @@ class Market:
         return offers, owners
 
     def resolve(self, teams, month, offers, owners):
+        teams = sorted(teams, key=lambda t: t.id)
         for p, options in sorted(offers.items(), key=lambda x: x[0].uid):
             score, bid, _, _, tid, years, reserve, worst = max(options)
             t = teams[tid]
@@ -317,7 +323,7 @@ class Market:
             if not m.accepts(score, current):
                 continue
             group = t.staff[role]
-            if t.due and (worst or (group and role != 7)):
+            if (t.due or t.recovery) and (worst or (group and role != 7)):
                 continue
             if worst and worst not in group:
                 continue
@@ -353,6 +359,7 @@ class Market:
                 round(bid * (remaining - 3) / remaining),
                 t.month_day + 3,
                 role < 4,
+                creditor=p,
             )
             p.salary = bid
             p.left = years

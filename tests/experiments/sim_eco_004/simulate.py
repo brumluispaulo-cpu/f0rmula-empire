@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import model as m
-from engineering import Car, develop, opening, service
+from engineering import DATA, Car, develop, opening, service
 from people import POLICY, Market, stats, stream
 from race import DAYS, FIRST, MONTHS, event
 
@@ -31,6 +31,7 @@ def worth(f):
 
 def allocation(policy, cash, reserve, planning, noise):
     free = max(0, round(cash * (1 + noise * 0.15 * (1 - planning / 100))) - reserve)
+    free = min(free, max(0, cash - reserve))
     return [free * q // 100 for q in policy[1:6]]
 
 
@@ -50,6 +51,12 @@ def initial(seed):
             yield c, age, profiles.pop(0), ranks.pop() if age else 12
 
 
+def recovery_outcome(cash, required, eligible):
+    if cash < required:
+        return "fim"
+    return "rebaixamento" if eligible else "recuperacao"
+
+
 class Team:
     def __init__(self, seed, arm, uid, c, age, profile, rank):
         self.observer = None
@@ -65,6 +72,12 @@ class Team:
         for name in m.FAC[:4]:
             self.f[name] += 1 + 2 * m.index(c)
         self.profile = 6 if arm == 3 and profile == 5 else profile
+        self.fines = []
+        self.original = None
+        self.calm = 0
+        self.recovery = False
+        self.commitment = 0
+        self.reserve = 0
         self.materials = 0
         self.rep = 10
         self.access = 0
@@ -104,6 +117,16 @@ class Team:
         self.inflow += amount
         self.audit[item] += amount
 
+    def optional(self, amount):
+        if (
+            self.id == 0
+            and self.cash >= amount
+            and self.cash - amount < self.commitment
+        ):
+            self.audit["proxy_alertas"] += 1
+            self.audit["proxy_valor"] += amount
+        return not self.recovery and self.cash - amount > self.reserve
+
     def spend(self, amount, inside=True, item=None):
         assert amount >= 0
         if amount > self.cash or (inside and amount > self.available()):
@@ -119,14 +142,19 @@ class Team:
     def available(self):
         return min(self.cash, self.cap - self.spent - self.protected)
 
-    def invoice(self, kind, amount, day, inside=False):
+    def invoice(self, kind, amount, day, inside=False, creditor=None):
         if not amount:
             return
         if inside:
             assert self.spent + amount <= self.cap
             self.spent += amount
         self.due.append(
-            dict(tipo=kind, valor=amount, vencimento=(self.year - 1) * 365 + day)
+            dict(
+                credor=creditor,
+                tipo=kind,
+                valor=amount,
+                vencimento=(self.year - 1) * 365 + day,
+            )
         )
 
     def borrow(self, amount, n):
@@ -166,7 +194,7 @@ class Team:
         if self.delay >= 120:
             self.insolvent = True
             if self.id == 0 and not self.career:
-                self.career = "fim" if self.c == "B" else "rebaixamento/fim"
+                self.career = "fim" if self.c == "B" else "pendente"
             basic = {
                 k: min(self.f[k], 1 + 2 * self.i) if k in m.FAC[:4] else 0
                 for k in self.f
@@ -258,6 +286,8 @@ class Team:
 
     def begin(self, y):
         self.year = y
+        if self.career == "rebaixamento":
+            self.career = False
         self.set_cat()
         self.audit = Counter()
         self.audit["atraso_inicial"] = sum(o["valor"] for o in self.due)
@@ -304,12 +334,88 @@ class Team:
         # Fornecedor anual, material médio para um lote de duas peças por carro.
         self.protected = 12 * self.inside + 24 * self.gp_cost
         lot = max(0, 4 * (2 + self.i) - self.materials)
-        if not self.due and self.spend(self.cost(15000 * lot), item="materiais"):
-            self.materials += lot
         opening(self)
+        self.maintenance = self.cost(
+            sum(v * MAINT[k] * 1000 for k, v in self.f.items())
+        )
+        self.commitment = self.forecast(0, 0) + service(self, 0, DAYS[0], quote=True)
+        self.reserve = self.commitment + self.policy[0] * (self.wage + self.maintenance)
+        if (
+            not self.due
+            and self.optional(self.cost(15000 * lot))
+            and self.spend(self.cost(15000 * lot), item="materiais")
+        ):
+            self.materials += lot
         self.switched = False
 
-    def plan(self, mo):
+    def pay_fine(self, day):
+        amount = self.fines.pop(0)
+        self.audit["D_multas"] += amount
+        self.invoice("multa", amount, day)
+
+    def forecast(self, day, first_month, lower=False):
+        i = self.i - int(lower)
+        cat = "BSG"[i]
+        year = self.year + int(lower)
+        mult = (1, 3, 8)[i]
+        gp = (
+            self.gp_cost
+            if not lower
+            else sum(
+                cost(v * mult, year) * n * 2
+                for v, n in zip((2950, 2800, 2385, 2800, 2950), (2, 2, 3, 4, 4))
+            )
+            + cost((25e6, 75e6)[i] * (0.065, 0.08375)[i] / 24, year)
+        )
+        parts = 0
+        for c, v in self.versions.items():
+            if cat == "B" and c in ("ers", "turbo"):
+                continue
+            _, _, fab, _, _, mat, life, _ = DATA[c]
+            units = mat + i * (2 if c in ("motor", "chassi") else 1)
+            price = cost(fab * 1000 * mult + units * 15000, year)
+            parts += 990 * price / m.theoretical_life(life, v["durabilidade"], cat)
+        flows = [(d, gp + round(parts)) for d in DAYS]
+        maintenance = cost(sum(v * MAINT[k] * 1000 for k, v in self.f.items()), year)
+        for j in range(first_month, 12):
+            flows.append(
+                (
+                    FIRST[j],
+                    self.wage
+                    + maintenance
+                    + sum(l[2] for l in self.loans if l[1] > j - first_month),
+                )
+            )
+        flows.append((day, sum(self.fines) + sum(o["valor"] for o in self.due)))
+        return m.committed_reserve(flows, day)
+
+    def prevent(self):
+        need = min(
+            self.commitment - self.cash,
+            m.pct(self.guarantee, 30) - sum(l[0] for l in self.loans),
+        )
+        if need <= 0:
+            return
+        room = (
+            (
+                self.guarantee
+                + sum(self.slots)
+                + self.cost((3500000, 8100000, 16000000)[self.i])
+            )
+            // 12
+            - self.wage
+            - self.maintenance
+            - sum(l[2] for l in self.loans)
+            - max(self.fines, default=0)
+        )
+        for n in (12, 24, 36):
+            payment = round(need * 0.01 / (1 - 1.01 ** (-n)))
+            if payment <= room:
+                self.borrow(need, n)
+                self.audit["preventivo_" + str(n)] += need
+                return
+
+    def plan(self, mo, paid=False):
         day = FIRST[mo]
         if self.work and self.work[0] <= day:
             self.f[self.work[1]] += 1
@@ -319,13 +425,13 @@ class Team:
         )
         nxt = next((x for x in DAYS if x >= day), 365)
         self.required = service(self, day, nxt, quote=True)
-        self.reserve = (
-            self.required
-            + self.policy[0] * (self.wage + self.maintenance)
-            + 2 * self.gp_cost
-        )
         if self.profile == 6:
             self.policy = POLICY[int(self.ai.integers(6))]
+        self.commitment = self.forecast(day, mo + int(paid)) + self.required
+        if paid and self.commitment > self.cash:
+            self.prevent()
+            self.commitment = self.forecast(day, mo + 1) + self.required
+        self.reserve = self.commitment + self.policy[0] * (self.wage + self.maintenance)
         args = (
             self.policy,
             self.cash,
@@ -360,8 +466,11 @@ class Team:
 
         for role, value in zip(m.ROLES, self.pay):
             self.audit["D_" + role] += value
-        self.invoice("salario", self.inside, day, True)
-        self.invoice("salario", sum(self.pay[4:]), day)
+        for role, group in enumerate(self.staff):
+            for person in group:
+                self.invoice("salario", person.salary, day, role < 4, person)
+        if self.fines and mo >= 1:
+            self.pay_fine(day)
         for p in self.school:
             self.audit["D_academia"] += self.cost(15000)
             self.invoice("fornecedor", self.cost(15000), day)
@@ -379,9 +488,10 @@ class Team:
         self.loans = [l for l in self.loans if l[1]]
         self.settle(day)
         if self.delay >= 30 and any(o["tipo"] == "salario" for o in self.due):
-            for role, group in enumerate(self.staff[:7]):
+            affected = {id(o["credor"]) for o in self.due if o["tipo"] == "salario"}
+            for role, group in enumerate(self.staff):
                 for p in group[:]:
-                    if self.market_rng.random() < 0.2:
+                    if id(p) in affected and self.market_rng.random() < 0.2:
                         group.remove(p)
                         p.left = 0
                         market.free[role].append(p)
@@ -389,21 +499,26 @@ class Team:
         self.protected = (11 - mo) * self.inside + sum(x >= mo for x in MONTHS) * (
             self.fuel * 12 // 10
         )
-        self.plan(mo)
+        self.plan(mo, True)
         count = MONTHS.count(mo)
         if count:
             base = (25, 75, 200)[self.i] * 1e6 * (0.05, 0.075, 0.10)[self.i] / 24
             self.mark = 0
-            for level in range(0 if self.delay >= 30 else 4, -1, -1):
+            for level in range(0 if self.delay >= 30 or self.recovery else 4, -1, -1):
                 price = self.cost(base * (1 + level * 0.5)) * count
                 if (
-                    self.cash - price >= self.required
+                    (
+                        self.optional(price)
+                        if level
+                        else self.cash - price >= self.required
+                    )
                     and (price <= self.budget[4] or self.delay >= 30)
                     and self.spend(price, False, "marketing")
                 ):
+                    self.audit["marketing_pago"] += count
                     self.mark = level
                     break
-        if not self.due and not self.work:
+        if not self.due and not self.work and not self.recovery:
             options = []
             for k, n in self.f.items():
                 if n >= (5 if k == "almoxarifado" else 10) or (
@@ -411,7 +526,7 @@ class Team:
                 ):
                     continue
                 price = self.cost(BUILD[k] * 1000 * INCREMENT[n])
-                if price <= self.budget[1] and self.cash - price >= self.reserve:
+                if price <= self.budget[1] and self.optional(price):
                     options.append(
                         (
                             n + self.ai.random()
@@ -445,14 +560,14 @@ class Team:
         if adj >= 0:
             self.receive(adj, "R_bonus_investidor")
         else:
-            self.audit["D_multas"] += -adj
-            self.invoice("multa", -adj, 364)
+            self.fines = m.fine_schedule(-adj)
+            self.pay_fine(364)
         self.reputation(4 if pos < self.target else 2 if pos == self.target else -3)
         if pos == 1:
             self.reputation(5)
             for p in self.staff[7]:
                 self.audit["D_piloto"] += p.salary
-                self.invoice("salario", p.salary, 364)
+                self.invoice("salario", p.salary, 364, creditor=p)
         self.settle(364)
         self.ever_failed |= self.insolvent
         self.ever_crisis |= self.crisis
@@ -536,6 +651,18 @@ def world(seed, arm, years=100, observer=None):
         raise RuntimeError("Verificadores precisam de assert habilitado")
     if seed not in (530001, 530002) or arm not in range(4) or not 1 <= years <= 100:
         raise ValueError("Somente piloto")
+
+    def eligible(t, i):
+        return (
+            not t.switched
+            and t.access >= 50
+            and not t.due
+            and not t.recovery
+            and min(t.f[k] for k in m.FAC[:4]) >= 3 + 2 * i
+            and t.cash - t.reserve - sum(l[0] for l in t.loans)
+            >= t.cost((5, 15)[i] * 1e6)
+        )
+
     teams = [Team(seed, arm, j, *data) for j, data in enumerate(initial(seed))]
     for t in teams:
         t.observer = observer
@@ -597,8 +724,20 @@ def world(seed, arm, years=100, observer=None):
             for pos, t in enumerate(group, 1):
                 if champion in t.staff[7]:
                     t.audit["D_piloto"] += champion.salary * 2
-                    t.invoice("salario", champion.salary * 2, 364)
+                    t.invoice("salario", champion.salary * 2, 364, creditor=champion)
                 t.close(pos)
+        player = teams[0]
+        forced = None
+        if player.career in ("pendente", "recuperacao"):
+            lower = player.i - 1
+            player.career = recovery_outcome(
+                player.cash,
+                player.forecast(0, 0, True),
+                any(eligible(t, lower) for t in groups[lower][:3]),
+            )
+            player.recovery = player.career == "recuperacao"
+            if player.career != "fim":
+                forced = lower
         market.close(teams, y)
         for t in teams:
             if observer:
@@ -606,14 +745,25 @@ def world(seed, arm, years=100, observer=None):
             yield t.record(market)
             rich = t.cash > t.normal / 2
             profiles = m.PROFILES + ["ineficiente"]
-            t.profile = profiles.index(
-                m.profile_change(
-                    profiles[t.profile],
-                    int(t.bad) + int(t.crisis) if t.crisis else 0,
-                    int(t.rich) + int(rich) if rich else 0,
-                    t.ai.random(),
+            previous = t.profile
+            t.calm = 0 if t.crisis else t.calm + 1
+            if t.original is not None:
+                t.profile = profiles.index(
+                    m.conservative_exit(t.original, t.calm, t.ai.random())
                 )
-            )
+                if t.profile != 1:
+                    t.original = None
+            else:
+                t.profile = profiles.index(
+                    m.profile_change(
+                        profiles[t.profile],
+                        int(t.bad) + int(t.crisis) if t.crisis else 0,
+                        int(t.rich) + int(rich) if rich else 0,
+                        t.ai.random(),
+                    )
+                )
+            if previous != 1 and t.profile == 1:
+                t.original = profiles[previous]
             t.rich = rich
             t.bad = t.crisis
             t.age += 1
@@ -623,12 +773,7 @@ def world(seed, arm, years=100, observer=None):
             valid = [
                 t
                 for t in groups[i][:3]
-                if not t.switched
-                and t.access >= 50
-                and not t.due
-                and min(t.f[k] for k in m.FAC[:4]) >= 3 + 2 * i
-                and t.cash - t.reserve - sum(l[0] for l in t.loans)
-                >= t.cost((5, 15)[i] * 1e6)
+                if eligible(t, i) and not (t is player and forced is not None)
             ]
             if valid:
                 up = min(valid, key=lambda t: (-t.access, t.rank, -t.points, t.id))
@@ -636,6 +781,8 @@ def world(seed, arm, years=100, observer=None):
                     (t for t in groups[i + 1] if not t.switched),
                     key=lambda t: (bool(t.due), t.rank),
                 )
+                if forced == i:
+                    down = player
                 up.reputation(5)
                 down.reputation(-5)
                 up.move("SG"[i])
