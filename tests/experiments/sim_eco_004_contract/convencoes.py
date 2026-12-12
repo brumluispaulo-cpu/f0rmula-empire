@@ -1,6 +1,6 @@
 """SIM-ECO-004 — convenções de interface assumidas pela suíte de contrato.
 
-O §7 da ESPECIFICACAO.md (rev. 1.0) fixa nomes, assinaturas e retornos, mas não
+O §7 da ESPECIFICACAO.md (rev. 1.1; §7 inalterado desde a rev. 1.0) fixa nomes, assinaturas e retornos, mas não
 fixa a codificação de alguns argumentos (nomes de funções de pessoal, níveis de
 agressividade, clima etc.). Cada escolha abaixo tem um identificador C-NN,
 listado no README, para conferência do coordenador. A suíte não escolhe regra

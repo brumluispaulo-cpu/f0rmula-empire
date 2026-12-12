@@ -21,7 +21,7 @@ sys.path.insert(0, str(AQUI))
 
 from convencoes import DECISOES  # noqa: E402
 
-# Hashes congelados (COMANDOS.md, base bf114c9; conferidos em 07a04bc).
+# Hashes congelados dos catálogos (COMANDOS.md rev. 1.1, conferidos em cef5b2c; iguais aos da rev. 1.0).
 SHA256_CATALOGOS = {
     "catalogo-atributos.json": "d10ae9352de1dcc25470c93b9fc3681debfd426c1787de618d1ca54e0642e014",
     "catalogo-pistas.json": "55b4200fe7c95cfaf4fd9e1cdba8934828397afe5fccdac9098c229a6baa1a06",

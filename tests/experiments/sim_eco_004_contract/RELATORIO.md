@@ -1,6 +1,6 @@
 # SIM-ECO-004-TESTES — relatório de entrega (FEM-CCD, Fase 1)
 
-**Data:** 12/12/2026 · **Autorização:** criador, 11/12/2026 20:55 · **Status:** [E] experimento, sem efeito normativo de produção.
+**Data:** 12/12/2026 (atualizado para a rev. 1.1, §7) · **Autorização:** criador, 11/12/2026 20:55 · **Status:** [E] experimento, sem efeito normativo de produção.
 **Branch:** `exp/sim-eco-004-ccd-testes`, a partir da `main` `1cff3aa8c739a1915582a625268d15b18a5e3f9a`.
 **Escopo:** só `tests/experiments/sim_eco_004_contract/` e uma linha no "Registro de uso" de `docs/REFERENCIAS-EXTERNAS.md` (exigida pelo `COMANDOS.md`). Sem merge, main, produção, CI, APK ou permissões. Simulador não implementado.
 
@@ -67,3 +67,26 @@ Achados e tratamento:
 - `salary_reference` de funcionários testada pela forma (razões, linearidade, patamar), pois os valores inicial/intermediário/especialista do GDD não estão na especificação; pilotos também com valores absolutos (leitura em centavos por mês).
 - `facility_increments`: sem nomes de instalação no §7, não há teste dos pesos de grupo por perfil; testam-se soma = idade, teto e determinismo.
 - Zip CCGS indisponível (§5).
+
+## 7. Atualização para a especificação rev. 1.1 (12/12/2026)
+
+Base: `docs/coord-eco-003-decisoes` @ `cef5b2c64b6bcc99319b32eb6db3bb716902dcfe`. SHA-256 obtidos, todos iguais aos do `COMANDOS.md` rev. 1.1:
+
+| Arquivo | SHA-256 |
+|---|---|
+| `ESPECIFICACAO.md` | `bab2c9bd36de8f30696663887895f0466277c2071d7fe087da0050b5865f8909` |
+| `catalogo-atributos.json` | `d10ae9352de1dcc25470c93b9fc3681debfd426c1787de618d1ca54e0642e014` (inalterado) |
+| `catalogo-pistas.json` | `55b4200fe7c95cfaf4fd9e1cdba8934828397afe5fccdac9098c229a6baa1a06` (inalterado) |
+| `ECO-003-DECISOES.md` | `54208956e089d00d263d15fc2274cd393c5ec0f7b1c93d19f2f5092c9a4c9b5e` |
+
+`git diff 07a04bc cef5b2c` altera só `COMANDOS.md`, `ESPECIFICACAO.md` (§2.4, §4.2, §6 e cabeçalho) e as linhas D22 e D28 do registro. A tabela do §7 não mudou.
+
+| Mudança | Efeito na suíte |
+|---|---|
+| D25: túnel r × 1,5 sem o limite de 0,75; piso ±5% mantido | Oráculo corrigido. `test_test_margin_limites` passou a esperar o piso (r = 0,90 → 0,04 → 0,05). Novo `test_test_margin_tunel_sem_teto_rev11` (3 casos, dois em que o teto antigo daria outro valor). O mutante com a regra antiga (teto 0,75) é detectado |
+| D22: parcela de GP dividida entre os dois carros | Sem função no §7. Os testes de `sponsor_schedule` (parcela por GP) continuam válidos. Lacuna registrada como P-CCD-05 |
+| D28: crise = atraso ≥ 90 dias em 2 temporadas consecutivas | Sem função no §7. Nenhum teste afetado. Registrado como P-CCD-06 |
+
+Execuções após o ajuste: dublê atualizado (SHA-256 `40415301e07c8ddc8acd15929a13b06c48d4786df48bf6e3471e8b0a1e164967`, fora do repositório) com 583 passed, 4 skipped, 4 xfailed; 72/72 mutantes detectados (o do túnel foi trocado pela regra da rev. 1.0); 6/6 variantes de ambiguidade passam; sem modelo, 564 failed com mensagem, 19 passed; `pyflakes` sem achados. 591 casos coletados. O dublê expôs um erro num caso novo da própria suíte (r base calculado errado: precisão 80 dá 0,50, não 0,55), corrigido antes do commit.
+
+Revisão complementar desta rodada: zip do CCGS continua indisponível; revisão pelo executor nos eixos de `code-review`, só nos trechos alterados, sem achados novos além do caso corrigido acima.

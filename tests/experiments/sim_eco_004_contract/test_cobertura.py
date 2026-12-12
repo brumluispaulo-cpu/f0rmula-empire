@@ -35,6 +35,6 @@ def test_toda_decisao_tem_teste_ou_pendencia(request):
 
 @pytest.mark.parametrize("d", [pytest.param(d, marks=pytest.mark.decisao(d)) for d in DECISOES_SEM_FUNCAO_NO_CONTRATO])
 def test_decisao_sem_funcao_no_contrato(d):
-    """Visível no resumo como XFAIL: a decisão não é testável contra o §7 rev. 1.0."""
+    """Visível no resumo como XFAIL: a decisão não é testável contra o §7 (rev. 1.1)."""
     assert set(PENDENCIA) == set(DECISOES_SEM_FUNCAO_NO_CONTRATO)
     pytest.xfail(f"pendência P-CCD-01 ({d}): {PENDENCIA[d]}")

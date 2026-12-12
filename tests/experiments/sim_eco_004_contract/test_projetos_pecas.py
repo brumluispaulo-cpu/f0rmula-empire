@@ -60,8 +60,8 @@ def test_project_gain_fator_F_parametrizavel(contrato):
     (0.06, 90, 5, "sc"), (0.05, 50, 1, "tunel"),
 ])
 def test_test_margin(contrato, m, prec, nivel, tipo):
-    """r = 0,25 + 0,25·prec/100 + 0,01·nível ≤ 0,60; túnel ×1,5 (≤0,75); pista ×1,2;
-    m' = max(0,05; m(1−r)). Casos de pista com r ≤ 0,5 (sem teto definido acima;
+    """r = 0,25 + 0,25·prec/100 + 0,01·nível ≤ 0,60; túnel ×1,5 sem limite adicional
+    (rev. 1.1); pista ×1,2; m' = max(0,05; m(1−r)). Casos de pista com r ≤ 0,5 (sem teto definido acima;
     ambiguidade A-08)."""
     if tipo == "pista":
         assert 0.25 + 0.25 * prec / 100 + 0.01 * nivel <= 0.5
@@ -72,9 +72,23 @@ def test_test_margin(contrato, m, prec, nivel, tipo):
 def test_test_margin_limites(contrato):
     f = contrato("test_margin")
     real(f(0.40, 100, 50, "sc"), 0.40 * 0.40, "r limitado a 0,60")
-    real(f(0.40, 100, 50, "tunel"), 0.40 * 0.25, "túnel limitado a 0,75")
+    real(f(0.40, 100, 50, "tunel"), 0.05, "túnel r = 0,90 → 0,04, piso ±5%")
     real(f(0.40, 0, 0, "sc"), 0.30, "r mínimo 0,25")
     real(f(0.05, 100, 10, "tunel"), 0.05, "piso ±5%")
+
+
+@pytest.mark.decisao("D25")
+@pytest.mark.parametrize("m,prec,nivel,r", [
+    (0.80, 100, 10, 0.90),  # r base 0,60 → túnel 0,90 (com o teto antigo de 0,75 daria 0,20)
+    (0.80, 100, 5, 0.825),  # r base 0,55 → 0,825 (teto antigo daria 0,75)
+    (0.40, 50, 5, 0.6375),  # r base 0,425 → 0,6375 (abaixo do teto antigo: mesmo valor nas duas revisões)
+])
+def test_test_margin_tunel_sem_teto_rev11(contrato, m, prec, nivel, r):
+    """Rev. 1.1 (harmonização com a D25): túnel r × 1,5 sem limite de 0,75."""
+    esperado = m * (1 - r)
+    assert esperado > 0.05
+    assert esperado == pytest.approx(o.margem_apos_teste(m, prec, nivel, "tunel"))
+    real(contrato("test_margin")(m, prec, nivel, "tunel"), esperado, f"túnel r={r}")
 
 
 @pytest.mark.decisao("D25")

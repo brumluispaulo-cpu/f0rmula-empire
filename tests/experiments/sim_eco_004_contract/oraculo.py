@@ -1,7 +1,7 @@
 """SIM-ECO-004 — oráculo independente da suíte de contrato (FEM-CCD).
 
-Escrito só a partir de ESPECIFICACAO.md rev. 1.0 e ECO-003-DECISOES.md
-(commit 07a04bc). Calcula os valores esperados sem importar o modelo sob
+Escrito só a partir de ESPECIFICACAO.md rev. 1.1 e ECO-003-DECISOES.md
+(commit cef5b2c; rev. 1.0 em 07a04bc). Calcula os valores esperados sem importar o modelo sob
 teste (verificado por test_independencia.py). Dinheiro em centavos inteiros,
 com aritmética Decimal e arredondamento bancário único (§0, D21).
 """
@@ -286,7 +286,7 @@ def ganho_projeto(Q: float, pontos: float, limite: float, atual: float, F: float
 def margem_apos_teste(m: float, precisao: float, nivel: int, tipo: str) -> float:
     r = min(0.60, 0.25 + 0.25 * precisao / 100 + 0.01 * nivel)
     if tipo == "tunel":
-        r = min(0.75, r * 1.5)
+        r = r * 1.5  # rev. 1.1: sem limite adicional; o piso de ±5% continua
     elif tipo == "pista":
         r = r * 1.2
     return max(0.05, m * (1 - r))
