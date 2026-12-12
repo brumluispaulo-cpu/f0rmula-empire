@@ -1,0 +1,186 @@
+faixas                  01–05       06–30      31–100
+rubrica
+Patrocínio          4309599.0   4102270.0   4172600.0
+TV                  3500000.0   3500000.0   3500000.0
+Prêmios             3137500.0   3001667.0   2936667.0
+Investidor         13727125.0  12804874.0  12815534.0
+Outras                    0.0         0.0         0.0
+Salários            2823098.0   5832388.0   6074538.0
+Instalações         1150000.0         0.0         0.0
+Manutenção          1716000.0   1837000.0   1740000.0
+Logística           1322917.0    927083.0    864583.0
+Combustível          452121.0    368964.0    362031.0
+Pneus               1999440.0   1999439.0   1999440.0
+Reposição          10450000.0   8165000.0   8160000.0
+Projetos             820000.0         0.0         0.0
+Marketing            104167.0         0.0         0.0
+Contratações          23596.0      9464.0         0.0
+Academia             360000.0    360000.0    360000.0
+Parcelas                  0.0    845031.0    855873.0
+Multas               179093.0    412084.0    628397.0
+Juros                     0.0     50642.0     47859.0
+Receitas           23985277.0  23437095.0  23796664.0
+Despesas           24331751.0  25941625.0  25537596.0
+Operacional          383394.0    376541.0    453159.0
+Após dívida          191687.0  -1124884.0   -914632.0
+Crédito                   0.0         0.0         0.0
+Liquidações               0.0         0.0         0.0
+Variação do caixa    392963.0    268166.0    241637.0
+medianas por grupo
+                Receitas    Despesas  Operacional  Após dívida  Variação do caixa   Reposição     Multas   Parcelas
+gps   crisis
+False 0       21201274.0  24821239.0    -129428.0   -3041874.0          -137640.0   6457500.0  1186160.0  2535449.0
+      1       17082052.0  23485952.0    -769895.0   -6760768.0                0.0   3855000.0  5825243.0  4993522.0
+True  0       27099236.0  26337865.0     838326.0     572589.0           677894.0  10611250.0        0.0        0.0
+                 total   peca  estoque_generico  alguma  conjunto  transportada  dinheiro  ambos  nenhum  sem_unidade_sem_caixa  teto_ok  multipla
+cause
+caixa             2017   2017                 0       0         0             0        55      0    1962                   1962       55       821
+caixa_logistica   7099      0               132       0         0             0         0      0       0                      0        0         0
+caixa_pneu         186      0                 0       0         0             0         0      0       0                      0        0         0
+entrega7           166    166               166       1         1             0       166      1       0                      0      166         3
+fabrica             23     23                23       0         0             0        23      0       0                      0       23         0
+sem_pedido          25     25                25       0         0             0        25      0       0                      0       25         1
+sem_piloto         800      0                38       0         0             0         0      0       0                      0        0         0
+sessao           35820  35820             14338     468       413             0     35681    413     139                    139    35672      8900
+teto                39     39                39       0         0             0        39      0       0                      0        0         1
+teto_logistica    2038      0              2038       0         0             0         0      0       0                      0        0         0
+teto_pneu          300      0               300       0         0             0         0      0       0                      0        0         0
+total                    48513
+peca                     38090
+estoque_generico         17099
+alguma                     469
+conjunto                   414
+transportada                 0
+dinheiro                 35989
+ambos                      414
+nenhum                    2101
+sem_unidade_sem_caixa     2101
+teto_ok                  35941
+multipla                  9726
+dtype: int64
+caixa viagem sem peça 6802
+sessao unica 26920 22778
+faltas duplas 13595
+cause
+sessao+sessao                      7382
+caixa_logistica+caixa_logistica    2891
+teto_logistica+teto_logistica      1006
+caixa+caixa_logistica               902
+caixa+caixa                         498
+caixa_logistica+sem_piloto          415
+teto_pneu+teto_pneu                 135
+sem_piloto+sem_piloto               101
+caixa_pneu+caixa_pneu                47
+sem_piloto+sessao                    46
+caixa+caixa_pneu                     40
+caixa+sem_piloto                     27
+caixa+sessao                         27
+teto+teto_logistica                  26
+caixa_pneu+sessao                    21
+entrega7+sessao                      15
+teto+teto                             5
+teto+teto_pneu                        3
+sessao+teto_pneu                      2
+caixa_pneu+sem_piloto                 2
+fabrica+sessao                        2
+sem_pedido+sessao                     1
+entrega7+entrega7                     1
+uma com margem 22715
+category     B  G  S  total  fora_B  excesso
+seed   year
+530001 17    2  0  3      5       3        1
+       22    4  0  1      5       1        1
+       27    3  0  2      5       2        1
+       31    2  0  3      5       3        1
+       39    3  1  1      5       2        1
+       56    3  0  2      5       2        1
+       57    5  1  0      6       1        2
+       62    4  3  0      7       3        3
+       71    1  0  4      5       4        1
+       77    4  1  0      5       1        1
+       81    1  1  3      5       4        1
+       87    4  0  2      6       2        2
+530002 16    3  0  2      5       2        1
+       19    4  0  1      5       1        1
+       36    5  1  2      8       3        4
+       38    3  0  2      5       2        1
+       46    4  0  1      5       1        1
+       61    3  1  1      5       2        1
+       66    0  3  2      5       5        1
+       71    4  2  0      6       2        2
+       77    3  1  2      6       3        2
+crises seed
+530001    158
+530002    169
+Name: crisis, dtype: int64 seed
+530001    81
+530002    85
+Name: crisis, dtype: int64
+exigível na crise count    3.270000e+02
+mean     4.633638e+06
+std      5.443840e+06
+min      6.973848e+05
+25%      2.144280e+06
+50%      2.880958e+06
+75%      4.314469e+06
+max      4.067256e+07
+dtype: float64
+530001 gps gps
+19    109
+20    148
+21    134
+22    151
+23    210
+24    393
+Name: count, dtype: int64
+máximo ≥22 [np.int64(849), np.int64(1436)]
+530002 gps gps
+19    110
+20    135
+21    133
+22    124
+23    214
+24    377
+Name: count, dtype: int64
+máximo ≥22 [np.int64(813), np.int64(1416)]
+  seed      rubrica  GP_direto  GP_condicional      zero_B  D26_corrigiveis
+530001   Patrocínio      22.37            1.06     1469.64           438.30
+530001           TV      16.66            1.07     1162.07           188.91
+530001      Prêmios      51.85            1.76     4366.49           624.57
+530001   Investidor       6.38            0.39      313.79            71.90
+530001       Outras        inf           14.78         inf              inf
+530001     Salários      20.14            0.74     1119.99           204.88
+530001  Instalações        inf           72.00         inf              inf
+530001   Manutenção      33.05            2.49     3382.94          1264.01
+530001    Logística     124.39            5.00         inf          4231.49
+530001  Combustível     284.92           11.30         inf          9309.28
+530001        Pneus      49.73            1.88         inf          1984.07
+530001    Reposição      13.62            0.57         inf           316.93
+530001     Projetos        inf          304.25         inf              inf
+530001    Marketing        inf             inf         inf              inf
+530001 Contratações      78.68            5.45         inf              inf
+530001     Academia     270.02           16.00         inf              inf
+530001     Parcelas      12.28            1.60      305.56           151.97
+530001       Multas      13.57            1.33         inf           101.01
+530001        Juros     130.77           18.50     3570.81          1433.24
+530001 US$ uniforme  583240.17        37500.00 40672555.79       6611708.77
+530002   Patrocínio      78.59            1.69         inf           151.99
+530002           TV      41.66            1.71      849.13           146.84
+530002      Prêmios     285.90            2.71     4962.46           411.13
+530002   Investidor      15.96            0.52      310.15            34.55
+530002       Outras        inf           54.42         inf              inf
+530002     Salários      57.71            1.03     5436.09           100.33
+530002  Instalações        inf             inf         inf              inf
+530002   Manutenção     260.38            3.31     4524.23           326.04
+530002    Logística    2332.96            8.00         inf          1461.04
+530002  Combustível    4253.77           17.71         inf          3047.03
+530002        Pneus     875.11            3.00         inf           548.05
+530002    Reposição      63.27            0.84         inf           115.36
+530002     Projetos        inf             inf         inf              inf
+530002    Marketing        inf             inf         inf              inf
+530002 Contratações        inf            9.37         inf              inf
+530002     Academia        inf           20.00         inf              inf
+530002     Parcelas      26.08            2.24      834.12            74.24
+530002       Multas      76.47            2.32         inf            48.46
+530002        Juros     283.78           29.43     3677.30           866.44
+530002 US$ uniforme 1458100.07        60000.00 29719505.84       5139392.50
