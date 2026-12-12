@@ -324,3 +324,13 @@ P-CCD-08 resolvido: fadiga satura em 100 (SAT-07); índices limitados a 100 por 
 - Funções novas: `logistics_cost(category, company, normal_cap_cents, year) -> int`, `logistics_capacity(company, category) -> dict` (extras, engenheiros, mecânicos), `choose_logistics(state, day) -> company`.
 - Parâmetros de teste: com I(t)=1 e teto normal da categoria, cada custo por GP acima é o valor esperado ±1 centavo; E1 < E2 < E3 < E4 < E5 em todas as categorias.
 - **Pendências para o criador (não implementar):** P-LOG-01 equipe de pit 12/16/20 × garagem 6 mecânicos por nível (GDD); P-LOG-02 prazos de transporte, momento limite da seleção, troca de transportadora, envio emergencial e condições contratuais (não localizados).
+
+## 15. Revisão 1.7 — D40 troca obrigatória de componentes (prevalece sobre §4 e D37 onde conflitar)
+
+- **D40:** antes de cada sessão (treino 1, treino 2, classificação, corrida), todo componente do carro com condição 0 ou quebrado é trocado se houver unidade disponível. Disponível = (a) estoque da equipe, quando a troca ocorre na base antes da viagem; (b) unidades entre as peças extras **transportadas** (limitadas à capacidade da empresa, D39), quando a troca ocorre no circuito. Unidades não levadas ficam indisponíveis no GP.
+- Sem custo adicional: usa unidade já pertencente à equipe. Sem unidade disponível, vale a regra de compra existente. É reposição essencial (D37): não depende da reserva.
+- O estado do componente trocado: condição 100% da unidade usada (se a unidade de estoque for usada, aplica-se a condição dela). A unidade removida segue a regra de estoque existente (§4).
+- Registrar por GP e sessão: trocas feitas, origem (estoque/transportada), componente e ausências evitadas. Função nova: `mandatory_swaps(state, session) -> list` (determinística, mesma ordem de componentes do catálogo).
+- Peças extras: a IA continua escolhendo a empresa pela regra de §14; a lista de extras prioriza, nesta ordem, componentes com menor condição restante e depois os de maior custo, até a capacidade (hipótese do coordenador, registrar no relatório).
+- **Pendência de interface (não implementar):** confirmação da troca pelo jogador.
+

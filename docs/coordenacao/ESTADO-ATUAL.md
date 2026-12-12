@@ -12,14 +12,14 @@ Regra de uso: ler este arquivo antes de reler o histórico. Atualizar só nos ma
 - **ChatGPT:** auditoria independente quando solicitada (parecer parcial AUD-SIM-ECO-004 no PR #100) e consulta ao histórico das conversas antigas. Ver `INSTRUCOES-CHATGPT.md`.
 
 ## 2. Decisões
-- **ECO-003-D01..D39** registradas em `docs/coordenacao/ECO-003-DECISOES.md` (texto exato, data, fonte). Todas **[E] experimentais**: valem só para simulação, sem efeito normativo no GDD. Promoção ao GDD só com aprovação expressa e depois dos resultados.
-- Última: **D39** (12/12 07:39): cinco transportadoras E1–E5, custo % do teto por categoria, reserva da temporada com a E1.
+- **ECO-003-D01..D40** registradas em `docs/coordenacao/ECO-003-DECISOES.md` (texto exato, data, fonte). Todas **[E] experimentais**: valem só para simulação, sem efeito normativo no GDD. Promoção ao GDD só com aprovação expressa e depois dos resultados.
+- Última: **D40** (12/12 09:48): troca obrigatória de componente com condição zero ou quebrado, com peça do estoque (base) ou transportada (circuito). Antes: D39 (transportadoras E1–E5).
 - Não pedir de novo decisões já aprovadas.
 
 ## 3. PRs e SHAs (conferir HEAD atual antes de usar)
 | PR | Conteúdo | Estado |
 |---|---|---|
-| #98 | Registro de decisões, especificação rev. 1.6, comandos, este estado | rascunho; HEAD = ver GitHub |
+| #98 | Registro de decisões, especificação rev. 1.7, comandos, este estado | rascunho; HEAD = ver GitHub |
 | #99 | Suíte de contrato (Claude Code), 957 casos, 120/120 mutantes | SHA `a2f28f5c93f590a43fd393ce56646eb265617407`, congelada |
 | #100 | Código do Codex (`tests/experiments/sim_eco_004/`) | rascunho; SHA `e5883718352ef1fc7d7036e79cff22a2a4f8b4f2`; CI smoke ok |
 Nenhum merge, build ou APK autorizado. Rodada integral (128 mundos) **bloqueada** até o piloto passar e o criador autorizar.
@@ -34,7 +34,7 @@ Dentro da meta: mercado, HHI, campeãs, perfil líder (A0). Suíte #99: 957/957;
 Causa que restou: ~19,5 mil de ~25,8 mil ausências Bronze são "interrupção em treino/classificação" (antes ~1,1 mil). Peças extras não influem na largada no código atual (hipótese do criador em verificação).
 
 ## 5. Em andamento
-- **Codex, continuação 7** (diagnóstico das ausências "Sessão", sem calibração) + adendo sobre peças extras: comando entregue ao criador em 12/12; **aguardando entrega**.
+- Diagnóstico das ausências "Sessão" entregue pelo Codex (PR #100, `6672a71`): 88% por desgaste até zero, 12% quebra sorteada, acidentes 0. Criador decidiu a D40. **Falta:** Codex implementar a D40 e repetir o piloto A0 (porta da rodada integral).
 
 ## 6. Pendências abertas
 - P-LOG-01: pit 12/16/20 × garagem 6 mecânicos por nível (GDD). P-LOG-02: prazos, limite de seleção, troca, envio emergencial e contrato das transportadoras (não localizados).
@@ -48,5 +48,5 @@ Causa que restou: ~19,5 mil de ~25,8 mil ausências Bronze são "interrupção e
 3. Piloto passando D26-B → pedir autorização para a rodada integral. Não antes.
 
 ## 8. Onde está o quê
-- Decisões: `docs/coordenacao/ECO-003-DECISOES.md`. Especificação: `docs/coordenacao/sim-eco-004/ESPECIFICACAO.md` (rev. 1.6). Comandos: `sim-eco-004/COMANDOS.md`.
+- Decisões: `docs/coordenacao/ECO-003-DECISOES.md`. Especificação: `docs/coordenacao/sim-eco-004/ESPECIFICACAO.md` (rev. 1.7). Comandos: `sim-eco-004/COMANDOS.md`.
 - Painel: Central de Acompanhamento (Google Sheets), editado pelo coordenador. Drive: só imagens e APKs.
