@@ -1,0 +1,20 @@
+Git #99 extraído com git archive a2f28f5 em diretório temporário. Chamadas abaixo executadas no venv da suíte.
+Antes, 0e8d9b2
+python -B -m pytest tests/experiments/sim_eco_004_contract --model-path tests/experiments/sim_eco_004
+Depois, 518caae
+python -B -m pytest tests/experiments/sim_eco_004_contract --model-path tests/experiments/sim_eco_004
+No diretório do modelo, ambiente do piloto
+python -B -m unittest -v
+python -B check_opening.py
+python -B -u simulate.py piloto
+PYTHONHASHSEED=567 python -B -u simulate.py /tmp/cdx99/replay
+python -B financial.py piloto
+python -B financial.py /tmp/cdx99/replay
+python -B diagnostics.py
+MPLCONFIGDIR=/tmp/mpl python -B analyze.py
+python -B package_data.py /tmp/cdx99/SIM-ECO-004-CDX-piloto.zip
+python -B verify.py piloto /tmp/cdx99/replay
+Suíte #99, venv
+python -B -m pytest tests/experiments/sim_eco_004_contract --model-path tests/experiments/sim_eco_004 --rootdir=. --data-path /workspace/fem/tests/experiments/sim_eco_004/piloto --data-path-rerun /tmp/cdx99/replay
+Regressão Godot, nas cópias temporárias da base e do modelo
+bash tools/run_tests.sh

@@ -224,12 +224,16 @@ def plots(df):
                 x[x.cohort == "B"].groupby("year").gold.mean() * 100,
             ],
         ):
+            # O indicador de acesso já é acumulado. Os demais têm muito
+            # ruído anual, preservado integralmente em anual.csv.
+            if ax is not axes[1, 1]:
+                series = series.rolling(5, min_periods=1).mean()
             ax.plot(
                 series.index,
                 series.values,
                 label=arm,
                 color=color,
-                lw=1.5,
+                lw=2.2 if arm == "A0" else 1.5,
                 ls="--" if arm == "A3" else "-",
             )
     for ax, title in zip(
@@ -247,10 +251,18 @@ def plots(df):
         ax.grid(axis="y", alpha=0.22)
         ax.spines[["right", "top"]].set_visible(False)
         ax.set_xlabel("Temporada")
-    axes[0, 0].legend(ncol=4, fontsize=8)
-    axes[0, 0].axhline(10, color="gray", ls=":")
+    axes[0, 0].set_ylim(top=max(30, axes[0, 0].get_ylim()[1]))
+    axes[1, 0].set_ylim(0, 24)
+    axes[1, 0].set_yticks([0, 6, 12, 18, 22])
+    axes[1, 1].set_ylim(0, 100)
+    axes[1, 1].axhspan(25, 70, color="#006560", alpha=0.055)
+    axes[0, 0].legend(ncol=4, fontsize=9, loc="upper right", frameon=False)
+    axes[0, 0].hlines(10, 5, 100, color="gray", linestyle=":")
     axes[1, 0].axhline(22, color="gray", ls=":")
-    fig.suptitle("SIM-ECO-004   /   Piloto de dois mundos por braço", fontsize=16)
+    fig.suptitle(
+        "SIM-ECO-004   /   Dois mundos por braço   •   Média móvel de 5 anos, exceto acesso acumulado",
+        fontsize=14,
+    )
     fig.savefig(OUT / "trajetorias.png", dpi=145, metadata={"Software": "SIM-ECO-004"})
     plt.close(fig)
 
