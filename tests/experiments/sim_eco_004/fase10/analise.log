@@ -1,0 +1,44 @@
+sobras seed    category
+530001  B            91490.0
+        G           106875.0
+        S            99721.0
+530002  B            92577.0
+        G           105755.0
+        S            99425.0
+Name: status, dtype: float64
+Bronze                           n           usd    fracao
+kind       status
+emergencia estoque      117  1.128000e+07  0.036277
+           limite       448  6.715500e+07  0.041067
+           ok          8057  1.277940e+09  0.042200
+           recursos      75  1.912500e+07  0.074933
+           vedada      1196  4.048200e+08  0.112378
+expresso   ok         23565  2.242253e+09  0.025387
+           prazo        297  2.682000e+07  0.033821
+           recursos    2894  2.785750e+08  0.042591
+fabrica    ok         34066  1.908935e+09  0.015284
+           recursos    2386  1.573950e+08  0.020295
+normal     ok        194468  1.697935e+10  0.024271
+           recursos   17334  1.604145e+09  0.037683
+seed    category  status
+530001  B         emergencia     3049
+                  prevencao     51206
+        G         emergencia     2605
+                  prevencao     45350
+        S         emergencia     3064
+                  prevencao     50868
+530002  B         emergencia     3089
+                  prevencao     51934
+        G         emergencia     2499
+                  prevencao     44931
+        S         emergencia     2929
+                  prevencao     50904
+           base   seed category  gps  ge22  largadas  ausencias  crises  anos  acima10    pecas_usd  logistica_usd  evitadas  sessao  caixa_logistica  teto_logistica  caixa  sem_piloto  teto_pneu  entrega7  caixa_pneu  teto  sem_pedido  fabrica
+0432e1e=f28f0dd 530001        B 21.0   754     53110      23690     158    81       12 8.316142e+06   1.001882e+06      6936   17692             3415             989    881         357        142      82.0          78    28        14.0     12.0
+        D41+D42 530001        B 24.0  1186     67351       9449     224    93       37 9.018624e+06   6.743034e+05     54255    1132             6547             261    284         795         45       0.0         356    29         0.0      0.0
+0432e1e=f28f0dd 530002        B 21.0   715     51977      24823     169    85        9 8.166096e+06   9.887565e+05      6594   18128             3684            1049   1136         443        158      84.0         108    11        11.0     11.0
+        D41+D42 530002        B 24.0  1190     68278       8522     200    88       30 9.162317e+06   6.825195e+05     55023    1117             6029             228    372         385         52       0.0         318    21         0.0      0.0
+arm   seed  early  small  worst_crisis  years_over  gps  promotion    HHI  distinct  profile   high  staff5  drivers5  staff30  drivers30  staff100  drivers100  age_B  age_S  age_G
+ A0 530001    0.0 0.1667        0.2143          37 24.0      0.500 0.0656        21     0.32 0.0416  7.6429    0.4048   8.9048     0.5714   10.2381      1.0238   True  False  False
+ A0 530002    0.0 0.0000        0.2143          30 24.0      0.625 0.0752        18     0.32 0.0412  8.0000    0.5000  10.5714     0.6905   10.5238      0.7857  False   True  False
+OK 8400 equipes-ano 201600 equipes-GP
