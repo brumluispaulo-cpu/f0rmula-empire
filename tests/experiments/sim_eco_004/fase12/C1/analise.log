@@ -1,0 +1,5 @@
+C1 530001 conservação, teto, largadas, logística e D42 OK 4200
+C1 530002 conservação, teto, largadas, logística e D42 OK 4200
+arm   seed  early  small  worst_crisis  years_over  gps  promotion    HHI  distinct  profile   high  staff5  drivers5  staff30  drivers30  staff100  drivers100  age_B  age_S  age_G
+ A0 530001    0.0    0.0        0.1667          27 24.0     0.4375 0.0664        21     0.28 0.0411  7.9048    0.2857   8.9286     0.6905   10.4048      0.7143  False  False  False
+ A0 530002    0.0    0.0        0.2143          19 24.0     0.4375 0.0736        19     0.38 0.0416  7.4524    0.5476  10.0000     0.7381   10.1667      0.6905   True   True  False
