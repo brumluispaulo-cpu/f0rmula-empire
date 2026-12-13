@@ -71,3 +71,7 @@ Resolvidas: treinos 2×35 (D45) e acidentes (já na D33). HIST-02 resolvida na D
 ## 8. Onde está o quê
 - Decisões: `docs/coordenacao/ECO-003-DECISOES.md`. Especificação: `docs/coordenacao/sim-eco-004/ESPECIFICACAO.md` (rev. 2.0). Comandos: `sim-eco-004/COMANDOS.md`.
 - Painel: Central de Acompanhamento (Google Sheets), editado pelo coordenador. Drive: só imagens e APKs.
+
+
+## 13/12/2026 09:15 — Revisão das regras de fabricação (D62–D64)
+Criador definiu, antes de novas baterias: D62 capacidade da fábrica = 2×nível+2 (4 a 22); D63 estoque estratégico 26/30/30; D64 planejamento contínuo da fabricação. Testes isolados e juntos sobre o C3 (100 temporadas). Registrado em `ECO-003-REGRAS-DE-JOGO.md`; planilha (Decisões 81–83, Histórico 76) atualizada. Pendente: confirmar leituras (reserva além das instaladas; braços F1/F2/F3/F123 sem D57–D61) e o tamanho do piloto; especificação rev. 2.3 só depois. Integral A0: Codex 96/96 concluído; ChatGPT 530097–530128 ainda sem entrega.
