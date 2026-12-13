@@ -105,3 +105,5 @@ Criador registrou a **D90**: motor, câmbio e ERS só de fabricação própria, 
 
 ## 13/12/2026 18:30 — D91 e rodada T concluída (relatório colado pelo criador; não verificado)
 **D91:** mercado de usadas sempre gerado; peças vendidas não entram nele (`ERRATA-REV-2-4-C.md`; leitura "d25" = D75, a confirmar). **Rodada T** (colagem do Codex, sem publicação no GitHub; pacotes em ambiente compartilhado): portão ok, 8 mundos, 957 testes #99, T1–T11 + 12 complementares. Fabricação própria: C3 39,34%, R4 13,50%, F123 6,55%, T 21,91%. Anos-equipe em crise: 199,4 / 338,5 / 285,5 / 230,2. Insolvência: 121,2 / 204,0 / 162,8 / 137,6. D26-A verde; D26-B vermelho em todos. D85 (Bronze 51–100): C3 8,75; R4, F123 e T = 24. Motor/câmbio/ERS: 665.507 fabricados, 0 comprados. MED-04: venda = 3,35% das despesas; 4.399.478 sucata; 138.741 reciclagem; 25.519 compras de usadas (todas geradas). **Pendente:** relatório em arquivo, hashes, CI; qual leitura da A5 o Codex aplicou; B2 (continuação 19) não mencionado.
+
+- **13/12 18:33 — Autorização do criador ("Sim"):** Codex publica o pacote reduzido da rodada T no PR #100, sem merge (comando: continuação 22).

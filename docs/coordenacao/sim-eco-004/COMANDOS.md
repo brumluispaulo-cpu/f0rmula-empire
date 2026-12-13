@@ -77,3 +77,9 @@ Hashes da **rev. 2.1** (commit `3d6522f`, continuação 13; a rev. 2.2 tem hashe
 
 ## FEM-CDX — continuação 21 — retomada da continuação 20 (respostas A1–A3) — 13/12/2026
 Mesma sessão do Codex. Leia `docs/coordenacao/sim-eco-004/ERRATA-REV-2-4.md` (hash e commit no comando entregue ao criador). A errata prevalece sobre o §23: T4 com 11 estados (A1); D89, condição zero sempre sucata (A2); D88, últimos 6 GPs sem meta D63, fabricar só pela projeção (A3). Retome a continuação 20 sem outras mudanças. Ambiguidade nova: pare e reporte.
+
+## FEM-CDX — continuação 22 — publicação do pacote reduzido da rodada T — 13/12/2026 18:33
+Mesma sessão do Codex. Autorização do criador (18:33, "Sim"): publicar no PR #100 (branch `exp/sim-eco-004-cdx`) **somente o pacote reduzido** (relatório do coordenador, tabelas, evidências, SHA256SUMS), sem os 420 MB de dados brutos e sem merge.
+- Informar: commit, SHA-256 do relatório, resultado do CI, e qual leitura da A5 foi aplicada (D91, Leitura 2).
+- Informar se a continuação 19 (B2) foi executada; se não, dizer.
+- Sem calibração, sem PDF, sem alterar arquivos de fases anteriores.
