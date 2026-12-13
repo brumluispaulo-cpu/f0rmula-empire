@@ -18,12 +18,16 @@ Peças novas externas são compradas de uma lista de **10 ofertas por semana** (
 ## Leituras do coordenador (a confirmar pelo criador; não são regra até a confirmação)
 - **R1 — escopo.** 10 ofertas por **equipe** por semana do calendário do jogo, geradas no 1º dia da semana; as não compradas expiram no fim dela; as 9 restantes não são repostas.
 - **R2 — composição.** Cada oferta = 1 unidade física de um tipo de componente comprável fora (todos menos motor, câmbio e ERS, D90), da categoria da equipe, **sorteado uniformemente, com repetição**. A lista pode não ter o tipo de que a equipe precisa naquela semana.
-- **R3 — o que a equipe vê.** Tipo, preço (150%, D58) e prazo; os 4 atributos exibidos pela **média da distribuição (38,70)**, idênticos em todas as ofertas.
-- **R4 — teste no supercomputador.** Consome 1 unidade de capacidade do supercomputador do dia, disputando com os testes de projeto (sem preempção). Mostra cada atributo como `real × (1 + U(−0,20; +0,20))`, sorteado uma vez por oferta e por atributo; **repetir o teste mostra o mesmo valor**. O valor exibido respeita os limites físicos e regulamentares; pode passar de 50. Após a compra, o real aparece.
+- **R3 — o que a equipe vê.** Tipo, preço (150%, D58) e prazo; os 4 atributos exibidos pela **média da distribuição (38,70)**, idênticos em todas as ofertas, com **margem informativa de ±20%** (31,0 a 46,4), que não é sorteada e não carrega informação sobre a peça real. *(Leitura da frase "diferença de 20% para cima ou para baixo" depois do esclarecimento D100.)*
+- **R4 — teste no supercomputador (corrigida pela D100).** Consome 1 unidade de capacidade do supercomputador do dia, disputando com os testes de projeto (sem preempção). **Mostra a especificação real**, sem erro. Após a compra, o real também aparece.
 - **R5 — IA.** Mesma regra do jogador. Hipótese: a IA testa as ofertas do tipo de que precisa enquanto houver unidade ociosa do supercomputador no dia e compra a de menor custo efetivo estimado (D60 com os valores exibidos); sem teste, usa a média.
 - **R6 — emergência (D42).** Mantida como hoje (1 peça por GP, preço ×2, sem oferta); atributos sorteados na entrega pela D92.
 - **R7 — usadas.** Inalteradas (8 ofertas por mês, atributos visíveis, D93/D95).
 - **R8 — semente.** Atributos reais e erros de exibição vêm de fluxos próprios indexados por (equipe, semana, posição); ordem de compra e de teste não altera o sorteio.
 
 ## Testes a acrescentar (E11–E15)
-E11 a lista tem 10 ofertas, compra reduz para 9, expira na semana; E12 teste mostra erro dentro de ±20% e é idêntico ao repetir; E13 atributos reais só aparecem após compra ou teste (firewall de informação); E14 os atributos reais seguem a D92 (E1–E4) por oferta; E15 reprodutibilidade independente da ordem de testes e compras.
+E11 a lista tem 10 ofertas, compra reduz para 9, expira na semana; E12 o teste mostra o valor real (sem erro) e a exibição sem teste mostra a média com margem ±20% igual em todas as ofertas; E13 atributos reais só aparecem após compra ou teste (firewall de informação); E14 os atributos reais seguem a D92 (E1–E4) por oferta; E15 reprodutibilidade independente da ordem de testes e compras.
+
+## D100 — Esclarecimento (criador, 13/12/2026 19:00)
+Texto exato: "Teste do super computador mostrar a especificação real"
+Efeito: **corrige a leitura R4**; o teste revela os atributos reais, sem a diferença de ±20%. A margem de 20% fica como faixa informativa da exibição sem teste (R3), por leitura do coordenador, a confirmar.
