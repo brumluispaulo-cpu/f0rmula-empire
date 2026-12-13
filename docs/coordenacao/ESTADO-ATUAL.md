@@ -78,3 +78,9 @@ Criador definiu, antes de novas baterias: D62 capacidade da fábrica = 2×nível
 
 ## 13/12/2026 09:27 — Ordem: piloto de 32 mundos por braço (rev. 2.3)
 D57–D61 mantidas (09:19). Sem P07, P09, P10, metas de fatia e FAB-05..10 (09:25). Criador ordenou "32 mundos apenas" (09:27): base C4 (D50–D61), braços R4, F1 (D62), F2 (D63), F3 (D64), F123; portão em 530001–530002 e depois 530001–530032 por braço (160 mundos, ≈7 h estimadas). Especificação rev. 2.3 (§22) no commit `76c00f4`; comando da continuação 17 em `COMANDOS.md`. Leitura minha a confirmar: "32 mundos" = por braço.
+
+## 13/12/2026 — Rodada integral A0 concluída (PR #100, `62e5b1b`, CI smoke ok) e avaliação FEM-AI-001
+- **Integral:** 128 mundos, 537.600 registros. O ChatGPT atingiu limite e **não executou** 530097–530128 (GPT-INT-A0 encerrado); o Codex rodou esses 32 localmente com o pacote reduzido (17 blobs conferidos), por autorização do criador. Sem reprodução independente do ChatGPT para esses 32. D26-A sem violações; D26-B falha em 8 das 14 metas em pelo menos um mundo (crises anuais 127/128; idade × pontos 35/29/29; contratação no ano 5). O Codex gerou o PDF do criador (`fase13/RELATORIO-INTEGRAL-CRIADOR.pdf`, 42 páginas); não li ainda.
+- **Achado:** participação média da Bronze cai de 22,0 GP (anos 10–30) para 17,9 (ano 50) e **8,6 (ano 100)**; a mediana global de 23 esconde isso. Descrição, sem causa.
+- **FEM-AI-001:** avaliação em `FEM-AI-001-AVALIACAO.md` (parecer, conflitos, especificação aprimorada, plano em fases, metodologia). Sem decisão normativa.
+- **Numeração:** o comando da rev. 2.3 passou a **continuação 18** (a 17 do Codex é a reprodução 530097–530128).

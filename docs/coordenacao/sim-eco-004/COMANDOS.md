@@ -12,8 +12,8 @@ Hashes da **rev. 2.1** (commit `3d6522f`, continuação 13; a rev. 2.2 tem hashe
 
 ---
 
-## FEM-CDX — continuação 17 — rev. 2.3 (D62–D64), base C4, 32 mundos por braço — **comando entregue ao criador em 13/12/2026; sem PDF (09:29)**
-**Sessão:** a MESMA do Codex (continuação 16). **Autorização:** criador, 13/12/2026 09:27. **Commit da especificação:** `754bf163fc7045a4f9d256de2951d44a34e604b9` (branch `docs/coord-eco-003-decisoes`, PR #98). Hashes: `ESPECIFICACAO.md` `6323ea68dfe34bf87121001e95f3ad9fda5f3dc3e85d6cfe06784651757898e7`; `ECO-003-REGRAS-DE-JOGO.md` `1b75848becfa71fd4e3171317c7a63b4dc3e0d2ae825a09efa2751246760dcc4`; `ECO-003-DECISOES.md` `a37fd9df326d2a309cb6c9a343922f02fd5197845687ef7033e85cb881054a21`; catálogos inalterados (`d10ae935…`, `55b4200f…`). **Escopo:** §21 e §22 da especificação (D57–D64; braços R4, F1, F2, F3, F123; portão em 530001–530002; depois 32 mundos no total (4 braços × 8, 530001–530008; R4 só no portão)). **Prioridade:** se o zip GPT-INT-A0 chegar, a conferência dos lotes (§20) vem antes. Não alterar os arquivos de `324dcb5` usados na consolidação. Sem merge.
+## FEM-CDX — continuação 18 — rev. 2.3 (D62–D64), base C4, 32 mundos por braço — **comando entregue ao criador em 13/12/2026; sem PDF (09:29)**
+**Sessão:** a MESMA do Codex (continuação 17, reprodução 530097–530128). **Autorização:** criador, 13/12/2026 09:27. **Commit da especificação:** `754bf163fc7045a4f9d256de2951d44a34e604b9` (branch `docs/coord-eco-003-decisoes`, PR #98). Hashes: `ESPECIFICACAO.md` `6323ea68dfe34bf87121001e95f3ad9fda5f3dc3e85d6cfe06784651757898e7`; `ECO-003-REGRAS-DE-JOGO.md` `1b75848becfa71fd4e3171317c7a63b4dc3e0d2ae825a09efa2751246760dcc4`; `ECO-003-DECISOES.md` `a37fd9df326d2a309cb6c9a343922f02fd5197845687ef7033e85cb881054a21`; catálogos inalterados (`d10ae935…`, `55b4200f…`). **Escopo:** §21 e §22 da especificação (D57–D64; braços R4, F1, F2, F3, F123; portão em 530001–530002; depois 32 mundos no total (4 braços × 8, 530001–530008; R4 só no portão)). **Prioridade:** se o zip GPT-INT-A0 chegar, a conferência dos lotes (§20) vem antes. Não alterar os arquivos de `324dcb5` usados na consolidação. Sem merge.
 
 ---
 
@@ -22,7 +22,7 @@ Hashes da **rev. 2.1** (commit `3d6522f`, continuação 13; a rev. 2.2 tem hashe
 
 ---
 
-## FEM-CDX — continuação 15 — rev. 2.2 (D57–D61) e piloto C4 — **SUBSTITUÍDO pela continuação 17** (o C4 virou o braço R4 da rev. 2.3)
+## FEM-CDX — continuação 15 — rev. 2.2 (D57–D61) e piloto C4 — **SUBSTITUÍDO pela continuação 18** (o C4 virou o braço R4 da rev. 2.3)
 **Sessão:** a mesma do Codex. Base: PR #98, commit a informar na mensagem de comando. Hashes da rev. 2.2: `ESPECIFICACAO.md` `84c2e0b8ed01878e014bf31aae22bc9da2c1d17e031e920e7cc49b7b74b9990d`; `ECO-003-REGRAS-DE-JOGO.md` `e7f7f00994ae1c82a811e74405171674e6105151eb3f87f2088be27f5db0afaf`; `ECO-003-DECISOES.md` `a37fd9df326d2a309cb6c9a343922f02fd5197845687ef7033e85cb881054a21`; catálogos inalterados. **Escopo:** §21 da especificação: implementar D57–D61 e rodar só o piloto C4 (A0 × 530001–530002, V2, 100 anos), comparando com o C3 de `fase13/piloto`. Sem rodada integral, outros braços, merge, main, APK, permissões nem ajuste de parâmetros fora da §21.
 
 ---
