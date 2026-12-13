@@ -1,11 +1,12 @@
-# SIM-ECO-004 · C3 A0 V2
+# SIM-ECO-004 · A0 V2 · continuação 16
 
-FEM-CDX · 530001–530096. ChatGPT · 530097–530128 (32 mundos em 16 pares, Python 3.13.5, base 324dcb5). Recepção pendente do ZIP GPT-INT-A0. Após recebimento, validar todos e reproduzir somente as pontas 530097 e 530128.
+**FEM-CDX concluído.** 530001–530096, 96 lotes unitários, 403.200 registros. Portão aprovado. Todos os manifestos, validadores anuais e saldos conferidos novamente após 530096. A série foi retomada após 530042 para aplicar a divisão e após 530068 por desconexão. Nenhum lote válido repetido além da reprodução obrigatória do piloto.
 
-Portão · Aprovado. Série fase13/lotes. Último lote conferido 530096.
+**ChatGPT pendente de recebimento.** 530097–530128, 32 mundos em 16 pares, Python 3.13.5, código 324dcb5. Faltam 134.400 registros no ZIP GPT-INT-A0. Nenhuma dessas sementes foi executada localmente. Aguardando entrega para conferir SHA256SUMS, 4.200 registros e verificadores por mundo. Só então reproduzir 530097 e 530128 com comparação byte a byte. Qualquer divergência interrompe o fluxo.
 
-96 mundos salvos, 403200 registros.
+## Continuação
 
-530001, 530002, 530003, 530004, 530005, 530006, 530007, 530008, 530009, 530010, 530011, 530012, 530013, 530014, 530015, 530016, 530017, 530018, 530019, 530020, 530021, 530022, 530023, 530024, 530025, 530026, 530027, 530028, 530029, 530030, 530031, 530032, 530033, 530034, 530035, 530036, 530037, 530038, 530039, 530040, 530041, 530042, 530043, 530044, 530045, 530046, 530047, 530048, 530049, 530050, 530051, 530052, 530053, 530054, 530055, 530056, 530057, 530058, 530059, 530060, 530061, 530062, 530063, 530064, 530065, 530066, 530067, 530068, 530069, 530070, 530071, 530072, 530073, 530074, 530075, 530076, 530077, 530078, 530079, 530080, 530081, 530082, 530083, 530084, 530085, 530086, 530087, 530088, 530089, 530090, 530091, 530092, 530093, 530094, 530095, 530096
-
-Retomar com `python -B fase13_run.py integral`.
+- O modelo permanece idêntico a 324dcb5. Não rodar novamente a série local.
+- A partir do experimento, conferir a estrutura do ZIP antes de usar `python -B receber16.py caminho.zip`. O leitor espera pastas por semente, cada qual com SHA256SUMS, anual.csv.zst e eventos.csv.zst.
+- Só após aprovação das duas comparações, consolidar via `python -B relatorio14.py`, redigir os relatórios da §20 e informar a procedência.
+- A pasta parcial96 é uma análise intermediária de 96 mundos, reproduzível com `python -B relatorio14.py 96`. Indicadores financeiros em dólares nominais e sufixo _real em dólares do ano 1. Nas curvas, a distribuição é entre mundos por categoria e ano. Os dados por equipe nos lotes permanecem em centavos.

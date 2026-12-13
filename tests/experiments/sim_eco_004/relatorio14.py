@@ -1,6 +1,5 @@
 """§20. Consolidação por mundo. Não importa ou executa mundos novos."""
 
-import hashlib
 import sys
 from pathlib import Path
 import numpy as np
@@ -29,7 +28,7 @@ def save(df, name):
 def read(seed):
     folder = BASE / str(seed)
     assert manifest(folder) == (folder / "SHA256SUMS").read_text()
-    df = pd.read_csv(folder / "anual.csv.zst",low_memory=False).fillna(0)
+    df = pd.read_csv(folder / "anual.csv.zst", low_memory=False).fillna(0)
     validate(df)
     assert df.seed.eq(seed).all() and df.arm.eq("A0").all()
 
@@ -191,7 +190,7 @@ def read(seed):
 
 
 def summary(df, by):
-    g = df.astype({"dominancia":int}).drop(columns=["seed"]).groupby(by)
+    g = df.astype({"dominancia": int}).drop(columns=["seed"]).groupby(by)
     return pd.concat(
         [
             f.rename_axis(columns="indicador").stack(future_stack=True).rename(name)
@@ -211,7 +210,9 @@ def summary(df, by):
 
 def main(n):
     global OUT
-    if n != 128:
+    if n == 96:
+        OUT = ROOT / "parcial96"
+    elif n != 128:
         OUT = Path("/tmp/amostra14")
     OUT.mkdir(exist_ok=True)
     a.OUT = OUT

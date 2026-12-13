@@ -1,0 +1,228 @@
+530003 fase13/lotes 266.68 263.13 232560
+
+530004 fase13/lotes 267.39 263.73 222780
+
+530006 fase13/lotes 267.38 266.79 236848
+
+530005 fase13/lotes 267.77 267.38 237092
+
+530007 fase13/lotes 266.90 266.36 240088
+
+530008 fase13/lotes 266.91 266.52 242752
+
+530010 fase13/lotes 260.93 260.36 245840
+
+530009 fase13/lotes 262.53 262.10 243332
+
+530011 fase13/lotes 264.58 264.08 249552
+
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:155: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(tmp / "anual.csv.zst"))
+530012 fase13/lotes 265.96 265.32 245212
+
+530014 fase13/lotes 260.70 260.22 247292
+
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:155: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(tmp / "anual.csv.zst"))
+530013 fase13/lotes 264.21 263.79 253212
+
+530016 fase13/lotes 287.81 279.60 254532
+
+530015 fase13/lotes 290.84 282.50 247292
+
+530017 fase13/lotes 264.97 264.58 256484
+
+530018 fase13/lotes 268.77 268.09 250588
+
+530019 fase13/lotes 265.87 265.46 259524
+
+530020 fase13/lotes 266.11 265.57 255212
+
+530022 fase13/lotes 264.09 263.65 255212
+
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:155: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(tmp / "anual.csv.zst"))
+530021 fase13/lotes 265.76 265.22 259860
+
+530024 fase13/lotes 269.15 268.35 260436
+
+530023 fase13/lotes 269.83 269.17 260564
+
+530026 fase13/lotes 265.32 264.67 263228
+
+530025 fase13/lotes 265.42 265.04 263524
+
+530028 fase13/lotes 270.56 269.99 263524
+
+530027 fase13/lotes 271.04 270.57 263228
+
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:155: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(tmp / "anual.csv.zst"))
+530030 fase13/lotes 272.82 272.11 263228
+
+530029 fase13/lotes 273.57 273.14 266320
+
+530031 fase13/lotes 258.96 258.32 271436
+
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:155: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(tmp / "anual.csv.zst"))
+530032 fase13/lotes 262.59 262.11 267044
+
+530034 fase13/lotes 280.30 263.61 270516
+
+530033 fase13/lotes 283.05 265.99 271436
+
+530036 fase13/lotes 263.98 263.40 272360
+
+530035 fase13/lotes 267.33 266.87 270516
+
+530037 fase13/lotes 265.89 265.38 272360
+
+530038 fase13/lotes 267.22 266.83 270516
+
+530040 fase13/lotes 268.18 267.67 273028
+
+530039 fase13/lotes 270.80 270.26 272360
+
+530041 fase13/lotes 271.92 271.22 273028
+
+530042 fase13/lotes 272.45 271.54 274276
+
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:139: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(dest / "anual.csv.zst"))
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:139: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(dest / "anual.csv.zst"))
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:139: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(dest / "anual.csv.zst"))
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:139: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(dest / "anual.csv.zst"))
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:139: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(dest / "anual.csv.zst"))
+530044 fase13/lotes 266.93 260.80 223748
+
+530043 fase13/lotes 267.33 261.67 227284
+
+530046 fase13/lotes 262.77 262.38 241384
+
+530045 fase13/lotes 263.98 263.40 237188
+
+530047 fase13/lotes 262.06 261.51 241384
+
+530048 fase13/lotes 264.26 263.93 243272
+
+530049 fase13/lotes 264.72 264.17 244744
+
+530050 fase13/lotes 265.93 265.68 251536
+
+530051 fase13/lotes 264.71 263.96 244744
+
+530052 fase13/lotes 268.01 267.42 251536
+
+530053 fase13/lotes 267.76 267.27 246104
+
+530054 fase13/lotes 269.60 269.15 252100
+
+530055 fase13/lotes 265.31 264.98 249344
+
+530056 fase13/lotes 269.60 269.04 252100
+
+530058 fase13/lotes 270.15 269.24 255232
+
+530057 fase13/lotes 273.51 272.92 251496
+
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:155: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(tmp / "anual.csv.zst"))
+530059 fase13/lotes 266.92 266.51 256240
+
+530060 fase13/lotes 267.20 266.42 260856
+
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:155: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(tmp / "anual.csv.zst"))
+530061 fase13/lotes 274.60 271.45 256240
+
+530062 fase13/lotes 274.67 271.57 260856
+
+530064 fase13/lotes 268.58 268.11 261684
+
+530063 fase13/lotes 271.45 270.97 262136
+
+530066 fase13/lotes 265.78 265.21 262136
+
+530065 fase13/lotes 267.65 267.27 261684
+
+530068 fase13/lotes 268.31 267.62 261684
+
+530067 fase13/lotes 268.50 267.82 268732
+
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:139: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(dest / "anual.csv.zst"))
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:139: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(dest / "anual.csv.zst"))
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:139: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(dest / "anual.csv.zst"))
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:139: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(dest / "anual.csv.zst"))
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:139: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(dest / "anual.csv.zst"))
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:139: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(dest / "anual.csv.zst"))
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:139: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(dest / "anual.csv.zst"))
+530069 fase13/lotes 383.93 370.79 224072
+
+530070 fase13/lotes 390.19 371.69 224652
+
+530071 fase13/lotes 383.86 381.49 237560
+
+530072 fase13/lotes 385.01 382.48 237276
+
+530074 fase13/lotes 388.86 386.45 239128
+
+530073 fase13/lotes 390.01 387.56 239060
+
+530076 fase13/lotes 417.04 413.95 244964
+
+530075 fase13/lotes 419.82 416.42 244604
+
+530077 fase13/lotes 396.25 393.69 244964
+
+530078 fase13/lotes 397.12 393.97 246560
+
+530079 fase13/lotes 390.23 387.14 249120
+
+530080 fase13/lotes 393.81 390.87 249760
+
+530081 fase13/lotes 403.83 401.69 249120
+
+530082 fase13/lotes 406.00 403.10 250004
+
+530083 fase13/lotes 411.18 408.67 253716
+
+530084 fase13/lotes 412.25 408.96 253732
+
+530086 fase13/lotes 412.31 409.16 253732
+
+530085 fase13/lotes 413.55 410.59 253716
+
+530088 fase13/lotes 374.55 372.01 261436
+
+530087 fase13/lotes 376.22 373.90 254968
+
+/workspace/fem/tests/experiments/sim_eco_004/fase13_run.py:155: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(tmp / "anual.csv.zst"))
+530089 fase13/lotes 413.36 410.35 264008
+
+530090 fase13/lotes 414.41 411.34 256316
+
+530091 fase13/lotes 389.58 387.25 266348
+
+530092 fase13/lotes 392.03 389.18 265000
+
+530093 fase13/lotes 370.57 368.36 268576
+
+530094 fase13/lotes 371.35 368.83 265000
+
+530095 fase13/lotes 383.78 381.31 269320
+
+530096 fase13/lotes 387.46 384.63 269252
+
