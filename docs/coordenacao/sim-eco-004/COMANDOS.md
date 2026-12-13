@@ -12,8 +12,8 @@ Hashes da **rev. 2.1** (commit `3d6522f`, continuação 13; a rev. 2.2 tem hashe
 
 ---
 
-## FEM-CDX — continuação 17 — rev. 2.3 (D62–D64), base C4, 32 mundos por braço — **comando entregue ao criador em 13/12/2026**
-**Sessão:** a MESMA do Codex (continuação 16). **Autorização:** criador, 13/12/2026 09:27. **Commit da especificação:** `76c00f4d925f82164d8a3db4e170cd088150a085` (branch `docs/coord-eco-003-decisoes`, PR #98). Hashes: `ESPECIFICACAO.md` `6d0b8dc8ccbb0a2984bf42d89c70349d1ac283299b98880f99c8e248175c3588`; `ECO-003-REGRAS-DE-JOGO.md` `1b75848becfa71fd4e3171317c7a63b4dc3e0d2ae825a09efa2751246760dcc4`; `ECO-003-DECISOES.md` `a37fd9df326d2a309cb6c9a343922f02fd5197845687ef7033e85cb881054a21`; catálogos inalterados (`d10ae935…`, `55b4200f…`). **Escopo:** §21 e §22 da especificação (D57–D64; braços R4, F1, F2, F3, F123; portão em 530001–530002; depois 32 mundos por braço, 530001–530032). **Prioridade:** se o zip GPT-INT-A0 chegar, a conferência dos lotes (§20) vem antes. Não alterar os arquivos de `324dcb5` usados na consolidação. Sem merge.
+## FEM-CDX — continuação 17 — rev. 2.3 (D62–D64), base C4, 32 mundos por braço — **comando entregue ao criador em 13/12/2026; sem PDF (09:29)**
+**Sessão:** a MESMA do Codex (continuação 16). **Autorização:** criador, 13/12/2026 09:27. **Commit da especificação:** `bbd32d48c041daf4fdaafe3dc275c5479af83e23` (branch `docs/coord-eco-003-decisoes`, PR #98). Hashes: `ESPECIFICACAO.md` `9c03e1b313b6111ec5d8918a6926aefff0be865374a3d29d3dd21f9349c526d8`; `ECO-003-REGRAS-DE-JOGO.md` `1b75848becfa71fd4e3171317c7a63b4dc3e0d2ae825a09efa2751246760dcc4`; `ECO-003-DECISOES.md` `a37fd9df326d2a309cb6c9a343922f02fd5197845687ef7033e85cb881054a21`; catálogos inalterados (`d10ae935…`, `55b4200f…`). **Escopo:** §21 e §22 da especificação (D57–D64; braços R4, F1, F2, F3, F123; portão em 530001–530002; depois 32 mundos por braço, 530001–530032). **Prioridade:** se o zip GPT-INT-A0 chegar, a conferência dos lotes (§20) vem antes. Não alterar os arquivos de `324dcb5` usados na consolidação. Sem merge.
 
 ---
 
