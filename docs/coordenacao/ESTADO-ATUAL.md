@@ -116,3 +116,6 @@ Criador aprovou a A7 (D96, destino "mercado de terceiros") e ordenou nova simula
 
 - **13/12 18:49 — D98 (esclarecimento, sem regra nova):** criador: "Mercado de usados, quando vender uma peça ela deixa de existir, peças que aparecem no mercado são geradas aleatoriamente dentro das regras instituídas". Confirma D91, D94 e D96: a peça vendida sai do estado do jogo (rótulos "terceiros", reciclagem e sucata servem só ao MED-04); toda oferta é gerada pelas regras D92–D93. Leitura do coordenador para testes: conservação (T1) conta a peça vendida como saída registrada, não como perda.
 - **13/12 18:49 — Autorização do criador:** Codex publica o pacote reduzido da T2 no PR #100, sem merge.
+
+## 13/12/2026 18:58 — D99: ofertas semanais de peças externas (resposta à A12)
+Criador definiu 10 ofertas por semana por equipe, exibição por média, real só após compra ou teste no supercomputador (1 unidade, ±20%). Texto exato, substituições e leituras R1–R8 (a confirmar) em `ECO-003-OFERTAS-EXTERNAS.md`. Codex suspenso na A12 até a confirmação das leituras; o comando de retomada (continuação 24) sai após ela. Pacote T ainda não publicado no PR #100 (publicação interrompida; arquivo parcial no Drive, não usar).
