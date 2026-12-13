@@ -75,3 +75,6 @@ Resolvidas: treinos 2×35 (D45) e acidentes (já na D33). HIST-02 resolvida na D
 
 ## 13/12/2026 09:15 — Revisão das regras de fabricação (D62–D64)
 Criador definiu, antes de novas baterias: D62 capacidade da fábrica = 2×nível+2 (4 a 22); D63 estoque estratégico 26/30/30; D64 planejamento contínuo da fabricação. Testes isolados e juntos sobre o C3 (100 temporadas). Registrado em `ECO-003-REGRAS-DE-JOGO.md`; planilha (Decisões 81–83, Histórico 76) atualizada. Pendente: confirmar leituras (reserva além das instaladas; braços F1/F2/F3/F123 sem D57–D61) e o tamanho do piloto; especificação rev. 2.3 só depois. Integral A0: Codex 96/96 concluído; ChatGPT 530097–530128 ainda sem entrega.
+
+## 13/12/2026 09:27 — Ordem: piloto de 32 mundos por braço (rev. 2.3)
+D57–D61 mantidas (09:19). Sem P07, P09, P10, metas de fatia e FAB-05..10 (09:25). Criador ordenou "32 mundos apenas" (09:27): base C4 (D50–D61), braços R4, F1 (D62), F2 (D63), F3 (D64), F123; portão em 530001–530002 e depois 530001–530032 por braço (160 mundos, ≈7 h estimadas). Especificação rev. 2.3 (§22) no commit `76c00f4`; comando da continuação 17 em `COMANDOS.md`. Leitura minha a confirmar: "32 mundos" = por braço.
