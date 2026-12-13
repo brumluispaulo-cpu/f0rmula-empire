@@ -1,0 +1,13 @@
+test_choice (__main__.Contract.test_choice) ... ok
+test_project (__main__.Contract.test_project) ... ok
+test_supply (__main__.Contract.test_supply) ... ok
+test_used (__main__.Contract.test_used) ... ok
+test_scopes (test_d53.Projects.test_scopes) ... ok
+test_D55 (test_d53.Projects.test_D55) ... ok
+test_D56 (test_d53.Projects.test_D56) ... ok
+test_D54 (test_d53.Projects.test_D54) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.061s
+
+OK
