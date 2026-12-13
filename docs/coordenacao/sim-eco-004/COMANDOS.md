@@ -74,3 +74,6 @@ Hashes da **rev. 2.1** (commit `3d6522f`, continuação 13; a rev. 2.2 tem hashe
 **Revisão complementar (CLAUDE.md, REF-001):** aplicar `code-review` à suíte; registrar no relatório e no "Registro de uso". Se o zip do CCGS não estiver disponível na sessão, registrar a limitação.
 
 **Formato da entrega:** ID, branch, SHA, PR, arquivos, número de testes por decisão, como executar, limitações. Encerrar após a entrega. A auditoria do código do FEM-CDX será uma tarefa POSTERIOR em NOVA sessão.
+
+## FEM-CDX — continuação 21 — retomada da continuação 20 (respostas A1–A3) — 13/12/2026
+Mesma sessão do Codex. Leia `docs/coordenacao/sim-eco-004/ERRATA-REV-2-4.md` (hash e commit no comando entregue ao criador). A errata prevalece sobre o §23: T4 com 11 estados (A1); D89, condição zero sempre sucata (A2); D88, últimos 6 GPs sem meta D63, fabricar só pela projeção (A3). Retome a continuação 20 sem outras mudanças. Ambiguidade nova: pare e reporte.
