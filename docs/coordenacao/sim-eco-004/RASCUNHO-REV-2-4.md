@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | Venda de peça = 60% do custo fab+materiais × condição, com desvalorização por antiguidade | **Substituída** pela D69 (10% a 60%, linear, sem antiguidade) | GDD §fabricantes externos; `resale_value = custo × 0,60 × condição/100` |
 | Redução de 30/40/50% (peça de ano encerrado) no retorno de venda | **Eliminada para a venda** (D66) | GDD §estudo |
-| Redução do XP de estudo de peça de ano encerrado (30/40/50%) | **Não citada**: permanece até o criador decidir (O9) | GDD §estudo |
+| Redução do XP de estudo de peça de ano encerrado (30/40/50%) | **Permanece** (criador, 15:17: "Sim") | GDD §estudo |
 | Vender materiais a 70% do mercado | **Já era regra** (GDD e simulador `× 10.500`); D82 confirma e acrescenta lote, sem validade, proteção da IA | GDD §materiais; `simulate.py` |
 | Peças antigas (regulamento anterior): só venda ou estudo | **Compatível**; muda só o preço (D67) | GDD; D54 |
 | Mercado de usadas: preço 60%–75% linear, frete 5.000 × I(t), 2 dias, 8 ofertas/mês, sem motor/câmbio/ERS | **Confirmado** (D74/D75); fórmula idêntica à `used_price` | D50–D52 |
@@ -42,7 +42,7 @@
 | O6 | Ordem de compra de peças físicas únicas entre equipes no mesmo mês | Ordem do dia e, em empate, ID da equipe |
 | O7 | Quando a IA vende para liberar vaga | No dia em que a vaga faltar, antes de receber nova entrega |
 | O8 | Gatilho de "não esperar a insolvência" | Projeção de caixa < obrigações + reserva essencial em 30 dias |
-| O9 | A redução de 30/40/50% do XP de estudo permanece? | Permanece (só a venda foi alterada) |
+| O9 | **RESOLVIDA** (criador, 13/12/2026 15:17, "Sim"): a redução de 30/40/50% do XP de estudo de peça de ano encerrado permanece | Só a venda foi alterada |
 | O10 | Peça comprada pode ser estudada? | Sim, como peça da equipe |
 | O11 | Arredondamento da venda em lote | Por peça, em centavos, soma das peças |
 | O12 | "Venda de materiais pelo valor de mercado atualizado": usa o mercado mensal de preço fixo por classe do GDD? | Sim |
@@ -87,5 +87,5 @@ Comparar contra a base de referência anterior (C4 ou o piloto rev. 2.3 concluí
 ## 8. Decisões que o criador precisa dar
 
 1. ~~O3~~ resolvida (15:14).
-2. **O9:** a redução de 30/40/50% do XP de estudo continua valendo?
+2. ~~O9~~ resolvida (15:17).
 3. Confirmar as leituras provisórias O1, O2, O4–O8, O10–O12, de uma vez, ou corrigir as que discordar.
