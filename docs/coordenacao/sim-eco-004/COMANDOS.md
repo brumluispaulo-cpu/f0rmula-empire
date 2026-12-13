@@ -87,3 +87,6 @@ Mesma sessão do Codex. Autorização do criador (18:33, "Sim"): publicar no PR 
 ## FEM-CDX — continuação 23 — rodada T2 (todas as regras vigentes) — 13/12/2026 18:46
 Mesma sessão do Codex, depois da continuação 22 (publicação do pacote T) e do B2 (19), se este ainda não foi executado. Ver `sim-eco-004/REV-2-5-T2.md` (hash e commit no comando entregue ao criador) e `ECO-003-EXTERNAS.md`.
 - **Autorização do criador (13/12/2026 18:49, "Sim autorizado"):** publicar o pacote reduzido da T2 (relatório do coordenador, tabelas, SHA256SUMS; sem dados brutos) no PR #100, sem merge. Esclarecimento D98 incluído no comando 23.
+
+## FEM-CDX — continuação 24 — retomada da continuação 23 (A12 resolvida por D99/D100) — 13/12/2026 19:01
+Mesma sessão do Codex. A T2 passa a incluir D99–D100 (`ECO-003-OFERTAS-EXTERNAS.md`, leituras R1–R8 confirmadas, testes E11–E15). Substitui a recomendação da A12. Resto da continuação 23 inalterado (portão, repetição byte a byte, pacote reduzido no PR #100, sem merge).

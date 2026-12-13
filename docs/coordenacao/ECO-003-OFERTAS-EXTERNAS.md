@@ -15,10 +15,10 @@ Peças novas externas são compradas de uma lista de **10 ofertas por semana** (
 - **D95:** oito ofertas mensais valem **só para usadas**; as novas externas passam a 10 por semana.
 - **D42 (compra de emergência)** e **D58 (preço 150%)**: sem menção; ver leitura R6.
 
-## Leituras do coordenador (a confirmar pelo criador; não são regra até a confirmação)
+## Leituras R1–R8 — **confirmadas pelo criador em 13/12/2026 19:01 ("Sim")**, com a R4 conforme a D100
 - **R1 — escopo.** 10 ofertas por **equipe** por semana do calendário do jogo, geradas no 1º dia da semana; as não compradas expiram no fim dela; as 9 restantes não são repostas.
 - **R2 — composição.** Cada oferta = 1 unidade física de um tipo de componente comprável fora (todos menos motor, câmbio e ERS, D90), da categoria da equipe, **sorteado uniformemente, com repetição**. A lista pode não ter o tipo de que a equipe precisa naquela semana.
-- **R3 — o que a equipe vê.** Tipo, preço (150%, D58) e prazo; os 4 atributos exibidos pela **média da distribuição (38,70)**, idênticos em todas as ofertas, com **margem informativa de ±20%** (31,0 a 46,4), que não é sorteada e não carrega informação sobre a peça real. *(Leitura da frase "diferença de 20% para cima ou para baixo" depois do esclarecimento D100.)*
+- **R3 — o que a equipe vê.** Tipo, preço (150%, D58) e prazo; os 4 atributos exibidos pela **média da distribuição (38,70)**, idênticos em todas as ofertas, com **margem informativa de ±20%** (31,0 a 46,4), que não é sorteada e não carrega informação sobre a peça real. *(Confirmada às 19:01, incluindo a margem de ±20% sem teste.)*
 - **R4 — teste no supercomputador (corrigida pela D100).** Consome 1 unidade de capacidade do supercomputador do dia, disputando com os testes de projeto (sem preempção). **Mostra a especificação real**, sem erro. Após a compra, o real também aparece.
 - **R5 — IA.** Mesma regra do jogador. Hipótese: a IA testa as ofertas do tipo de que precisa enquanto houver unidade ociosa do supercomputador no dia e compra a de menor custo efetivo estimado (D60 com os valores exibidos); sem teste, usa a média.
 - **R6 — emergência (D42).** Mantida como hoje (1 peça por GP, preço ×2, sem oferta); atributos sorteados na entrega pela D92.
