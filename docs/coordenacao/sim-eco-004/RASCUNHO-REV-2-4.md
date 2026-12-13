@@ -22,7 +22,7 @@
 - **C2 — Ganho no rebaixamento.** Peça de Gold vale `F_Gold` (≈ 8× a Bronze, 2,7× a Silver) mesmo depois do rebaixamento. Uma equipe rebaixada Gold→Silver vende peças de Gold por até 60% de `F_Gold` (4,8) contra o custo de uma nova da Silver (≈ 1,5 × 3 = 4,5 + materiais). Não é lucro (a peça custou ≥ `F_Gold`), mas é **transferência de riqueza no rebaixamento**, intencional segundo a D77. Medir e testar que nenhuma sequência promoção → compra → rebaixamento → venda gere lucro (T9).
 - **C3 — Caixa livre e investidor.** A receita de venda aumenta o caixa livre, e o redutor do contrato de investidor (D05/D06, `reducer_pct`) depende do caixa livre na renovação. Risco de a IA "inflar" caixa vendendo estoque antes da renovação. A D72 já veda venda de peça necessária; **medir** vendas nos 60 dias antes de renovações (MED-04).
 - **C4 — Fabricar para vender.** Fabricar custa `F` e a venda paga no máximo `0,6 F`: prejuízo certo em qualquer condição. A vedação da D72 vira **medição**, não regra extra (fração de fabricadas vendidas sem uso).
-- **C5 — Comprar usada para revender.** Compra: ≥ `0,60 × P_nova + frete`, com `P_nova = 1,5 fab + mat ≥ F`; venda: ≤ `60% × F` em qualquer hipótese (condição comercial 100) e ≤ `47,5% × F` se a peça entra no mercado com condição física limitada a 75 (O3). Como `0,60 × P_nova ≥ 0,60 F` e o frete é positivo, a compra custa **sempre mais** que a venda máxima, e a margem é negativa em ambas as leituras da O3. Reparo não sobe a condição comercial (D76). Sem ciclo; precisa de teste automatizado com limites (T2).
+- **C5 — Comprar usada para revender.** Compra: ≥ `0,60 × P_nova + frete`, com `P_nova = 1,5 fab + mat ≥ F`; venda: ≤ `60% × F` em qualquer hipótese (condição comercial 100) e, para peça usada comprada (condição física ofertada ≤ 75 pela resolução da O3), a condição comercial inicial é ≤ 75 e a venda é ≤ `47,5% × F`. Como `0,60 × P_nova ≥ 0,60 F` e o frete é positivo, a compra custa **sempre mais** que a venda máxima, e a margem é negativa. Reparo não sobe a condição comercial (D76). Sem ciclo; precisa de teste automatizado com limites (T2).
 - **C6 — Estoque guardado.** Sem antiguidade e com ajuste pela inflação (D80), peça parada mantém valor real constante. Não gera ciclo, mas torna segurar estoque neutro financeiramente; o custo de guardar é a vaga do almoxarifado. Relevante para a D63 (reserva 26/30/30).
 - **C7 — Retirada obrigatória sem descarte (D81).** O simulador hoje pode tratar peça gasta de forma automática; pela D81 toda peça retirada tem destino e **ocupa vaga** até ser vendida, reparada ou estudada. Com 200 vagas na Bronze nível 1 e a reserva da D63, o almoxarifado pode encher de sucata. A IA vende automaticamente a de menor utilidade futura; **definir quando** (no momento da retirada? no fim do dia?) é a pendência O7.
 - **C8 — Rastreabilidade × tamanho do save.** "Histórico comercial permanente" e "toda movimentação registrada" (D73/D76/D81) podem conflitar com a meta do GDD de ≤ 50 MB para 30 temporadas com cópias e com o Android. **Requisito proposto:** por peça, só campos compactos (ID, condição física, condição comercial, categoria de origem, temporada de criação, nº de transferências); movimentações em registro agregado e em *ring buffer* por equipe; log detalhado só em modo diagnóstico.
@@ -36,7 +36,7 @@
 | --- | --- | --- |
 | O1 | Quais materiais entram no `F` (qualidade e mistura)? | Preço médio de referência, igual ao da compra externa |
 | O2 | Condição comercial inicial de peça nova fabricada, nova externa, usada gerada pelo mercado e peça de abertura | Fabricada e externa: 100; gerada e de abertura: igual à condição física inicial |
-| O3 | "Mercado de usados, limitada a 75%": a condição física **cai** para 75 ao entrar, ou só o preço usa no máximo 75? | **Perguntar ao criador** (muda o valor da peça e o incentivo de vender peças boas) |
+| O3 | **RESOLVIDA** (criador, 13/12/2026 15:14: "Ela não vai aparecer no mercado"): peça compatível com condição acima de 75% **não é oferecida** no mercado de usados; condição física não é reduzida | Venda pela D69 continua permitida; a peça sai de circulação, sem oferta (leitura a confirmar junto com a O4) |
 | O4 | "Reciclagem": a peça sai de circulação, sem devolver materiais? | Sai, sem materiais; a vendedora recebe a fórmula |
 | O5 | Condição zero "sucata" recebe a fórmula (10%)? | Sim, 10% do `F` |
 | O6 | Ordem de compra de peças físicas únicas entre equipes no mesmo mês | Ordem do dia e, em empate, ID da equipe |
@@ -60,7 +60,7 @@
 ## 5. Testes obrigatórios (T)
 
 - **T1 Conservação:** soma de caixa e de peças fecha em cada operação; nenhuma peça duplicada ou perdida (zero "desaparecimento" por D81).
-- **T2 Sem lucro por revenda (D76):** prova por limites em centavos para todo tipo, categoria e ano, estendendo `check_resale.py`: `max(venda) = 0,6 F` e `compra_usada ≥ 0,60 × P_nova + frete`; para peça usada comprada, `venda ≤ 60% F < compra` (e `≤ 47,5% F` se a O3 limitar a condição física); fabricar e vender perde; comprar material a 100% e vender a 70% perde.
+- **T2 Sem lucro por revenda (D76):** prova por limites em centavos para todo tipo, categoria e ano, estendendo `check_resale.py`: `max(venda) = 0,6 F` e `compra_usada ≥ 0,60 × P_nova + frete`; para peça usada comprada, `venda ≤ 47,5% F < 60% F < compra`; fabricar e vender perde; comprar material a 100% e vender a 70% perde.
 - **T3 Monotonicidade:** em sequências aleatórias de desgaste e reparo, a condição comercial nunca aumenta e o valor de venda é não decrescente em `cond`.
 - **T4 Permissões:** tabela de 12 estados × venda (D71).
 - **T5 Destinos (D73):** tabela de condição × compatibilidade × destino.
@@ -86,6 +86,6 @@ Comparar contra a base de referência anterior (C4 ou o piloto rev. 2.3 concluí
 
 ## 8. Decisões que o criador precisa dar
 
-1. **O3:** a peça vendida ao mercado com condição acima de 75% tem a condição física **reduzida a 75** ou só o preço usa o teto de 75?
+1. ~~O3~~ resolvida (15:14).
 2. **O9:** a redução de 30/40/50% do XP de estudo continua valendo?
 3. Confirmar as leituras provisórias O1, O2, O4–O8, O10–O12, de uma vez, ou corrigir as que discordar.
