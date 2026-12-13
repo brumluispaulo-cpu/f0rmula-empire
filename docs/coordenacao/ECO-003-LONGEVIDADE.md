@@ -1,0 +1,10 @@
+# ECO-003 — Longevidade da Bronze e diagnóstico B2 (D85–D86)
+
+**Origem:** proposta do coordenador (13/12/2026 16:12–16:18) e resposta do criador às 16:18: "**Sim e vamos fazer simulação com CODEX**". Decisões experimentais [E]; sem efeito normativo no GDD.
+
+| ID | Data | Decisão | Fonte |
+| --- | --- | --- | --- |
+| **ECO-003-D85** | **13/12/2026** | **Critério de longevidade no D26-B:** a participação da Bronze (GPs de 24) passa a ser **critério obrigatório por janela** (anos 1–5, 6–20, 21–50 e 51–100), **sem mudar as metas D26-B atuais** (que continuam valendo). **Limiar por janela: hipótese do coordenador, a confirmar** (mediana entre mundos ≥ 22 GPs em cada janela, igual à meta global vigente). Todo relatório de simulação passa a trazer esse indicador por braço, mundo e janela. | Criador, 13/12/2026 16:18 ("Sim"), sobre proposta do coordenador |
+| **ECO-003-D86** | **13/12/2026** | **Diagnóstico B2 antes do FEM-AI-001:** o Codex rastreia, em simulação, por que a Bronze deixa de correr depois do ano 40 (ausências por "prazo"), **sem mudar nenhuma regra**. A simulação do Codex está autorizada para esse fim: instrumentação neutra em mundos da série integral (C3, `324dcb5`), conforme `sim-eco-004/B2-DIAGNOSTICO.md`. Experimentos com o modelo alterado (contrafactuais) **não** estão autorizados: dependem de relatório ao criador. Executa depois do piloto rev. 2.3. | Criador, 13/12/2026 16:18 ("Sim e vamos fazer simulação com CODEX") |
+
+**Evidência que motivou (série integral A0 C3, 128 mundos, 100 anos; leitura do coordenador, sem causa):** participação média da Bronze 22,0 GPs nos anos 10–30, 17,9 no ano 50 e **8,6 no ano 100**; queda superior a 5 GPs entre os anos 20–30 e 91–100 em **128 de 128 mundos** (mediana 13,5); no ano 100 cerca de 91% das ausências da Bronze têm motivo "prazo" (29,3 de 32,1), com caixa em alta e crises em 4,7%; Silver e Gold ficam em ≈ 22 GPs. O motivo "prazo" no código (`engineering.py`, `service`) é o que sobra quando nenhuma origem (fabricar, normal, expressa, usada) entrega a peça a tempo mesmo com caixa e teto suficientes.

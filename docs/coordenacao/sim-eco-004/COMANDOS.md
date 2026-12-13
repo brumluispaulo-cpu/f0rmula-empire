@@ -12,6 +12,11 @@ Hashes da **rev. 2.1** (commit `3d6522f`, continuação 13; a rev. 2.2 tem hashe
 
 ---
 
+## FEM-CDX — continuação 19 — B2 diagnóstico das ausências da Bronze (D85–D86) — **comando entregue ao criador em 13/12/2026; executar depois da continuação 18**
+**Sessão:** a MESMA do Codex. **Autorização:** criador, 13/12/2026 16:18 ("Sim e vamos fazer simulação com CODEX"). **Escopo:** `sim-eco-004/B2-DIAGNOSTICO.md` (6 mundos: 530123, 530081, 530046, 530084, 530003, 530106; instrumentação neutra sobre `324dcb5`; sem contrafactuais; sem alterar regras). Registro: `ECO-003-LONGEVIDADE.md` (D85–D86).
+
+---
+
 ## FEM-CDX — continuação 18 — rev. 2.3 (D62–D64), base C4, 32 mundos por braço — **comando entregue ao criador em 13/12/2026; sem PDF (09:29)**
 **Sessão:** a MESMA do Codex (continuação 17, reprodução 530097–530128). **Autorização:** criador, 13/12/2026 09:27. **Commit da especificação:** `754bf163fc7045a4f9d256de2951d44a34e604b9` (branch `docs/coord-eco-003-decisoes`, PR #98). Hashes: `ESPECIFICACAO.md` `6323ea68dfe34bf87121001e95f3ad9fda5f3dc3e85d6cfe06784651757898e7`; `ECO-003-REGRAS-DE-JOGO.md` `1b75848becfa71fd4e3171317c7a63b4dc3e0d2ae825a09efa2751246760dcc4`; `ECO-003-DECISOES.md` `a37fd9df326d2a309cb6c9a343922f02fd5197845687ef7033e85cb881054a21`; catálogos inalterados (`d10ae935…`, `55b4200f…`). **Escopo:** §21 e §22 da especificação (D57–D64; braços R4, F1, F2, F3, F123; portão em 530001–530002; depois 32 mundos no total (4 braços × 8, 530001–530008; R4 só no portão)). **Prioridade:** se o zip GPT-INT-A0 chegar, a conferência dos lotes (§20) vem antes. Não alterar os arquivos de `324dcb5` usados na consolidação. Sem merge.
 
