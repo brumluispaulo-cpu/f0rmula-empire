@@ -1,0 +1,15 @@
+,meta,piloto,anteriores,novos,total,percentual
+early,Insolvência inicial,2,96,32,128,100.0
+small,Pequenas da Bronze,2,96,32,128,100.0
+annual,Crise anual,0,0,1,1,0.78125
+gps,GPs da Bronze,2,90,30,120,93.75
+promotion,Acesso à Gold,2,96,32,128,100.0
+hhi,HHI,2,96,32,128,100.0
+champions,Campeãs distintas,2,96,32,128,100.0
+profile,Perfil dominante,2,89,28,117,91.40625
+market5,Mercado T5,2,77,25,102,79.6875
+market30,Mercado T30,2,96,32,128,100.0
+market100,Mercado T100,2,95,32,127,99.21875
+age_B,Idade / Bronze,1,25,10,35,27.34375
+age_S,Idade / Silver,0,20,9,29,22.65625
+age_G,Idade / Gold,0,24,5,29,22.65625
