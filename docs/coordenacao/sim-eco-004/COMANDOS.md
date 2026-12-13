@@ -90,3 +90,6 @@ Mesma sessão do Codex, depois da continuação 22 (publicação do pacote T) e 
 
 ## FEM-CDX — continuação 24 — retomada da continuação 23 (A12 resolvida por D99/D100) — 13/12/2026 19:01
 Mesma sessão do Codex. A T2 passa a incluir D99–D100 (`ECO-003-OFERTAS-EXTERNAS.md`, leituras R1–R8 confirmadas, testes E11–E15). Substitui a recomendação da A12. Resto da continuação 23 inalterado (portão, repetição byte a byte, pacote reduzido no PR #100, sem merge).
+
+## FEM-CDX — continuação 26 — resposta à A13 (teste de oferta no supercomputador) — 13/12/2026 19:05
+Leitura do coordenador, sob a instrução do criador na D99 ("respeitando as regras já em vigor"): onde a D99 é omissa, vale o GDD. Resultado: resultado ao fim do 3º dia (GDD, "teste de supercomputador 3"), vaga única por instalação, sem filas; 1 dos 7 testes internos por nível/ano e 1 da cota comum; custo da tabela vigente de teste próprio; **teste externo permitido** após esgotar a capacidade interna, na tabela externa, dentro da cota (GDD); XP: não concede (sem projeto nem engenheiro; hipótese); a IA não inicia teste que não termine antes de a oferta expirar; o valor real fica conhecido até a oferta ser comprada ou expirar.
