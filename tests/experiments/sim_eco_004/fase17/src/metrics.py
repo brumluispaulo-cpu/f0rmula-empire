@@ -1,0 +1,108 @@
+"""MED-02/03. Redução em fluxo, sem acesso ao gerador de números aleatórios."""
+from collections import defaultdict,Counter
+import projects
+import csv
+import zstandard as z
+import io
+
+def start(path):
+    global tables,streams,quality,plant,reserve
+    quality=defaultdict(Counter)
+    plant=defaultdict(Counter)
+    reserve=defaultdict(Counter)
+    tables={}
+    streams=[]
+    for name,header in [
+        ('unidades','ano equipe serial divisao tipo origem projeto versao etapa cond conf dur cx custo prazo reparos instalacoes km desempenho'),
+        ('projetos','ano equipe divisao tipo versao revisao antes depois conf0 conf1 dur0 dur1 cx0 cx1'),
+        ('med02','ano divisao origem tipo etapa peso cond conf dur cx desempenho custo prazo reparos reinstalacoes km atributos'),
+        ('fabrica','ano divisao nivel dias capacidade ocupada pico'),
+        ('estoque','ano divisao tipo dias unidades meta_dias')]:
+        stream=io.TextIOWrapper(z.open(path/(name+'.csv.zst'),'wb'),encoding='utf8',newline='')
+        streams.append(stream)
+        tables[name]=csv.writer(stream,lineterminator='\n')
+        tables[name].writerow(header.split())
+
+def finish():
+    for s in streams:s.close()
+
+def scores(t,c,d):
+    lim=projects.limits(t.c,(t.year-1)//5,c)
+    return {k:(d[k]-a['min'] if a['sentido']=='+' else a['max']-d[k])/(a['max']-a['min']) for k,a in lim.items()}
+
+def project(t,c,a,b,review):
+    if not review:t.version[c]+=1
+    def avg(v):
+        p=scores(t,c,v)
+        return round(sum(p.values())/len(p),7)
+    tables['projetos'].writerow([t.year,t.id,t.c,c,t.version[c],review,avg(a),avg(b)]+[round(v[k],5) for k in ('confiabilidade','durabilidade','complexidade') for v in (a,b)])
+
+def birth(t,u):
+    t.serial+=1
+    u.identity=(t.id,t.serial)
+    u.project=t.design.get(u.c) if u.source=='fabrica' else u.source
+    u.version=t.version[u.c] if u.source=='fabrica' else 0
+    u.team=t
+    u.distance=u.price=u.lead=u.installs=0
+    u.failed=False
+    u.perf=scores(t,u.c,u.d)
+    u.kind=u.source
+    t.units_seen.append(u)
+    if u.source=='abertura':
+        sample(u,'unica')
+        install(u)
+
+def acquire(t,u,kind,price,lead):
+    u.kind=kind
+    u.price=price
+    u.lead=lead
+    sample(u,'unica')
+
+def install(u):
+    u.installs+=1
+    sample(u,'instalacao')
+
+def fail(u):
+    u.failed=True
+    sample(u,'falha')
+
+def sample(u,stage,weight=1):
+    t=u.team
+    if stage!="km" or u.distance:
+        tables["unidades"].writerow([t.year,*u.identity,t.c,u.c,u.kind,u.project,u.version,stage,
+            round(u.hp,3),round(u.d["confiabilidade"],4),round(u.d["durabilidade"],4),
+            round(u.d["complexidade"],4),u.price,round(u.lead,4),u.repairs,u.installs,
+            round(u.distance,3),";".join(str(round(v,5)) for v in u.perf.values())])
+    a=quality[t.year,t.c,u.kind,u.c,stage]
+    a['peso']+=weight
+    for k,v in zip(('cond','conf','dur','cx','desempenho','custo','prazo','reparos','reinstalacoes','km'),(u.hp,u.d['confiabilidade'],u.d['durabilidade'],u.d['complexidade'],sum(u.perf.values())/len(u.perf),u.price,u.lead,u.repairs,max(0,u.installs-1),u.distance)):
+        a[k]+=weight*v
+    for k,v in u.perf.items():a['@'+k]+=weight*v
+
+def daily(t,level,busy,cap,stock):
+    a=plant[t.year,t.c,level]
+    a['dias']+=1
+    a['capacidade']+=cap
+    a['ocupada']+=busy
+    a['pico']=max(busy,a['pico'])
+    for c in t.versions:
+        b=reserve[t.year,t.c,c]
+        b['dias']+=1
+        b['unidades']+=stock[c]
+        b['meta_dias']+=stock[c]>=2
+
+def end(t):
+    assert t.clock==365
+    for u in t.units_seen:
+        if u.distance:
+            sample(u,'km',u.distance)
+            u.distance=0
+
+def flush():
+    for k,a in quality.items():
+        def avg(key):return round(a[key]/a['peso'],6)
+        tables['med02'].writerow([*k,round(a['peso'],5)]+[avg(x) for x in 'cond conf dur cx desempenho custo prazo reparos reinstalacoes km'.split()]+[';'.join(x[1:]+'='+str(avg(x)) for x in a if x.startswith('@'))])
+    quality.clear()
+    for name,d in [('fabrica',plant),('estoque',reserve)]:
+        for k,a in d.items():tables[name].writerow([*k,*a.values()])
+        d.clear()
