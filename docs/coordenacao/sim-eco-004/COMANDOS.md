@@ -12,6 +12,11 @@ Hashes da **rev. 2.1** (commit `3d6522f`, continuação 13; a rev. 2.2 tem hashe
 
 ---
 
+## FEM-CDX — continuação 20 — rev. 2.4 (D65–D84) e rodada "todas as regras" (braço T) — **comando entregue ao criador em 13/12/2026**
+**Sessão:** a MESMA do Codex. **Autorização:** criador, 13/12/2026 16:21 ("Vamos rodar com Codex com todas as regras alteradas"). **Commit:** `93db542d06d7c3e050635b10223b9b82cb48516c` (branch `docs/coord-eco-003-decisoes`, PR #98). Hashes: `ESPECIFICACAO.md` `6810af5f378dd707e14148f7b268b8b90fa2cc186de1bd261020919156e67666`; `ECO-003-COMERCIALIZACAO.md` `f00233afe6f283824ff2bf178321c3254110002a6d7074f4dcd8410ee9fe6200`; `ECO-003-REGRAS-DE-JOGO.md` `1b75848becfa71fd4e3171317c7a63b4dc3e0d2ae825a09efa2751246760dcc4`; `ECO-003-DECISOES.md` `a37fd9df326d2a309cb6c9a343922f02fd5197845687ef7033e85cb881054a21`. **Escopo:** §23 da especificação (braço T, 8 mundos 530001–530008). **Ordem:** a continuação 19 (B2, 6 mundos) primeiro; depois a 20.
+
+---
+
 ## FEM-CDX — continuação 19 — B2 diagnóstico das ausências da Bronze (D85–D86) — **comando entregue ao criador em 13/12/2026; executar depois da continuação 18**
 **Sessão:** a MESMA do Codex. **Autorização:** criador, 13/12/2026 16:18 ("Sim e vamos fazer simulação com CODEX"). **Escopo:** `sim-eco-004/B2-DIAGNOSTICO.md` (6 mundos: 530123, 530081, 530046, 530084, 530003, 530106; instrumentação neutra sobre `324dcb5`; sem contrafactuais; sem alterar regras). Registro: `ECO-003-LONGEVIDADE.md` (D85–D86).
 
