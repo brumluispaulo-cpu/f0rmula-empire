@@ -1,6 +1,6 @@
 # Rascunho da revisão 2.4 — D65–D84 comercialização de componentes e materiais
 
-**Status:** RASCUNHO do coordenador (FEM-CCH), 13/12/2026. **Não enviado ao Codex, não incorporado à `ESPECIFICACAO.md`** (os hashes da rev. 2.3 estão em uso no piloto em andamento). Só vira §23 da especificação quando o criador autorizar e o piloto rev. 2.3 terminar. **Nenhuma simulação, merge ou alteração de outras regras.**
+**Status:** RASCUNHO do coordenador (FEM-CCH), 13/12/2026; pendências O1–O12 todas resolvidas (O3 e O9 às 15:14 e 15:17; as demais às 16:11). **Não enviado ao Codex, não incorporado à `ESPECIFICACAO.md`** (os hashes da rev. 2.3 estão em uso no piloto em andamento). Só vira §23 da especificação quando o criador autorizar e o piloto rev. 2.3 terminar. **Nenhuma simulação, merge ou alteração de outras regras.**
 **Fonte:** `../ECO-003-COMERCIALIZACAO.md` (texto exato do criador). Conferido contra: GDD-CONSOLIDADO, ECO-003-DECISOES, ECO-003-REGRAS-DE-JOGO (D53–D64), ESPECIFICACAO rev. 2.3 e o código do PR #100 (`model/__init__.py`, `sourcing.py`, `simulate.py`, `check_resale.py`).
 
 ## 1. Conferência contra o GDD e o simulador
@@ -34,18 +34,18 @@
 
 | ID | Dúvida | Leitura provisória do coordenador (rotulada) |
 | --- | --- | --- |
-| O1 | Quais materiais entram no `F` (qualidade e mistura)? | Preço médio de referência, igual ao da compra externa |
-| O2 | Condição comercial inicial de peça nova fabricada, nova externa, usada gerada pelo mercado e peça de abertura | Fabricada e externa: 100; gerada e de abertura: igual à condição física inicial |
+| O1 | Quais materiais entram no `F` (qualidade e mistura)? | Preço médio de referência, igual ao da compra externa | **CONFIRMADA** (criador, 13/12/2026 16:11, "Sim") |
+| O2 | Condição comercial inicial de peça nova fabricada, nova externa, usada gerada pelo mercado e peça de abertura | Fabricada e externa: 100; gerada e de abertura: igual à condição física inicial | **CONFIRMADA** (criador, 13/12/2026 16:11, "Sim") |
 | O3 | **RESOLVIDA** (criador, 13/12/2026 15:14: "Ela não vai aparecer no mercado"): peça compatível com condição acima de 75% **não é oferecida** no mercado de usados; condição física não é reduzida | Venda pela D69 continua permitida; a peça sai de circulação, sem oferta (leitura a confirmar junto com a O4) |
-| O4 | "Reciclagem": a peça sai de circulação, sem devolver materiais? | Sai, sem materiais; a vendedora recebe a fórmula |
-| O5 | Condição zero "sucata" recebe a fórmula (10%)? | Sim, 10% do `F` |
-| O6 | Ordem de compra de peças físicas únicas entre equipes no mesmo mês | Ordem do dia e, em empate, ID da equipe |
-| O7 | Quando a IA vende para liberar vaga | No dia em que a vaga faltar, antes de receber nova entrega |
-| O8 | Gatilho de "não esperar a insolvência" | Projeção de caixa < obrigações + reserva essencial em 30 dias |
+| O4 | "Reciclagem": a peça sai de circulação, sem devolver materiais? | Sai, sem materiais; a vendedora recebe a fórmula | **CONFIRMADA** (criador, 13/12/2026 16:11, "Sim") |
+| O5 | Condição zero "sucata" recebe a fórmula (10%)? | Sim, 10% do `F` | **CONFIRMADA** (criador, 13/12/2026 16:11, "Sim") |
+| O6 | Ordem de compra de peças físicas únicas entre equipes no mesmo mês | Ordem do dia e, em empate, ID da equipe | **CONFIRMADA** (criador, 13/12/2026 16:11, "Sim") |
+| O7 | Quando a IA vende para liberar vaga | No dia em que a vaga faltar, antes de receber nova entrega | **CONFIRMADA** (criador, 13/12/2026 16:11, "Sim") |
+| O8 | Gatilho de "não esperar a insolvência" | Projeção de caixa < obrigações + reserva essencial em 30 dias | **CONFIRMADA** (criador, 13/12/2026 16:11, "Sim") |
 | O9 | **RESOLVIDA** (criador, 13/12/2026 15:17, "Sim"): a redução de 30/40/50% do XP de estudo de peça de ano encerrado permanece | Só a venda foi alterada |
-| O10 | Peça comprada pode ser estudada? | Sim, como peça da equipe |
-| O11 | Arredondamento da venda em lote | Por peça, em centavos, soma das peças |
-| O12 | "Venda de materiais pelo valor de mercado atualizado": usa o mercado mensal de preço fixo por classe do GDD? | Sim |
+| O10 | Peça comprada pode ser estudada? | Sim, como peça da equipe | **CONFIRMADA** (criador, 13/12/2026 16:11, "Sim") |
+| O11 | Arredondamento da venda em lote | Por peça, em centavos, soma das peças | **CONFIRMADA** (criador, 13/12/2026 16:11, "Sim") |
+| O12 | "Venda de materiais pelo valor de mercado atualizado": usa o mercado mensal de preço fixo por classe do GDD? | Sim | **CONFIRMADA** (criador, 13/12/2026 16:11, "Sim") |
 
 ## 4. Requisitos técnicos propostos para o Codex (quando autorizado)
 
@@ -88,4 +88,4 @@ Comparar contra a base de referência anterior (C4 ou o piloto rev. 2.3 concluí
 
 1. ~~O3~~ resolvida (15:14).
 2. ~~O9~~ resolvida (15:17).
-3. Confirmar as leituras provisórias O1, O2, O4–O8, O10–O12, de uma vez, ou corrigir as que discordar.
+3. ~~Leituras provisórias O1, O2, O4–O8, O10–O12~~ confirmadas pelo criador em 13/12/2026 16:11 ("Sim"). Sem decisão pendente nesta revisão.

@@ -29,6 +29,12 @@
 
 Precedência (do próprio documento): as decisões prevalecem sobre as propostas anteriores da mesma revisão expressamente substituídas.
 
+## Esclarecimentos do criador (após o documento)
+
+- **15:14 — O3:** "Ela não vai aparecer no mercado" (peça compatível acima de 75% não é oferecida no mercado de usados; condição física não é reduzida).
+- **15:17 — O9:** "Sim" (a redução de 30/40/50% do XP de estudo de peça de ano encerrado continua valendo).
+- **16:11 — "Sim"**, confirmando as leituras do coordenador O1, O2, O4, O5, O6, O7, O8, O10, O11 e O12, conforme a seção 3 de `sim-eco-004/RASCUNHO-REV-2-4.md`: F = custo médio de fabricação com materiais, o mesmo da compra externa (O1); condição comercial inicial 100 para peça fabricada ou externa nova e igual à física para peça de abertura ou gerada pelo mercado (O2); reciclagem retira a peça de circulação sem devolver materiais (O4); condição zero recebe a fórmula, 10% (O5); disputa por peça física: ordem do dia, depois ID da equipe (O6); a IA vende para liberar vaga no dia em que ela faltar, antes de nova entrega (O7); gatilho de recuperação: projeção de caixa em 30 dias abaixo de obrigações mais reserva essencial (O8); peça comprada pode ser estudada, sem o projeto (O10); lote arredonda por peça em centavos e soma (O11); materiais usam o mercado mensal de preço fixo por classe do GDD (O12).
+
 ## Anexo — texto exato do criador (13/12/2026)
 
 ```text
