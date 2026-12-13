@@ -110,3 +110,6 @@ Criador registrou a **D90**: motor, câmbio e ERS só de fabricação própria, 
 
 ## 13/12/2026 18:40 — Revisão da qualidade dos componentes externos (D92–D95)
 Criador aprovou: nova externa com atributos sorteados 30–50 (70% mais densidade em 30–40), usada derivada com reduções, fim da circulação entre equipes, regras comerciais preservadas. Registro, substituições, conferência, testes E1–E10 e ambiguidades A7–A11 em `ECO-003-EXTERNAS.md`. **Sem simulação autorizada**; a rodada T já feita usa as D58/D59 antigas. Pendente: A7 (destino físico das vendidas compatíveis).
+
+## 13/12/2026 18:46 — D96, D97: A7 aprovada e rodada T2
+Criador aprovou a A7 (D96, destino "mercado de terceiros") e ordenou nova simulação com todas as regras vigentes (D97), com metas: M1 participação em sessões ≥ 99% (ausência só se dois incidentes seguidos no fim de semana), M2 fabricação ≥ 50%, M3 menos de 10% das equipes quebram, mais parâmetros vitais a critério do coordenador. Especificação em `sim-eco-004/REV-2-5-T2.md`; comando: continuação 23.

@@ -83,3 +83,6 @@ Mesma sessão do Codex. Autorização do criador (18:33, "Sim"): publicar no PR 
 - Informar: commit, SHA-256 do relatório, resultado do CI, e qual leitura da A5 foi aplicada (D91, Leitura 2).
 - Informar se a continuação 19 (B2) foi executada; se não, dizer.
 - Sem calibração, sem PDF, sem alterar arquivos de fases anteriores.
+
+## FEM-CDX — continuação 23 — rodada T2 (todas as regras vigentes) — 13/12/2026 18:46
+Mesma sessão do Codex, depois da continuação 22 (publicação do pacote T) e do B2 (19), se este ainda não foi executado. Ver `sim-eco-004/REV-2-5-T2.md` (hash e commit no comando entregue ao criador) e `ECO-003-EXTERNAS.md`.
