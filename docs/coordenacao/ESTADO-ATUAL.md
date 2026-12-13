@@ -99,3 +99,6 @@ Criador aprovou o critério de longevidade da Bronze (D85, limiar por janela é 
 
 ## 13/12/2026 16:50 — Parada do Codex na continuação 20 (A1–A3) e respostas
 Codex conferiu os 4 hashes (ok) e parou por 3 ambiguidades do §23. A1: T4 passa a 11 estados (erro meu). A2: **D89** (condição zero → sucata, texto do criador). A3: **D88** (últimos 6 GPs: meta D63 suspensa, fabricar só pela projeção, nunca faltar peça). Registrado em `sim-eco-004/ERRATA-REV-2-4.md` (arquivo novo; hashes anteriores intactos). Comando de retomada: continuação 21 em `COMANDOS.md`.
+
+## 13/12/2026 18:29 — D90 e nova parada do Codex (continuação 21: A4, A5)
+Criador registrou a **D90**: motor, câmbio e ERS só de fabricação própria, sem compra em mercado comum ou usado, para jogador e IA; vendidos vão a terceiros ou sucata e somem. Texto exato em `sim-eco-004/ERRATA-REV-2-4-B.md`. A4 resolvida por ela (leitura do coordenador). **A5 aberta** (momento de entrada das peças vendidas no mercado de usadas; escopo de "as peças usadas serão sempre geradas"). Risco: sem compra externa desses três tipos, "prazo" e crises podem subir.
