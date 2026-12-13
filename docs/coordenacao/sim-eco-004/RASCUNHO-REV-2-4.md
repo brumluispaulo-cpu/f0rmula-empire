@@ -1,6 +1,6 @@
 # Rascunho da revisão 2.4 — D65–D84 comercialização de componentes e materiais
 
-**Status:** RASCUNHO do coordenador (FEM-CCH), 13/12/2026; pendências O1–O12 todas resolvidas (O3 e O9 às 15:14 e 15:17; as demais às 16:11). **Não enviado ao Codex, não incorporado à `ESPECIFICACAO.md`** (os hashes da rev. 2.3 estão em uso no piloto em andamento). Só vira §23 da especificação quando o criador autorizar e o piloto rev. 2.3 terminar. **Nenhuma simulação, merge ou alteração de outras regras.**
+**Status:** INCORPORADO à `ESPECIFICACAO.md` como §23 em 13/12/2026 (ordem do criador, 16:21); histórico. Antes disso era RASCUNHO do coordenador (FEM-CCH), 13/12/2026; pendências O1–O12 todas resolvidas (O3 e O9 às 15:14 e 15:17; as demais às 16:11). **Não enviado ao Codex, não incorporado à `ESPECIFICACAO.md`** (os hashes da rev. 2.3 estão em uso no piloto em andamento). Só vira §23 da especificação quando o criador autorizar e o piloto rev. 2.3 terminar. **Nenhuma simulação, merge ou alteração de outras regras.**
 **Fonte:** `../ECO-003-COMERCIALIZACAO.md` (texto exato do criador). Conferido contra: GDD-CONSOLIDADO, ECO-003-DECISOES, ECO-003-REGRAS-DE-JOGO (D53–D64), ESPECIFICACAO rev. 2.3 e o código do PR #100 (`model/__init__.py`, `sourcing.py`, `simulate.py`, `check_resale.py`).
 
 ## 1. Conferência contra o GDD e o simulador

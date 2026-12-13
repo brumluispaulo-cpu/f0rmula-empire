@@ -337,3 +337,7 @@ ORIENTAÇÕES PARA O FEM-CCH
 
 As decisões aqui registradas prevalecem sobre as propostas anteriores desta revisão que foram expressamente substituídas.
 ```
+
+## Ordem de execução (D87)
+
+**ECO-003-D87 — 13/12/2026 16:21 — Criador: "Vamos rodar com Codex com todas as regras alteradas".** Leitura do coordenador: braço único **T = R4 (D50–D61) + D62–D64 + D65–D84**, 8 mundos (530001–530008), comparado com C3, R4 e F123; especificação em `sim-eco-004/ESPECIFICACAO.md` §23; sem calibração, merge ou PDF. Experimental [E].
