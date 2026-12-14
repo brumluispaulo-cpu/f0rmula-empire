@@ -133,3 +133,6 @@ Origem: auditoria do ChatGPT sobre a T2 (relatório do Codex publicado em `fase2
 
 ## 14/12/2026 06:55 — Rodada T3 autorizada (T2 + D104)
 Criador (06:50): "Vamos pedir simulação com as regras da última e com adição dessas regras ao codex". Comando em `sim-eco-004/COMANDOS.md`, continuação 27: braço T3 = T2 + D104, mundos 530001–530008, regressão byte a byte contra a T2 com o piso desligado, sem calibração e sem merge. A1 aplicada de forma provisória (projetos iniciais da D10 isentos), aberta a veto antes da execução. Resultados T2 (`c24aa41`) ainda sem conferência minha de SHA-256 e CI.
+
+## 14/12/2026 06:57 — Índice de todas as decisões experimentais
+Criador: "Registra todas, mesmo com divergências". Criado `ECO-003-INDICE-DECISOES.md` (D01–D104, todas [E], não normativo). Colunas de cobertura e divergência ainda não conferidas decisão por decisão. Nada promovido ao GDD, às Decisões Vigentes ou ao `REGISTRO-DE-DECISOES.md`.
