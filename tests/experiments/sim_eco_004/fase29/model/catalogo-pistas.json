@@ -1,0 +1,2599 @@
+{
+ "versao": "SIM-ECO-004-PISTAS 1.0",
+ "nota": "Catálogo sintético para o experimento (não há catálogo oficial de exigências por setor). Semente 2026121101. Calendário: a cada ciclo de 5 temporadas, cada categoria sorteia 24 pistas distintas com fluxo RNG (ciclo, categoria).",
+ "pistas": [
+  {
+   "id": "001",
+   "setores": [
+    {
+     "fracao_tempo": 0.1938,
+     "exigencias": {
+      "potencia_velocidade": 18,
+      "aceleracao": 35,
+      "aerodinamica": 14,
+      "frenagem": 21,
+      "aderencia_mecanica": 12
+     }
+    },
+    {
+     "fracao_tempo": 0.073,
+     "exigencias": {
+      "potencia_velocidade": 7,
+      "aceleracao": 12,
+      "aerodinamica": 20,
+      "frenagem": 34,
+      "aderencia_mecanica": 27
+     }
+    },
+    {
+     "fracao_tempo": 0.3105,
+     "exigencias": {
+      "potencia_velocidade": 19,
+      "aceleracao": 26,
+      "aerodinamica": 17,
+      "frenagem": 22,
+      "aderencia_mecanica": 16
+     }
+    },
+    {
+     "fracao_tempo": 0.2763,
+     "exigencias": {
+      "potencia_velocidade": 11,
+      "aceleracao": 14,
+      "aerodinamica": 9,
+      "frenagem": 29,
+      "aderencia_mecanica": 37
+     }
+    },
+    {
+     "fracao_tempo": 0.1464,
+     "exigencias": {
+      "potencia_velocidade": 12,
+      "aceleracao": 35,
+      "aerodinamica": 15,
+      "frenagem": 24,
+      "aderencia_mecanica": 14
+     }
+    }
+   ],
+   "tempo_base_volta_s": 80.9,
+   "distancia_km": 305
+  },
+  {
+   "id": "002",
+   "setores": [
+    {
+     "fracao_tempo": 0.1451,
+     "exigencias": {
+      "potencia_velocidade": 18,
+      "aceleracao": 8,
+      "aerodinamica": 13,
+      "frenagem": 22,
+      "aderencia_mecanica": 39
+     }
+    },
+    {
+     "fracao_tempo": 0.0563,
+     "exigencias": {
+      "potencia_velocidade": 26,
+      "aceleracao": 12,
+      "aerodinamica": 26,
+      "frenagem": 19,
+      "aderencia_mecanica": 17
+     }
+    },
+    {
+     "fracao_tempo": 0.3306,
+     "exigencias": {
+      "potencia_velocidade": 20,
+      "aceleracao": 16,
+      "aerodinamica": 18,
+      "frenagem": 14,
+      "aderencia_mecanica": 32
+     }
+    },
+    {
+     "fracao_tempo": 0.254,
+     "exigencias": {
+      "potencia_velocidade": 20,
+      "aceleracao": 33,
+      "aerodinamica": 9,
+      "frenagem": 11,
+      "aderencia_mecanica": 27
+     }
+    },
+    {
+     "fracao_tempo": 0.214,
+     "exigencias": {
+      "potencia_velocidade": 13,
+      "aceleracao": 14,
+      "aerodinamica": 26,
+      "frenagem": 25,
+      "aderencia_mecanica": 22
+     }
+    }
+   ],
+   "tempo_base_volta_s": 98.0,
+   "distancia_km": 305
+  },
+  {
+   "id": "003",
+   "setores": [
+    {
+     "fracao_tempo": 0.063,
+     "exigencias": {
+      "potencia_velocidade": 21,
+      "aceleracao": 32,
+      "aerodinamica": 25,
+      "frenagem": 10,
+      "aderencia_mecanica": 12
+     }
+    },
+    {
+     "fracao_tempo": 0.272,
+     "exigencias": {
+      "potencia_velocidade": 28,
+      "aceleracao": 27,
+      "aerodinamica": 18,
+      "frenagem": 16,
+      "aderencia_mecanica": 11
+     }
+    },
+    {
+     "fracao_tempo": 0.255,
+     "exigencias": {
+      "potencia_velocidade": 16,
+      "aceleracao": 46,
+      "aerodinamica": 9,
+      "frenagem": 9,
+      "aderencia_mecanica": 20
+     }
+    },
+    {
+     "fracao_tempo": 0.2943,
+     "exigencias": {
+      "potencia_velocidade": 17,
+      "aceleracao": 8,
+      "aerodinamica": 5,
+      "frenagem": 24,
+      "aderencia_mecanica": 46
+     }
+    },
+    {
+     "fracao_tempo": 0.1157,
+     "exigencias": {
+      "potencia_velocidade": 9,
+      "aceleracao": 44,
+      "aerodinamica": 17,
+      "frenagem": 18,
+      "aderencia_mecanica": 12
+     }
+    }
+   ],
+   "tempo_base_volta_s": 83.7,
+   "distancia_km": 305
+  },
+  {
+   "id": "004",
+   "setores": [
+    {
+     "fracao_tempo": 0.1942,
+     "exigencias": {
+      "potencia_velocidade": 25,
+      "aceleracao": 13,
+      "aerodinamica": 16,
+      "frenagem": 16,
+      "aderencia_mecanica": 30
+     }
+    },
+    {
+     "fracao_tempo": 0.2341,
+     "exigencias": {
+      "potencia_velocidade": 18,
+      "aceleracao": 10,
+      "aerodinamica": 22,
+      "frenagem": 22,
+      "aderencia_mecanica": 28
+     }
+    },
+    {
+     "fracao_tempo": 0.212,
+     "exigencias": {
+      "potencia_velocidade": 20,
+      "aceleracao": 16,
+      "aerodinamica": 29,
+      "frenagem": 30,
+      "aderencia_mecanica": 5
+     }
+    },
+    {
+     "fracao_tempo": 0.3139,
+     "exigencias": {
+      "potencia_velocidade": 14,
+      "aceleracao": 17,
+      "aerodinamica": 36,
+      "frenagem": 8,
+      "aderencia_mecanica": 25
+     }
+    },
+    {
+     "fracao_tempo": 0.0458,
+     "exigencias": {
+      "potencia_velocidade": 6,
+      "aceleracao": 26,
+      "aerodinamica": 28,
+      "frenagem": 26,
+      "aderencia_mecanica": 14
+     }
+    }
+   ],
+   "tempo_base_volta_s": 97.5,
+   "distancia_km": 305
+  },
+  {
+   "id": "005",
+   "setores": [
+    {
+     "fracao_tempo": 0.4774,
+     "exigencias": {
+      "potencia_velocidade": 29,
+      "aceleracao": 12,
+      "aerodinamica": 9,
+      "frenagem": 15,
+      "aderencia_mecanica": 35
+     }
+    },
+    {
+     "fracao_tempo": 0.1873,
+     "exigencias": {
+      "potencia_velocidade": 23,
+      "aceleracao": 31,
+      "aerodinamica": 32,
+      "frenagem": 9,
+      "aderencia_mecanica": 5
+     }
+    },
+    {
+     "fracao_tempo": 0.3353,
+     "exigencias": {
+      "potencia_velocidade": 31,
+      "aceleracao": 16,
+      "aerodinamica": 16,
+      "frenagem": 8,
+      "aderencia_mecanica": 29
+     }
+    }
+   ],
+   "tempo_base_volta_s": 80.4,
+   "distancia_km": 305
+  },
+  {
+   "id": "006",
+   "setores": [
+    {
+     "fracao_tempo": 0.2376,
+     "exigencias": {
+      "potencia_velocidade": 16,
+      "aceleracao": 5,
+      "aerodinamica": 13,
+      "frenagem": 38,
+      "aderencia_mecanica": 28
+     }
+    },
+    {
+     "fracao_tempo": 0.4244,
+     "exigencias": {
+      "potencia_velocidade": 10,
+      "aceleracao": 37,
+      "aerodinamica": 17,
+      "frenagem": 13,
+      "aderencia_mecanica": 23
+     }
+    },
+    {
+     "fracao_tempo": 0.0943,
+     "exigencias": {
+      "potencia_velocidade": 31,
+      "aceleracao": 31,
+      "aerodinamica": 5,
+      "frenagem": 14,
+      "aderencia_mecanica": 19
+     }
+    },
+    {
+     "fracao_tempo": 0.0538,
+     "exigencias": {
+      "potencia_velocidade": 5,
+      "aceleracao": 13,
+      "aerodinamica": 44,
+      "frenagem": 13,
+      "aderencia_mecanica": 25
+     }
+    },
+    {
+     "fracao_tempo": 0.1899,
+     "exigencias": {
+      "potencia_velocidade": 44,
+      "aceleracao": 17,
+      "aerodinamica": 18,
+      "frenagem": 9,
+      "aderencia_mecanica": 12
+     }
+    }
+   ],
+   "tempo_base_volta_s": 96.9,
+   "distancia_km": 305
+  },
+  {
+   "id": "007",
+   "setores": [
+    {
+     "fracao_tempo": 0.4383,
+     "exigencias": {
+      "potencia_velocidade": 30,
+      "aceleracao": 19,
+      "aerodinamica": 20,
+      "frenagem": 20,
+      "aderencia_mecanica": 11
+     }
+    },
+    {
+     "fracao_tempo": 0.1944,
+     "exigencias": {
+      "potencia_velocidade": 24,
+      "aceleracao": 5,
+      "aerodinamica": 18,
+      "frenagem": 20,
+      "aderencia_mecanica": 33
+     }
+    },
+    {
+     "fracao_tempo": 0.3673,
+     "exigencias": {
+      "potencia_velocidade": 16,
+      "aceleracao": 13,
+      "aerodinamica": 20,
+      "frenagem": 32,
+      "aderencia_mecanica": 19
+     }
+    }
+   ],
+   "tempo_base_volta_s": 85.5,
+   "distancia_km": 305
+  },
+  {
+   "id": "008",
+   "setores": [
+    {
+     "fracao_tempo": 0.2154,
+     "exigencias": {
+      "potencia_velocidade": 12,
+      "aceleracao": 11,
+      "aerodinamica": 27,
+      "frenagem": 31,
+      "aderencia_mecanica": 19
+     }
+    },
+    {
+     "fracao_tempo": 0.3462,
+     "exigencias": {
+      "potencia_velocidade": 24,
+      "aceleracao": 29,
+      "aerodinamica": 9,
+      "frenagem": 33,
+      "aderencia_mecanica": 5
+     }
+    },
+    {
+     "fracao_tempo": 0.4384,
+     "exigencias": {
+      "potencia_velocidade": 17,
+      "aceleracao": 23,
+      "aerodinamica": 28,
+      "frenagem": 6,
+      "aderencia_mecanica": 26
+     }
+    }
+   ],
+   "tempo_base_volta_s": 87.6,
+   "distancia_km": 305
+  },
+  {
+   "id": "009",
+   "setores": [
+    {
+     "fracao_tempo": 0.1228,
+     "exigencias": {
+      "potencia_velocidade": 16,
+      "aceleracao": 16,
+      "aerodinamica": 44,
+      "frenagem": 12,
+      "aderencia_mecanica": 12
+     }
+    },
+    {
+     "fracao_tempo": 0.6656,
+     "exigencias": {
+      "potencia_velocidade": 23,
+      "aceleracao": 16,
+      "aerodinamica": 18,
+      "frenagem": 6,
+      "aderencia_mecanica": 37
+     }
+    },
+    {
+     "fracao_tempo": 0.2116,
+     "exigencias": {
+      "potencia_velocidade": 18,
+      "aceleracao": 27,
+      "aerodinamica": 26,
+      "frenagem": 21,
+      "aderencia_mecanica": 8
+     }
+    }
+   ],
+   "tempo_base_volta_s": 84.3,
+   "distancia_km": 305
+  },
+  {
+   "id": "010",
+   "setores": [
+    {
+     "fracao_tempo": 0.107,
+     "exigencias": {
+      "potencia_velocidade": 14,
+      "aceleracao": 22,
+      "aerodinamica": 29,
+      "frenagem": 22,
+      "aderencia_mecanica": 13
+     }
+    },
+    {
+     "fracao_tempo": 0.4028,
+     "exigencias": {
+      "potencia_velocidade": 19,
+      "aceleracao": 13,
+      "aerodinamica": 20,
+      "frenagem": 38,
+      "aderencia_mecanica": 10
+     }
+    },
+    {
+     "fracao_tempo": 0.4902,
+     "exigencias": {
+      "potencia_velocidade": 20,
+      "aceleracao": 17,
+      "aerodinamica": 25,
+      "frenagem": 20,
+      "aderencia_mecanica": 18
+     }
+    }
+   ],
+   "tempo_base_volta_s": 83.8,
+   "distancia_km": 305
+  },
+  {
+   "id": "011",
+   "setores": [
+    {
+     "fracao_tempo": 0.1138,
+     "exigencias": {
+      "potencia_velocidade": 20,
+      "aceleracao": 5,
+      "aerodinamica": 35,
+      "frenagem": 17,
+      "aderencia_mecanica": 23
+     }
+    },
+    {
+     "fracao_tempo": 0.0515,
+     "exigencias": {
+      "potencia_velocidade": 25,
+      "aceleracao": 17,
+      "aerodinamica": 30,
+      "frenagem": 8,
+      "aderencia_mecanica": 20
+     }
+    },
+    {
+     "fracao_tempo": 0.0977,
+     "exigencias": {
+      "potencia_velocidade": 10,
+      "aceleracao": 5,
+      "aerodinamica": 13,
+      "frenagem": 44,
+      "aderencia_mecanica": 28
+     }
+    },
+    {
+     "fracao_tempo": 0.3409,
+     "exigencias": {
+      "potencia_velocidade": 19,
+      "aceleracao": 47,
+      "aerodinamica": 7,
+      "frenagem": 16,
+      "aderencia_mecanica": 11
+     }
+    },
+    {
+     "fracao_tempo": 0.3961,
+     "exigencias": {
+      "potencia_velocidade": 11,
+      "aceleracao": 24,
+      "aerodinamica": 11,
+      "frenagem": 27,
+      "aderencia_mecanica": 27
+     }
+    }
+   ],
+   "tempo_base_volta_s": 87.9,
+   "distancia_km": 305
+  },
+  {
+   "id": "012",
+   "setores": [
+    {
+     "fracao_tempo": 0.4751,
+     "exigencias": {
+      "potencia_velocidade": 5,
+      "aceleracao": 26,
+      "aerodinamica": 29,
+      "frenagem": 17,
+      "aderencia_mecanica": 23
+     }
+    },
+    {
+     "fracao_tempo": 0.1468,
+     "exigencias": {
+      "potencia_velocidade": 18,
+      "aceleracao": 39,
+      "aerodinamica": 10,
+      "frenagem": 17,
+      "aderencia_mecanica": 16
+     }
+    },
+    {
+     "fracao_tempo": 0.1009,
+     "exigencias": {
+      "potencia_velocidade": 7,
+      "aceleracao": 21,
+      "aerodinamica": 11,
+      "frenagem": 27,
+      "aderencia_mecanica": 34
+     }
+    },
+    {
+     "fracao_tempo": 0.1455,
+     "exigencias": {
+      "potencia_velocidade": 29,
+      "aceleracao": 27,
+      "aerodinamica": 5,
+      "frenagem": 16,
+      "aderencia_mecanica": 23
+     }
+    },
+    {
+     "fracao_tempo": 0.1317,
+     "exigencias": {
+      "potencia_velocidade": 8,
+      "aceleracao": 8,
+      "aerodinamica": 16,
+      "frenagem": 51,
+      "aderencia_mecanica": 17
+     }
+    }
+   ],
+   "tempo_base_volta_s": 91.9,
+   "distancia_km": 305
+  },
+  {
+   "id": "013",
+   "setores": [
+    {
+     "fracao_tempo": 0.5381,
+     "exigencias": {
+      "potencia_velocidade": 7,
+      "aceleracao": 23,
+      "aerodinamica": 17,
+      "frenagem": 22,
+      "aderencia_mecanica": 31
+     }
+    },
+    {
+     "fracao_tempo": 0.2845,
+     "exigencias": {
+      "potencia_velocidade": 7,
+      "aceleracao": 14,
+      "aerodinamica": 5,
+      "frenagem": 48,
+      "aderencia_mecanica": 26
+     }
+    },
+    {
+     "fracao_tempo": 0.1774,
+     "exigencias": {
+      "potencia_velocidade": 20,
+      "aceleracao": 6,
+      "aerodinamica": 13,
+      "frenagem": 55,
+      "aderencia_mecanica": 6
+     }
+    }
+   ],
+   "tempo_base_volta_s": 95.5,
+   "distancia_km": 305
+  },
+  {
+   "id": "014",
+   "setores": [
+    {
+     "fracao_tempo": 0.3457,
+     "exigencias": {
+      "potencia_velocidade": 24,
+      "aceleracao": 22,
+      "aerodinamica": 23,
+      "frenagem": 6,
+      "aderencia_mecanica": 25
+     }
+    },
+    {
+     "fracao_tempo": 0.2448,
+     "exigencias": {
+      "potencia_velocidade": 20,
+      "aceleracao": 29,
+      "aerodinamica": 21,
+      "frenagem": 12,
+      "aderencia_mecanica": 18
+     }
+    },
+    {
+     "fracao_tempo": 0.4095,
+     "exigencias": {
+      "potencia_velocidade": 5,
+      "aceleracao": 33,
+      "aerodinamica": 13,
+      "frenagem": 33,
+      "aderencia_mecanica": 16
+     }
+    }
+   ],
+   "tempo_base_volta_s": 83.8,
+   "distancia_km": 305
+  },
+  {
+   "id": "015",
+   "setores": [
+    {
+     "fracao_tempo": 0.1185,
+     "exigencias": {
+      "potencia_velocidade": 15,
+      "aceleracao": 20,
+      "aerodinamica": 50,
+      "frenagem": 10,
+      "aderencia_mecanica": 5
+     }
+    },
+    {
+     "fracao_tempo": 0.1757,
+     "exigencias": {
+      "potencia_velocidade": 10,
+      "aceleracao": 29,
+      "aerodinamica": 19,
+      "frenagem": 28,
+      "aderencia_mecanica": 14
+     }
+    },
+    {
+     "fracao_tempo": 0.1285,
+     "exigencias": {
+      "potencia_velocidade": 12,
+      "aceleracao": 28,
+      "aerodinamica": 27,
+      "frenagem": 7,
+      "aderencia_mecanica": 26
+     }
+    },
+    {
+     "fracao_tempo": 0.2435,
+     "exigencias": {
+      "potencia_velocidade": 30,
+      "aceleracao": 25,
+      "aerodinamica": 15,
+      "frenagem": 14,
+      "aderencia_mecanica": 16
+     }
+    },
+    {
+     "fracao_tempo": 0.3338,
+     "exigencias": {
+      "potencia_velocidade": 21,
+      "aceleracao": 28,
+      "aerodinamica": 6,
+      "frenagem": 27,
+      "aderencia_mecanica": 18
+     }
+    }
+   ],
+   "tempo_base_volta_s": 100.9,
+   "distancia_km": 305
+  },
+  {
+   "id": "016",
+   "setores": [
+    {
+     "fracao_tempo": 0.2065,
+     "exigencias": {
+      "potencia_velocidade": 15,
+      "aceleracao": 18,
+      "aerodinamica": 17,
+      "frenagem": 24,
+      "aderencia_mecanica": 26
+     }
+    },
+    {
+     "fracao_tempo": 0.2407,
+     "exigencias": {
+      "potencia_velocidade": 7,
+      "aceleracao": 37,
+      "aerodinamica": 14,
+      "frenagem": 18,
+      "aderencia_mecanica": 24
+     }
+    },
+    {
+     "fracao_tempo": 0.2203,
+     "exigencias": {
+      "potencia_velocidade": 44,
+      "aceleracao": 6,
+      "aerodinamica": 16,
+      "frenagem": 18,
+      "aderencia_mecanica": 16
+     }
+    },
+    {
+     "fracao_tempo": 0.1988,
+     "exigencias": {
+      "potencia_velocidade": 24,
+      "aceleracao": 26,
+      "aerodinamica": 9,
+      "frenagem": 33,
+      "aderencia_mecanica": 8
+     }
+    },
+    {
+     "fracao_tempo": 0.1337,
+     "exigencias": {
+      "potencia_velocidade": 11,
+      "aceleracao": 45,
+      "aerodinamica": 17,
+      "frenagem": 7,
+      "aderencia_mecanica": 20
+     }
+    }
+   ],
+   "tempo_base_volta_s": 92.0,
+   "distancia_km": 305
+  },
+  {
+   "id": "017",
+   "setores": [
+    {
+     "fracao_tempo": 0.1337,
+     "exigencias": {
+      "potencia_velocidade": 16,
+      "aceleracao": 19,
+      "aerodinamica": 14,
+      "frenagem": 45,
+      "aderencia_mecanica": 6
+     }
+    },
+    {
+     "fracao_tempo": 0.2152,
+     "exigencias": {
+      "potencia_velocidade": 39,
+      "aceleracao": 15,
+      "aerodinamica": 16,
+      "frenagem": 13,
+      "aderencia_mecanica": 17
+     }
+    },
+    {
+     "fracao_tempo": 0.241,
+     "exigencias": {
+      "potencia_velocidade": 8,
+      "aceleracao": 14,
+      "aerodinamica": 37,
+      "frenagem": 18,
+      "aderencia_mecanica": 23
+     }
+    },
+    {
+     "fracao_tempo": 0.2379,
+     "exigencias": {
+      "potencia_velocidade": 21,
+      "aceleracao": 6,
+      "aerodinamica": 29,
+      "frenagem": 24,
+      "aderencia_mecanica": 20
+     }
+    },
+    {
+     "fracao_tempo": 0.1722,
+     "exigencias": {
+      "potencia_velocidade": 23,
+      "aceleracao": 6,
+      "aerodinamica": 27,
+      "frenagem": 35,
+      "aderencia_mecanica": 9
+     }
+    }
+   ],
+   "tempo_base_volta_s": 89.9,
+   "distancia_km": 305
+  },
+  {
+   "id": "018",
+   "setores": [
+    {
+     "fracao_tempo": 0.3404,
+     "exigencias": {
+      "potencia_velocidade": 21,
+      "aceleracao": 8,
+      "aerodinamica": 14,
+      "frenagem": 34,
+      "aderencia_mecanica": 23
+     }
+    },
+    {
+     "fracao_tempo": 0.3982,
+     "exigencias": {
+      "potencia_velocidade": 31,
+      "aceleracao": 19,
+      "aerodinamica": 5,
+      "frenagem": 9,
+      "aderencia_mecanica": 36
+     }
+    },
+    {
+     "fracao_tempo": 0.2614,
+     "exigencias": {
+      "potencia_velocidade": 5,
+      "aceleracao": 29,
+      "aerodinamica": 11,
+      "frenagem": 32,
+      "aderencia_mecanica": 23
+     }
+    }
+   ],
+   "tempo_base_volta_s": 91.3,
+   "distancia_km": 305
+  },
+  {
+   "id": "019",
+   "setores": [
+    {
+     "fracao_tempo": 0.0974,
+     "exigencias": {
+      "potencia_velocidade": 18,
+      "aceleracao": 27,
+      "aerodinamica": 14,
+      "frenagem": 33,
+      "aderencia_mecanica": 8
+     }
+    },
+    {
+     "fracao_tempo": 0.2401,
+     "exigencias": {
+      "potencia_velocidade": 12,
+      "aceleracao": 19,
+      "aerodinamica": 21,
+      "frenagem": 30,
+      "aderencia_mecanica": 18
+     }
+    },
+    {
+     "fracao_tempo": 0.2814,
+     "exigencias": {
+      "potencia_velocidade": 30,
+      "aceleracao": 9,
+      "aerodinamica": 10,
+      "frenagem": 20,
+      "aderencia_mecanica": 31
+     }
+    },
+    {
+     "fracao_tempo": 0.168,
+     "exigencias": {
+      "potencia_velocidade": 17,
+      "aceleracao": 18,
+      "aerodinamica": 17,
+      "frenagem": 19,
+      "aderencia_mecanica": 29
+     }
+    },
+    {
+     "fracao_tempo": 0.2131,
+     "exigencias": {
+      "potencia_velocidade": 28,
+      "aceleracao": 23,
+      "aerodinamica": 11,
+      "frenagem": 10,
+      "aderencia_mecanica": 28
+     }
+    }
+   ],
+   "tempo_base_volta_s": 98.7,
+   "distancia_km": 305
+  },
+  {
+   "id": "020",
+   "setores": [
+    {
+     "fracao_tempo": 0.1895,
+     "exigencias": {
+      "potencia_velocidade": 5,
+      "aceleracao": 33,
+      "aerodinamica": 33,
+      "frenagem": 20,
+      "aderencia_mecanica": 9
+     }
+    },
+    {
+     "fracao_tempo": 0.1398,
+     "exigencias": {
+      "potencia_velocidade": 25,
+      "aceleracao": 9,
+      "aerodinamica": 13,
+      "frenagem": 46,
+      "aderencia_mecanica": 7
+     }
+    },
+    {
+     "fracao_tempo": 0.27,
+     "exigencias": {
+      "potencia_velocidade": 5,
+      "aceleracao": 15,
+      "aerodinamica": 27,
+      "frenagem": 38,
+      "aderencia_mecanica": 15
+     }
+    },
+    {
+     "fracao_tempo": 0.1298,
+     "exigencias": {
+      "potencia_velocidade": 24,
+      "aceleracao": 33,
+      "aerodinamica": 11,
+      "frenagem": 7,
+      "aderencia_mecanica": 25
+     }
+    },
+    {
+     "fracao_tempo": 0.2709,
+     "exigencias": {
+      "potencia_velocidade": 12,
+      "aceleracao": 28,
+      "aerodinamica": 10,
+      "frenagem": 13,
+      "aderencia_mecanica": 37
+     }
+    }
+   ],
+   "tempo_base_volta_s": 80.5,
+   "distancia_km": 305
+  },
+  {
+   "id": "021",
+   "setores": [
+    {
+     "fracao_tempo": 0.3323,
+     "exigencias": {
+      "potencia_velocidade": 36,
+      "aceleracao": 9,
+      "aerodinamica": 19,
+      "frenagem": 16,
+      "aderencia_mecanica": 20
+     }
+    },
+    {
+     "fracao_tempo": 0.1678,
+     "exigencias": {
+      "potencia_velocidade": 30,
+      "aceleracao": 18,
+      "aerodinamica": 25,
+      "frenagem": 7,
+      "aderencia_mecanica": 20
+     }
+    },
+    {
+     "fracao_tempo": 0.0808,
+     "exigencias": {
+      "potencia_velocidade": 25,
+      "aceleracao": 21,
+      "aerodinamica": 21,
+      "frenagem": 22,
+      "aderencia_mecanica": 11
+     }
+    },
+    {
+     "fracao_tempo": 0.227,
+     "exigencias": {
+      "potencia_velocidade": 17,
+      "aceleracao": 18,
+      "aerodinamica": 34,
+      "frenagem": 19,
+      "aderencia_mecanica": 12
+     }
+    },
+    {
+     "fracao_tempo": 0.1921,
+     "exigencias": {
+      "potencia_velocidade": 39,
+      "aceleracao": 5,
+      "aerodinamica": 23,
+      "frenagem": 21,
+      "aderencia_mecanica": 12
+     }
+    }
+   ],
+   "tempo_base_volta_s": 95.2,
+   "distancia_km": 305
+  },
+  {
+   "id": "022",
+   "setores": [
+    {
+     "fracao_tempo": 0.1677,
+     "exigencias": {
+      "potencia_velocidade": 30,
+      "aceleracao": 15,
+      "aerodinamica": 10,
+      "frenagem": 23,
+      "aderencia_mecanica": 22
+     }
+    },
+    {
+     "fracao_tempo": 0.3498,
+     "exigencias": {
+      "potencia_velocidade": 16,
+      "aceleracao": 14,
+      "aerodinamica": 15,
+      "frenagem": 21,
+      "aderencia_mecanica": 34
+     }
+    },
+    {
+     "fracao_tempo": 0.1521,
+     "exigencias": {
+      "potencia_velocidade": 13,
+      "aceleracao": 19,
+      "aerodinamica": 10,
+      "frenagem": 29,
+      "aderencia_mecanica": 29
+     }
+    },
+    {
+     "fracao_tempo": 0.2488,
+     "exigencias": {
+      "potencia_velocidade": 21,
+      "aceleracao": 16,
+      "aerodinamica": 34,
+      "frenagem": 8,
+      "aderencia_mecanica": 21
+     }
+    },
+    {
+     "fracao_tempo": 0.0816,
+     "exigencias": {
+      "potencia_velocidade": 17,
+      "aceleracao": 24,
+      "aerodinamica": 34,
+      "frenagem": 18,
+      "aderencia_mecanica": 7
+     }
+    }
+   ],
+   "tempo_base_volta_s": 95.8,
+   "distancia_km": 305
+  },
+  {
+   "id": "023",
+   "setores": [
+    {
+     "fracao_tempo": 0.4457,
+     "exigencias": {
+      "potencia_velocidade": 17,
+      "aceleracao": 7,
+      "aerodinamica": 18,
+      "frenagem": 30,
+      "aderencia_mecanica": 28
+     }
+    },
+    {
+     "fracao_tempo": 0.2422,
+     "exigencias": {
+      "potencia_velocidade": 8,
+      "aceleracao": 31,
+      "aerodinamica": 29,
+      "frenagem": 25,
+      "aderencia_mecanica": 7
+     }
+    },
+    {
+     "fracao_tempo": 0.3121,
+     "exigencias": {
+      "potencia_velocidade": 9,
+      "aceleracao": 41,
+      "aerodinamica": 28,
+      "frenagem": 7,
+      "aderencia_mecanica": 15
+     }
+    }
+   ],
+   "tempo_base_volta_s": 91.6,
+   "distancia_km": 305
+  },
+  {
+   "id": "024",
+   "setores": [
+    {
+     "fracao_tempo": 0.2266,
+     "exigencias": {
+      "potencia_velocidade": 40,
+      "aceleracao": 12,
+      "aerodinamica": 14,
+      "frenagem": 5,
+      "aderencia_mecanica": 29
+     }
+    },
+    {
+     "fracao_tempo": 0.1801,
+     "exigencias": {
+      "potencia_velocidade": 19,
+      "aceleracao": 38,
+      "aerodinamica": 5,
+      "frenagem": 15,
+      "aderencia_mecanica": 23
+     }
+    },
+    {
+     "fracao_tempo": 0.3802,
+     "exigencias": {
+      "potencia_velocidade": 6,
+      "aceleracao": 27,
+      "aerodinamica": 7,
+      "frenagem": 47,
+      "aderencia_mecanica": 13
+     }
+    },
+    {
+     "fracao_tempo": 0.0863,
+     "exigencias": {
+      "potencia_velocidade": 16,
+      "aceleracao": 19,
+      "aerodinamica": 19,
+      "frenagem": 8,
+      "aderencia_mecanica": 38
+     }
+    },
+    {
+     "fracao_tempo": 0.1268,
+     "exigencias": {
+      "potencia_velocidade": 18,
+      "aceleracao": 17,
+      "aerodinamica": 28,
+      "frenagem": 27,
+      "aderencia_mecanica": 10
+     }
+    }
+   ],
+   "tempo_base_volta_s": 99.0,
+   "distancia_km": 305
+  },
+  {
+   "id": "025",
+   "setores": [
+    {
+     "fracao_tempo": 0.3483,
+     "exigencias": {
+      "potencia_velocidade": 24,
+      "aceleracao": 38,
+      "aerodinamica": 9,
+      "frenagem": 16,
+      "aderencia_mecanica": 13
+     }
+    },
+    {
+     "fracao_tempo": 0.1234,
+     "exigencias": {
+      "potencia_velocidade": 21,
+      "aceleracao": 46,
+      "aerodinamica": 14,
+      "frenagem": 7,
+      "aderencia_mecanica": 12
+     }
+    },
+    {
+     "fracao_tempo": 0.1376,
+     "exigencias": {
+      "potencia_velocidade": 18,
+      "aceleracao": 5,
+      "aerodinamica": 40,
+      "frenagem": 23,
+      "aderencia_mecanica": 14
+     }
+    },
+    {
+     "fracao_tempo": 0.1993,
+     "exigencias": {
+      "potencia_velocidade": 29,
+      "aceleracao": 14,
+      "aerodinamica": 8,
+      "frenagem": 29,
+      "aderencia_mecanica": 20
+     }
+    },
+    {
+     "fracao_tempo": 0.1914,
+     "exigencias": {
+      "potencia_velocidade": 19,
+      "aceleracao": 5,
+      "aerodinamica": 18,
+      "frenagem": 38,
+      "aderencia_mecanica": 20
+     }
+    }
+   ],
+   "tempo_base_volta_s": 89.4,
+   "distancia_km": 305
+  },
+  {
+   "id": "026",
+   "setores": [
+    {
+     "fracao_tempo": 0.1859,
+     "exigencias": {
+      "potencia_velocidade": 27,
+      "aceleracao": 14,
+      "aerodinamica": 19,
+      "frenagem": 22,
+      "aderencia_mecanica": 18
+     }
+    },
+    {
+     "fracao_tempo": 0.1695,
+     "exigencias": {
+      "potencia_velocidade": 32,
+      "aceleracao": 6,
+      "aerodinamica": 19,
+      "frenagem": 34,
+      "aderencia_mecanica": 9
+     }
+    },
+    {
+     "fracao_tempo": 0.0917,
+     "exigencias": {
+      "potencia_velocidade": 7,
+      "aceleracao": 29,
+      "aerodinamica": 25,
+      "frenagem": 29,
+      "aderencia_mecanica": 10
+     }
+    },
+    {
+     "fracao_tempo": 0.1798,
+     "exigencias": {
+      "potencia_velocidade": 5,
+      "aceleracao": 39,
+      "aerodinamica": 24,
+      "frenagem": 23,
+      "aderencia_mecanica": 9
+     }
+    },
+    {
+     "fracao_tempo": 0.3731,
+     "exigencias": {
+      "potencia_velocidade": 46,
+      "aceleracao": 16,
+      "aerodinamica": 11,
+      "frenagem": 10,
+      "aderencia_mecanica": 17
+     }
+    }
+   ],
+   "tempo_base_volta_s": 86.1,
+   "distancia_km": 305
+  },
+  {
+   "id": "027",
+   "setores": [
+    {
+     "fracao_tempo": 0.2207,
+     "exigencias": {
+      "potencia_velocidade": 42,
+      "aceleracao": 11,
+      "aerodinamica": 19,
+      "frenagem": 6,
+      "aderencia_mecanica": 22
+     }
+    },
+    {
+     "fracao_tempo": 0.0984,
+     "exigencias": {
+      "potencia_velocidade": 11,
+      "aceleracao": 32,
+      "aerodinamica": 31,
+      "frenagem": 15,
+      "aderencia_mecanica": 11
+     }
+    },
+    {
+     "fracao_tempo": 0.3179,
+     "exigencias": {
+      "potencia_velocidade": 26,
+      "aceleracao": 29,
+      "aerodinamica": 23,
+      "frenagem": 6,
+      "aderencia_mecanica": 16
+     }
+    },
+    {
+     "fracao_tempo": 0.0579,
+     "exigencias": {
+      "potencia_velocidade": 19,
+      "aceleracao": 12,
+      "aerodinamica": 15,
+      "frenagem": 36,
+      "aderencia_mecanica": 18
+     }
+    },
+    {
+     "fracao_tempo": 0.3051,
+     "exigencias": {
+      "potencia_velocidade": 12,
+      "aceleracao": 40,
+      "aerodinamica": 21,
+      "frenagem": 11,
+      "aderencia_mecanica": 16
+     }
+    }
+   ],
+   "tempo_base_volta_s": 93.1,
+   "distancia_km": 305
+  },
+  {
+   "id": "028",
+   "setores": [
+    {
+     "fracao_tempo": 0.2,
+     "exigencias": {
+      "potencia_velocidade": 7,
+      "aceleracao": 35,
+      "aerodinamica": 25,
+      "frenagem": 10,
+      "aderencia_mecanica": 23
+     }
+    },
+    {
+     "fracao_tempo": 0.1077,
+     "exigencias": {
+      "potencia_velocidade": 41,
+      "aceleracao": 5,
+      "aerodinamica": 38,
+      "frenagem": 11,
+      "aderencia_mecanica": 5
+     }
+    },
+    {
+     "fracao_tempo": 0.2298,
+     "exigencias": {
+      "potencia_velocidade": 11,
+      "aceleracao": 17,
+      "aerodinamica": 36,
+      "frenagem": 19,
+      "aderencia_mecanica": 17
+     }
+    },
+    {
+     "fracao_tempo": 0.2872,
+     "exigencias": {
+      "potencia_velocidade": 13,
+      "aceleracao": 12,
+      "aerodinamica": 36,
+      "frenagem": 28,
+      "aderencia_mecanica": 11
+     }
+    },
+    {
+     "fracao_tempo": 0.1753,
+     "exigencias": {
+      "potencia_velocidade": 43,
+      "aceleracao": 12,
+      "aerodinamica": 28,
+      "frenagem": 7,
+      "aderencia_mecanica": 10
+     }
+    }
+   ],
+   "tempo_base_volta_s": 95.7,
+   "distancia_km": 305
+  },
+  {
+   "id": "029",
+   "setores": [
+    {
+     "fracao_tempo": 0.168,
+     "exigencias": {
+      "potencia_velocidade": 8,
+      "aceleracao": 42,
+      "aerodinamica": 11,
+      "frenagem": 13,
+      "aderencia_mecanica": 26
+     }
+    },
+    {
+     "fracao_tempo": 0.3961,
+     "exigencias": {
+      "potencia_velocidade": 27,
+      "aceleracao": 27,
+      "aerodinamica": 7,
+      "frenagem": 12,
+      "aderencia_mecanica": 27
+     }
+    },
+    {
+     "fracao_tempo": 0.1121,
+     "exigencias": {
+      "potencia_velocidade": 16,
+      "aceleracao": 26,
+      "aerodinamica": 11,
+      "frenagem": 31,
+      "aderencia_mecanica": 16
+     }
+    },
+    {
+     "fracao_tempo": 0.1061,
+     "exigencias": {
+      "potencia_velocidade": 9,
+      "aceleracao": 33,
+      "aerodinamica": 20,
+      "frenagem": 26,
+      "aderencia_mecanica": 12
+     }
+    },
+    {
+     "fracao_tempo": 0.2177,
+     "exigencias": {
+      "potencia_velocidade": 23,
+      "aceleracao": 25,
+      "aerodinamica": 33,
+      "frenagem": 14,
+      "aderencia_mecanica": 5
+     }
+    }
+   ],
+   "tempo_base_volta_s": 81.3,
+   "distancia_km": 305
+  },
+  {
+   "id": "030",
+   "setores": [
+    {
+     "fracao_tempo": 0.1847,
+     "exigencias": {
+      "potencia_velocidade": 18,
+      "aceleracao": 16,
+      "aerodinamica": 18,
+      "frenagem": 24,
+      "aderencia_mecanica": 24
+     }
+    },
+    {
+     "fracao_tempo": 0.1514,
+     "exigencias": {
+      "potencia_velocidade": 15,
+      "aceleracao": 21,
+      "aerodinamica": 27,
+      "frenagem": 9,
+      "aderencia_mecanica": 28
+     }
+    },
+    {
+     "fracao_tempo": 0.2471,
+     "exigencias": {
+      "potencia_velocidade": 23,
+      "aceleracao": 11,
+      "aerodinamica": 20,
+      "frenagem": 22,
+      "aderencia_mecanica": 24
+     }
+    },
+    {
+     "fracao_tempo": 0.2526,
+     "exigencias": {
+      "potencia_velocidade": 8,
+      "aceleracao": 46,
+      "aerodinamica": 13,
+      "frenagem": 8,
+      "aderencia_mecanica": 25
+     }
+    },
+    {
+     "fracao_tempo": 0.1642,
+     "exigencias": {
+      "potencia_velocidade": 34,
+      "aceleracao": 33,
+      "aerodinamica": 8,
+      "frenagem": 7,
+      "aderencia_mecanica": 18
+     }
+    }
+   ],
+   "tempo_base_volta_s": 94.8,
+   "distancia_km": 305
+  },
+  {
+   "id": "031",
+   "setores": [
+    {
+     "fracao_tempo": 0.3126,
+     "exigencias": {
+      "potencia_velocidade": 5,
+      "aceleracao": 34,
+      "aerodinamica": 13,
+      "frenagem": 33,
+      "aderencia_mecanica": 15
+     }
+    },
+    {
+     "fracao_tempo": 0.0811,
+     "exigencias": {
+      "potencia_velocidade": 10,
+      "aceleracao": 12,
+      "aerodinamica": 28,
+      "frenagem": 31,
+      "aderencia_mecanica": 19
+     }
+    },
+    {
+     "fracao_tempo": 0.1205,
+     "exigencias": {
+      "potencia_velocidade": 8,
+      "aceleracao": 24,
+      "aerodinamica": 18,
+      "frenagem": 30,
+      "aderencia_mecanica": 20
+     }
+    },
+    {
+     "fracao_tempo": 0.2251,
+     "exigencias": {
+      "potencia_velocidade": 14,
+      "aceleracao": 23,
+      "aerodinamica": 34,
+      "frenagem": 18,
+      "aderencia_mecanica": 11
+     }
+    },
+    {
+     "fracao_tempo": 0.2607,
+     "exigencias": {
+      "potencia_velocidade": 13,
+      "aceleracao": 18,
+      "aerodinamica": 38,
+      "frenagem": 26,
+      "aderencia_mecanica": 5
+     }
+    }
+   ],
+   "tempo_base_volta_s": 81.2,
+   "distancia_km": 305
+  },
+  {
+   "id": "032",
+   "setores": [
+    {
+     "fracao_tempo": 0.198,
+     "exigencias": {
+      "potencia_velocidade": 18,
+      "aceleracao": 8,
+      "aerodinamica": 24,
+      "frenagem": 20,
+      "aderencia_mecanica": 30
+     }
+    },
+    {
+     "fracao_tempo": 0.1163,
+     "exigencias": {
+      "potencia_velocidade": 26,
+      "aceleracao": 16,
+      "aerodinamica": 5,
+      "frenagem": 16,
+      "aderencia_mecanica": 37
+     }
+    },
+    {
+     "fracao_tempo": 0.2109,
+     "exigencias": {
+      "potencia_velocidade": 15,
+      "aceleracao": 9,
+      "aerodinamica": 25,
+      "frenagem": 22,
+      "aderencia_mecanica": 29
+     }
+    },
+    {
+     "fracao_tempo": 0.198,
+     "exigencias": {
+      "potencia_velocidade": 10,
+      "aceleracao": 18,
+      "aerodinamica": 12,
+      "frenagem": 26,
+      "aderencia_mecanica": 34
+     }
+    },
+    {
+     "fracao_tempo": 0.2768,
+     "exigencias": {
+      "potencia_velocidade": 6,
+      "aceleracao": 12,
+      "aerodinamica": 22,
+      "frenagem": 45,
+      "aderencia_mecanica": 15
+     }
+    }
+   ],
+   "tempo_base_volta_s": 86.3,
+   "distancia_km": 305
+  },
+  {
+   "id": "033",
+   "setores": [
+    {
+     "fracao_tempo": 0.1689,
+     "exigencias": {
+      "potencia_velocidade": 21,
+      "aceleracao": 22,
+      "aerodinamica": 5,
+      "frenagem": 40,
+      "aderencia_mecanica": 12
+     }
+    },
+    {
+     "fracao_tempo": 0.2364,
+     "exigencias": {
+      "potencia_velocidade": 11,
+      "aceleracao": 23,
+      "aerodinamica": 6,
+      "frenagem": 13,
+      "aderencia_mecanica": 47
+     }
+    },
+    {
+     "fracao_tempo": 0.2876,
+     "exigencias": {
+      "potencia_velocidade": 14,
+      "aceleracao": 16,
+      "aerodinamica": 15,
+      "frenagem": 19,
+      "aderencia_mecanica": 36
+     }
+    },
+    {
+     "fracao_tempo": 0.0318,
+     "exigencias": {
+      "potencia_velocidade": 41,
+      "aceleracao": 25,
+      "aerodinamica": 7,
+      "frenagem": 14,
+      "aderencia_mecanica": 13
+     }
+    },
+    {
+     "fracao_tempo": 0.2753,
+     "exigencias": {
+      "potencia_velocidade": 16,
+      "aceleracao": 35,
+      "aerodinamica": 8,
+      "frenagem": 16,
+      "aderencia_mecanica": 25
+     }
+    }
+   ],
+   "tempo_base_volta_s": 78.7,
+   "distancia_km": 305
+  },
+  {
+   "id": "034",
+   "setores": [
+    {
+     "fracao_tempo": 0.2574,
+     "exigencias": {
+      "potencia_velocidade": 21,
+      "aceleracao": 45,
+      "aerodinamica": 10,
+      "frenagem": 18,
+      "aderencia_mecanica": 6
+     }
+    },
+    {
+     "fracao_tempo": 0.2778,
+     "exigencias": {
+      "potencia_velocidade": 16,
+      "aceleracao": 22,
+      "aerodinamica": 25,
+      "frenagem": 7,
+      "aderencia_mecanica": 30
+     }
+    },
+    {
+     "fracao_tempo": 0.1955,
+     "exigencias": {
+      "potencia_velocidade": 15,
+      "aceleracao": 33,
+      "aerodinamica": 7,
+      "frenagem": 24,
+      "aderencia_mecanica": 21
+     }
+    },
+    {
+     "fracao_tempo": 0.1041,
+     "exigencias": {
+      "potencia_velocidade": 28,
+      "aceleracao": 11,
+      "aerodinamica": 22,
+      "frenagem": 22,
+      "aderencia_mecanica": 17
+     }
+    },
+    {
+     "fracao_tempo": 0.1652,
+     "exigencias": {
+      "potencia_velocidade": 21,
+      "aceleracao": 12,
+      "aerodinamica": 7,
+      "frenagem": 39,
+      "aderencia_mecanica": 21
+     }
+    }
+   ],
+   "tempo_base_volta_s": 94.5,
+   "distancia_km": 305
+  },
+  {
+   "id": "035",
+   "setores": [
+    {
+     "fracao_tempo": 0.1907,
+     "exigencias": {
+      "potencia_velocidade": 33,
+      "aceleracao": 15,
+      "aerodinamica": 5,
+      "frenagem": 21,
+      "aderencia_mecanica": 26
+     }
+    },
+    {
+     "fracao_tempo": 0.3126,
+     "exigencias": {
+      "potencia_velocidade": 21,
+      "aceleracao": 33,
+      "aerodinamica": 23,
+      "frenagem": 5,
+      "aderencia_mecanica": 18
+     }
+    },
+    {
+     "fracao_tempo": 0.1498,
+     "exigencias": {
+      "potencia_velocidade": 31,
+      "aceleracao": 19,
+      "aerodinamica": 17,
+      "frenagem": 13,
+      "aderencia_mecanica": 20
+     }
+    },
+    {
+     "fracao_tempo": 0.2433,
+     "exigencias": {
+      "potencia_velocidade": 36,
+      "aceleracao": 13,
+      "aerodinamica": 24,
+      "frenagem": 11,
+      "aderencia_mecanica": 16
+     }
+    },
+    {
+     "fracao_tempo": 0.1036,
+     "exigencias": {
+      "potencia_velocidade": 24,
+      "aceleracao": 14,
+      "aerodinamica": 24,
+      "frenagem": 11,
+      "aderencia_mecanica": 27
+     }
+    }
+   ],
+   "tempo_base_volta_s": 82.2,
+   "distancia_km": 305
+  },
+  {
+   "id": "036",
+   "setores": [
+    {
+     "fracao_tempo": 0.246,
+     "exigencias": {
+      "potencia_velocidade": 17,
+      "aceleracao": 17,
+      "aerodinamica": 7,
+      "frenagem": 40,
+      "aderencia_mecanica": 19
+     }
+    },
+    {
+     "fracao_tempo": 0.1727,
+     "exigencias": {
+      "potencia_velocidade": 17,
+      "aceleracao": 15,
+      "aerodinamica": 26,
+      "frenagem": 15,
+      "aderencia_mecanica": 27
+     }
+    },
+    {
+     "fracao_tempo": 0.1422,
+     "exigencias": {
+      "potencia_velocidade": 23,
+      "aceleracao": 16,
+      "aerodinamica": 10,
+      "frenagem": 34,
+      "aderencia_mecanica": 17
+     }
+    },
+    {
+     "fracao_tempo": 0.2359,
+     "exigencias": {
+      "potencia_velocidade": 13,
+      "aceleracao": 29,
+      "aerodinamica": 13,
+      "frenagem": 26,
+      "aderencia_mecanica": 19
+     }
+    },
+    {
+     "fracao_tempo": 0.2032,
+     "exigencias": {
+      "potencia_velocidade": 18,
+      "aceleracao": 16,
+      "aerodinamica": 20,
+      "frenagem": 7,
+      "aderencia_mecanica": 39
+     }
+    }
+   ],
+   "tempo_base_volta_s": 90.0,
+   "distancia_km": 305
+  },
+  {
+   "id": "037",
+   "setores": [
+    {
+     "fracao_tempo": 0.2214,
+     "exigencias": {
+      "potencia_velocidade": 13,
+      "aceleracao": 11,
+      "aerodinamica": 26,
+      "frenagem": 39,
+      "aderencia_mecanica": 11
+     }
+    },
+    {
+     "fracao_tempo": 0.1047,
+     "exigencias": {
+      "potencia_velocidade": 17,
+      "aceleracao": 16,
+      "aerodinamica": 40,
+      "frenagem": 16,
+      "aderencia_mecanica": 11
+     }
+    },
+    {
+     "fracao_tempo": 0.2257,
+     "exigencias": {
+      "potencia_velocidade": 15,
+      "aceleracao": 32,
+      "aerodinamica": 18,
+      "frenagem": 25,
+      "aderencia_mecanica": 10
+     }
+    },
+    {
+     "fracao_tempo": 0.1544,
+     "exigencias": {
+      "potencia_velocidade": 8,
+      "aceleracao": 42,
+      "aerodinamica": 19,
+      "frenagem": 11,
+      "aderencia_mecanica": 20
+     }
+    },
+    {
+     "fracao_tempo": 0.2938,
+     "exigencias": {
+      "potencia_velocidade": 10,
+      "aceleracao": 17,
+      "aerodinamica": 10,
+      "frenagem": 32,
+      "aderencia_mecanica": 31
+     }
+    }
+   ],
+   "tempo_base_volta_s": 93.8,
+   "distancia_km": 305
+  },
+  {
+   "id": "038",
+   "setores": [
+    {
+     "fracao_tempo": 0.063,
+     "exigencias": {
+      "potencia_velocidade": 34,
+      "aceleracao": 11,
+      "aerodinamica": 14,
+      "frenagem": 15,
+      "aderencia_mecanica": 26
+     }
+    },
+    {
+     "fracao_tempo": 0.1742,
+     "exigencias": {
+      "potencia_velocidade": 43,
+      "aceleracao": 13,
+      "aerodinamica": 23,
+      "frenagem": 8,
+      "aderencia_mecanica": 13
+     }
+    },
+    {
+     "fracao_tempo": 0.29,
+     "exigencias": {
+      "potencia_velocidade": 35,
+      "aceleracao": 5,
+      "aerodinamica": 15,
+      "frenagem": 5,
+      "aderencia_mecanica": 40
+     }
+    },
+    {
+     "fracao_tempo": 0.1612,
+     "exigencias": {
+      "potencia_velocidade": 5,
+      "aceleracao": 6,
+      "aerodinamica": 34,
+      "frenagem": 30,
+      "aderencia_mecanica": 25
+     }
+    },
+    {
+     "fracao_tempo": 0.3116,
+     "exigencias": {
+      "potencia_velocidade": 6,
+      "aceleracao": 21,
+      "aerodinamica": 16,
+      "frenagem": 27,
+      "aderencia_mecanica": 30
+     }
+    }
+   ],
+   "tempo_base_volta_s": 97.8,
+   "distancia_km": 305
+  },
+  {
+   "id": "039",
+   "setores": [
+    {
+     "fracao_tempo": 0.1591,
+     "exigencias": {
+      "potencia_velocidade": 25,
+      "aceleracao": 12,
+      "aerodinamica": 8,
+      "frenagem": 33,
+      "aderencia_mecanica": 22
+     }
+    },
+    {
+     "fracao_tempo": 0.0923,
+     "exigencias": {
+      "potencia_velocidade": 22,
+      "aceleracao": 10,
+      "aerodinamica": 12,
+      "frenagem": 25,
+      "aderencia_mecanica": 31
+     }
+    },
+    {
+     "fracao_tempo": 0.3075,
+     "exigencias": {
+      "potencia_velocidade": 26,
+      "aceleracao": 15,
+      "aerodinamica": 14,
+      "frenagem": 19,
+      "aderencia_mecanica": 26
+     }
+    },
+    {
+     "fracao_tempo": 0.1657,
+     "exigencias": {
+      "potencia_velocidade": 33,
+      "aceleracao": 5,
+      "aerodinamica": 34,
+      "frenagem": 15,
+      "aderencia_mecanica": 13
+     }
+    },
+    {
+     "fracao_tempo": 0.2754,
+     "exigencias": {
+      "potencia_velocidade": 17,
+      "aceleracao": 18,
+      "aerodinamica": 17,
+      "frenagem": 21,
+      "aderencia_mecanica": 27
+     }
+    }
+   ],
+   "tempo_base_volta_s": 82.5,
+   "distancia_km": 305
+  },
+  {
+   "id": "040",
+   "setores": [
+    {
+     "fracao_tempo": 0.0909,
+     "exigencias": {
+      "potencia_velocidade": 25,
+      "aceleracao": 20,
+      "aerodinamica": 24,
+      "frenagem": 16,
+      "aderencia_mecanica": 15
+     }
+    },
+    {
+     "fracao_tempo": 0.3452,
+     "exigencias": {
+      "potencia_velocidade": 32,
+      "aceleracao": 19,
+      "aerodinamica": 10,
+      "frenagem": 31,
+      "aderencia_mecanica": 8
+     }
+    },
+    {
+     "fracao_tempo": 0.1422,
+     "exigencias": {
+      "potencia_velocidade": 16,
+      "aceleracao": 28,
+      "aerodinamica": 5,
+      "frenagem": 22,
+      "aderencia_mecanica": 29
+     }
+    },
+    {
+     "fracao_tempo": 0.2208,
+     "exigencias": {
+      "potencia_velocidade": 5,
+      "aceleracao": 21,
+      "aerodinamica": 18,
+      "frenagem": 45,
+      "aderencia_mecanica": 11
+     }
+    },
+    {
+     "fracao_tempo": 0.2009,
+     "exigencias": {
+      "potencia_velocidade": 29,
+      "aceleracao": 10,
+      "aerodinamica": 35,
+      "frenagem": 9,
+      "aderencia_mecanica": 17
+     }
+    }
+   ],
+   "tempo_base_volta_s": 82.1,
+   "distancia_km": 305
+  },
+  {
+   "id": "041",
+   "setores": [
+    {
+     "fracao_tempo": 0.1996,
+     "exigencias": {
+      "potencia_velocidade": 22,
+      "aceleracao": 9,
+      "aerodinamica": 8,
+      "frenagem": 25,
+      "aderencia_mecanica": 36
+     }
+    },
+    {
+     "fracao_tempo": 0.2473,
+     "exigencias": {
+      "potencia_velocidade": 6,
+      "aceleracao": 35,
+      "aerodinamica": 8,
+      "frenagem": 34,
+      "aderencia_mecanica": 17
+     }
+    },
+    {
+     "fracao_tempo": 0.1246,
+     "exigencias": {
+      "potencia_velocidade": 31,
+      "aceleracao": 25,
+      "aerodinamica": 5,
+      "frenagem": 26,
+      "aderencia_mecanica": 13
+     }
+    },
+    {
+     "fracao_tempo": 0.1086,
+     "exigencias": {
+      "potencia_velocidade": 24,
+      "aceleracao": 18,
+      "aerodinamica": 33,
+      "frenagem": 20,
+      "aderencia_mecanica": 5
+     }
+    },
+    {
+     "fracao_tempo": 0.3199,
+     "exigencias": {
+      "potencia_velocidade": 16,
+      "aceleracao": 28,
+      "aerodinamica": 20,
+      "frenagem": 15,
+      "aderencia_mecanica": 21
+     }
+    }
+   ],
+   "tempo_base_volta_s": 82.0,
+   "distancia_km": 305
+  },
+  {
+   "id": "042",
+   "setores": [
+    {
+     "fracao_tempo": 0.0922,
+     "exigencias": {
+      "potencia_velocidade": 27,
+      "aceleracao": 14,
+      "aerodinamica": 20,
+      "frenagem": 16,
+      "aderencia_mecanica": 23
+     }
+    },
+    {
+     "fracao_tempo": 0.379,
+     "exigencias": {
+      "potencia_velocidade": 21,
+      "aceleracao": 38,
+      "aerodinamica": 18,
+      "frenagem": 12,
+      "aderencia_mecanica": 11
+     }
+    },
+    {
+     "fracao_tempo": 0.0944,
+     "exigencias": {
+      "potencia_velocidade": 47,
+      "aceleracao": 5,
+      "aerodinamica": 19,
+      "frenagem": 12,
+      "aderencia_mecanica": 17
+     }
+    },
+    {
+     "fracao_tempo": 0.2455,
+     "exigencias": {
+      "potencia_velocidade": 13,
+      "aceleracao": 8,
+      "aerodinamica": 19,
+      "frenagem": 45,
+      "aderencia_mecanica": 15
+     }
+    },
+    {
+     "fracao_tempo": 0.1889,
+     "exigencias": {
+      "potencia_velocidade": 31,
+      "aceleracao": 20,
+      "aerodinamica": 11,
+      "frenagem": 29,
+      "aderencia_mecanica": 9
+     }
+    }
+   ],
+   "tempo_base_volta_s": 80.5,
+   "distancia_km": 305
+  },
+  {
+   "id": "043",
+   "setores": [
+    {
+     "fracao_tempo": 0.2195,
+     "exigencias": {
+      "potencia_velocidade": 7,
+      "aceleracao": 33,
+      "aerodinamica": 5,
+      "frenagem": 38,
+      "aderencia_mecanica": 17
+     }
+    },
+    {
+     "fracao_tempo": 0.3057,
+     "exigencias": {
+      "potencia_velocidade": 16,
+      "aceleracao": 27,
+      "aerodinamica": 25,
+      "frenagem": 23,
+      "aderencia_mecanica": 9
+     }
+    },
+    {
+     "fracao_tempo": 0.1306,
+     "exigencias": {
+      "potencia_velocidade": 14,
+      "aceleracao": 38,
+      "aerodinamica": 18,
+      "frenagem": 12,
+      "aderencia_mecanica": 18
+     }
+    },
+    {
+     "fracao_tempo": 0.1535,
+     "exigencias": {
+      "potencia_velocidade": 18,
+      "aceleracao": 30,
+      "aerodinamica": 12,
+      "frenagem": 8,
+      "aderencia_mecanica": 32
+     }
+    },
+    {
+     "fracao_tempo": 0.1907,
+     "exigencias": {
+      "potencia_velocidade": 12,
+      "aceleracao": 19,
+      "aerodinamica": 14,
+      "frenagem": 15,
+      "aderencia_mecanica": 40
+     }
+    }
+   ],
+   "tempo_base_volta_s": 82.2,
+   "distancia_km": 305
+  },
+  {
+   "id": "044",
+   "setores": [
+    {
+     "fracao_tempo": 0.1883,
+     "exigencias": {
+      "potencia_velocidade": 8,
+      "aceleracao": 27,
+      "aerodinamica": 33,
+      "frenagem": 5,
+      "aderencia_mecanica": 27
+     }
+    },
+    {
+     "fracao_tempo": 0.1008,
+     "exigencias": {
+      "potencia_velocidade": 8,
+      "aceleracao": 25,
+      "aerodinamica": 13,
+      "frenagem": 32,
+      "aderencia_mecanica": 22
+     }
+    },
+    {
+     "fracao_tempo": 0.3641,
+     "exigencias": {
+      "potencia_velocidade": 34,
+      "aceleracao": 22,
+      "aerodinamica": 5,
+      "frenagem": 14,
+      "aderencia_mecanica": 25
+     }
+    },
+    {
+     "fracao_tempo": 0.0817,
+     "exigencias": {
+      "potencia_velocidade": 33,
+      "aceleracao": 6,
+      "aerodinamica": 14,
+      "frenagem": 34,
+      "aderencia_mecanica": 13
+     }
+    },
+    {
+     "fracao_tempo": 0.2651,
+     "exigencias": {
+      "potencia_velocidade": 5,
+      "aceleracao": 48,
+      "aerodinamica": 17,
+      "frenagem": 14,
+      "aderencia_mecanica": 16
+     }
+    }
+   ],
+   "tempo_base_volta_s": 92.5,
+   "distancia_km": 305
+  },
+  {
+   "id": "045",
+   "setores": [
+    {
+     "fracao_tempo": 0.1565,
+     "exigencias": {
+      "potencia_velocidade": 25,
+      "aceleracao": 7,
+      "aerodinamica": 34,
+      "frenagem": 14,
+      "aderencia_mecanica": 20
+     }
+    },
+    {
+     "fracao_tempo": 0.1334,
+     "exigencias": {
+      "potencia_velocidade": 29,
+      "aceleracao": 11,
+      "aerodinamica": 30,
+      "frenagem": 20,
+      "aderencia_mecanica": 10
+     }
+    },
+    {
+     "fracao_tempo": 0.2844,
+     "exigencias": {
+      "potencia_velocidade": 20,
+      "aceleracao": 33,
+      "aerodinamica": 16,
+      "frenagem": 10,
+      "aderencia_mecanica": 21
+     }
+    },
+    {
+     "fracao_tempo": 0.2157,
+     "exigencias": {
+      "potencia_velocidade": 5,
+      "aceleracao": 33,
+      "aerodinamica": 6,
+      "frenagem": 15,
+      "aderencia_mecanica": 41
+     }
+    },
+    {
+     "fracao_tempo": 0.21,
+     "exigencias": {
+      "potencia_velocidade": 38,
+      "aceleracao": 22,
+      "aerodinamica": 18,
+      "frenagem": 8,
+      "aderencia_mecanica": 14
+     }
+    }
+   ],
+   "tempo_base_volta_s": 85.4,
+   "distancia_km": 305
+  },
+  {
+   "id": "046",
+   "setores": [
+    {
+     "fracao_tempo": 0.1573,
+     "exigencias": {
+      "potencia_velocidade": 41,
+      "aceleracao": 12,
+      "aerodinamica": 12,
+      "frenagem": 30,
+      "aderencia_mecanica": 5
+     }
+    },
+    {
+     "fracao_tempo": 0.1585,
+     "exigencias": {
+      "potencia_velocidade": 15,
+      "aceleracao": 17,
+      "aerodinamica": 33,
+      "frenagem": 26,
+      "aderencia_mecanica": 9
+     }
+    },
+    {
+     "fracao_tempo": 0.281,
+     "exigencias": {
+      "potencia_velocidade": 8,
+      "aceleracao": 15,
+      "aerodinamica": 16,
+      "frenagem": 27,
+      "aderencia_mecanica": 34
+     }
+    },
+    {
+     "fracao_tempo": 0.2549,
+     "exigencias": {
+      "potencia_velocidade": 6,
+      "aceleracao": 5,
+      "aerodinamica": 47,
+      "frenagem": 25,
+      "aderencia_mecanica": 17
+     }
+    },
+    {
+     "fracao_tempo": 0.1483,
+     "exigencias": {
+      "potencia_velocidade": 12,
+      "aceleracao": 18,
+      "aerodinamica": 16,
+      "frenagem": 24,
+      "aderencia_mecanica": 30
+     }
+    }
+   ],
+   "tempo_base_volta_s": 82.6,
+   "distancia_km": 305
+  },
+  {
+   "id": "047",
+   "setores": [
+    {
+     "fracao_tempo": 0.1525,
+     "exigencias": {
+      "potencia_velocidade": 23,
+      "aceleracao": 12,
+      "aerodinamica": 11,
+      "frenagem": 49,
+      "aderencia_mecanica": 5
+     }
+    },
+    {
+     "fracao_tempo": 0.4174,
+     "exigencias": {
+      "potencia_velocidade": 20,
+      "aceleracao": 9,
+      "aerodinamica": 30,
+      "frenagem": 36,
+      "aderencia_mecanica": 5
+     }
+    },
+    {
+     "fracao_tempo": 0.028,
+     "exigencias": {
+      "potencia_velocidade": 16,
+      "aceleracao": 11,
+      "aerodinamica": 12,
+      "frenagem": 43,
+      "aderencia_mecanica": 18
+     }
+    },
+    {
+     "fracao_tempo": 0.1999,
+     "exigencias": {
+      "potencia_velocidade": 17,
+      "aceleracao": 7,
+      "aerodinamica": 45,
+      "frenagem": 26,
+      "aderencia_mecanica": 5
+     }
+    },
+    {
+     "fracao_tempo": 0.2022,
+     "exigencias": {
+      "potencia_velocidade": 11,
+      "aceleracao": 23,
+      "aerodinamica": 23,
+      "frenagem": 20,
+      "aderencia_mecanica": 23
+     }
+    }
+   ],
+   "tempo_base_volta_s": 86.8,
+   "distancia_km": 305
+  },
+  {
+   "id": "048",
+   "setores": [
+    {
+     "fracao_tempo": 0.1116,
+     "exigencias": {
+      "potencia_velocidade": 19,
+      "aceleracao": 30,
+      "aerodinamica": 14,
+      "frenagem": 14,
+      "aderencia_mecanica": 23
+     }
+    },
+    {
+     "fracao_tempo": 0.1069,
+     "exigencias": {
+      "potencia_velocidade": 40,
+      "aceleracao": 11,
+      "aerodinamica": 8,
+      "frenagem": 25,
+      "aderencia_mecanica": 16
+     }
+    },
+    {
+     "fracao_tempo": 0.3641,
+     "exigencias": {
+      "potencia_velocidade": 21,
+      "aceleracao": 32,
+      "aerodinamica": 9,
+      "frenagem": 19,
+      "aderencia_mecanica": 19
+     }
+    },
+    {
+     "fracao_tempo": 0.2162,
+     "exigencias": {
+      "potencia_velocidade": 5,
+      "aceleracao": 11,
+      "aerodinamica": 33,
+      "frenagem": 8,
+      "aderencia_mecanica": 43
+     }
+    },
+    {
+     "fracao_tempo": 0.2012,
+     "exigencias": {
+      "potencia_velocidade": 13,
+      "aceleracao": 19,
+      "aerodinamica": 23,
+      "frenagem": 5,
+      "aderencia_mecanica": 40
+     }
+    }
+   ],
+   "tempo_base_volta_s": 88.7,
+   "distancia_km": 305
+  },
+  {
+   "id": "049",
+   "setores": [
+    {
+     "fracao_tempo": 0.3992,
+     "exigencias": {
+      "potencia_velocidade": 58,
+      "aceleracao": 19,
+      "aerodinamica": 13,
+      "frenagem": 3,
+      "aderencia_mecanica": 7
+     }
+    },
+    {
+     "fracao_tempo": 0.4342,
+     "exigencias": {
+      "potencia_velocidade": 55,
+      "aceleracao": 22,
+      "aerodinamica": 15,
+      "frenagem": 6,
+      "aderencia_mecanica": 2
+     }
+    },
+    {
+     "fracao_tempo": 0.1666,
+     "exigencias": {
+      "potencia_velocidade": 55,
+      "aceleracao": 18,
+      "aerodinamica": 13,
+      "frenagem": 8,
+      "aderencia_mecanica": 6
+     }
+    }
+   ],
+   "tempo_base_volta_s": 101.6,
+   "distancia_km": 305
+  }
+ ]
+}
