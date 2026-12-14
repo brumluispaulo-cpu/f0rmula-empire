@@ -26,3 +26,6 @@ Ver §5 de `ECO-003-QUALIDADE-FABRICADAS.md`. Meta M2 permanece indicador, sem i
 
 ## 6. Pendências antes de autorizar
 A1 (criador). Rodada nova só com autorização expressa; a decisão do criador é "acumular e analisar as correções da T2" antes de uma nova rodada.
+
+## Atualização de 14/12/2026 12:04
+D111 substitui a isenção dos projetos iniciais da D10 (§2 item 3) e o teste TQ13: ver `REV-2-7-T4.md`. Texto acima preservado.

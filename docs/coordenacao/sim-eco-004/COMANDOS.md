@@ -104,3 +104,14 @@ Leitura do coordenador, sob a instrução do criador na D99 ("respeitando as reg
 6. **Testes:** TQ1–TQ13 como testes unitários; rodar a suíte completa. **Regressão obrigatória:** com o piso desligado, o braço reproduz a T2 **byte a byte** nos mundos 530001–530002. Registrar versão do código e hashes.
 7. **Medições (rev. 2.6 §5 e ECO-003-QUALIDADE-FABRICADAS §5):** fração de resultados de desenvolvimento e de unidades no piso, por atributo, categoria e posição do ciclo; levantamento médio causado pelo piso; unidades abaixo de 40 por exceção D54 e por exceção D10; confiabilidade e desempenho normalizado da fabricada contra a nova externa por posição do ciclo; MED-02 com `piso_aplicado` e `excecao`.
 8. **Entrega:** relatório do coordenador (semáforo D26-A e D26-B, M1–M3, D85, lado a lado), tabelas e `SHA256SUMS`; publicar o **pacote reduzido** na branch do PR #100, como na T2. Não calibrar, não ajustar parâmetros, não recomendar mudança de regra; só medir e reportar. Encerrar após a entrega.
+
+## FEM-CDX — continuação 28 — rodada T4 integral (T3 + D105–D112) — 14/12/2026 12:04
+**Autorização do criador (14/12, 12:04):** "O criador autoriza nova simulação integral pelo FEM-CDX." Mesma sessão do Codex. Sem merge, build, APK ou alteração de código de produção.
+1. **Base:** PR #100, branch `exp/sim-eco-004-cdx`, commit `78b952b932acaa14f158e7a85eade55ff7e76857` (T3). **Documentos:** PR #98, branch `docs/coord-eco-003-decisoes`, no HEAD informado pelo coordenador: `docs/coordenacao/ECO-003-T4.md` (D105–D112, texto exato no anexo, leituras R1–R9) e `docs/coordenacao/sim-eco-004/REV-2-7-T4.md` (especificação; prevalece quanto à T4).
+2. **Braço T4 = T3 + D105–D112**, cada decisão atrás de interruptor próprio; **todos desligados = T3 byte a byte**. Nada mais muda.
+3. **Escala:** A0 V2, **128 mundos**, 100 temporadas, 42 equipes, sementes **530001–530128**.
+4. **Portão (530001–530002), nesta ordem:** (a) regressão T3 (interruptores desligados, byte a byte contra `fase27`); (b) determinismo T4 (ligados, duas execuções idênticas); (c) D26-A verde. Portão aprovado → **rodada integral automática**, em lotes com retomada. Portão reprovado → parar e reportar.
+5. **Durante a integral:** falhas em D26-B e M1–M3 são **reportadas, sem interromper e sem recalibrar**. Sem ajuste de parâmetro, sem recomendação de regra.
+6. **Leituras R1–R9** do `ECO-003-T4.md` valem como provisórias. Ambiguidade nova fora delas: registrar no relatório e adotar a leitura mais conservadora (a que preserva a T3), sem parar a integral.
+7. **Testes:** TT1–TT24 e a suíte completa; versão do código e hashes registrados.
+8. **Entrega:** relatório do coordenador, tabelas, medições (REV-2-7 §5), `SHA256SUMS`; publicar o **pacote reduzido** na branch do PR #100, com relatório parcial a cada lote concluído. Encerrar após a entrega.

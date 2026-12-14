@@ -136,3 +136,6 @@ Criador (06:50): "Vamos pedir simulação com as regras da última e com adiçã
 
 ## 14/12/2026 06:57 — Índice de todas as decisões experimentais
 Criador: "Registra todas, mesmo com divergências". Criado `ECO-003-INDICE-DECISOES.md` (D01–D104, todas [E], não normativo). Colunas de cobertura e divergência ainda não conferidas decisão por decisão. Nada promovido ao GDD, às Decisões Vigentes ou ao `REGISTRO-DE-DECISOES.md`.
+
+## 14/12/2026 12:04 — T4: D105–D112 registradas; rodada integral autorizada
+Criador autorizou D105–D112 (validade dos projetos, pagamento antecipado, planejamento industrial e diário, fabricar × comprar, prioridade de desenvolvimento, D104 sem exceção D10, instalações) e a simulação integral pelo Codex: base T3 `78b952b` (T3: M1 95,52%, M2 43,67%, D26-A 8/8 em 8 mundos), 128 mundos, sementes 530001–530128, portão de duas sementes (regressão T3, determinismo T4, D26-A) e, aprovado, execução automática da integral; falhas D26-B só reportadas. Registro: `ECO-003-T4.md`; especificação: `sim-eco-004/REV-2-7-T4.md`; comando: `COMANDOS.md`, continuação 28. A1 da D104 resolvida pela D111. Leituras R1–R9 provisórias. Sem merge, build, APK ou alteração de código de produção.

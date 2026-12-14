@@ -1,5 +1,5 @@
 # Registro de decisões — Fórmula 1000
-Revisão 1.3.0 | 14/12/2026 (1.3.0: seção ECO-003 experimental; 1.2.0 de 06/12/2026)
+Revisão 1.3.1 | 14/12/2026 (1.3.1: D105–D112; 1.3.0: seção ECO-003 experimental; 1.2.0 de 06/12/2026)
 
 Fonte: [GDD-MESTRE.md](GDD-MESTRE.md), blob ba38cca6ef4fee19eb90e60e6ad4cd64e9b6eaf0. Registro histórico rastreável, não lista de regras vigentes. Para implementar usar [GDD-CONSOLIDADO.md](GDD-CONSOLIDADO.md), especificação do módulo e os parâmetros aprovados; em caso de dúvida confrontar o Mestre e não resolver divergência silenciosamente. Decisões posteriores e observações expressas prevalecem. Os textos numerados abaixo são extraídos do Mestre; alguns itens foram registrados em grupos, e 001–011 são registrados narrativamente, portanto quantidade de linhas não é quantidade de decisões.
 
@@ -1175,7 +1175,7 @@ Consultar seção narrativa correspondente no Mestre.
 - 032B.14: criar GDD-CONSOLIDADO.md e REGISTRO-DE-DECISOES.md antes da primeira implementação.
 - 032B.15: autorizado preparar especificações e iniciar entregas progressivamente conforme dependências.
 
-## Decisões experimentais ECO-003 (D01–D104) — não vigentes
+## Decisões experimentais ECO-003 (D01–D112) — não vigentes
 
 Acrescentada em 14/12/2026 por pedido do criador ("Registra todas, mesmo com divergências"; confirmado às 07:00). **Todas são experimentais [E]: não alteram o GDD, as regras vigentes nem os parâmetros aprovados.** Promoção só com resultados da simulação e aprovação expressa do criador. Várias divergem do GDD-CONSOLIDADO (por exemplo D53, D54, D62, D65–D84 e D92–D104); as divergências não foram resolvidas e estão a registrar na promoção. Texto integral, cobertura na simulação e divergências: [ECO-003-INDICE-DECISOES.md](coordenacao/ECO-003-INDICE-DECISOES.md). Resumos abaixo.
 
@@ -1285,6 +1285,14 @@ Acrescentada em 14/12/2026 por pedido do criador ("Registra todas, mesmo com div
 | ECO-003-D102 | 13/12/2026 | Experimental [E] | Erro da estimativa U(−20%;+20%) por oferta e atributo, fixo na semana. | `docs/coordenacao/ECO-003-OFERTAS-EXTERNAS.md` |
 | ECO-003-D103 | 13/12/2026 | Experimental [E] | Leitura do coordenador (A13): teste de oferta segue o GDD (3 dias, vaga única). Aberta a veto. | `docs/coordenacao/ECO-003-OFERTAS-EXTERNAS.md` |
 | ECO-003-D104 | 14/12/2026 | Experimental [E] | Piso 40 nas peças fabricadas; exceção D54; complexidade livre; aberta A1. | `docs/coordenacao/ECO-003-QUALIDADE-FABRICADAS.md` |
+| ECO-003-D105 | 14/12/2026 | Experimental [E] | Validade dos projetos: válidos até 31/jan; de fevereiro, novo desenvolvimento obrigatório sem substituição; peças físicas ficam; altera D53. | `docs/coordenacao/ECO-003-T4.md` |
+| ECO-003-D106 | 14/12/2026 | Experimental [E] | Pagamento antecipado no início da temporada: 100% frete, 100% marketing, 50% pneus; depois só diferenças; concilia D37, D39, D43. | `docs/coordenacao/ECO-003-T4.md` |
+| ECO-003-D107 | 14/12/2026 | Experimental [E] | Planejamento industrial: orçamento anual por necessidade (desenvolvimento, materiais, fabricação, reposição, testes), sem percentuais obrigatórios. | `docs/coordenacao/ECO-003-T4.md` |
+| ECO-003-D108 | 14/12/2026 | Experimental [E] | Planejamento diário de necessidades de componentes (desgaste, quilometragem, estoque, trânsito, projetos, capacidade). | `docs/coordenacao/ECO-003-T4.md` |
+| ECO-003-D109 | 14/12/2026 | Experimental [E] | Fabricar × comprar: revisão da D60 (custo por vida útil, desempenho, risco, prazo, capacidade, mudança regulamentar); sem bônus à fabricação. | `docs/coordenacao/ECO-003-T4.md` |
+| ECO-003-D110 | 14/12/2026 | Experimental [E] | Prioridade de desenvolvimento: obrigatória sem projeto, adaptados, próximos GPs, baixa confiabilidade, baixo desempenho, melhorias. | `docs/coordenacao/ECO-003-T4.md` |
+| ECO-003-D111 | 14/12/2026 | Experimental [E] | D104 sem exceção D10: novas peças fabricadas respeitam o piso 40; só a D54 permite abaixo; unidades iniciais preservadas. | `docs/coordenacao/ECO-003-T4.md` |
+| ECO-003-D112 | 14/12/2026 | Experimental [E] | Instalações: IA avalia utilização, gargalos e demanda futura antes de ampliar; prioriza investimentos produtivos. | `docs/coordenacao/ECO-003-T4.md` |
 
 ## Política de alterações
 Registrar ID, data, solicitação, motivo, regra anterior/nova, dependências, impacto em saves e testes, aprovação expressa do criador quando alterar escopo ou parâmetro aprovado, commit/PR e status. Decisão técnica delegada deve indicar premissas e teste, sem criar regra de produto oculta. Histórico não é apagado.

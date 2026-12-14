@@ -170,3 +170,5 @@ A meta de fabricação mínima de 50% permanece como indicador de avaliação, s
 Não autorizar ainda implementação, calibração, nova simulação ou merge.
 
 Estamos acumulando e analisando as correções necessárias identificadas na rodada T2 antes de autorizar uma nova rodada experimental.
+## Atualização de 14/12/2026 12:04 — D111
+A **D111** (`ECO-003-T4.md`) elimina a exceção provisória da D10 para novas peças fabricadas: a A1 está **resolvida pelo criador** (opção "o piso levanta as novas unidades dos projetos iniciais"); as unidades iniciais existentes não mudam; só a D54 permite abaixo de 40. A leitura provisória "projetos iniciais isentos" (rev. 2.6 §2 item 3 e continuação 27) fica **substituída**. Texto acima preservado por rastreabilidade.
