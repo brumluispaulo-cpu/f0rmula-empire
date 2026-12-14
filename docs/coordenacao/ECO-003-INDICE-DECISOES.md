@@ -127,3 +127,5 @@
 | D121 | 14/12/2026 | [E] | Precisão dos técnicos desloca posição média na faixa; efeito inverso para complexidade. | `ECO-003-MATERIAIS-FABRICACAO.md` | Registro aprovado; execução pendente | Divergência experimental; sem promoção ao GDD |
 | D122 | 14/12/2026 | [E] | Condição 100%, pisos, limites e conservação; sem duplicidade. | `ECO-003-MATERIAIS-FABRICACAO.md` | Registro aprovado; execução pendente | Divergência experimental; sem promoção ao GDD |
 | D123 | 14/12/2026 | [E] | Escolha estratégica da composição pela IA, sem imposição por categoria. | `ECO-003-MATERIAIS-FABRICACAO.md` | Registro aprovado; execução pendente | Divergência experimental; sem promoção ao GDD |
+| D124 | 14/12/2026 | [E] | Hierarquia estrita de desenvolvimento; projetos obrigatórios antes de melhorias. | `ECO-003-PRIORIDADE-INDUSTRIAL-IA.md` | Registro aprovado; execução pendente | Experimental |
+| D125 | 14/12/2026 | [E] | Cobertura integral dos tipos de componentes e autossuficiência industrial como objetivo fundamental da IA. | `ECO-003-PRIORIDADE-INDUSTRIAL-IA.md` | Registro aprovado; execução pendente | Experimental |
