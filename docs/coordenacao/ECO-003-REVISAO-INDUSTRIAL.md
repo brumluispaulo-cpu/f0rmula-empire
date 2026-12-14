@@ -22,3 +22,6 @@ Custo ×0,5 em categorias/modalidades, prazos motor/chassi ×0,85, zero consumo 
 
 ## Estado
 Aprovado pelo criador para registro experimental. Publicação deste arquivo não é implementação, simulação, promoção ao GDD ou autorização de merge.
+
+## Esclarecimento do criador — D117 (14/12/2026)
+Resposta expressa: “Serão entregues sem desconto no patrimônio inicial”. Os centros necessários no nível 1 integram o patrimônio de abertura, sem cobrança de construção nem redução do caixa inicial, inclusive equipes estreantes. Manutenção e ampliações posteriores continuam cobradas pelas regras vigentes. Preservar níveis superiores de equipes experientes conforme leitura registrada. Este esclarecimento resolve o item 3 quanto ao financiamento, sem conceder peças ou projetos gratuitos. A proposta de efeitos dos materiais na fabricação permanece pendente de aprovação específica.
