@@ -1,0 +1,14 @@
+a3541c6cb7cdb1b68864042c165cbed17f6e86ae tests/experiments/sim_eco_004/fase30/src 31
+833b70559fe5694485710f32d0a385c7ffffa7cf tests/experiments/sim_eco_004/fase30/tabelas 35
+a79a413661826c70e867c0d29ecdfb89e2ce1ba9 tests/experiments/sim_eco_004/fase31 67
+a2f28f5c93f590a43fd393ce56646eb265617407 tests/experiments/sim_eco_004_contract 20
+SHA256SUMS OK fase31
+SHA256SUMS OK fase30/dados/IND30/530001
+SHA256SUMS OK fase30/dados/IND30/530002
+SHA256SUMS OK fase29/dados/T3/530001
+SHA256SUMS OK fase29/dados/T3/530002
+SHA256SUMS OK fase29/dados/EXP-AB/530001
+SHA256SUMS OK fase29/dados/EXP-AB/530002
+SHA256SUMS OK fase28/dados/T4/530001
+SHA256SUMS OK fase28/dados/T4/530002
+193 decisões em ordem, sem lacunas ou duplicatas
