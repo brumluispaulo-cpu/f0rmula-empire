@@ -155,3 +155,11 @@
 | D149 | 15/12/2026 | [E] | Horizontes de temporada, seis e dois GPs. | `ECO-003-PLANEJAMENTO-MATERIAIS-ESTOQUE.md` | Registro aprovado; execução pendente | Experimental |
 | D150 | 15/12/2026 | [E] | Planejar prazos encadeados de fornecimento, desenvolvimento, fabricação e montagem. | `ECO-003-PLANEJAMENTO-MATERIAIS-ESTOQUE.md` | Registro aprovado; execução pendente | Experimental |
 | D151 | 15/12/2026 | [E] | Cobertura líquida de materiais e componentes sem duplicidade. | `ECO-003-PLANEJAMENTO-MATERIAIS-ESTOQUE.md` | Registro aprovado; execução pendente | Experimental |
+| D152 | 15/12/2026 | [E] | Manter capacidades dos centros aprovadas em D115. | `ECO-003-DIMENSIONAMENTO-ENGENHARIA.md` | Registro aprovado; execução pendente | Experimental |
+| D153 | 15/12/2026 | [E] | Dimensionar engenheiros pela demanda, não pela capacidade máxima. | `ECO-003-DIMENSIONAMENTO-ENGENHARIA.md` | Registro aprovado; execução pendente | Experimental |
+| D154 | 15/12/2026 | [E] | Metas de utilização por perfil administrativo. | `ECO-003-DIMENSIONAMENTO-ENGENHARIA.md` | Registro aprovado; execução pendente | Experimental |
+| D155 | 15/12/2026 | [E] | Planejamento de engenharia em horizonte de 90 dias. | `ECO-003-DIMENSIONAMENTO-ENGENHARIA.md` | Registro aprovado; execução pendente | Experimental |
+| D156 | 15/12/2026 | [E] | Contratação conforme demanda, competência e viabilidade financeira. | `ECO-003-DIMENSIONAMENTO-ENGENHARIA.md` | Registro aprovado; execução pendente | Experimental |
+| D157 | 15/12/2026 | [E] | Reduzir excesso respeitando contratos e rescisões. | `ECO-003-DIMENSIONAMENTO-ENGENHARIA.md` | Registro aprovado; execução pendente | Experimental |
+| D158 | 15/12/2026 | [E] | Aproveitar disponibilidade em atividades técnicas permitidas. | `ECO-003-DIMENSIONAMENTO-ENGENHARIA.md` | Registro aprovado; execução pendente | Experimental |
+| D159 | 15/12/2026 | [E] | Ampliação de centros condicionada à demanda e benefício esperado. | `ECO-003-DIMENSIONAMENTO-ENGENHARIA.md` | Registro aprovado; execução pendente | Experimental |
