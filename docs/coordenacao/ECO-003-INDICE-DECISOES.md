@@ -140,3 +140,10 @@
 | D134 | 15/12/2026 | [E] | Seis prioridades de fabricação e reposição. | `ECO-003-FILAS-INDUSTRIAIS.md` | Registro aprovado; execução pendente | Experimental |
 | D135 | 15/12/2026 | [E] | Viabilidade econômica e utilização prevista de novas versões. | `ECO-003-FILAS-INDUSTRIAIS.md` | Registro aprovado; execução pendente | Experimental |
 | D136 | 15/12/2026 | [E] | Desenvolvimento e fabricação paralelos de versões distintas. | `ECO-003-FILAS-INDUSTRIAIS.md` | Registro aprovado; execução pendente | Experimental |
+| D137 | 15/12/2026 | [E] | Cada novo projeto concluído entrega uma unidade física funcional. | `ECO-003-PRIMEIRA-UNIDADE-PROJETO.md` | Registro aprovado; execução pendente | Experimental |
+| D138 | 15/12/2026 | [E] | Reservar/adquirir materiais na abertura e consumir uma vez na construção. | `ECO-003-PRIMEIRA-UNIDADE-PROJETO.md` | Registro aprovado; execução pendente | Experimental |
+| D139 | 15/12/2026 | [E] | Primeira unidade sem taxa adicional de fabricação. | `ECO-003-PRIMEIRA-UNIDADE-PROJETO.md` | Registro aprovado; execução pendente | Experimental |
+| D140 | 15/12/2026 | [E] | Acrescentar 50% do prazo normal de fabricação e ocupar capacidade produtiva. | `ECO-003-PRIMEIRA-UNIDADE-PROJETO.md` | Registro aprovado; execução pendente | Experimental |
+| D141 | 15/12/2026 | [E] | Materiais afetam unidade física, não Q tecnológico. | `ECO-003-PRIMEIRA-UNIDADE-PROJETO.md` | Registro aprovado; execução pendente | Experimental |
+| D142 | 15/12/2026 | [E] | Unidades adicionais seguem fabricação normal. | `ECO-003-PRIMEIRA-UNIDADE-PROJETO.md` | Registro aprovado; execução pendente | Experimental |
+| D143 | 15/12/2026 | [E] | Impedir desenvolvimento exclusivo para reposição mais barata. | `ECO-003-PRIMEIRA-UNIDADE-PROJETO.md` | Registro aprovado; execução pendente | Experimental |
