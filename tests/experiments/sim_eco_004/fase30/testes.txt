@@ -1,0 +1,27 @@
+test_bounds_all_cycles (test_industria30.Rules.test_bounds_all_cycles) ... ok
+test_capacity (test_industria30.Rules.test_capacity) ... ok
+test_centers (test_industria30.Rules.test_centers) ... ok
+test_direction (test_industria30.Rules.test_direction) ... ok
+test_leader (test_industria30.Rules.test_leader) ... ok
+test_mix (test_industria30.Rules.test_mix) ... ok
+test_target (test_industria30.Rules.test_target) ... ok
+test_time (test_industria30.Rules.test_time) ... ok
+test_assignment (test_integracao30.Integration.test_assignment) ... ok
+test_cost (test_integracao30.Integration.test_cost) ... ok
+test_levels_and_cash (test_integracao30.Integration.test_levels_and_cash) ... ok
+test_identidade (test_materiais30.Teste.test_identidade) ... ok
+test_medias (test_materiais30.Teste.test_medias) ... ok
+test_menu (test_materiais30.Teste.test_menu) ... ok
+test_sorteio (test_materiais30.Teste.test_sorteio) ... ok
+test_block (test_prioridade30.Priority.test_block) ... ok
+test_floor_first (test_prioridade30.Priority.test_floor_first) ... ok
+test_levels (test_prioridade30.Priority.test_levels) ... ok
+test_parallel (test_prioridade30.Priority.test_parallel) ... ok
+test_protect (test_prioridade30.Priority.test_protect) ... ok
+test_stock (test_prioridade30.Priority.test_stock) ... ok
+test_utilidade_zero (test_prioridade30.Priority.test_utilidade_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.864s
+
+OK
