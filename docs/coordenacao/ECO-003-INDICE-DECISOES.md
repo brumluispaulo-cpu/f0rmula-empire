@@ -147,3 +147,11 @@
 | D141 | 15/12/2026 | [E] | Materiais afetam unidade física, não Q tecnológico. | `ECO-003-PRIMEIRA-UNIDADE-PROJETO.md` | Registro aprovado; execução pendente | Experimental |
 | D142 | 15/12/2026 | [E] | Unidades adicionais seguem fabricação normal. | `ECO-003-PRIMEIRA-UNIDADE-PROJETO.md` | Registro aprovado; execução pendente | Experimental |
 | D143 | 15/12/2026 | [E] | Impedir desenvolvimento exclusivo para reposição mais barata. | `ECO-003-PRIMEIRA-UNIDADE-PROJETO.md` | Registro aprovado; execução pendente | Experimental |
+| D144 | 15/12/2026 | [E] | Planejamento anual de necessidades de matéria-prima. | `ECO-003-PLANEJAMENTO-MATERIAIS-ESTOQUE.md` | Registro aprovado; execução pendente | Experimental |
+| D145 | 15/12/2026 | [E] | Meta mínima de matéria-prima por perfil, em equivalentes de carro. | `ECO-003-PLANEJAMENTO-MATERIAIS-ESTOQUE.md` | Registro aprovado; execução pendente | Experimental |
+| D146 | 15/12/2026 | [E] | Compra antecipada de insumos para produção preventiva. | `ECO-003-PLANEJAMENTO-MATERIAIS-ESTOQUE.md` | Registro aprovado; execução pendente | Experimental |
+| D147 | 15/12/2026 | [E] | Manter meta de duas peças sobressalentes por tipo. | `ECO-003-PLANEJAMENTO-MATERIAIS-ESTOQUE.md` | Registro aprovado; execução pendente | Experimental |
+| D148 | 15/12/2026 | [E] | Priorizar vida útil restante e condição. | `ECO-003-PLANEJAMENTO-MATERIAIS-ESTOQUE.md` | Registro aprovado; execução pendente | Experimental |
+| D149 | 15/12/2026 | [E] | Horizontes de temporada, seis e dois GPs. | `ECO-003-PLANEJAMENTO-MATERIAIS-ESTOQUE.md` | Registro aprovado; execução pendente | Experimental |
+| D150 | 15/12/2026 | [E] | Planejar prazos encadeados de fornecimento, desenvolvimento, fabricação e montagem. | `ECO-003-PLANEJAMENTO-MATERIAIS-ESTOQUE.md` | Registro aprovado; execução pendente | Experimental |
+| D151 | 15/12/2026 | [E] | Cobertura líquida de materiais e componentes sem duplicidade. | `ECO-003-PLANEJAMENTO-MATERIAIS-ESTOQUE.md` | Registro aprovado; execução pendente | Experimental |
