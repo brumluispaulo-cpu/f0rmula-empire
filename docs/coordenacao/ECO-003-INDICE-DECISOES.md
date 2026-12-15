@@ -197,3 +197,9 @@
 | D191 | 15/12/2026 | [E] | Preservar registros individuais e chaves de auditoria. | `ECO-003-VERSOES-QUALIDADE-AUDITORIA.md` | Registro aprovado; execução pendente | Experimental |
 | D192 | 15/12/2026 | [E] | Não descartar dados brutos antes da validação. | `ECO-003-VERSOES-QUALIDADE-AUDITORIA.md` | Registro aprovado; execução pendente | Experimental |
 | D193 | 15/12/2026 | [E] | Adaptar uma única versão aleatória por tipo somente se não houver projeto válido salvo do novo regulamento. | `ECO-003-TRANSICAO-REGULAMENTAR.md` | Registro aprovado; execução pendente | Experimental |
+| D194 | 15/12/2026 | [E] | Pontuação ponderada por perfil para materiais e versões. | `ECO-003-CRITERIOS-ESCOLHA-IA.md` | Registro aprovado; execução pendente | Experimental |
+| D195 | 15/12/2026 | [E] | Pesos estratégicos dos seis perfis conforme tabela aprovada. | `ECO-003-CRITERIOS-ESCOLHA-IA.md` | Registro aprovado; execução pendente | Experimental |
+| D196 | 15/12/2026 | [E] | Excluir alternativas financeira ou tecnicamente inviáveis. | `ECO-003-CRITERIOS-ESCOLHA-IA.md` | Registro aprovado; execução pendente | Experimental |
+| D197 | 15/12/2026 | [E] | Normalizar indicadores de escolha em escala 0–100. | `ECO-003-CRITERIOS-ESCOLHA-IA.md` | Registro aprovado; execução pendente | Experimental |
+| D198 | 15/12/2026 | [E] | Priorizar disponibilidade operacional sob risco de faltar ao próximo GP. | `ECO-003-CRITERIOS-ESCOLHA-IA.md` | Registro aprovado; execução pendente | Experimental |
+| D199 | 15/12/2026 | [E] | Preservar liberdade de escolha do jogador. | `ECO-003-CRITERIOS-ESCOLHA-IA.md` | Registro aprovado; execução pendente | Experimental |
