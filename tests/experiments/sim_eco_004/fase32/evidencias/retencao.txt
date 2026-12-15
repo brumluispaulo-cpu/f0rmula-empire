@@ -1,0 +1,2 @@
+530001 18 arquivos idênticos 100793 eventos {'saida': 46641, 'entrada': 5677, 'nascimento': 4795, 'fatura': 32596, 'projeto': 2492, 'recusa_projeto': 1255, 'carga': 851, 'sessao': 6486} 5573095 bytes
+530002 18 arquivos idênticos 103401 eventos {'saida': 47686, 'entrada': 5982, 'nascimento': 5118, 'fatura': 33061, 'projeto': 2472, 'recusa_projeto': 1384, 'carga': 893, 'sessao': 6805} 5849140 bytes

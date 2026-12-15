@@ -18,6 +18,7 @@ def tree(rev,path,local):
 def blob(f):
     b=f.read_bytes()
     return hashlib.sha1(b'blob %d\0'%len(b)+b).hexdigest()
+tree('a3541c6cb7cdb1b68864042c165cbed17f6e86ae',base+'/fase30/model','model')
 tree('a3541c6cb7cdb1b68864042c165cbed17f6e86ae',base+'/fase30/src','fase30/src')
 tree('833b70559fe5694485710f32d0a385c7ffffa7cf',base+'/fase30/tabelas','fase30/entrega/tabelas')
 tree('a79a413661826c70e867c0d29ecdfb89e2ce1ba9',base+'/fase31','fase31')
@@ -28,6 +29,12 @@ for k in ['fase31']+[f'{d}/53000{s}' for d in ('fase30/dados/IND30','fase29/dado
     subprocess.run(['sha256sum','--quiet','-c','SHA256SUMS'],cwd=k,check=True)
     print('SHA256SUMS OK',k)
 src=p/'fontes'
+with (p/'tabelas/fontes.csv').open() as f:
+    oficiais={r['documento']:r['git_blob_PR98'] for r in csv.DictReader(f)}
+assert len(oficiais)==26
+for nome,h in oficiais.items():
+    assert blob(src/nome)==h,nome
+assert len(list(src.rglob('*.md')))==len(oficiais)
 with (p/'tabelas/fontes.csv').open('w') as out:
     w=csv.writer(out)
     w.writerow(['documento','git_blob_PR98','sha256'])

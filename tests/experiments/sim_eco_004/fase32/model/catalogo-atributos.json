@@ -1,0 +1,1988 @@
+{
+ "versao": "SIM-ECO-004-PARAM 1.0",
+ "data": "2026-12-11",
+ "nota": "Catálogo de referência para experimento; atributos 'indice' são adimensionais 0-100; '*' = média do atributo em todos os componentes que o possuem. Bronze sem ERS/turbo: pesos são renormalizados sobre os termos existentes.",
+ "componentes": {
+  "asa_dianteira": {
+   "pressao_baixa_vel": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "pressao_media_vel": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "pressao_alta_vel": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "eficiencia_aero": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "arrasto": {
+    "unidade": "indice",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 15,
+      "ref": 45,
+      "max": 75
+     },
+     "G": {
+      "min": 10,
+      "ref": 40,
+      "max": 70
+     }
+    }
+   },
+   "peso": {
+    "unidade": "kg",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 7.2,
+      "ref": 8.0,
+      "max": 8.8
+     },
+     "S": {
+      "min": 7.6,
+      "ref": 8.4,
+      "max": 9.2
+     },
+     "G": {
+      "min": 7.9,
+      "ref": 8.8,
+      "max": 9.7
+     }
+    }
+   }
+  },
+  "asa_traseira": {
+   "pressao_baixa_vel": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "pressao_media_vel": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "pressao_alta_vel": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "estabilidade_traseira": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "eficiencia_aero": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "arrasto": {
+    "unidade": "indice",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 15,
+      "ref": 45,
+      "max": 75
+     },
+     "G": {
+      "min": 10,
+      "ref": 40,
+      "max": 70
+     }
+    }
+   },
+   "peso": {
+    "unidade": "kg",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 8.1,
+      "ref": 9.0,
+      "max": 9.9
+     },
+     "S": {
+      "min": 8.5,
+      "ref": 9.5,
+      "max": 10.4
+     },
+     "G": {
+      "min": 8.9,
+      "ref": 9.9,
+      "max": 10.9
+     }
+    }
+   }
+  },
+  "assoalho": {
+   "efeito_solo": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "pressao_media_vel": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "pressao_alta_vel": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "estabilidade_aero": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "eficiencia_difusor": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "arrasto": {
+    "unidade": "indice",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 15,
+      "ref": 45,
+      "max": 75
+     },
+     "G": {
+      "min": 10,
+      "ref": 40,
+      "max": 70
+     }
+    }
+   },
+   "peso": {
+    "unidade": "kg",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 18.0,
+      "ref": 20.0,
+      "max": 22.0
+     },
+     "S": {
+      "min": 18.9,
+      "ref": 21.0,
+      "max": 23.1
+     },
+     "G": {
+      "min": 19.8,
+      "ref": 22.0,
+      "max": 24.2
+     }
+    }
+   }
+  },
+  "sidepods": {
+   "refrigeracao": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "fluxo_ar": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "eficiencia_aero": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "arrasto": {
+    "unidade": "indice",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 15,
+      "ref": 45,
+      "max": 75
+     },
+     "G": {
+      "min": 10,
+      "ref": 40,
+      "max": 70
+     }
+    }
+   },
+   "peso": {
+    "unidade": "kg",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 16.2,
+      "ref": 18.0,
+      "max": 19.8
+     },
+     "S": {
+      "min": 17.0,
+      "ref": 18.9,
+      "max": 20.8
+     },
+     "G": {
+      "min": 17.8,
+      "ref": 19.8,
+      "max": 21.8
+     }
+    }
+   }
+  },
+  "cobertura": {
+   "dissipacao_termica": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "fluxo_traseiro": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "eficiencia_aero": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "arrasto": {
+    "unidade": "indice",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 15,
+      "ref": 45,
+      "max": 75
+     },
+     "G": {
+      "min": 10,
+      "ref": 40,
+      "max": 70
+     }
+    }
+   },
+   "peso": {
+    "unidade": "kg",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 5.4,
+      "ref": 6.0,
+      "max": 6.6
+     },
+     "S": {
+      "min": 5.7,
+      "ref": 6.3,
+      "max": 6.9
+     },
+     "G": {
+      "min": 5.9,
+      "ref": 6.6,
+      "max": 7.3
+     }
+    }
+   }
+  },
+  "motor": {
+   "potencia": {
+    "unidade": "cv",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 400,
+      "ref": 450,
+      "max": 500
+     },
+     "S": {
+      "min": 620,
+      "ref": 700,
+      "max": 800
+     },
+     "G": {
+      "min": 900,
+      "ref": 1000,
+      "max": 1150
+     }
+    }
+   },
+   "torque": {
+    "unidade": "Nm",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 200,
+      "ref": 230,
+      "max": 260
+     },
+     "S": {
+      "min": 500,
+      "ref": 560,
+      "max": 620
+     },
+     "G": {
+      "min": 700,
+      "ref": 780,
+      "max": 860
+     }
+    }
+   },
+   "rpm_max": {
+    "unidade": "rpm",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 8500,
+      "ref": 9500,
+      "max": 10500
+     },
+     "S": {
+      "min": 11000,
+      "ref": 12000,
+      "max": 13000
+     },
+     "G": {
+      "min": 12000,
+      "ref": 13000,
+      "max": 14000
+     }
+    }
+   },
+   "eficiencia_combustivel": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "resposta_acelerador": {
+    "unidade": "ms",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 60,
+      "ref": 90,
+      "max": 120
+     },
+     "S": {
+      "min": 45,
+      "ref": 70,
+      "max": 95
+     },
+     "G": {
+      "min": 30,
+      "ref": 50,
+      "max": 70
+     }
+    }
+   },
+   "resistencia_termica": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "calor": {
+    "unidade": "indice",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 15,
+      "ref": 45,
+      "max": 75
+     },
+     "G": {
+      "min": 10,
+      "ref": 40,
+      "max": 70
+     }
+    }
+   },
+   "peso": {
+    "unidade": "kg",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 99.0,
+      "ref": 110.0,
+      "max": 121.0
+     },
+     "S": {
+      "min": 104.0,
+      "ref": 115.5,
+      "max": 127.1
+     },
+     "G": {
+      "min": 108.9,
+      "ref": 121.0,
+      "max": 133.1
+     }
+    }
+   }
+  },
+  "ers": {
+   "potencia": {
+    "unidade": "kW",
+    "sentido": "+",
+    "faixas": {
+     "S": {
+      "min": 50,
+      "ref": 75,
+      "max": 100
+     },
+     "G": {
+      "min": 100,
+      "ref": 150,
+      "max": 200
+     }
+    }
+   },
+   "capacidade": {
+    "unidade": "kWh",
+    "sentido": "+",
+    "faixas": {
+     "S": {
+      "min": 3,
+      "ref": 4,
+      "max": 5
+     },
+     "G": {
+      "min": 6,
+      "ref": 8,
+      "max": 10
+     }
+    }
+   },
+   "recuperacao": {
+    "unidade": "kW",
+    "sentido": "+",
+    "faixas": {
+     "S": {
+      "min": 40,
+      "ref": 60,
+      "max": 80
+     },
+     "G": {
+      "min": 80,
+      "ref": 120,
+      "max": 160
+     }
+    }
+   },
+   "eficiencia_recuperacao": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "eficiencia_descarga": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "resistencia_termica": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "calor": {
+    "unidade": "indice",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 15,
+      "ref": 45,
+      "max": 75
+     },
+     "G": {
+      "min": 10,
+      "ref": 40,
+      "max": 70
+     }
+    }
+   },
+   "peso": {
+    "unidade": "kg",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 31.5,
+      "ref": 35.0,
+      "max": 38.5
+     },
+     "S": {
+      "min": 33.1,
+      "ref": 36.8,
+      "max": 40.4
+     },
+     "G": {
+      "min": 34.6,
+      "ref": 38.5,
+      "max": 42.4
+     }
+    }
+   }
+  },
+  "turbo": {
+   "pressao": {
+    "unidade": "bar",
+    "sentido": "+",
+    "faixas": {
+     "S": {
+      "min": 2.5,
+      "ref": 3.0,
+      "max": 3.5
+     },
+     "G": {
+      "min": 3.0,
+      "ref": 3.5,
+      "max": 4.0
+     }
+    }
+   },
+   "eficiencia_compressao": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "resposta": {
+    "unidade": "ms",
+    "sentido": "-",
+    "faixas": {
+     "S": {
+      "min": 200,
+      "ref": 300,
+      "max": 400
+     },
+     "G": {
+      "min": 150,
+      "ref": 250,
+      "max": 350
+     }
+    }
+   },
+   "resistencia_termica": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "calor": {
+    "unidade": "indice",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 15,
+      "ref": 45,
+      "max": 75
+     },
+     "G": {
+      "min": 10,
+      "ref": 40,
+      "max": 70
+     }
+    }
+   },
+   "peso": {
+    "unidade": "kg",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 10.8,
+      "ref": 12.0,
+      "max": 13.2
+     },
+     "S": {
+      "min": 11.3,
+      "ref": 12.6,
+      "max": 13.9
+     },
+     "G": {
+      "min": 11.9,
+      "ref": 13.2,
+      "max": 14.5
+     }
+    }
+   }
+  },
+  "cambio": {
+   "tempo_troca": {
+    "unidade": "ms",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 50,
+      "ref": 80,
+      "max": 120
+     },
+     "S": {
+      "min": 30,
+      "ref": 50,
+      "max": 80
+     },
+     "G": {
+      "min": 15,
+      "ref": 30,
+      "max": 50
+     }
+    }
+   },
+   "eficiencia_transmissao": {
+    "unidade": "%",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 90.0,
+      "ref": 93.0,
+      "max": 96.0
+     },
+     "S": {
+      "min": 92.0,
+      "ref": 94.5,
+      "max": 97.0
+     },
+     "G": {
+      "min": 94.0,
+      "ref": 96.0,
+      "max": 98.0
+     }
+    }
+   },
+   "torque_maximo": {
+    "unidade": "Nm",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 220,
+      "ref": 260,
+      "max": 300
+     },
+     "S": {
+      "min": 560,
+      "ref": 630,
+      "max": 700
+     },
+     "G": {
+      "min": 780,
+      "ref": 870,
+      "max": 960
+     }
+    }
+   },
+   "precisao": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "resistencia_termica": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "calor": {
+    "unidade": "indice",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 15,
+      "ref": 45,
+      "max": 75
+     },
+     "G": {
+      "min": 10,
+      "ref": 40,
+      "max": 70
+     }
+    }
+   },
+   "peso": {
+    "unidade": "kg",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 36.0,
+      "ref": 40.0,
+      "max": 44.0
+     },
+     "S": {
+      "min": 37.8,
+      "ref": 42.0,
+      "max": 46.2
+     },
+     "G": {
+      "min": 39.6,
+      "ref": 44.0,
+      "max": 48.4
+     }
+    }
+   }
+  },
+  "escape": {
+   "fluxo_gases": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "contrapressao": {
+    "unidade": "indice",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 15,
+      "ref": 45,
+      "max": 75
+     },
+     "G": {
+      "min": 10,
+      "ref": 40,
+      "max": 70
+     }
+    }
+   },
+   "dissipacao": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "resistencia_termica": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "peso": {
+    "unidade": "kg",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 6.3,
+      "ref": 7.0,
+      "max": 7.7
+     },
+     "S": {
+      "min": 6.6,
+      "ref": 7.4,
+      "max": 8.1
+     },
+     "G": {
+      "min": 6.9,
+      "ref": 7.7,
+      "max": 8.5
+     }
+    }
+   }
+  },
+  "chassi": {
+   "distribuicao_peso": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "estabilidade_estrutural": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "absorcao_vibracoes": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "peso": {
+    "unidade": "kg",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 67.5,
+      "ref": 75.0,
+      "max": 82.5
+     },
+     "S": {
+      "min": 70.9,
+      "ref": 78.8,
+      "max": 86.6
+     },
+     "G": {
+      "min": 74.2,
+      "ref": 82.5,
+      "max": 90.8
+     }
+    }
+   }
+  },
+  "suspensao_dianteira": {
+   "aderencia_mecanica": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "estabilidade_frenagem": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "precisao_direcao": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "absorcao_irregularidades": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "conservacao_pneus": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "controle_altura": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "peso": {
+    "unidade": "kg",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 13.5,
+      "ref": 15.0,
+      "max": 16.5
+     },
+     "S": {
+      "min": 14.2,
+      "ref": 15.8,
+      "max": 17.3
+     },
+     "G": {
+      "min": 14.8,
+      "ref": 16.5,
+      "max": 18.2
+     }
+    }
+   }
+  },
+  "suspensao_traseira": {
+   "aderencia_mecanica": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "eficiencia_tracao": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "estabilidade_traseira": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "absorcao_irregularidades": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "conservacao_pneus": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "controle_altura": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "peso": {
+    "unidade": "kg",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 13.5,
+      "ref": 15.0,
+      "max": 16.5
+     },
+     "S": {
+      "min": 14.2,
+      "ref": 15.8,
+      "max": 17.3
+     },
+     "G": {
+      "min": 14.8,
+      "ref": 16.5,
+      "max": 18.2
+     }
+    }
+   }
+  },
+  "freios": {
+   "eficiencia": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "precisao": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "resistencia_termica": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "calor": {
+    "unidade": "indice",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 15,
+      "ref": 45,
+      "max": 75
+     },
+     "G": {
+      "min": 10,
+      "ref": 40,
+      "max": 70
+     }
+    }
+   },
+   "peso": {
+    "unidade": "kg",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 12.6,
+      "ref": 14.0,
+      "max": 15.4
+     },
+     "S": {
+      "min": 13.2,
+      "ref": 14.7,
+      "max": 16.2
+     },
+     "G": {
+      "min": 13.9,
+      "ref": 15.4,
+      "max": 16.9
+     }
+    }
+   }
+  },
+  "radiador": {
+   "refrigeracao": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "dissipacao": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "circulacao": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "resistencia_termica": {
+    "unidade": "indice",
+    "sentido": "+",
+    "faixas": {
+     "B": {
+      "min": 20,
+      "ref": 50,
+      "max": 80
+     },
+     "S": {
+      "min": 25,
+      "ref": 55,
+      "max": 85
+     },
+     "G": {
+      "min": 30,
+      "ref": 60,
+      "max": 90
+     }
+    }
+   },
+   "peso": {
+    "unidade": "kg",
+    "sentido": "-",
+    "faixas": {
+     "B": {
+      "min": 9.0,
+      "ref": 10.0,
+      "max": 11.0
+     },
+     "S": {
+      "min": 9.5,
+      "ref": 10.5,
+      "max": 11.6
+     },
+     "G": {
+      "min": 9.9,
+      "ref": 11.0,
+      "max": 12.1
+     }
+    }
+   }
+  }
+ },
+ "capacidades": {
+  "potencia_velocidade": {
+   "motor.potencia": 0.35,
+   "ers.potencia": 0.1,
+   "turbo.pressao": 0.05,
+   "motor.rpm_max": 0.05,
+   "cambio.eficiencia_transmissao": 0.1,
+   "*.arrasto": 0.35
+  },
+  "aceleracao": {
+   "motor.torque": 0.3,
+   "motor.resposta_acelerador": 0.1,
+   "cambio.tempo_troca": 0.15,
+   "suspensao_traseira.eficiencia_tracao": 0.2,
+   "*.peso": 0.15,
+   "turbo.resposta": 0.05,
+   "ers.potencia": 0.05
+  },
+  "aerodinamica": {
+   "*.pressao_baixa_vel": 0.15,
+   "*.pressao_media_vel": 0.2,
+   "*.pressao_alta_vel": 0.2,
+   "assoalho.efeito_solo": 0.15,
+   "*.eficiencia_aero": 0.15,
+   "assoalho.estabilidade_aero": 0.05,
+   "assoalho.eficiencia_difusor": 0.1
+  },
+  "frenagem": {
+   "freios.eficiencia": 0.35,
+   "freios.precisao": 0.15,
+   "suspensao_dianteira.estabilidade_frenagem": 0.2,
+   "*.peso": 0.15,
+   "asa_traseira.estabilidade_traseira": 0.15
+  },
+  "aderencia_mecanica": {
+   "*.aderencia_mecanica": 0.35,
+   "chassi.distribuicao_peso": 0.15,
+   "*.conservacao_pneus": 0.15,
+   "*.absorcao_irregularidades": 0.1,
+   "suspensao_dianteira.precisao_direcao": 0.1,
+   "*.controle_altura": 0.1,
+   "chassi.estabilidade_estrutural": 0.05
+  }
+ }
+}
