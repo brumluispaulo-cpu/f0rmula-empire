@@ -188,3 +188,11 @@
 | D182 | 15/12/2026 | [E] | Tendências de seleção por perfil administrativo. | `ECO-003-REVISAO-MATERIAIS-IA.md` | Registro aprovado; execução pendente | Experimental |
 | D183 | 15/12/2026 | [E] | Liberdade de composição e classe em todas as categorias. | `ECO-003-REVISAO-MATERIAIS-IA.md` | Registro aprovado; execução pendente | Experimental |
 | D184 | 15/12/2026 | [E] | Manter piso 40 e avaliar efeitos durante testes. | `ECO-003-REVISAO-MATERIAIS-IA.md` | Registro aprovado; execução pendente | Experimental |
+| D185 | 15/12/2026 | [E] | Piso físico 40 normal e 25 derivado de projeto adaptado. | `ECO-003-VERSOES-QUALIDADE-AUDITORIA.md` | Registro aprovado; execução pendente | Experimental |
+| D186 | 15/12/2026 | [E] | Comparar versões antes de adoção. | `ECO-003-VERSOES-QUALIDADE-AUDITORIA.md` | Registro aprovado; execução pendente | Experimental |
+| D187 | 15/12/2026 | [E] | Até cinco projetos válidos salvos; unidade do limite explicitada para confirmação. | `ECO-003-VERSOES-QUALIDADE-AUDITORIA.md` | Registro aprovado; execução pendente | Experimental |
+| D188 | 15/12/2026 | [E] | Salvar, sobrescrever ou descartar novo projeto; escolher versão válida para produzir. | `ECO-003-VERSOES-QUALIDADE-AUDITORIA.md` | Registro aprovado; execução pendente | Experimental |
+| D189 | 15/12/2026 | [E] | Fixar atributos físicos na conclusão da fabricação. | `ECO-003-VERSOES-QUALIDADE-AUDITORIA.md` | Registro aprovado; execução pendente | Experimental |
+| D190 | 15/12/2026 | [E] | Precisão dos técnicos ponderada pelo tempo efetivo de participação. | `ECO-003-VERSOES-QUALIDADE-AUDITORIA.md` | Registro aprovado; execução pendente | Experimental |
+| D191 | 15/12/2026 | [E] | Preservar registros individuais e chaves de auditoria. | `ECO-003-VERSOES-QUALIDADE-AUDITORIA.md` | Registro aprovado; execução pendente | Experimental |
+| D192 | 15/12/2026 | [E] | Não descartar dados brutos antes da validação. | `ECO-003-VERSOES-QUALIDADE-AUDITORIA.md` | Registro aprovado; execução pendente | Experimental |
