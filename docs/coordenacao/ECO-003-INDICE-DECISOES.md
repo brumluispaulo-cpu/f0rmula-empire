@@ -223,3 +223,10 @@
 | D217 | 15/12/2026 | [E] | Separar patrimônio protegido de requisitos regulamentares da categoria. | `ECO-003-PATRIMONIO-PROTEGIDO.md` | Registro aprovado; execução pendente | Experimental |
 | D218 | 15/12/2026 | [E] | Proteger recursos físicos e projetos indispensáveis à continuidade operacional. | `ECO-003-PATRIMONIO-PROTEGIDO.md` | Registro aprovado; execução pendente | Experimental |
 | D219 | 15/12/2026 | [E] | Preservar penalidades financeiras e patrimoniais vigentes. | `ECO-003-PATRIMONIO-PROTEGIDO.md` | Registro aprovado; execução pendente | Experimental |
+| D220 | 15/12/2026 | [E] | Calcular custo econômico por km útil esperado. | `ECO-003-NORMALIZACAO-ECONOMICA.md` | Registro aprovado; execução pendente | Experimental |
+| D221 | 15/12/2026 | [E] | Normalizar custo-benefício pela melhor alternativa viável. | `ECO-003-NORMALIZACAO-ECONOMICA.md` | Registro aprovado; execução pendente | Experimental |
+| D222 | 15/12/2026 | [E] | Nota de complexidade igual a 100 menos complexidade esperada. | `ECO-003-NORMALIZACAO-ECONOMICA.md` | Registro aprovado; execução pendente | Experimental |
+| D223 | 15/12/2026 | [E] | Considerar atributos esperados após materiais, precisão e pisos. | `ECO-003-NORMALIZACAO-ECONOMICA.md` | Registro aprovado; execução pendente | Experimental |
+| D224 | 15/12/2026 | [E] | Contabilizar valor econômico de materiais em estoque sem novo desembolso. | `ECO-003-NORMALIZACAO-ECONOMICA.md` | Registro aprovado; execução pendente | Experimental |
+| D225 | 15/12/2026 | [E] | Desempate por atributo de maior peso, custo e critério determinístico. | `ECO-003-NORMALIZACAO-ECONOMICA.md` | Registro aprovado; execução pendente | Experimental |
+| D226 | 15/12/2026 | [E] | Excluir alternativas com km útil esperado zero da utilização esportiva. | `ECO-003-NORMALIZACAO-ECONOMICA.md` | Registro aprovado; execução pendente | Experimental |
