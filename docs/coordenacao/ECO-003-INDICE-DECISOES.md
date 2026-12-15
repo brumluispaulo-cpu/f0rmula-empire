@@ -203,3 +203,9 @@
 | D197 | 15/12/2026 | [E] | Normalizar indicadores de escolha em escala 0–100. | `ECO-003-CRITERIOS-ESCOLHA-IA.md` | Registro aprovado; execução pendente | Experimental |
 | D198 | 15/12/2026 | [E] | Priorizar disponibilidade operacional sob risco de faltar ao próximo GP. | `ECO-003-CRITERIOS-ESCOLHA-IA.md` | Registro aprovado; execução pendente | Experimental |
 | D199 | 15/12/2026 | [E] | Preservar liberdade de escolha do jogador. | `ECO-003-CRITERIOS-ESCOLHA-IA.md` | Registro aprovado; execução pendente | Experimental |
+| D200 | 15/12/2026 | [E] | Cinco projetos válidos por tipo e por regulamento. | `ECO-003-BIBLIOTECA-TRANSICAO.md` | Registro aprovado; execução pendente | Experimental |
+| D201 | 15/12/2026 | [E] | Bibliotecas atual e futura coexistem após anúncio regulamentar. | `ECO-003-BIBLIOTECA-TRANSICAO.md` | Registro aprovado; execução pendente | Experimental |
+| D202 | 15/12/2026 | [E] | Arquivar projetos incompatíveis na virada, respeitando D193. | `ECO-003-BIBLIOTECA-TRANSICAO.md` | Registro aprovado; execução pendente | Experimental |
+| D203 | 15/12/2026 | [E] | Preservar peças físicas compatíveis após descarte ou substituição de projeto. | `ECO-003-BIBLIOTECA-TRANSICAO.md` | Registro aprovado; execução pendente | Experimental |
+| D204 | 15/12/2026 | [E] | Permitir conclusão de ordens compatíveis efetivamente iniciadas. | `ECO-003-BIBLIOTECA-TRANSICAO.md` | Registro aprovado; execução pendente | Experimental |
+| D205 | 15/12/2026 | [E] | Proibir novas ordens de projetos retirados da biblioteca. | `ECO-003-BIBLIOTECA-TRANSICAO.md` | Registro aprovado; execução pendente | Experimental |
