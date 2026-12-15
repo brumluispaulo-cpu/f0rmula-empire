@@ -196,3 +196,4 @@
 | D190 | 15/12/2026 | [E] | Precisão dos técnicos ponderada pelo tempo efetivo de participação. | `ECO-003-VERSOES-QUALIDADE-AUDITORIA.md` | Registro aprovado; execução pendente | Experimental |
 | D191 | 15/12/2026 | [E] | Preservar registros individuais e chaves de auditoria. | `ECO-003-VERSOES-QUALIDADE-AUDITORIA.md` | Registro aprovado; execução pendente | Experimental |
 | D192 | 15/12/2026 | [E] | Não descartar dados brutos antes da validação. | `ECO-003-VERSOES-QUALIDADE-AUDITORIA.md` | Registro aprovado; execução pendente | Experimental |
+| D193 | 15/12/2026 | [E] | Manter apenas uma versão adaptada aleatória por tipo na mudança regulamentar. | `ECO-003-TRANSICAO-REGULAMENTAR.md` | Registro aprovado; execução pendente | Experimental |
