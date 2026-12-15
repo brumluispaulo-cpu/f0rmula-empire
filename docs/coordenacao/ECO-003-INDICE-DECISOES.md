@@ -209,3 +209,11 @@
 | D203 | 15/12/2026 | [E] | Preservar peças físicas compatíveis após descarte ou substituição de projeto. | `ECO-003-BIBLIOTECA-TRANSICAO.md` | Registro aprovado; execução pendente | Experimental |
 | D204 | 15/12/2026 | [E] | Permitir conclusão de ordens compatíveis efetivamente iniciadas. | `ECO-003-BIBLIOTECA-TRANSICAO.md` | Registro aprovado; execução pendente | Experimental |
 | D205 | 15/12/2026 | [E] | Proibir novas ordens de projetos retirados da biblioteca. | `ECO-003-BIBLIOTECA-TRANSICAO.md` | Registro aprovado; execução pendente | Experimental |
+| D206 | 15/12/2026 | [E] | Referências de qualidade tecnológica por categoria, sem limitar evolução. | `ECO-003-CRITERIOS-DESENVOLVIMENTO-EXPANSAO.md` | Registro aprovado; execução pendente | Experimental |
+| D207 | 15/12/2026 | [E] | Ganho esperado positivo e uso viável para projetos opcionais. | `ECO-003-CRITERIOS-DESENVOLVIMENTO-EXPANSAO.md` | Registro aprovado; execução pendente | Experimental |
+| D208 | 15/12/2026 | [E] | Ponto médio das faixas de utilização de engenheiros por perfil. | `ECO-003-CRITERIOS-DESENVOLVIMENTO-EXPANSAO.md` | Registro aprovado; execução pendente | Experimental |
+| D209 | 15/12/2026 | [E] | Dimensionar contratações pela carga prevista de 90 dias. | `ECO-003-CRITERIOS-DESENVOLVIMENTO-EXPANSAO.md` | Registro aprovado; execução pendente | Experimental |
+| D210 | 15/12/2026 | [E] | Considerar especialidades, simultaneidade e prazos na contratação. | `ECO-003-CRITERIOS-DESENVOLVIMENTO-EXPANSAO.md` | Registro aprovado; execução pendente | Experimental |
+| D211 | 15/12/2026 | [E] | Avaliar retorno de ampliação em três temporadas. | `ECO-003-CRITERIOS-DESENVOLVIMENTO-EXPANSAO.md` | Registro aprovado; execução pendente | Experimental |
+| D212 | 15/12/2026 | [E] | Considerar construção, manutenção adicional e pessoal na ampliação. | `ECO-003-CRITERIOS-DESENVOLVIMENTO-EXPANSAO.md` | Registro aprovado; execução pendente | Experimental |
+| D213 | 15/12/2026 | [E] | Proibir ampliação opcional sem demanda e benefício demonstrável. | `ECO-003-CRITERIOS-DESENVOLVIMENTO-EXPANSAO.md` | Registro aprovado; execução pendente | Experimental |
