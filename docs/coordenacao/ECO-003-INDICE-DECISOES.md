@@ -217,3 +217,9 @@
 | D211 | 15/12/2026 | [E] | Avaliar retorno de ampliação em três temporadas. | `ECO-003-CRITERIOS-DESENVOLVIMENTO-EXPANSAO.md` | Registro aprovado; execução pendente | Experimental |
 | D212 | 15/12/2026 | [E] | Considerar construção, manutenção adicional e pessoal na ampliação. | `ECO-003-CRITERIOS-DESENVOLVIMENTO-EXPANSAO.md` | Registro aprovado; execução pendente | Experimental |
 | D213 | 15/12/2026 | [E] | Proibir ampliação opcional sem demanda e benefício demonstrável. | `ECO-003-CRITERIOS-DESENVOLVIMENTO-EXPANSAO.md` | Registro aprovado; execução pendente | Experimental |
+| D214 | 15/12/2026 | [E] | Proteger sede, fábrica, garagem e almoxarifado existentes em nível 1. | `ECO-003-PATRIMONIO-PROTEGIDO.md` | Registro aprovado; execução pendente | Experimental |
+| D215 | 15/12/2026 | [E] | Proteger centros de desenvolvimento aplicáveis existentes em nível 1. | `ECO-003-PATRIMONIO-PROTEGIDO.md` | Registro aprovado; execução pendente | Experimental |
+| D216 | 15/12/2026 | [E] | Instalações opcionais sem piso; jogador e IA escolhem infraestruturas vendidas, sem ordem fixa. | `ECO-003-PATRIMONIO-PROTEGIDO.md` | Registro aprovado; execução pendente | Experimental |
+| D217 | 15/12/2026 | [E] | Separar patrimônio protegido de requisitos regulamentares da categoria. | `ECO-003-PATRIMONIO-PROTEGIDO.md` | Registro aprovado; execução pendente | Experimental |
+| D218 | 15/12/2026 | [E] | Proteger recursos físicos e projetos indispensáveis à continuidade operacional. | `ECO-003-PATRIMONIO-PROTEGIDO.md` | Registro aprovado; execução pendente | Experimental |
+| D219 | 15/12/2026 | [E] | Preservar penalidades financeiras e patrimoniais vigentes. | `ECO-003-PATRIMONIO-PROTEGIDO.md` | Registro aprovado; execução pendente | Experimental |
