@@ -180,3 +180,11 @@
 | D174 | 15/12/2026 | [E] | Preservar penalidades de adaptação D54. | `ECO-003-TRANSICAO-REGULAMENTAR.md` | Registro aprovado; execução pendente | Experimental |
 | D175 | 15/12/2026 | [E] | Reduzir estoque obsoleto progressivamente conforme demanda restante. | `ECO-003-TRANSICAO-REGULAMENTAR.md` | Registro aprovado; execução pendente | Experimental |
 | D176 | 15/12/2026 | [E] | Planejamento de transição regulamentar pela IA. | `ECO-003-TRANSICAO-REGULAMENTAR.md` | Registro aprovado; execução pendente | Experimental |
+| D177 | 15/12/2026 | [E] | Revisar preços das cinco classes de materiais. | `ECO-003-REVISAO-MATERIAIS-IA.md` | Registro aprovado; execução pendente | Experimental |
+| D178 | 15/12/2026 | [E] | Ampliar benefícios das classes alta, muito alta e rara. | `ECO-003-REVISAO-MATERIAIS-IA.md` | Registro aprovado; execução pendente | Experimental |
+| D179 | 15/12/2026 | [E] | Preservar faixas de atributos das classes baixa e média. | `ECO-003-REVISAO-MATERIAIS-IA.md` | Registro aprovado; execução pendente | Experimental |
+| D180 | 15/12/2026 | [E] | Corrigir expectativa de quilômetros úteis. | `ECO-003-REVISAO-MATERIAIS-IA.md` | Registro aprovado; execução pendente | Experimental |
+| D181 | 15/12/2026 | [E] | Escolha considera consequências financeiras, mecânicas e esportivas. | `ECO-003-REVISAO-MATERIAIS-IA.md` | Registro aprovado; execução pendente | Experimental |
+| D182 | 15/12/2026 | [E] | Tendências de seleção por perfil administrativo. | `ECO-003-REVISAO-MATERIAIS-IA.md` | Registro aprovado; execução pendente | Experimental |
+| D183 | 15/12/2026 | [E] | Liberdade de composição e classe em todas as categorias. | `ECO-003-REVISAO-MATERIAIS-IA.md` | Registro aprovado; execução pendente | Experimental |
+| D184 | 15/12/2026 | [E] | Manter piso 40 e avaliar efeitos durante testes. | `ECO-003-REVISAO-MATERIAIS-IA.md` | Registro aprovado; execução pendente | Experimental |
