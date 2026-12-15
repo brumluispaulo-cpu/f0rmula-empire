@@ -171,3 +171,12 @@
 | D165 | 15/12/2026 | [E] | Permitir desenvolvimento, fabricação e contratação indispensáveis na recuperação. | `ECO-003-RECUPERACAO-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
 | D166 | 15/12/2026 | [E] | Critérios cumulativos de encerramento da recuperação e 90 dias de regularidade. | `ECO-003-RECUPERACAO-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
 | D167 | 15/12/2026 | [E] | Preservar penalidades e impedir exploração econômica da insolvência. | `ECO-003-RECUPERACAO-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
+| D168 | 15/12/2026 | [E] | Manter mudanças regulamentares a cada cinco temporadas. | `ECO-003-TRANSICAO-REGULAMENTAR.md` | Registro aprovado; execução pendente | Experimental |
+| D169 | 15/12/2026 | [E] | Anunciar próximo regulamento após GP12 do último ano do ciclo. | `ECO-003-TRANSICAO-REGULAMENTAR.md` | Registro aprovado; execução pendente | Experimental |
+| D170 | 15/12/2026 | [E] | Desenvolvimento paralelo para o próximo regulamento. | `ECO-003-TRANSICAO-REGULAMENTAR.md` | Registro aprovado; execução pendente | Experimental |
+| D171 | 15/12/2026 | [E] | Tendências flexíveis de investimento atual/futuro por perfil. | `ECO-003-TRANSICAO-REGULAMENTAR.md` | Registro aprovado; execução pendente | Experimental |
+| D172 | 15/12/2026 | [E] | Fabricação antecipada para próximo ciclo sob custos e capacidade reais. | `ECO-003-TRANSICAO-REGULAMENTAR.md` | Registro aprovado; execução pendente | Experimental |
+| D173 | 15/12/2026 | [E] | Impedir uso antecipado de componentes incompatíveis. | `ECO-003-TRANSICAO-REGULAMENTAR.md` | Registro aprovado; execução pendente | Experimental |
+| D174 | 15/12/2026 | [E] | Preservar penalidades de adaptação D54. | `ECO-003-TRANSICAO-REGULAMENTAR.md` | Registro aprovado; execução pendente | Experimental |
+| D175 | 15/12/2026 | [E] | Reduzir estoque obsoleto progressivamente conforme demanda restante. | `ECO-003-TRANSICAO-REGULAMENTAR.md` | Registro aprovado; execução pendente | Experimental |
+| D176 | 15/12/2026 | [E] | Planejamento de transição regulamentar pela IA. | `ECO-003-TRANSICAO-REGULAMENTAR.md` | Registro aprovado; execução pendente | Experimental |
