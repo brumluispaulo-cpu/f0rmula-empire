@@ -135,3 +135,8 @@
 | D129 | 15/12/2026 | [E] | Reserva adicional do perfil utilizável para necessidades essenciais. | `ECO-003-RESERVA-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
 | D130 | 15/12/2026 | [E] | Eliminar duplicidades na previsão de compromissos e cobertura. | `ECO-003-RESERVA-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
 | D131 | 15/12/2026 | [E] | Recalcular diariamente a reserva financeira. | `ECO-003-RESERVA-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
+| D132 | 15/12/2026 | [E] | Separar hierarquias de desenvolvimento e fabricação. | `ECO-003-FILAS-INDUSTRIAIS.md` | Registro aprovado; execução pendente | Experimental |
+| D133 | 15/12/2026 | [E] | Falta física não justifica novo projeto com versão válida. | `ECO-003-FILAS-INDUSTRIAIS.md` | Registro aprovado; execução pendente | Experimental |
+| D134 | 15/12/2026 | [E] | Seis prioridades de fabricação e reposição. | `ECO-003-FILAS-INDUSTRIAIS.md` | Registro aprovado; execução pendente | Experimental |
+| D135 | 15/12/2026 | [E] | Viabilidade econômica e utilização prevista de novas versões. | `ECO-003-FILAS-INDUSTRIAIS.md` | Registro aprovado; execução pendente | Experimental |
+| D136 | 15/12/2026 | [E] | Desenvolvimento e fabricação paralelos de versões distintas. | `ECO-003-FILAS-INDUSTRIAIS.md` | Registro aprovado; execução pendente | Experimental |
