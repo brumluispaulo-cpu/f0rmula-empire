@@ -163,3 +163,11 @@
 | D157 | 15/12/2026 | [E] | Reduzir excesso respeitando contratos e rescisões. | `ECO-003-DIMENSIONAMENTO-ENGENHARIA.md` | Registro aprovado; execução pendente | Experimental |
 | D158 | 15/12/2026 | [E] | Aproveitar disponibilidade em atividades técnicas permitidas. | `ECO-003-DIMENSIONAMENTO-ENGENHARIA.md` | Registro aprovado; execução pendente | Experimental |
 | D159 | 15/12/2026 | [E] | Ampliação de centros condicionada à demanda e benefício esperado. | `ECO-003-DIMENSIONAMENTO-ENGENHARIA.md` | Registro aprovado; execução pendente | Experimental |
+| D160 | 15/12/2026 | [E] | Proteger infraestrutura industrial essencial existente em nível 1. | `ECO-003-RECUPERACAO-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
+| D161 | 15/12/2026 | [E] | Ordem de liquidação patrimonial. | `ECO-003-RECUPERACAO-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
+| D162 | 15/12/2026 | [E] | Interromper liquidação ao atender obrigações necessárias. | `ECO-003-RECUPERACAO-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
+| D163 | 15/12/2026 | [E] | Três estágios de dificuldade financeira, preservando 90/120 dias. | `ECO-003-RECUPERACAO-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
+| D164 | 15/12/2026 | [E] | Priorizar recuperação operacional, suspender investimentos opcionais. | `ECO-003-RECUPERACAO-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
+| D165 | 15/12/2026 | [E] | Permitir desenvolvimento, fabricação e contratação indispensáveis na recuperação. | `ECO-003-RECUPERACAO-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
+| D166 | 15/12/2026 | [E] | Critérios cumulativos de encerramento da recuperação e 90 dias de regularidade. | `ECO-003-RECUPERACAO-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
+| D167 | 15/12/2026 | [E] | Preservar penalidades e impedir exploração econômica da insolvência. | `ECO-003-RECUPERACAO-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
