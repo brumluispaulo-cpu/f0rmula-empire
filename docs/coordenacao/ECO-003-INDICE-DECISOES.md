@@ -129,3 +129,9 @@
 | D123 | 14/12/2026 | [E] | Escolha estratégica da composição pela IA, sem imposição por categoria. | `ECO-003-MATERIAIS-FABRICACAO.md` | Registro aprovado; execução pendente | Divergência experimental; sem promoção ao GDD |
 | D124 | 14/12/2026 | [E] | Hierarquia estrita de desenvolvimento; projetos obrigatórios antes de melhorias. | `ECO-003-PRIORIDADE-INDUSTRIAL-IA.md` | Registro aprovado; execução pendente | Experimental |
 | D125 | 14/12/2026 | [E] | Cobertura integral dos tipos de componentes e autossuficiência industrial como objetivo fundamental da IA. | `ECO-003-PRIORIDADE-INDUSTRIAL-IA.md` | Registro aprovado; execução pendente | Experimental |
+| D126 | 15/12/2026 | [E] | Projetos inexistentes indispensáveis classificados como despesa essencial. | `ECO-003-RESERVA-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
+| D127 | 15/12/2026 | [E] | Quatro grupos de prioridade financeira. | `ECO-003-RESERVA-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
+| D128 | 15/12/2026 | [E] | Projeção de receitas garantidas e compromissos por vencimento. | `ECO-003-RESERVA-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
+| D129 | 15/12/2026 | [E] | Reserva adicional do perfil utilizável para necessidades essenciais. | `ECO-003-RESERVA-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
+| D130 | 15/12/2026 | [E] | Eliminar duplicidades na previsão de compromissos e cobertura. | `ECO-003-RESERVA-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
+| D131 | 15/12/2026 | [E] | Recalcular diariamente a reserva financeira. | `ECO-003-RESERVA-FINANCEIRA.md` | Registro aprovado; execução pendente | Experimental |
