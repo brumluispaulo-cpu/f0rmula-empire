@@ -1,6 +1,6 @@
 # DEV-009 — Relatório de entrega: Configurações, preferências e localização
 
-Status: PARECER FINAL FAVORÁVEL em `e1eeebf` (AUD-DEV-009-R2, PR nº 65; ver [DEV-009-AUDITORIA.md](DEV-009-AUDITORIA.md)) — aguardando autorização do criador para integração | Alvo: v0.1.0 | Data: 09/12/2026 (entrega e C01–C03: 08/12/2026)
+Status: PARECER FINAL FAVORÁVEL em `e1eeebf` (AUD-DEV-009-R2, PR nº 65; ver [DEV-009-AUDITORIA.md](DEV-009-AUDITORIA.md)) — autorizado pelo criador e integrado na `main` em 20/12/2026 (merge `2ca301c`, CI 50633017343) | Alvo: v0.1.0 | Data: 09/12/2026 (entrega e C01–C03: 08/12/2026)
 Branch: `dev/009-settings` | Base: `main` @ `1cff3aa` (DEV-008 integrado em `b0bf6ae` e especificação DEV-009 em `1cff3aa`) | Executor: Claude
 Contrato técnico: [docs/PREFERENCIAS-E-LOCALIZACAO.md](../PREFERENCIAS-E-LOCALIZACAO.md)
 
