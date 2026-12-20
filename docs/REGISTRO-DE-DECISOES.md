@@ -8,6 +8,7 @@ Fonte: [GDD-MESTRE.md](GDD-MESTRE.md), blob ba38cca6ef4fee19eb90e60e6ad4cd64e9b6
 - 032A: Godot 4/GDScript/Compatibility e arquitetura aprovados.
 - 032B: planejamento reduzido, desenvolvimento autorizado mediante consolidação e especificação; cinco grandes versões é agrupamento delegado ao ChatGPT, não votação específica sobre o número cinco.
 - GDD 1.2.0 não é versão do aplicativo. Não há implementação nem testes executados.
+- GDD 1.3.0 (20/12/2026): seção 11 do GDD-CONSOLIDADO incorpora as Rodadas 62–85 do registro contínuo (18–20/12/2026), aprovadas expressamente pelo criador. Sem implementação nem testes executados.
 
 ## Resoluções de precedência
 | Tema | Regra vigente / origem |
@@ -19,7 +20,7 @@ Fonte: [GDD-MESTRE.md](GDD-MESTRE.md), blob ba38cca6ef4fee19eb90e60e6ad4cd64e9b6
 | Lesões | Removidas; sem mortes/colisão grave (024) |
 | Quotas | Emergência acima quota permitida com uma largada no fundo por corrida (018E/F, 024) |
 | Potência e tecnologia | Limites 018F; ciclos 031A.24 mudam parâmetros, não tecnologias/quotas (018E.28) |
-| Peso | Sem mínimo ou lastro (018D) |
+| Peso | Sem mínimo ou lastro (018D); massa de referência, pesos-base e 0,030 s/kg (GDD 11.2, Rodadas 67–69) |
 | Instalações | Almoxarifado até 5, treinamento 4 jovens (018F, 020) |
 | Contratos na transição | Só comerciais/fornecimento encerrados; pessoal preservado (016.26, 029A.32) |
 | Sede | Sem vantagens geográficas e sem mudança (016.29–30) |
@@ -32,6 +33,10 @@ Fonte: [GDD-MESTRE.md](GDD-MESTRE.md), blob ba38cca6ef4fee19eb90e60e6ad4cd64e9b6
 | Relatórios | Quatro módulos essenciais, sem nota geral/comparativos (026, 027) |
 | Saves | Manual fora sessões ativas, auto somente pós-corrida, 2 cópias, offline (028, 031A.29) |
 | Teto | Compromissos reservados; caixa separado (031A.01–02) |
+| Fila de fabricação | Permitida, limitada ao número de postos, pagamento no início (GDD 11.1, Fila V1 e Rodada 85); substitui L137 |
+| Transporte | Limite de envio 12 h antes do primeiro treino, sem tempo de viagem (GDD 11.1, Rodada 64); altera 014.14 |
+| Acerto | Onze ajustes 05H.1 rev. 2, sem refrigeração (GDD 11.3, Rodadas 70–72, 80–81); substitui GDD-MESTRE L561 |
+| Compras externas | Lista de peças liberadas, fabricantes, preços e faixas (GDD 11.4, Rodadas 75–79, 82, 84); substitui D90 |
 | Android | 10 / 4 GB aparelho / APK 250 MB / RAM 600 MB como metas (029F) |
 | Precisão | Decimal salvo dinheiro em unidades mínimas inteiras e quantidades discretas (031B.01, 032A.10) |
 
