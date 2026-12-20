@@ -57,7 +57,10 @@ const AUTHORIZED_COMPOSITION_FILES: Array[String] = [
 	"res://ui/composition/app_root.tscn",
 	AUTHORIZED_COMPOSITION,
 	"res://ui/composition/career_identity_generator.gd",
+	"res://ui/composition/localization_setup.gd",  # DEV-009: instala as tabelas de localization/
 	"res://ui/composition/os_entropy_source.gd",
+	"res://ui/composition/platform_effects.gd",  # DEV-009: Engine.max_fps e barramentos de áudio
+	"res://ui/composition/preferences_coordinator.gd",  # DEV-009: preferências efetivas e arquivo
 	"res://ui/composition/save_coordinator.gd",  # DEV-008: slot e estado de salvamento da sessão
 ]
 

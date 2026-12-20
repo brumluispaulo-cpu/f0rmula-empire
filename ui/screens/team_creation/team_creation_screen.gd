@@ -400,7 +400,7 @@ func _render_identity() -> void:
 	var flow := _flow()
 	for c: Dictionary in options["countries"]:
 		var id: String = c["id"]
-		flow.add_child(_choice(c["namePtBr"], d.get("countryId") == id, func() -> void: _apply({"countryId": id})))
+		flow.add_child(_choice(Text.catalog_name(c), d.get("countryId") == id, func() -> void: _apply({"countryId": id})))
 	s.add_child(flow)
 	s = _section("team_creation.primary_color", "team_creation.color_help")
 	var colors := _flow()
@@ -436,7 +436,7 @@ func _identity_choices(items: Array, field: String, key_field: String, mode: Pre
 		p.secondary = Preview.color_or(d.get("secondaryColor"), Tokens.SURFACE_ELEVATED)
 		identity_preview.append(p)
 		box.add_child(p)
-		box.add_child(_choice(item["namePtBr"], d.get(field) == id, func() -> void: _apply({field: id})))
+		box.add_child(_choice(Text.catalog_name(item), d.get(field) == id, func() -> void: _apply({field: id})))
 		flow.add_child(box)
 	return flow
 
@@ -469,7 +469,7 @@ func _key_of(list: String, id: Variant, key_field: String) -> String:
 func _name_of(list: String, id: Variant) -> String:
 	for item: Dictionary in options.get(list, []):
 		if item["id"] == id:
-			return item["namePtBr"]
+			return Text.catalog_name(item)
 	return str(id) if id != null else "—"
 
 
@@ -480,8 +480,8 @@ func _render_investor() -> void:
 	for o: Dictionary in options["initialInvestors"]:
 		var id: String = o["id"]
 		var card := UiCard.new()
-		card.title = o["namePtBr"]
-		card.body = "%s\n%s\n%s" % [Text.t("team_creation.capital"), Text.t("team_creation.profile") % o["profileNamePtBr"],
+		card.title = Text.catalog_name(o)
+		card.body = "%s\n%s\n%s" % [Text.t("team_creation.capital"), Text.t("team_creation.profile") % Text.catalog_name(o, "profileName"),
 				Text.t("team_creation.target") % o["targetConstructorsPosition"]]
 		card.value_text = Text.currency(o["capitalCents"])
 		card.content.add_child(_choice(Text.t("team_creation.chosen") if chosen == id else Text.t("team_creation.choose"),
@@ -503,7 +503,7 @@ func _render_infrastructure() -> void:
 		var on := selected.has(id)
 		var b := _choice(Text.t("team_creation.remove") if on else Text.t("team_creation.add"), on,
 				func() -> void: _toggle_center(id))
-		b.accessible_name = "%s: %s" % [b.text, line["namePtBr"]]
+		b.accessible_name = "%s: %s" % [b.text, Text.catalog_name(line)]
 		s.add_child(_facility_row(line, UiBadge.Status.POSITIVE if on else UiBadge.Status.NEUTRAL,
 				Text.t("team_creation.chosen") if on else "", b))
 	s = _section("team_creation.unavailable")
@@ -514,7 +514,7 @@ func _render_infrastructure() -> void:
 
 func _facility_row(line: Dictionary, status: UiBadge.Status, badge_text: String, action: Variant) -> HFlowContainer:
 	var row := _flow()
-	var name_label := _label(line["namePtBr"], ThemeFactory.LABEL_BODY)
+	var name_label := _label(Text.catalog_name(line), ThemeFactory.LABEL_BODY)
 	name_label.custom_minimum_size = Vector2(240, 0)
 	row.add_child(name_label)
 	var cost := _label(Text.t("team_creation.cost") % Text.currency(line["costCents"]), ThemeFactory.LABEL_BODY)

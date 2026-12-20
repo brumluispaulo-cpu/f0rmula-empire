@@ -18,6 +18,8 @@ const NEW_UI_FILES := [
 const ENTROPY_FILE := "res://ui/composition/os_entropy_source.gd"
 const ROOT_FILE := "res://ui/composition/app_root.gd"
 const SAVE_ROOT_FILE := "res://persistence/saves/local_slot_store.gd"
+## DEV-009: raiz de produção do arquivo de preferências (separada dos saves).
+const PREFS_ROOT_FILE := "res://persistence/preferences/preferences_store.gd"
 
 
 func _runtime(sources: Dictionary) -> Array:
@@ -45,8 +47,8 @@ func test_entropy_and_io_restricted(t) -> void:
 		if p != ENTROPY_FILE:
 			t.is_false(code.contains("Crypto") or code.contains("generate_random_bytes"), "%s sem fonte de entropia" % p)
 		var io_list := ["ResourceSaver", "HTTPRequest", "HTTPClient", "StreamPeerTCP", "WebSocketPeer", "OS.shell_open"]
-		if p != SAVE_ROOT_FILE:
-			io_list.append("user://")  # DEV-008: só a raiz de produção dos saves
+		if p != SAVE_ROOT_FILE and p != PREFS_ROOT_FILE:
+			io_list.append("user://")  # DEV-008/009: só as raízes de produção dos saves e das preferências
 		for io in io_list:
 			t.is_false(code.contains(io), "%s sem %s (nenhum salvamento ou rede)" % [p, io])
 		if p.begins_with("res://ui/"):
