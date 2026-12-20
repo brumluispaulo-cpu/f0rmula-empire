@@ -42,7 +42,7 @@ Fonte: [GDD-MESTRE.md](GDD-MESTRE.md), blob ba38cca6ef4fee19eb90e60e6ad4cd64e9b6
 | Venda de peças | D69 sem deságio por idade; condição comercial mínima histórica; valores comercial, técnico e esportivo separados (GDD 11.5, 73–74, 79.2); substitui a venda de L297/L320 e 029C.29 quanto ao valor; XP de estudo de L297 mantido; 019.33 (estoque) vinculado à tela 79.2/COM-09; COM-03 (teto do valor de venda) arquivada pela 86.2 |
 | Compras externas | Lista 75, estimativa até compra ou teste, fabricantes, preços, faixas e reputação (GDD 11.6, 75–79, 82, 84, 86–87); substitui D90, "atributos reais visíveis" de 019.32 e o preço de compra a 150% de 029C.23 (por 77.1/82.3); projetos iniciais exclusivos pela 86.1; compra imediata inicial de G320/029C.24 frente à entrega de 77.1 pendente de conciliação própria |
 | Mapa de substituições | 64→014.14; 68.2→67.3; 72→70.1/71.1/71.2 parcial; 77.2→frequência de 76.2/D95/D99; 79.1→fixação mensal do erro (D102); 78.3→77.3/D42; 82.5→probabilidade da 82.2; 82.4→margem da D102/79.1; 85 complementa Fila V1; 05H.11/83 (2 × 45 min) → 021.02 (2 × 35 min); 86.1 complementa 75.1; 86.2 → 73.4; 87.1 → 84.2 (GDD 11.4 e 11.7) |
-| Android | 10 / 4 GB aparelho / APK 250 MB / RAM 600 MB como metas (029F) |
+| Android | 13 (API 33), só paisagem (decisão de 20/12/2026; D04-R em `9667a66`; substitui 10 do 029F.01) / 4 GB aparelho / APK 250 MB / RAM 600 MB como metas (029F) |
 | Precisão | Decimal salvo dinheiro em unidades mínimas inteiras e quantidades discretas (031B.01, 032A.10) |
 
 ## Índice histórico por rodada
