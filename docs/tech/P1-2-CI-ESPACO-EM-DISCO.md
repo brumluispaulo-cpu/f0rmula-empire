@@ -34,7 +34,7 @@ O gasto de disco no runner se acumula em três etapas:
 2. **`tools/verify_catalog_pck.sh`** (etapa 5 do `run_tests.sh`): a função `prepare()` copia o projeto inteiro com `tar`, excluindo só `.git`, `.godot` e `build`. Faz isso duas vezes, uma para os presets e outra para o controle negativo, e as duas cópias ficam no disco até o fim do script.
 3. **Pico medido localmente** no HEAD do #107 com checkout completo: **+9.530 MB só durante o `run_tests.sh`**, somados aos ~10 GB do checkout ([reprodução](evidencias/P1-2/reproducao-107.log)).
 
-O total passa de 19 GB. O GitHub documenta 14 GB de SSD para os runners Linux padrão. O espaço livre efetivo da imagem `ubuntu-24.04` não foi medido nesta sessão; o passo de diagnóstico da §3 passa a registrá-lo a cada execução.
+O total passa de 19 GB. **O espaço livre medido no runner `ubuntu-24.04` é de 16 GB**: `/dev/mapper/cow-root 72G 57G 16G 79% /`, pelo passo de diagnóstico deste PR na execução [50692764845](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/actions/runs/50692764845), com o checkout esparso ocupando 15 MB. Com ~10 GB de checkout, a primeira cópia do `prepare()` já deixa menos de 1 GB livre, e a segunda esgota o disco. Isso explica a falha dentro do `run_tests.sh`, depois do checkout bem-sucedido.
 
 **Os dados não contribuem para nenhum resultado da CI:**
 - cada pasta `tests/experiments/sim_eco_*` tem `.gdignore`, então o Godot não as importa;
@@ -64,7 +64,7 @@ Reprodução local, com o Godot 4.7.2-stable oficial, no mesmo SHA `3fadeb8` ([l
 
 A branch do #107 é anterior à DEV-009 final, por isso tem 424 testes e não 465.
 
-A CI deste PR prova a mudança no runner real com a `main` (465/465), e o passo de diagnóstico registra o disco. A prova no runner sobre uma branch de experimento só sai na próxima execução de #102, #105 ou #107 depois do merge.
+A CI deste PR prova a mudança no runner real com a `main`: 465/465, 10.132 asserções, checkout esparso aplicado (`fetch --filter=blob:none --depth=1`, árvore de 15 MB), disco livre de 16 GB. A prova no runner sobre uma branch de experimento só sai na próxima execução de #102, #105 ou #107 depois do merge.
 
 ## 5. Propostas não aplicadas (decisão do criador)
 
@@ -76,6 +76,6 @@ A CI deste PR prova a mudança no runner real com a `main` (465/465), e o passo 
 
 ## 6. Limites
 
-- O espaço livre real do runner `ubuntu-24.04` não foi medido nesta sessão. O passo novo passa a medir.
+- O espaço livre do runner (16 GB) foi medido numa única execução, sobre a `main`. Pode variar com a imagem, e o passo novo continua registrando a cada execução.
 - A reprodução foi local (ext4, 56 GB livres), não no runner. Ela mede o consumo, não o limite.
 - Não foi aberta nenhuma execução nas branches de experimento: os commits são de outro agente e sem autorização.
