@@ -10,10 +10,13 @@ sys.path.insert(0,str(Path.cwd()))
 import analyze
 from verify import validate
 from financial import project
-out=root/'tabelas'
+rerun=sys.argv[1:]==['--86']
+assert rerun or len(sys.argv)==1
+dest_root=root/'rodada86' if rerun else root
+out=dest_root/'tabelas'
 out.mkdir(exist_ok=True)
 analyze.OUT=out
-arms=['Base','Industria','Completo']
+arms=['Completo86'] if rerun else ['Base','Industria','Completo']
 annual=[]
 worlds=[]
 ratings=[]
@@ -63,10 +66,16 @@ for arm in arms:
                  passou_M1=w['M1']>=.99,passou_M2=w['M2']>=.5,passou_M3=w['M3_pico']<.10)
         if arm!='Base':
             w['espera_media']=w['espera_inicios']/w['fila_inicios'] if w['fila_inicios'] else None
-        if arm=='Completo':
+        if arm in ('Completo','Completo86'):
             r=pd.read_csv(folder/'reputacao.csv.zst')
             assert len(r)==1500 and r.fim.between(0,100).all() and (r.fim-r.inicio).abs().max()<=5
             assert r.vendas.sum()==w['revenda_testes']==w['obtidas']-w['fabricadas']
+            if rerun:
+                prior=pd.read_csv(root/'dados/Completo'/str(seed)/'reputacao.csv.zst')
+                cols=['divisao','fabricante','inicio']
+                assert r.loc[r.ano==1,cols].equals(prior.loc[prior.ano==1,cols])
+                for _,g in r.groupby(['divisao','fabricante']):
+                    assert list(g.inicio)[1:]==list(g.fim)[:-1]
             ratings.append(r.assign(semente=seed))
         worlds.append(w)
 def save(df,name):
@@ -79,9 +88,15 @@ save(pd.concat(annual),'anual')
 save(pd.concat(ratings),'reputacao')
 save(w.drop(columns='semente').groupby('braco').mean().reset_index(),'medias')
 delta=[]
-for a,b in [('Industria','Base'),('Completo','Base'),('Completo','Industria')]:
+comparisons=[('Industria','Base'),('Completo','Base'),('Completo','Industria')]
+if rerun:
+    previous=pd.read_csv(root/'tabelas/mundos.csv')
+    assert len(previous)==24 and not previous.duplicated(['braco','semente']).any()
+    w=pd.concat([previous,w],ignore_index=True)
+    comparisons=[('Completo86',b) for b in ['Base','Industria','Completo']]
+for a,b in comparisons:
     def subset(arm):
         return w[w.braco==arm].set_index('semente')['M1 M2 M3_pico M3_media crises insolvencias GP'.split()]
     delta.append((subset(a)-subset(b)).reset_index().assign(braco=a,referencia=b))
 save(pd.concat(delta),'pareado')
-(root/'dados.sha256').write_text('\n'.join(manifests)+'\n')
+(dest_root/'dados.sha256').write_text('\n'.join(manifests)+'\n')

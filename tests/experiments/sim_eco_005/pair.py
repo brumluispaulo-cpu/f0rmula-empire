@@ -5,7 +5,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parent
 os.chdir(root.parent / 'sim_eco_004')
 arm, stage, first = sys.argv[1:]
-assert arm in ('Base','Industria','Completo') and stage in ('dados','replay')
+assert arm in ('Base','Industria','Completo','Completo86') and stage in ('dados','replay')
 assert first in ('1','3','5','7') and (stage=='dados' or first=='1')
 base = arm == 'Base'
 sys.path[:0] = [str(Path.cwd()/'fase17/src' if base else root/'src'), str(Path.cwd())]

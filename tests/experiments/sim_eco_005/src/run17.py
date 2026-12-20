@@ -18,7 +18,8 @@ def run(task):
     model.ARM='F123'
     seed=530000+n
     import commerce
-    model.COMPLETE=arm=='Completo'
+    model.COMPLETE=arm in ('Completo','Completo86')
+    model.OPENING86=arm=='Completo86'
     if model.COMPLETE:
         model.EXCLUDED=commerce.EXCLUDED
         commerce.reset(seed)

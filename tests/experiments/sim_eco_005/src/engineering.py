@@ -183,8 +183,13 @@ def opening(t):
         t.design = {c: "abertura" for c in t.versions}
         t.recovery_targets = {}
         for c in m.missing_components(t.c):
+            # 86.1 preserva o projeto do patrimônio inicial, sem conceder a peça D09.
+            if m.OPENING86 and c in m.EXCLUDED:
+                continue
             t.versions[c] = None
             t.design.pop(c)
+        if m.OPENING86:
+            assert all(t.versions[c] and t.design[c]=="abertura" for c in m.EXCLUDED)
         t.setup = {}
         for car in sorted(t.cars, key=lambda x: x.uid):
             car.orders.clear()

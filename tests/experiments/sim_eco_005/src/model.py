@@ -727,6 +727,7 @@ def resale_value(manufacturing_with_materials, condition):
 
 ARM = None
 COMPLETE = False
+OPENING86 = False
 
 def capacidade_fabrica(level):
     assert 1 <= level <= 10
