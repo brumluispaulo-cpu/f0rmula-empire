@@ -122,7 +122,7 @@ func test_preview_isolated_from_runtime(t) -> void:
 	cfg.load("res://export_presets.cfg")
 	for section in ["preset.0", "preset.1"]:
 		t.is_true(str(cfg.get_value(section, "exclude_filter")).contains("tests/*"), "%s exclui tests/* (vitrine fora do APK)" % section)
-	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "29", "P01: preset API 29 preservado")
+	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "33", "preset API 33 (D04-R, decisão de 20/12/2026)")
 	var boot := FileAccess.get_file_as_string("res://ui/boot/boot.gd")
 	t.is_false(boot.contains("theme") or boot.contains("preview"), "cena de abertura DEV-001 não alterada para o DEV-003")
 

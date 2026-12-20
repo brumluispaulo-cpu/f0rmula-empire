@@ -128,7 +128,7 @@ ABIS="$(prop ro.product.cpu.abilist)" || stop "o aparelho não respondeu a getpr
 printf 'serial=%s\n' "$SERIAL" >"$PV/serial.txt"
 sed "s/^/[$TAG] aparelho: /" "$EV/aparelho.txt"
 if [ -n "$SDK" ] && [ "$SDK" -ge "$F1000_MIN_SDK" ] 2>/dev/null; then
-	ok "api" "$SDK$([ "$SDK" = "$F1000_MIN_SDK" ] && echo ' (Android 10: mínimo aprovado, DEV-001-P06)')"
+	ok "api" "$SDK$([ "$SDK" = "$F1000_MIN_SDK" ] && echo ' (Android 13: mínimo aprovado, D04-R)')"
 else
 	bad "api" "\"$SDK\" (o APK exige API ≥ $F1000_MIN_SDK)"; finish
 fi

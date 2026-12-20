@@ -1,0 +1,8 @@
+# Godot 4.7.2-stable, platform/android/export/export_plugin.cpp (raw.githubusercontent.com, tag 4.7.2-stable)
+b00c8a24eeedff494441a9220270458c5d49261be78ae57a3473445c03aa07f8  export_plugin.cpp
+303:static const int DEFAULT_MIN_SDK_VERSION = 24; // Should match the value in 'platform/android/java/app/config.gradle#minSdk'
+304:static const int VULKAN_MIN_SDK_VERSION = 29; // Minimum recommended sdk version for Vulkan 1.1 support. See https://developer.android.com/games/develop/vulkan/native-engine-support#recommendations
+305:static const int DEFAULT_TARGET_SDK_VERSION = 36; // Should match the value in 'platform/android/java/app/config.gradle#targetSdk'
+2131:						return vformat(TTR("\"Min SDK\" cannot be lower than %d, which is the version needed by the Godot library."), DEFAULT_MIN_SDK_VERSION);
+2153:					if (target_sdk_int < min_sdk_int) {
+3958:		cmdline.push_back("-Pexport_version_min_sdk=" + min_sdk_version); // argument to specify the min sdk.

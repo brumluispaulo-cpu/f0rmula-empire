@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TEC-001 — diagnóstico do ambiente de exportação Android (Gradle, API 29).
+# TEC-001 — diagnóstico do ambiente de exportação Android (Gradle, API mínima 33, D04-R).
 # Somente leitura: não instala, não baixa, não altera o repositório nem o SDK.
 #
 # Uso: tools/android/android_doctor.sh [--no-network] [--quiet]

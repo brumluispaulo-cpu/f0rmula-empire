@@ -1,0 +1,16 @@
+# android_doctor.sh --no-network — sessão sem JDK/SDK/templates (FALTA esperada nesses itens); linhas config (após D1-b):
+[android-doctor] OK       config platform: Android
+[android-doctor] OK       config gradle_build/use_gradle_build: true
+[android-doctor] OK       config gradle_build/min_sdk: 33
+[android-doctor] OK       config architectures/arm64-v8a: true
+[android-doctor] OK       config architectures/armeabi-v7a: false
+[android-doctor] OK       config architectures/x86: false
+[android-doctor] OK       config architectures/x86_64: false
+[android-doctor] OK       config package/unique_name: com.motorsportempire.manager
+[android-doctor] OK       config permissions/internet: false
+[android-doctor] OK       config permissions/access_network_state: false
+[android-doctor] OK       config permissions/access_wifi_state: false
+[android-doctor] OK       config renderer/rendering_method: gl_compatibility
+[android-doctor] OK       config renderer/rendering_method.mobile: gl_compatibility
+[android-doctor] OK       config window/handheld/orientation: 0
+[android-doctor] RESULTADO: INCOMPLETO (16 item(ns) em FALTA; ver docs/tech/ANDROID-BUILD-MANUAL.md)
