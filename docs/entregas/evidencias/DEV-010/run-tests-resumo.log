@@ -1,4 +1,4 @@
-# run_tests.sh — Godot 4.7.2-stable (zip SHA-512 do smoke.yml OK; binário SHA-256 8d106cbe…f71e), branch dev/010-apk-v0.1.0, 20/12/2026
+# run_tests.sh — Godot 4.7.2-stable (zip SHA-512 do smoke.yml OK; binário SHA-256 8d106cbe…f71e), branch dev/010-apk-v0.1.0, 20/12/2026 (após D1-b: com.motorsportempire.manager)
 [smoke] Godot 4.7.2-stable (official)
 [smoke] OK   motor é 4.7.2-stable
 [smoke] OK   nome de trabalho = Fórmula 1000

@@ -269,7 +269,7 @@ done <<'EOF'
 gradle_build/min_sdk="33"|gradle_build/min_sdk="24"|gradle_build/min_sdk
 gradle_build/use_gradle_build=true|gradle_build/use_gradle_build=false|gradle_build/use_gradle_build
 architectures/x86_64=false|architectures/x86_64=true|architectures/x86_64
-package/unique_name="com.formulaempire.manager"|package/unique_name="com.example.outro"|package/unique_name
+package/unique_name="com.motorsportempire.manager"|package/unique_name="com.example.outro"|package/unique_name
 permissions/internet=false|permissions/internet=true|permissions/internet
 EOF
 mutate "$P" "$TMP/presets.cfg" 'name="Android Debug (Gradle, API 29)"' 'name="Android Release"'
@@ -691,7 +691,7 @@ case "$*" in
 			garbage) echo "isto não é logcat"; exit 0 ;;
 		esac
 		echo "--------- beginning of main"
-		echo "12-07 10:00:00.500   800   810 I ActivityManager: Start proc 4321:com.formulaempire.manager/u0a90 for activity"
+		echo "12-07 10:00:00.500   800   810 I ActivityManager: Start proc 4321:com.motorsportempire.manager/u0a90 for activity"
 		if [ "$m" = oldengine ]; then echo "$L  1111  1111 I godot   : Godot Engine v4.7.2.stable.official - https://godotengine.org"
 		else echo "$L  4321  4330 I godot   : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org"; fi
 		case "$m" in
@@ -699,11 +699,11 @@ case "$*" in
 				echo "$L   999   999 E AndroidRuntime: Process: com.outro.app, PID: 999"
 				echo "$L   998   998 F libc    : Fatal signal 11 (SIGSEGV), code 1 in tid 998 (com.outro.jogo)"
 				echo "$L   800   900 E ActivityManager: ANR in com.outro.app" ;;
-			crash|dies) echo "$L  4321  4321 F libc    : Fatal signal 11 (SIGSEGV), code 1 in tid 4321 (com.formulaempire.manager)"
-				echo "$L   800   900 I ActivityManager: Process com.formulaempire.manager (pid 4321) has died: fg TOP" ;;
-			anr) echo "$L   800   900 E ActivityManager: ANR in com.formulaempire.manager (com.formulaempire.manager/com.godot.game.GodotApp)" ;;
+			crash|dies) echo "$L  4321  4321 F libc    : Fatal signal 11 (SIGSEGV), code 1 in tid 4321 (com.motorsportempire.manager)"
+				echo "$L   800   900 I ActivityManager: Process com.motorsportempire.manager (pid 4321) has died: fg TOP" ;;
+			anr) echo "$L   800   900 E ActivityManager: ANR in com.motorsportempire.manager (com.motorsportempire.manager/com.godot.game.GodotApp)" ;;
 			javacrash) echo "$L  4321  4321 E AndroidRuntime: FATAL EXCEPTION: main"
-				echo "$L  4321  4321 E AndroidRuntime: Process: com.formulaempire.manager, PID: 4321" ;;
+				echo "$L  4321  4321 E AndroidRuntime: Process: com.motorsportempire.manager, PID: 4321" ;;
 		esac ;;
 	"exec-out screencap -p") printf 'PNG' ;;
 	"uninstall "*) echo Success ;;
@@ -830,8 +830,8 @@ check "logcat-app sem outros apps" hasnt "$DEVOUT/evidencia/logcat-app.txt" "com
 check "logcat-app com o motor" has "$DEVOUT/evidencia/logcat-app.txt" "Godot Engine v4.7.2"
 check "global nunca apagado" hasnt "$FAKE/calls.log" "logcat -c"
 check "janela por horário do aparelho" has "$FAKE/calls.log" "-T 1765101601.000"
-check "app encerrado antes de abrir" has "$FAKE/calls.log" "am force-stop com.formulaempire.manager"
-check "desinstalado" has "$FAKE/calls.log" "uninstall com.formulaempire.manager"
+check "app encerrado antes de abrir" has "$FAKE/calls.log" "am force-stop com.motorsportempire.manager"
+check "desinstalado" has "$FAKE/calls.log" "uninstall com.motorsportempire.manager"
 check "evidência sem serial" test -z "$(grep -rl SER1 "$DEVOUT/evidencia")"
 check "serial só em privado/" has "$DEVOUT/privado/serial.txt" "SER1"
 
@@ -879,7 +879,7 @@ if [ "${F1000_ANDROID_INTEGRATION:-0}" = 1 ]; then
 	begin "integração: APK mínimo com permissão INTERNET, retrato e minSdk 24 (aapt2 link)"
 	mkdir -p "$TMP/mini"
 	cat >"$TMP/mini/AndroidManifest.xml" <<'EOF2'
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.formulaempire.manager">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.motorsportempire.manager">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <application android:label="t"><activity android:name=".A" android:exported="true" android:screenOrientation="portrait"/></application>

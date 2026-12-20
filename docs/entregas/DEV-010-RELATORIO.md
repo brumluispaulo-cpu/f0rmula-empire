@@ -1,6 +1,6 @@
 # DEV-010 — Relatório de entrega: implementação (F3) do APK de teste v0.1.0
 
-Status: **implementado, aguardando CI, parecer de auditoria e decisão do criador.** Sem APK, sem merge | Alvo: v0.1.0 | Data: 20/12/2026
+Status: **implementado, parecer FEM-CCH favorável em `1a76172` (D1 decidida pelo criador: opção b, aplicada); aguardando CI, reauditoria e autorização.** Sem APK, sem merge | Alvo: v0.1.0 | Data: 20/12/2026
 Branch: `dev/010-apk-v0.1.0` | Base: `main` @ `9d0b0d6` (PR nº 106 integrado; especificação DEV-010 rev. 1.4 integrada em `9667a66`) | Executor: Claude
 Especificação: [DEV-010.md](DEV-010.md), §7 | Autorização: criador, 20/12/2026 (FEM-CCD, F3 da ORG-005)
 
@@ -8,7 +8,7 @@ Especificação: [DEV-010.md](DEV-010.md), §7 | Autorização: criador, 20/12/2
 
 | Item | Situação |
 | --- | --- |
-| Escopo | Só itens da §7: versão 0.1.0, pacote `com.formulaempire.manager`, `min_sdk="33"` no preset 0, `F1000_MIN_SDK="33"`, asserções e fixtures dos testes, textos das ferramentas Android |
+| Escopo | Só itens da §7: versão 0.1.0, pacote `com.motorsportempire.manager` (D1, opção b: ver §7), `min_sdk="33"` no preset 0, `F1000_MIN_SDK="33"`, asserções e fixtures dos testes, textos das ferramentas Android |
 | Fora, por instrução do criador | Troca do nome exibido (`package/name` e as quatro chaves de marca da §3). Vai numa entrega separada, já com o nome Motorsport Empire (§5, PEND-DEV010-01) |
 | Mantidos (I26) | `application/config/name="Fórmula 1000"` e o nome do preset 0, `Android Debug (Gradle, API 29)` |
 | Proibições da §7 | Nenhum arquivo em `core/`, `simulation/`, `persistence/`, `data/`, `ui/` ou `localization/`. Regras, permissões e filtros sem mudança. Nenhuma lógica de script alterada |
@@ -19,10 +19,10 @@ Especificação: [DEV-010.md](DEV-010.md), §7 | Autorização: criador, 20/12/2
 
 | Arquivo | Alteração | Item da §7 |
 | --- | --- | --- |
-| `export_presets.cfg` | Presets 0 e 1: `version/name` de `"0.0.1-dev.1"` para `"0.1.0"` (`version/code=1` já estava assim e fica, PD-09); `package/unique_name` de `dev.formula1000.bootstrap` para `com.formulaempire.manager`. Só no preset 0: `gradle_build/min_sdk` de `"29"` para `"33"`. `package/name` continua `"Fórmula 1000 DEV"` (PEND-DEV010-01) | Linha `export_presets.cfg` |
+| `export_presets.cfg` | Presets 0 e 1: `version/name` de `"0.0.1-dev.1"` para `"0.1.0"` (`version/code=1` já estava assim e fica, PD-09); `package/unique_name` de `dev.formula1000.bootstrap` para `com.motorsportempire.manager` (D1-b; a especificação previa `com.formulaempire.manager`). Só no preset 0: `gradle_build/min_sdk` de `"29"` para `"33"`. `package/name` continua `"Fórmula 1000 DEV"` (PEND-DEV010-01) | Linha `export_presets.cfg` |
 | `project.godot` | Só `application/config/version` de `"0.0.1-dev.1"` para `"0.1.0"` (REQ-13, PD-04). `config/name` e as outras chaves não mudam | Linha `project.godot` |
 | `tests/integration/test_t11_scope_regression.gd`, `test_dev004_t10_scope_export.gd`, `test_dev003_t10_scope.gd` | Só a asserção de `min_sdk` do preset 0: esperado `"33"`, mensagem citando a D04-R. O nome do preset e as demais asserções de escopo continuam | Linha dos testes de escopo |
-| `tools/android/android_common.sh` | `F1000_PACKAGE="com.formulaempire.manager"`, `F1000_MIN_SDK="33"` e o texto `"API mínima 33 (não reduzir)"` | Linha `android_common.sh` |
+| `tools/android/android_common.sh` | `F1000_PACKAGE="com.motorsportempire.manager"`, `F1000_MIN_SDK="33"` e o texto `"API mínima 33 (não reduzir)"` | Linha `android_common.sh` |
 | `tools/android/device_smoke_test.sh` | Texto informativo: `(Android 13: mínimo aprovado, D04-R)`. A comparação `-ge "$F1000_MIN_SDK"` não muda | Linha `device_smoke_test.sh` |
 | `tools/android/tests/test_android_tools.sh` | Só fixtures: pacote nas linhas 272, 694, 702–706, 833–834 e 882; `min_sdk` original 29→33 nas linhas 269 e 515 (a mutação para `"24"` continua); aparelho simulado 29/10→33/13 nas linhas 656 e 658 (o modo `api28` continua recusado); `api=33` (847); texto esperado "Android 13: mínimo aprovado" (841); rótulo do caso da linha 838 (N1). Nenhuma verificação removida: 348 antes e depois | Linha `test_android_tools.sh` |
 | `tools/android/verify_android_apk.sh` (linha 4), `tools/android/android_doctor.sh` (linha 2) | Só comentários: "minSdk 33" e "API mínima 33, D04-R". O comentário da linha 3 do `build_android_apk.sh` cita o nome do preset e fica (I26) | Parágrafo de comentários "API 29" |
@@ -38,7 +38,7 @@ Ambiente: sessão na nuvem, Linux. Godot 4.7.2-stable oficial: zip conferido pel
 | `GODOT=… tools/run_tests.sh` | Saída 0. Smoke OK; **465 testes, 465 aprovados, 10.132 asserções**, 0 erros e 0 avisos fora de testes; 92 registros; PCK dos dois presets; controle negativo detectado | [`run-tests-resumo.log`](evidencias/DEV-010/run-tests-resumo.log) |
 | `tools/android/tests/test_android_tools.sh` (shellcheck 0.11.0 no PATH) | Saída 0. **35 casos, 348/348**. Parte 2 (SDK real) pulada: depende de rede e SDK (C05) | [`android-tools-resumo.log`](evidencias/DEV-010/android-tools-resumo.log) |
 | `shellcheck -x tools/android/*.sh tools/android/tests/*.sh` | Saída 0, sem avisos | idem |
-| `android_doctor.sh --no-network` | Todas as linhas `config` OK, inclusive `gradle_build/min_sdk: 33` e `package/unique_name: com.formulaempire.manager`. Resultado INCOMPLETO, como esperado: a sessão não tem JDK, SDK nem templates | [`doctor-config.log`](evidencias/DEV-010/doctor-config.log) |
+| `android_doctor.sh --no-network` | Todas as linhas `config` OK, inclusive `gradle_build/min_sdk: 33` e `package/unique_name: com.motorsportempire.manager`. Resultado INCOMPLETO, como esperado: a sessão não tem JDK, SDK nem templates | [`doctor-config.log`](evidencias/DEV-010/doctor-config.log) |
 | Regra do Godot para `min_sdk` | `export_plugin.cpp` da tag 4.7.2-stable, o mesmo arquivo da §4 (SHA-256 `b00c8a24…aa07f8`): mínimo 24 (`DEFAULT_MIN_SDK_VERSION`), `target_sdk` não pode ser menor que `min_sdk` (o padrão é 36), valor passado ao Gradle por `-Pexport_version_min_sdk`. O valor 33 é aceito | [`godot-min-sdk.log`](evidencias/DEV-010/godot-min-sdk.log) |
 
 O runner reporta 21 instâncias ObjectDB e 11 recursos em uso no encerramento, as mesmas contagens da ressalva R-DEV010-GODOT-01 (§14 da especificação). Não houve mudança.
@@ -75,3 +75,33 @@ AC-01 a AC-16 e F00 a F21 exigem o APK. **Não foram executados.** Ficam para a 
 | Shell (`shellcheck` 0.11.0) | `tools/android/` sem avisos | SC2164 em `tools/run_tests.sh`, anterior e fora do escopo: OBS-DEV010-01 |
 
 Nenhuma recomendação que amplie o escopo foi aplicada.
+
+## 7. Decisão D1 do criador: identificador do pacote (20/12/2026)
+
+**Origem.** Parecer FEM-CCH no PR nº 110 (HEAD `1a76172`, favorável), item D1. Decisão do criador em 20/12/2026, 19:29 (BRT), registrada no PR: **opção (b)**. O `applicationId` passa a ser `com.motorsportempire.manager` antes do primeiro APK, por causa da marca Motorsport Empire (17/12/2026). A PD-03 e a §4 da especificação previam `com.formulaempire.manager`. Esta decisão substitui o valor só para o identificador. A especificação é histórica e não é reescrita aqui.
+
+**Aplicação**, só nos pontos indicados pelo criador:
+- `export_presets.cfg`: `package/unique_name` nos presets 0 e 1;
+- `tools/android/android_common.sh`: `F1000_PACKAGE`;
+- `tools/android/tests/test_android_tools.sh`: as fixtures que escrevem o pacote por extenso (linhas 272, 694, 702–706, 833–834 e 882);
+- este relatório.
+
+Nenhum teste GDScript cita o pacote. `package/name`, `config/name` e o nome do preset 0 não mudam.
+
+**Forma, pelas regras de `is_package_name_valid` do Godot 4.7.2 (§4 da especificação).** `com.motorsportempire.manager` tem três segmentos, só letras minúsculas, cada um começando com letra, sem `$genname`. Passa em todas as regras. A disponibilidade em loja não foi verificada, com os mesmos limites da §4.
+
+**Testes refeitos após a troca:**
+- `run_tests.sh`: **465/465**, 10.132 asserções;
+- `test_android_tools.sh`: **348/348**;
+- shellcheck 0.11.0 sem avisos em `tools/android/`;
+- `android_doctor.sh`: `OK config package/unique_name: com.motorsportempire.manager`.
+
+Evidências em `evidencias/DEV-010/`, regeneradas.
+
+**Busca de resíduos.** `git grep formulaempire -- ':!docs'` não acha nada. Dentro de `docs/`, o identificador antigo só aparece em documentos históricos, que ficam como estão:
+- `DEV-010.md`, a especificação rev. 1.4;
+- `DEV-010-DECISOES-COMPLEMENTARES.md`, a PD-03;
+- `evidencias/DEV-010-spec/`, as simulações e o doctor da especificação;
+- a seção 2 deste relatório, onde o valor antigo é citado como o previsto pela especificação.
+
+O registro normativo da troca na especificação ou nas decisões (PD-03) fica para o criador decidir, junto com o I27.

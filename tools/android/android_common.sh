@@ -53,7 +53,7 @@ F1000_NDK_PACKAGE="ndk;${F1000_NDK}"
 
 # ---------------------------------------------------------------- requisitos do projeto
 F1000_PRESET_NAME="Android Debug (Gradle, API 29)"
-F1000_PACKAGE="com.formulaempire.manager"
+F1000_PACKAGE="com.motorsportempire.manager"
 F1000_MIN_SDK="33"
 F1000_ABI="arm64-v8a"
 F1000_MAX_APK_BYTES=250000000   # meta de 250 MB do APK de teste

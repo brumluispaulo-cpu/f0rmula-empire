@@ -1,4 +1,4 @@
-# test_android_tools.sh (parte simulada) — shellcheck 0.11.0 no PATH, 20/12/2026
+# test_android_tools.sh (parte simulada) — shellcheck 0.11.0 no PATH, 20/12/2026 (após D1-b)
 [android-tests] caso: doctor: ambiente simulado completo
 [android-tests] caso: doctor: dependências ausentes
 [android-tests] caso: doctor: versões erradas (Godot 4.6, JDK 11, template com build-tools 35)
@@ -39,3 +39,4 @@
 [android-tests] RESULTADO: SUCESSO
 # shellcheck 0.11.0 -x tools/android/*.sh tools/android/tests/*.sh: saída 0, sem avisos
 # ocorrências de "Android 10" em tools/android/: 0
+# ocorrências de "formulaempire" fora de docs/ (git grep): 0
