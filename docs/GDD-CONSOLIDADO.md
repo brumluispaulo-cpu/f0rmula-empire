@@ -435,6 +435,8 @@ Godot 4 estável/GDScript/Compatibility; apresentação, controladores, domínio
 - Design aprovado, planejamento em cinco grandes versões conforme [PLANO-DE-DESENVOLVIMENTO.md](PLANO-DE-DESENVOLVIMENTO.md); especificação por módulo antes de implementar. Conteúdo futuro visível bloqueado, não mascarar incompletude. [REGISTRO-DE-DECISOES.md](REGISTRO-DE-DECISOES.md) rastreia fonte histórica. Equações, dados físicos, catálogos, ferramentas, infraestrutura CI/proteção de branch e validação real ainda precisam de execução; detalhes técnicos delegados não são autorização para alterar regra aprovada. Quando faltar parâmetro, documentar e resolver antes do módulo afetado; não implementar suposição silenciosa.
 
 ## 11. Atualizações do registro contínuo (Rodadas 62–87, 18–20/12/2026)
+A decisão de plataforma da Rodada 87 (Android 13 / API 33, só paisagem) é tratada em PR documental próprio; até a integração dele vale a D04-R da especificação DEV-010, integrada em `9667a66`.
+
 Origem: documento "FEM — Registro contínuo de decisões e pesquisa" (Google Docs, id 10rY-gCtASQM5YhTPZJ6BdX3ceU5ffDZjBO2oLSPgtMA), rodadas aprovadas expressamente pelo criador. Onde esta seção diverge das seções 1–10, prevalece esta seção; o histórico das seções 1–10, do GDD-MESTRE e do REGISTRO-DE-DECISOES é preservado. Marcação: **[D]** decisão de design; **[E]** parâmetro ou variante experimental, sujeito à simulação e ao balanceamento, sem promoção automática. Mesmas regras e informações para jogador e IA em todos os itens.
 
 ### 11.1 Primeira unidade, cancelamento e fila
