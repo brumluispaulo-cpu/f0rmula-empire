@@ -1,0 +1,44 @@
+SHA_OK
+test_due_and_interest (__main__.Terms.test_due_and_interest) ... ok
+test_insolvency (__main__.Terms.test_insolvency) ... ok
+test_loan (__main__.Terms.test_loan) ... ok
+test_partial (__main__.Terms.test_partial) ... ok
+test_rollover (__main__.Terms.test_rollover) ... ok
+test_salary (__main__.Terms.test_salary) ... ok
+test_threshold (__main__.Terms.test_threshold) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK
+braco           87        88
+M1        0.922337  0.924742
+M2        0.460319  0.460492
+M3_media  0.041637  0.043988
+M3_pico   0.136905  0.130952
+braco                          87            88
+semente              4.240036e+06  4.240036e+06
+M1                   7.378693e+00  7.397937e+00
+M2                   3.682552e+00  3.683935e+00
+M3_pico              1.095238e+00  1.047619e+00
+M3_media             3.330952e-01  3.519048e-01
+passou_M3            0.000000e+00  0.000000e+00
+anos_fora            2.000000e+01  3.300000e+01
+crises               2.551000e+03  2.686000e+03
+insolvencias         1.399000e+03  1.478000e+03
+ausencias            2.505110e+05  2.427520e+05
+corridas             7.301100e+04  7.085100e+04
+juros_emprestimos    1.354357e+13  1.352603e+13
+juros_logistica      0.000000e+00  5.824030e+10
+juros_pagos          1.354357e+13  1.358427e+13
+equipes_limite       0.000000e+00  3.360000e+02
+equipes_no_despacho  0.000000e+00  3.360000e+02
+equipes_ano_limite   0.000000e+00  6.708000e+03
+equipes_bloqueadas   0.000000e+00  3.360000e+02
+bloqueios            0.000000e+00  1.502900e+04
+braco  escopo  semente  identidades  atingidas  reincidentes  varios_anos  mediana    p90  maximo  total  top10_n  top10_parcela  metade_minima
+   87 corrida        0          336        336           336          336    204.5  325.5     625  73011       34       0.181438            119
+   87 sessões        0          336        336           336          336    704.5 1133.5    2380 250511       34       0.181940            117
+   88 corrida        0          336        336           336          336    195.5  320.0     549  70851       34       0.185177            118
+   88 sessões        0          336        336           336          336    669.0 1111.5    2024 242752       34       0.189659            115
+Tabelas idênticas

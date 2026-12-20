@@ -1,0 +1,213 @@
+divisao,componente,subcausa,bloqueio,faltas
+B,asa_dianteira,custo,caixa,160
+B,asa_dianteira,custo,teto,2
+B,asa_dianteira,estoque,fabrica,120
+B,asa_dianteira,estoque,sem reserva utilizável,179
+B,asa_dianteira,quebra sem reposição,falha,56
+B,asa_traseira,custo,caixa,151
+B,asa_traseira,estoque,fabrica,97
+B,asa_traseira,estoque,sem reserva utilizável,134
+B,asa_traseira,fila de fabricação,fabrica,1
+B,asa_traseira,quebra sem reposição,falha,85
+B,assoalho,custo,caixa,194
+B,assoalho,estoque,fabrica,91
+B,assoalho,estoque,sem reserva utilizável,132
+B,assoalho,quebra sem reposição,falha,83
+B,cambio,custo,caixa,258
+B,cambio,estoque,entrega7,55
+B,cambio,estoque,fabrica,1
+B,cambio,estoque,sem reserva utilizável,116
+B,cambio,quebra sem reposição,falha,23
+B,chassi,custo,caixa,285
+B,chassi,custo,teto,2
+B,chassi,estoque,fabrica,26
+B,chassi,estoque,sem reserva utilizável,90
+B,chassi,quebra sem reposição,falha,94
+B,cobertura,custo,caixa,91
+B,cobertura,estoque,fabrica,61
+B,cobertura,estoque,sem reserva utilizável,132
+B,cobertura,fila de fabricação,caixa,9
+B,cobertura,quebra sem reposição,falha,72
+B,escape,custo,caixa,101
+B,escape,estoque,entrega7,79
+B,escape,estoque,fabrica,6
+B,escape,estoque,sem reserva utilizável,148
+B,escape,quebra sem reposição,falha,34
+B,freios,custo,caixa,373
+B,freios,estoque,entrega2,2
+B,freios,estoque,entrega7,129
+B,freios,estoque,fabrica,6
+B,freios,estoque,sem reserva utilizável,178
+B,freios,quebra sem reposição,falha,33
+B,motor,custo,caixa,351
+B,motor,estoque,fabrica,146
+B,motor,estoque,sem reserva utilizável,229
+B,motor,quebra sem reposição,falha,102
+B,radiador,custo,caixa,111
+B,radiador,estoque,entrega2,1
+B,radiador,estoque,entrega7,59
+B,radiador,estoque,sem reserva utilizável,120
+B,radiador,quebra sem reposição,falha,25
+B,sidepods,custo,caixa,118
+B,sidepods,estoque,fabrica,60
+B,sidepods,estoque,sem reserva utilizável,126
+B,sidepods,quebra sem reposição,falha,83
+B,suspensao_dianteira,custo,caixa,176
+B,suspensao_dianteira,estoque,entrega7,61
+B,suspensao_dianteira,estoque,sem reserva utilizável,139
+B,suspensao_dianteira,quebra sem reposição,falha,28
+B,suspensao_traseira,custo,caixa,183
+B,suspensao_traseira,estoque,entrega7,73
+B,suspensao_traseira,estoque,fabrica,4
+B,suspensao_traseira,estoque,sem reserva utilizável,125
+B,suspensao_traseira,quebra sem reposição,falha,26
+G,asa_dianteira,custo,caixa,22
+G,asa_dianteira,estoque,fabrica,339
+G,asa_dianteira,estoque,sem reserva utilizável,345
+G,asa_dianteira,quebra sem reposição,falha,63
+G,asa_traseira,custo,caixa,51
+G,asa_traseira,estoque,fabrica,236
+G,asa_traseira,estoque,sem reserva utilizável,315
+G,asa_traseira,quebra sem reposição,falha,92
+G,assoalho,custo,caixa,74
+G,assoalho,estoque,fabrica,247
+G,assoalho,estoque,sem reserva utilizável,326
+G,assoalho,quebra sem reposição,falha,85
+G,cambio,custo,caixa,73
+G,cambio,estoque,entrega2,2
+G,cambio,estoque,entrega7,144
+G,cambio,estoque,fabrica,4
+G,cambio,estoque,sem reserva utilizável,284
+G,cambio,quebra sem reposição,falha,34
+G,chassi,custo,caixa,60
+G,chassi,estoque,fabrica,503
+G,chassi,estoque,sem reserva utilizável,415
+G,chassi,quebra sem reposição,falha,159
+G,cobertura,custo,caixa,12
+G,cobertura,estoque,fabrica,183
+G,cobertura,estoque,sem reserva utilizável,273
+G,cobertura,quebra sem reposição,falha,53
+G,ers,custo,caixa,93
+G,ers,estoque,entrega2,1
+G,ers,estoque,entrega7,167
+G,ers,estoque,fabrica,7
+G,ers,estoque,sem reserva utilizável,255
+G,ers,quebra sem reposição,falha,36
+G,escape,custo,caixa,45
+G,escape,estoque,entrega2,1
+G,escape,estoque,entrega7,333
+G,escape,estoque,fabrica,11
+G,escape,estoque,sem reserva utilizável,306
+G,escape,quebra sem reposição,falha,40
+G,freios,custo,caixa,146
+G,freios,estoque,entrega2,2
+G,freios,estoque,entrega7,421
+G,freios,estoque,fabrica,28
+G,freios,estoque,sem reserva utilizável,208
+G,freios,quebra sem reposição,falha,37
+G,motor,custo,caixa,102
+G,motor,estoque,fabrica,691
+G,motor,estoque,sem reserva utilizável,530
+G,motor,quebra sem reposição,falha,142
+G,radiador,custo,caixa,63
+G,radiador,estoque,entrega2,1
+G,radiador,estoque,entrega7,121
+G,radiador,estoque,fabrica,8
+G,radiador,estoque,sem reserva utilizável,197
+G,radiador,quebra sem reposição,falha,22
+G,sidepods,custo,caixa,21
+G,sidepods,estoque,fabrica,184
+G,sidepods,estoque,sem reserva utilizável,314
+G,sidepods,quebra sem reposição,falha,72
+G,suspensao_dianteira,custo,caixa,40
+G,suspensao_dianteira,estoque,entrega2,1
+G,suspensao_dianteira,estoque,entrega7,198
+G,suspensao_dianteira,estoque,fabrica,10
+G,suspensao_dianteira,estoque,sem reserva utilizável,282
+G,suspensao_dianteira,quebra sem reposição,falha,47
+G,suspensao_traseira,custo,caixa,59
+G,suspensao_traseira,estoque,entrega2,1
+G,suspensao_traseira,estoque,entrega7,188
+G,suspensao_traseira,estoque,fabrica,18
+G,suspensao_traseira,estoque,sem reserva utilizável,275
+G,suspensao_traseira,quebra sem reposição,falha,27
+G,turbo,custo,caixa,76
+G,turbo,estoque,entrega2,1
+G,turbo,estoque,entrega7,227
+G,turbo,estoque,fabrica,9
+G,turbo,estoque,sem reserva utilizável,299
+G,turbo,quebra sem reposição,falha,56
+S,asa_dianteira,custo,caixa,69
+S,asa_dianteira,estoque,fabrica,189
+S,asa_dianteira,estoque,sem reserva utilizável,213
+S,asa_dianteira,quebra sem reposição,falha,56
+S,asa_traseira,custo,caixa,58
+S,asa_traseira,estoque,fabrica,174
+S,asa_traseira,estoque,sem reserva utilizável,200
+S,asa_traseira,quebra sem reposição,falha,62
+S,assoalho,custo,caixa,122
+S,assoalho,estoque,fabrica,176
+S,assoalho,estoque,sem reserva utilizável,211
+S,assoalho,quebra sem reposição,falha,59
+S,cambio,custo,caixa,170
+S,cambio,estoque,entrega2,1
+S,cambio,estoque,entrega7,94
+S,cambio,estoque,fabrica,8
+S,cambio,estoque,sem reserva utilizável,157
+S,cambio,quebra sem reposição,falha,33
+S,chassi,custo,caixa,60
+S,chassi,estoque,fabrica,98
+S,chassi,estoque,sem reserva utilizável,190
+S,chassi,quebra sem reposição,falha,92
+S,cobertura,custo,caixa,122
+S,cobertura,estoque,fabrica,125
+S,cobertura,estoque,sem reserva utilizável,159
+S,cobertura,quebra sem reposição,falha,65
+S,ers,custo,caixa,113
+S,ers,estoque,entrega2,1
+S,ers,estoque,entrega7,99
+S,ers,estoque,fabrica,15
+S,ers,estoque,sem reserva utilizável,192
+S,ers,quebra sem reposição,falha,33
+S,escape,custo,caixa,74
+S,escape,estoque,entrega2,1
+S,escape,estoque,entrega7,190
+S,escape,estoque,fabrica,20
+S,escape,estoque,sem reserva utilizável,244
+S,escape,quebra sem reposição,falha,20
+S,freios,custo,caixa,154
+S,freios,estoque,entrega7,314
+S,freios,estoque,fabrica,11
+S,freios,estoque,sem reserva utilizável,275
+S,freios,quebra sem reposição,falha,34
+S,motor,custo,caixa,189
+S,motor,custo,teto,4
+S,motor,estoque,fabrica,243
+S,motor,estoque,sem reserva utilizável,241
+S,motor,quebra sem reposição,falha,90
+S,radiador,custo,caixa,75
+S,radiador,estoque,entrega2,1
+S,radiador,estoque,entrega7,84
+S,radiador,estoque,fabrica,6
+S,radiador,estoque,sem reserva utilizável,134
+S,radiador,quebra sem reposição,falha,19
+S,sidepods,custo,caixa,79
+S,sidepods,estoque,fabrica,142
+S,sidepods,estoque,sem reserva utilizável,162
+S,sidepods,quebra sem reposição,falha,62
+S,suspensao_dianteira,custo,caixa,134
+S,suspensao_dianteira,estoque,entrega2,1
+S,suspensao_dianteira,estoque,entrega7,105
+S,suspensao_dianteira,estoque,fabrica,10
+S,suspensao_dianteira,estoque,sem reserva utilizável,162
+S,suspensao_dianteira,quebra sem reposição,falha,38
+S,suspensao_traseira,custo,caixa,127
+S,suspensao_traseira,estoque,entrega7,118
+S,suspensao_traseira,estoque,fabrica,11
+S,suspensao_traseira,estoque,sem reserva utilizável,199
+S,suspensao_traseira,quebra sem reposição,falha,36
+S,turbo,custo,caixa,112
+S,turbo,estoque,entrega7,110
+S,turbo,estoque,fabrica,15
+S,turbo,estoque,sem reserva utilizável,227
+S,turbo,quebra sem reposição,falha,36
