@@ -16,7 +16,10 @@ const MUST_BE_ABSENT := ["res://tests/run_tests.gd", "res://tests/fixtures/catal
 		"res://tests/fixtures/catalogs/catalog_cases.gd", "res://tests/unit/test_dev004_t04_strict_json.gd",
 		"res://tools/pck_catalog_check.gd", "res://tools/validate_catalogs.gd", "res://tools/verify_catalog_pck.sh",
 		"res://docs/CATALOGOS.md"]
-const MUST_BE_PRESENT := ["res://persistence/catalogs/catalog_file_reader.gd", "res://core/domain/catalogs/catalog_schema.gd"]
+const MUST_BE_PRESENT := ["res://persistence/catalogs/catalog_file_reader.gd", "res://core/domain/catalogs/catalog_schema.gd",
+		# DEV-009: tabelas de texto e configurações exportadas com o aplicativo.
+		"res://localization/pt_br.gd", "res://localization/en.gd", "res://ui/screens/settings/settings_screen.gd",
+		"res://persistence/preferences/preferences_store.gd", "res://ui/composition/platform_effects.gd"]
 const EXPECTED_VERSION := "1.0.0"
 const EXPECTED_RECORDS := 92
 const EXPECTED_CAP_CENTS := 2500000000

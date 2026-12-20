@@ -193,11 +193,11 @@ func _render() -> void:
 	notice.text = Text.t("home.foundation")
 	body.add_child(notice)
 	body.add_child(_identity_card(o["team"]))
-	body.add_child(_card("home.category", "CategoryCard", [o["category"]["namePtBr"],
+	body.add_child(_card("home.category", "CategoryCard", [Text.catalog_name(o["category"]),
 			Text.t("home.date") % [o["date"]["season"], o["date"]["day"], o["date"]["month"]],
 			Text.t("home.reputation") % o["reputation"]]))
 	var inv: Dictionary = o["investor"]
-	body.add_child(_card("home.investor", "InvestorCard", [inv["namePtBr"], Text.t("home.profile") % inv["profileNamePtBr"],
+	body.add_child(_card("home.investor", "InvestorCard", [Text.catalog_name(inv), Text.t("home.profile") % Text.catalog_name(inv, "profileName"),
 			Text.t("home.capital") % Text.currency(inv["capitalCents"]),
 			Text.t("home.target") % inv["targetConstructorsPosition"]]))
 	var fin: Dictionary = o["finance"]
@@ -207,11 +207,11 @@ func _render() -> void:
 	body.add_child(cash)
 	var fac_lines: Array = []
 	for f: Dictionary in o["facilities"]:
-		fac_lines.append("%s — %s" % [f["namePtBr"], Text.t("home.level") % [f["level"], f["maxLevel"]]])
+		fac_lines.append("%s — %s" % [Text.catalog_name(f), Text.t("home.level") % [f["level"], f["maxLevel"]]])
 	body.add_child(_card("", "FacilitiesCard", fac_lines, Text.t("home.facilities") % fac_lines.size()))
 	var ledger: Array = []
 	for e: Dictionary in fin["ledger"]:
-		ledger.append("%d. %s — %s" % [e["entry"], e["referenceNamePtBr"], Text.currency(e["amountCents"])])
+		ledger.append("%d. %s — %s" % [e["entry"], Text.catalog_name(e, "referenceName"), Text.currency(e["amountCents"])])
 	body.add_child(_card("home.ledger", "LedgerCard", ledger))
 	for key: String in FUTURE_SECTIONS:
 		var c := _card(key, "Future_" + key.get_slice(".", 1), [Text.t("home.unavailable")])
@@ -223,8 +223,8 @@ func _render() -> void:
 
 
 func _identity_card(team: Dictionary) -> UiCard:
-	var c := _card("home.identity", "IdentityCard", [Text.t("home.headquarters") % team["country"]["namePtBr"],
-			Text.t("home.symbol") % team["symbol"]["namePtBr"], Text.t("home.livery") % team["livery"]["namePtBr"],
+	var c := _card("home.identity", "IdentityCard", [Text.t("home.headquarters") % Text.catalog_name(team["country"]),
+			Text.t("home.symbol") % Text.catalog_name(team["symbol"]), Text.t("home.livery") % Text.catalog_name(team["livery"]),
 			Text.t("home.colors") % [team["primaryColor"], team["secondaryColor"]]])
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", Tokens.SPACE_L)

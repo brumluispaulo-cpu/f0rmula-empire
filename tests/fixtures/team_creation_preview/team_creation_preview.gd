@@ -21,6 +21,7 @@ const Screen := preload("res://ui/screens/team_creation/team_creation_screen.gd"
 const Command := preload("res://core/contracts/command.gd")
 const H := preload("res://core/application/career/career_handlers.gd")
 const Flaky := preload("res://tests/fixtures/career/flaky_session.gd")
+const LocalizationSetup := preload("res://ui/composition/localization_setup.gd")
 
 const PREVIEW_CAREER_ID := "career:preview"
 const PREVIEW_SEED := 20261207
@@ -39,6 +40,7 @@ func _ready() -> void:
 	if _args.has("base"):
 		var wh: PackedStringArray = str(_args["base"]).split("x")
 		get_window().content_scale_size = Vector2i(wh[0].to_int(), wh[1].to_int())
+	LocalizationSetup.install(_args.get("lang", "pt_BR"))
 	var profile: int = {"small": Tokens.Profile.SMALL, "large": Tokens.Profile.LARGE}.get(_args.get("profile", ""), Tokens.Profile.NORMAL)
 	ThemeFactory.apply_profile(self, profile)
 	session = Composition.create_new(PREVIEW_CAREER_ID, PREVIEW_SEED).value
