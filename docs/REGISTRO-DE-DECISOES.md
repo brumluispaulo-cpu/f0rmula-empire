@@ -8,7 +8,7 @@ Fonte: [GDD-MESTRE.md](GDD-MESTRE.md), blob ba38cca6ef4fee19eb90e60e6ad4cd64e9b6
 - 032A: Godot 4/GDScript/Compatibility e arquitetura aprovados.
 - 032B: planejamento reduzido, desenvolvimento autorizado mediante consolidação e especificação; cinco grandes versões é agrupamento delegado ao ChatGPT, não votação específica sobre o número cinco.
 - GDD 1.2.0 não é versão do aplicativo. Não há implementação nem testes executados.
-- GDD 1.3.0 (20/12/2026): seção 11 do GDD-CONSOLIDADO incorpora as Rodadas 62–85 do registro contínuo (18–20/12/2026), aprovadas expressamente pelo criador. Sem implementação nem testes executados.
+- GDD 1.3.0 (20/12/2026): revisão do GDD-CONSOLIDADO, distinta das revisões deste registro; seção 11 incorpora as Rodadas 62–85 do registro contínuo (18–20/12/2026), aprovadas expressamente pelo criador, com marcação [D] design e [E] experimental. Histórico numerado preservado. Sem implementação nem testes executados.
 
 ## Resoluções de precedência
 | Tema | Regra vigente / origem |
@@ -33,10 +33,15 @@ Fonte: [GDD-MESTRE.md](GDD-MESTRE.md), blob ba38cca6ef4fee19eb90e60e6ad4cd64e9b6
 | Relatórios | Quatro módulos essenciais, sem nota geral/comparativos (026, 027) |
 | Saves | Manual fora sessões ativas, auto somente pós-corrida, 2 cópias, offline (028, 031A.29) |
 | Teto | Compromissos reservados; caixa separado (031A.01–02) |
-| Fila de fabricação | Permitida, limitada ao número de postos, pagamento no início (GDD 11.1, Fila V1 e Rodada 85); substitui L137 |
-| Transporte | Limite de envio 12 h antes do primeiro treino, sem tempo de viagem (GDD 11.1, Rodada 64); altera 014.14 |
-| Acerto | Onze ajustes 05H.1 rev. 2, sem refrigeração (GDD 11.3, Rodadas 70–72, 80–81); substitui GDD-MESTRE L561 |
-| Compras externas | Lista de peças liberadas, fabricantes, preços e faixas (GDD 11.4, Rodadas 75–79, 82, 84); substitui D90 |
+| Fila de fabricação | Permitida; limite adicional igual à capacidade; sem reserva até o início (GDD 11.1, Fila V1, 85); substitui L137; 018F.19 e "lotes somente capacidade imediata" não vetam a fila |
+| Primeira unidade e cancelamento | Variante experimental 62.1/D137–D140 e cancelamentos 62.3–62.4 (GDD 11.1) |
+| Transporte | Limite de envio 12 h antes do primeiro treino, sem viagem (GDD 11.2, 64); altera 014.14 e L10 |
+| Almoxarifado | Excedente provisório e vaga mantida em transporte (GDD 11.2, 65); resolve 020.29 |
+| Acerto | Onze ajustes 05H.1 rev. 2, sem refrigeração, três setores, pressão no acerto (GDD 11.4, 70–72, 80–81); substitui L561 e cinco ajustes; prevalece sobre 014.08 e 023.12 no acerto |
+| Manutenção na sessão | Fila apenas para ajustes de acerto na sessão; 020.15 segue na garagem (GDD 11.4, 70.2) |
+| Venda de peças | D69 sem deságio por idade; condição comercial mínima histórica (GDD 11.5, 73–74, 79.2); substitui venda de L297/L320 e 029C.23/29 quanto ao valor; XP de estudo de L297 mantido |
+| Compras externas | Lista 75, estimativa até compra ou teste, fabricantes, preços, faixas e reputação (GDD 11.6, 75–79, 82, 84); substitui D90 e "atributos reais visíveis" de 019.32–33; compra imediata de 029C.24 e 021.02 pendente de conciliação |
+| Mapa de substituições | 64→014.14; 68.2→67.3; 72→70.1/71.1/71.2 parcial; 77.2→76.2/D95/D99; 78.3→77.3/D42; 82.4–5→82.2 e D102; 85 complementa Fila V1 (GDD 11.7) |
 | Android | 10 / 4 GB aparelho / APK 250 MB / RAM 600 MB como metas (029F) |
 | Precisão | Decimal salvo dinheiro em unidades mínimas inteiras e quantidades discretas (031B.01, 032A.10) |
 
