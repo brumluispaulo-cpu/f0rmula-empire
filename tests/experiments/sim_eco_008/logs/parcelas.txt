@@ -1,0 +1,7 @@
+dados/0/530001/dividas.csv.zst 17916 OK para 12, 24 e 36 meses
+dados/0/530002/dividas.csv.zst 17643 OK para 12, 24 e 36 meses
+dados/0/530003/dividas.csv.zst 18574 OK para 12, 24 e 36 meses
+dados/0/530004/dividas.csv.zst 18575 OK para 12, 24 e 36 meses
+dados/0/530005/dividas.csv.zst 17798 OK para 12, 24 e 36 meses
+dados/0/530006/dividas.csv.zst 19029 OK para 12, 24 e 36 meses
+dados/0/530007/dividas.csv.zst 18655 OK para 12, 24 e 36 meses

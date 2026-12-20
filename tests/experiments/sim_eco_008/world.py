@@ -34,6 +34,14 @@ def derive(work,level):
     change(src/'model.py',('if wear_forecast(state, u, 1) > 0','if u.ready<=state["days"][0]-.5 and wear_forecast(state, u, 1) > 0'),
            ('left = state["days"][n] - day','left = state["days"][n] - .5 - day'))
     change(src/'simulate.py',
+           ('payment = l[2] if l[1] > 1 else l[0] + interest',
+            '''payment = l[2] if l[1] > 1 else l[0] + interest
+            if payment>l[0]+interest:
+                print("RESIDUO",self.seed,self.year,self.id,day,l,interest,flush=True)
+                self.audit["residuo89"]+=payment-l[0]-interest
+                payment=l[0]+interest'''),
+           ('installment = payment if months > n + 1 else balances[k]',
+            'installment = min(payment,balances[k]) if months > n + 1 else balances[k]'),
            ('self.receive(self.cost((3500000, 8100000, 16000000)[i]), "R_tv")',f'self.receive(self.cost(({3500000*(100+level)//100}, 8100000, 16000000)[i]), "R_tv")'),
            ('self.cost((3500000, 8100000, 16000000)[self.i])',f'self.cost(({3500000*(100+level)//100}, 8100000, 16000000)[self.i])'),
            ('                    value,\n                    m.clip(self.rank',f'                    m.pct(value,{100+level}) if i==0 else value,\n                    m.clip(self.rank'))

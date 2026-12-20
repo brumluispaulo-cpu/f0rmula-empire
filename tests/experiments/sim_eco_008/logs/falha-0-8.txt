@@ -1,0 +1,29 @@
+Traceback (most recent call last):
+  File "/workspace/fem/tests/experiments/sim_eco_008/world.py", line 163, in <module>
+    if __name__=='__main__': run(int(sys.argv[1]),int(sys.argv[2]),len(sys.argv)>3)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/fem/tests/experiments/sim_eco_008/world.py", line 149, in run
+    pair.world(i)
+  File "/workspace/fem/tests/experiments/sim_eco_008/tmpxln88ofu/pair.py", line 95, in world
+    sim.world(i)
+  File "/workspace/fem/tests/experiments/sim_eco_008/tmpxln88ofu/run.py", line 102, in world
+    engine.run(('dados','Completo86',i))
+  File "/workspace/fem/tests/experiments/sim_eco_008/tmpxln88ofu/run17.py", line 36, in run
+    rows=list(world(seed,0,100,obs,'V2','C3'))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/fem/tests/experiments/sim_eco_008/tmpxln88ofu/simulate.py", line 787, in world
+    t.month(mo, market)
+  File "/workspace/fem/tests/experiments/sim_eco_008/tmpxln88ofu/simulate.py", line 570, in month
+    self.settle(day)
+  File "/workspace/fem/tests/experiments/sim_eco_008/tmpxln88ofu/pair.py", line 73, in pay
+    settle(t,day)
+  File "/workspace/fem/tests/experiments/sim_eco_007/finance.py", line 160, in payment
+    assert t.spend(paid,False)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/fem/tests/experiments/sim_eco_007/finance.py", line 91, in charge
+    return spend(t,amount,inside,item)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/fem/tests/experiments/sim_eco_008/tmpxln88ofu/simulate.py", line 139, in spend
+    assert amount >= 0
+           ^^^^^^^^^^^
+AssertionError
