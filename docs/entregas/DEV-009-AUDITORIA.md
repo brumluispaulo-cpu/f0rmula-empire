@@ -1,6 +1,6 @@
 # DEV-009 — Parecer de auditoria técnica
 
-Resultado final: **FAVORÁVEL À INTEGRAÇÃO no escopo DEV-009, mediante autorização expressa do criador** | Auditor final: FEM-CDX (Codex), AUD-DEV-009-R2 | Data: 09/12/2026
+Resultado final: **FAVORÁVEL À INTEGRAÇÃO no escopo DEV-009; autorizado e integrado em 20/12/2026 (merge `2ca301c`)** | Auditor final: FEM-CDX (Codex), AUD-DEV-009-R2 | Data: 09/12/2026
 PR: [#43](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/43) | Branch: `dev/009-settings` | Base: `main` @ `1cff3aa` (`1cff3aa8c739a1915582a625268d15b18a5e3f9a`: DEV-008 em `b0bf6ae` e especificação DEV-009, PR nº 41)
 **Commit auditado (final): `e1eeebf`** (`e1eeebf8c95d69f8b7dbdae32d85c7be6119b350`)
 Parecer final: [PR nº 65](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/65), [`docs/auditorias/AUD-DEV-009-R2.md`](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/blob/780deda1c96b7722db2d3086ab32b8184fae254b/docs/auditorias/AUD-DEV-009-R2.md) (SHA do documento `780deda`)
@@ -40,4 +40,14 @@ Detalhes, testes e mutações do executor: [DEV-009-RELATORIO.md](DEV-009-RELATO
 
 ## Autorização
 
-**Pendente.** O merge do PR nº 43 depende de autorização expressa do criador, com CI aprovado no último commit, merge commit (sem squash ou rebase) e conferência do CI na `main` após a integração.
+**Autorizado pelo criador em 20/12/2026 e integrado.**
+
+| Item | Registro |
+| --- | --- |
+| Autorização | Expressa do criador, 20/12/2026, para o HEAD `bdae0d77d2003b6214c789fe798d8ff81ff56750` com base em `1cff3aa`, ambos conferidos antes do merge |
+| CI no HEAD antes do merge | [50630239023](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/actions/runs/50630239023) (`workflow_dispatch`, 20/12): success, 465/465 testes, 10.132 asserções |
+| Merge | Merge commit (sem squash e sem rebase) [`2ca301c9b35efb929cfdec07093ff7ba5807f7fd`](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/commit/2ca301c9b35efb929cfdec07093ff7ba5807f7fd), pais `1cff3aa` e `bdae0d7` |
+| CI na `main` | [50633017343](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/actions/runs/50633017343) (push em `2ca301c`): success, 465/465 testes, 10.132 asserções, smoke, 92 registros, PCK dos dois presets e controle negativo. Diagnóstico de encerramento com as contagens já registradas (21/11) |
+| Registro no PR | [#issuecomment-7887829918](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/43#issuecomment-7887829918) |
+
+As ressalvas e pendências acima continuam valendo. Não houve APK, e o DEV-010 não foi iniciado.
