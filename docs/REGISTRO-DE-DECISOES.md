@@ -997,7 +997,7 @@ Consultar seção narrativa correspondente no Mestre.
 - 029E.2.34: parâmetros internos ajustáveis durante desenvolvimento; sem controles de dificuldade para jogador.
 
 ### F1000-029F — Validação, competitividade e otimização [APROVADO]
-- 029F.01: Android 10 como versão mínima.
+- 029F.01: Android 10 como versão mínima. **Substituída em 20/12/2026** por Android 13 (API 33), somente paisagem (ver "Decisões expressas posteriores").
 - 029F.02: aparelho com no mínimo 4 GB de RAM.
 - 029F.03: meta de APK de até 250 MB.
 - 029F.04: meta de consumo de RAM do aplicativo de até 600 MB em uso normal.
@@ -1177,3 +1177,14 @@ Consultar seção narrativa correspondente no Mestre.
 
 ## Política de alterações
 Registrar ID, data, solicitação, motivo, regra anterior/nova, dependências, impacto em saves e testes, aprovação expressa do criador quando alterar escopo ou parâmetro aprovado, commit/PR e status. Decisão técnica delegada deve indicar premissas e teste, sem criar regra de produto oculta. Histórico não é apagado.
+
+## Decisões expressas posteriores
+Registradas no documento "FEM — Registro contínuo de decisões e pesquisa" e trazidas para cá por prevalecerem sobre o histórico.
+
+| Data | Tema | Decisão | Substitui |
+| --- | --- | --- | --- |
+| 17/12/2026 | Nome do jogo | Motorsport Empire. Escolha encerrada | Nome de trabalho Fórmula 1000 e nome visual Fórmula Empire, mantidos como referência histórica |
+| 17/12/2026 | Carreiras | Empire Formula é a primeira (Empire Bronze, Silver e Gold) e deve ser concluída e validada antes das demais. Futuras: Empire GT, Endurance, Touring, Rally, Truck e Street Racing, sem ordem, versão ou data | — |
+| 20/12/2026 | Plataforma | Android 13 (API 33) em diante, somente paisagem. Aplicação técnica no DEV-010 (D04-R, PR #53) | 029F.01 (Android 10) e o mínimo de API 29 do TEC-001 |
+
+Não altera: identificador interno do preset (`Android Debug (Gradle, API 29)`, I26 do DEV-010), `config/name` do `project.godot`, pacote ou textos de interface. A troca do nome exibido no aplicativo depende de entrega própria, autorizada pelo criador.
