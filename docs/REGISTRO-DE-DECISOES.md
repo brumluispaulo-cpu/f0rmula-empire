@@ -8,14 +8,14 @@ Fonte: [GDD-MESTRE.md](GDD-MESTRE.md), blob ba38cca6ef4fee19eb90e60e6ad4cd64e9b6
 - 032A: Godot 4/GDScript/Compatibility e arquitetura aprovados.
 - 032B: planejamento reduzido, desenvolvimento autorizado mediante consolidação e especificação; cinco grandes versões é agrupamento delegado ao ChatGPT, não votação específica sobre o número cinco.
 - GDD 1.2.0 não é versão do aplicativo. Não há implementação nem testes executados.
-- GDD 1.3.0 (20/12/2026): revisão do GDD-CONSOLIDADO, distinta das revisões deste registro; seção 11 incorpora as Rodadas 62–85 do registro contínuo (18–20/12/2026), aprovadas expressamente pelo criador, com marcação [D] design e [E] experimental. Histórico numerado preservado. Sem implementação nem testes executados.
+- GDD 1.3.0 (20/12/2026): revisão do GDD-CONSOLIDADO, distinta das revisões deste registro; seção 11 incorpora as Rodadas 62–87 do registro contínuo (18–20/12/2026), aprovadas expressamente pelo criador, com marcação [D] design e [E] experimental. Histórico numerado preservado. Sem implementação nem testes executados.
 
 ## Resoluções de precedência
 | Tema | Regra vigente / origem |
 | --- | --- |
 | Categorias | Novas denominações fictícias (030.02); referências F3000/2000/1000 provisórias |
 | Pistas | 48 permanentes (030.15); não adicionar durante carreira |
-| Setores | Três setores por volta (GDD 11.4, decisão posterior consolidada em AC-M08/71.3); substitui cinco de 014.08, G10, G352–353 e G433; histórico: cinco sem subdivisões (014.08) |
+| Setores | Três setores por volta (GDD 11.4, decisão expressa do criador de 15/12/2026, consolidada em AC-M08/71.3); substitui cinco de 014.08, 021.27, 022.02, 026.06, G10, G352–353 e G433; histórico: cinco sem subdivisões (014.08) |
 | Pista | Sem emborrachamento (023.30), abrasividade uniforme |
 | Lesões | Removidas; sem mortes/colisão grave (024) |
 | Quotas | Emergência acima quota permitida com uma largada no fundo por corrida (018E/F, 024) |
@@ -40,8 +40,8 @@ Fonte: [GDD-MESTRE.md](GDD-MESTRE.md), blob ba38cca6ef4fee19eb90e60e6ad4cd64e9b6
 | Acerto | Onze ajustes 05H.1 rev. 2, sem refrigeração, pressão no acerto (GDD 11.4, 70–72, 80–81); substitui L561, os cinco ajustes e 031B.11; prevalece sobre 023.12 apenas no acerto |
 | Manutenção na sessão | Fila apenas para ajustes de acerto na sessão; 020.15 segue na garagem (GDD 11.4, 70.2) |
 | Venda de peças | D69 sem deságio por idade; condição comercial mínima histórica; valores comercial, técnico e esportivo separados (GDD 11.5, 73–74, 79.2); substitui a venda de L297/L320 e 029C.29 quanto ao valor; XP de estudo de L297 mantido; 019.33 (estoque) vinculado à tela 79.2/COM-09 |
-| Compras externas | Lista 75, estimativa até compra ou teste, fabricantes, preços, faixas e reputação (GDD 11.6, 75–79, 82, 84); substitui D90, "atributos reais visíveis" de 019.32 e o preço de compra a 150% de 029C.23 (por 77.1/82.3); compra imediata inicial de G320/029C.24 frente à entrega de 77.1 pendente de conciliação própria |
-| Mapa de substituições | 64→014.14; 68.2→67.3; 72→70.1/71.1/71.2 parcial; 77.2→frequência de 76.2/D95/D99; 79.1→fixação mensal do erro (D102); 78.3→77.3/D42; 82.5→probabilidade da 82.2; 82.4→margem da D102/79.1; 85 complementa Fila V1; 021.02 (2 × 35 min) → 05H.11/83 (2 × 45 min) (GDD 11.4 e 11.7) |
+| Compras externas | Lista 75, estimativa até compra ou teste, fabricantes, preços, faixas e reputação (GDD 11.6, 75–79, 82, 84, 86–87); substitui D90; projetos iniciais exclusivos pela 86.1; COM-03 arquivada pela 86.2; "atributos reais visíveis" de 019.32 e o preço de compra a 150% de 029C.23 (por 77.1/82.3); compra imediata inicial de G320/029C.24 frente à entrega de 77.1 pendente de conciliação própria |
+| Mapa de substituições | 64→014.14; 68.2→67.3; 72→70.1/71.1/71.2 parcial; 77.2→frequência de 76.2/D95/D99; 79.1→fixação mensal do erro (D102); 78.3→77.3/D42; 82.5→probabilidade da 82.2; 82.4→margem da D102/79.1; 85 complementa Fila V1; 05H.11/83 (2 × 45 min) → 021.02 (2 × 35 min); 86.1 complementa 75.1; 86.2 → 73.4; 87.1 → 84.2 (GDD 11.4 e 11.7) |
 | Android | 10 / 4 GB aparelho / APK 250 MB / RAM 600 MB como metas (029F) |
 | Precisão | Decimal salvo dinheiro em unidades mínimas inteiras e quantidades discretas (031B.01, 032A.10) |
 
