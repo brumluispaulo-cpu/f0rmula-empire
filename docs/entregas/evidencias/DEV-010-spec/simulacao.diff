@@ -1,0 +1,136 @@
+diff --git a/export_presets.cfg b/export_presets.cfg
+index 4317f2d..fc05e52 100644
+--- a/export_presets.cfg
++++ b/export_presets.cfg
+@@ -30,9 +30,9 @@ architectures/arm64-v8a=true
+ architectures/x86=false
+ architectures/x86_64=false
+ version/code=1
+-version/name="0.0.1-dev.1"
+-package/unique_name="dev.formula1000.bootstrap"
+-package/name="Fórmula 1000 DEV"
++version/name="0.1.0"
++package/unique_name="com.formulaempire.manager"
++package/name="Formula Empire Manager"
+ package/signed=true
+ screen/immersive_mode=true
+ screen/support_small=true
+@@ -75,9 +75,9 @@ architectures/arm64-v8a=true
+ architectures/x86=false
+ architectures/x86_64=false
+ version/code=1
+-version/name="0.0.1-dev.1"
+-package/unique_name="dev.formula1000.bootstrap"
+-package/name="Fórmula 1000 DEV"
++version/name="0.1.0"
++package/unique_name="com.formulaempire.manager"
++package/name="Formula Empire Manager"
+ package/signed=true
+ screen/immersive_mode=true
+ screen/support_small=true
+diff --git a/localization/en.gd b/localization/en.gd
+index cab6f69..615c5c4 100644
+--- a/localization/en.gd
++++ b/localization/en.gd
+@@ -5,7 +5,7 @@ extends RefCounted
+ ## the catalogs' own `nameEn` fields, not from here.
+ 
+ const APP := {
+-	"app.name": "Fórmula 1000",
++	"app.name": "Formula Empire Manager",
+ 	"app.not_saved": "This version does not save: progress stays in memory only and is lost when the app closes.",
+ 	"app.retry": "Try again",
+ 	"app.error": "Could not complete",
+@@ -39,7 +39,7 @@ const APP := {
+ 	"menu.quit_confirm": "Quit and lose the career",
+ 
+ 	"credits.title": "Credits",
+-	"credits.project": "Fórmula 1000 — working title of the project.",
++	"credits.project": "Formula Empire Manager",
+ 	"credits.content": "Data catalogs, texts and visual elements in this version were created for the project; there are no third-party fonts, images or sounds beyond those built into the engine.",
+ 	"credits.engine": "Made with Godot Engine %s.",
+ 	"credits.engine_license": "Godot Engine license",
+@@ -156,7 +156,7 @@ const APP := {
+ 	"reason.identity_failed": "Could not generate the identity of the new career. The previous career was kept.",
+ 	"reason.state_unreadable": "The career in memory could not be read. Nothing was changed.",
+ 
+-	"app.brand_note": "Fórmula 1000 is the working title; the commercial identity arrives in a later version.",
++	"app.brand_note": "Formula Empire Manager",
+ 	"fmt.thousands": ",",
+ 	"fmt.decimal": ".",
+ 	"fmt.currency": "US$ %s",
+@@ -266,7 +266,7 @@ const APP := {
+ 
+ const CREATION := {
+ 	"team_creation.title": "Create team",
+-	"team_creation.subtitle": "Fórmula 1000 — new career in Formula 3000",
++	"team_creation.subtitle": "Formula Empire Manager — new career in Formula 3000",
+ 	"team_creation.step.identity": "Identity",
+ 	"team_creation.step.identity_short": "Ident.",
+ 	"team_creation.step.investor": "Investor",
+diff --git a/localization/pt_br.gd b/localization/pt_br.gd
+index 04aba8b..2a3d350 100644
+--- a/localization/pt_br.gd
++++ b/localization/pt_br.gd
+@@ -7,7 +7,7 @@ extends RefCounted
+ ## Nunca contém texto do jogador, IDs, seed ou texto de licença.
+ 
+ const APP := {
+-	"app.name": "Fórmula 1000",
++	"app.name": "Formula Empire Manager",
+ 	"app.not_saved": "Esta versão não salva: o progresso fica só na memória e é perdido ao fechar o aplicativo.",
+ 	"app.retry": "Tentar novamente",
+ 	"app.error": "Não foi possível concluir",
+@@ -41,7 +41,7 @@ const APP := {
+ 	"menu.quit_confirm": "Sair e perder a carreira",
+ 
+ 	"credits.title": "Créditos",
+-	"credits.project": "Fórmula 1000 — nome de trabalho do projeto.",
++	"credits.project": "Formula Empire Manager",
+ 	"credits.content": "Catálogos de dados, textos e elementos visuais desta versão foram criados para o projeto; não há fontes, imagens ou sons de terceiros além dos embutidos no motor.",
+ 	"credits.engine": "Feito com Godot Engine %s.",
+ 	"credits.engine_license": "Licença do Godot Engine",
+@@ -158,7 +158,7 @@ const APP := {
+ 	"reason.identity_failed": "Não foi possível gerar a identidade da nova carreira. A carreira anterior foi mantida.",
+ 	"reason.state_unreadable": "A carreira em memória não pôde ser lida. Nada foi alterado.",
+ 
+-	"app.brand_note": "Fórmula 1000 é o nome de trabalho; a identidade comercial chega em uma versão posterior.",
++	"app.brand_note": "Formula Empire Manager",
+ 	"fmt.thousands": ".",
+ 	"fmt.decimal": ",",
+ 	"fmt.currency": "US$ %s",
+@@ -268,7 +268,7 @@ const APP := {
+ 
+ const CREATION := {
+ 	"team_creation.title": "Criar equipe",
+-	"team_creation.subtitle": "Fórmula 1000 — nova carreira na Fórmula 3000",
++	"team_creation.subtitle": "Formula Empire Manager — nova carreira na Fórmula 3000",
+ 	"team_creation.step.identity": "Identidade",
+ 	"team_creation.step.identity_short": "Ident.",
+ 	"team_creation.step.investor": "Investidor",
+diff --git a/project.godot b/project.godot
+index 88ecb0c..7f9262f 100644
+--- a/project.godot
++++ b/project.godot
+@@ -8,7 +8,7 @@ config_version=5
+ 
+ config/name="Fórmula 1000"
+ config/description="Fórmula 1000 — DEV-001 / Fundação em desenvolvimento"
+-config/version="0.0.1-dev.1"
++config/version="0.1.0"
+ run/main_scene="res://ui/composition/app_root.tscn"
+ config/features=PackedStringArray("4.7", "GL Compatibility")
+ 
+diff --git a/tools/android/android_common.sh b/tools/android/android_common.sh
+index f97ce23..cd66999 100755
+--- a/tools/android/android_common.sh
++++ b/tools/android/android_common.sh
+@@ -53,7 +53,7 @@ F1000_NDK_PACKAGE="ndk;${F1000_NDK}"
+ 
+ # ---------------------------------------------------------------- requisitos do projeto
+ F1000_PRESET_NAME="Android Debug (Gradle, API 29)"
+-F1000_PACKAGE="dev.formula1000.bootstrap"
++F1000_PACKAGE="com.formulaempire.manager"
+ F1000_MIN_SDK="29"
+ F1000_ABI="arm64-v8a"
+ F1000_MAX_APK_BYTES=250000000   # meta de 250 MB do APK de teste

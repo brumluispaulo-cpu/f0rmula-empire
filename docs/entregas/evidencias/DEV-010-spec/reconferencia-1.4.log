@@ -1,0 +1,71 @@
+# Reconferência da §7, revisão 1.4 (20/12/2026): D04-R, Android 13 / API 33
+# Base: main ab49f8c9f71f481f4845195a39f52950fa95a94c
+# Godot 4.7.2-stable oficial (SHA-512 conferido); shellcheck 0.11.0 (shellcheck-py, fora do repositório). Worktrees descartáveis, removidas.
+
+## 1. simulacao-1.3-completa.diff + só min_sdk="33" no preset 0 e F1000_MIN_SDK="33"
+### run_tests.sh
+[tests] FAIL test_dev003_t10_scope::test_preview_isolated_from_runtime
+        - P01: preset API 29 preservado — esperado: "29" (String), obtido: "33" (String)
+[tests] FAIL test_dev004_t10_scope_export::test_export_configuration_includes_catalogs
+        - API 29 preservada — esperado: "29" (String), obtido: "33" (String)
+[tests] FAIL test_t11_scope_regression::test_android_presets_preserved
+        - min SDK 29 (P01 preservada) — esperado: "29" (String), obtido: "33" (String)
+[tests] RESUMO: 78 arquivos, 465 testes, 462 aprovados, 3 falhos, 10132 asserções, 0 erros fora de testes, 0 avisos
+== tools/run_tests.sh: FALHA (testes)
+### test_android_tools.sh
+[android-tests]   FALHOU: preset (gradle_build/min_sdk): relatado
+[android-tests]   FALHOU: min_sdk relatado
+[android-tests]   FALHOU: ABI relatada
+[android-tests]   FALHOU: motivo da instalação
+[android-tests]   FALHOU: fase de instalação
+[android-tests]   FALHOU: código relatado
+[android-tests]   FALHOU: tempo esgotado na instalação
+[android-tests]   FALHOU: SHA no aparelho relatado
+[android-tests]   FALHOU: sha256sum ausente no aparelho: saída 0 com aviso
+[android-tests]   FALHOU: aviso do SHA
+[android-tests]   FALHOU: identidade não comprovada separada da abertura
+[android-tests]   FALHOU: resultado: identidade não comprovada
+[android-tests]   FALHOU: processo ausente
+[android-tests]   FALHOU: erro fatal do app
+[android-tests]   FALHOU: fase de abertura
+[android-tests]   FALHOU: estabilidade relatada
+[android-tests]   FALHOU: início tardio dentro do prazo: saída 0
+[android-tests]   FALHOU: espera positiva
+[android-tests]   FALHOU: processo antigo relatado
+[android-tests]   FALHOU: PID antigo relatado
+[android-tests]   FALHOU: motor relatado
+[android-tests]   FALHOU: logcat relatado
+[android-tests]   FALHOU: abertura não comprovada
+[android-tests]   FALHOU: saída 0
+[android-tests]   FALHOU: ABERTURA OK
+[android-tests]   FALHOU: logcat-app com o motor
+[android-tests]   FALHOU: janela por horário do aparelho
+[android-tests]   FALHOU: app encerrado antes de abrir
+[android-tests]   FALHOU: saída 0
+[android-tests]   FALHOU: Android 10 identificado
+[android-tests]   FALHOU: processo anterior encerrado
+[android-tests]   FALHOU: processo novo
+[android-tests]   FALHOU: estabilidade
+[android-tests]   FALHOU: motor do processo novo
+[android-tests]   FALHOU: SHA do APK instalado
+[android-tests]   FALHOU: resultado registrado
+[android-tests]   FALHOU: identidade comprovada
+[android-tests]   FALHOU: captura
+[android-tests] RESUMO: 35 casos, 348 verificações, 310 aprovadas, 38 falhas
+[android-tests] RESULTADO: FALHA
+
+## 2. simulacao-1.4-api33.diff (acima + asserções de min_sdk, textos e fixtures da D04-R, §7)
+### test_android_tools.sh
+[android-tests] RESUMO: 35 casos, 348 verificações, 348 aprovadas, 0 falhas
+[android-tests] RESULTADO: SUCESSO
+### run_tests.sh
+[tests] RESUMO: 78 arquivos, 465 testes, 465 aprovados, 0 falhos, 10132 asserções, 0 erros fora de testes, 0 avisos
+[catalogs] TOTAL: 9 catálogos, 92 registros
+[pck] controle negativo: falha detectada pelo motivo esperado
+== tools/run_tests.sh: SUCESSO
+
+## 3. Correção editorial N1 (auditoria FEM-CCH, #53): rótulo da linha 838 "Android 10" -> "Android 13" incluído em simulacao-1.4-api33.diff
+### test_android_tools.sh
+[android-tests] RESUMO: 35 casos, 348 verificações, 348 aprovadas, 0 falhas
+[android-tests] RESULTADO: SUCESSO
+### run_tests.sh: não reexecutado, porque o rótulo de um teste de shell não toca nenhum arquivo Godot; a parte Godot do diff é idêntica à da seção 2

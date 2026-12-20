@@ -1,0 +1,9 @@
+# run_tests.sh na cópia simulada (PR nº 43 6d5720e + alterações da §7 sem os testes ajustados), Godot 4.7.2
+== [1/5] importação headless
+== [2/5] smoke DEV-001
+== [3/5] testes (unit + integration)
+[tests] FAIL test_dev007_t02_menu::test_credits_real_and_back_preserves_session
+        - nome de trabalho
+[tests] RESUMO: 78 arquivos, 461 testes, 460 aprovados, 1 falhos, 10044 asserções, 0 erros fora de testes, 0 avisos
+== tools/run_tests.sh: FALHA (testes)
+== logs completos em /tmp/tmp.d8bcSG56bl

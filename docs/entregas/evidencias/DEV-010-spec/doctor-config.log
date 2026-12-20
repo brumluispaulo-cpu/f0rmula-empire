@@ -1,0 +1,16 @@
+[android-doctor] OK       godot: 4.7.2.stable.official.ed1daf0bf (/root/godot/Godot_v4.7.2-stable_linux.x86_64, cópia conferida executada)
+[android-doctor] OK       integridade godot: SHA-256 8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e
+[android-doctor] OK       config platform: Android
+[android-doctor] OK       config gradle_build/use_gradle_build: true
+[android-doctor] OK       config gradle_build/min_sdk: 29
+[android-doctor] OK       config architectures/arm64-v8a: true
+[android-doctor] OK       config architectures/armeabi-v7a: false
+[android-doctor] OK       config architectures/x86: false
+[android-doctor] OK       config architectures/x86_64: false
+[android-doctor] OK       config package/unique_name: com.formulaempire.manager
+[android-doctor] OK       config permissions/internet: false
+[android-doctor] OK       config permissions/access_network_state: false
+[android-doctor] OK       config permissions/access_wifi_state: false
+[android-doctor] OK       config renderer/rendering_method: gl_compatibility
+[android-doctor] OK       config renderer/rendering_method.mobile: gl_compatibility
+[android-doctor] OK       config window/handheld/orientation: 0
