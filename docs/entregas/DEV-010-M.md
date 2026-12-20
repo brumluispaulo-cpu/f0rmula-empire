@@ -1,21 +1,20 @@
 # DEV-010-M — Identidade do aplicativo Motorsport Empire
 
-**Decisões do criador (registro contínuo de 20/12/2026).** A6 define DEV-010-M como complemento da DEV-010. DEV-011 fica reservado à base modular 0.2.0 (#84, auditoria #86). A3 aprova o novo nome interno. Resta decidir apenas o calendário A ou B.
+**Decisões do criador (registro contínuo de 20/12/2026).** A6 define DEV-010-M como complemento da DEV-010. DEV-011 fica reservado à base modular 0.2.0 (#84, auditoria #86). A3 aprova o novo nome interno. O criador também aprovou a opção A em 20/12. Não há decisão de marca pendente.
 
-Proposta de 20/12/2026 · ChatGPT · base main `5a07237f464793c0535b731c84f1fe5bc8a8e52d` · Godot 4.7.2 · Android 13+ em paisagem.
+Especificação de 20/12/2026 · ChatGPT · base main `5a07237f464793c0535b731c84f1fe5bc8a8e52d` · Godot 4.7.2 · Android 13+ em paisagem.
 
-O [GDD consolidado](../GDD-CONSOLIDADO.md) e o registro de decisões (#104) definem **Motorsport Empire**. O criador decide o marco da aplicação. Esta especificação não autoriza programação, compilação, distribuição ou merge.
+O [GDD consolidado](../GDD-CONSOLIDADO.md) e o registro de decisões (#104) definem **Motorsport Empire**. A marca entra antes da F4. Esta especificação não autoriza programação, compilação, distribuição ou merge.
 
 ## 1. Decisão de calendário
 
 A F3 da DEV-010 foi integrada pelo [#110](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/110) em `5a07237`. Resta a F4 (APK), condicionada a C05–C10 e autorização específica do criador com SHA.
 
-| Opção | Resultado e dependências | Custo e risco |
-|---|---|---|
-| A · Antes do APK 0.1.0 (recomendada) | Integrar a marca antes da F4, após decisão do criador. Conciliar #104 com D02, PD-01/02, §3, REQ-13 e verificações de rótulo da [DEV-010](DEV-010.md). | O primeiro APK usa a marca final. Repetir regressão e auditoria. A autorização C09 deve citar o SHA da `main` já com a DEV-010-M integrada. Como nenhum APK foi gerado, manter `version/code=1` (PD-09). |
-| B · Após o APK 0.1.0 | Registrar exceção transitória expressa para PEND-DEV010-01. O APK interno 0.1.0 sai com `Fórmula 1000 DEV` no launcher e `Fórmula 1000` como nome de trabalho nos textos. Aplicar a marca no candidato seguinte. | Exige segunda validação de APK, atualização sobre a instalação anterior e evidências das duas identidades. |
+**Opção A aprovada pelo criador em 20/12/2026.** A DEV-010-M deve ser integrada antes da F4. O primeiro APK 0.1.0 já deve exibir Motorsport Empire. A opção B foi descartada. A F3 preservou o rótulo `Fórmula 1000 DEV` e os textos de trabalho “Fórmula 1000” (PEND-DEV010-01). Eles descrevem o estado atual da base e não são o aceite do APK.
 
-Não distribuir um candidato com marca transitória como identidade final. Não manter duas alterações concorrentes nos mesmos presets e catálogos. Até a escolha, o calendário está pendente.
+1. Para a marca, aplicar #104 e as decisões de 20/12 deste complemento em substituição aos trechos divergentes de D02, PD-01/02, §3, REQ-13 e verificações de rótulo da [DEV-010](DEV-010.md). Preservar os demais requisitos.
+2. Após a implementação autorizada, repetir regressão e auditoria antes da integração. Como ainda não foi gerado APK, manter `version/code=1` (PD-09) nos dois presets.
+3. Para a F4, a autorização C09 do criador deverá citar o SHA da `main` com a DEV-010-M integrada. O SHA deste PR documental não autoriza a compilação. Confirmar C05–C10 sobre o candidato correspondente.
 
 ## 2. Alterações previstas após autorização
 
@@ -52,4 +51,4 @@ As fixtures de pacote em `tools/android/tests/test_android_tools.sh` são de ide
 
 - Executar smoke headless de bootstrap, suíte completa tests/run_tests.gd, testes das ferramentas Android e CI no SHA candidato. Adicionar verificação dos dois presets, quatro chaves nos dois idiomas, créditos, criação de equipe e troca de idioma em execução e após reabrir.
 - Verificar menu e créditos em paisagem sem cortes, duplicação de marca ou texto provisório. Em build especificamente autorizado, validar manifesto, pacote, versão, API mínima 33, ícone, splash, launcher, partida a frio e persistência no dispositivo. Testar instalação limpa e atualização compatível quando houver predecessor.
-- Entregar diff, SHA, resultado de cada suíte, evidências pt-BR/en, estado de arte provisória, relatório de persistência e parecer independente. Falha, perda de dados, mistura de marcas ou ausência de evidência obrigatória impede aceite. Nenhum teste de aplicativo foi executado nesta proposta.
+- Entregar diff, SHA, resultado de cada suíte, evidências pt-BR/en, estado de arte provisória, relatório de persistência e parecer independente. Falha, perda de dados, mistura de marcas ou ausência de evidência obrigatória impede aceite. Nenhum teste de aplicativo foi executado nesta revisão documental.
