@@ -1,0 +1,50 @@
+causa,item,funcao,linha,valor,invade,abaixo,ano
+caixa,contratacoes,resolve,340,3436692,0,1,1
+caixa,externa,prepare,124,107431654,0,9,9
+caixa,externa,rescue,183,212336452,0,10,10
+caixa,externa,service,642,139442424,0,12,12
+caixa,fabricacao,prepare,124,2505202493,0,304,304
+caixa,fabricacao,service,642,798756740,0,77,77
+caixa,logistica,pay,49,364004672,0,99,99
+caixa,pneus,event,378,1016459733,0,207,207
+caixa,vencidos,payment,160,7276636458,0,3549,3549
+outra,contratacoes,resolve,340,2480154,0,0,1
+outra,externa,plan,103,2503937534,0,0,81
+outra,fabricacao,plan,103,33206594,0,0,4
+outra,fabricacao,prepare,124,843078533,5,12,41
+outra,fabricacao,service,642,291480106,0,0,8
+outra,logistica,pay,49,444485966,1,5,22
+outra,marketing,month,598,57650338,0,0,1
+outra,materiais,begin,373,22137730,0,0,1
+outra,materiais,develop,411,605712869,0,0,37
+outra,obras,month,628,327453916,0,0,8
+outra,pneus,event,378,676241148,1,14,44
+outra,projetos,develop,409,1899417205,0,0,37
+outra,projetos,develop,427,159096488,0,0,22
+outra,reparos,service,520,250894271,0,0,45
+outra,testes,test_plan,109,103309406,0,0,12
+outra,vencidos,payment,160,2284149837,4,224,1347
+peça ou carro,abertura,begin,350,140000000,0,0,1
+peça ou carro,contratacoes,resolve,340,973206162,0,17,30
+peça ou carro,externa,plan,103,42860827918,0,0,899
+peça ou carro,externa,prepare,124,7336932440,0,140,142
+peça ou carro,externa,rescue,183,3595239376,0,40,40
+peça ou carro,externa,service,642,6047352178,1,138,143
+peça ou carro,fabricacao,dispatch,42,101000000,0,0,19
+peça ou carro,fabricacao,plan,103,323938846,0,0,26
+peça ou carro,fabricacao,prepare,124,66024099421,43,1901,2314
+peça ou carro,fabricacao,service,642,17943476720,2,457,576
+peça ou carro,logistica,pay,49,17150657514,18,447,613
+peça ou carro,marketing,month,598,1452889133,0,0,11
+peça ou carro,materiais,begin,373,323694235,0,0,15
+peça ou carro,materiais,develop,411,2278329693,0,0,155
+peça ou carro,obras,month,628,4077977092,0,0,74
+peça ou carro,pneus,event,378,31370317470,28,1024,1345
+peça ou carro,projetos,develop,409,10910737398,0,0,155
+peça ou carro,projetos,develop,427,2030468839,0,0,165
+peça ou carro,reparos,service,520,3240260358,0,0,422
+peça ou carro,testes,test_plan,109,995416477,0,0,91
+peça ou carro,vencidos,payment,160,158637248427,46,27486,38831
+piloto,externa,prepare,124,21739933,0,1,1
+piloto,fabricacao,prepare,124,128957649,0,5,5
+piloto,vencidos,payment,160,575941965,0,52,52

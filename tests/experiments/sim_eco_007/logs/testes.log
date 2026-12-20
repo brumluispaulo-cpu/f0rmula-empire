@@ -1,0 +1,12 @@
+test_due_and_interest (__main__.Terms.test_due_and_interest) ... ok
+test_insolvency (__main__.Terms.test_insolvency) ... ok
+test_loan (__main__.Terms.test_loan) ... ok
+test_partial (__main__.Terms.test_partial) ... ok
+test_rollover (__main__.Terms.test_rollover) ... ok
+test_salary (__main__.Terms.test_salary) ... ok
+test_threshold (__main__.Terms.test_threshold) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK

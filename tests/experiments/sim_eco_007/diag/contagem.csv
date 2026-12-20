@@ -1,0 +1,132 @@
+braco,divisao,bloco,causa,detalhe,faltas
+87,B,1,caixa,caixa_logistica,725
+87,B,1,caixa,caixa_pneus,11
+87,B,1,insolvência,caixa_logistica,5
+87,B,1,peça ou carro,interrupcao_sem_reposicao,666
+87,B,1,peça ou carro,sem_carro_apto_com_piloto,27
+87,B,1,piloto,sem_piloto,48
+87,B,2,caixa,caixa_logistica,3698
+87,B,2,caixa,caixa_pneus,144
+87,B,2,insolvência,caixa_logistica,386
+87,B,2,insolvência,caixa_pneus,2
+87,B,2,outra,teto_logistica,26
+87,B,2,outra,teto_pneus,3
+87,B,2,peça ou carro,interrupcao_sem_reposicao,1612
+87,B,2,peça ou carro,sem_carro_apto_com_piloto,359
+87,B,2,piloto,sem_piloto,34
+87,B,3,caixa,caixa_logistica,14143
+87,B,3,caixa,caixa_pneus,348
+87,B,3,insolvência,caixa_logistica,1885
+87,B,3,insolvência,caixa_pneus,27
+87,B,3,outra,teto_logistica,1248
+87,B,3,outra,teto_pneus,222
+87,B,3,peça ou carro,interrupcao_sem_reposicao,1379
+87,B,3,peça ou carro,sem_carro_apto_com_piloto,2272
+87,B,3,piloto,sem_piloto,136
+87,G,1,caixa,caixa_logistica,130
+87,G,1,caixa,caixa_pneus,4
+87,G,1,peça ou carro,interrupcao_sem_reposicao,1543
+87,G,1,piloto,sem_piloto,14
+87,G,2,caixa,caixa_logistica,671
+87,G,2,caixa,caixa_pneus,25
+87,G,2,insolvência,caixa_logistica,11
+87,G,2,insolvência,caixa_pneus,2
+87,G,2,outra,teto_logistica,2
+87,G,2,peça ou carro,interrupcao_sem_reposicao,4370
+87,G,2,peça ou carro,sem_carro_apto_com_piloto,90
+87,G,2,piloto,sem_piloto,2
+87,G,3,caixa,caixa_logistica,6655
+87,G,3,caixa,caixa_pneus,251
+87,G,3,insolvência,caixa_logistica,146
+87,G,3,insolvência,caixa_pneus,7
+87,G,3,outra,teto_logistica,975
+87,G,3,outra,teto_pneus,59
+87,G,3,peça ou carro,interrupcao_sem_reposicao,4298
+87,G,3,peça ou carro,sem_carro_apto_com_piloto,1279
+87,G,3,piloto,sem_piloto,6
+87,S,1,caixa,caixa_logistica,647
+87,S,1,caixa,caixa_pneus,7
+87,S,1,insolvência,caixa_logistica,5
+87,S,1,peça ou carro,interrupcao_sem_reposicao,950
+87,S,1,peça ou carro,sem_carro_apto_com_piloto,10
+87,S,1,piloto,sem_piloto,32
+87,S,2,caixa,caixa_logistica,1812
+87,S,2,caixa,caixa_pneus,48
+87,S,2,insolvência,caixa_logistica,260
+87,S,2,outra,teto_logistica,15
+87,S,2,outra,teto_pneus,2
+87,S,2,peça ou carro,interrupcao_sem_reposicao,2689
+87,S,2,peça ou carro,sem_carro_apto_com_piloto,179
+87,S,2,piloto,sem_piloto,10
+87,S,3,caixa,caixa_logistica,9693
+87,S,3,caixa,caixa_pneus,244
+87,S,3,insolvência,caixa_logistica,767
+87,S,3,insolvência,caixa_pneus,12
+87,S,3,outra,teto_logistica,1299
+87,S,3,outra,teto_pneus,88
+87,S,3,peça ou carro,interrupcao_sem_reposicao,2512
+87,S,3,peça ou carro,sem_carro_apto_com_piloto,1747
+87,S,3,piloto,sem_piloto,37
+88,B,1,caixa,caixa_pneus,640
+88,B,1,insolvência,caixa_pneus,3
+88,B,1,limite de 3 GPs,logistica,313
+88,B,1,peça ou carro,interrupcao_sem_reposicao,690
+88,B,1,peça ou carro,sem_carro_apto_com_piloto,34
+88,B,1,piloto,sem_piloto,50
+88,B,2,caixa,caixa_pneus,2465
+88,B,2,insolvência,caixa_pneus,371
+88,B,2,limite de 3 GPs,logistica,1569
+88,B,2,outra,teto_logistica,15
+88,B,2,outra,teto_pneus,3
+88,B,2,peça ou carro,interrupcao_sem_reposicao,1527
+88,B,2,peça ou carro,sem_carro_apto_com_piloto,380
+88,B,2,piloto,sem_piloto,32
+88,B,3,caixa,caixa_pneus,7338
+88,B,3,insolvência,caixa_pneus,1456
+88,B,3,limite de 3 GPs,logistica,7236
+88,B,3,outra,teto_logistica,1143
+88,B,3,outra,teto_pneus,235
+88,B,3,peça ou carro,interrupcao_sem_reposicao,1463
+88,B,3,peça ou carro,sem_carro_apto_com_piloto,2151
+88,B,3,piloto,sem_piloto,187
+88,G,1,caixa,caixa_pneus,62
+88,G,1,limite de 3 GPs,logistica,21
+88,G,1,peça ou carro,interrupcao_sem_reposicao,1595
+88,G,1,peça ou carro,sem_carro_apto_com_piloto,1
+88,G,1,piloto,sem_piloto,12
+88,G,2,caixa,caixa_pneus,484
+88,G,2,insolvência,caixa_pneus,12
+88,G,2,limite de 3 GPs,logistica,114
+88,G,2,outra,teto_logistica,1
+88,G,2,peça ou carro,interrupcao_sem_reposicao,4121
+88,G,2,peça ou carro,sem_carro_apto_com_piloto,69
+88,G,2,piloto,sem_piloto,4
+88,G,3,caixa,caixa_pneus,4817
+88,G,3,insolvência,caixa_pneus,90
+88,G,3,limite de 3 GPs,logistica,1725
+88,G,3,outra,teto_logistica,1019
+88,G,3,outra,teto_pneus,58
+88,G,3,peça ou carro,interrupcao_sem_reposicao,4160
+88,G,3,peça ou carro,sem_carro_apto_com_piloto,867
+88,G,3,piloto,sem_piloto,3
+88,S,1,caixa,caixa_pneus,408
+88,S,1,limite de 3 GPs,logistica,177
+88,S,1,peça ou carro,interrupcao_sem_reposicao,928
+88,S,1,peça ou carro,sem_carro_apto_com_piloto,5
+88,S,1,piloto,sem_piloto,52
+88,S,2,caixa,caixa_pneus,1339
+88,S,2,insolvência,caixa_pneus,149
+88,S,2,limite de 3 GPs,logistica,452
+88,S,2,outra,teto_logistica,13
+88,S,2,outra,teto_pneus,4
+88,S,2,peça ou carro,interrupcao_sem_reposicao,2676
+88,S,2,peça ou carro,sem_carro_apto_com_piloto,175
+88,S,2,piloto,sem_piloto,24
+88,S,3,caixa,caixa_pneus,6583
+88,S,3,insolvência,caixa_pneus,431
+88,S,3,limite de 3 GPs,logistica,3422
+88,S,3,outra,teto_logistica,1395
+88,S,3,outra,teto_pneus,94
+88,S,3,peça ou carro,interrupcao_sem_reposicao,2459
+88,S,3,peça ou carro,sem_carro_apto_com_piloto,1482
+88,S,3,piloto,sem_piloto,47

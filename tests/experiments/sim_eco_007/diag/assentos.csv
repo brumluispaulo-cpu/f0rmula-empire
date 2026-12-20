@@ -1,0 +1,60 @@
+divisao,carro,componente,subcausa,n
+B,1,asa_traseira,estoque,1
+B,1,motor,estoque,2
+B,2,assoalho,estoque,1
+B,2,chassi,quebra sem reposição,1
+B,2,escape,estoque,1
+B,2,motor,estoque,1
+B,2,motor,quebra sem reposição,1
+G,1,asa_dianteira,estoque,6
+G,1,asa_traseira,estoque,1
+G,1,asa_traseira,quebra sem reposição,1
+G,1,assoalho,estoque,1
+G,1,chassi,estoque,6
+G,1,cobertura,estoque,4
+G,1,ers,estoque,2
+G,1,escape,estoque,1
+G,1,freios,estoque,2
+G,1,motor,estoque,3
+G,1,motor,quebra sem reposição,1
+G,1,radiador,custo,3
+G,1,radiador,estoque,3
+G,1,sidepods,estoque,3
+G,1,suspensao_dianteira,estoque,1
+G,1,suspensao_traseira,estoque,1
+G,1,turbo,estoque,2
+G,2,asa_dianteira,estoque,2
+G,2,asa_dianteira,quebra sem reposição,1
+G,2,assoalho,estoque,1
+G,2,chassi,estoque,4
+G,2,cobertura,estoque,1
+G,2,ers,estoque,1
+G,2,freios,estoque,1
+G,2,motor,estoque,3
+G,2,motor,quebra sem reposição,1
+G,2,suspensao_dianteira,estoque,1
+G,2,suspensao_traseira,estoque,1
+G,2,turbo,estoque,1
+S,1,asa_dianteira,estoque,2
+S,1,asa_traseira,estoque,5
+S,1,assoalho,custo,7
+S,1,assoalho,estoque,2
+S,1,chassi,estoque,3
+S,1,ers,estoque,1
+S,1,escape,estoque,1
+S,1,freios,estoque,2
+S,1,motor,custo,3
+S,1,motor,estoque,1
+S,1,motor,quebra sem reposição,1
+S,1,sidepods,estoque,4
+S,1,sidepods,quebra sem reposição,2
+S,1,suspensao_dianteira,estoque,1
+S,1,suspensao_traseira,estoque,1
+S,1,turbo,estoque,2
+S,2,asa_dianteira,estoque,1
+S,2,cambio,estoque,1
+S,2,chassi,estoque,2
+S,2,ers,estoque,1
+S,2,motor,estoque,1
+S,2,suspensao_dianteira,estoque,1
+S,2,suspensao_traseira,estoque,1
