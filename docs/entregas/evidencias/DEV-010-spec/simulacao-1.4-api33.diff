@@ -219,7 +219,7 @@ index 744b30b..d0b1c2f 100755
  	bad "api" "\"$SDK\" (o APK exige API ≥ $F1000_MIN_SDK)"; finish
  fi
 diff --git a/tools/android/tests/test_android_tools.sh b/tools/android/tests/test_android_tools.sh
-index 66d1941..3c5f8b6 100755
+index 66d1941..ad04ab9 100755
 --- a/tools/android/tests/test_android_tools.sh
 +++ b/tools/android/tests/test_android_tools.sh
 @@ -266,10 +266,10 @@ while IFS='|' read -r old new item; do
@@ -292,7 +292,8 @@ index 66d1941..3c5f8b6 100755
  check "evidência sem serial" test -z "$(grep -rl SER1 "$DEVOUT/evidencia")"
  check "serial só em privado/" has "$DEVOUT/privado/serial.txt" "SER1"
  
- begin "device: abertura simulada bem-sucedida em Android 10, processo anterior encerrado (C03)"
+-begin "device: abertura simulada bem-sucedida em Android 10, processo anterior encerrado (C03)"
++begin "device: abertura simulada bem-sucedida em Android 13, processo anterior encerrado (C03)"
  devrun prerun
  check "saída 0" eq "$RC" 0
 -check "Android 10 identificado" has "$TMP/o" "Android 10: mínimo aprovado"

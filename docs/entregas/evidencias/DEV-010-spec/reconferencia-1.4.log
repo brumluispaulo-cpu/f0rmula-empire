@@ -63,3 +63,9 @@
 [catalogs] TOTAL: 9 catálogos, 92 registros
 [pck] controle negativo: falha detectada pelo motivo esperado
 == tools/run_tests.sh: SUCESSO
+
+## 3. Correção editorial N1 (auditoria FEM-CCH, #53): rótulo da linha 838 "Android 10" -> "Android 13" incluído em simulacao-1.4-api33.diff
+### test_android_tools.sh
+[android-tests] RESUMO: 35 casos, 348 verificações, 348 aprovadas, 0 falhas
+[android-tests] RESULTADO: SUCESSO
+### run_tests.sh: não reexecutado, porque o rótulo de um teste de shell não toca nenhum arquivo Godot; a parte Godot do diff é idêntica à da seção 2
