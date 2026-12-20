@@ -37,7 +37,7 @@ func test_android_presets_preserved(t) -> void:
 	t.eq(cfg.load("res://export_presets.cfg"), OK, "presets carregam")
 	t.eq(cfg.get_value("preset.0", "name"), "Android Debug (Gradle, API 29)", "preset de referência")
 	t.eq(cfg.get_value("preset.0.options", "gradle_build/use_gradle_build"), true, "Gradle ativo")
-	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "29", "min SDK 29 (P01 preservada)")
+	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "33", "min SDK 33 (D04-R, decisão de 20/12/2026)")
 	t.eq(cfg.get_value("preset.1", "name"), "Android Debug (template, teste rapido)", "preset interno")
 	for section in ["preset.0.options", "preset.1.options"]:
 		t.eq(cfg.get_value(section, "architectures/arm64-v8a"), true, "%s arm64" % section)

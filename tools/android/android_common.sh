@@ -53,8 +53,8 @@ F1000_NDK_PACKAGE="ndk;${F1000_NDK}"
 
 # ---------------------------------------------------------------- requisitos do projeto
 F1000_PRESET_NAME="Android Debug (Gradle, API 29)"
-F1000_PACKAGE="dev.formula1000.bootstrap"
-F1000_MIN_SDK="29"
+F1000_PACKAGE="com.formulaempire.manager"
+F1000_MIN_SDK="33"
 F1000_ABI="arm64-v8a"
 F1000_MAX_APK_BYTES=250000000   # meta de 250 MB do APK de teste
 F1000_CATALOG_FILES=(manifest.json categories.json countries.json investor_profiles.json investors.json
@@ -128,7 +128,7 @@ f1000_check_preset() {
 	opt="$sec.options"
 	f1000_expect "$tag" "$file" "$sec" platform "Android" "plataforma" || bad=1
 	f1000_expect "$tag" "$file" "$opt" gradle_build/use_gradle_build "true" "exportação Gradle" || bad=1
-	f1000_expect "$tag" "$file" "$opt" gradle_build/min_sdk "$F1000_MIN_SDK" "API mínima 29 (não reduzir)" || bad=1
+	f1000_expect "$tag" "$file" "$opt" gradle_build/min_sdk "$F1000_MIN_SDK" "API mínima 33 (não reduzir)" || bad=1
 	f1000_expect "$tag" "$file" "$opt" architectures/arm64-v8a "true" "arm64-v8a" || bad=1
 	local a
 	for a in armeabi-v7a x86 x86_64; do
