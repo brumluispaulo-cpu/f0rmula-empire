@@ -1,0 +1,12 @@
+test_capacity_and_no_reservation (__main__.Rules.test_capacity_and_no_reservation) ... ok
+test_market (__main__.Rules.test_market) ... ok
+test_mass (__main__.Rules.test_mass) ... ok
+test_reputation (__main__.Rules.test_reputation) ... ok
+test_resale_floor (__main__.Rules.test_resale_floor) ... ok
+test_seat (__main__.Rules.test_seat) ... ok
+test_transport (__main__.Rules.test_transport) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.007s
+
+OK
