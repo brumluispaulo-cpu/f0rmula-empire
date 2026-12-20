@@ -1007,7 +1007,7 @@ Consultar seção narrativa correspondente no Mestre.
 - 029E.2.34: parâmetros internos ajustáveis durante desenvolvimento; sem controles de dificuldade para jogador.
 
 ### F1000-029F — Validação, competitividade e otimização [APROVADO]
-- 029F.01: Android 10 como versão mínima.
+- 029F.01: Android 10 como versão mínima. **Substituída em 20/12/2026** por Android 13 (API 33), somente paisagem (ver "Decisões expressas posteriores").
 - 029F.02: aparelho com no mínimo 4 GB de RAM.
 - 029F.03: meta de APK de até 250 MB.
 - 029F.04: meta de consumo de RAM do aplicativo de até 600 MB em uso normal.
@@ -1035,7 +1035,7 @@ Consultar seção narrativa correspondente no Mestre.
 - 029F.26: aprovação dos testes obrigatórios antes da liberação de cada versão.
 
 ### F1000-030 — Identidade autoral e universo fictício [APROVADO]
-- 030.01: manter Fórmula 1000 como nome do projeto, sujeito a verificação antes de publicação.
+- 030.01: manter Fórmula 1000 como nome do projeto, sujeito a verificação antes de publicação. **Substituída em 17/12/2026** por Motorsport Empire (ver "Decisões expressas posteriores").
 - 030.02: criar novas denominações fictícias para as três categorias. Até definição do catálogo, F3000/F2000/F1000 permanecem identificadores provisórios e referências das regras já aprovadas; não alterar hierarquia, valores ou tecnologias.
 - 030.03: utilizar nomes de equipes semelhantes aos de equipes reais, como inspiração; preservar caráter fictício e diferenciação suficiente, sujeito à verificação de propriedade intelectual.
 - 030.04: delegar ao ChatGPT a criação do catálogo completo de nomes fictícios.
@@ -1187,3 +1187,14 @@ Consultar seção narrativa correspondente no Mestre.
 
 ## Política de alterações
 Registrar ID, data, solicitação, motivo, regra anterior/nova, dependências, impacto em saves e testes, aprovação expressa do criador quando alterar escopo ou parâmetro aprovado, commit/PR e status. Decisão técnica delegada deve indicar premissas e teste, sem criar regra de produto oculta. Histórico não é apagado.
+
+## Decisões expressas posteriores
+Registradas no documento "FEM — Registro contínuo de decisões e pesquisa" e trazidas para cá por prevalecerem sobre o histórico.
+
+| Data | Tema | Decisão | Substitui |
+| --- | --- | --- | --- |
+| 17/12/2026 | Nome do jogo | Motorsport Empire. Escolha encerrada | Nome de trabalho Fórmula 1000 e nome visual Fórmula Empire, mantidos como referência histórica |
+| 17/12/2026 | Carreiras | Empire Formula é a primeira (Empire Bronze, Silver e Gold) e deve ser concluída e validada antes das demais. Futuras: Empire GT, Empire Endurance, Empire Touring, Empire Rally, Empire Truck e Empire Street Racing, sem ordem, versão ou data | — |
+| 20/12/2026 | Plataforma | Android 13 (API 33) em diante, somente paisagem. Aplicação técnica no DEV-010 (D04-R, integrada na `main` em `9667a66`) | 029F.01 (Android 10) e o mínimo de API 29 do TEC-001 |
+
+Não altera: identificador interno do preset (`Android Debug (Gradle, API 29)`, I26 do DEV-010), `config/name` do `project.godot`, pacote ou textos de interface. A troca do nome exibido no aplicativo depende de entrega própria, autorizada pelo criador.
