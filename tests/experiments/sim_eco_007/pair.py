@@ -48,6 +48,8 @@ class Audit(sim.Audit):
             sub=component=block=''
             if t.block88:
                 cause,detail='limite de 3 GPs','logistica'
+            elif getattr(t,'cap88',False):
+                cause,detail='outra','teto_logistica'
             elif code==2:
                 cars=[c for i,c in enumerate(t.cars[:self.drivers]) if self.seats[i]==n]
                 sub,component,block=part(t,cars,n)
@@ -98,6 +100,9 @@ def world(i):
                 assert f.read_bytes()==(folder/f.name).read_bytes(),f.name
             folder=sim.ROOT/'trace'
             folder.mkdir()
+        if arm=='88':
+            assert len(finance.ledger)==100800
+            pd.DataFrame(finance.ledger,columns='ano equipe divisao gp custo negativo juros faturas distancia bloqueado viajou teto pico_intervalo'.split()).to_csv(folder/'logistica.csv.zst',index=False)
         trace=pd.DataFrame(events,columns='ano equipe divisao gp sessao causa detalhe subcausa componente bloqueio'.split())
         trace.to_csv(folder/'faltas.csv.zst',index=False)
         pd.DataFrame([(y,t,interest_paid[y,t]) for y in range(1,101) for t in range(42)],
