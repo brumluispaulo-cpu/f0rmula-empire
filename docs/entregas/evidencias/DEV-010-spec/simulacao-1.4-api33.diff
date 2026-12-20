@@ -1,0 +1,318 @@
+diff --git a/export_presets.cfg b/export_presets.cfg
+index 4317f2d..16f280d 100644
+--- a/export_presets.cfg
++++ b/export_presets.cfg
+@@ -23,16 +23,16 @@ script_export_mode=2
+ custom_template/debug=""
+ custom_template/release=""
+ gradle_build/use_gradle_build=true
+-gradle_build/min_sdk="29"
++gradle_build/min_sdk="33"
+ gradle_build/target_sdk=""
+ architectures/armeabi-v7a=false
+ architectures/arm64-v8a=true
+ architectures/x86=false
+ architectures/x86_64=false
+ version/code=1
+-version/name="0.0.1-dev.1"
+-package/unique_name="dev.formula1000.bootstrap"
+-package/name="Fórmula 1000 DEV"
++version/name="0.1.0"
++package/unique_name="com.formulaempire.manager"
++package/name="Formula Empire Manager"
+ package/signed=true
+ screen/immersive_mode=true
+ screen/support_small=true
+@@ -75,9 +75,9 @@ architectures/arm64-v8a=true
+ architectures/x86=false
+ architectures/x86_64=false
+ version/code=1
+-version/name="0.0.1-dev.1"
+-package/unique_name="dev.formula1000.bootstrap"
+-package/name="Fórmula 1000 DEV"
++version/name="0.1.0"
++package/unique_name="com.formulaempire.manager"
++package/name="Formula Empire Manager"
+ package/signed=true
+ screen/immersive_mode=true
+ screen/support_small=true
+diff --git a/localization/en.gd b/localization/en.gd
+index 70ce413..282b1a3 100644
+--- a/localization/en.gd
++++ b/localization/en.gd
+@@ -5,7 +5,7 @@ extends RefCounted
+ ## the catalogs' own `nameEn` fields, not from here.
+ 
+ const APP := {
+-	"app.name": "Fórmula 1000",
++	"app.name": "Formula Empire Manager",
+ 	"app.not_saved": "This version does not save: progress stays in memory only and is lost when the app closes.",
+ 	"app.retry": "Try again",
+ 	"app.error": "Could not complete",
+@@ -39,7 +39,7 @@ const APP := {
+ 	"menu.quit_confirm": "Quit and lose the career",
+ 
+ 	"credits.title": "Credits",
+-	"credits.project": "Fórmula 1000 — working title of the project.",
++	"credits.project": "Formula Empire Manager",
+ 	"credits.content": "Data catalogs, texts and visual elements in this version were created for the project; there are no third-party fonts, images or sounds beyond those built into the engine.",
+ 	"credits.engine": "Made with Godot Engine %s.",
+ 	"credits.engine_license": "Godot Engine license",
+@@ -156,7 +156,7 @@ const APP := {
+ 	"reason.identity_failed": "Could not generate the identity of the new career. The previous career was kept.",
+ 	"reason.state_unreadable": "The career in memory could not be read. Nothing was changed.",
+ 
+-	"app.brand_note": "Fórmula 1000 is the working title; the commercial identity arrives in a later version.",
++	"app.brand_note": "Formula Empire Manager",
+ 	"fmt.thousands": ",",
+ 	"fmt.decimal": ".",
+ 	"fmt.currency": "US$ %s",
+@@ -273,7 +273,7 @@ const APP := {
+ 
+ const CREATION := {
+ 	"team_creation.title": "Create team",
+-	"team_creation.subtitle": "Fórmula 1000 — new career in Formula 3000",
++	"team_creation.subtitle": "Formula Empire Manager — new career in Formula 3000",
+ 	"team_creation.step.identity": "Identity",
+ 	"team_creation.step.identity_short": "Ident.",
+ 	"team_creation.step.investor": "Investor",
+diff --git a/localization/pt_br.gd b/localization/pt_br.gd
+index bab139a..2140ea0 100644
+--- a/localization/pt_br.gd
++++ b/localization/pt_br.gd
+@@ -7,7 +7,7 @@ extends RefCounted
+ ## Nunca contém texto do jogador, IDs, seed ou texto de licença.
+ 
+ const APP := {
+-	"app.name": "Fórmula 1000",
++	"app.name": "Formula Empire Manager",
+ 	"app.not_saved": "Esta versão não salva: o progresso fica só na memória e é perdido ao fechar o aplicativo.",
+ 	"app.retry": "Tentar novamente",
+ 	"app.error": "Não foi possível concluir",
+@@ -41,7 +41,7 @@ const APP := {
+ 	"menu.quit_confirm": "Sair e perder a carreira",
+ 
+ 	"credits.title": "Créditos",
+-	"credits.project": "Fórmula 1000 — nome de trabalho do projeto.",
++	"credits.project": "Formula Empire Manager",
+ 	"credits.content": "Catálogos de dados, textos e elementos visuais desta versão foram criados para o projeto; não há fontes, imagens ou sons de terceiros além dos embutidos no motor.",
+ 	"credits.engine": "Feito com Godot Engine %s.",
+ 	"credits.engine_license": "Licença do Godot Engine",
+@@ -158,7 +158,7 @@ const APP := {
+ 	"reason.identity_failed": "Não foi possível gerar a identidade da nova carreira. A carreira anterior foi mantida.",
+ 	"reason.state_unreadable": "A carreira em memória não pôde ser lida. Nada foi alterado.",
+ 
+-	"app.brand_note": "Fórmula 1000 é o nome de trabalho; a identidade comercial chega em uma versão posterior.",
++	"app.brand_note": "Formula Empire Manager",
+ 	"fmt.thousands": ".",
+ 	"fmt.decimal": ",",
+ 	"fmt.currency": "US$ %s",
+@@ -275,7 +275,7 @@ const APP := {
+ 
+ const CREATION := {
+ 	"team_creation.title": "Criar equipe",
+-	"team_creation.subtitle": "Fórmula 1000 — nova carreira na Fórmula 3000",
++	"team_creation.subtitle": "Formula Empire Manager — nova carreira na Fórmula 3000",
+ 	"team_creation.step.identity": "Identidade",
+ 	"team_creation.step.identity_short": "Ident.",
+ 	"team_creation.step.investor": "Investidor",
+diff --git a/project.godot b/project.godot
+index 88ecb0c..7f9262f 100644
+--- a/project.godot
++++ b/project.godot
+@@ -8,7 +8,7 @@ config_version=5
+ 
+ config/name="Fórmula 1000"
+ config/description="Fórmula 1000 — DEV-001 / Fundação em desenvolvimento"
+-config/version="0.0.1-dev.1"
++config/version="0.1.0"
+ run/main_scene="res://ui/composition/app_root.tscn"
+ config/features=PackedStringArray("4.7", "GL Compatibility")
+ 
+diff --git a/tests/integration/test_dev003_t10_scope.gd b/tests/integration/test_dev003_t10_scope.gd
+index f26e7b7..e3978ac 100644
+--- a/tests/integration/test_dev003_t10_scope.gd
++++ b/tests/integration/test_dev003_t10_scope.gd
+@@ -122,7 +122,7 @@ func test_preview_isolated_from_runtime(t) -> void:
+ 	cfg.load("res://export_presets.cfg")
+ 	for section in ["preset.0", "preset.1"]:
+ 		t.is_true(str(cfg.get_value(section, "exclude_filter")).contains("tests/*"), "%s exclui tests/* (vitrine fora do APK)" % section)
+-	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "29", "P01: preset API 29 preservado")
++	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "33", "preset API 33 (decisão de 20/12/2026)")
+ 	var boot := FileAccess.get_file_as_string("res://ui/boot/boot.gd")
+ 	t.is_false(boot.contains("theme") or boot.contains("preview"), "cena de abertura DEV-001 não alterada para o DEV-003")
+ 
+diff --git a/tests/integration/test_dev004_t10_scope_export.gd b/tests/integration/test_dev004_t10_scope_export.gd
+index 038ec15..6d41688 100644
+--- a/tests/integration/test_dev004_t10_scope_export.gd
++++ b/tests/integration/test_dev004_t10_scope_export.gd
+@@ -73,7 +73,7 @@ func test_export_configuration_includes_catalogs(t) -> void:
+ 		var excludes := (cfg.get_value(section, "exclude_filter") as String).split(",")
+ 		for e in excludes:
+ 			t.is_false(e.strip_edges().begins_with("data"), "%s não exclui data/" % section)
+-	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "29", "API 29 preservada")
++	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "33", "API 33 (decisão de 20/12/2026)")
+ 
+ 
+ func test_scope_boundaries(t) -> void:
+diff --git a/tests/integration/test_dev007_t02_menu.gd b/tests/integration/test_dev007_t02_menu.gd
+index 295f81f..c4027cb 100644
+--- a/tests/integration/test_dev007_t02_menu.gd
++++ b/tests/integration/test_dev007_t02_menu.gd
+@@ -112,7 +112,7 @@ func test_credits_real_and_back_preserves_session(t) -> void:
+ 	t.is_true(text_all.contains("Godot Engine %d.%d.%d" % [v["major"], v["minor"], v["patch"]]), "versão real do motor")
+ 	t.is_true(text_all.contains(Engine.get_license_text().get_slice("\n", 0)), "licença real do motor")
+ 	t.eq(c.third_party_count, Engine.get_copyright_info().size(), "todos os componentes de terceiros do motor")
+-	t.is_true(text_all.contains("nome de trabalho"), "nome de trabalho")
++	t.is_true(text_all.contains("Formula Empire Manager"), "Formula Empire Manager")
+ 	for invented in ["Patrocín", "Produtor", "Diretor", "http"]:
+ 		t.is_false(text_all.contains(invented), "nada inventado (%s)" % invented)
+ 	c.back_button.activated.emit()
+diff --git a/tests/integration/test_t11_scope_regression.gd b/tests/integration/test_t11_scope_regression.gd
+index e5ab8c8..21e3460 100644
+--- a/tests/integration/test_t11_scope_regression.gd
++++ b/tests/integration/test_t11_scope_regression.gd
+@@ -37,7 +37,7 @@ func test_android_presets_preserved(t) -> void:
+ 	t.eq(cfg.load("res://export_presets.cfg"), OK, "presets carregam")
+ 	t.eq(cfg.get_value("preset.0", "name"), "Android Debug (Gradle, API 29)", "preset de referência")
+ 	t.eq(cfg.get_value("preset.0.options", "gradle_build/use_gradle_build"), true, "Gradle ativo")
+-	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "29", "min SDK 29 (P01 preservada)")
++	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "33", "min SDK 33 (decisão de 20/12/2026)")
+ 	t.eq(cfg.get_value("preset.1", "name"), "Android Debug (template, teste rapido)", "preset interno")
+ 	for section in ["preset.0.options", "preset.1.options"]:
+ 		t.eq(cfg.get_value(section, "architectures/arm64-v8a"), true, "%s arm64" % section)
+diff --git a/tools/android/android_common.sh b/tools/android/android_common.sh
+index f97ce23..45a9cb5 100755
+--- a/tools/android/android_common.sh
++++ b/tools/android/android_common.sh
+@@ -53,8 +53,8 @@ F1000_NDK_PACKAGE="ndk;${F1000_NDK}"
+ 
+ # ---------------------------------------------------------------- requisitos do projeto
+ F1000_PRESET_NAME="Android Debug (Gradle, API 29)"
+-F1000_PACKAGE="dev.formula1000.bootstrap"
+-F1000_MIN_SDK="29"
++F1000_PACKAGE="com.formulaempire.manager"
++F1000_MIN_SDK="33"
+ F1000_ABI="arm64-v8a"
+ F1000_MAX_APK_BYTES=250000000   # meta de 250 MB do APK de teste
+ F1000_CATALOG_FILES=(manifest.json categories.json countries.json investor_profiles.json investors.json
+@@ -128,7 +128,7 @@ f1000_check_preset() {
+ 	opt="$sec.options"
+ 	f1000_expect "$tag" "$file" "$sec" platform "Android" "plataforma" || bad=1
+ 	f1000_expect "$tag" "$file" "$opt" gradle_build/use_gradle_build "true" "exportação Gradle" || bad=1
+-	f1000_expect "$tag" "$file" "$opt" gradle_build/min_sdk "$F1000_MIN_SDK" "API mínima 29 (não reduzir)" || bad=1
++	f1000_expect "$tag" "$file" "$opt" gradle_build/min_sdk "$F1000_MIN_SDK" "API mínima 33 (não reduzir)" || bad=1
+ 	f1000_expect "$tag" "$file" "$opt" architectures/arm64-v8a "true" "arm64-v8a" || bad=1
+ 	local a
+ 	for a in armeabi-v7a x86 x86_64; do
+diff --git a/tools/android/device_smoke_test.sh b/tools/android/device_smoke_test.sh
+index 744b30b..d0b1c2f 100755
+--- a/tools/android/device_smoke_test.sh
++++ b/tools/android/device_smoke_test.sh
+@@ -128,7 +128,7 @@ ABIS="$(prop ro.product.cpu.abilist)" || stop "o aparelho não respondeu a getpr
+ printf 'serial=%s\n' "$SERIAL" >"$PV/serial.txt"
+ sed "s/^/[$TAG] aparelho: /" "$EV/aparelho.txt"
+ if [ -n "$SDK" ] && [ "$SDK" -ge "$F1000_MIN_SDK" ] 2>/dev/null; then
+-	ok "api" "$SDK$([ "$SDK" = "$F1000_MIN_SDK" ] && echo ' (Android 10: mínimo aprovado, DEV-001-P06)')"
++	ok "api" "$SDK$([ "$SDK" = "$F1000_MIN_SDK" ] && echo ' (Android 13: mínimo aprovado, decisão de 20/12/2026)')"
+ else
+ 	bad "api" "\"$SDK\" (o APK exige API ≥ $F1000_MIN_SDK)"; finish
+ fi
+diff --git a/tools/android/tests/test_android_tools.sh b/tools/android/tests/test_android_tools.sh
+index 66d1941..3c5f8b6 100755
+--- a/tools/android/tests/test_android_tools.sh
++++ b/tools/android/tests/test_android_tools.sh
+@@ -266,10 +266,10 @@ while IFS='|' read -r old new item; do
+ 	check "preset ($item): saída 1" eq "$RC" 1
+ 	check "preset ($item): relatado" has "$TMP/o" "FALTA    config $item"
+ done <<'EOF'
+-gradle_build/min_sdk="29"|gradle_build/min_sdk="24"|gradle_build/min_sdk
++gradle_build/min_sdk="33"|gradle_build/min_sdk="24"|gradle_build/min_sdk
+ gradle_build/use_gradle_build=true|gradle_build/use_gradle_build=false|gradle_build/use_gradle_build
+ architectures/x86_64=false|architectures/x86_64=true|architectures/x86_64
+-package/unique_name="dev.formula1000.bootstrap"|package/unique_name="com.example.outro"|package/unique_name
++package/unique_name="com.formulaempire.manager"|package/unique_name="com.example.outro"|package/unique_name
+ permissions/internet=false|permissions/internet=true|permissions/internet
+ EOF
+ mutate "$P" "$TMP/presets.cfg" 'name="Android Debug (Gradle, API 29)"' 'name="Android Release"'
+@@ -512,7 +512,7 @@ T_SDK="$TMP/nao/sdk" run "$TMP/o" "$RB" --no-network-check --out "$OUTS/semsdk"
+ failcase 3 semsdk
+ check "mensagem" has "$TMP/o" "ambiente incompleto"
+ check "Godot não exportou" hasnt "$FAKE/calls.log" "--export-debug"
+-mutate "$REPO/export_presets.cfg" "$TMP/presets.cfg" 'gradle_build/min_sdk="29"' 'gradle_build/min_sdk="24"'
++mutate "$REPO/export_presets.cfg" "$TMP/presets.cfg" 'gradle_build/min_sdk="33"' 'gradle_build/min_sdk="24"'
+ T_PRESETS="$TMP/presets.cfg" run "$TMP/o" "$RB" --no-network-check --out "$OUTS/preset"
+ failcase 3 preset
+ check "min_sdk relatado" has "$TMP/o" "FALTA    config gradle_build/min_sdk"
+@@ -653,9 +653,9 @@ L="12-07 10:00:01.000"
+ case "$*" in
+ 	"shell getprop "*) [ "$m" = noshell ] && { echo "error: device offline" >&2; exit 1; }
+ 		case "$*" in
+-			*ro.build.version.sdk) [ "$m" = api28 ] && echo 28 || echo 29 ;;
++			*ro.build.version.sdk) [ "$m" = api28 ] && echo 28 || echo 33 ;;
+ 			*ro.product.cpu.abilist) [ "$m" = noarm ] && echo x86_64,x86 || echo arm64-v8a,armeabi-v7a,armeabi ;;
+-			*ro.build.version.release) echo 10 ;;
++			*ro.build.version.release) echo 13 ;;
+ 			*) echo "simulado" ;;
+ 		esac ;;
+ 	"install -r "*) case "$m" in
+@@ -691,7 +691,7 @@ case "$*" in
+ 			garbage) echo "isto não é logcat"; exit 0 ;;
+ 		esac
+ 		echo "--------- beginning of main"
+-		echo "12-07 10:00:00.500   800   810 I ActivityManager: Start proc 4321:dev.formula1000.bootstrap/u0a90 for activity"
++		echo "12-07 10:00:00.500   800   810 I ActivityManager: Start proc 4321:com.formulaempire.manager/u0a90 for activity"
+ 		if [ "$m" = oldengine ]; then echo "$L  1111  1111 I godot   : Godot Engine v4.7.2.stable.official - https://godotengine.org"
+ 		else echo "$L  4321  4330 I godot   : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org"; fi
+ 		case "$m" in
+@@ -699,11 +699,11 @@ case "$*" in
+ 				echo "$L   999   999 E AndroidRuntime: Process: com.outro.app, PID: 999"
+ 				echo "$L   998   998 F libc    : Fatal signal 11 (SIGSEGV), code 1 in tid 998 (com.outro.jogo)"
+ 				echo "$L   800   900 E ActivityManager: ANR in com.outro.app" ;;
+-			crash|dies) echo "$L  4321  4321 F libc    : Fatal signal 11 (SIGSEGV), code 1 in tid 4321 (dev.formula1000.bootstrap)"
+-				echo "$L   800   900 I ActivityManager: Process dev.formula1000.bootstrap (pid 4321) has died: fg TOP" ;;
+-			anr) echo "$L   800   900 E ActivityManager: ANR in dev.formula1000.bootstrap (dev.formula1000.bootstrap/com.godot.game.GodotApp)" ;;
++			crash|dies) echo "$L  4321  4321 F libc    : Fatal signal 11 (SIGSEGV), code 1 in tid 4321 (com.formulaempire.manager)"
++				echo "$L   800   900 I ActivityManager: Process com.formulaempire.manager (pid 4321) has died: fg TOP" ;;
++			anr) echo "$L   800   900 E ActivityManager: ANR in com.formulaempire.manager (com.formulaempire.manager/com.godot.game.GodotApp)" ;;
+ 			javacrash) echo "$L  4321  4321 E AndroidRuntime: FATAL EXCEPTION: main"
+-				echo "$L  4321  4321 E AndroidRuntime: Process: dev.formula1000.bootstrap, PID: 4321" ;;
++				echo "$L  4321  4321 E AndroidRuntime: Process: com.formulaempire.manager, PID: 4321" ;;
+ 		esac ;;
+ 	"exec-out screencap -p") printf 'PNG' ;;
+ 	"uninstall "*) echo Success ;;
+@@ -830,21 +830,21 @@ check "logcat-app sem outros apps" hasnt "$DEVOUT/evidencia/logcat-app.txt" "com
+ check "logcat-app com o motor" has "$DEVOUT/evidencia/logcat-app.txt" "Godot Engine v4.7.2"
+ check "global nunca apagado" hasnt "$FAKE/calls.log" "logcat -c"
+ check "janela por horário do aparelho" has "$FAKE/calls.log" "-T 1765101601.000"
+-check "app encerrado antes de abrir" has "$FAKE/calls.log" "am force-stop dev.formula1000.bootstrap"
+-check "desinstalado" has "$FAKE/calls.log" "uninstall dev.formula1000.bootstrap"
++check "app encerrado antes de abrir" has "$FAKE/calls.log" "am force-stop com.formulaempire.manager"
++check "desinstalado" has "$FAKE/calls.log" "uninstall com.formulaempire.manager"
+ check "evidência sem serial" test -z "$(grep -rl SER1 "$DEVOUT/evidencia")"
+ check "serial só em privado/" has "$DEVOUT/privado/serial.txt" "SER1"
+ 
+ begin "device: abertura simulada bem-sucedida em Android 10, processo anterior encerrado (C03)"
+ devrun prerun
+ check "saída 0" eq "$RC" 0
+-check "Android 10 identificado" has "$TMP/o" "Android 10: mínimo aprovado"
++check "Android 13 identificado" has "$TMP/o" "Android 13: mínimo aprovado"
+ check "processo anterior encerrado" has "$TMP/o" "antigo 1111 encerrado"
+ check "processo novo" has "$TMP/o" "novo processo (pid 4321)"
+ check "estabilidade" has "$TMP/o" "OK       estabilidade"
+ check "motor do processo novo" has "$TMP/o" "iniciado pelo processo 4321"
+ check "SHA do APK instalado" has "$TMP/o" "OK       apk instalado"
+-check "registro do aparelho" has "$DEVOUT/evidencia/aparelho.txt" "api=29"
++check "registro do aparelho" has "$DEVOUT/evidencia/aparelho.txt" "api=33"
+ check "aparelho anonimizado" has "$DEVOUT/evidencia/aparelho.txt" "aparelho=aparelho-"
+ check "resultado registrado" has "$DEVOUT/evidencia/resultado.txt" "resultado=ABERTURA OK"
+ check "identidade comprovada" has "$DEVOUT/evidencia/resultado.txt" "identidade_apk_instalado=comprovada"
+@@ -879,7 +879,7 @@ if [ "${F1000_ANDROID_INTEGRATION:-0}" = 1 ]; then
+ 	begin "integração: APK mínimo com permissão INTERNET, retrato e minSdk 24 (aapt2 link)"
+ 	mkdir -p "$TMP/mini"
+ 	cat >"$TMP/mini/AndroidManifest.xml" <<'EOF2'
+-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.formula1000.bootstrap">
++<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.formulaempire.manager">
+   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>
+   <uses-permission android:name="android.permission.INTERNET"/>
+   <application android:label="t"><activity android:name=".A" android:exported="true" android:screenOrientation="portrait"/></application>
