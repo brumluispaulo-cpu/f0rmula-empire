@@ -73,3 +73,13 @@ print(w.groupby('braco').mean(numeric_only=True).T)
 print(w.groupby('braco')[['crises','insolvencias','passou_M3','ausencias','zero','cem']].sum())
 print((b-a).T)
 print(f.describe())
+
+# Leitura complementar: discriminar falta de caixa sem crise formal no ano.
+detail=pd.concat(details)
+strict=detail.copy()
+strict.loc[(strict.causa=='crise financeira') & (strict.crise==0),'causa']='outra'
+idx=pd.MultiIndex.from_product([['86','87'],cats,labels],names=['braco','divisao','causa'])
+strict=strict.groupby(['braco','divisao','causa']).ausencias.sum().reindex(idx,fill_value=0).reset_index()
+strict['total_ausencias']=strict.groupby(['braco','divisao']).ausencias.transform('sum')
+strict['parcela']=strict.ausencias/strict.total_ausencias
+save(strict,'causas_crise_formal')

@@ -1,0 +1,135 @@
+causa,motivo,crise,insolvencia,ausencias,braco,divisao,parcela
+crise financeira,caixa_logistica,0,0,60020,86,B,0.561139106777
+crise financeira,caixa_logistica,1,0,11852,86,B,0.110806742645
+crise financeira,caixa_pneus,0,0,1856,86,B,0.0173521189966
+crise financeira,caixa_pneus,1,0,104,86,B,0.000972317012743
+falta de peça ou carro,interrupcao_sem_reposicao,0,0,5810,86,B,0.054318863885
+falta de peça ou carro,interrupcao_sem_reposicao,1,0,342,86,B,0.0031974270996
+falta de peça ou carro,interrupcao_sem_reposicao,1,1,361,86,B,0.00337506193846
+falta de peça ou carro,sem_carro_apto_com_piloto,0,0,7672,86,B,0.0717270780939
+falta de peça ou carro,sem_carro_apto_com_piloto,1,0,1528,86,B,0.0142855807257
+falta de peça ou carro,sem_carro_apto_com_piloto,1,1,1208,86,B,0.0112938360711
+falta de piloto,sem_piloto,0,0,508,86,B,0.00474939463917
+falta de piloto,sem_piloto,1,0,240,86,B,0.00224380849095
+falta de piloto,sem_piloto,1,1,380,86,B,0.00355269677733
+insolvência,caixa_logistica,1,1,9688,86,B,0.0905750694178
+insolvência,caixa_pneus,1,1,116,86,B,0.00108450743729
+outra,teto_logistica,0,0,4228,86,B,0.0395284262488
+outra,teto_pneus,0,0,1048,86,B,0.00979796374379
+crise financeira,caixa_logistica,0,0,43120,86,S,0.564797107903
+crise financeira,caixa_logistica,1,0,4508,86,S,0.0590469703717
+crise financeira,caixa_pneus,0,0,1184,86,S,0.0155083435936
+crise financeira,caixa_pneus,1,0,4,86,S,5.23930526812e-05
+falta de peça ou carro,interrupcao_sem_reposicao,0,0,10695,86,S,0.140085924606
+falta de peça ou carro,interrupcao_sem_reposicao,1,0,141,86,S,0.00184685510701
+falta de peça ou carro,interrupcao_sem_reposicao,1,1,418,86,S,0.00547507400519
+falta de peça ou carro,sem_carro_apto_com_piloto,0,0,5208,86,S,0.0682157545909
+falta de peça ou carro,sem_carro_apto_com_piloto,1,0,480,86,S,0.00628716632175
+falta de peça ou carro,sem_carro_apto_com_piloto,1,1,676,86,S,0.00885442590313
+falta de piloto,sem_piloto,0,0,128,86,S,0.0016765776858
+falta de piloto,sem_piloto,1,0,32,86,S,0.00041914442145
+falta de piloto,sem_piloto,1,1,188,86,S,0.00246247347602
+insolvência,caixa_logistica,1,1,3928,86,S,0.051449977733
+insolvência,caixa_pneus,1,1,32,86,S,0.00041914442145
+outra,teto_logistica,0,0,5204,86,S,0.0681633615383
+outra,teto_pneus,0,0,400,86,S,0.00523930526812
+crise financeira,caixa_logistica,0,0,27628,86,G,0.46311413581
+crise financeira,caixa_logistica,1,0,1112,86,G,0.0186398913791
+crise financeira,caixa_pneus,0,0,1088,86,G,0.0182375915651
+falta de peça ou carro,interrupcao_sem_reposicao,0,0,19184,86,G,0.321571651273
+falta de peça ou carro,interrupcao_sem_reposicao,1,0,7,86,G,0.000117337445731
+falta de peça ou carro,interrupcao_sem_reposicao,1,1,202,86,G,0.00338602343396
+falta de peça ou carro,sem_carro_apto_com_piloto,0,0,4356,86,G,0.0730174162294
+falta de peça ou carro,sem_carro_apto_com_piloto,1,0,140,86,G,0.00234674891463
+falta de peça ou carro,sem_carro_apto_com_piloto,1,1,108,86,G,0.00181034916271
+falta de piloto,sem_piloto,0,0,24,86,G,0.000402299813936
+falta de piloto,sem_piloto,1,0,4,86,G,6.70499689894e-05
+falta de piloto,sem_piloto,1,1,4,86,G,6.70499689894e-05
+insolvência,caixa_logistica,1,1,408,86,G,0.00683909683692
+insolvência,caixa_pneus,1,1,16,86,G,0.000268199875958
+outra,teto_logistica,0,0,4988,86,G,0.0836113113298
+outra,teto_pneus,0,0,388,86,G,0.00650384699197
+crise financeira,caixa_logistica,0,0,130768,86,Total,0.538219653941
+crise financeira,caixa_logistica,1,0,17472,86,Total,0.071911888181
+crise financeira,caixa_pneus,0,0,4128,86,Total,0.0169901713834
+crise financeira,caixa_pneus,1,0,108,86,Total,0.000444510297822
+falta de peça ou carro,interrupcao_sem_reposicao,0,0,35689,86,Total,0.14689007425
+falta de peça ou carro,interrupcao_sem_reposicao,1,0,490,86,Total,0.00201675968456
+falta de peça ou carro,interrupcao_sem_reposicao,1,1,981,86,Total,0.00403763520522
+falta de peça ou carro,sem_carro_apto_com_piloto,0,0,17236,86,Total,0.0709405508635
+falta de peça ou carro,sem_carro_apto_com_piloto,1,0,2148,86,Total,0.00884081592335
+falta de peça ou carro,sem_carro_apto_com_piloto,1,1,1992,86,Total,0.00819874549316
+falta de piloto,sem_piloto,0,0,660,86,Total,0.00271645182002
+falta de piloto,sem_piloto,1,0,276,86,Total,0.0011359707611
+falta de piloto,sem_piloto,1,1,572,86,Total,0.00235425824402
+insolvência,caixa_logistica,1,1,14024,86,Total,0.0577204853394
+insolvência,caixa_pneus,1,1,164,86,Total,0.000674997118915
+outra,teto_logistica,0,0,14420,86,Total,0.0593503564314
+outra,teto_pneus,0,0,1836,86,Total,0.00755667506297
+crise financeira,caixa_logistica,0,0,61296,87,B,0.557712954707
+crise financeira,caixa_logistica,1,0,12968,87,B,0.117991738395
+crise financeira,caixa_pneus,0,0,1908,87,B,0.0173602897021
+crise financeira,caixa_pneus,1,0,104,87,B,0.000946263170346
+falta de peça ou carro,interrupcao_sem_reposicao,0,0,6178,87,B,0.0562116717923
+falta de peça ou carro,interrupcao_sem_reposicao,1,0,402,87,B,0.00365767110076
+falta de peça ou carro,interrupcao_sem_reposicao,1,1,330,87,B,0.00300256582898
+falta de peça ou carro,sem_carro_apto_com_piloto,0,0,8320,87,B,0.0757010536276
+falta de peça ou carro,sem_carro_apto_com_piloto,1,0,1404,87,B,0.0127745527997
+falta de peça ou carro,sem_carro_apto_com_piloto,1,1,908,87,B,0.00826160537186
+falta de piloto,sem_piloto,0,0,320,87,B,0.00291157898568
+falta de piloto,sem_piloto,1,0,216,87,B,0.00196531581533
+falta de piloto,sem_piloto,1,1,336,87,B,0.00305715793496
+insolvência,caixa_logistica,1,1,9104,87,B,0.0828344221426
+insolvência,caixa_pneus,1,1,116,87,B,0.00105544738231
+outra,teto_logistica,0,0,5096,87,B,0.0463668953469
+outra,teto_pneus,0,0,900,87,B,0.00818881589722
+crise financeira,caixa_logistica,0,0,44388,87,S,0.558705064948
+crise financeira,caixa_logistica,1,0,4220,87,S,0.0531165038767
+crise financeira,caixa_pneus,0,0,1192,87,S,0.0150035243178
+crise financeira,caixa_pneus,1,0,4,87,S,5.03473970396e-05
+falta de peça ou carro,interrupcao_sem_reposicao,0,0,11334,87,S,0.142659349512
+falta de peça ou carro,interrupcao_sem_reposicao,1,0,69,87,S,0.000868492598933
+falta de peça ou carro,interrupcao_sem_reposicao,1,1,389,87,S,0.0048962843621
+falta de peça ou carro,sem_carro_apto_com_piloto,0,0,6728,87,S,0.0846843218206
+falta de peça ou carro,sem_carro_apto_com_piloto,1,0,572,87,S,0.00719967777666
+falta de peça ou carro,sem_carro_apto_com_piloto,1,1,444,87,S,0.00558856107139
+falta de piloto,sem_piloto,0,0,156,87,S,0.00196354848454
+falta de piloto,sem_piloto,1,0,32,87,S,0.000402779176317
+falta de piloto,sem_piloto,1,1,128,87,S,0.00161111670527
+insolvência,caixa_logistica,1,1,4128,87,S,0.0519585137448
+insolvência,caixa_pneus,1,1,48,87,S,0.000604168764475
+outra,teto_logistica,0,0,5256,87,S,0.06615647971
+outra,teto_pneus,0,0,360,87,S,0.00453126573356
+crise financeira,caixa_logistica,0,0,28476,87,G,0.465621269846
+crise financeira,caixa_logistica,1,0,1348,87,G,0.0220416305574
+crise financeira,caixa_pneus,0,0,1120,87,G,0.0183135209379
+falta de peça ou carro,interrupcao_sem_reposicao,0,0,19591,87,G,0.320339454192
+falta de peça ou carro,interrupcao_sem_reposicao,1,0,11,87,G,0.000179864937783
+falta de peça ou carro,interrupcao_sem_reposicao,1,1,239,87,G,0.00390797455729
+falta de peça ou carro,sem_carro_apto_com_piloto,0,0,5212,87,G,0.0852232777932
+falta de peça ou carro,sem_carro_apto_com_piloto,1,0,168,87,G,0.00274702814069
+falta de peça ou carro,sem_carro_apto_com_piloto,1,1,96,87,G,0.00156973036611
+falta de piloto,sem_piloto,0,0,76,87,G,0.0012427032065
+falta de piloto,sem_piloto,1,0,8,87,G,0.000130810863842
+falta de piloto,sem_piloto,1,1,4,87,G,6.54054319211e-05
+insolvência,caixa_logistica,1,1,628,87,G,0.0102686528116
+insolvência,caixa_pneus,1,1,36,87,G,0.00058864888729
+outra,teto_logistica,0,0,3908,87,G,0.0639011069869
+outra,teto_pneus,0,0,236,87,G,0.00385892048335
+crise financeira,caixa_logistica,0,0,134160,87,Total,0.535545345314
+crise financeira,caixa_logistica,1,0,18536,87,Total,0.073992758801
+crise financeira,caixa_pneus,0,0,4220,87,Total,0.0168455676597
+crise financeira,caixa_pneus,1,0,108,87,Total,0.000431118793187
+falta de peça ou carro,interrupcao_sem_reposicao,0,0,37103,87,Total,0.148109264663
+falta de peça ou carro,interrupcao_sem_reposicao,1,0,482,87,Total,0.00192406720663
+falta de peça ou carro,interrupcao_sem_reposicao,1,1,958,87,Total,0.00382418336919
+falta de peça ou carro,sem_carro_apto_com_piloto,0,0,20260,87,Total,0.0808746921293
+falta de peça ou carro,sem_carro_apto_com_piloto,1,0,2144,87,Total,0.00855850641289
+falta de peça ou carro,sem_carro_apto_com_piloto,1,1,1448,87,Total,0.00578018530124
+falta de piloto,sem_piloto,0,0,552,87,Total,0.00220349605407
+falta de piloto,sem_piloto,1,0,256,87,Total,0.00102191121348
+falta de piloto,sem_piloto,1,1,468,87,Total,0.00186818143714
+insolvência,caixa_logistica,1,1,13860,87,Total,0.0553269117923
+insolvência,caixa_pneus,1,1,200,87,Total,0.000798368135531
+outra,teto_logistica,0,0,14260,87,Total,0.0569236480634
+outra,teto_pneus,0,0,1496,87,Total,0.00597179365377

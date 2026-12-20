@@ -18,3 +18,12 @@ A unidade é uma sessão de equipe. Para cada GP contam-se as sessões atingidas
 4. Bloqueio por teto com caixa suficiente entra em outra. O motor não modela recusa explícita de inscrição. A tabela mantém essa classe mesmo quando vazia.
 
 A classificação registra a restrição imediata. Não identifica se dívidas anteriores causaram falta de peças nem se o orçamento causou uma falha em pista. A exposição é de 403.200 sessões por mundo.
+
+## Reprodução
+
+A partir de tests/experiments/sim_eco_006, usar Python 3.12 e as dependências de ../sim_eco_004/requirements.txt. Manter disponíveis os módulos de sim_eco_004, o catálogo, o motor e os resultados Completo86 de sim_eco_005. O código não escreve nesses diretórios. A execução usa dois processos e exige assertivas ativas.
+
+- Para conferir a entrega, executar `sha256sum -c SHA256SUMS`. Para reconstruir as tabelas a partir dos dados, executar `python3 -B consolidate.py`.
+- Para repetir do início em uma cópia de trabalho separada, usar diretório com apenas os arquivos de código, sem resultados, logs ou parciais anteriores. Executar `python3 -B reputation.py`, `bash series.sh` e `python3 -B consolidate.py`. Sem a variável PR, o script não publica comentários. As linhas de tempo dos logs variam. Os diretórios de dados não contêm os tempos.
+- O motor herdado usa internamente a identificação Completo86 para inicializar os dois braços. A pasta dados/86 armazena apenas a presença e a classificação reconstruídas, pois os demais arquivos coincidiram com os do PR #102. dados/87 contém também os oito CSVs do contrato e os insumos da regra. O portão compara em nova execução todos os arquivos da 87.1 nas duas primeiras sementes. O ambiente de repetição usa PYTHONHASHSEED=567.
+- A tabela causas_crise_formal.csv mantém a classificação por bloqueio direto, mas desloca para outra a falta de caixa sem crise formal já acionada no ano. Essa segunda leitura distingue a definição estrita de crise da restrição operacional. Em todas as tabelas de causas, a parcela usa o total de ausências da própria linha de braço e divisão como denominador.
