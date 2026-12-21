@@ -12,6 +12,7 @@ const Spy := preload("res://tests/fixtures/prefs/spy_effects.gd")
 const Store := preload("res://persistence/preferences/preferences_store.gd")
 const PtBr := preload("res://localization/pt_br.gd")
 const En := preload("res://localization/en.gd")
+const Prefs := preload("res://core/contracts/preferences.gd")
 
 const BRAND := "Motorsport Empire"
 ## Nomes anteriores que não podem aparecer em texto visível do produto.
@@ -58,14 +59,29 @@ func test_brand_keys_in_both_languages(t) -> void:
 
 static func _labels(root: Node) -> Array:
 	var out: Array = []
-	for n in Fx.Harness.find_all(root, "Label"):
-		if (n as Label).is_visible_in_tree():
-			out.append((n as Label).text)
+	for l: Label in _visible_labels(root):
+		out.append(l.text)
 	return out
 
 
+static func _visible_labels(root: Node) -> Array:
+	var out: Array = []
+	for n in Fx.Harness.find_all(root, "Label"):
+		if (n as Label).is_visible_in_tree():
+			out.append(n)
+	return out
+
+
+## Ocorrências da marca em todos os textos (contagem exata, não `has`).
+static func _brand_count(texts: Array) -> int:
+	var n := 0
+	for s: String in texts:
+		n += s.count(BRAND)
+	return n
+
+
 func _check_brand(t, texts: Array, where: String) -> void:
-	t.is_true(texts.has(BRAND), "%s: marca visível" % where)
+	t.eq(_brand_count(texts), 1, "%s: marca exatamente uma vez" % where)
 	var stale: Array = []
 	for s: String in texts:
 		for old: String in OLD_NAMES:
@@ -136,3 +152,79 @@ func test_runtime_switch_and_reopen(t) -> void:
 	h2.dispose()
 	SF.wipe(root)
 	t.is_false(DirAccess.dir_exists_absolute(root), "diretório de teste removido")
+
+
+## §4 (parecer do #115): menu (shell.header) e créditos mostram a marca uma
+## única vez e sem corte, em pt-BR e en, nas resoluções em paisagem da matriz
+## DEV-008/DEV-009 (960×540 com texto grande é o pior caso).
+## [resolução, textSize gravado nas preferências (é ele que define o perfil)].
+const LANDSCAPE := [
+	[Vector2i(960, 540), "large"],
+	[Vector2i(960, 540), "normal"],
+	[Vector2i(1280, 720), "normal"],
+	[Vector2i(1920, 1080), "normal"],
+]
+
+
+func test_brand_once_unclipped_landscape(t) -> void:
+	var root := SF.new_root()
+	var dir := root + "/preferences"
+	for lang: String in ["pt_BR", "en"]:
+		for case: Array in LANDSCAPE:
+			var size: Vector2i = case[0]
+			var where := "%s %dx%d %s" % [lang, size.x, size.y, case[1]]
+			var p: Dictionary = Prefs.defaults()
+			p["language"] = lang
+			p["textSize"] = case[1]
+			t.is_true(Store.new(Faulty.new(), dir).save_prefs(p).is_ok, "%s: preferências em user://_test_saves/" % where)
+			var spy := Spy.new()
+			var o: Array = await Fx.open_with_prefs(Store.new(Faulty.new(), dir), spy, size)
+			var h = o[0]
+			var fx = o[1]
+			var app = fx.app
+			t.eq([spy.last()["language"], spy.last()["textSize"]], [lang, case[1]], "%s: preferências aplicadas" % where)
+			t.eq(app.current_route_id(), "main_menu", "%s: menu aberto" % where)
+			var header := _visible_labels(app.screen.shell.header)
+			t.eq(_brand_count(header.map(func(l: Label) -> String: return l.text)), 1, "menu %s: marca uma vez no shell.header" % where)
+			t.eq(_brand_count(_labels(app.screen)), 1, "menu %s: marca uma vez na tela" % where)
+			_check_unclipped(t, _brand_label(header), "menu %s" % where)
+			await fx.menu_press(h, "credits")
+			t.eq(app.current_route_id(), "credits", "%s: créditos abertos" % where)
+			var labels := _visible_labels(app.screen)
+			t.eq(_brand_count(labels.map(func(l: Label) -> String: return l.text)), 1, "créditos %s: marca uma vez" % where)
+			_check_unclipped(t, _brand_label(labels), "créditos %s" % where)
+			h.dispose()
+	SF.wipe(root)
+	t.is_false(DirAccess.dir_exists_absolute(root), "diretório de teste removido")
+
+
+static func _brand_label(labels: Array) -> Label:
+	for l: Label in labels:
+		if l.text == BRAND:
+			return l
+	return null
+
+
+## Sem corte: uma linha só (a marca não quebra), todas as linhas visíveis,
+## largura do texto cabe no rótulo, e o rótulo cabe na janela e em todo
+## ancestral que recorta (clip_contents).
+func _check_unclipped(t, l: Label, where: String) -> void:
+	t.is_true(l != null, "%s: rótulo com o texto exato da marca" % where)
+	if l == null:
+		return
+	t.eq(l.get_line_count(), 1, "%s: marca em uma linha" % where)
+	t.eq(l.get_visible_line_count(), l.get_line_count(), "%s: todas as linhas visíveis" % where)
+	var font := l.get_theme_font(&"font")
+	var fs := l.get_theme_font_size(&"font_size")
+	var w := font.get_string_size(BRAND, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	t.is_true(w <= l.size.x + 0.5, "%s: largura do texto (%.1f) cabe no rótulo (%.1f)" % [where, w, l.size.x])
+	var r := l.get_global_rect()
+	t.is_true(r.size.x > 0.0 and r.size.y > 0.0, "%s: rótulo com área" % where)
+	t.is_true(l.get_viewport_rect().encloses(r), "%s: rótulo dentro da janela" % where)
+	var clipped: Array = []
+	var a := l.get_parent()
+	while a != null:
+		if a is Control and (a as Control).clip_contents and not (a as Control).get_global_rect().grow(0.5).encloses(r):
+			clipped.append(String(a.name))
+		a = a.get_parent()
+	t.eq(clipped, [], "%s: nenhum ancestral recorta a marca" % where)

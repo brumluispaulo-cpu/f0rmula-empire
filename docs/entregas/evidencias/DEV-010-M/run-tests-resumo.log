@@ -1,4 +1,5 @@
-# run_tests.sh — Godot 4.7.2-stable (SHA-256 8d106cbe…f71e), branch dev/010-m-motorsport-empire sobre main 408f021, 21/12/2026
+# run_tests.sh — Godot 4.7.2-stable (SHA-256 8d106cbe…f71e), branch dev/010-m-motorsport-empire com a main ee826dc integrada (fc21684) + teste §4 de contagem exata, 21/12/2026.
+# Depois disso a main adba8b9 (#114, só docs/entregas/IA-001*.md) foi integrada (9e56151): nenhum arquivo executável mudou.
 [smoke] Godot 4.7.2-stable (official)
 [smoke] OK   motor é 4.7.2-stable
 [smoke] OK   nome do projeto = Motorsport Empire (DEV-010-M, A3)
@@ -10,36 +11,27 @@
 [smoke] OK   cena raiz carrega
 [smoke] OK   cena raiz instancia como Control
 [smoke] OK   cena raiz está na árvore
-[smoke] OK   cena expõe get_status_text()
-[smoke] OK   texto de estado = "Motorsport Empire — DEV-001 / Fundação em desenvolvimento" (obtido: "Motorsport Empire — DEV-001 / Fundação em desenvolvimento")
-[smoke] OK   boot real: cena principal carrega
-[smoke] OK   boot real: instancia como Control
-[smoke] OK   boot real: abre no menu principal
-[smoke] OK   boot real: nenhuma carreira criada na abertura
-[smoke] OK   boot real: seis opções na ordem (["continue", "new", "load", "settings", "tutorial", "credits"])
-[smoke] OK   boot real: Continuar bloqueado e Nova carreira disponível
-[smoke] RESULTADO: SUCESSO
-[tests] PASS test_dev007_t02_menu::test_credits_real_and_back_preserves_session (15 asserções)
 [tests] PASS test_dev010m_brand::test_brand_keys_in_both_languages (10 asserções)
+[tests] PASS test_dev010m_brand::test_brand_once_unclipped_landscape (169 asserções)
 [tests] PASS test_dev010m_brand::test_presets_and_project_identity (15 asserções)
 [tests] PASS test_dev010m_brand::test_runtime_switch_and_reopen (30 asserções)
-              [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:138)
-              [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:88)
-              [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:138)
-              [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:88)
-       [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:138)
-       [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:88)
-       [7] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:138)
-       [8] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:88)
-       [7] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:138)
-       [8] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:88)
-              [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:138)
-              [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:88)
-              [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:138)
-              [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:88)
-       [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:138)
-       [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:88)
-[tests] RESUMO: 79 arquivos, 468 testes, 468 aprovados, 0 falhos, 10190 asserções, 0 erros fora de testes, 0 avisos
+              [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:154)
+              [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:104)
+              [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:154)
+              [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:104)
+       [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:154)
+       [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:104)
+       [7] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:154)
+       [8] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:104)
+       [7] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:154)
+       [8] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:104)
+              [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:154)
+              [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:104)
+              [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:154)
+              [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:104)
+       [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:154)
+       [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:104)
+[tests] RESUMO: 79 arquivos, 469 testes, 469 aprovados, 0 falhos, 10359 asserções, 0 erros fora de testes, 0 avisos
 WARNING: 21 ObjectDB instances were leaked at exit (run with `--verbose` for details).
 ERROR: 11 resources still in use at exit (run with --verbose for details).
 [catalogs] RESULTADO: SUCESSO
