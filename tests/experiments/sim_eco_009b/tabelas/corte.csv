@@ -1,0 +1,16 @@
+braco,causa,detalhe,estado,n
+C,credito_insuficiente,positivo,nenhuma,464
+C,credito_insuficiente,positivo,parcial,196
+C,credito_insuficiente,zero,nenhuma,364
+C,limite_principal,positivo,nenhuma,12668
+C,limite_principal,positivo,parcial,5492
+C,limite_principal,zero,nenhuma,455568
+C,sem_parcela_viavel,positivo,nenhuma,148
+C,sem_parcela_viavel,positivo,parcial,56
+C,sem_parcela_viavel,zero,nenhuma,1892
+S6,limite_principal,positivo,nenhuma,5536
+S6,limite_principal,positivo,parcial,2244
+S6,limite_principal,zero,nenhuma,165376
+S6,sem_parcela_viavel,positivo,nenhuma,208
+S6,sem_parcela_viavel,positivo,parcial,76
+S6,sem_parcela_viavel,zero,nenhuma,4668
