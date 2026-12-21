@@ -22,11 +22,14 @@ Ambiente da rodada em Linux com Python 3.12.14, NumPy 2.3.5, pandas 2.2.3 e zsta
 
 ```bash
 python3 -B test_policy.py
+python3 -B test_engine.py
 bash batch.sh 1 A0 A C D E
 bash batch.sh 2 A0 A C D E
 bash replay.sh A0 A C D E
 python3 -B report.py "$ENGINE"
 python3 -B verify.py
+python3 -B audit_trace.py
+python3 -B consolidate.py
 ```
 
 Cada processo usa uma semente. Os lotes ímpar e par podem rodar simultaneamente. O diretório final de cada mundo só aparece após a conclusão do processo. A repetição de 530001 compara todos os arquivos preservados da respectiva execução. Dados brutos ficam locais em dados/, inclusive a curva dos braços financeiros. A telemetria de unidades removida pelo protocolo do #111 permanece representada por hash. As tabelas e os hashes dos arquivos preservados são os artefatos de revisão.
