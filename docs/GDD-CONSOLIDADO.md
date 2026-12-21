@@ -519,6 +519,7 @@ Fonte: inventário histórico de regras de 12/12/2026 (ChatGPT), itens com aprov
 ### 12.2B Decisões da consolidação (21/12/2026)
 - **[D] Patrocínio — divisão do valor anual (decisão expressa do criador).** Assinatura / parcelas por GP / final: **Bronze 45/40/15%, Silver 35/50/15%, Gold 25/60/15%**, valores testados nas SIM-ECO. Substitui a divisão histórica de 25% na assinatura e 15% no final. A parcela por GP é dividida igualmente entre os dois carros.
 
+- **[D] Marketing (decisão expressa do criador).** **Fora do teto** (D29). Cinco níveis, em % do teto anual da categoria: Bronze 5/7,5/10/12,5/15; Silver 7,5/11,25/15/18,75/22,5; Gold 10/15/20/25/30; custo por GP = valor anual ÷ 24. Mínimo obrigatório conforme D127/D164 (PR nº 98). Substitui a referência histórica de 10–30% dentro do teto.
 ### 12.3 Lacunas conhecidas (não são novas decisões)
 - **Rodadas 13 a 61 do registro contínuo** (ERS, paradas, ordens, sinalizações, rádio, tempo, salvamento, relatórios, chuva, penalidades, desempates, promoção e permanência, recuperação financeira, mudança de categoria, comercial, pré-temporada, reserva, fadiga, evolução, academia, contratação, disponibilidade, engenharia e transição regulamentar) estão aprovadas, a maioria "para testes na V1", e **ainda não foram consolidadas neste GDD**. Consolidação em CONS-002 e CONS-003.
 - Itens marcados [H] no inventário histórico de 12/12/2026 (ChatGPT) sem mensagem original recuperada não são incorporados sem conferência.
