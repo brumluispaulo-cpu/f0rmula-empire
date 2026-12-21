@@ -1,0 +1,16 @@
+[smoke] RESULTADO: SUCESSO
+[tests] RESUMO: 78 arquivos, 465 testes, 465 aprovados, 0 falhos, 10132 asserções, 0 erros fora de testes, 0 avisos
+[tests] RESULTADO: SUCESSO
+[catalogs] RESULTADO: SUCESSO
+[pck] RESULTADO: SUCESSO
+[pck] RESULTADO: SUCESSO
+[pck] verify_catalog_pck.sh: SUCESSO
+== tools/run_tests.sh: SUCESSO
+rc=0
+
+[android-tests] caso: integração: template oficial android_debug.apk é recusado
+[android-tests] caso: integração: APK mínimo com permissão INTERNET, retrato e minSdk 24 (aapt2 link)
+[android-tests] caso: integração: wrapper real do Gradle aceita só a distribuição com o SHA-256 fixado (C01)
+[android-tests] F1000_TEST_APK não definido: casos com APK real PULADOS
+[android-tests] RESUMO: 38 casos, 366 verificações, 366 aprovadas, 0 falhas
+[android-tests] RESULTADO: SUCESSO
