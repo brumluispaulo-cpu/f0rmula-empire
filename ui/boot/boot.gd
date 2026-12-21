@@ -3,7 +3,7 @@ extends Control
 ## Apenas exibe o estado do projeto. Não contém menus, gameplay, simulação,
 ## persistência nem acesso à rede. Textos traduzíveis chegam em DEV-009.
 
-const STATUS_TEXT := "Fórmula 1000 — DEV-001 / Fundação em desenvolvimento"
+const STATUS_TEXT := "Motorsport Empire — DEV-001 / Fundação em desenvolvimento"
 
 @onready var _status_label: Label = %StatusLabel
 

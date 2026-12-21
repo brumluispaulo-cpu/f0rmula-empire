@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TEC-001 — verificação de um APK Android do Fórmula 1000.
+# TEC-001 — verificação de um APK Android do Motorsport Empire.
 # Confere, com as ferramentas oficiais do SDK (aapt2, apksigner):
 #   integridade do ZIP; assinatura (apksigner verify); pacote; minSdk 33;
 #   targetSdk; somente arm64-v8a; nenhuma uses-permission; atividade principal

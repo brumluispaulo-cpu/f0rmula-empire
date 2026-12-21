@@ -7,7 +7,7 @@ extends RefCounted
 ## Nunca contém texto do jogador, IDs, seed ou texto de licença.
 
 const APP := {
-	"app.name": "Fórmula 1000",
+	"app.name": "Motorsport Empire",
 	"app.not_saved": "Esta versão não salva: o progresso fica só na memória e é perdido ao fechar o aplicativo.",
 	"app.retry": "Tentar novamente",
 	"app.error": "Não foi possível concluir",
@@ -41,7 +41,7 @@ const APP := {
 	"menu.quit_confirm": "Sair e perder a carreira",
 
 	"credits.title": "Créditos",
-	"credits.project": "Fórmula 1000 — nome de trabalho do projeto.",
+	"credits.project": "Motorsport Empire",
 	"credits.content": "Catálogos de dados, textos e elementos visuais desta versão foram criados para o projeto; não há fontes, imagens ou sons de terceiros além dos embutidos no motor.",
 	"credits.engine": "Feito com Godot Engine %s.",
 	"credits.engine_license": "Licença do Godot Engine",
@@ -158,7 +158,7 @@ const APP := {
 	"reason.identity_failed": "Não foi possível gerar a identidade da nova carreira. A carreira anterior foi mantida.",
 	"reason.state_unreadable": "A carreira em memória não pôde ser lida. Nada foi alterado.",
 
-	"app.brand_note": "Fórmula 1000 é o nome de trabalho; a identidade comercial chega em uma versão posterior.",
+	"app.brand_note": "Motorsport Empire",
 	"fmt.thousands": ".",
 	"fmt.decimal": ",",
 	"fmt.currency": "US$ %s",
@@ -275,7 +275,7 @@ const APP := {
 
 const CREATION := {
 	"team_creation.title": "Criar equipe",
-	"team_creation.subtitle": "Fórmula 1000 — nova carreira na Fórmula 3000",
+	"team_creation.subtitle": "Motorsport Empire — nova carreira na Fórmula 3000",
 	"team_creation.step.identity": "Identidade",
 	"team_creation.step.identity_short": "Ident.",
 	"team_creation.step.investor": "Investidor",

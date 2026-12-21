@@ -112,7 +112,9 @@ func test_credits_real_and_back_preserves_session(t) -> void:
 	t.is_true(text_all.contains("Godot Engine %d.%d.%d" % [v["major"], v["minor"], v["patch"]]), "versão real do motor")
 	t.is_true(text_all.contains(Engine.get_license_text().get_slice("\n", 0)), "licença real do motor")
 	t.eq(c.third_party_count, Engine.get_copyright_info().size(), "todos os componentes de terceiros do motor")
-	t.is_true(text_all.contains("nome de trabalho"), "nome de trabalho")
+	t.is_true(text_all.contains("Motorsport Empire"), "marca Motorsport Empire (DEV-010-M)")
+	for provisional in ["nome de trabalho", "Fórmula 1000", "Formula Empire"]:
+		t.is_false(text_all.contains(provisional), "sem texto provisório (%s)" % provisional)
 	for invented in ["Patrocín", "Produtor", "Diretor", "http"]:
 		t.is_false(text_all.contains(invented), "nada inventado (%s)" % invented)
 	c.back_button.activated.emit()

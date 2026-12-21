@@ -5,7 +5,7 @@ extends RefCounted
 ## the catalogs' own `nameEn` fields, not from here.
 
 const APP := {
-	"app.name": "Fórmula 1000",
+	"app.name": "Motorsport Empire",
 	"app.not_saved": "This version does not save: progress stays in memory only and is lost when the app closes.",
 	"app.retry": "Try again",
 	"app.error": "Could not complete",
@@ -39,7 +39,7 @@ const APP := {
 	"menu.quit_confirm": "Quit and lose the career",
 
 	"credits.title": "Credits",
-	"credits.project": "Fórmula 1000 — working title of the project.",
+	"credits.project": "Motorsport Empire",
 	"credits.content": "Data catalogs, texts and visual elements in this version were created for the project; there are no third-party fonts, images or sounds beyond those built into the engine.",
 	"credits.engine": "Made with Godot Engine %s.",
 	"credits.engine_license": "Godot Engine license",
@@ -156,7 +156,7 @@ const APP := {
 	"reason.identity_failed": "Could not generate the identity of the new career. The previous career was kept.",
 	"reason.state_unreadable": "The career in memory could not be read. Nothing was changed.",
 
-	"app.brand_note": "Fórmula 1000 is the working title; the commercial identity arrives in a later version.",
+	"app.brand_note": "Motorsport Empire",
 	"fmt.thousands": ",",
 	"fmt.decimal": ".",
 	"fmt.currency": "US$ %s",
@@ -273,7 +273,7 @@ const APP := {
 
 const CREATION := {
 	"team_creation.title": "Create team",
-	"team_creation.subtitle": "Fórmula 1000 — new career in Formula 3000",
+	"team_creation.subtitle": "Motorsport Empire — new career in Formula 3000",
 	"team_creation.step.identity": "Identity",
 	"team_creation.step.identity_short": "Ident.",
 	"team_creation.step.investor": "Investor",
