@@ -21,7 +21,8 @@ const TARGETS := [12, 9, 6, 3, 1]
 func test_each_offer_creates_exact_team(t) -> void:
 	for i in 5:
 		var rng = F.rng(77)
-		var s = F.CareerSession.create(F.reader(), rng, F.CAREER_ID).value
+		# UX-INV-01: reputação 50 libera as cinco ofertas (Ambicioso 30, Elite 50).
+		var s = F.CareerSession.create(F.reader_with_reputation(50), rng, F.CAREER_ID).value
 		var opts := F.options(s)
 		var p := F.ready_patch(opts, i, ["facility:research_aero", "facility:research_chassis"])
 		F.set_draft(s, p)
@@ -50,7 +51,7 @@ func test_each_offer_creates_exact_team(t) -> void:
 			ledger_sum += e["amountCents"]
 		t.eq(ledger_sum, fin["cashCents"], "livro-caixa fecha com o caixa")
 		t.eq(fin["ledger"][0]["kind"], "investor_capital", "primeira entrada: capital do investidor")
-		t.eq([st["season"], st["month"], st["day"], st["reputation"]], [1, 1, 1, 10], "data e reputação inalteradas")
+		t.eq([st["season"], st["month"], st["day"], st["reputation"]], [1, 1, 1, 50], "data e reputação inalteradas (50 da fixture, UX-INV-01)")
 		t.eq(rng.capture_state()["state"], 77, "confirmação não consome RNG")
 		for absent in ["cars", "drivers", "staff", "calendar", "contracts", "sponsors", "loans"]:
 			t.is_false(st.has(absent) or team.has(absent) or fin.has(absent), "%d: sem %s" % [i, absent])

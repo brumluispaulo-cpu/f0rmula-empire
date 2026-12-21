@@ -2,7 +2,7 @@ extends RefCounted
 ## Criação da equipe (DEV-006 §2–3). Pura: recebe rascunho/estado e o índice
 ## de catálogo; nunca lê dinheiro, metas, custos, categoria ou IDs da UI.
 ##
-## quote(draft, index)        cotação derivada (sem efeitos), também usada pela UI.
+## quote(draft, index, reputation)  cotação derivada (sem efeitos), também usada pela UI.
 ## build_team_state(state, index)  estado final `team_created` a partir de um
 ##                             estado `setup_pending` (cópia de trabalho).
 ## Toda soma/subtração usa Int64 verificado. Não usa RNG. IDs pela ordem:
@@ -12,6 +12,7 @@ const Result := preload("res://core/contracts/result.gd")
 const Int64 := preload("res://core/domain/values/int64.gd")
 const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
 const ColorAdvice := preload("res://core/domain/career/color_advice.gd")
+const InvestorAccess := preload("res://core/domain/career/investor_access.gd")
 
 const PHASE_SETUP_PENDING := "setup_pending"
 const PHASE_TEAM_CREATED := "team_created"
@@ -24,8 +25,10 @@ const LEDGER_FACILITY := "facility_purchase"
 
 ## Cotação. Nunca falha por rascunho incompleto: informa `pending`, `problems`
 ## e `canConfirm`. Valores monetários em int64; `projectedCashCents` só com
-## investidor escolhido (sem fabricar oferta).
-static func quote(draft: Dictionary, index: Dictionary) -> Dictionary:
+## investidor escolhido (sem fabricar oferta). `reputation` é a reputação
+## atual da carreira (UX-INV-01): investidor acima dela vira problema
+## `investor_reputation_required` e bloqueia a confirmação.
+static func quote(draft: Dictionary, index: Dictionary, reputation: int) -> Dictionary:
 	var pending: Array = []
 	for k in REQUIRED_FIELDS:
 		if draft.get(k) == null:
@@ -37,8 +40,13 @@ static func quote(draft: Dictionary, index: Dictionary) -> Dictionary:
 	var totals := _totals(mandatory, chosen)
 	var investor: Variant = null
 	var projected: Variant = null
+	var offers: Array = index["creationOptions"]["initialInvestors"]
+	var locked := InvestorAccess.locked_ids(offers, reputation)
 	if draft.get("investorId") != null:
 		investor = (index["offers"][draft["investorId"]] as Dictionary).duplicate(true)
+		if locked.has(draft["investorId"]):
+			problems.append({"reason": "investor_reputation_required", "field": "draft.investorId",
+					"requiredReputation": InvestorAccess.required_reputation(investor["profileId"])})
 	if totals.is_empty():
 		problems.append({"reason": "cost_overflow", "field": "draft.researchCenterIds"})
 	elif investor != null:
@@ -64,6 +72,9 @@ static func quote(draft: Dictionary, index: Dictionary) -> Dictionary:
 		"pending": pending,
 		"problems": problems,
 		"warnings": ColorAdvice.warnings(draft.get("primaryColor"), draft.get("secondaryColor")),
+		"reputation": reputation,
+		"investorRequirements": InvestorAccess.requirements(offers),
+		"lockedInvestorIds": locked,
 		"canConfirm": pending.is_empty() and problems.is_empty(),
 	}
 
@@ -71,12 +82,16 @@ static func quote(draft: Dictionary, index: Dictionary) -> Dictionary:
 ## Estado final a partir de `state` (fase setup_pending, já validado). Falhas:
 ## fase errada INVALID_STATE (`career_already_created`), rascunho incompleto
 ## INVALID_STATE (`creation_incomplete`), orçamento INVALID_STATE
-## (`insufficient_funds`), estouro OVERFLOW. Nada é alterado em `state`.
-static func build_team_state(state: Dictionary, index: Dictionary) -> Result:
+## (`insufficient_funds`), investidor acima da reputação INVALID_STATE
+## (`investor_reputation_required`), estouro OVERFLOW. Nada é alterado em
+## `state`. `check_reputation` falso só na revalidação por reconstrução de
+## um estado já criado (CareerState): a exigência vale no momento da criação,
+## e carreiras criadas na 0.1.0 com Ambicioso ou Elite continuam abrindo.
+static func build_team_state(state: Dictionary, index: Dictionary, check_reputation: bool = true) -> Result:
 	if state.get("phase") != PHASE_SETUP_PENDING:
 		return _fail(Result.INVALID_STATE, "career_already_created", "state.phase")
 	var draft: Dictionary = state["draft"]
-	var q := quote(draft, index)
+	var q := quote(draft, index, state["reputation"] if check_reputation else InvestorAccess.MAX_REPUTATION)
 	if not (q["pending"] as Array).is_empty():
 		return _fail(Result.INVALID_STATE, "creation_incomplete", "draft." + str(q["pending"][0]))
 	if not (q["problems"] as Array).is_empty():
