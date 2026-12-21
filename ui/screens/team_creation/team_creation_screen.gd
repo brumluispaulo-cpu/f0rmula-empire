@@ -41,6 +41,8 @@ const Result := preload("res://core/contracts/result.gd")
 const H := preload("res://core/application/career/career_handlers.gd")
 const Text := preload("res://ui/screens/team_creation/team_creation_text.gd")
 const Preview := preload("res://ui/screens/team_creation/identity_preview.gd")
+const Swatch := preload("res://ui/components/ui_color_swatch.gd")
+const Swatches := preload("res://ui/screens/team_creation/color_swatches.gd")
 
 enum Step { IDENTITY, INVESTOR, INFRASTRUCTURE, SUMMARY }
 const STEP_IDS := ["identity", "investor", "infrastructure", "summary"]
@@ -48,8 +50,13 @@ const STEP_ICONS := [UiIcon.Kind.SLOT, UiIcon.Kind.DOT, UiIcon.Kind.DASH, UiIcon
 ## Limite do campo de cor: 7 do #RRGGBB mais folga para espaços que a
 ## normalização remove (UX-COR-01). O valor gravado continua com 7.
 const COLOR_INPUT_MAX := 9
+## BUG-COR-02: tamanho do valor depois de normalizar (#RRGGBB). Acima disso,
+## ou abaixo com só dígitos válidos, o campo mostra o erro de tamanho.
+const COLOR_LENGTH := 7
+const COLOR_KEYS := ["primaryColor", "secondaryColor"]
 
 static var _spaces := RegEx.create_from_string("\\s")
+static var _hex_prefix := RegEx.create_from_string("^#[0-9A-F]*$")
 
 var session = null  # CareerSession (fachada); nunca a fonte RNG nem o estado interno
 var shell: Shell
@@ -73,6 +80,12 @@ var color_fields: Dictionary = {}
 ## (ou mostrado a partir dele). A gravação ao sair/confirmar só age quando o
 ## texto do campo mudou desde então: não sobrescreve o rascunho com texto antigo.
 var _color_synced: Dictionary = {}
+## UX-COR-01 / BUG-COR-02: amostras tocáveis por campo de cor (chave -> lista)
+## e o campo #RRGGBB como opção avançada, recolhida por padrão.
+var color_swatches: Dictionary = {}
+var color_advanced_button: UiButton = null
+var color_advanced_box: VBoxContainer = null
+var _color_advanced: bool = false
 var identity_preview: Array = []
 var step: Step = Step.IDENTITY
 var options: Dictionary = {}
@@ -340,6 +353,9 @@ func _clear_step() -> void:
 	confirm_button = null
 	color_fields.clear()
 	_color_synced.clear()
+	color_swatches.clear()
+	color_advanced_button = null
+	color_advanced_box = null
 	identity_preview.clear()
 	for c in step_box.get_children():
 		step_box.remove_child(c)
@@ -420,9 +436,36 @@ func _render_identity() -> void:
 		var id: String = c["id"]
 		flow.add_child(_choice(Text.catalog_name(c), d.get("countryId") == id, func() -> void: _apply({"countryId": id})))
 	s.add_child(flow)
-	s = _section("team_creation.primary_color", "team_creation.color_help")
+	s = _section("team_creation.colors", "team_creation.colors_help")
+	for key: String in COLOR_KEYS:
+		s.add_child(_label(Text.t("team_creation.primary_color" if key == "primaryColor" else "team_creation.secondary_color"),
+				ThemeFactory.LABEL_BODY))
+		var grid := _flow()
+		grid.name = "Swatches_" + key
+		var list: Array = []
+		for item: Dictionary in Swatches.PALETTE:
+			var sw := Swatch.new(item["hex"])
+			sw.name = "Swatch_%s_%s" % [key, item["id"]]
+			sw.pressed.connect(_on_swatch_pressed.bind(key, item["hex"]))
+			list.append(sw)
+			grid.add_child(sw)
+		color_swatches[key] = list
+		s.add_child(grid)
+	# Cor fora da paleta (digitada antes) abre a opção avançada para mostrá-la.
+	for key: String in COLOR_KEYS:
+		if d.get(key) != null and Swatches.id_of(d.get(key)).is_empty():
+			_color_advanced = true
+	color_advanced_button = UiButton.new()
+	color_advanced_button.name = "ColorAdvancedToggle"
+	color_advanced_button.primary_target = false
+	color_advanced_button.activated.connect(_toggle_color_advanced)
+	s.add_child(color_advanced_button)
+	color_advanced_box = VBoxContainer.new()
+	color_advanced_box.name = "ColorAdvanced"
+	color_advanced_box.add_theme_constant_override(&"separation", Tokens.SPACE_S)
+	color_advanced_box.add_child(_label(Text.t("team_creation.color_help"), ThemeFactory.LABEL_AUX))
 	var colors := _flow()
-	for key in ["primaryColor", "secondaryColor"]:
+	for key: String in COLOR_KEYS:
 		var f := UiField.new()
 		f.label_text = Text.t("team_creation.primary_color" if key == "primaryColor" else "team_creation.secondary_color")
 		f.placeholder = Text.t("team_creation.color_placeholder")
@@ -435,7 +478,10 @@ func _render_identity() -> void:
 		f.committed.connect(_on_color_committed.bind(key))
 		color_fields[key] = f
 		colors.add_child(f)
-	s.add_child(colors)
+	color_advanced_box.add_child(colors)
+	s.add_child(color_advanced_box)
+	_refresh_color_advanced()
+	_refresh_swatches()
 	s = _section("team_creation.symbol")
 	s.add_child(_identity_choices(options["symbols"], "symbolId", "geometryKey", Preview.Mode.SYMBOL))
 	s = _section("team_creation.livery")
@@ -691,6 +737,14 @@ func _on_color_edited(text: String, key: String) -> void:
 	var f: UiField = color_fields[key]
 	var value := normalize_color(text)
 	_color_synced[key] = value
+	var length_error := color_length_error(value)
+	if not length_error.is_empty():
+		# BUG-COR-02: tamanho errado não chega ao domínio; o rascunho fica vazio.
+		_apply({key: null}, false)
+		if color_fields.has(key):
+			f.set_error(length_error)
+			_refresh_swatches()
+		return
 	var r := _apply({key: value if not value.is_empty() else null}, false)
 	if not color_fields.has(key):
 		return  # bloqueada por falha de atualização (C03)
@@ -699,6 +753,61 @@ func _on_color_edited(text: String, key: String) -> void:
 	else:
 		f.set_error(Text.reason(r.context.get("reason", "")))
 		_apply({key: null}, false)
+	_refresh_swatches()
+
+
+## BUG-COR-02: erro de tamanho do valor normalizado, ou "" se não há. Mais de
+## 7 caracteres é sempre erro de tamanho; menos de 7 só quando o que foi
+## digitado é um começo válido de #RRGGBB (caracteres inválidos seguem com o
+## erro de formato do domínio). Vazio não é erro: a cor só fica pendente.
+static func color_length_error(value: String) -> String:
+	if value.is_empty() or value.length() == COLOR_LENGTH:
+		return ""
+	if value.length() < COLOR_LENGTH and _hex_prefix.search(value) == null:
+		return ""
+	return Text.t("reason.color_length") % value.length()
+
+
+## Toque numa amostra: grava a cor no rascunho e mostra o mesmo valor no
+## campo avançado, sem reconstruir o passo (o foco fica na amostra).
+func _on_swatch_pressed(key: String, hex: String) -> void:
+	if not data_ready():
+		return
+	var r := _apply({key: hex}, false)
+	if not r.is_ok:
+		_show_error(r)
+		return
+	if color_fields.has(key):
+		var f: UiField = color_fields[key]
+		_color_synced[key] = hex
+		if f.text() != hex:
+			f.set_text(hex)
+		f.set_error("")
+	_refresh_swatches()
+
+
+## Marca a amostra igual ao valor do rascunho (nenhuma, se a cor é avançada).
+func _refresh_swatches() -> void:
+	var d := draft()
+	for key: String in color_swatches:
+		for sw: Swatch in color_swatches[key]:
+			sw.selected = d.get(key) == sw.hex
+			var id := Swatches.id_of(sw.hex)
+			var name_text := "%s %s" % [Text.t("team_creation.swatch." + id), sw.hex]
+			sw.accessibility_name = name_text + (" (" + Text.t("team_creation.chosen") + ")" if sw.selected else "")
+			sw.tooltip_text = name_text
+
+
+func _toggle_color_advanced() -> void:
+	_color_advanced = not _color_advanced
+	_refresh_color_advanced()
+
+
+func _refresh_color_advanced() -> void:
+	if color_advanced_box == null:
+		return
+	color_advanced_box.visible = _color_advanced
+	color_advanced_button.text = Text.t("team_creation.color_advanced_hide" if _color_advanced else "team_creation.color_advanced_show")
 
 
 ## BUG-COR-01: grava o texto do campo ao sair dele, no Enter/Concluir e antes
@@ -713,7 +822,10 @@ func _on_color_committed(text: String, key: String) -> void:
 		_on_color_edited(text, key)
 	if color_fields.has(key):
 		var f: UiField = color_fields[key]
-		if f.text() != value:
+		# BUG-COR-02: forma normalizada que não cabe no campo (ex.: 9 dígitos
+		# sem # viram 10) seria cortada pelo limite e mostraria outro valor
+		# que o do erro de tamanho; nesse caso o texto digitado fica.
+		if f.text() != value and value.length() <= COLOR_INPUT_MAX:
 			f.set_text(value)
 
 

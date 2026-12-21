@@ -138,6 +138,9 @@ func test_team_creation_name_and_colors(t) -> void:
 	await h.key(KEY_END)
 	await h.type_text_per_frame(" Ação")
 	t.eq(F.state(s)["draft"]["name"], "Brum Ação", "acentos no nome real")
+	# BUG-COR-02: o campo #RRGGBB é opção avançada, recolhida por padrão.
+	screen.color_advanced_button.button.pressed.emit()
+	await h.settle(2)
 	for key in ["primaryColor", "secondaryColor"]:
 		var cf: UiField = screen.color_fields[key]
 		cf.input.grab_focus()

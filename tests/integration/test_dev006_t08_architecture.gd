@@ -7,7 +7,7 @@ extends RefCounted
 const Checker := preload("res://tools/dependency_checker.gd")
 
 const SCREEN_DIR := "res://ui/screens/team_creation"
-const SCREEN_FILES := ["res://ui/screens/team_creation/identity_preview.gd",
+const SCREEN_FILES := ["res://ui/screens/team_creation/color_swatches.gd", "res://ui/screens/team_creation/identity_preview.gd",
 		"res://ui/screens/team_creation/team_creation_screen.gd", "res://ui/screens/team_creation/team_creation_text.gd"]
 
 

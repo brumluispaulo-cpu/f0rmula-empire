@@ -25,6 +25,9 @@ func _open(h) -> Array:
 	var s := F.session()
 	screen.setup(s)
 	await h.settle(6)
+	# BUG-COR-02: o campo #RRGGBB é opção avançada, recolhida por padrão.
+	screen.color_advanced_button.button.pressed.emit()
+	await h.settle(2)
 	return [screen, s]
 
 
