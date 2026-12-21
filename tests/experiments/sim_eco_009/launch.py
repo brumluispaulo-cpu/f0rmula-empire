@@ -1,6 +1,6 @@
 """Execute em processo novo contra a árvore de 2513a21."""
 import csv
-import os
+import filecmp
 from pathlib import Path
 import sys
 import tempfile
@@ -67,4 +67,10 @@ with tempfile.TemporaryDirectory(dir=HERE) as tmp:
     for path in [work/'vagas.csv',*work.glob('*.zst')]:
         path.rename(folder/path.name)
     (folder/'unidades.csv.zst').unlink()
-    folder.rename(out)
+    if "--replay" in sys.argv:
+        assert {p.name for p in folder.iterdir()} == {p.name for p in out.iterdir()}
+        for p in folder.iterdir():
+            assert filecmp.cmp(p,out/p.name,shallow=False),p.name
+        print("BYTE OK",arm,out.name,flush=True)
+    else:
+        folder.rename(out)

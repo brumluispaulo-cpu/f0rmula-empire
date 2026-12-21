@@ -13,3 +13,25 @@ H histórico inalterado (+50 do #111, sem inferir vagas ou estágios). A0 com mu
 ## Controle de interpretação
 
 D32 mantém a sobra física. No #111 a compra é o pacote mínimo inteiro por evento, mesmo com sobra. A reserva financeira A1 de C/E desconta o saldo utilizável, sem compra na reserva. A0/A/D conservam D43 conforme §9. Se houver mudança comum adicional frente a H, identificar o efeito combinado, sem atribuí-lo só à multa. Patrocínio por categoria, marketing fora do teto e bônus único de fundação conforme #118. Nenhum resultado novo nesta etapa.
+
+## Reprodução
+
+Use duas árvores independentes. Aqui ENGINE designa o diretório raiz do #111 em 2513a21cacce3b372f6f0550dd9e6c56c3a1d97d. Basta materializar os arquivos Python de tests/experiments, sim_eco_004/model e sim_eco_008/tabelas. As alterações de código do motor são feitas em diretório temporário, com verificação de ocorrência única por substituição. A referência H lê os oito mundos 50 do histórico. A coluna de vaga fica vazia em H.
+
+Ambiente da rodada em Linux com Python 3.12.14, NumPy 2.3.5, pandas 2.2.3 e zstandard 0.25.0. No diretório deste arquivo, com ENGINE exportada e Python no PATH, em árvore limpa:
+
+```bash
+python3 -B test_policy.py
+bash batch.sh 1 A0 A C D E
+bash batch.sh 2 A0 A C D E
+bash replay.sh A0 A C D E
+python3 -B report.py "$ENGINE"
+```
+
+Cada processo usa uma semente. Os lotes ímpar e par podem rodar simultaneamente. O diretório final de cada mundo só aparece após a conclusão do processo. A repetição de 530001 compara todos os arquivos preservados da respectiva execução. Dados brutos ficam locais em dados/, inclusive a curva dos braços financeiros. A telemetria de unidades removida pelo protocolo do #111 permanece representada por hash. As tabelas e os hashes dos arquivos preservados são os artefatos de revisão.
+
+## Leitura das tabelas
+
+- M1 por equipe usa 403.200 sessões por mundo, máximo das vagas por equipe/GP. M1 por vaga usa 806.400, incluindo zeros. As faltas contam sessões perdidas, inclusive as posteriores a uma interrupção.
+- M2 usa unidades fabricadas sobre unidades obtidas pelos cinco canais do #111. M3 mede a fração insolvente nas 42 equipes a cada ano. Cinco insolvências já reprovam aquele mundo.
+- Multa é o total nominal gerado no encerramento, antes do parcelamento, dividido pelas entradas nominais de caixa (income, inclui empréstimos). A abertura não é receita. Competitividade usa campeões distintos e média do desvio padrão amostral dos pontos por categoria e ano.
