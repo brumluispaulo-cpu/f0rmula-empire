@@ -200,14 +200,14 @@ func test_length_limit_on_typed_field(t) -> void:
 	t.eq([cf.text(), cf.input.caret_column], ["#1a2b3c4", 8], "texto e cursor intactos durante a digitação")
 	await h.key(KEY_BACKSPACE)
 	t.eq([F.state(s)["draft"]["primaryColor"], cf.error()], ["#1A2B3C", ""], "apagar o excesso grava e limpa o erro")
-	# Sem #, 9 dígitos cabem no campo (limite 9 para espaços), mas normalizam para 10.
+	# Sem #, 9 dígitos normalizam para 10.
 	cf.set_text("")
 	cf.input.grab_focus()
 	await h.type_text_per_frame("1a2b3c4d5")
 	t.eq([F.state(s)["draft"]["primaryColor"], cf.error()], [null, Text.t("reason.color_length") % 10], "sem #, longo demais")
 	cf.input.release_focus()
 	await h.settle(2)
-	t.eq(cf.text(), "1a2b3c4d5", "ao sair, a forma normalizada (10) não cabe no campo: o texto digitado fica, sem corte")
+	t.eq(cf.text(), "#1A2B3C4D5", "ao sair, mostra a forma normalizada inteira, sem corte")
 	t.eq(cf.error(), Text.t("reason.color_length") % 10, "erro continua visível")
 	# Espaços não contam: " ff 00 00 " vira #FF0000 (7).
 	cf.set_text("")
@@ -246,3 +246,84 @@ func test_compact_layout_without_overflow(t) -> void:
 						out.append(sw.name)
 			t.eq(out, [], "%s perfil %d: amostras dentro da largura do conteúdo" % [size, profile])
 			h.dispose()
+
+
+## B1 (AUD-BUG-COR-02): a entrada completa é mantida até normalizar; só então
+## o tamanho é medido. Um prefixo cortado nunca é aceito. Cada caso por
+## digitação (um caractere por quadro) e por inserção em bloco (colar), com
+## o erro e o rascunho conferidos depois de confirmar (sair do campo).
+const B1_CASES := [
+	# [entrada completa, rascunho esperado, tamanho do erro (0 = sem erro), texto no campo depois de confirmar]
+	["#ff 00 00a", null, 8, "#FF0000A"],
+	[" #ff 00 00 ", "#FF0000", 0, "#FF0000"],
+]
+
+
+func _b1_open(h) -> Array:
+	var o: Array = await _open(h)
+	o[0].color_advanced_button.button.pressed.emit()
+	await h.settle(2)
+	return o
+
+
+## `signalled`: a inserção emitiu `text_changed` (teclas). `insert_text_at_caret`
+## não emite no Godot 4.7.2, como a composição do teclado: o valor só chega
+## ao rascunho no commit, e o rascunho antes dele deve continuar vazio.
+func _b1_check(t, h, screen, s, c: Array, how: String, signalled: bool = true) -> void:
+	var cf: UiField = screen.color_fields["primaryColor"]
+	var expected_error := "" if c[2] == 0 else Text.t("reason.color_length") % c[2]
+	t.eq(cf.text(), c[0], "%s %s: entrada completa no campo, sem corte" % [how, JSON.stringify(c[0])])
+	var before: Array = [c[1], expected_error] if signalled else [null, ""]
+	t.eq([F.state(s)["draft"]["primaryColor"], cf.error()], before, "%s %s: rascunho e erro antes de confirmar" % [how, JSON.stringify(c[0])])
+	cf.input.release_focus()
+	await h.settle(2)
+	t.eq([F.state(s)["draft"]["primaryColor"], cf.error(), cf.text()], [c[1], expected_error, c[3]],
+			"%s %s: rascunho, erro e texto depois de confirmar" % [how, JSON.stringify(c[0])])
+	# Confirmar de novo (Próximo grava os campos) não muda o resultado.
+	screen._commit_text_fields()
+	await h.settle(1)
+	t.eq([F.state(s)["draft"]["primaryColor"], cf.error()], [c[1], expected_error], "%s %s: estável no commit seguinte" % [how, JSON.stringify(c[0])])
+
+
+func test_b1_full_input_typed_per_frame(t) -> void:
+	for c: Array in B1_CASES:
+		var h = Harness.create(Vector2i(960, 540), Tokens.Profile.NORMAL)
+		var o: Array = await _b1_open(h)
+		var cf: UiField = o[0].color_fields["primaryColor"]
+		cf.input.grab_focus()
+		await h.type_text_per_frame(c[0])
+		t.eq(cf.input.caret_column, (c[0] as String).length(), "digitado %s: cursor no fim do digitado" % JSON.stringify(c[0]))
+		await _b1_check(t, h, o[0], o[1], c, "digitado")
+		h.dispose()
+
+
+func test_b1_full_input_block_insert(t) -> void:
+	for c: Array in B1_CASES:
+		for mode in ["teclas no mesmo quadro", "colar"]:
+			var h = Harness.create(Vector2i(960, 540), Tokens.Profile.NORMAL)
+			var o: Array = await _b1_open(h)
+			var cf: UiField = o[0].color_fields["primaryColor"]
+			cf.input.grab_focus()
+			if mode == "colar":
+				cf.input.insert_text_at_caret(c[0])
+			else:
+				h.type_text(c[0])
+			await h.settle(2)
+			await _b1_check(t, h, o[0], o[1], c, "bloco (%s)" % mode, mode != "colar")
+			h.dispose()
+
+
+## Sem `text_changed` (composição do teclado): o texto inteiro chega ao
+## rascunho só no commit e também não é cortado.
+func test_b1_full_input_committed_without_text_changed(t) -> void:
+	for c: Array in B1_CASES:
+		var h = Harness.create(Vector2i(960, 540), Tokens.Profile.NORMAL)
+		var o: Array = await _b1_open(h)
+		var cf: UiField = o[0].color_fields["primaryColor"]
+		cf.input.text = c[0]  # atribuição direta não emite text_changed
+		cf.commit()
+		await h.settle(1)
+		var expected_error := "" if c[2] == 0 else Text.t("reason.color_length") % c[2]
+		t.eq([F.state(o[1])["draft"]["primaryColor"], cf.error(), cf.text()], [c[1], expected_error, c[3]],
+				"commit() %s: rascunho, erro e texto" % JSON.stringify(c[0]))
+		h.dispose()

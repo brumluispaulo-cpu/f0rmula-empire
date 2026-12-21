@@ -47,9 +47,12 @@ const Swatches := preload("res://ui/screens/team_creation/color_swatches.gd")
 enum Step { IDENTITY, INVESTOR, INFRASTRUCTURE, SUMMARY }
 const STEP_IDS := ["identity", "investor", "infrastructure", "summary"]
 const STEP_ICONS := [UiIcon.Kind.SLOT, UiIcon.Kind.DOT, UiIcon.Kind.DASH, UiIcon.Kind.CHECK]
-## Limite do campo de cor: 7 do #RRGGBB mais folga para espaços que a
-## normalização remove (UX-COR-01). O valor gravado continua com 7.
-const COLOR_INPUT_MAX := 9
+## Limite bruto do campo de cor: nenhum (0). BUG-COR-02 B1 (AUD-BUG-COR-02):
+## com o limite de 9 da BUG-COR-01, o LineEdit descartava o resto da entrada
+## antes de remover os espaços, e um prefixo cortado podia ser aceito
+## ("#ff 00 00a" virava #FF0000). A entrada completa é normalizada e só então
+## medida (COLOR_LENGTH); o valor gravado continua com 7.
+const COLOR_INPUT_MAX := 0
 ## BUG-COR-02: tamanho do valor depois de normalizar (#RRGGBB). Acima disso,
 ## ou abaixo com só dígitos válidos, o campo mostra o erro de tamanho.
 const COLOR_LENGTH := 7
@@ -822,10 +825,7 @@ func _on_color_committed(text: String, key: String) -> void:
 		_on_color_edited(text, key)
 	if color_fields.has(key):
 		var f: UiField = color_fields[key]
-		# BUG-COR-02: forma normalizada que não cabe no campo (ex.: 9 dígitos
-		# sem # viram 10) seria cortada pelo limite e mostraria outro valor
-		# que o do erro de tamanho; nesse caso o texto digitado fica.
-		if f.text() != value and value.length() <= COLOR_INPUT_MAX:
+		if f.text() != value:
 			f.set_text(value)
 
 

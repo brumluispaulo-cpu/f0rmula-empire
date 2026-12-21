@@ -1,6 +1,6 @@
 # BUG-COR-02 (0.1.1): amostras de cor e limite de 7 caracteres — relatório
 
-Revisão 1.0 | 21/12/2026 | Executor: FEM-CCD | Branch `dev/0.1.1-bug-cor-02`, criada a partir da `main` em `e1863c4`
+Revisão 1.1 | 21/12/2026 (1.1: correção do B1 do parecer AUD-BUG-COR-02, §5) | Executor: FEM-CCD | Branch `dev/0.1.1-bug-cor-02`, criada a partir da `main` em `e1863c4`
 
 **Pedido do criador:**
 
@@ -46,8 +46,7 @@ A entrega tem branch e PR próprios, sem merge e sem APK.
   - pt-BR: "O código precisa de 7 caracteres, # e 6 dígitos; tem %d."
   - en: "The code needs 7 characters, # and 6 digits; it has %d."
 - Um valor com o tamanho errado não chega ao domínio e o rascunho fica vazio.
-- O limite bruto do LineEdit continua em 9 (`COLOR_INPUT_MAX`), como na BUG-COR-01, para admitir espaços que a normalização remove. Por exemplo, `ff 00 00` vira `#FF0000`.
-- **Texto que não cabe no campo.** Nove dígitos sem `#` normalizam para 10 caracteres. Essa forma não cabe no limite de 9, e o LineEdit cortaria o texto, mostrando um valor diferente do citado na mensagem. Por isso, nesse caso, o texto digitado fica no campo ao sair.
+- O LineEdit não tem limite bruto (`COLOR_INPUT_MAX = 0`, desde a revisão 1.1; ver §5). A entrada completa é normalizada e só então medida. Por exemplo, `ff 00 00` vira `#FF0000`, e `#ff 00 00a` vira `#FF0000A`, com erro de tamanho.
 - A ajuda do campo agora cita "# e 6 dígitos, 7 caracteres".
 
 ### Fora do escopo, sem alteração
@@ -130,3 +129,39 @@ O zip do CCGS 1.3.0 não estava disponível nesta sessão, então nenhum arquivo
   - O ShellCheck passou no script de captura alterado.
 - SHA do commit e CI do GitHub: registrados no PR.
 - Sem merge e sem APK.
+
+## 5. Correção do B1 (parecer AUD-BUG-COR-02, revisão 1.1)
+
+**Achado do FEM-CDX.** No HEAD auditado, o campo herdava da BUG-COR-01 o limite bruto de 9 (`COLOR_INPUT_MAX`, aplicado como `LineEdit.max_length`). O LineEdit descartava o resto da entrada antes de os espaços serem removidos e o código medido. Resultado:
+
+- `#ff 00 00a` era gravado como `#FF0000`, sem erro;
+- ` #ff 00 00 ` perdia um dígito e acusava tamanho 6.
+
+**Correção.**
+
+- O campo de cor deixou de ter limite bruto (`COLOR_INPUT_MAX = 0`), e a entrada inteira chega à normalização.
+- O limite de 7 é aplicado só ao valor normalizado (`color_length_error`), como pedido.
+- Ao sair do campo, ele mostra sempre a forma normalizada inteira. A exceção da revisão 1.0 para formas que não cabiam no campo deixou de ser necessária e foi retirada.
+- `ui_field.gd` não mudou: com `max_length = 0`, o LineEdit não corta nada.
+
+**Testes novos** (`test_bug_cor_02.gd`), com os casos `#ff 00 00a` (rascunho vazio, erro "tem 8", campo `#FF0000A`) e ` #ff 00 00 ` (rascunho `#FF0000`, sem erro), em 960×540:
+
+| Teste | Como a entrada chega |
+| --- | --- |
+| `test_b1_full_input_typed_per_frame` | Um caractere por quadro, com teclas reais; o cursor fica no fim do texto digitado |
+| `test_b1_full_input_block_insert` | Inserção em bloco de duas formas: todas as teclas no mesmo quadro, e `insert_text_at_caret` (colar) |
+| `test_b1_full_input_committed_without_text_changed` | Texto atribuído sem `text_changed`, como na composição do teclado, seguido de `commit()` |
+
+Os três testes conferem o rascunho e o erro antes e depois de confirmar (sair do campo) e no commit seguinte (o que "Próximo" faz).
+
+O `insert_text_at_caret` não emite `text_changed` no Godot 4.7.2. Por isso, no modo colar, o rascunho continua vazio antes de confirmar, e o teste confere esse estado.
+
+**Testes anteriores.**
+
+- O `test_bug_cor_01` (teclado e exemplo) passou a exigir `max_length` 0 no campo e no LineEdit. Antes exigia "≥ 9". A asserção ficou mais forte, e o propósito (admitir espaços) foi mantido.
+- No `test_length_limit_on_typed_field`, depois de sair do campo, o texto esperado passou a ser a forma normalizada inteira, `#1A2B3C4D5`.
+- Os testes de cursor (TEC-002-P05), formato (`invalid_color`) e sincronização com as amostras continuam iguais e aprovados.
+
+**Prova de regressão.** Voltei temporariamente o `COLOR_INPUT_MAX` para 9. Cinco testes falharam: os três do B1, o `test_length_limit_on_typed_field` e o `test_bug_cor_01` do teclado. Com a correção, todos passam.
+
+**Resultado.** `tools/run_tests.sh` local (Godot 4.7.2-stable): SUCESSO nas cinco etapas, com 497 de 497 testes aprovados.
