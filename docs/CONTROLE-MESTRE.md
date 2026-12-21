@@ -2,7 +2,7 @@
 
 ## Estado vigente em 21/12/2026 · revisão 1.4 proposta
 
-Base main `3730699d8bf064eb3d24a930fe8093a9fe3536c1`. Este quadro substitui o estado de 10/12 nos itens abaixo. O inventário anterior fica como histórico, sem renovar autorizações. Documento de acompanhamento, sem início automático de tarefas.
+Base main `c4fc1c0a5a67735187b9a28138d82777178bdafa` (corte após #112). Este quadro substitui o estado de 10/12 nos itens abaixo. O inventário anterior fica como histórico, sem renovar autorizações. Documento de acompanhamento, sem início automático de tarefas.
 
 ### Fundação Android 0.1.0
 
@@ -24,10 +24,11 @@ DEV-001 a DEV-009 integradas (9 das 10 entregas da fundação). DEV-010 só conc
 | [#115](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/115) | `e20d5c0251d3cdf9c5c9eac121d0eda690465aea` | DEV-010-M · Motorsport Empire no aplicativo, version/code=1 |
 | [#116](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/116) | `1a504fb2b47cab7febfbaf1c62bde15537c43eb9` | DEV-010 rev. 1.5 · roteiro pelo celular e base da compilação 0.1.0 |
 | [#119](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/119) | `3730699d8bf064eb3d24a930fe8093a9fe3536c1` | 0.1.1 · BUG-COR-01 e UX-COR-01, persistência e normalização da cor |
+| [#112](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/112) | `c4fc1c0a5a67735187b9a28138d82777178bdafa` | P1-2 · checkout esparso e medição de disco na CI |
 
 [**APK 0.1.0 · #117**](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/117) aberto em `b15e091`. C09 autorizou a compilação da main `1a504fb`. F4 compilada, teste físico em curso segundo o criador. SHA-256 do APK `7340cf7c72372b670e436e2bfb2a295e00cd9c7b527b36f65f25ca16e000b491`. Registrar matriz C/A/N, manter itens N em PEND-DEV010-F4-ADB e conferir PEND-DEV010-F4-01. Aceite pendente.
 
-**0.1.1 em andamento.** [#121](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/121) aberto em `6348bbc` com UX-INV-01 e UX-UI-01/02. Ambicioso 30 e Elite 50 na proposta. Avaliar PEND-INV-01/02 e auditar o PR. A correção de cor de #119 foi integrada após a compilação acima. Conferir gravação ao sair, confirmar ou avançar, normalização e teclado no aparelho (C10, PEND-COR-01-01). Nenhuma compilação adicional autorizada por este registro.
+**0.1.1 em andamento.** [#121](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/121) aberto em `9b6ae58` com UX-INV-01 e UX-UI-01/02. Ambicioso 30 e Elite 50 na proposta. Avaliar PEND-INV-01/02 e auditar o PR. A correção de cor de #119 foi integrada após a compilação acima. Conferir gravação ao sair, confirmar ou avançar, normalização e teclado no aparelho (C10, PEND-COR-01-01). Nenhuma compilação adicional autorizada por este registro.
 
 **Marca.** [Parecer A1–A6](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/108#issuecomment-7896249227) atendido na sequência #108 → #115 → F4. A3, A6 e calendário A de 20/12 preservados. `application/config/name="Motorsport Empire"`. DEV-011 continua com [#84](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/84) e [#86](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/86), aguardando aceite da fundação.
 
@@ -42,11 +43,11 @@ DEV-001 a DEV-009 integradas (9 das 10 entregas da fundação). DEV-010 só conc
 | [#118](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/118) · CONS-001 | GDD 1.4.0 proposto em `6bacf73`, rodadas 88–91. [Segundo parecer](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/118#issuecomment-7902043489) com pendências. GDD 1.3.0 segue na main. |
 | [#120](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/120) · SIM-ECO-009 | [Matriz publicada](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/120#issuecomment-7904402126) em `77f8d6d` para IA-001. 8 mundos históricos e 40 novos segundo FEM-CDX. Resultado experimental, sem validação de produção. |
 
-CI smoke verde nos HEADs consultados de #112, #117, #118 e #120. Os quatro PRs seguem abertos.
+CI smoke verde nos HEADs consultados de #117, #118 e #120. Os três PRs seguem abertos.
 
 #102 e #105 têm indicadores consistentes com os CSVs consultados. Nenhum braço cumpre D97 integralmente. Auditoria sem reprodução longitudinal integral. A aprovação da rodada 88 não equivale à validação do experimento nem à integração de código no jogo.
 
-As falhas anteriores de CI de #102, #105 e #107 decorreram de falta de disco no runner (`No space left on device` durante `run_tests.sh`). Não indicam falha de teste nem comprovam aprovação. [#112](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/112) · P1-2, Claude Code, HEAD `ed24eed` com CI verde após atualização da base. O [parecer favorável do FEM-CDX](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/112#issuecomment-7902085378) cobre `5902fd3`. Conferir a atualização antes da integração. [Parecer sobre este controle](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/109#issuecomment-7896256396).
+As falhas anteriores de CI de #102, #105 e #107 decorreram de falta de disco no runner (`No space left on device` durante `run_tests.sh`). Não indicam falha de teste nem comprovam aprovação. [#112](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/112) · P1-2, Claude Code, HEAD `ed24eed` com CI verde após atualização da base. O [parecer favorável do FEM-CDX](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/112#issuecomment-7902085378) cobre `5902fd3`. Integrado em `c4fc1c0`. Não reclassificar execuções antigas. [Parecer sobre este controle](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/109#issuecomment-7896256396).
 
 ### Decisões posteriores à rodada 89
 
