@@ -1,0 +1,12 @@
+# Versões do ambiente, 20/12/2026 (sessão na nuvem, Ubuntu 24.04, x86_64)
+JDK: openjdk version "17.0.21.1" 2026-11-17 (apt openjdk-17-jdk-headless)
+Godot: 4.7.2.stable.official.ed1daf0bf — binário SHA-256 8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e
+templates: 4.7.2.stable em ~/.local/share/godot/export_templates/4.7.2.stable
+  android_debug.apk
+  android_release.apk
+  android_source.zip
+  version.txt
+Gradle dist: gradle-8.11.1-bin.zip SHA-256 f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6
+shellcheck: version: 0.11.0
+build-tools: 36.1.0  platforms: android-36  ndk: 29.0.14206865  platform-tools: 37.0.3
+cmdline-tools: 19.0
