@@ -31,12 +31,12 @@ func test_presets_and_project_identity(t) -> void:
 	for section in ["preset.0.options", "preset.1.options"]:
 		t.eq(cfg.get_value(section, "package/name"), BRAND, "%s: rótulo Motorsport Empire" % section)
 		t.eq(cfg.get_value(section, "package/unique_name"), "com.motorsportempire.manager", "%s: pacote D1-b preservado" % section)
-		t.eq(cfg.get_value(section, "version/name"), "0.1.0", "%s: versão 0.1.0 preservada" % section)
-		t.eq(cfg.get_value(section, "version/code"), 1, "%s: version/code 1 (PD-09, sem APK anterior)" % section)
+		t.eq(cfg.get_value(section, "version/name"), "0.1.1", "%s: versão 0.1.1" % section)
+		t.eq(cfg.get_value(section, "version/code"), 2, "%s: version/code 2 (PD-09: sobe a cada APK; 0.1.0 foi 1)" % section)
 	t.eq(ProjectSettings.get_setting("application/config/name"), BRAND, "config/name (A3)")
 	t.eq(ProjectSettings.get_setting("application/config/description"),
 			"Motorsport Empire — DEV-001 / Fundação em desenvolvimento", "config/description: só o nome muda")
-	t.eq(ProjectSettings.get_setting("application/config/version"), "0.1.0", "config/version preservada")
+	t.eq(ProjectSettings.get_setting("application/config/version"), "0.1.1", "config/version 0.1.1")
 	t.eq(ProjectSettings.get_setting("application/run/main_scene"), "res://ui/composition/app_root.tscn", "entrada real preservada")
 
 
