@@ -1,0 +1,9 @@
+# C05 — hosts da §8 testados a partir desta sessão, 20/12/2026 23:28–23:34 (UTC)
+github.com e release-assets.githubusercontent.com: OK (templates .tpz e redirecionamento da distribuição do Gradle baixados e conferidos por hash)
+services.gradle.org: 200 (307 para github.com/gradle/gradle-distributions; downloads.gradle.org é recusado pelo proxy, mas não é usado)
+dl.google.com: 200 (repository2-3.xml; cmdline-tools e pacotes do SDK instalados)
+maven.google.com: 200
+plugins.gradle.org: 200
+repo.maven.apache.org e repo1.maven.org: INTERMITENTE — HTTP 429 do Cloudflare/Sonatype ('Your ip has exceeded rate limits', central.sonatype.org/faq/429-error/), alternando com 200:
+  23:30:44 200 /maven2/ | 429 kotlin-stdlib-2.0.21.pom ; 23:31:25 429 | 429 ; 23:32:05 200 | 200 ; 23:32:46 200 | 200 (repo1: 200,429,429,429)
+  doctor: tentativa 1 com AVISO (429), tentativa 2 (23:34) sem aviso e saída 0

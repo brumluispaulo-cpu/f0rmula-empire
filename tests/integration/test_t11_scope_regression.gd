@@ -4,7 +4,7 @@ extends RefCounted
 ## código de negócio.
 
 const BOOT_SCENE := "res://ui/boot/boot.tscn"
-const EXPECTED_STATUS := "Fórmula 1000 — DEV-001 / Fundação em desenvolvimento"
+const EXPECTED_STATUS := "Motorsport Empire — DEV-001 / Fundação em desenvolvimento"
 
 
 func test_boot_scene_unchanged(t) -> void:

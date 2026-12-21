@@ -1,6 +1,6 @@
 # DEV-010 — Relatório de entrega: implementação (F3) do APK de teste v0.1.0
 
-Status: **implementado, parecer FEM-CCH favorável em `1a76172` (D1 decidida pelo criador: opção b, aplicada); aguardando CI, reauditoria e autorização.** Sem APK, sem merge | Alvo: v0.1.0 | Data: 20/12/2026
+Status: **F3 integrada na `main` em `5a07237`** (#110, HEAD `edd7785`, parecer FEM-CCH favorável, D1-b aplicada). **F4: ambiente preparado (C05 com ressalva, C06, C08), §8.** Sem keystore, sem build, sem APK | Alvo: v0.1.0 | Data: 20/12/2026
 Branch: `dev/010-apk-v0.1.0` | Base: `main` @ `9d0b0d6` (PR nº 106 integrado; especificação DEV-010 rev. 1.4 integrada em `9667a66`) | Executor: Claude
 Especificação: [DEV-010.md](DEV-010.md), §7 | Autorização: criador, 20/12/2026 (FEM-CCD, F3 da ORG-005)
 
@@ -56,7 +56,7 @@ AC-01 a AC-16 e F00 a F21 exigem o APK. **Não foram executados.** Ficam para a 
 | **PEND-DEV010-01** | **Rótulo do APK.** A §3, a §7 e o REQ-13 preveem `package/name="Formula Empire Manager"` e as quatro chaves de marca. A decisão de 17/12/2026 (Motorsport Empire, registrada pelo PR nº 104) substituiu esse nome, e o criador mandou deixar a troca para uma entrega separada. Por isso o rótulo continua `Fórmula 1000 DEV` e as chaves continuam com o nome de trabalho | **A decidir pelo criador antes da F4:** compilar o APK v0.1.0 com o rótulo atual, ou integrar antes a entrega do nome (Motorsport Empire). Nos dois casos, o REQ-13 e a AC correspondente da especificação precisam de ajuste documental |
 | **N2** (parecer FEM-CCH no PR nº 53) | Falta um caso-limite em API 32 no `test_android_tools.sh`: hoje só o modo `api28` testa a recusa abaixo do mínimo | **A decidir, não implementado.** Seria um modo `api32` no `adb` simulado e um caso esperando a recusa (`o APK exige API ≥ 33`). Isso amplia a §7 (verificação nova) e precisa de autorização |
 | OBS-DEV010-01 | `shellcheck 0.11.0` acusa SC2164 em `tools/run_tests.sh:15` (`cd` sem `\|\| exit`). O arquivo é anterior a esta entrega e fica fora de `tools/android/` e da §7. A verificação do `test_android_tools.sh` não o cobre | Só registro, para decisão do criador. Não corrigido |
-| PEND-DEV010-02 | A linha 63 do `README.md` ainda chama `dev.formula1000.bootstrap` de `applicationId` provisório. A §7 permitia corrigir (item opcional), mas a instrução do criador não incluiu isso | Correção documental opcional, numa entrega futura ou na do nome |
+| PEND-DEV010-02 | A linha 62 do `README.md` chamava `dev.formula1000.bootstrap` de `applicationId` provisório | **Corrigida em 20/12/2026** (§8): agora cita `com.motorsportempire.manager` (D1-b). Só essa linha; sem mudança de marca |
 | I27 | Registro normativo da D04-R nos documentos técnicos e históricos (TEC-001, P06 e outros) | Continua fora desta entrega. A tabela de precedência já foi corrigida pelo PR nº 106 |
 | C04 | PR desta entrega com CI verde e parecer de auditoria | Em andamento |
 | C05–C10, F4 | Ambiente, licenças, keystore, doctor 0, autorização com SHA, aparelho | Não iniciados |
@@ -105,3 +105,74 @@ Evidências em `evidencias/DEV-010/`, regeneradas.
 - a seção 2 deste relatório, onde o valor antigo é citado como o previsto pela especificação.
 
 O registro normativo da troca na especificação ou nas decisões (PD-03) fica para o criador decidir, junto com o I27.
+
+## 8. F4 — preparação do ambiente (20/12/2026, sem build)
+
+Autorização do criador de 20/12/2026 (FEM-CCD): preparar o ambiente sobre a `main` `5a07237` (C05, C06, C08) e corrigir a PEND-DEV010-02. **Não foram feitos:** keystore (C07), build, assinatura ou APK do jogo. A marca (DEV-011) não foi tocada. Evidências em [`evidencias/DEV-010/F4-preparacao/`](evidencias/DEV-010/F4-preparacao/).
+
+**Caminho A:** esta sessão na nuvem, Ubuntu 24.04 x86_64, com o SDK em `~/.cache/f1000-android/sdk`. O ambiente é efêmero e se perde quando a sessão termina (§8.5).
+
+### 8.1 Versões ([`versoes.log`](evidencias/DEV-010/F4-preparacao/versoes.log))
+
+| Componente | Versão e conferência |
+| --- | --- |
+| JDK | OpenJDK 17.0.21.1 (pacote `openjdk-17-jdk-headless` do Ubuntu). A imagem trazia só o 21 |
+| Godot | 4.7.2-stable oficial; zip pelo SHA-512 do `smoke.yml`, binário SHA-256 `8d106cbe…f71e` (REQ-01) |
+| Templates | `Godot_v4.7.2-stable_export_templates.tpz` conferido por SHA-512 (`android_setup.sh`): `android_source.zip`, `android_debug.apk`, `android_release.apk`, `version.txt` |
+| Gradle | `gradle-8.11.1-bin.zip`, SHA-256 `f397b287…e151c6` (o oficial fixado) |
+| cmdline-tools | 19.0 (`commandlinetools-linux-13114758_latest.zip`, conferido por SHA-256 e SHA-1) |
+| SDK | `platform-tools` 37.0.3, `build-tools;36.1.0`, `platforms;android-36` (rev. 2), `ndk;29.0.14206865` |
+| shellcheck | 0.11.0 oficial, só na sessão (PD-15) |
+
+### 8.2 C05 — rede ([`rede-c05.log`](evidencias/DEV-010/F4-preparacao/rede-c05.log))
+
+| Host da §8 | Resultado |
+| --- | --- |
+| `github.com` e redirecionamentos de release | OK: templates e distribuição do Gradle baixados e conferidos |
+| `services.gradle.org` | OK. Redireciona para `github.com/gradle/gradle-distributions`. O proxy recusa `downloads.gradle.org`, mas ele não é usado |
+| `dl.google.com`, `maven.google.com`, `plugins.gradle.org` | OK (200) |
+| `repo.maven.apache.org` (e `repo1.maven.org`) | **Intermitente.** Alterna entre 200 e **HTTP 429** do Cloudflare da Sonatype: "Your ip has exceeded rate limits". É limite de taxa do próprio site sobre o IP de saída compartilhado da sessão, não recusa do proxy |
+
+**C05: cumprida com ressalva.** O doctor saiu sem aviso de rede na segunda execução. Na primeira, avisou do 429 (ambos os logs anexados). **Risco para o build:** o Gradle baixa dependências do Maven Central na F4, e um 429 durante o build faz a compilação falhar. Nada foi contornado: sem espelho, sem cache trazido de fora, sem desligar TLS (§8). Se o 429 persistir na F4, o caminho B (computador do criador) evita o IP compartilhado.
+
+### 8.3 C06 — licenças ([`setup-5a.log`](evidencias/DEV-010/F4-preparacao/setup-5a.log), [`sdkmanager-licencas.log`](evidencias/DEV-010/F4-preparacao/sdkmanager-licencas.log))
+
+- **5a.** `tools/android/android_setup.sh`, sem opção. Instalou e conferiu templates, Gradle e cmdline-tools, e parou como previsto: `FALHA: licenças do Android SDK não aceitas; nenhum pacote do SDK instalado` / `RESULTADO: FALHA`. A opção `--accept-android-sdk-licenses` **não** foi usada (I13).
+- **5b.** `sdkmanager` com só os quatro pacotes do TEC-001.
+  - Primeira execução com resposta `N`, para ler as licenças: apareceu **uma única licença, `android-sdk-license`**, que cobre os quatro pacotes.
+  - Segunda execução com `y` a essa licença, amparada na PD-08 (o criador já declarou o aceite), com `N` preparado para qualquer outra. Nenhuma outra apareceu.
+  - Os quatro pacotes foram instalados.
+- **5c.** `$ANDROID_SDK_ROOT/licenses/` contém **só `android-sdk-license`**.
+
+**C06: cumprida**, dentro do alcance da PD-08.
+
+### 8.4 C08 — doctor ([`doctor-saida0.log`](evidencias/DEV-010/F4-preparacao/doctor-saida0.log))
+
+`tools/android/android_doctor.sh`, com `JAVA_HOME` (JDK 17), `ANDROID_SDK_ROOT` e `GODOT`, sobre a `main` `5a07237`: **saída 0, `RESULTADO: PRONTO`, 0 avisos**. A única linha não-OK é `INFO kvm: /dev/kvm ausente`: não há emulador neste host, o que não é requisito. **C08: cumprida.**
+
+### 8.5 Testes do ambiente ([`testes.log`](evidencias/DEV-010/F4-preparacao/testes.log))
+
+- `run_tests.sh` na `main` `5a07237`: **465/465**, 10.132 asserções, saída 0 (§8, passo 7).
+- `test_android_tools.sh` com `F1000_ANDROID_INTEGRATION=1` e o SDK real: **38 casos, 366/366** (§8, passo 8).
+  - Os três casos de integração rodaram: recusa do template oficial, recusa de um APK-fixture mínimo e o wrapper real do Gradle, que aceita só o SHA-256 fixado.
+  - O APK-fixture é um manifesto de teste gerado pelo `aapt2` num diretório temporário, sem código do jogo e sem assinatura, feito para ser recusado. Não é build do jogo.
+  - Os casos com APK real ficaram pulados, porque `F1000_TEST_APK` não foi definido.
+
+### 8.6 O que falta para C07, C09 e C10
+
+| Condição | Falta |
+| --- | --- |
+| **C07** keystore | O criador escolhe o alias (K1, K2) e registra a concordância com a exposição transitória da senha (K5) **antes** de qualquer assinatura. Keystore e senha ficam só no mecanismo local da §9, nunca no chat, no PR ou nos logs. Ponto decisivo: esta sessão é efêmera e na nuvem, e a §8 diz que, no caminho B, o keystore não sai do computador do criador. Num keystore **estável**, o criador precisa decidir onde ele vive: na sessão (caminho A; ele se perde com a sessão, a menos que haja um mecanismo seguro autorizado) ou no computador dele (caminho B; o build assinado acontece lá, I16) |
+| **C09** autorização operacional | Comentário do criador no PR de implementação autorizando a sessão de build e **citando o SHA a compilar**: hoje `5a07237`, ou o SHA que resultar se #112 (CI), DEV-011 (marca, opção A) ou esta correção do README entrarem antes |
+| **C10** aparelho | Aparelho do criador com Android 13+ (API 33) e um computador com `adb` para F00–F21. Esta sessão não tem aparelho nem `/dev/kvm`: os testes físicos são no computador do criador |
+| Decisão pendente | PEND-DEV010-01 (rótulo `Fórmula 1000 DEV` × DEV-011 antes da F4). Define o SHA da C09 |
+
+### 8.7 Se a F4 for feita no computador do criador (caminho B)
+
+Linux ou WSL2 com Ubuntu 24.04, a partir de um clone da `main` no SHA autorizado:
+1. `sudo apt install openjdk-17-jdk-headless`; Godot 4.7.2-stable oficial conferido pelo SHA-512 do `smoke.yml`; shellcheck 0.11.0 se for rodar os testes das ferramentas.
+2. `export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 GODOT=/caminho/Godot_v4.7.2-stable_linux.x86_64`.
+3. `tools/android/android_setup.sh` (5a: termina em FALHA nas licenças, como esperado).
+4. `"$HOME/.cache/f1000-android/sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$HOME/.cache/f1000-android/sdk" "platform-tools" "build-tools;36.1.0" "platforms;android-36" "ndk;29.0.14206865" 2>&1 | tee sdkmanager.log`. Ler e responder `y` só a `android-sdk-license`; a qualquer outra, `N`.
+5. `ls "$HOME/.cache/f1000-android/sdk/licenses/"` e `tools/android/android_doctor.sh` até `RESULTADO: PRONTO` sem aviso.
+6. Parar aí: C07 (§9) e C09 antes do build.
