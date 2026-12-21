@@ -16,7 +16,7 @@ D32 mantém a sobra física. No #111 a compra é o pacote mínimo inteiro por ev
 
 ## Reprodução
 
-Use duas árvores independentes. Aqui ENGINE designa o diretório raiz do #111 em 2513a21cacce3b372f6f0550dd9e6c56c3a1d97d. Basta materializar os arquivos Python de tests/experiments, sim_eco_004/model e sim_eco_008/tabelas. As alterações de código do motor são feitas em diretório temporário, com verificação de ocorrência única por substituição. A referência H lê os oito mundos 50 do histórico. A coluna de vaga fica vazia em H.
+Use duas árvores independentes. Aqui ENGINE designa o diretório raiz do #111 em 2513a21cacce3b372f6f0550dd9e6c56c3a1d97d. Basta materializar os arquivos Python de tests/experiments, sim_eco_004/model e sim_eco_008/tabelas, além de anual.csv.zst, presenca.bin e SHA256SUMS de cada semente em sim_eco_008/dados/50. As alterações de código do motor são feitas em diretório temporário, com verificação de ocorrência única por substituição. A referência H lê os oito mundos 50 do histórico. A coluna de vaga fica vazia em H.
 
 Ambiente da rodada em Linux com Python 3.12.14, NumPy 2.3.5, pandas 2.2.3 e zstandard 0.25.0. No diretório deste arquivo, com ENGINE exportada e Python no PATH, em árvore limpa:
 
@@ -26,6 +26,7 @@ bash batch.sh 1 A0 A C D E
 bash batch.sh 2 A0 A C D E
 bash replay.sh A0 A C D E
 python3 -B report.py "$ENGINE"
+python3 -B verify.py
 ```
 
 Cada processo usa uma semente. Os lotes ímpar e par podem rodar simultaneamente. O diretório final de cada mundo só aparece após a conclusão do processo. A repetição de 530001 compara todos os arquivos preservados da respectiva execução. Dados brutos ficam locais em dados/, inclusive a curva dos braços financeiros. A telemetria de unidades removida pelo protocolo do #111 permanece representada por hash. As tabelas e os hashes dos arquivos preservados são os artefatos de revisão.
