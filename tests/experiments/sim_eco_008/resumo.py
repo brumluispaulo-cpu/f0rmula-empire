@@ -31,3 +31,10 @@ for name,keys,mask in [('financas',['braco'],f.year>0),('categorias',['braco','c
     u['residual_mi']=g.residual89/1e8
     table(name,u.reset_index())
 table('dependencia',c.assign(mais50=c.anos_credito>=50,mais75=c.anos_credito>=75,quinquenio=c.sequencia>=5).groupby('braco',sort=False).agg({'anos_credito':'mean','mais50':'sum','mais75':'sum','quinquenio':'sum','sequencia':'max','anos_rolagem':'sum'}).reset_index())
+table('teto',a[(a.causa=='outra')&(a.tipo=='corrida')].groupby(['braco','divisao','detalhe']).n.sum().unstack(fill_value=0).reset_index())
+pairs=read('pares')
+for level,g in pairs.groupby('braco'):
+    print(level,'pares com aumento M1 M2 e queda de crises insolvências e faltas',sum(g.M1>0),sum(g.M2>0),sum(g.crises<0),sum(g.insolvencias<0),sum(g.corridas<0))
+data=read('mundos')
+assert (m.groupby('braco').corridas.sum().sort_index()==a[a.tipo=='corrida'].groupby('braco').n.sum().sort_index()).all()
+assert (m.groupby('braco').ausencias.sum().sort_index()==a.groupby('braco').n.sum().sort_index()).all()

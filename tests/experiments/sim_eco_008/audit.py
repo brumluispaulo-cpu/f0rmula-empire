@@ -58,7 +58,7 @@ def audit(d,arm):
         rows.append((target,fine,excess,carry,alternate,int(bool(old and old[4] and t.loans))))
     return pd.DataFrame(rows,index=d.index,columns='meta gerada excedente50 herdada sensivel rolou'.split())
 def save(name,x):
-    x.to_csv(out/(name+'.csv'),index=False,float_format='%.12g')
+    x.to_csv(out/(name+'.csv'),index=False,float_format='%.17g')
 def run(levels):
     worlds=[];competition=[];money=[];miss=[];credits=[];details=[]
     for arm in levels:
@@ -96,7 +96,7 @@ def run(levels):
             assert d.promocoes.sum()==d.rebaixamentos.sum()
             fields='n income R_investidor R_bonus_investidor R_tv propria contratos teto atrasos rescisao_em_multas outras gerada herdada excedente50 acima50 sensivel D_contratacoes loans D_principal D_juros debt divida_real atraso_log rolou novo_credito financiada'.split()+extra
             agg=d.groupby(['category','year'])[fields].sum().reset_index()
-            if arm=='88':agg[extra]=np.nan
+            if arm=='88':agg[extra+['sensivel']]=np.nan
             money.append(agg.assign(braco=arm,semente=seed))
             detail=d['year id category rank meta investor reducer R_investidor R_bonus_investidor gerada herdada D_multas excedente50 sensivel'.split()]
             details.append(detail.assign(braco=arm,semente=seed))
@@ -122,6 +122,7 @@ def run(levels):
     save('financeiro',money)
     save('multas',money.groupby(['braco','category','year'])['contratos teto atrasos rescisao_em_multas outras gerada herdada excedente50 rescisao89 rival89 academia89'.split()].sum(min_count=1).reset_index())
     pd.concat(details).to_csv(out/'investidor.csv.zst',index=False)
+    assert len(a)==8*len(levels)
     delta=[]
     for arm in levels[1:]:
         ref='88' if arm=='0' else '0'
