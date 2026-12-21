@@ -3,6 +3,10 @@ extends VBoxContainer
 ## entrada, ajuda e erro (ícone + texto, não só cor). Validação apenas visual/
 ## técnica fornecida pelo chamador (`set_error`); não contém regras de criação
 ## de equipe nem de domínio. Emite `edited` a cada alteração e `submitted` no Enter.
+## `committed` (BUG-COR-01) leva o texto atual ao sair do campo, no Enter/Concluir
+## do teclado e em `commit()`: no Android, a composição do teclado pode deixar
+## texto no campo sem `text_changed` (DEV-010 §18, teste físico da 0.1.0).
+## `suggestions_off` pede teclado sem sugestões nem correção automática.
 ##
 ## TEC-002-P05 (cursor voltando ao início a cada letra): no Godot 4.7.2,
 ## atribuir `LineEdit.max_length` — mesmo com o valor igual — reaplica o texto
@@ -19,6 +23,7 @@ const UiIcon := preload("res://ui/components/ui_icon.gd")
 
 signal edited(new_text: String)
 signal submitted(text: String)
+signal committed(text: String)
 
 var label: Label
 var input: LineEdit
@@ -46,6 +51,14 @@ var max_length: int = 0:
 	set(value):
 		max_length = maxi(value, 0)
 		_refresh()
+## Teclado virtual sem sugestões (UX-COR-01). No Godot 4.7.2, o único tipo de
+## teclado que o Android recebe sem sugestões é o de senha
+## (`TYPE_TEXT_VARIATION_PASSWORD`, GodotEditText.java); o LineEdit continua
+## mostrando o texto (`secret` falso). Para códigos curtos, como cores.
+var suggestions_off: bool = false:
+	set(value):
+		suggestions_off = value
+		_refresh()
 
 var _error: String = ""
 
@@ -61,7 +74,10 @@ func _init() -> void:
 	input.custom_minimum_size = Vector2(0, Tokens.TOUCH_TARGET_SECONDARY)
 	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	input.text_changed.connect(func(t: String) -> void: edited.emit(t))
-	input.text_submitted.connect(func(t: String) -> void: submitted.emit(t))
+	input.text_submitted.connect(func(t: String) -> void:
+		submitted.emit(t)
+		committed.emit(input.text))
+	input.focus_exited.connect(func() -> void: committed.emit(input.text))
 	add_child(input)
 	help_label = Label.new()
 	help_label.theme_type_variation = ThemeFactory.LABEL_AUX
@@ -85,6 +101,11 @@ func text() -> String:
 
 func set_text(value: String) -> void:
 	input.text = value
+
+
+## Emite `committed` com o texto atual (antes de navegar ou confirmar).
+func commit() -> void:
+	committed.emit(input.text)
 
 
 ## Mensagem de erro técnica/visual fornecida pelo chamador ("" limpa).
@@ -116,6 +137,9 @@ func _refresh() -> void:
 		input.focus_mode = focus
 	if input.max_length != max_length:
 		input.max_length = max_length
+	var keyboard := LineEdit.KEYBOARD_TYPE_PASSWORD if suggestions_off else LineEdit.KEYBOARD_TYPE_DEFAULT
+	if input.virtual_keyboard_type != keyboard:
+		input.virtual_keyboard_type = keyboard
 	if input.accessibility_name != label_text:
 		input.accessibility_name = label_text
 	_refresh_error()
