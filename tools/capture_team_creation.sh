@@ -29,3 +29,8 @@ shot DEV-006-09-texto-grande-960x540.png 960x540 --base=960x540 --profile=large 
 shot DEV-006-10-limpar-safe-area-1600x720.png 1600x720 --base=1600x720 --insets=48,16,24,16 --scenario=clear_dialog
 shot DEV-006-11-nome-sem-conteudo-visivel-1280x720.png 1280x720 --scenario=name_rejected
 shot DEV-006-12-falha-atualizacao-recuperavel-1280x720.png 1280x720 --scenario=refresh_failed
+# BUG-COR-02 (0.1.1): amostras de cor e campo #RRGGBB avançado.
+shot BUG-COR-02-01-amostras-1280x720.png 1280x720 --scenario=colors_swatches --scroll=colors
+shot BUG-COR-02-02-amostras-compacto-960x540.png 960x540 --base=960x540 --scenario=colors_swatches --scroll=colors
+shot BUG-COR-02-03-avancado-erro-tamanho-1280x720.png 1280x720 --scenario=colors_advanced_length --scroll=colors
+shot BUG-COR-02-04-amostras-texto-grande-960x540.png 960x540 --base=960x540 --profile=large --scenario=colors_swatches --scroll=colors
