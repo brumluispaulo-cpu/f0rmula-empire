@@ -26,6 +26,13 @@ with tempfile.TemporaryDirectory(dir=HERE) as tmp:
     if arm != 'A0':
         replace(work/'model.py','                3,\n            ],','                4,\n            ],')
         replace(work/'people.py','role == 7 and j == 2','role == 7 and j >= 2')
+        # Preserva a sequência original de IDs para todo o elenco do controle.
+        replace(work/'people.py','p = self.new(0, role, t)',
+                """if role == 7 and j == 3:
+                        uid = 1000000 + t.id
+                        p = Person(uid, role, stream(self.seed, 0, 30, uid), t)
+                    else:
+                        p = self.new(0, role, t)""")
         import policy
         policy.prepare(arm,work,world.src,replace)
     sys.path[:0] = [tmp,str(world.old),str(base/'sim_eco_006')]
@@ -37,6 +44,11 @@ with tempfile.TemporaryDirectory(dir=HERE) as tmp:
         original()
         streams.extend(world.instrument(pair,finance,work))
         if arm in ("C","E"): policy.financial(work,streams)
+        if "--replay" in sys.argv:
+            import trace009
+            traces=HERE/"dados"/"traces"/arm/out.name
+            traces.mkdir(parents=True,exist_ok=True)
+            trace009.install(pair,traces,streams)
     finance.install=setup
     previous=pair.Audit.after
     with (work/'vagas.csv').open('w') as f:
@@ -47,13 +59,16 @@ with tempfile.TemporaryDirectory(dir=HERE) as tmp:
                 print(t.year,flush=True)
             assert max(self.seats)==self.attended
             if arm in ("C","E"):
-                t.history009=(getattr(t,"history009",[])+[1-sum(self.seats)/8])[-24:]
+                t.history009=(getattr(t,"history009",[])+[tuple(int(n<4) for n in self.seats)])[-24:]
             for seat,n in enumerate(self.seats):
                 stage,why='',''
                 if n<4:
                     if n: stage,why='sessao','interrupcao'
                     elif seat>=self.drivers: stage,why='escalacao','piloto'
-                    elif arm in ('C','E') and seat not in t.selected009: stage,why='corte',t.reason009 or 'carro'
+                    elif arm in ('C','E') and seat not in t.selected009:
+                        stage='corte'
+                        why=t.reason009 if seat in getattr(t,'eligible009',{}) else 'carro'
+                        if not why: why='carro'
                     elif t.block88: stage,why='transporte','limite'
                     elif getattr(t,'cap88',False): stage,why='transporte','teto'
                     elif not pair.race.complete(t,t.cars[seat]): stage,why='preparo','carro'

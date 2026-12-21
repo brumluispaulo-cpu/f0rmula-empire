@@ -25,8 +25,23 @@ causes=[]
 checks=[]
 fin=reference('financeiro')
 for r in reference('mundos').itertuples():
+    folder=base.parent/'dados/50'/str(r.semente)
+    annual=folder/'anual.csv.zst'
+    assert digest(annual)+'  '+annual.name in (folder/'SHA256SUMS').read_text()
+    d=pd.read_csv(annual,low_memory=False).fillna(0).sort_values(['year','id'])
+    team=np.fromfile(folder/'presenca.bin',dtype=np.uint8).reshape(4200,24)
+    assert np.array_equal((team==4).sum(axis=1),d.gps)
+    assert abs(team.mean()/4-r.M1)<1e-10
+    d['M1']=team.mean(axis=1)/4
+    profiles.append(d.groupby('profile').agg(M1=('M1','mean'),insolvencia=('failure','mean'),
+        equipes_ano=('year','size')).reset_index().assign(braco='H',semente=r.semente))
+    units=d.reindex(columns=[x+'_unidades' for x in ['fabrica','normal','expresso','usada','emergencia']],fill_value=0).sum(axis=1)
+    assert abs(d.fabrica_unidades.sum()/units.sum()-r.M2)<1e-10
     f=fin[fin.semente==r.semente]
     summary.append(dict(braco='H',semente=r.semente,M1=r.M1,M2=r.M2,M3_pico=r.M3_pico,
+                        fabricadas=d.fabrica_unidades.sum(),obtidas=units.sum(),
+                        campeoes=d.loc[d['rank']==1,'id'].nunique(),
+                        dp_pontos=d.groupby(['year','category']).points.std().mean(),
                         anos_fora=r.anos_fora,insolvencias=r.insolvencias,multa=f.gerada.sum()/f.income.sum()))
 for arm in ('A0','A','C','D','E'):
     for folder in sorted((Path('dados')/arm).glob('53*')):

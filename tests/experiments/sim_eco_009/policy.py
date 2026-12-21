@@ -76,10 +76,31 @@ def dispatch(t,gp,drivers):
     from race import complete
     eligible={i:(p.points,getattr(p,'previous009',0),-i)
               for i,p in enumerate(drivers) if complete(t,t.cars[i])}
+    import finance,race
     debt=t.negative+t.fees
+    finance.threshold(t,t.logistics)
+    if t.locked88:
+        t.block88=True
+        t.audit['bloqueios88']+=1
+    limit=t.cap-t.spent-t.protected
+    potential,_=travel(debt,t.locked88,t.logistics,limit,2*t.tyre_price,t.tyre_price,eligible)
+    need=len(potential)*t.tyre_price
+    if need>t.cash:
+        saved=t.commitment
+        t.pretrip=t.approved009=True
+        t.commitment=need+debt+sum(o['valor'] for o in t.due)
+        t.prevent()
+        if t.cash and t.due: t.settle(race.DAYS[gp])
+        t.commitment=saved
+        t.pretrip=t.approved009=False
     t.selected009,t.reason009=travel(debt,t.locked88,t.logistics,
         t.cap-t.spent-t.protected,t.cash,t.tyre_price,eligible)
     t.eligible009=eligible
+    t.cap88=t.reason009.startswith('teto') and not t.selected009
+    if not t.selected009: t.audit['corte_'+t.reason009]+=1
+    if t.selected009:
+        assert not t.locked88
+        assert t.cash>=len(t.selected009)*t.tyre_price
     t.audit['valor009']+=sum(t.slots[2*gp+i]-t.tyre_price-t.fuel//2
                               for i in eligible)-(t.logistics if eligible else 0)
     return bool(t.selected009)
@@ -109,16 +130,24 @@ def allocation(t,day,gp):
         n,deadline,covered=coverage(days,stock[c],critical,target)
         if critical and not covered: t.covered009=False
         due=deadline if deadline is not None else days[-1]
+        # Uma lacuna irrecuperável no GP imediato não elimina a demanda seguinte.
+        feasible=next((d for d in days if d>=day+min(lead,7)+hours/24),days[-1])
+        due=max(due,feasible)
         t.deadlines009[c]=due-hours/24
-        start=t.deadlines009[c]-lead-2
+        wait=max(0,min(t.factory)-day) if t.factory and min(t.factory)>day else 0
+        start=t.deadlines009[c]-lead-wait-2
         queue.extend([(not critical,start,c)]*max(0,n-sum(k==c for _,k in t.waiting)))
     return [c for _,_,c in sorted(queue)]
 
 def develop(t):
     if not getattr(t,'covered009',False): return False
     history=getattr(t,'history009',[])
-    risk=sum(history)/max(1,len(history))
+    if getattr(t,'count009',0)==24:
+        t.count009=0
+        t.react009=False
+    risk=sum(sum(pair) for pair in history)/(2*max(1,len(history)))
     now=2*(1-risk)+t.points/max(1,getattr(t,'count009',0))*(1.25 if getattr(t,'react009',False) else 1)
+    # [E] ganho anual de referência de 1 ponto por projeto.
     future=(1+(5-t.year%5)%5)*params(t)[3]
     return now<future
 
@@ -142,7 +171,7 @@ def prepare(arm,work,src,change):
             'import policy\n        if policy.dispatch(t,gp,policy.lineup(t)) and t.spend(t.logistics, item="logistica"):')
         change(race,'for seat, p in enumerate(drivers[:2]):',
             'for seat, p in enumerate(drivers[:2]):\n                if seat not in t.selected009: continue')
-        change(race,'    results = []','    results = []\n    for team in group:\n        team.selected009=[]\n        team.reason009="sem_vaga"')
+        change(race,'    results = []','    results = []\n    for team in group:\n        team.eligible009={}\n        team.selected009=[]\n        team.reason009="sem_vaga"')
         change(work/'simulate.py','                        DAYS[gp + 1] if gp < 23 else 365,\n                    )',
           '''                        DAYS[gp + 1] if gp < 23 else 365,
                     )
@@ -176,12 +205,13 @@ def curve(t,day,month):
     for date,value in t.bills:
         add(date-origin,'frete'+str(date-30),value)
     gp=bisect_left(race.DAYS,day)
+    costs=t.locks()
     for i,date in enumerate(race.DAYS[gp:],1):
         if date>end: break
-        add(date+30,'frete'+str(date+origin),t.locks()['e1'])
+        add(date+30,'frete'+str(date+origin),costs['e1'])
         add(date,'combustivel',t.fuel)
         add(date,'pneus',protection(t,i)-protection(t,i-1))
-        if date>t.marketing_paid_until: add(date,'marketing',t.locks()['marketing'][0])
+        if date>t.marketing_paid_until: add(date,'marketing',costs['marketing'][0])
     loan=[l[0] for l in t.loans]
     for j in range(month,12):
         date=race.FIRST[j]
@@ -205,6 +235,13 @@ def financial(work,streams):
     from bisect import bisect_left
     T=simulate.Team
     legacy=T.forecast
+    prevent=T.prevent
+    def credit(t):
+        # O transportador só é conhecido no corte, depois do teste de teto.
+        if getattr(t,'pretrip',False) and not getattr(t,'approved009',False):
+            return
+        prevent(t)
+    T.prevent=credit
     log=zstandard.ZstdCompressor(level=1).stream_writer((work/'curva.tsv.zst').open('wb'))
     streams.append(log)
     def forecast(t,day,month,lower=False):
@@ -221,7 +258,21 @@ def financial(work,streams):
         t.audit['prioridade009']+=actions[1]
         t.audit['credito009']+=actions[3]
         log.write(f'{t.year}\t{t.id}\t{day}\t{month}\t{net}\t{tyres}\t{low}\t{band}\t{dict(flows)!s}\n'.encode())
-        return t.negative+t.fees+total+tyres-sum(v.get('pneus',0) for v in flows.values())
+        debt=t.negative+t.fees
+        regular=debt+total+tyres-sum(v.get('pneus',0) for v in flows.values())
+        # O débito já faz parte do saldo líquido. Escalonar a avaliação
+        # extraordinária, sem reter o dobro na próxima revisão.
+        if actions[0]:
+            t.plan009=(day,t.negative+t.fees,priority)
+        if actions[3] and t.negative and getattr(t,'review009',None)!=(t.year,day):
+            t.review009=(t.year,day)
+            previous=t.commitment
+            t.commitment=t.negative+t.fees+sum(o['valor'] for o in t.due)
+            t.prevent()
+            t.commitment=previous
+            if t.negative+t.fees!=debt:
+                return forecast(t,day,month)
+        return regular
     T.forecast=forecast
     old_min=T.minimum
     def minimum(t,day,gp,circuit=False):
@@ -231,7 +282,9 @@ def financial(work,streams):
     decide=T.decide
     def budget(t,noise):
         b=decide(t,noise)
-        factor=0 if getattr(t,"freeze009",False) else .6 if getattr(t,"band009",0)==1 else 1
+        factor=0 if getattr(t,'freeze009',False) else .6 if getattr(t,'band009',0)==1 else 1
+        if ARM=='E' and getattr(t,'react009',False) and factor==.6:
+            factor=1
         return [int(x*factor) for x in b]
     T.decide=budget
     optional=T.optional
