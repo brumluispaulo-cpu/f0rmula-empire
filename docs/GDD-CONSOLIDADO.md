@@ -488,7 +488,7 @@ Origem: documento "FEM — Registro contínuo de decisões e pesquisa" (Google D
 64 → 014.14; 68.2 → 67.3; 72 → 70.1, 71.1 e partes de 71.2 (70.2 e 70.3 mantidas); 77.2 → frequência de D95/D99 e 76.2; 79.1 → fixação mensal do erro (D102); 78.3 → 77.3 e D42; 82.5 → probabilidade da 82.2; 82.4 → margem da D102/79.1; 85 complementa a Fila V1; 05H.11/83 → 021.02 (2 × 45 min); 86.1 complementa 75.1; 86.2 → 73.4 (COM-03 arquivada); 87.1 → 84.2.
 
 ## 12. Consolidação CONS-001 — decisões aprovadas fora do GDD (21/12/2026)
-Origem: auditoria de consolidação pedida pelo criador em 21/12/2026 ("Ajuste todas as regras"), depois do teste físico do APK 0.1.0 mostrar uma regra aprovada ausente do GDD (investidores por reputação). Fontes: DESIGN-001 (PR nº 44, SHA `714815d`) e DECISOES-VIGENTES rev. 1.2 (PR nº 78, `6275800`), ambos aprovados e não integrados; registro contínuo (Google Docs `10rY-gCtASQM5YhTPZJ6BdX3ceU5ffDZjBO2oLSPgtMA`) depois da Rodada 87. Mesmas regras para jogador e IA. Marcação [D]/[E] da §11. Onde esta seção diverge das anteriores, prevalece esta seção, salvo os conflitos da 12.4, que aguardam decisão.
+Origem: auditoria de consolidação pedida pelo criador em 21/12/2026 ("Ajuste todas as regras"), depois do teste físico do APK 0.1.0 mostrar uma regra aprovada ausente do GDD (investidores por reputação). Fontes: DESIGN-001 (PR nº 44, SHA `714815d`) e DECISOES-VIGENTES rev. 1.2 (PR nº 78, `6275800`), ambos aprovados e não integrados; registro contínuo (Google Docs `10rY-gCtASQM5YhTPZJ6BdX3ceU5ffDZjBO2oLSPgtMA`) depois da Rodada 87. Mesmas regras para jogador e IA. Marcação [D]/[E] da §11. Onde esta seção diverge das anteriores, prevalece esta seção.
 
 ### 12.1 DESIGN-001 e índice de decisões vigentes (#44, #78)
 - **[D] Investidores por reputação.** Reputação 0–100, inicial 10. Competitivo acessível ao iniciante; **Ambicioso exige 30; Elite exige 50**. Conservador e Moderado sem limiar aprovado (os valores 0/10/10 citados no DESIGN-001 são proposta). **Substitui a leitura de 029A.02 de cinco investidores livres no início.** Interface: perfil bloqueado visível com o requisito (UX-INV-01, 0.1.1).
@@ -516,6 +516,5 @@ Origem: auditoria de consolidação pedida pelo criador em 21/12/2026 ("Ajuste t
 - Itens marcados [H] no inventário histórico de 12/12/2026 (ChatGPT) sem mensagem original recuperada não são incorporados sem conferência.
 - IA-P01 (custo dos pneus dentro do pacote 029A.18) continua aberta.
 
-### 12.4 Conflitos que aguardam decisão do criador
-- **CONS-C01 — Multa máxima do investidor.** O DESIGN-001 (#44, 08/12/2026) aprovou **máximo de 65%** e bônus máximo de 25%, sem escada intermediária aprovada. A Rodada 91.3 (20/12/2026) aprovou o **limite de 50%** da 029A.05 para as simulações novas, a partir de recomendação feita sem conhecimento do DESIGN-001. Até a decisão, vale a 91.3 nas simulações e nenhuma das duas é implementada em produção.
-
+### 12.4 Conflito resolvido
+- **CONS-C01 — Multa máxima do investidor: 50%.** O DESIGN-001 (#44, 08/12/2026) havia aprovado máximo de 65% e bônus máximo de 25%. A Rodada 91.3 (20/12/2026) aprovou o limite de 50% da 029A.05. **Decisão expressa do criador em 21/12/2026: vale 50%** — multa de 5/10/20/30/40/50% por 1/2/3/4/5/6+ posições abaixo da meta; bônus de 5% por posição acima, até 25%. Substitui o máximo de 65% do DESIGN-001 e a escada D24 experimental.
