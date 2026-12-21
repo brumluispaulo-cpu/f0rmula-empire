@@ -45,6 +45,11 @@ const Preview := preload("res://ui/screens/team_creation/identity_preview.gd")
 enum Step { IDENTITY, INVESTOR, INFRASTRUCTURE, SUMMARY }
 const STEP_IDS := ["identity", "investor", "infrastructure", "summary"]
 const STEP_ICONS := [UiIcon.Kind.SLOT, UiIcon.Kind.DOT, UiIcon.Kind.DASH, UiIcon.Kind.CHECK]
+## Limite do campo de cor: 7 do #RRGGBB mais folga para espaços que a
+## normalização remove (UX-COR-01). O valor gravado continua com 7.
+const COLOR_INPUT_MAX := 9
+
+static var _spaces := RegEx.create_from_string("\\s")
 
 var session = null  # CareerSession (fachada); nunca a fonte RNG nem o estado interno
 var shell: Shell
@@ -64,6 +69,10 @@ var retry_button: UiButton
 var confirm_button: UiButton = null
 var name_field: UiField = null
 var color_fields: Dictionary = {}
+## Forma canônica do último texto de cada campo de cor já levado ao rascunho
+## (ou mostrado a partir dele). A gravação ao sair/confirmar só age quando o
+## texto do campo mudou desde então: não sobrescreve o rascunho com texto antigo.
+var _color_synced: Dictionary = {}
 var identity_preview: Array = []
 var step: Step = Step.IDENTITY
 var options: Dictionary = {}
@@ -130,6 +139,9 @@ func is_created() -> bool:
 func go_to_step(s: Step) -> void:
 	if not data_ready():
 		return  # C03: sem navegação sobre dados ausentes ou desatualizados
+	_commit_text_fields()
+	if not data_ready():
+		return  # a gravação pendente falhou (C03)
 	step = s
 	_render()
 
@@ -297,7 +309,9 @@ func _build() -> void:
 			func() -> void: main_menu_requested.emit())
 	menu_button.name = "MainMenuButton"
 	save_button = _footer_button("team_creation.save_draft", UiButton.Variant.SECONDARY,
-			func() -> void: save_requested.emit())
+			func() -> void:
+				_commit_text_fields()
+				save_requested.emit())
 	save_button.name = "SaveDraftButton"
 	save_button.visible = false
 	retry_button.name = "RetryButton"
@@ -319,13 +333,17 @@ func _footer_button(key: String, variant: UiButton.Variant, action: Callable) ->
 
 
 func _clear_step() -> void:
-	for c in step_box.get_children():
-		step_box.remove_child(c)
-		c.queue_free()
+	# Referências limpas antes de remover os nós: tirar da árvore um campo de cor
+	# com foco emite `focus_exited`, e o `committed` não pode regravar no
+	# rascunho (por exemplo, logo depois de "Limpar") um valor da tela antiga.
 	name_field = null
 	confirm_button = null
 	color_fields.clear()
+	_color_synced.clear()
 	identity_preview.clear()
+	for c in step_box.get_children():
+		step_box.remove_child(c)
+		c.queue_free()
 
 
 func _render() -> void:
@@ -407,11 +425,14 @@ func _render_identity() -> void:
 	for key in ["primaryColor", "secondaryColor"]:
 		var f := UiField.new()
 		f.label_text = Text.t("team_creation.primary_color" if key == "primaryColor" else "team_creation.secondary_color")
-		f.placeholder = "#1A2B3C"
-		f.max_length = 7
+		f.placeholder = Text.t("team_creation.color_placeholder")
+		f.max_length = COLOR_INPUT_MAX
+		f.suggestions_off = true
 		f.set_text(d.get(key) if d.get(key) != null else "")
+		_color_synced[key] = normalize_color(f.text())
 		f.custom_minimum_size = Vector2(Tokens.CARD_MIN_WIDTH, 0)
 		f.edited.connect(_on_color_edited.bind(key))
+		f.committed.connect(_on_color_committed.bind(key))
 		color_fields[key] = f
 		colors.add_child(f)
 	s.add_child(colors)
@@ -652,7 +673,9 @@ func _on_name_edited(text: String) -> void:
 
 func _on_color_edited(text: String, key: String) -> void:
 	var f: UiField = color_fields[key]
-	var r := _apply({key: text if not text.is_empty() else null}, false)
+	var value := normalize_color(text)
+	_color_synced[key] = value
+	var r := _apply({key: value if not value.is_empty() else null}, false)
 	if not color_fields.has(key):
 		return  # bloqueada por falha de atualização (C03)
 	if r.is_ok:
@@ -660,6 +683,39 @@ func _on_color_edited(text: String, key: String) -> void:
 	else:
 		f.set_error(Text.reason(r.context.get("reason", "")))
 		_apply({key: null}, false)
+
+
+## BUG-COR-01: grava o texto do campo ao sair dele, no Enter/Concluir e antes
+## de navegar ou confirmar (no Android, a composição do teclado pode deixar
+## texto sem `text_changed`). Depois de gravar, o campo mostra a forma
+## normalizada; durante a digitação o texto nunca é reescrito (TEC-002-P05).
+func _on_color_committed(text: String, key: String) -> void:
+	if not color_fields.has(key) or not data_ready():
+		return
+	var value := normalize_color(text)
+	if value != _color_synced.get(key, ""):
+		_on_color_edited(text, key)
+	if color_fields.has(key):
+		var f: UiField = color_fields[key]
+		if f.text() != value:
+			f.set_text(value)
+
+
+## Leva ao rascunho o que estiver nos campos de cor do passo atual.
+func _commit_text_fields() -> void:
+	for key in color_fields.keys():
+		if color_fields.has(key):
+			(color_fields[key] as UiField).commit()
+
+
+## UX-COR-01: forma canônica antes de validar. Remove espaços, converte para
+## maiúsculas e acrescenta # se faltar. Não valida: o domínio continua aceitando
+## só #RRGGBB (save inalterado); o que não virar #RRGGBB segue recusado com erro.
+static func normalize_color(text: String) -> String:
+	var compact := _spaces.sub(text, "", true).to_upper()
+	if compact.is_empty() or compact.begins_with("#"):
+		return compact
+	return "#" + compact
 
 
 ## Atualiza prévias sem reconstruir o passo (mantém o foco do campo).
@@ -687,6 +743,7 @@ func _on_clear() -> void:
 
 
 func _on_confirm_pressed() -> void:
+	_commit_text_fields()
 	if _confirming or _created_confirmed or refresh_failed or not quote.get("canConfirm", false):
 		return
 	_dialog_action = "confirm"
