@@ -1,0 +1,42 @@
+# run_tests.sh — Godot 4.7.2-stable (SHA-256 8d106cbe…f71e), branch dev/010-m-motorsport-empire com a main ee826dc integrada (fc21684) + teste §4 de contagem exata, 21/12/2026.
+# Depois disso a main adba8b9 (#114, só docs/entregas/IA-001*.md) foi integrada (9e56151): nenhum arquivo executável mudou.
+[smoke] Godot 4.7.2-stable (official)
+[smoke] OK   motor é 4.7.2-stable
+[smoke] OK   nome do projeto = Motorsport Empire (DEV-010-M, A3)
+[smoke] OK   cena principal = res://ui/composition/app_root.tscn
+[smoke] OK   renderizador desktop = Compatibility
+[smoke] OK   renderizador mobile = Compatibility
+[smoke] OK   orientação = paisagem
+[smoke] OK   viewport base = 1280x720
+[smoke] OK   cena raiz carrega
+[smoke] OK   cena raiz instancia como Control
+[smoke] OK   cena raiz está na árvore
+[tests] PASS test_dev010m_brand::test_brand_keys_in_both_languages (10 asserções)
+[tests] PASS test_dev010m_brand::test_brand_once_unclipped_landscape (169 asserções)
+[tests] PASS test_dev010m_brand::test_presets_and_project_identity (15 asserções)
+[tests] PASS test_dev010m_brand::test_runtime_switch_and_reopen (30 asserções)
+              [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:154)
+              [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:104)
+              [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:154)
+              [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:104)
+       [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:154)
+       [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:104)
+       [7] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:154)
+       [8] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:104)
+       [7] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:154)
+       [8] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:104)
+              [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:154)
+              [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:104)
+              [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:154)
+              [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:104)
+       [9] test_runtime_switch_and_reopen (res://tests/integration/test_dev010m_brand.gd:154)
+       [10] _menu_and_credits (res://tests/integration/test_dev010m_brand.gd:104)
+[tests] RESUMO: 79 arquivos, 469 testes, 469 aprovados, 0 falhos, 10359 asserções, 0 erros fora de testes, 0 avisos
+WARNING: 21 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 11 resources still in use at exit (run with --verbose for details).
+[catalogs] RESULTADO: SUCESSO
+[pck] controle negativo: teto de category:f3000 alterado na cópia
+[pck] controle negativo: falha detectada pelo motivo esperado
+[pck] verify_catalog_pck.sh: SUCESSO
+== tools/run_tests.sh: SUCESSO
+rc=0

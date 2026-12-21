@@ -9,7 +9,7 @@ extends SceneTree
 
 const MAIN_SCENE := "res://ui/composition/app_root.tscn"
 const DIAGNOSTIC_SCENE := "res://ui/boot/boot.tscn"
-const EXPECTED_STATUS := "Fórmula 1000 — DEV-001 / Fundação em desenvolvimento"
+const EXPECTED_STATUS := "Motorsport Empire — DEV-001 / Fundação em desenvolvimento"
 
 var _failures: Array[String] = []
 
@@ -34,8 +34,8 @@ func _check_project_settings() -> void:
 	var version := Engine.get_version_info()
 	_check(version.major == 4 and version.minor == 7 and version.patch == 2 \
 			and version.status == "stable", "motor é 4.7.2-stable")
-	_check(ProjectSettings.get_setting("application/config/name") == "Fórmula 1000",
-			"nome de trabalho = Fórmula 1000")
+	_check(ProjectSettings.get_setting("application/config/name") == "Motorsport Empire",
+			"nome do projeto = Motorsport Empire (DEV-010-M, A3)")
 	_check(ProjectSettings.get_setting("application/run/main_scene") == MAIN_SCENE,
 			"cena principal = " + MAIN_SCENE)
 	_check(ProjectSettings.get_setting("rendering/renderer/rendering_method") == "gl_compatibility",
