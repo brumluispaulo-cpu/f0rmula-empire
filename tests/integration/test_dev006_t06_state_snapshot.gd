@@ -16,7 +16,8 @@ func _restore(snap: Variant) -> Result:
 
 func test_roundtrip_pending_and_created(t) -> void:
 	var pending := F.session()
-	F.set_draft(pending, F.ready_patch(F.options(pending), 3, ["facility:research_power"]))
+	# UX-INV-01: Ambicioso exige 30
+	F.set_draft(pending, F.ready_patch(F.options(pending), 2, ["facility:research_power"]))
 	for s in [pending, F.created_session(2, ["facility:research_body", "facility:research_auxiliary"])]:
 		var snap: Dictionary = s.capture_snapshot().value
 		t.eq(snap["schemaVersion"], 2, "snapshot v2")

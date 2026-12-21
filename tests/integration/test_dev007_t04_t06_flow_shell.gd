@@ -45,7 +45,8 @@ func test_real_flow_and_round_trips(t) -> void:
 		t.eq(app.current_route_id(), "team_creation", "Continuar retoma a criação (%d)" % i)
 		t.eq(app.screen.name_field.text(), "Equipe Ida e Volta", "rascunho reconstruído da sessão (%d)" % i)
 	t.is_true(ExactCompare.equals(_snap(app), draft_snap), "só navegar: estado, sequência e RNG exatos (rascunho)")
-	F.set_draft(app.session, F.ready_patch(F.options(app.session), 3, ["facility:research_aero"]))
+	# UX-INV-01: Ambicioso exige 30
+	F.set_draft(app.session, F.ready_patch(F.options(app.session), 2, ["facility:research_aero"]))
 	app.screen._reload()
 	app.screen.go_to_step(app.screen.Step.SUMMARY)
 	await h.settle(3)

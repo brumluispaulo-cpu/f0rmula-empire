@@ -477,15 +477,29 @@ func _render_investor() -> void:
 	var s := _section("team_creation.step.investor", "team_creation.investor_intro")
 	var grid := CardGrid.new()
 	var chosen: Variant = draft().get("investorId")
+	# UX-INV-01: a exigência e o bloqueio vêm da cotação (regra no domínio).
+	var needs: Dictionary = quote.get("investorRequirements", {})
+	var locked: Array = quote.get("lockedInvestorIds", [])
 	for o: Dictionary in options["initialInvestors"]:
 		var id: String = o["id"]
 		var card := UiCard.new()
+		card.name = "Investor_" + id.get_slice(":", 1)
 		card.title = Text.catalog_name(o)
 		card.body = "%s\n%s\n%s" % [Text.t("team_creation.capital"), Text.t("team_creation.profile") % Text.catalog_name(o, "profileName"),
 				Text.t("team_creation.target") % o["targetConstructorsPosition"]]
 		card.value_text = Text.currency(o["capitalCents"])
-		card.content.add_child(_choice(Text.t("team_creation.chosen") if chosen == id else Text.t("team_creation.choose"),
-				chosen == id, func() -> void: _apply({"investorId": id})))
+		if needs.has(id):
+			var req := UiBadge.new()
+			req.name = "Requirement"
+			req.status = UiBadge.Status.UNAVAILABLE if locked.has(id) else UiBadge.Status.POSITIVE
+			req.text = Text.t("team_creation.investor_requirement") % needs[id]
+			card.content.add_child(req)
+		var b := _choice(Text.t("team_creation.chosen") if chosen == id else Text.t("team_creation.choose"),
+				chosen == id, func() -> void: _apply({"investorId": id}))
+		if locked.has(id):
+			b.disabled = true
+			b.disabled_reason = Text.t("team_creation.investor_locked") % [needs[id], int(quote.get("reputation", 0))]
+		card.content.add_child(b)
 		grid.add_child(card)
 	s.add_child(grid)
 
@@ -501,7 +515,9 @@ func _render_infrastructure() -> void:
 	for line: Dictionary in lines:
 		var id: String = line["facilityId"]
 		var on := selected.has(id)
-		var b := _choice(Text.t("team_creation.remove") if on else Text.t("team_creation.add"), on,
+		# UX-UI-02: "Remover" é uma ação, não um estado: sem a marca de seleção
+		# "✓" e no estilo secundário. O estado escolhido segue no selo da linha.
+		var b := _choice(Text.t("team_creation.remove") if on else Text.t("team_creation.add"), false,
 				func() -> void: _toggle_center(id))
 		b.accessible_name = "%s: %s" % [b.text, Text.catalog_name(line)]
 		s.add_child(_facility_row(line, UiBadge.Status.POSITIVE if on else UiBadge.Status.NEUTRAL,

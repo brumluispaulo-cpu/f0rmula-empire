@@ -100,7 +100,7 @@ static func _get_creation_quote(state: Dictionary, query: Query, index: Dictiona
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "params_not_empty", "field": "params"})
 	if state.get("phase") != CareerState.PHASE_SETUP_PENDING:
 		return _already_created()
-	return Result.success(CareerCreation.quote(state["draft"], index))
+	return Result.success(CareerCreation.quote(state["draft"], index, state["reputation"]))
 
 
 ## Confirmação (DEV-006 §3): payload vazio; tudo é recalculado no domínio a

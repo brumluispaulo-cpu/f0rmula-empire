@@ -69,7 +69,7 @@ func test_all_investors_min_and_max_selection(t) -> void:
 	var opts := F.options(F.session())
 	for inv in 5:
 		for research in [[], ALL_RESEARCH]:
-			var s := F.created_session(inv, research)
+			var s := F.created_session(inv, research, F.SEED, 50)  # UX-INV-01: 50 libera as cinco
 			_check(t, s, opts, "investidor %d, %d centros" % [inv, research.size()])
 
 
@@ -108,7 +108,7 @@ func test_dashboard_shows_real_values_and_unavailable_sections(t) -> void:
 	var o: Array = await Fx.open()
 	var h = o[0]
 	var fx = o[1]
-	await fx.create_team(h, 4, ALL_RESEARCH)
+	await fx.create_team(h, 2, ALL_RESEARCH)  # UX-INV-01: Elite exige reputação 50
 	var home = fx.app.screen
 	t.eq(fx.app.current_route_id(), "manager_home", "Início")
 	var ov: Dictionary = _overview(fx.app.session).value
