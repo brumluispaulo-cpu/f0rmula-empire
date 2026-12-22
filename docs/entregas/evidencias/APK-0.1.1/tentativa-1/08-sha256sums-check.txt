@@ -1,0 +1,12 @@
+./RESULTADO.txt: OK
+./build-info.txt: OK
+./formula1000-dev-debug-gradle.apk: OK
+./formula1000-dev-debug-gradle.apk.sha256: OK
+./logs/01-doctor.log: OK
+./logs/02-gradle-wrapper.properties.original: OK
+./logs/02-gradle-wrapper.properties.usado: OK
+./logs/02-integrity.log: OK
+./logs/03-import.log: OK
+./logs/04-export-gradle.log: OK
+./logs/05-verify.log: OK
+./source-manifest.sha256: OK

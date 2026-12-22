@@ -1,0 +1,433 @@
+WorkerThreadPool: 4 threads, 3 max low-priority.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+SDL: Init OK!
+Using "default" pen tablet driver...
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+CORE API HASH: 2004498165
+EDITOR API HASH: 1696660745
+SceneTreeFTI: traversal method DEFAULT
+Loading resource: /root/.cache/f1000-android/run.DvhhA1/xdg/config/godot/editor_settings-4.7.tres remapped: /root/.cache/f1000-android/run.DvhhA1/xdg/config/godot/editor_settings-4.7.tres
+Completed load for: '/root/.cache/f1000-android/run.DvhhA1/xdg/config/godot/editor_settings-4.7.tres' remapped '/root/.cache/f1000-android/run.DvhhA1/xdg/config/godot/editor_settings-4.7.tres' at thread -1
+EditorSettings: Load OK!
+EditorTheme: Generating new theme for the config '3810048042'.
+EditorTheme: Generating new icons.
+EditorTheme: Generating new fonts.
+EditorTheme: Generating new styles.
+Loading resource: /root/.cache/f1000-android/run.DvhhA1/xdg/cache/godot/editor_doc_cache-4.7.res remapped: /root/.cache/f1000-android/run.DvhhA1/xdg/cache/godot/editor_doc_cache-4.7.res
+Loaded system CA certificates
+Completed load for: '/root/.cache/f1000-android/run.DvhhA1/xdg/cache/godot/editor_doc_cache-4.7.res' remapped '/root/.cache/f1000-android/run.DvhhA1/xdg/cache/godot/editor_doc_cache-4.7.res' at thread -1
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mexport[22m | Started Exporting for Android (105 steps)[39m[0m
+Exporting for Android...
+- debug build: true
+- export path: /root/.cache/f1000-android/run.DvhhA1/formula1000-dev-debug-gradle.apk
+- export format: 0
+- sign build: true
+- gradle build enabled: true
+- enabled abis: arm64-v8a
+- export filter: 0
+- include filter: 
+- exclude filter: docs/*, tests/*, tools/*, .github/*
+Loading regular icon from 
+- falling back to project icon: 
+ERROR: No project icon specified. Please specify one in the Project Settings under Application -> Config -> Icon
+   at: load_icon_refs (platform/android/export/export_plugin.cpp:1941)
+Loading adaptive foreground icon from 
+- falling back to using the regular icon
+Loading splash screen icon from 
+- falling back to using the adaptive foreground icon
+0 param: --xr_mode_regular
+1 param: --xr-mode
+2 param: off
+3 param: --fullscreen
+4 param: --background_color
+5 param: #000000
+Starting gradle build...
+Checking build version...
+- build version: 4.7.2.stable
+Java sdk path: /usr/lib/jvm/java-17-openjdk-amd64
+Android sdk path: /root/.cache/f1000-android/sdk
+Creating strings resources for supported locales for project Motorsport Empire
+Building temporary manifest...
+Storing manifest into res://android/build/src/debug/AndroidManifest.xml: 
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <supports-screens 
+        tools:node="replace"
+        android:smallScreens="true"
+        android:normalScreens="true"
+        android:largeScreens="true"
+        android:xlargeScreens="true" />
+    <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+    <application android:label="@string/godot_project_name_string"
+        android:allowBackup="false"
+        android:icon="@mipmap/icon"
+        android:isGame="true"
+        android:hasFragileUserData="false"
+        android:requestLegacyExternalStorage="false"
+        android:appCategory="game"
+        tools:replace="android:allowBackup,android:appCategory,android:isGame,android:hasFragileUserData,android:requestLegacyExternalStorage"
+        tools:ignore="GoogleAppIndexingWarning">
+
+        <meta-data tools:node="replace" android:name="org.godotengine.rendering.method" android:value="gl_compatibility" />
+        <meta-data tools:node="replace" android:name="org.godotengine.editor.version" android:value="4.7.2.stable" />
+        <activity android:name=".GodotApp" tools:replace="android:screenOrientation,android:excludeFromRecents,android:resizeableActivity" tools:node="mergeOnlyAttributes" android:excludeFromRecents="false" android:screenOrientation="landscape" android:resizeableActivity="true">
+        </activity>
+        <activity-alias
+            tools:node="mergeOnlyAttributes"
+            android:name=".GodotAppLauncher"
+            android:targetActivity=".GodotApp"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    </application>
+</manifest>
+
+Successfully modified res://android/build/res/values/themes.xml: 
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<!-- GodotAppMainTheme is auto-generated during export. Manual changes will be overwritten.
+		 To add custom attributes, use the "gradle_build/custom_theme_attributes" Android export option. -->
+	<style name="GodotAppMainTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+		<item name="android:windowSwipeToDismiss">false</item>
+		<item name="android:windowIsTranslucent">false</item>
+		<item name="android:windowBackground">#000000</item>
+	</style>
+
+	<!-- GodotAppSplashTheme is auto-generated during export. Manual changes will be overwritten.
+		 To add custom attributes, use the "gradle_build/custom_theme_attributes" Android export option. -->
+	<style name="GodotAppSplashTheme" parent="Theme.SplashScreen">
+		<item name="android:windowSplashScreenBackground">@mipmap/icon_background</item>
+		<item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+		<item name="postSplashScreenTheme">@style/GodotAppMainTheme</item>
+		<item name="android:windowIsTranslucent">false</item>
+	</style>
+</resources>
+
+Clearing APK assets directory...
+Removing previously installed libraries...
+No previously installed libraries found
+Exporting project files...
+Saving project files from res://core/application/career/career_catalog_loader.gdc into res://android/build/src/main/assets/core/application/career/career_catalog_loader.gdc
+Saving project files from res://core/application/career/career_handlers.gdc into res://android/build/src/main/assets/core/application/career/career_handlers.gdc
+Saving project files from res://core/application/career/career_session.gdc into res://android/build/src/main/assets/core/application/career/career_session.gdc
+Saving project files from res://core/application/career/save_policy.gdc into res://android/build/src/main/assets/core/application/career/save_policy.gdc
+Saving project files from res://core/application/application_session.gdc into res://android/build/src/main/assets/core/application/application_session.gdc
+Saving project files from res://core/application/command_dispatcher.gdc into res://android/build/src/main/assets/core/application/command_dispatcher.gdc
+Saving project files from res://core/application/draw_scope.gdc into res://android/build/src/main/assets/core/application/draw_scope.gdc
+Saving project files from res://core/contracts/ports/catalog_reader_port.gdc into res://android/build/src/main/assets/core/contracts/ports/catalog_reader_port.gdc
+Saving project files from res://core/contracts/ports/random_source_port.gdc into res://android/build/src/main/assets/core/contracts/ports/random_source_port.gdc
+Saving project files from res://core/contracts/ports/snapshot_store_port.gdc into res://android/build/src/main/assets/core/contracts/ports/snapshot_store_port.gdc
+Saving project files from res://core/contracts/command.gdc into res://android/build/src/main/assets/core/contracts/command.gdc
+Saving project files from res://core/contracts/preferences.gdc into res://android/build/src/main/assets/core/contracts/preferences.gdc
+Saving project files from res://core/contracts/query.gdc into res://android/build/src/main/assets/core/contracts/query.gdc
+Saving project files from res://core/contracts/result.gdc into res://android/build/src/main/assets/core/contracts/result.gdc
+Saving project files from res://core/contracts/schema_envelope.gdc into res://android/build/src/main/assets/core/contracts/schema_envelope.gdc
+Saving project files from res://core/domain/career/career_catalog.gdc into res://android/build/src/main/assets/core/domain/career/career_catalog.gdc
+Saving project files from res://core/domain/career/career_creation.gdc into res://android/build/src/main/assets/core/domain/career/career_creation.gdc
+Saving project files from res://core/domain/career/career_overview.gdc into res://android/build/src/main/assets/core/domain/career/career_overview.gdc
+Saving project files from res://core/domain/career/career_snapshot.gdc into res://android/build/src/main/assets/core/domain/career/career_snapshot.gdc
+Saving project files from res://core/domain/career/career_state.gdc into res://android/build/src/main/assets/core/domain/career/career_state.gdc
+Saving project files from res://core/domain/career/color_advice.gdc into res://android/build/src/main/assets/core/domain/career/color_advice.gdc
+Saving project files from res://core/domain/career/entity_id_allocator.gdc into res://android/build/src/main/assets/core/domain/career/entity_id_allocator.gdc
+Saving project files from res://core/domain/career/investor_access.gdc into res://android/build/src/main/assets/core/domain/career/investor_access.gdc
+Saving project files from res://core/domain/career/team_name_policy.gdc into res://android/build/src/main/assets/core/domain/career/team_name_policy.gdc
+Saving project files from res://core/domain/catalogs/catalog_content_rules.gdc into res://android/build/src/main/assets/core/domain/catalogs/catalog_content_rules.gdc
+Saving project files from res://core/domain/catalogs/catalog_schema.gdc into res://android/build/src/main/assets/core/domain/catalogs/catalog_schema.gdc
+Saving project files from res://core/domain/catalogs/catalog_set_validator.gdc into res://android/build/src/main/assets/core/domain/catalogs/catalog_set_validator.gdc
+Saving project files from res://core/domain/values/exact_compare.gdc into res://android/build/src/main/assets/core/domain/values/exact_compare.gdc
+Saving project files from res://core/domain/values/int64.gdc into res://android/build/src/main/assets/core/domain/values/int64.gdc
+Saving project files from res://core/domain/values/money.gdc into res://android/build/src/main/assets/core/domain/values/money.gdc
+Saving project files from res://core/domain/values/plain_data.gdc into res://android/build/src/main/assets/core/domain/values/plain_data.gdc
+Saving project files from res://core/domain/values/stable_id.gdc into res://android/build/src/main/assets/core/domain/values/stable_id.gdc
+Saving project files from res://data/catalogs/v1/career_defaults.json into res://android/build/src/main/assets/data/catalogs/v1/career_defaults.json
+Saving project files from res://data/catalogs/v1/categories.json into res://android/build/src/main/assets/data/catalogs/v1/categories.json
+Saving project files from res://data/catalogs/v1/countries.json into res://android/build/src/main/assets/data/catalogs/v1/countries.json
+Saving project files from res://data/catalogs/v1/facilities.json into res://android/build/src/main/assets/data/catalogs/v1/facilities.json
+Saving project files from res://data/catalogs/v1/facility_levels.json into res://android/build/src/main/assets/data/catalogs/v1/facility_levels.json
+Saving project files from res://data/catalogs/v1/identity_symbols.json into res://android/build/src/main/assets/data/catalogs/v1/identity_symbols.json
+Saving project files from res://data/catalogs/v1/investors.json into res://android/build/src/main/assets/data/catalogs/v1/investors.json
+Saving project files from res://data/catalogs/v1/investor_profiles.json into res://android/build/src/main/assets/data/catalogs/v1/investor_profiles.json
+Saving project files from res://data/catalogs/v1/livery_templates.json into res://android/build/src/main/assets/data/catalogs/v1/livery_templates.json
+Saving project files from res://data/catalogs/v1/manifest.json into res://android/build/src/main/assets/data/catalogs/v1/manifest.json
+Saving project files from res://localization/en.gdc into res://android/build/src/main/assets/localization/en.gdc
+Saving project files from res://localization/pt_br.gdc into res://android/build/src/main/assets/localization/pt_br.gdc
+Saving project files from res://persistence/catalogs/catalog_file_reader.gdc into res://android/build/src/main/assets/persistence/catalogs/catalog_file_reader.gdc
+Saving project files from res://persistence/catalogs/catalog_manifest.gdc into res://android/build/src/main/assets/persistence/catalogs/catalog_manifest.gdc
+Saving project files from res://persistence/catalogs/res_catalog_source.gdc into res://android/build/src/main/assets/persistence/catalogs/res_catalog_source.gdc
+Saving project files from res://persistence/catalogs/strict_json_parser.gdc into res://android/build/src/main/assets/persistence/catalogs/strict_json_parser.gdc
+Saving project files from res://persistence/preferences/preferences_store.gdc into res://android/build/src/main/assets/persistence/preferences/preferences_store.gdc
+Saving project files from res://persistence/saves/local_save_fs.gdc into res://android/build/src/main/assets/persistence/saves/local_save_fs.gdc
+Saving project files from res://persistence/saves/local_slot_store.gdc into res://android/build/src/main/assets/persistence/saves/local_slot_store.gdc
+Saving project files from res://persistence/saves/plain_codec.gdc into res://android/build/src/main/assets/persistence/saves/plain_codec.gdc
+Saving project files from res://persistence/saves/save_file_format.gdc into res://android/build/src/main/assets/persistence/saves/save_file_format.gdc
+Saving project files from res://simulation/logical_clock.gdc into res://android/build/src/main/assets/simulation/logical_clock.gdc
+Saving project files from res://simulation/rng_pm48271.gdc into res://android/build/src/main/assets/simulation/rng_pm48271.gdc
+Saving project files from res://ui/screens/main_menu/main_menu_screen.gdc into res://android/build/src/main/assets/ui/screens/main_menu/main_menu_screen.gdc
+Saving project files from res://ui/screens/credits/credits_screen.gdc into res://android/build/src/main/assets/ui/screens/credits/credits_screen.gdc
+Saving project files from res://ui/composition/career_identity_generator.gdc into res://android/build/src/main/assets/ui/composition/career_identity_generator.gdc
+Saving project files from res://ui/composition/localization_setup.gdc into res://android/build/src/main/assets/ui/composition/localization_setup.gdc
+Saving project files from res://ui/layout/safe_area.gdc into res://android/build/src/main/assets/ui/layout/safe_area.gdc
+Saving project files from res://ui/composition/preferences_coordinator.gdc into res://android/build/src/main/assets/ui/composition/preferences_coordinator.gdc
+Saving project files from res://ui/composition/save_coordinator.gdc into res://android/build/src/main/assets/ui/composition/save_coordinator.gdc
+Saving project files from res://ui/layout/ui_card_grid.gdc into res://android/build/src/main/assets/ui/layout/ui_card_grid.gdc
+Saving project files from res://ui/screens/slots/slots_screen.gdc into res://android/build/src/main/assets/ui/screens/slots/slots_screen.gdc
+Saving project files from res://ui/screens/settings/settings_screen.gdc into res://android/build/src/main/assets/ui/screens/settings/settings_screen.gdc
+Saving project files from res://ui/screens/manager_home/manager_home_screen.gdc into res://android/build/src/main/assets/ui/screens/manager_home/manager_home_screen.gdc
+Saving project files from res://ui/navigation/app_router.gdc into res://android/build/src/main/assets/ui/navigation/app_router.gdc
+Saving project files from res://ui/composition/os_entropy_source.gdc into res://android/build/src/main/assets/ui/composition/os_entropy_source.gdc
+Saving project files from res://ui/composition/platform_effects.gdc into res://android/build/src/main/assets/ui/composition/platform_effects.gdc
+Saving project files from res://ui/layout/ui_responsive_shell.gdc into res://android/build/src/main/assets/ui/layout/ui_responsive_shell.gdc
+Saving project files from res://ui/layout/ui_nav_rail.gdc into res://android/build/src/main/assets/ui/layout/ui_nav_rail.gdc
+Saving project files from res://ui/composition/app_root.gdc into res://android/build/src/main/assets/ui/composition/app_root.gdc
+Loading resource: res://ui/composition/app_root.tscn remapped: res://ui/composition/app_root.tscn
+Loading resource: res://ui/composition/app_root.gd remapped: res://ui/composition/app_root.gd
+Completed load for: 'res://ui/composition/app_root.gd' remapped 'res://ui/composition/app_root.gd' at thread -1
+Completed load for: 'res://ui/composition/app_root.tscn' remapped 'res://ui/composition/app_root.tscn' at thread -1
+Saving project files from res://.godot/exported/133200997/export-5f1975513d8ed4f7eea25d4cbe92bd05-app_root.scn into res://android/build/src/main/assets/.godot/exported/133200997/export-5f1975513d8ed4f7eea25d4cbe92bd05-app_root.scn
+Saving project files from res://ui/composition/career_composition.gdc into res://android/build/src/main/assets/ui/composition/career_composition.gdc
+Saving project files from res://ui/theme/theme_factory.gdc into res://android/build/src/main/assets/ui/theme/theme_factory.gdc
+Saving project files from res://ui/screens/app_text.gdc into res://android/build/src/main/assets/ui/screens/app_text.gdc
+Saving project files from res://ui/screens/team_creation/team_creation_text.gdc into res://android/build/src/main/assets/ui/screens/team_creation/team_creation_text.gdc
+Saving project files from res://ui/screens/ui_locale.gdc into res://android/build/src/main/assets/ui/screens/ui_locale.gdc
+Saving project files from res://ui/screens/team_creation/identity_preview.gdc into res://android/build/src/main/assets/ui/screens/team_creation/identity_preview.gdc
+Saving project files from res://ui/screens/team_creation/team_creation_screen.gdc into res://android/build/src/main/assets/ui/screens/team_creation/team_creation_screen.gdc
+Loading resource: res://ui/boot/boot.tscn remapped: res://ui/boot/boot.tscn
+Loading resource: res://ui/boot/boot.gd remapped: res://ui/boot/boot.gd
+Completed load for: 'res://ui/boot/boot.gd' remapped 'res://ui/boot/boot.gd' at thread -1
+Completed load for: 'res://ui/boot/boot.tscn' remapped 'res://ui/boot/boot.tscn' at thread -1
+Saving project files from res://.godot/exported/133200997/export-483a72b8b62510f167fa2040c2f9fb70-boot.scn into res://android/build/src/main/assets/.godot/exported/133200997/export-483a72b8b62510f167fa2040c2f9fb70-boot.scn
+Saving project files from res://ui/components/ui_card.gdc into res://android/build/src/main/assets/ui/components/ui_card.gdc
+Saving project files from res://ui/components/ui_icon.gdc into res://android/build/src/main/assets/ui/components/ui_icon.gdc
+Saving project files from res://ui/components/ui_button.gdc into res://android/build/src/main/assets/ui/components/ui_button.gdc
+Saving project files from res://ui/components/ui_content_state.gdc into res://android/build/src/main/assets/ui/components/ui_content_state.gdc
+Saving project files from res://ui/components/ui_progress.gdc into res://android/build/src/main/assets/ui/components/ui_progress.gdc
+Saving project files from res://ui/components/ui_confirm_dialog.gdc into res://android/build/src/main/assets/ui/components/ui_confirm_dialog.gdc
+Saving project files from res://ui/components/ui_text_fit.gdc into res://android/build/src/main/assets/ui/components/ui_text_fit.gdc
+Saving project files from res://ui/components/ui_badge.gdc into res://android/build/src/main/assets/ui/components/ui_badge.gdc
+Saving project files from res://ui/components/ui_field.gdc into res://android/build/src/main/assets/ui/components/ui_field.gdc
+Saving project files from res://ui/theme/ui_tokens.gdc into res://android/build/src/main/assets/ui/theme/ui_tokens.gdc
+Saving project files from res://ui/boot/boot.gdc into res://android/build/src/main/assets/ui/boot/boot.gdc
+Saving project files from res://ui/components/ui_simple_chart.gdc into res://android/build/src/main/assets/ui/components/ui_simple_chart.gdc
+Saving project files from res://ui/components/ui_table.gdc into res://android/build/src/main/assets/ui/components/ui_table.gdc
+Saving project files from res://core/application/career/career_catalog_loader.gd.remap into res://android/build/src/main/assets/core/application/career/career_catalog_loader.gd.remap
+Saving project files from res://core/application/career/career_handlers.gd.remap into res://android/build/src/main/assets/core/application/career/career_handlers.gd.remap
+Saving project files from res://core/application/career/career_session.gd.remap into res://android/build/src/main/assets/core/application/career/career_session.gd.remap
+Saving project files from res://core/application/career/save_policy.gd.remap into res://android/build/src/main/assets/core/application/career/save_policy.gd.remap
+Saving project files from res://core/application/application_session.gd.remap into res://android/build/src/main/assets/core/application/application_session.gd.remap
+Saving project files from res://core/application/command_dispatcher.gd.remap into res://android/build/src/main/assets/core/application/command_dispatcher.gd.remap
+Saving project files from res://core/application/draw_scope.gd.remap into res://android/build/src/main/assets/core/application/draw_scope.gd.remap
+Saving project files from res://core/contracts/ports/catalog_reader_port.gd.remap into res://android/build/src/main/assets/core/contracts/ports/catalog_reader_port.gd.remap
+Saving project files from res://core/contracts/ports/random_source_port.gd.remap into res://android/build/src/main/assets/core/contracts/ports/random_source_port.gd.remap
+Saving project files from res://core/contracts/ports/snapshot_store_port.gd.remap into res://android/build/src/main/assets/core/contracts/ports/snapshot_store_port.gd.remap
+Saving project files from res://core/contracts/command.gd.remap into res://android/build/src/main/assets/core/contracts/command.gd.remap
+Saving project files from res://core/contracts/preferences.gd.remap into res://android/build/src/main/assets/core/contracts/preferences.gd.remap
+Saving project files from res://core/contracts/query.gd.remap into res://android/build/src/main/assets/core/contracts/query.gd.remap
+Saving project files from res://core/contracts/result.gd.remap into res://android/build/src/main/assets/core/contracts/result.gd.remap
+Saving project files from res://core/contracts/schema_envelope.gd.remap into res://android/build/src/main/assets/core/contracts/schema_envelope.gd.remap
+Saving project files from res://core/domain/career/career_catalog.gd.remap into res://android/build/src/main/assets/core/domain/career/career_catalog.gd.remap
+Saving project files from res://core/domain/career/career_creation.gd.remap into res://android/build/src/main/assets/core/domain/career/career_creation.gd.remap
+Saving project files from res://core/domain/career/career_overview.gd.remap into res://android/build/src/main/assets/core/domain/career/career_overview.gd.remap
+Saving project files from res://core/domain/career/career_snapshot.gd.remap into res://android/build/src/main/assets/core/domain/career/career_snapshot.gd.remap
+Saving project files from res://core/domain/career/career_state.gd.remap into res://android/build/src/main/assets/core/domain/career/career_state.gd.remap
+Saving project files from res://core/domain/career/color_advice.gd.remap into res://android/build/src/main/assets/core/domain/career/color_advice.gd.remap
+Saving project files from res://core/domain/career/entity_id_allocator.gd.remap into res://android/build/src/main/assets/core/domain/career/entity_id_allocator.gd.remap
+Saving project files from res://core/domain/career/investor_access.gd.remap into res://android/build/src/main/assets/core/domain/career/investor_access.gd.remap
+Saving project files from res://core/domain/career/team_name_policy.gd.remap into res://android/build/src/main/assets/core/domain/career/team_name_policy.gd.remap
+Saving project files from res://core/domain/catalogs/catalog_content_rules.gd.remap into res://android/build/src/main/assets/core/domain/catalogs/catalog_content_rules.gd.remap
+Saving project files from res://core/domain/catalogs/catalog_schema.gd.remap into res://android/build/src/main/assets/core/domain/catalogs/catalog_schema.gd.remap
+Saving project files from res://core/domain/catalogs/catalog_set_validator.gd.remap into res://android/build/src/main/assets/core/domain/catalogs/catalog_set_validator.gd.remap
+Saving project files from res://core/domain/values/exact_compare.gd.remap into res://android/build/src/main/assets/core/domain/values/exact_compare.gd.remap
+Saving project files from res://core/domain/values/int64.gd.remap into res://android/build/src/main/assets/core/domain/values/int64.gd.remap
+Saving project files from res://core/domain/values/money.gd.remap into res://android/build/src/main/assets/core/domain/values/money.gd.remap
+Saving project files from res://core/domain/values/plain_data.gd.remap into res://android/build/src/main/assets/core/domain/values/plain_data.gd.remap
+Saving project files from res://core/domain/values/stable_id.gd.remap into res://android/build/src/main/assets/core/domain/values/stable_id.gd.remap
+Saving project files from res://localization/en.gd.remap into res://android/build/src/main/assets/localization/en.gd.remap
+Saving project files from res://localization/pt_br.gd.remap into res://android/build/src/main/assets/localization/pt_br.gd.remap
+Saving project files from res://persistence/catalogs/catalog_file_reader.gd.remap into res://android/build/src/main/assets/persistence/catalogs/catalog_file_reader.gd.remap
+Saving project files from res://persistence/catalogs/catalog_manifest.gd.remap into res://android/build/src/main/assets/persistence/catalogs/catalog_manifest.gd.remap
+Saving project files from res://persistence/catalogs/res_catalog_source.gd.remap into res://android/build/src/main/assets/persistence/catalogs/res_catalog_source.gd.remap
+Saving project files from res://persistence/catalogs/strict_json_parser.gd.remap into res://android/build/src/main/assets/persistence/catalogs/strict_json_parser.gd.remap
+Saving project files from res://persistence/preferences/preferences_store.gd.remap into res://android/build/src/main/assets/persistence/preferences/preferences_store.gd.remap
+Saving project files from res://persistence/saves/local_save_fs.gd.remap into res://android/build/src/main/assets/persistence/saves/local_save_fs.gd.remap
+Saving project files from res://persistence/saves/local_slot_store.gd.remap into res://android/build/src/main/assets/persistence/saves/local_slot_store.gd.remap
+Saving project files from res://persistence/saves/plain_codec.gd.remap into res://android/build/src/main/assets/persistence/saves/plain_codec.gd.remap
+Saving project files from res://persistence/saves/save_file_format.gd.remap into res://android/build/src/main/assets/persistence/saves/save_file_format.gd.remap
+Saving project files from res://simulation/logical_clock.gd.remap into res://android/build/src/main/assets/simulation/logical_clock.gd.remap
+Saving project files from res://simulation/rng_pm48271.gd.remap into res://android/build/src/main/assets/simulation/rng_pm48271.gd.remap
+Saving project files from res://ui/screens/main_menu/main_menu_screen.gd.remap into res://android/build/src/main/assets/ui/screens/main_menu/main_menu_screen.gd.remap
+Saving project files from res://ui/screens/credits/credits_screen.gd.remap into res://android/build/src/main/assets/ui/screens/credits/credits_screen.gd.remap
+Saving project files from res://ui/composition/career_identity_generator.gd.remap into res://android/build/src/main/assets/ui/composition/career_identity_generator.gd.remap
+Saving project files from res://ui/composition/localization_setup.gd.remap into res://android/build/src/main/assets/ui/composition/localization_setup.gd.remap
+Saving project files from res://ui/layout/safe_area.gd.remap into res://android/build/src/main/assets/ui/layout/safe_area.gd.remap
+Saving project files from res://ui/composition/preferences_coordinator.gd.remap into res://android/build/src/main/assets/ui/composition/preferences_coordinator.gd.remap
+Saving project files from res://ui/composition/save_coordinator.gd.remap into res://android/build/src/main/assets/ui/composition/save_coordinator.gd.remap
+Saving project files from res://ui/layout/ui_card_grid.gd.remap into res://android/build/src/main/assets/ui/layout/ui_card_grid.gd.remap
+Saving project files from res://ui/screens/slots/slots_screen.gd.remap into res://android/build/src/main/assets/ui/screens/slots/slots_screen.gd.remap
+Saving project files from res://ui/screens/settings/settings_screen.gd.remap into res://android/build/src/main/assets/ui/screens/settings/settings_screen.gd.remap
+Saving project files from res://ui/screens/manager_home/manager_home_screen.gd.remap into res://android/build/src/main/assets/ui/screens/manager_home/manager_home_screen.gd.remap
+Saving project files from res://ui/navigation/app_router.gd.remap into res://android/build/src/main/assets/ui/navigation/app_router.gd.remap
+Saving project files from res://ui/composition/os_entropy_source.gd.remap into res://android/build/src/main/assets/ui/composition/os_entropy_source.gd.remap
+Saving project files from res://ui/composition/platform_effects.gd.remap into res://android/build/src/main/assets/ui/composition/platform_effects.gd.remap
+Saving project files from res://ui/layout/ui_responsive_shell.gd.remap into res://android/build/src/main/assets/ui/layout/ui_responsive_shell.gd.remap
+Saving project files from res://ui/layout/ui_nav_rail.gd.remap into res://android/build/src/main/assets/ui/layout/ui_nav_rail.gd.remap
+Saving project files from res://ui/composition/app_root.gd.remap into res://android/build/src/main/assets/ui/composition/app_root.gd.remap
+Saving project files from res://ui/composition/app_root.tscn.remap into res://android/build/src/main/assets/ui/composition/app_root.tscn.remap
+Saving project files from res://ui/composition/career_composition.gd.remap into res://android/build/src/main/assets/ui/composition/career_composition.gd.remap
+Saving project files from res://ui/theme/theme_factory.gd.remap into res://android/build/src/main/assets/ui/theme/theme_factory.gd.remap
+Saving project files from res://ui/screens/app_text.gd.remap into res://android/build/src/main/assets/ui/screens/app_text.gd.remap
+Saving project files from res://ui/screens/team_creation/team_creation_text.gd.remap into res://android/build/src/main/assets/ui/screens/team_creation/team_creation_text.gd.remap
+Saving project files from res://ui/screens/ui_locale.gd.remap into res://android/build/src/main/assets/ui/screens/ui_locale.gd.remap
+Saving project files from res://ui/screens/team_creation/identity_preview.gd.remap into res://android/build/src/main/assets/ui/screens/team_creation/identity_preview.gd.remap
+Saving project files from res://ui/screens/team_creation/team_creation_screen.gd.remap into res://android/build/src/main/assets/ui/screens/team_creation/team_creation_screen.gd.remap
+Saving project files from res://ui/boot/boot.tscn.remap into res://android/build/src/main/assets/ui/boot/boot.tscn.remap
+Saving project files from res://ui/components/ui_card.gd.remap into res://android/build/src/main/assets/ui/components/ui_card.gd.remap
+Saving project files from res://ui/components/ui_icon.gd.remap into res://android/build/src/main/assets/ui/components/ui_icon.gd.remap
+Saving project files from res://ui/components/ui_button.gd.remap into res://android/build/src/main/assets/ui/components/ui_button.gd.remap
+Saving project files from res://ui/components/ui_content_state.gd.remap into res://android/build/src/main/assets/ui/components/ui_content_state.gd.remap
+Saving project files from res://ui/components/ui_progress.gd.remap into res://android/build/src/main/assets/ui/components/ui_progress.gd.remap
+Saving project files from res://ui/components/ui_confirm_dialog.gd.remap into res://android/build/src/main/assets/ui/components/ui_confirm_dialog.gd.remap
+Saving project files from res://ui/components/ui_text_fit.gd.remap into res://android/build/src/main/assets/ui/components/ui_text_fit.gd.remap
+Saving project files from res://ui/components/ui_badge.gd.remap into res://android/build/src/main/assets/ui/components/ui_badge.gd.remap
+Saving project files from res://ui/components/ui_field.gd.remap into res://android/build/src/main/assets/ui/components/ui_field.gd.remap
+Saving project files from res://ui/theme/ui_tokens.gd.remap into res://android/build/src/main/assets/ui/theme/ui_tokens.gd.remap
+Saving project files from res://ui/boot/boot.gd.remap into res://android/build/src/main/assets/ui/boot/boot.gd.remap
+Saving project files from res://ui/components/ui_simple_chart.gd.remap into res://android/build/src/main/assets/ui/components/ui_simple_chart.gd.remap
+Saving project files from res://ui/components/ui_table.gd.remap into res://android/build/src/main/assets/ui/components/ui_table.gd.remap
+Saving project files from res://.godot/global_script_class_cache.cfg into res://android/build/src/main/assets/.godot/global_script_class_cache.cfg
+Saving project files from res://.godot/uid_cache.bin into res://android/build/src/main/assets/.godot/uid_cache.bin
+Saving project files from res://project.binary into res://android/build/src/main/assets/project.binary
+Storing command line flags...
+Updating JAVA_HOME environment to /usr/lib/jvm/java-17-openjdk-amd64
+Updating ANDROID_HOME environment to /root/.cache/f1000-android/sdk
+Build Android project using gradle command: 
+/root/.cache/f1000-android/run.DvhhA1/project/android/build/gradlew validateJavaVersion clean assembleStandardDebug -p /root/.cache/f1000-android/run.DvhhA1/project/android/build -Paddons_directory=/root/.cache/f1000-android/run.DvhhA1/project/addons -Pexport_package_name=com.motorsportempire.manager -Pexport_version_code=2 -Pexport_version_name=0.1.1 -Pexport_version_min_sdk=33 -Pexport_version_target_sdk=36 -Pexport_enabled_abis=arm64-v8a -Pplugins_local_binaries= -Pplugins_remote_binaries= -Pplugins_maven_repos= -Pperform_zipalign=true -Pperform_signing=true -Pcompress_native_libraries=false
+Thread exit status: 0
+Picked up JAVA_TOOL_OPTIONS: [omitido pelo build_android_apk.sh: variável do ambiente]
+Picked up _JAVA_OPTIONS: [omitido pelo build_android_apk.sh: variável do ambiente]
+Downloading file:/root/.cache/f1000-android/run.DvhhA1/trusted/gradle-8.11.1-bin.zip
+.............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+WARNING: The option setting 'android.overridePathCheck=true' is experimental.
+The current default is 'false'.
+WARNING: We recommend using a newer Android Gradle plugin to use compileSdk = 36
+
+This Android Gradle plugin (8.6.1) was tested up to compileSdk = 35.
+
+You are strongly encouraged to update your project to use a newer
+Android Gradle plugin that has been tested with compileSdk = 36.
+
+If you are already using the latest version of the Android Gradle plugin,
+you may need to wait until a newer version with support for compileSdk = 36 is available.
+
+For more information refer to the compatibility table:
+https://d.android.com/r/tools/api-level-support
+
+To suppress this warning, add/update
+    android.suppressUnsupportedCompileSdk=36
+to this project's gradle.properties.
+
+> Task :validateJavaVersion UP-TO-DATE
+> Task :clean UP-TO-DATE
+> Task :assetPackInstallTime:clean UP-TO-DATE
+> Task :preBuild UP-TO-DATE
+> Task :preStandardDebugBuild UP-TO-DATE
+> Task :mergeStandardDebugNativeDebugMetadata NO-SOURCE
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :generateStandardDebugBuildConfig
+> Task :generateStandardDebugResValues
+> Task :checkStandardDebugAarMetadata
+> Task :mapStandardDebugSourceSetPaths
+> Task :generateStandardDebugResources
+> Task :packageStandardDebugResources
+> Task :mergeStandardDebugResources
+> Task :createStandardDebugCompatibleScreenManifests
+> Task :extractDeepLinksStandardDebug
+> Task :parseStandardDebugLocalResources
+
+> Task :processStandardDebugMainManifest
+/root/.cache/f1000-android/run.DvhhA1/project/android/build/src/debug/AndroidManifest.xml:21:9-124 Warning:
+	meta-data#org.godotengine.rendering.method was tagged at AndroidManifest.xml:21 to replace another declaration but no other declaration present
+/root/.cache/f1000-android/run.DvhhA1/project/android/build/src/debug/AndroidManifest.xml:22:9-118 Warning:
+	meta-data#org.godotengine.editor.version was tagged at AndroidManifest.xml:22 to replace another declaration but no other declaration present
+
+> Task :processStandardDebugManifest
+> Task :processStandardDebugManifestForPackage
+> Task :javaPreCompileStandardDebug
+> Task :mergeStandardDebugShaders
+> Task :compileStandardDebugShaders NO-SOURCE
+> Task :generateStandardDebugAssets UP-TO-DATE
+> Task :mergeStandardDebugAssets
+> Task :checkStandardDebugDuplicateClasses
+> Task :processStandardDebugResources
+> Task :compressStandardDebugAssets
+> Task :compileStandardDebugKotlin NO-SOURCE
+> Task :compileStandardDebugJavaWithJavac
+> Task :mergeLibDexStandardDebug
+> Task :dexBuilderStandardDebug
+> Task :processStandardDebugJavaRes NO-SOURCE
+> Task :mergeProjectDexStandardDebug
+> Task :mergeStandardDebugJniLibFolders
+> Task :validateSigningStandardDebug
+> Task :writeStandardDebugAppMetadata
+> Task :writeStandardDebugSigningConfigVersions
+> Task :mergeStandardDebugJavaResource
+> Task :desugarStandardDebugFileDependencies
+> Task :mergeStandardDebugGlobalSynthetics
+> Task :mergeExtDexStandardDebug
+> Task :mergeStandardDebugNativeLibs
+> Task :stripStandardDebugDebugSymbols
+> Task :packageStandardDebug
+> Task :createStandardDebugApkListingFileRedirect
+> Task :assembleStandardDebug
+
+BUILD SUCCESSFUL in 45s
+37 actionable tasks: 35 executed, 2 up-to-date
+
+Copying Android binary using gradle command: 
+/root/.cache/f1000-android/run.DvhhA1/project/android/build/gradlew copyAndRenameBinary -p /root/.cache/f1000-android/run.DvhhA1/project/android/build -Pexport_edition=standard -Pexport_build_type=debug -Pexport_format=apk -Pexport_path=file:/root/.cache/f1000-android/run.DvhhA1 -Pexport_filename=formula1000-dev-debug-gradle.apk
+Thread exit status: 0
+Picked up JAVA_TOOL_OPTIONS: [omitido pelo build_android_apk.sh: variável do ambiente]
+Picked up _JAVA_OPTIONS: [omitido pelo build_android_apk.sh: variável do ambiente]
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+WARNING: The option setting 'android.overridePathCheck=true' is experimental.
+The current default is 'false'.
+
+> Task :copyAndRenameBinary
+
+BUILD SUCCESSFUL in 10s
+1 actionable task: 1 executed
+
+Successfully completed Android gradle build.
+[92m[ DONE ][39m [1mexport[22m
+[0m
+Script docs haven't been properly loaded or regenerated, so don't save them to disk.
+cannot connect to daemon at tcp:5037: Address family not supported by protocol
+EditorSettings: Save OK!
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"
+Orphan StringName: Node (static: 6, total: 7)
+StringName: 1 unclaimed string names at exit.

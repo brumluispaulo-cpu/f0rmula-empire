@@ -1,0 +1,134 @@
+# Script descartável (texto). Executado como tests/td_probe.gd numa cópia de 085ea52 fora do repositório.
+extends SceneTree
+const SF := preload("res://tests/fixtures/saves/save_fixture.gd")
+const F := preload("res://tests/fixtures/career/career_fixtures.gd")
+const Comp := preload("res://ui/composition/career_composition.gd")
+const Coord := preload("res://ui/composition/save_coordinator.gd")
+const Format := preload("res://persistence/saves/save_file_format.gd")
+const Codec := preload("res://persistence/saves/plain_codec.gd")
+const Plain := preload("res://core/domain/values/plain_data.gd")
+const Overview := preload("res://core/domain/career/career_overview.gd")
+const Catalog := preload("res://core/domain/career/career_catalog.gd")
+const Session := preload("res://core/application/application_session.gd")
+const Dispatcher := preload("res://core/application/command_dispatcher.gd")
+const Command := preload("res://core/contracts/command.gd")
+const Result := preload("res://core/contracts/result.gd")
+const Checker := preload("res://tools/dependency_checker.gd")
+const Rng := preload("res://simulation/rng_pm48271.gd")
+
+func show(l: String, r) -> void:
+	print("[sonda] %s: %s" % [l, "ok" if r.is_ok else "%s %s" % [r.code, r.context]])
+
+func mut(base: Dictionary, f: Callable) -> Dictionary:
+	var d := base.duplicate(true)
+	f.call(d)
+	return d
+
+func _initialize() -> void:
+	var c := SF.created_snapshot(7)
+	show("controle: snapshot criado", Comp.restore(c))
+	show("S1 dia +1", Comp.restore(mut(c, func(d): d["payload"]["state"]["day"] += 1)))
+	show("S1 reputação +1", Comp.restore(mut(c, func(d): d["payload"]["state"]["reputation"] += 1)))
+	show("S1 categoria f2000", Comp.restore(mut(c, func(d): d["payload"]["state"]["categoryId"] = "category:f2000")))
+	show("S2 caixa -1", Comp.restore(mut(c, func(d): d["payload"]["state"]["finance"]["cashCents"] -= 1)))
+	show("S2 nível +1", Comp.restore(mut(c, func(d): d["payload"]["state"]["facilities"][0]["level"] += 1)))
+	show("S2 contador +1", Comp.restore(mut(c, func(d): d["payload"]["state"]["nextEntitySequence"] += 1)))
+	show("S2 lançamento novo", Comp.restore(mut(c, func(d):
+		var l: Array = d["payload"]["state"]["finance"]["ledger"]
+		var e: Dictionary = l[0].duplicate(true)
+		e["entry"] = l.size() + 1
+		l.append(e))))
+	show("S3 catalogVersion 2.0.0", Comp.restore(mut(c, func(d): d["payload"]["state"]["catalogVersion"] = "2.0.0")))
+	# S4 snapshot futuro
+	var fut_same := mut(c, func(d): d["schemaVersion"] = 3)
+	var fut_moved := mut(c, func(d):
+		d["schemaVersion"] = 3
+		d["payload"]["randomStreams"] = [d["payload"]["rng"]]
+		d["payload"].erase("rng"))
+	show("S4 v3 com rng no lugar", Comp.restore(fut_same))
+	show("S4 v3 com rng movido", Comp.restore(fut_moved))
+	for pair in [["rng no lugar", fut_same], ["rng movido", fut_moved]]:
+		var root := SF.new_root()
+		var st = SF.store(root)
+		for g in 3:
+			st.write_snapshot("slot:1", c)
+		var p := SF.file(root, 1, "copy_a.f1s")
+		var enc = Format.encode(1, 9, 9, pair[1])
+		SF.write_bytes(p, enc.value)
+		var before := SF.read_bytes(p)
+		var info: Dictionary = st.inspect("slot:1").value
+		print("[sonda] S4 slot (%s): state=%s reason=%s copias=%s" % [pair[0], info["state"], info["reason"], info["copies"].map(func(x): return x["kind"])])
+		var w = st.write_snapshot("slot:1", c)
+		show("S4 gravar por cima (%s)" % pair[0], w)
+		print("[sonda] S4 bytes da cópia futura preservados (%s): %s" % [pair[0], SF.read_bytes(p) == before])
+		SF.wipe(root)
+	# S5 overview
+	var rd = F.reader()
+	var envs := {}
+	for id in rd.catalog_ids():
+		envs[id] = rd.read_catalog(id).value
+	var ix = Catalog.build(rd.catalog_version(), envs)
+	show("S5 índice", ix)
+	if ix.is_ok:
+		var s: Dictionary = c["payload"]["state"]
+		var index: Dictionary = ix.value
+		show("S5 controle", Overview.build(s, index))
+		show("S5 categoria f2000", Overview.build(mut(s, func(d): d["categoryId"] = "category:f2000"), index))
+		show("S5 lançamento de salário", Overview.build(mut(s, func(d):
+			var e: Dictionary = d["finance"]["ledger"][0].duplicate(true)
+			e["referenceId"] = "person:1"; e["kind"] = "salary"
+			d["finance"]["ledger"].append(e)), index))
+	# S6 StringName / chave int
+	for pair in [["StringName", {"a": &"x"}], ["chave int", {1: "x"}], ["chave StringName", {&"a": 1}]]:
+		show("S6 PlainData %s" % pair[0], Plain.validate(pair[1]))
+		show("S6 codec %s" % pair[0], Codec.encode(pair[1]))
+	# S7 verificador
+	var bad := "extends RefCounted\nfunc f():\n\treturn [FileAccess.open(\"user://x\", 1), Time.get_ticks_msec(), randi(), OS.get_name()]\n"
+	print("[sonda] S7 modules: ", Checker.check({"res://modules/eco/a.gd": bad}))
+	print("[sonda] S7 simulation: ", Checker.check({"res://simulation/a.gd": bad}).size(), " violações")
+	var bad2 := "extends RefCounted\nfunc f():\n\treturn JavaClassWrapper.wrap(\"x\")\n"
+	print("[sonda] S7 JavaClassWrapper no domínio: ", Checker.check({"res://core/domain/a.gd": bad2}))
+	print("[sonda] S7 ui->modules: ", Checker.check({"res://ui/a.gd": "const M := preload(\"res://modules/eco/b.gd\")\n", "res://modules/eco/b.gd": "extends RefCounted\n"}))
+	# S8 registro duplicado
+	var dd := Dispatcher.new()
+	dd.register_command("x:a", func(_a, _b): return null)
+	show("S8 registro duplicado", dd.register_command("x:a", func(_a, _b): return null))
+	bench(c)
+	quit(0)
+
+func med(a: Array) -> float:
+	a.sort()
+	return a[a.size() / 2] / 1000.0
+
+func bench(c: Dictionary) -> void:
+	var n := {"r": 0}
+	var root := SF.new_root()
+	var counting := func(x): 
+		n["r"] += 1
+		return Comp.restore(x)
+	var st = SF.Store.new(preload("res://persistence/saves/local_save_fs.gd").new(), root, counting, Coord.summarize)
+	for i in 5:
+		var s := SF.created_snapshot(100 + i)
+		for g in 3:
+			var w = st.write_snapshot("slot:%d" % (i + 1), s)
+			if not w.is_ok: print("[sonda] ERRO ", w.context)
+	var s1 := SF.created_snapshot(100)
+	for op in [["list_slots", func(): st.list_slots()], ["load_slot", func(): st.load_slot("slot:1")], ["write_snapshot", func(): st.write_snapshot("slot:1", s1)], ["known_career_ids", func(): st.known_career_ids()]]:
+		var ts := []
+		n["r"] = 0
+		for k in 15:
+			var t := Time.get_ticks_usec()
+			op[1].call()
+			ts.append(Time.get_ticks_usec() - t)
+		print("[sonda] S9 %s: mediana %.1f ms, restaurações por chamada %.1f" % [op[0], med(ts), n["r"] / 15.0])
+	var ts2 := []
+	var ts3 := []
+	for k in 15:
+		var t := Time.get_ticks_usec()
+		Comp.restore(c)
+		ts2.append(Time.get_ticks_usec() - t)
+		t = Time.get_ticks_usec()
+		F.reader()
+		ts3.append(Time.get_ticks_usec() - t)
+	print("[sonda] S9 uma restauração: %.2f ms, dos quais abrir catálogos %.2f ms" % [med(ts2), med(ts3)])
+	SF.wipe(root)

@@ -1,0 +1,15 @@
+resultado=SUCESSO
+data_utc=20261221T114533Z
+commit=e1863c4d5c83b39467ec5b7d5a0862bee0d40cfd
+arvore=limpa
+fonte_manifesto_sha256=9f76cef03f3ac8629c1ec5a4087936a3cdc0a397ef65e251bff255e9ca84dead  (source-manifest.sha256: SHA-256 de cada arquivo compilado)
+godot=4.7.2.stable.official.ed1daf0bf sha256=8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e
+java=openjdk version "17.0.21.1" 2026-11-17
+android_sdk=/root/.cache/f1000-android/sdk
+build_tools=36.1.0 platform=android-36 ndk=29.0.14206865 agp=8.6.1 gradle=8.11.1
+gradle_dist_sha256=f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6 gradle_wrapper_jar_sha256=e996d452d2645e70c01c11143ca2d3742734a28da2bf61f25c82bdc288c9e637
+template_android_source_sha256=a15416b528efb0a19a7d187e4d9f4e5336d0689144b111329fb4bd12c4447ad3
+checksums_sobrescritos=
+preset=Android Debug (Gradle, API 29)
+apk=formula1000-dev-debug-gradle.apk bytes=84129583 sha256=90e47bebfdc76b5abde30d744d092826ea18b5f173dc9863aebaebc1fbd855a3
+gradle_segundos=63

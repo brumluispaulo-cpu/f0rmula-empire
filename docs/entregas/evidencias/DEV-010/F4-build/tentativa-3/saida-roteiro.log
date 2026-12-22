@@ -1,0 +1,179 @@
+== tentativa 3, commit 1a504fb2b47cab7febfbaf1c62bde15537c43eb9, 2026-12-21T03:27:47Z
+== 1. senha gerada (openssl rand -hex 24), não impressa
+== 2. chave gerada (PKCS12, RSA 2048, validade 10000 dias, alias motorsportempire-teste-010)
+alias=motorsportempire-teste-010
+SHA256: E5:6E:30:6F:F5:52:89:70:61:0A:9D:35:B8:BC:81:64:1E:F8:A5:47:6C:A3:8F:57:67:8E:76:FC:7C:60:8E:35
+Owner: CN=Motorsport Empire Teste
+Valid from: Mon Dec 21 03:27:48 UTC 2026 until: Fri May 08 03:27:48 UTC 2054
+== 4. build: tools/android/build_android_apk.sh --out /root/.cache/f1000-android/out/v0.1.0-3-20261221T032748Z (sem --keep-work)
+build_android_apk.sh saída 0
+[android-apk] RESULTADO: CONFORME
+[android-build] APK: /root/.cache/f1000-android/out/v0.1.0-3-20261221T032748Z/formula1000-dev-debug-gradle.apk
+[android-build] SHA-256: 7340cf7c72372b670e436e2bfb2a295e00cd9c7b527b36f65f25ca16e000b491
+[android-build] fonte: commit 1a504fb2b47cab7febfbaf1c62bde15537c43eb9 (árvore limpa), manifesto c6e1b5219ebfe650029b321c75799289ea86c2848240057b5e095a182c9f19dc
+[android-build] conjunto publicado e conferido (SHA256SUMS): /root/.cache/f1000-android/out/v0.1.0-3-20261221T032748Z
+[android-build] RESULTADO: SUCESSO
+OK   §10.5 verify_android_apk.sh saída 0 e CONFORME
+OK   §10.6 / AC-10 test_android_tools.sh com integração
+[android-tests] F1000_TEST_APK não definido: casos com APK real PULADOS
+[android-tests] RESUMO: 38 casos, 366 verificações, 366 aprovadas, 0 falhas
+[android-tests] RESULTADO: SUCESSO
+package: name='com.motorsportempire.manager' versionCode='1' versionName='0.1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'36'
+application-label:'Motorsport Empire'
+application-label-af:'Motorsport Empire'
+application-label-am:'Motorsport Empire'
+application-label-ar:'Motorsport Empire'
+application-label-as:'Motorsport Empire'
+application-label-az:'Motorsport Empire'
+application-label-be:'Motorsport Empire'
+application-label-bg:'Motorsport Empire'
+application-label-bn:'Motorsport Empire'
+application-label-bs:'Motorsport Empire'
+application-label-ca:'Motorsport Empire'
+application-label-cs:'Motorsport Empire'
+application-label-da:'Motorsport Empire'
+application-label-de:'Motorsport Empire'
+application-label-el:'Motorsport Empire'
+application-label-en:'Motorsport Empire'
+application-label-en-AU:'Motorsport Empire'
+application-label-en-CA:'Motorsport Empire'
+application-label-en-GB:'Motorsport Empire'
+application-label-en-IN:'Motorsport Empire'
+application-label-en-XC:'Motorsport Empire'
+application-label-es:'Motorsport Empire'
+application-label-es-ES:'Motorsport Empire'
+application-label-es-US:'Motorsport Empire'
+application-label-et:'Motorsport Empire'
+application-label-eu:'Motorsport Empire'
+application-label-fa:'Motorsport Empire'
+application-label-fi:'Motorsport Empire'
+application-label-fr:'Motorsport Empire'
+application-label-fr-CA:'Motorsport Empire'
+application-label-gl:'Motorsport Empire'
+application-label-gu:'Motorsport Empire'
+application-label-hi:'Motorsport Empire'
+application-label-hr:'Motorsport Empire'
+application-label-hu:'Motorsport Empire'
+application-label-hy:'Motorsport Empire'
+application-label-in:'Motorsport Empire'
+application-label-is:'Motorsport Empire'
+application-label-it:'Motorsport Empire'
+application-label-iw:'Motorsport Empire'
+application-label-ja:'Motorsport Empire'
+application-label-ka:'Motorsport Empire'
+application-label-kk:'Motorsport Empire'
+application-label-km:'Motorsport Empire'
+application-label-kn:'Motorsport Empire'
+application-label-ko:'Motorsport Empire'
+application-label-ky:'Motorsport Empire'
+application-label-lo:'Motorsport Empire'
+application-label-lt:'Motorsport Empire'
+application-label-lv:'Motorsport Empire'
+application-label-mk:'Motorsport Empire'
+application-label-ml:'Motorsport Empire'
+application-label-mn:'Motorsport Empire'
+application-label-mr:'Motorsport Empire'
+application-label-ms:'Motorsport Empire'
+application-label-my:'Motorsport Empire'
+application-label-nb:'Motorsport Empire'
+application-label-ne:'Motorsport Empire'
+application-label-nl:'Motorsport Empire'
+application-label-or:'Motorsport Empire'
+application-label-pa:'Motorsport Empire'
+application-label-pl:'Motorsport Empire'
+application-label-pt:'Motorsport Empire'
+application-label-pt-BR:'Motorsport Empire'
+application-label-pt-PT:'Motorsport Empire'
+application-label-ro:'Motorsport Empire'
+application-label-ru:'Motorsport Empire'
+application-label-si:'Motorsport Empire'
+application-label-sk:'Motorsport Empire'
+application-label-sl:'Motorsport Empire'
+application-label-sq:'Motorsport Empire'
+application-label-sr:'Motorsport Empire'
+application-label-sr-Latn:'Motorsport Empire'
+application-label-sv:'Motorsport Empire'
+application-label-sw:'Motorsport Empire'
+application-label-ta:'Motorsport Empire'
+application-label-te:'Motorsport Empire'
+application-label-th:'Motorsport Empire'
+application-label-tl:'Motorsport Empire'
+application-label-tr:'Motorsport Empire'
+application-label-uk:'Motorsport Empire'
+application-label-ur:'Motorsport Empire'
+application-label-uz:'Motorsport Empire'
+application-label-vi:'Motorsport Empire'
+application-label-zh:'Motorsport Empire'
+application-label-zh-CN:'Motorsport Empire'
+application-label-zh-HK:'Motorsport Empire'
+application-label-zh-TW:'Motorsport Empire'
+application-label-zu:'Motorsport Empire'
+native-code: 'arm64-v8a'
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Motorsport Empire Teste
+Signer #1 certificate SHA-256 digest: e56e306ff5528970610a9d35b8bc81641ef8a5476ca38f57678e76fc7c608e35
+OK   AC-02 pacote com.motorsportempire.manager
+OK   AC-03 versionName 0.1.0 e versionCode 1
+OK   AC-04 application-label 'Motorsport Empire'
+FALHA AC-02 minSdk 33 e targetSdk 36
+OK   AC-02 só arm64-v8a
+OK   AC-02 nenhuma permissão
+OK   AC-05 apksigner saída 0
+OK   AC-05 esquema v2+ validado
+impressão K2 normalizada: e56e306ff5528970610a9d35b8bc81641ef8a5476ca38f57678e76fc7c608e35
+impressão do APK:         e56e306ff5528970610a9d35b8bc81641ef8a5476ca38f57678e76fc7c608e35
+OK   AC-05 impressão do certificado igual à do K2
+OK   AC-06 aviso de ícone citado (padrão do motor)
+ERROR: No project icon specified. Please specify one in the Project Settings under Application -> Config -> Icon
+OK   AC-07 sha256sum --strict -c SHA256SUMS
+OK   AC-07 conciliação .sha256
+OK   AC-07 conciliação build-info
+OK   AC-07 conciliação RESULTADO.txt
+OK   AC-07 conciliação SHA256SUMS
+OK   AC-07 conciliação 05-verify
+APK sha256=7340cf7c72372b670e436e2bfb2a295e00cd9c7b527b36f65f25ca16e000b491 bytes=84124980
+resultado=SUCESSO
+data_utc=20261221T032748Z
+commit=1a504fb2b47cab7febfbaf1c62bde15537c43eb9
+arvore=limpa
+fonte_manifesto_sha256=c6e1b5219ebfe650029b321c75799289ea86c2848240057b5e095a182c9f19dc  (source-manifest.sha256: SHA-256 de cada arquivo compilado)
+godot=4.7.2.stable.official.ed1daf0bf sha256=8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e
+java=openjdk version "17.0.21.1" 2026-11-17
+android_sdk=/root/.cache/f1000-android/sdk
+build_tools=36.1.0 platform=android-36 ndk=29.0.14206865 agp=8.6.1 gradle=8.11.1
+gradle_dist_sha256=f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6 gradle_wrapper_jar_sha256=e996d452d2645e70c01c11143ca2d3742734a28da2bf61f25c82bdc288c9e637
+template_android_source_sha256=a15416b528efb0a19a7d187e4d9f4e5336d0689144b111329fb4bd12c4447ad3
+checksums_sobrescritos=
+preset=Android Debug (Gradle, API 29)
+apk=formula1000-dev-debug-gradle.apk bytes=84124980 sha256=7340cf7c72372b670e436e2bfb2a295e00cd9c7b527b36f65f25ca16e000b491
+gradle_segundos=54
+OK   AC-01 commit autorizado e árvore limpa
+OK   AC-12 NDK 29.0.14206865 presente
+OK   AC-12 log sem 'Unable to strip'
+AC-11 (informativo): 1 linha(s) sobre 16 KB
+[android-apk] OK       páginas 16 KB: segmentos LOAD das bibliotecas nativas alinhados em ≥ 0x4000
+OK   AC-14 sem tests/experiments no manifesto de fontes
+OK   AC-14 cena principal app_root
+OK   AC-14 sem diagnóstico TEC-002.1 no manifesto
+OK   entrega: cópia conferida pelo SHA256SUMS
+== K6 (saída, cópia de entrega e evidências)
+OK   K6 sem keystore, credenciais ou configuração do editor na saída
+Busca literal concluída, sem ocorrência
+k6 saída 0
+OK   K6 busca literal saída 0
+OK   AC-13 git status limpo
+OK   AC-13 nenhum keystore no Git
+OK   sem diretório de execução residual
+OUT=/root/.cache/f1000-android/out/v0.1.0-3-20261221T032748Z
+FALHAS=1
+entrega bloqueada: cópia de entrega removida
+LIMPEZA: senha retirada do ambiente; keystore e temporários da chave removidos
+rc=30
