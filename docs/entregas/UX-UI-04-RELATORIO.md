@@ -43,12 +43,12 @@ O arquivo novo `tests/integration/test_ux_ui_04_scroll.gd` tem 6 testes, com cli
 | --- | --- |
 | `test_theme_touch_bar_sizes` | Nos três perfis de texto, a variação tem largura de toque de 48, visual de 16 (maior que os 12 de antes) e puxador de pelo menos 48; a barra comum continua com 12 |
 | `test_shell_bar_is_touch_sized` | Em 960×540, 1280×720 e 1920×1080, com texto normal e grande: a barra do conteúdo tem 48, fica dentro da área de rolagem e não cobre o conteúdo; a navegação não muda |
-| `test_tap_and_drag_on_touch_area` | Um toque na trilha fora da faixa visível, mas dentro dos 48, avança a rolagem; arrastar o puxador pela borda da área de toque rola o conteúdo |
+| `test_tap_and_drag_on_touch_area` | Um toque a 44 da borda da área de rolagem (fora da faixa visível de 16 e fora da barra antiga de 12) avança a rolagem; arrastar o puxador nesse ponto rola o conteúdo |
 | `test_drag_on_content_still_scrolls` | Com tela de toque (emulada), arrastar o conteúdo rola; a roda do mouse também |
 | `test_real_team_creation_screen` | Na tela Criar equipe, em 960×540 com texto grande, a barra tem 48 e nada ultrapassa a largura do conteúdo |
 | `test_all_screens_share_the_shell_scroll` | As seis telas usam o shell e nenhuma troca a barra do conteúdo; a lista de telas está completa |
 
-**Prova de regressão:** com o código anterior, a barra tinha 12 de largura, e os testes de largura (`bar.size.x == 48`) e de toque fora da faixa falhariam.
+**Prova de regressão (executada).** Retirei temporariamente a variação do shell, o que devolve a barra antiga de 12. Três testes falharam: `test_shell_bar_is_touch_sized`, `test_real_team_creation_screen` e `test_tap_and_drag_on_touch_area`. A primeira versão do teste de toque media os pontos a partir da própria barra, então não falhava com a barra antiga. Passei a medir a partir da borda da área de rolagem.
 
 **Suíte:** `tools/run_tests.sh` local (Godot 4.7.2-stable) terminou em SUCESSO nas cinco etapas, com 503/503. Nenhum teste anterior precisou mudar.
 

@@ -96,25 +96,28 @@ func test_shell_bar_is_touch_sized(t) -> void:
 			h.dispose()
 
 
-## Toque fora da faixa visível, mas dentro dos 48, ainda pega a barra.
+## Toque fora da faixa visível, mas dentro dos 48 da borda direita da área de
+## rolagem, ainda pega a barra. Os pontos são medidos a partir da borda da
+## área de rolagem (não da barra): com a barra antiga de 12 eles caíam no
+## conteúdo e não rolavam.
 func test_tap_and_drag_on_touch_area(t) -> void:
 	var h = Harness.create(Vector2i(960, 540), Tokens.Profile.NORMAL)
 	var shell := await _tall_shell(h)
-	var bar := shell.content_scroll.get_v_scroll_bar()
-	var r := Harness.rect(bar)
+	var area := Harness.rect(shell.content_scroll)
+	var edge := area.end.x
 	var inset := (Tokens.SCROLLBAR_TOUCH_WIDTH - Tokens.SCROLLBAR_TOUCH_VISUAL) / 2.0
-	# Toque na trilha, abaixo do puxador, 4 unidades da borda esquerda (fora do visual de 16).
-	var track := Vector2(r.position.x + 4.0, r.end.y - 8.0)
-	t.is_true(track.x < r.position.x + inset, "ponto fora da faixa visível")
+	# Toque na trilha, abaixo do puxador, a 44 da borda (fora da faixa visível de 16 e da barra antiga de 12).
+	var track := Vector2(edge - Tokens.SCROLLBAR_TOUCH_WIDTH + 4.0, area.end.y - 8.0)
+	t.is_true(track.x < edge - Tokens.SCROLLBAR_THICKNESS and track.x < edge - Tokens.SCROLLBAR_TOUCH_WIDTH + inset,
+			"ponto fora da faixa visível e fora da largura antiga")
 	_mouse(h, track, true)
 	_mouse(h, track, false)
 	await h.settle(2)
 	t.is_true(shell.content_scroll.scroll_vertical > 0, "toque na margem da área de 48 avança a rolagem")
-	# Arrastar o puxador pela borda direita da área de toque.
+	# Arrastar o puxador pela borda esquerda da área de toque.
 	shell.content_scroll.scroll_vertical = 0
 	await h.settle(2)
-	var start := Vector2(r.end.x - 4.0, r.position.y + 12.0)
-	t.is_true(start.x > r.end.x - inset, "ponto de arraste fora da faixa visível")
+	var start := Vector2(edge - Tokens.SCROLLBAR_TOUCH_WIDTH + 4.0, area.position.y + 12.0)
 	_mouse(h, start, true)
 	await h.settle(1)
 	await _motion(h, start, start + Vector2(0, 120))
