@@ -1,4 +1,4 @@
-# Plano de desenvolvimento — Fórmula 1000
+# Plano de desenvolvimento — Motorsport Empire
 Revisão 1.0 | 06/12/2026 | F1000-032B
 Referências: GDD-CONSOLIDADO.md, GDD-MESTRE.md, REGISTRO-DE-DECISOES.md.
 Agrupamento de cinco releases escolhido pelo ChatGPT para atender à redução solicitada. Escopo integral preservado. Versões abaixo são do aplicativo, não do GDD.

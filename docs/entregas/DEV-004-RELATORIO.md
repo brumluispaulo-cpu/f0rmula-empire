@@ -1,5 +1,7 @@
 # DEV-004 — Relatório de implementação
 
+> [NOME-001](../NOME-001.md) · **Correspondência histórica.** O texto registra a nomenclatura da época. Hoje, o jogo é **Motorsport Empire** e a modalidade é **Fórmula Empire**. F3000 → Empire Bronze, F2000 → Empire Silver e F1000 → Empire Gold. Os nomes citados em evidências e decisões anteriores permanecem como registrados.
+
 Status: APROVADO TECNICAMENTE (2ª auditoria, SHA `0e3fe1d`) — parecer em [DEV-004-AUDITORIA.md](DEV-004-AUDITORIA.md) | Alvo: v0.1.0 | Data: 07/12/2026
 
 > As seções 1–14 descrevem a entrega auditada (SHA `b0a5029`). As correções do parecer de auditoria (rodada 1) estão na §15, que prevalece onde houver diferença (contagens, §8 e pendências).

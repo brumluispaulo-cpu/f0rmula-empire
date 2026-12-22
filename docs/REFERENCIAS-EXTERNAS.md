@@ -2,7 +2,7 @@
 
 Revisão 1.0 | 06/12/2026 | Decisão do criador após avaliação técnica do ChatGPT.
 
-**Este documento não é normativo.** As fontes normativas do Fórmula 1000 continuam sendo:
+**Este documento não é normativo.** As fontes normativas de Motorsport Empire continuam sendo:
 
 - `GDD-MESTRE.md`
 - `GDD-CONSOLIDADO.md`

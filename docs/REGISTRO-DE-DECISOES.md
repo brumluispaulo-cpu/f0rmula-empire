@@ -1,4 +1,7 @@
 # Registro de decisões — Fórmula 1000
+
+> [NOME-001](NOME-001.md) · **Correspondência histórica.** O texto registra a nomenclatura da época. Hoje, o jogo é **Motorsport Empire** e a modalidade é **Fórmula Empire**. F3000 → Empire Bronze, F2000 → Empire Silver e F1000 → Empire Gold. Os nomes citados em evidências e decisões anteriores permanecem como registrados.
+
 Revisão 1.2.0 | 06/12/2026
 
 Fonte: [GDD-MESTRE.md](GDD-MESTRE.md), blob ba38cca6ef4fee19eb90e60e6ad4cd64e9b6eaf0. Registro histórico rastreável, não lista de regras vigentes. Para implementar usar [GDD-CONSOLIDADO.md](GDD-CONSOLIDADO.md), especificação do módulo e os parâmetros aprovados; em caso de dúvida confrontar o Mestre e não resolver divergência silenciosamente. Decisões posteriores e observações expressas prevalecem. Os textos numerados abaixo são extraídos do Mestre; alguns itens foram registrados em grupos, e 001–011 são registrados narrativamente, portanto quantidade de linhas não é quantidade de decisões.

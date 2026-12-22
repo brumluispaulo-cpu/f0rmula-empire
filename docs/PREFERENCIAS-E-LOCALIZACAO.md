@@ -30,7 +30,7 @@ Valem para o aplicativo inteiro, não para uma carreira. Não decidem regra de j
 
 **Qualidade gráfica:** uma única opção, otimizada. Não há modo bateria, conta, rede nem telemetria.
 
-**Marca:** "Fórmula Empire Manager" é o nome comercial escolhido para a direção visual. Nesta entrega não mudam o `applicationId`, o nome interno, os IDs, o ícone, a splash nem a marca do build. Os textos de marca ficam centralizados (`app.name`, `credits.project`, `app.brand_note`) para a aplicação da identidade no DEV-010.
+**Marca.** [NOME-001](NOME-001.md) · 22/12/2026. **Motorsport Empire** é o jogo e **Fórmula Empire** é a modalidade. Empire Bronze, Empire Silver e Empire Gold correspondem às categorias de entrada, intermediária e elite. A DEV-012 deve conferir `app.name`, `credits.project`, `app.brand_note` e `team_creation.subtitle` nos dois idiomas. O subtítulo deve indicar Empire Bronze. A troca de nomes de exibição preserva o pacote Android e os identificadores internos.
 
 ## 2. Arquivo de preferências
 

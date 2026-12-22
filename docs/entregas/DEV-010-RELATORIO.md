@@ -1,5 +1,7 @@
 # DEV-010 — Relatório de entrega: implementação (F3) do APK de teste v0.1.0
 
+> [NOME-001](../NOME-001.md) · **Correspondência histórica.** O texto registra a nomenclatura da época. Hoje, o jogo é **Motorsport Empire** e a modalidade é **Fórmula Empire**. F3000 → Empire Bronze, F2000 → Empire Silver e F1000 → Empire Gold. Os nomes citados em evidências e decisões anteriores permanecem como registrados.
+
 Status: **F3 integrada na `main` em `5a07237`** (#110, HEAD `edd7785`, parecer FEM-CCH favorável, D1-b aplicada). **F4: ambiente preparado (C05 com ressalva, C06, C08), §8.** Sem keystore, sem build, sem APK | Alvo: v0.1.0 | Data: 20/12/2026
 Branch: `dev/010-apk-v0.1.0` | Base: `main` @ `9d0b0d6` (PR nº 106 integrado; especificação DEV-010 rev. 1.4 integrada em `9667a66`) | Executor: Claude
 Especificação: [DEV-010.md](DEV-010.md), §7 | Autorização: criador, 20/12/2026 (FEM-CCD, F3 da ORG-005)
