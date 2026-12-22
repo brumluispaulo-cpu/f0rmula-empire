@@ -1,0 +1,33 @@
+== tentativa 1, commit 1a504fb2b47cab7febfbaf1c62bde15537c43eb9, 2026-12-21T02:54:07Z
+== 1. senha gerada (openssl rand -hex 24), não impressa
+== 2. chave gerada (PKCS12, RSA 2048, validade 10000 dias, alias motorsportempire-teste-010)
+alias=motorsportempire-teste-010
+SHA256: 3F:9B:F3:BA:2D:C6:EA:58:7F:03:81:98:75:47:EB:7A:4B:FC:F6:3A:8C:C7:F9:23:5A:73:29:25:EC:5D:EC:85
+Owner: CN=Motorsport Empire Teste
+Valid from: Mon Dec 21 02:54:07 UTC 2026 until: Fri May 08 02:54:07 UTC 2054
+== 4. build: tools/android/build_android_apk.sh --out /root/.cache/f1000-android/out/v0.1.0-1-20261221T025408Z (sem --keep-work)
+build_android_apk.sh saída 4
+XR: Removed interface "OpenXR"
+Orphan StringName: Node (static: 6, total: 7)
+StringName: 1 unclaimed string names at exit.
+----- fim -----
+[android-build] logs da execução com falha: /root/.cache/f1000-android/out/v0.1.0-1-20261221T025408Z/logs/ (sem APK)
+[android-build] RESULTADO: FALHA (código 4)
+<scratchpad>/f4/tentativa-1/04-build.log:2:[android-doctor] AVISO    rede repo.maven.apache.org: inacessível (HTTP 429); sem cache do Gradle/SDK a compilação falha
+<scratchpad>/f4/tentativa-1/04-build.log:37:> Could not resolve all artifacts for configuration 'classpath'.
+<scratchpad>/f4/tentativa-1/04-build.log:40:         > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.9.20/kotlin-stdlib-1.9.20.jar'. Received status code 429 from server: Too Many Requests
+<scratchpad>/f4/tentativa-1/04-build.log:43:         > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-klib-commonizer-api/2.1.21/kotlin-klib-commonizer-api-2.1.21.jar'. Received status code 429 from server: Too Many Requests
+<scratchpad>/f4/tentativa-1/04-build.log:46:         > Could not GET 'https://repo.maven.apache.org/maven2/com/google/jimfs/jimfs/1.1/jimfs-1.1.jar'. Received status code 429 from server: Too Many Requests
+<scratchpad>/f4/tentativa-1/04-build.log:49:         > Could not GET 'https://repo.maven.apache.org/maven2/com/google/dagger/dagger/2.28.3/dagger-2.28.3.jar'. Received status code 429 from server: Too Many Requests
+<scratchpad>/f4/tentativa-1/logs-falha/01-doctor.log:55:[android-doctor] AVISO    rede repo.maven.apache.org: inacessível (HTTP 429); sem cache do Gradle/SDK a compilação falha
+<scratchpad>/f4/tentativa-1/logs-falha/04-export-gradle.log:343:> Could not resolve all artifacts for configuration 'classpath'.
+<scratchpad>/f4/tentativa-1/logs-falha/04-export-gradle.log:346:         > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.9.20/kotlin-stdlib-1.9.20.jar'. Received status code 429 from server: Too Many Requests
+<scratchpad>/f4/tentativa-1/logs-falha/04-export-gradle.log:349:         > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-klib-commonizer-api/2.1.21/kotlin-klib-commonizer-api-2.1.21.jar'. Received status code 429 from server: Too Many Requests
+<scratchpad>/f4/tentativa-1/logs-falha/04-export-gradle.log:352:         > Could not GET 'https://repo.maven.apache.org/maven2/com/google/jimfs/jimfs/1.1/jimfs-1.1.jar'. Received status code 429 from server: Too Many Requests
+<scratchpad>/f4/tentativa-1/logs-falha/04-export-gradle.log:355:         > Could not GET 'https://repo.maven.apache.org/maven2/com/google/dagger/dagger/2.28.3/dagger-2.28.3.jar'. Received status code 429 from server: Too Many Requests
+== K6 nos logs da falha:
+Busca literal concluída, sem ocorrência
+k6 saída 0
+sem diretório de execução residual
+LIMPEZA: senha retirada do ambiente; keystore e temporários da chave removidos
+rc=20

@@ -1,0 +1,4 @@
+RESULTADO=FALHA
+codigo=4
+motivo=Godot terminou com código 1
+apk=nenhum (falhas nunca publicam APK)

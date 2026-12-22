@@ -1,6 +1,6 @@
 # DEV-010 — Relatório de entrega: implementação (F3) do APK de teste v0.1.0
 
-Status: **F3 integrada na `main` em `5a07237`** (#110, HEAD `edd7785`, parecer FEM-CCH favorável, D1-b aplicada). **F4: ambiente preparado (C05 com ressalva, C06, C08), §8.** Sem keystore, sem build, sem APK | Alvo: v0.1.0 | Data: 20/12/2026
+Status: **F3 integrada na `main` em `5a07237`** (#110, HEAD `edd7785`, parecer FEM-CCH favorável, D1-b aplicada). **F4 (§18, rev. 1.5): APK 0.1.0 compilado e entregue em 21/12/2026, na 3ª tentativa, no commit `1a504fb`, §9.** **F5 (§10): fundação ACEITA pelo criador em 22/12/2026, 07:07, no APK 0.1.2, com pendências registradas. Matriz C/A/N fechada; PR nº 117 sem merge, à espera de auditoria e autorização** | Alvo: v0.1.0 | Data: 20–21/12/2026
 Branch: `dev/010-apk-v0.1.0` | Base: `main` @ `9d0b0d6` (PR nº 106 integrado; especificação DEV-010 rev. 1.4 integrada em `9667a66`) | Executor: Claude
 Especificação: [DEV-010.md](DEV-010.md), §7 | Autorização: criador, 20/12/2026 (FEM-CCD, F3 da ORG-005)
 
@@ -176,3 +176,211 @@ Linux ou WSL2 com Ubuntu 24.04, a partir de um clone da `main` no SHA autorizado
 4. `"$HOME/.cache/f1000-android/sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$HOME/.cache/f1000-android/sdk" "platform-tools" "build-tools;36.1.0" "platforms;android-36" "ndk;29.0.14206865" 2>&1 | tee sdkmanager.log`. Ler e responder `y` só a `android-sdk-license`; a qualquer outra, `N`.
 5. `ls "$HOME/.cache/f1000-android/sdk/licenses/"` e `tools/android/android_doctor.sh` até `RESULTADO: PRONTO` sem aviso.
 6. Parar aí: C07 (§9) e C09 antes do build.
+
+## 9. F4 — compilação do APK 0.1.0 (21/12/2026, DEV-010 §18)
+
+Autorização C09 do criador (FEM-CCD, 21/12/2026): compilar no SHA `1a504fb` da `main` (#116 integrado; DEV-010-M integrada em `e20d5c0`), conforme a §18 da revisão 1.5, **com concordância expressa ao recorte do K5 da 18.2**. Maven: até 3 tentativas com 15 min de intervalo. Entrega nesta conversa. Caminho A, sessão na nuvem do Claude Code.
+
+### 9.1 Resultado
+
+| Item | Valor |
+| --- | --- |
+| Resultado | **SUCESSO na 3ª tentativa** (`build_android_apk.sh` saída 0, `RESULTADO=SUCESSO`) |
+| Commit (C09, AC-01) | `1a504fb2b47cab7febfbaf1c62bde15537c43eb9`, árvore limpa; CI da `main` [50716996119](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/actions/runs/50716996119) verde |
+| APK | `formula1000-dev-debug-gradle.apk` (nome do gerador, §12), **84.124.980 bytes** |
+| **SHA-256 do APK** | **`7340cf7c72372b670e436e2bfb2a295e00cd9c7b527b36f65f25ca16e000b491`** |
+| Certificado | alias `motorsportempire-teste-010`, `CN=Motorsport Empire Teste`, RSA 2048, válido de 21/12/2026 a 08/05/2054. **Chave não estável, descartada** (18.2) |
+| **SHA-256 do certificado (K2 = AC-05)** | **`E5:6E:30:6F:F5:52:89:70:61:0A:9D:35:B8:BC:81:64:1E:F8:A5:47:6C:A3:8F:57:67:8E:76:FC:7C:60:8E:35`** |
+| Manifesto da fonte | `c6e1b5219ebfe650029b321c75799289ea86c2848240057b5e095a182c9f19dc` |
+| Entrega (PD-14, 18.3) | APK e `.sha256` enviados como arquivo na conversa da sessão do build, a partir de uma cópia conferida pelo `SHA256SUMS` |
+
+### 9.2 Tentativas (18.3: falha por 429 é falha da §10; `versionCode` inalterado)
+
+| # | Início (UTC) | Resultado | Causa | Evidência |
+| --- | --- | --- | --- | --- |
+| 1 | 02:54 | FALHA, código 4, sem APK | HTTP 429 do `repo.maven.apache.org` em 4 artefatos do classpath do Gradle (`kotlin-stdlib-1.9.20`, `kotlin-klib-commonizer-api-2.1.21`, `jimfs-1.1`, `dagger-2.28.3`). O doctor da execução avisou 429 | [`tentativa-1/`](evidencias/DEV-010/F4-build/tentativa-1/) (`RESULTADO.txt`, `logs/`) |
+| 2 | 03:11 | FALHA, código 4, sem APK | HTTP 429 em 2 artefatos do runtime (`kotlinx-coroutines-android-1.6.4`, `kotlin-stdlib-2.1.21`); o classpath já resolvia pelo cache | [`tentativa-2/`](evidencias/DEV-010/F4-build/tentativa-2/) |
+| 3 | 03:27 | **SUCESSO** (Gradle em 54 s) | — | [`tentativa-3/`](evidencias/DEV-010/F4-build/tentativa-3/) |
+
+Cada tentativa gerou uma chave nova (impressões das falhas em `tentativa-N/03-k2.txt`), apagada ao fim. Nenhuma tentativa precisou do host `central.sonatype.com` (A4).
+
+### 9.3 Procedimento (18.2, invocação única)
+
+O roteiro [`roteiro-build_f4.sh.txt`](evidencias/DEV-010/F4-build/roteiro-build_f4.sh.txt) roda os oito passos da 18.2 numa só invocação em segundo plano:
+1. senha por `openssl rand -hex 24`, só em variável;
+2. `keytool -genkeypair … -storepass:env/-keypass:env`;
+3. K2;
+4. build sem `--keep-work`;
+5. §10.5;
+6. §10.6, com a senha retirada do subprocesso;
+7. AC-03 a AC-07, AC-12 a AC-14;
+8. K6 sobre a saída, a cópia de entrega e as evidências, depois `unset` e remoção do keystore.
+
+`set +x` e `umask 077`. Nenhum comando ou saída registrado contém a senha. Depois de cada tentativa: `LIMPEZA: senha retirada do ambiente; keystore e temporários da chave removidos`, sem diretório de execução residual.
+
+### 9.4 Critérios AC-01 a AC-14
+
+| ID | Resultado | Evidência (em `tentativa-3/`) |
+| --- | --- | --- |
+| AC-01 | OK: `commit=1a504fb…`, `arvore=limpa` | `build-info.txt` |
+| AC-02 | OK: `verify_android_apk.sh` **CONFORME**. Assinatura v2, pacote `com.motorsportempire.manager`, minSdk 33, targetSdk 36, nenhuma permissão, só arm64-v8a, GLES 3.0, 84 MB ≤ 250 MB, 92 registros. **Orientação:** a atividade `MAIN`/`LAUNCHER` é o alias `com.godot.game.GodotAppLauncher`, com `targetActivity` `com.godot.game.GodotApp`, e esta tem `android:screenOrientation=0` (paisagem) | `05-verify.log`, `07-badging.txt`, `07-xmltree.txt` (linhas 40–58) |
+| AC-03 | OK: `versionCode='1' versionName='0.1.0'` (primeiro APK entregue) | `07-badging.txt` |
+| AC-04 | OK: `application-label:'Motorsport Empire'` (também em todas as localidades) | `07-badging.txt` |
+| AC-05 | OK: `apksigner` saída 0, `Verified using v2 scheme: true`, 1 signatário. Impressão `e56e306f…7c608e35` **igual** à do K2 | `07-apksigner.txt`, `03-k2.txt` |
+| AC-06 | OK, temporário: ícone e splash padrão do motor (PD-05). O aviso aparece como `ERROR: No project icon specified…` no log, sem impedir a exportação | `04-build.log` |
+| AC-07 | OK: `sha256sum --strict -c SHA256SUMS` saída 0. O SHA-256 isolado bate com o `.sha256`, o `build-info.txt`, o `RESULTADO.txt`, o `SHA256SUMS` e o `05-verify.log` | `08-sha256sums-check.txt`, `SHA256SUMS`, `RESULTADO.txt` |
+| AC-08 | OK: Godot 4.7.2 (SHA-256 `8d106cbe…f71e`), JDK 17.0.21.1, build-tools 36.1.0, android-36, NDK 29.0.14206865, AGP 8.6.1, Gradle 8.11.1, hashes da distribuição, do wrapper e do template | `build-info.txt` |
+| AC-09 | OK: `run_tests.sh` em `1a504fb`, saída 0, **469/469** (10.359 asserções); CI `smoke` da `main` verde | [`run-tests-1a504fb.log`](evidencias/DEV-010/F4-build/run-tests-1a504fb.log) |
+| AC-10 | OK: `test_android_tools.sh` com integração, 38 casos, **366/366** | `06-android-tools.log` |
+| AC-11 | Informativo: `páginas 16 KB: segmentos LOAD … alinhados em ≥ 0x4000` e `zipalign -c -P 16 4` aprovado | `ac11-16kb.txt`, `05-verify.log` |
+| AC-12 | OK: NDK presente; nenhum `Unable to strip` nos logs | `logs/` |
+| AC-13 | OK: inspeção K6 de arquivos (nenhum keystore, `.tres`, `.properties` ou `editor_settings` na saída nem na cópia) e **busca literal com saída 0** sobre a saída, a cópia de entrega e as evidências; `git status` limpo; nenhum keystore no Git | `saida-roteiro.log`, `10-k6-arquivos.txt` (vazio) |
+| AC-14 | OK: manifesto de fontes sem `tests/experiments` nem diagnóstico TEC-002.1; cena principal `res://ui/composition/app_root.tscn`; o verificador confirma `sem tests/, tools/, docs/ ou .github/` | `05-verify.log`, `saida-roteiro.log` |
+
+C08: doctor com saída 0 e `RESULTADO: PRONTO` antes do build ([`doctor-c08.log`](evidencias/DEV-010/F4-build/doctor-c08.log)). Os doctors das tentativas 1 e 2 avisaram 429, confirmando a A3: o critério de parada é o build. C06: a mesma sessão do #113, com `licenses/` contendo só `android-sdk-license`.
+
+### 9.5 Ocorrência no roteiro (não no APK) e decisão de entrega
+
+Na tentativa 3, **uma** conferência do roteiro marcou FALHA: `AC-02 minSdk 33 e targetSdk 36`. O padrão procurava `^sdkVersion:'33'`, como o comando da §11, mas o `aapt2` do build-tools 36.1.0 imprime `minSdkVersion:'33'` (`07-badging.txt`, linha 3). O APK está conforme nesse ponto por três fontes: o `verify_android_apk.sh` (`OK minSdk: 33`), o `badging` e o `xmltree` (`minSdkVersion(0x0101020c)=33`).
+
+Por desenho, o roteiro removeu a cópia de entrega ao ver a falha. Depois da análise, a cópia foi refeita a partir da saída publicada e intacta, e conferida pelo `SHA256SUMS` original (`11-entrega-recopia.txt`: APK, `.sha256`, `build-info.txt` e `RESULTADO.txt` OK). Os bytes são os mesmos que a busca K6 já tinha inspecionado na saída e na primeira cópia.
+- Não houve 4ª compilação, nem nova chave.
+- Pendência **PEND-DEV010-F4-01**: a linha `grep -E "^package:|^application-label|^sdkVersion|…"` da §11 deve aceitar `minSdkVersion`, já que o `aapt2` 36.1.0 não imprime `sdkVersion`. Correção documental, para decisão do criador.
+
+### 9.6 Evidências ([`evidencias/DEV-010/F4-build/`](evidencias/DEV-010/F4-build/))
+
+- Os logs vêm dos diretórios de saída, cópias derivadas com uma redação: os caminhos absolutos da sessão foram trocados por `<scratchpad>` e `<repo>`. Por isso os arquivos de `logs/` não batem byte a byte com o `SHA256SUMS`. A conferência do original está em `08-sha256sums-check.txt` e `11-entrega-recopia.txt`.
+- Nada de senha, keystore ou temporário do editor. Os arquivos acrescentados depois da busca K6 (`saida-roteiro.log` e `11-entrega-recopia.txt`) são saídas do próprio roteiro, que nunca imprime a senha.
+
+### 9.7 Pendências e próximos passos
+
+| ID | Item |
+| --- | --- |
+| C10 / 18.4–18.5 | Instalação no Realme RMX5070 pelo celular (F00 primeiro; desinstalar `dev.formula1000.bootstrap`; conferir o SHA-256 acima, ou registrar como declarado) e a matriz C/A/N, com o criador |
+| PEND-DEV010-F4-ADB | Itens N da 18.5 (AC-15; F10, F11, F14, F18, F21; partes de F01 e F08) |
+| PEND-DEV010-F4-01 | Padrão `sdkVersion` → `minSdkVersion` no comando da §11 (9.5) |
+| R-C05-429 | Maven Central com 429 intermitente: 2 de 3 tentativas falharam. O cache Gradle da sessão é efêmero |
+| N2, OBS-DEV010-01, I27 | Continuam a decidir |
+
+### 9.8 Revisão complementar (REF-001)
+
+O zip CCGS continua indisponível (limitação registrada). Eixos usados como texto: `security-audit` (senha e keystore), `code-review` (roteiro fora do repositório) e `engine-reference/godot`.
+
+| Eixo | Conferência | Resultado |
+| --- | --- | --- |
+| `security-audit` | Senha só em variável, entregue por `:env`. Nunca no argv do `keytool`, em comando registrado ou em saída. K6 com saída 0 nas três tentativas. Keystore em diretório `700` fora do repositório, removido; `umask 077` | Sem achado |
+| `code-review` | shellcheck 0.11.0 sem avisos no roteiro; `bash -n` OK | Um defeito: padrão `sdkVersion` (9.5), registrado |
+| `engine-reference/godot` | O aviso de ícone do 4.7.2 sai como `ERROR:` sem impedir a exportação; a atividade de entrada é um alias (`GodotAppLauncher` → `GodotApp`) | Coerente com a AC-02 e a AC-06 |
+
+## 10. F5 — aceite da fundação: matriz C/A/N do teste físico (22/12/2026)
+
+Entrega documental. Não muda código, não gera APK e não faz merge.
+
+**Fonte.** O registro contínuo do criador (Google Doc), lido em 22/12/2026 e relido depois do aceite. Entram as entradas de teste físico de 21/12/2026: 0.1.0 (com capturas), 0.1.1 às 18:05, a sessão das 20:20 e 0.1.2 às 22:00. Também entram as decisões das 18:54, 23:30 e 23:36, a confirmação das 23:55 e, de 22/12, os testes das 07:00, 07:03 e 07:06 e o aceite das 07:07 (também em [comentário no PR nº 117](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/117#issuecomment-7946559049)). Nada foi reexecutado pelo executor. Esta seção só organiza o que o criador relatou.
+
+**Aparelhos e versões.**
+
+| Versão | Código | Commit | Teste físico |
+| --- | --- | --- | --- |
+| 0.1.0 | 1 | `1a504fb` | 21/12, com capturas |
+| 0.1.1 | 2 | relatório no #124 | 21/12, 18:05, relato |
+| 0.1.2 | 3 | `fd3ac44` | 21/12, 20:20 e 22:00; 22/12, 07:00 a 07:06, relato. **Versão do aceite** |
+
+O aparelho de aceite é o Realme RMX5070, com Android 16 (F00).
+
+**Legenda.**
+
+- **C**: executado no celular, conforme a 18.5. A coluna "Evidência" diz se houve captura ou só relato no registro.
+- **R**: executado e reprovado. O defeito ficou registrado.
+- **A**: aproximado.
+- **N**: não executável sem `adb`.
+- **—**: não consta do registro.
+
+O criador confirmou às 23:55 que a sessão das 20:20 foi feita na 0.1.2.
+
+### 10.1 Matriz por tema (versões 0.1.0 a 0.1.2)
+
+| # | Tema | 0.1.0 | 0.1.1 | 0.1.2, sessão das 20:20 | 0.1.2, demais testes | Evidência | Situação |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T01 | Abertura e menu `Motorsport Empire` em paisagem | C | — | — | — | Capturas 0.1.0 | Conforme |
+| T02 | Tutorial bloqueado com motivo | C | — | — | — | Capturas 0.1.0 | Conforme |
+| T03 | Configurações: idioma, texto, 30/60 FPS, volumes com aviso de sons futuros, gravação | C | — | — | C (idiomas, tamanhos de texto e FPS) | Capturas 0.1.0 e relato 07:00 | Conforme. O achado UX-UI-01 ("Sem alterações" em três linhas) foi corrigido na 0.1.1 (#121); a revalidação física não consta |
+| T04 | Criação: nome, país, símbolo, pintura, infraestrutura, resumo com custos e caixa | C | — | — | — | Capturas 0.1.0 (Elite: 30 mi − 3,9 mi = 26,1 mi) | Conforme. O achado UX-UI-02 ("✓ Remover") foi corrigido na 0.1.1 (#121); a revalidação física não consta |
+| T05 | Nomes longos e curtos | — | — | C | C (também colar, vazio e espaços) | Relatos | Sem falhas |
+| T06 | Estruturas: todas e nenhuma | — | — | C | — | Relato | Sem falhas |
+| T07 | Investidores por reputação (UX-INV-01) | R (cinco livres) | **C** | — | — | Relato 18:05: Ambicioso e Elite bloqueados com requisito 30/50, atual 10 | **Aprovado na 0.1.1** |
+| T08 | Cor da equipe | R (BUG-COR-01: cor não gravava; UX-COR-01: campo texto) | R (BUG-COR-02: aceitou `#FFFFFFFF`, erro de maiúsculas indevido, sem grade) | — | **C** | Relato 22:00: grade de amostras aprovada | **Aprovado na 0.1.2.** BUG-COR-01 e BUG-COR-02 encerrados em validação física |
+| T09 | Criação e exclusão de várias carreiras | — | — | C | C (cinco slots usados; exclusão) | Relatos | Sem falhas |
+| T10 | Fechar e reabrir o app; Continuar retoma | C (retoma a criação em andamento) | — | C | C (inclusive com Forçar parada) | Capturas 0.1.0 e relatos | Sem falhas |
+| T11 | Rolagem vertical (UX-UI-04) | — | — | R (barra estreita para o dedo) | — | Relato 20:20, esclarecido às 20:28 | Corrigido na `main` (#128, `085ea52`). **Não está em nenhum APK**: o C11 foi suspenso às 23:36. Revalidação física no próximo build |
+| T12 | Teclado do nome em paisagem (UX-UI-03) | — | R (teclado flutuante e pequeno no canto, cobrindo parte da tela) | — | — | Relato 18:05 | **Aberto**, sem entrega (§10.3) |
+
+### 10.2 Roteiro F00–F21 (18.5): resultado final
+
+Todos os itens estão encerrados para a fundação pelo aceite das 07:07, exceto os N, que seguem como pendência aceita. O aceite não transforma em C o que não foi relatado: a última coluna guarda essa diferença. Sem outra indicação, o resultado é da 0.1.2.
+
+| ID | Classe 18.5 | Resultado | Relatado pelo criador | Sem relato específico |
+| --- | --- | --- | --- | --- |
+| F00 | C | C | Realme RMX5070, Android 16, atualização de segurança de 1/11/2026 | A RAM vem do registro (12 GB), não da captura |
+| F01 | Parcial | — | Nenhum relato específico | Pacote antigo ausente e SHA-256 do arquivo baixado. Identidade do instalado: N |
+| F02 | C | C parcial | Menu em paisagem (0.1.0); abertura em cerca de 2 s | Rótulo no launcher e nos recentes; ícone e splash |
+| F03 | C | C parcial | Celular em retrato, o jogo abre em paisagem; troca de aplicativo e retorno sem problemas | Giro nos dois sentidos; recortes; modo imersivo |
+| F04 | C | C parcial | Tutorial bloqueado com motivo (0.1.0) | Continuar indisponível sem carreira; Créditos |
+| F05 | C | C parcial | Voltar funciona na criação | Voltar nas demais telas e diálogos; módulo futuro bloqueado |
+| F06 | C | C | Nome (colar, vazio, espaços, longo), cor e infraestrutura na 0.1.2; investidor na 0.1.1; país, símbolo e pintura na 0.1.0 | UX-UI-03 (teclado) sem novo relato |
+| F07 | C | C | Forçar parada; fechar e reabrir mantém o save | Conferência campo a campo não detalhada |
+| F08 | Parcial | C parcial | Cinco slots usados | Três saves seguidos no slot 1. Contagem de arquivos: N |
+| F09 | C | C | Exclusão de save | Cancelar a exclusão não detalhado |
+| F10 | N | N | — | Exige `adb` |
+| F11 | N | N | — | Exige `adb` |
+| F12 | A | — | Nenhum relato específico | Fechar durante o save, cinco vezes |
+| F13 | C | C | Todos os idiomas e tamanhos de texto; FPS; preferências gravadas (0.1.0) | Cancelar sem gravar não detalhado |
+| F14 | N | N | — | Exige `adb` |
+| F15 | C | — | Nenhum relato específico | Modo avião |
+| F16 | A | A | Abertura em cerca de 2 s (meta ≤ 5 s, informativa) | Mediana de três aberturas |
+| F17 | A | — | Nenhum relato específico | Tempos de carga e de save |
+| F18 | N | N | — | Exige `adb` |
+| F19 | A | A | Fluido em qualquer configuração de FPS | Duração não informada |
+| F20 | C, quando viável | C parcial | 1% de bateria em 30 min com a tela ligada | 60 minutos; temperatura |
+| F21 | N | N | — | Exige `adb` |
+| AC-15 | N | N | — | Exige `adb` |
+
+"C parcial" indica que só parte do item foi relatada, sem falha.
+
+### 10.3 Pendências
+
+**Aceitas expressamente pelo criador (22/12/2026, 07:07)**
+
+| ID | Item | Quando |
+| --- | --- | --- |
+| PEND-DEV010-F4-ADB | F10, F11, F14, F18, F21 e AC-15. Seguem junto as partes N de F01 (identidade do instalado) e F08 (contagem de arquivos), já reunidas neste identificador | Primeira versão com computador e `adb` |
+| UX-UI-04 (validação) | Correção na `main` (`085ea52`), ainda sem APK | Próximo APK (C11 suspenso) |
+
+**Demais pendências, abertas e fora do texto do aceite**
+
+| ID | Item | Situação |
+| --- | --- | --- |
+| UX-UI-03 | Teclado do nome flutuante e pequeno em paisagem (0.1.1, 18:05) | Sem especificação nem entrega. O relato das 07:06 diz "tudo ok", sem citar o teclado |
+| Nome da categoria | O subtítulo da criação mostra "Fórmula 3000", nome do catálogo 1.0.0 | Vai para a DEV-012. O ajuste nos documentos está com o ChatGPT |
+| PEND-APK-012-01 | Cópia do APK 0.1.2 no Drive | Com o criador |
+| PEND-DEV010-F4-01 | Padrão `sdkVersion` no comando da §11 (9.5) | Aberta |
+| R-C05-429 | Maven Central com 429 intermitente | Observação |
+| PEND-INV-01/02, PEND-COR-01-01, PEND-COR-02-02, PEND-UX-UI-04-01 | Pendências das entregas 0.1.1 e 0.1.2 | Abertas. Na PEND-COR-02-02, o aviso de pouco contraste no Resumo foi visto funcionando (07:06) |
+
+### 10.4 Aceite da fundação
+
+- **Decisão do criador, 22/12/2026, 07:07:** aceite da fundação (DEV-010 / F5) no APK 0.1.2, com as pendências da §10.3.
+- **Efeito sobre a 18.5:** ela só permite fechar a DEV-010 com a PEND-DEV010-F4-ADB cumprida **ou com outra decisão do criador**. Este aceite é essa decisão. O aceite parcial da F4 fica substituído, e a pendência de `adb` continua aberta sem impedir o fechamento.
+- **Defeitos:** nenhum nos testes de 22/12. Os anteriores foram encerrados em validação física (BUG-COR-01, BUG-COR-02 e UX-INV-01), exceto UX-UI-03 e UX-UI-04 (§10.3).
+- **Merge:** este PR continua sem merge até auditoria e autorização.
+
+### 10.5 Revisão complementar (REF-001)
+
+- **Natureza:** revisão documental. A mudança é só documental, por isso não se aplicou o `code-review`.
+- **Limitação:** o zip CCGS está indisponível nesta sessão.
+- **Conferências feitas:**
+  - legenda e classes da 18.5;
+  - critérios da §13;
+  - fidelidade de cada célula ao texto do registro contínuo.
+- **Fechamento (22/12/2026):** células conferidas contra as entradas das 23:55, 07:00, 07:03, 07:06 e 07:07 do registro contínuo.
+- **Regra das células:** nenhuma célula marcada como C deixa de ter uma entrada correspondente no registro. O que não consta ficou como "—".
