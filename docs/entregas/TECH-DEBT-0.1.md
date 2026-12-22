@@ -1,10 +1,10 @@
 # TECH-DEBT-0.1 — Levantamento de dívida técnica da 0.1.x
 
-Revisão 1.0 | 22/12/2026 | Executor: FEM-CCD | Base: `main` em `085ea52` (0.1.2) | Branch `claude/loving-curie-tj2bqb`
+Revisão 1.1 | 22/12/2026 (1.1: decisão do criador sobre TD-01, TD-02 e TD-03, §1.3) | Executor: FEM-CCD | Base: `main` em `085ea52` (0.1.2) | Branch `claude/loving-curie-tj2bqb`
 
 **Pedido do criador.** Levantar a dívida técnica de `core/`, `ui/`, `persistence/`, `simulation/`, `tests/` e dos scripts de build Android, com identificador, linha, evidência, risco, esforço e entrega da 0.2.0 para cada achado.
 
-**Nada foi corrigido.** O PR é só documental: sem mudança de código, sem merge e sem APK. Cada achado é uma pendência para decisão do criador.
+**Nada foi corrigido.** O PR é só documental: sem mudança de código, sem merge e sem APK. Cada achado é uma pendência para decisão do criador; três já foram decididos (§1.3).
 
 ## 1. Resultado
 
@@ -38,7 +38,21 @@ As especificações da DEV-011 (PR nº 84) e da DEV-012 (PR nº 85) ainda não e
 - **`tools/android/` e `tools/pck_catalog_check.gd` não estão na lista de permitidos da DEV-012 §9.** Sem eles, a etapa 5 da suíte e o APK da 0.2.0 reprovam (TD-06).
 - **`local_slot_store.gd` está proibido e `save_coordinator.gd` não está listado na DEV-011 §4.** Isso afeta TD-08 e TD-12.
 
-Recomendo resolver isso na próxima revisão das duas especificações, antes de iniciar a implementação.
+Recomendo resolver isso na próxima revisão das duas especificações, antes de iniciar a implementação. O criador concordou (§1.3).
+
+### 1.3 Decisão do criador (22/12/2026)
+
+- **TD-01 e TD-02 ficam com a DEV-011**, porque a base modular define quem é dono de cada campo do estado.
+- **TD-03 fica com a DEV-012** (reassociação de catálogos, DP-05).
+- A decisão entra na próxima revisão das duas especificações, **antes de qualquer implementação**. Essa revisão deve liberar:
+
+| Arquivo | Especificação |
+| --- | --- |
+| `core/domain/career/career_state.gd` | DEV-011 |
+| `tools/android/` e `tools/pck_catalog_check.gd` | DEV-012 |
+| `persistence/saves/local_slot_store.gd` e `ui/composition/save_coordinator.gd` | Onde for preciso, a definir na revisão |
+
+As especificações não foram alteradas neste PR. O desenho da solução de TD-01 e TD-02 (§4.1) continua em aberto e cabe à revisão da DEV-011. Os demais achados seguem pendentes.
 
 ## 2. Critérios
 
@@ -51,9 +65,9 @@ Recomendo resolver isso na próxima revisão das duas especificações, antes de
 
 | ID | Achado | Onde | Risco | Esforço | Entrega |
 | --- | --- | --- | --- | --- | --- |
-| **TD-01** | Data, categoria e reputação presas aos valores iniciais | `core/domain/career/career_state.gd:108`, `:161-165` | Alto | G | Dono a definir na DEV-011; uso na DEV-013 e DEV-015 |
-| **TD-02** | Finanças, instalações e contador de IDs presos ao estado da criação | `career_state.gd:188-212` | Alto | G | Dono a definir na DEV-011; uso na DEV-014, 018 e 019 |
-| **TD-03** | Igualdade exata de `catalogVersion` | `career_state.gd:141-142`; `persistence/saves/local_slot_store.gd:60` | Alto | M | DEV-012 (DP-05) ou DEV-026 |
+| **TD-01** | Data, categoria e reputação presas aos valores iniciais | `core/domain/career/career_state.gd:108`, `:161-165` | Alto | G | **DEV-011** (decidido); uso na DEV-013 e DEV-015 |
+| **TD-02** | Finanças, instalações e contador de IDs presos ao estado da criação | `career_state.gd:188-212` | Alto | G | **DEV-011** (decidido); uso na DEV-014, 018 e 019 |
+| **TD-03** | Igualdade exata de `catalogVersion` | `career_state.gd:141-142`; `persistence/saves/local_slot_store.gd:60` | Alto | M | **DEV-012** (DP-05, decidido) |
 | **TD-04** | Visão geral só entende o estado da criação | `core/domain/career/career_overview.gd:43-47`, `:105-118`; `ui/composition/save_coordinator.gd:266-269` | Alto | M | DEV-014 (livro-caixa); DEV-015 (investidor e categoria) |
 | **TD-05** | Save futuro classificado como corrompido | `ui/composition/career_composition.gd:36-40`; `local_slot_store.gd:410`, `:333-335` | Alto | P | DEV-011 |
 | **TD-06** | Ferramentas do APK e do PCK fixas em v1, 1.0.0 e 92 registros | `tools/android/android_common.sh:60-62`; `tools/android/verify_android_apk.sh:129-136`, `:155`; `tools/pck_catalog_check.gd:23-24`, `:62`; `tools/verify_catalog_pck.sh:76` | Alto | M | DEV-012 |
@@ -85,15 +99,15 @@ Recomendo resolver isso na próxima revisão das duas especificações, antes de
 
 - Evidência (S1): somar 1 ao dia, somar 1 à reputação ou trocar a categoria devolve sempre `INVALID_STATE setup_defaults_mismatch`.
 - A DEV-011 mantém esse estado intacto e prevê uma seção `calendar` para a DEV-013. Isso evita o erro, mas deixa a data da criação no estado-base, que é a data lida hoje pelo Início, pelo cartão do slot e pela porta de tempo proposta.
-- **Decisão pedida:** liberar os campos do estado-base, ou declará-los históricos e trocar todos os leitores para a seção.
+- **A definir na revisão da DEV-011:** liberar os campos do estado-base, ou declará-los históricos e trocar todos os leitores para a seção.
 
 **TD-02 — Finanças, instalações e contador presos.** A fase `team_created` é validada refazendo a criação e exigindo igualdade exata.
 
 - Evidência (S2): 1 centavo a menos no caixa, um nível a mais numa instalação, contador de IDs +1 ou um lançamento novo devolvem `team_state_mismatch`.
 - É a mesma questão do A01 da AUD-DEV-011 (PR nº 86): quem é o dono do saldo e do razão. O contador `nextEntitySequence` acrescenta um caso: pessoas e contratos novos precisam de IDs.
-- **Decisão pedida:** separar a prova da criação (histórico imutável) do estado corrente, e nomear o dono de cada campo.
+- **A definir na revisão da DEV-011:** separar a prova da criação (histórico imutável) do estado corrente, e nomear o dono de cada campo.
 
-**TD-03 — Versão dos catálogos.** Evidência (S3): `catalogVersion` 2.0.0 devolve `catalog_version_mismatch`, um motivo que o serviço de slots classifica como incompatível. O caso inverso, save 1.0.0 com catálogo 2.0.0, passa pela mesma comparação. O save não se perde, mas a carreira deixa de abrir. A DEV-012 §7.2 já propõe a reassociação, e a DP-05 decide onde ela fica. O novo conjunto não deve ir para um APK sem ela.
+**TD-03 — Versão dos catálogos.** Evidência (S3): `catalogVersion` 2.0.0 devolve `catalog_version_mismatch`, um motivo que o serviço de slots classifica como incompatível. O caso inverso, save 1.0.0 com catálogo 2.0.0, passa pela mesma comparação. O save não se perde, mas a carreira deixa de abrir. A DEV-012 §7.2 já propõe a reassociação, e o criador decidiu que ela fica na DEV-012. O novo conjunto não deve ir para um APK sem ela.
 
 **TD-04 — Visão geral.** Evidência (S5), chamando `CareerOverview.build` diretamente:
 
@@ -184,7 +198,7 @@ As máquinas e as amostras diferem, então a comparação **não indica regress�
 | Entrega | Achados |
 | --- | --- |
 | Revisão das especificações DEV-011 e DEV-012 | TD-01, TD-02, TD-03, TD-06, TD-07 (dono e lista de arquivos) |
-| DEV-011 base modular | TD-05, TD-07, TD-08 (índice), TD-09, TD-10, TD-11, TD-12, TD-15, TD-17, TD-20, TD-21 |
+| DEV-011 base modular | TD-01, TD-02, TD-05, TD-07, TD-08 (índice), TD-09, TD-10, TD-11, TD-12, TD-15, TD-17, TD-20, TD-21 |
 | DEV-012 catálogos | TD-03, TD-06, TD-07, TD-13, TD-14; TD-18 antes de começar |
 | DEV-013 calendário | TD-01 (data), TD-19 (relógio) |
 | DEV-014 economia | TD-02 (saldo e razão), TD-04 (livro-caixa) |
@@ -194,7 +208,7 @@ As máquinas e as amostras diferem, então a comparação **não indica regress�
 | DEV-027 a 030 interfaces | TD-16, TD-23 |
 | Sem entrega fixa | TD-22, TD-24, TD-25 |
 
-**Ordem sugerida:** decidir TD-01, TD-02 e TD-03; revisar as duas especificações; e tratar TD-05, TD-07, TD-10, TD-11 e TD-15 no início da DEV-011, porque são pequenos e protegem o resto.
+**Ordem sugerida:** revisar as duas especificações com a decisão da §1.3 e tratar TD-05, TD-07, TD-10, TD-11 e TD-15 no início da DEV-011, porque são pequenos e protegem o resto.
 
 **Já registradas, não recontadas aqui:** tabela sem virtualização (R-DEV003-01), relevante para mercado e pessoas; ausência de fsync (R-DEV008-01); `.gitignore` que esconde arquivos novos em `tools/android/` (TEC-001-PROP-01); dependências do Gradle sem conferência (TEC-001-PROP-06); caso de API 32 e aviso SC2164 (N2 e OBS-DEV010-01); nome do preset com "API 29" (I26). O fluxo único de RNG é uma decisão pendente (H-02), não um defeito.
 
