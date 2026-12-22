@@ -13,6 +13,9 @@ const TextFit := preload("res://ui/components/ui_text_fit.gd")
 
 ## Teto de largura do rótulo: textos maiores quebram linha (não são cortados).
 const MAX_TEXT_WIDTH := 400.0
+## UX-UI-01: motivo de até esta largura fica em uma linha; acima, quebra só
+## entre palavras (nunca deixa pedaço de palavra ou pontuação solta).
+const REASON_ONE_LINE_MAX := 200.0
 
 signal activated
 
@@ -82,6 +85,7 @@ func _init() -> void:
 	_reason_label.theme_type_variation = ThemeFactory.LABEL_AUX
 	_reason_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_reason_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_reason_label.theme_changed.connect(_queue_fit)
 	_reason_row.add_child(_reason_label)
 	add_child(_reason_row)
 	_refresh()
@@ -116,6 +120,21 @@ func _fit() -> void:
 	var icon_w := float(icon.get_width()) + Tokens.SPACE_S if icon != null else 0.0
 	var width := TextFit.fitted_width(button, text, MAX_TEXT_WIDTH) + margins + icon_w
 	button.custom_minimum_size = Vector2(maxf(width, target), target)
+	# UX-UI-01: o motivo (ex.: "Sem alterações.") herdava só a largura do botão
+	# e quebrava em três linhas com o ponto solto.
+	_reason_label.custom_minimum_size = Vector2(_reason_min_width(), 0)
+
+
+## Motivo curto: largura natural (uma linha). Longo: a palavra mais larga, para
+## a quebra cair só entre palavras sem alargar o rodapé.
+func _reason_min_width() -> float:
+	var natural := TextFit.natural_width(_reason_label, disabled_reason)
+	if natural <= REASON_ONE_LINE_MAX:
+		return natural
+	var widest := 0.0
+	for word in disabled_reason.split(" ", false):
+		widest = maxf(widest, TextFit.natural_width(_reason_label, word))
+	return minf(widest, MAX_TEXT_WIDTH)
 
 
 func _on_pressed() -> void:

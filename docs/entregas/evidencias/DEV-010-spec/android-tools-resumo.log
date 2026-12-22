@@ -1,0 +1,8 @@
+# test_android_tools.sh (parte simulada, shellcheck 0.11.0) na cópia simulada
+[android-tests]   FALHOU: preset (package/unique_name): relatado
+[android-tests]   FALHOU: erro fatal do app
+[android-tests]   FALHOU: ANR do app: saída 1
+[android-tests]   FALHOU: app encerrado antes de abrir
+[android-tests]   FALHOU: desinstalado
+[android-tests] RESUMO: 35 casos, 348 verificações, 343 aprovadas, 5 falhas
+[android-tests] RESULTADO: FALHA

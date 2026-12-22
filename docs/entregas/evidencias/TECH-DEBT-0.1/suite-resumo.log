@@ -1,0 +1,32 @@
+# tools/run_tests.sh em cópia de 085ea52
+# A linha "[pck] RESULTADO: FALHA" é do controle negativo, falha esperada.
+== [1/5] importação headless
+== [2/5] smoke DEV-001
+[smoke] RESULTADO: SUCESSO
+== [3/5] testes (unit + integration)
+[tests] RESUMO: 83 arquivos, 508 testes, 508 aprovados, 0 falhos, 11066 asserções, 0 erros fora de testes, 0 avisos
+[tests] RESULTADO: SUCESSO
+== [4/5] validação dos catálogos reais (DEV-004)
+[catalogs] RESULTADO: SUCESSO
+== [5/5] catálogos no PCK exportado (DEV-004 T10)
+[pck] preset: Android Debug (Gradle, API 29) (somente PCK, sem APK)
+[pck] category:f3000.annualCostCapCents = 2500000000 (TYPE_INT)
+[pck] leitor a partir do PCK: catalogVersion 1.0.0, 92 registros, 5 ofertas iniciais
+[pck] RESULTADO: SUCESSO
+[pck] preset: Android Debug (template, teste rapido) (somente PCK, sem APK)
+[pck] category:f3000.annualCostCapCents = 2500000000 (TYPE_INT)
+[pck] leitor a partir do PCK: catalogVersion 1.0.0, 92 registros, 5 ofertas iniciais
+[pck] RESULTADO: SUCESSO
+[pck] controle negativo: teto de category:f3000 alterado na cópia
+[pck] leitor a partir do PCK: catalogVersion 1.0.0, 92 registros, 5 ofertas iniciais
+[pck] FALHA: annualCostCapCents de category:f3000 = 2500000001 (esperado 2500000000)
+[pck] RESULTADO: FALHA
+[pck] controle negativo: falha detectada pelo motivo esperado
+[pck] verify_catalog_pck.sh: SUCESSO
+== tools/run_tests.sh: SUCESSO
+
+# tools/android/tests/test_android_tools.sh
+[android-tests]   shellcheck não instalado: verificação estática PULADA
+[android-tests] parte 2 (integração com SDK real) PULADA: defina F1000_ANDROID_INTEGRATION=1
+[android-tests] RESUMO: 35 casos, 347 verificações, 347 aprovadas, 0 falhas
+[android-tests] RESULTADO: SUCESSO

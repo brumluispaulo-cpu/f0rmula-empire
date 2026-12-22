@@ -1,0 +1,4 @@
+alias=motorsportempire-teste-010
+SHA256: E2:06:E1:04:95:44:92:69:93:A2:DB:87:56:50:92:8B:18:21:80:A7:C2:1C:58:8B:5D:69:D4:AE:06:65:7E:11
+Owner: CN=Motorsport Empire Teste
+Valid from: Mon Dec 21 03:11:05 UTC 2026 until: Fri May 08 03:11:05 UTC 2054

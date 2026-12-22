@@ -1,0 +1,160 @@
+#!/usr/bin/env bash
+# DEV-010 §18.2 — APK 0.1.0: chave descartável, build, verificação, K6 e limpeza
+# numa ÚNICA invocação. A senha nasce numa variável (sem eco), só vai ao keytool
+# por -storepass:env e ao build pelo ambiente; nunca é impressa nem gravada em log.
+# Uso: build_f4.sh <rótulo da tentativa>
+set +x
+set -uo pipefail
+umask 077
+ATT="${1:?tentativa}"
+REPO=<repo>
+S=<scratchpad>
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+export ANDROID_SDK_ROOT=/root/.cache/f1000-android/sdk
+export GODOT="$S/godot/Godot_v4.7.2-stable_linux.x86_64"
+export ANDROID_WORK=/root/.cache/f1000-android
+KT="$JAVA_HOME/bin/keytool"
+BT="$ANDROID_SDK_ROOT/build-tools/36.1.0"
+APK_NAME="formula1000-dev-debug-gradle.apk"
+ALIAS="motorsportempire-teste-010"
+EV="$S/f4/tentativa-$ATT"
+DL="$S/entrega-0.1.0"
+mkdir -p "$EV" || exit 9
+cd "$REPO" || exit 9
+KD="$(mktemp -d "$ANDROID_WORK/k.XXXXXX")" || exit 9
+chmod 700 "$KD"
+KS="$KD/$ALIAS.keystore"
+FAILS=0
+cleanup() {
+	unset F1000_DEBUG_KEYSTORE_PASS
+	rm -rf -- "$KD"
+	[ -e "$KD" ] && echo "LIMPEZA: FALHA, $KD ainda existe" || echo "LIMPEZA: senha retirada do ambiente; keystore e temporários da chave removidos"
+}
+trap cleanup EXIT
+note() { echo "== $*"; }
+check() { if eval "$2"; then echo "OK   $1"; else echo "FALHA $1"; FAILS=$((FAILS + 1)); fi; }
+
+note "tentativa $ATT, commit $(git rev-parse HEAD), $(date -u +%FT%TZ)"
+# 1. senha
+F1000_DEBUG_KEYSTORE_PASS="$(openssl rand -hex 24)" || exit 10
+[ "${#F1000_DEBUG_KEYSTORE_PASS}" -eq 48 ] || exit 10
+export F1000_DEBUG_KEYSTORE_PASS
+note "1. senha gerada (openssl rand -hex 24), não impressa"
+# 2. chave
+"$KT" -genkeypair -storetype PKCS12 -keystore "$KS" -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+	-dname "CN=Motorsport Empire Teste" -storepass:env F1000_DEBUG_KEYSTORE_PASS -keypass:env F1000_DEBUG_KEYSTORE_PASS \
+	</dev/null >"$KD/genkey.log" 2>&1 || { echo "FALHA keytool -genkeypair"; grep -v "Picked up" "$KD/genkey.log" | head -3; exit 11; }
+note "2. chave gerada (PKCS12, RSA 2048, validade 10000 dias, alias $ALIAS)"
+# 3. K2
+"$KT" -list -v -storetype PKCS12 -keystore "$KS" -alias "$ALIAS" -storepass:env F1000_DEBUG_KEYSTORE_PASS \
+	</dev/null >"$KD/k2.log" 2>&1 || { echo "FALHA keytool -list"; exit 12; }
+K2="$(grep -m1 -E '^[[:space:]]*SHA256:' "$KD/k2.log" | sed -E 's/^[[:space:]]*SHA256:[[:space:]]*//')"
+[ -n "$K2" ] || { echo "FALHA impressão SHA256 ausente"; exit 12; }
+{ echo "alias=$ALIAS"; echo "SHA256: $K2"; grep -m1 -E "^Owner:|^Proprietário:" "$KD/k2.log"; grep -m1 -E "^Valid from|^Válido de" "$KD/k2.log"; } >"$EV/03-k2.txt"
+cat "$EV/03-k2.txt"
+# 4. build
+export F1000_DEBUG_KEYSTORE="$KS" F1000_DEBUG_KEYSTORE_USER="$ALIAS"
+OUT="$ANDROID_WORK/out/v0.1.0-$ATT-$(date -u +%Y%m%dT%H%M%SZ)"
+note "4. build: tools/android/build_android_apk.sh --out $OUT (sem --keep-work)"
+tools/android/build_android_apk.sh --out "$OUT" >"$EV/04-build.log" 2>&1
+B=$?
+echo "build_android_apk.sh saída $B"
+tail -6 "$EV/04-build.log"
+k6() {
+	(
+		set +x
+		set -o pipefail
+		for d in "$@"; do test -d "$d" || exit 2; done
+		test -n "${F1000_DEBUG_KEYSTORE_PASS:-}" || exit 2
+		pattern=$F1000_DEBUG_KEYSTORE_PASS
+		unset F1000_DEBUG_KEYSTORE_PASS
+		printf '%s\n' "$pattern" | LC_ALL=C grep -a -r -l -F -f - -- "$@" >/dev/null
+		case $? in
+			1) printf '%s\n' 'Busca literal concluída, sem ocorrência'; exit 0 ;;
+			0) printf '%s\n' 'Ocorrência detectada, bloquear entrega'; exit 1 ;;
+			*) printf '%s\n' 'Falha de inspeção, bloquear entrega'; exit 2 ;;
+		esac
+	)
+}
+if [ "$B" -ne 0 ]; then
+	[ -d "$OUT/logs" ] && cp -r "$OUT/logs" "$EV/logs-falha"
+	[ -f "$OUT/RESULTADO.txt" ] && cp "$OUT/RESULTADO.txt" "$EV/RESULTADO-falha.txt"
+	grep -n " 429\|Too Many Requests\|Could not resolve\|Could not GET\|403\|central.sonatype" "$EV/04-build.log" "$EV"/logs-falha/* 2>/dev/null | head -20
+	note "K6 nos logs da falha:"; k6 "$EV"; echo "k6 saída $?"
+	ls -d "$ANDROID_WORK"/run.* 2>/dev/null && echo "AVISO: diretório de execução residual" || echo "sem diretório de execução residual"
+	exit 20
+fi
+APK="$OUT/$APK_NAME"
+# 5. verificação independente
+GODOT="$GODOT" tools/android/verify_android_apk.sh "$APK" >"$EV/05-verify.log" 2>&1
+check "§10.5 verify_android_apk.sh saída 0 e CONFORME" "[ $? -eq 0 ] && grep -q 'RESULTADO: CONFORME$' '$EV/05-verify.log'"
+# 6. ferramentas (a senha não vai para o subprocesso)
+env -u F1000_DEBUG_KEYSTORE_PASS -u F1000_DEBUG_KEYSTORE -u F1000_DEBUG_KEYSTORE_USER F1000_ANDROID_INTEGRATION=1 \
+	PATH="$S/sc/shellcheck-v0.11.0:$PATH" tools/android/tests/test_android_tools.sh >"$EV/06-android-tools.log" 2>&1
+check "§10.6 / AC-10 test_android_tools.sh com integração" "[ $? -eq 0 ]"
+tail -3 "$EV/06-android-tools.log"
+# 7. AC-03 a AC-06
+"$BT/aapt2" dump badging "$APK" >"$EV/07-badging.txt" 2>&1
+grep -E "^package:|^application-label|^sdkVersion|^targetSdkVersion|^native-code|uses-permission|^launchable-activity" "$EV/07-badging.txt"
+"$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" >"$EV/07-xmltree.txt" 2>&1
+"$BT/apksigner" verify --verbose --print-certs "$APK" >"$EV/07-apksigner.txt" 2>&1
+AS=$?
+grep -v "^Picked up\|^WARNING: META-INF" "$EV/07-apksigner.txt" | grep -E "^Verified|^Verifies|Signer #1 certificate (DN|SHA-256)|^Number of signers"
+check "AC-02 pacote com.motorsportempire.manager" "grep -q \"^package: name='com.motorsportempire.manager'\" '$EV/07-badging.txt'"
+check "AC-03 versionName 0.1.0 e versionCode 1" "grep -q \"versionCode='1' versionName='0.1.0'\" '$EV/07-badging.txt'"
+check "AC-04 application-label 'Motorsport Empire'" "grep -q \"^application-label:'Motorsport Empire'\$\" '$EV/07-badging.txt'"
+check "AC-02 minSdk 33 e targetSdk 36" "grep -q \"^sdkVersion:'33'\" '$EV/07-badging.txt' && grep -q \"^targetSdkVersion:'36'\" '$EV/07-badging.txt'"
+check "AC-02 só arm64-v8a" "grep -q \"^native-code: 'arm64-v8a'\$\" '$EV/07-badging.txt'"
+check "AC-02 nenhuma permissão" "! grep -q '^uses-permission' '$EV/07-badging.txt'"
+check "AC-05 apksigner saída 0" "[ $AS -eq 0 ]"
+check "AC-05 esquema v2+ validado" "grep -qE '^Verified using v[2-4] scheme.*: true' '$EV/07-apksigner.txt'"
+APKCERT="$(grep -m1 'Signer #1 certificate SHA-256 digest:' "$EV/07-apksigner.txt" | sed 's/.*digest: //')"
+K2N="$(printf '%s' "$K2" | tr -d ':' | tr 'A-F' 'a-f')"
+echo "impressão K2 normalizada: $K2N"
+echo "impressão do APK:         $APKCERT"
+check "AC-05 impressão do certificado igual à do K2" "[ -n '$APKCERT' ] && [ '$APKCERT' = '$K2N' ]"
+check "AC-06 aviso de ícone citado (padrão do motor)" "grep -q 'No project icon specified' '$EV/04-build.log' '$OUT'/logs/* 2>/dev/null; true"
+grep -h -m1 "No project icon specified" "$EV/04-build.log" "$OUT"/logs/* 2>/dev/null | head -1
+# 8. AC-07
+(cd "$OUT" && sha256sum --strict -c SHA256SUMS) >"$EV/08-sha256sums-check.txt" 2>&1
+check "AC-07 sha256sum --strict -c SHA256SUMS" "[ $? -eq 0 ]"
+SHA="$(sha256sum "$APK" | cut -d' ' -f1)"
+check "AC-07 conciliação .sha256" "[ \"\$(cut -d' ' -f1 '$APK.sha256')\" = '$SHA' ]"
+check "AC-07 conciliação build-info" "grep -q 'sha256=$SHA' '$OUT/build-info.txt'"
+check "AC-07 conciliação RESULTADO.txt" "grep -qx 'sha256=$SHA' '$OUT/RESULTADO.txt'"
+check "AC-07 conciliação SHA256SUMS" "grep -q '^$SHA  ./$APK_NAME\$' '$OUT/SHA256SUMS'"
+check "AC-07 conciliação 05-verify" "grep -q 'sha256: $SHA' '$EV/05-verify.log'"
+echo "APK sha256=$SHA bytes=$(stat -c %s "$APK")"
+# AC-01, AC-08, AC-11, AC-12, AC-14
+cp "$OUT/build-info.txt" "$OUT/RESULTADO.txt" "$OUT/SHA256SUMS" "$EV/"
+cat "$OUT/build-info.txt"
+check "AC-01 commit autorizado e árvore limpa" "grep -qx 'commit=$(git rev-parse HEAD)' '$OUT/build-info.txt' && grep -qx 'arvore=limpa' '$OUT/build-info.txt'"
+check "AC-12 NDK 29.0.14206865 presente" "[ -d '$ANDROID_SDK_ROOT/ndk/29.0.14206865' ]"
+check "AC-12 log sem 'Unable to strip'" "! grep -rq 'Unable to strip' '$OUT/logs'"
+grep -rhi -m3 "16 KB\|16KB\|page size\|page-size" "$OUT/logs" 2>/dev/null | head -3 >"$EV/ac11-16kb.txt"; echo "AC-11 (informativo): $(wc -l <"$EV/ac11-16kb.txt") linha(s) sobre 16 KB"; cat "$EV/ac11-16kb.txt"
+check "AC-14 sem tests/experiments no manifesto de fontes" "! grep -q 'tests/experiments' '$OUT/source-manifest.sha256'"
+check "AC-14 cena principal app_root" "grep -q 'run/main_scene=\"res://ui/composition/app_root.tscn\"' project.godot"
+check "AC-14 sem diagnóstico TEC-002.1 no manifesto" "! grep -qi 'tec002\|tec-002' '$OUT/source-manifest.sha256'"
+cp -r "$OUT/logs" "$EV/logs-build"
+# entrega: cópia para a pasta temporária da sessão
+rm -rf -- "$DL"; mkdir -p "$DL"
+cp "$APK" "$APK.sha256" "$OUT/build-info.txt" "$OUT/RESULTADO.txt" "$OUT/SHA256SUMS" "$DL/"
+(cd "$DL" && sha256sum --strict --ignore-missing -c SHA256SUMS) >"$EV/09-entrega-check.txt" 2>&1
+check "entrega: cópia conferida pelo SHA256SUMS" "[ $? -eq 0 ] && grep -q '$APK_NAME: OK' '$EV/09-entrega-check.txt'"
+# K6: saída, cópia de entrega e evidências
+note "K6 (saída, cópia de entrega e evidências)"
+for f in "$OUT" "$DL"; do
+	find "$f" -type f \( -name '*.keystore' -o -name '*.jks' -o -name '*.p12' -o -name '*.tres' -o -name 'editor_settings*' -o -name '*.properties' \) -print
+done | sed 's/^/arquivo suspeito: /' | tee "$EV/10-k6-arquivos.txt"
+check "K6 sem keystore, credenciais ou configuração do editor na saída" "[ ! -s '$EV/10-k6-arquivos.txt' ]"
+k6 "$OUT" "$DL" "$EV"
+K6=$?
+echo "k6 saída $K6"
+check "K6 busca literal saída 0" "[ $K6 -eq 0 ]"
+check "AC-13 git status limpo" "[ -z \"\$(git status --porcelain=v1 --untracked-files=all)\" ]"
+check "AC-13 nenhum keystore no Git" "[ -z \"\$(git ls-files | grep -iE '\\.(keystore|jks|p12)\$')\" ]"
+check "sem diretório de execução residual" "! ls -d '$ANDROID_WORK'/run.* >/dev/null 2>&1"
+echo "OUT=$OUT"
+echo "FALHAS=$FAILS"
+[ "$FAILS" -eq 0 ] || { rm -rf -- "$DL"; echo "entrega bloqueada: cópia de entrega removida"; exit 30; }
+exit 0

@@ -21,7 +21,21 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      # P1-2 (#107): branches de experimento versionam GB de dados em
+      # tests/experiments/ (com .gdignore; fora da suíte, que só lê tests/unit e
+      # tests/integration, e fora do PCK, que exclui tests/*). O checkout
+      # completo e as duas cópias do verify_catalog_pck.sh esgotavam o disco do
+      # runner. Checkout esparso (o actions/checkout v4 aplica filter blob:none
+      # quando há sparse-checkout): esses blobs não são baixados nem copiados.
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/tests/experiments/
+
+      - name: Espaço em disco (diagnóstico P1-2)
+        run: df -h / "$RUNNER_TEMP" && du -sh "$GITHUB_WORKSPACE"
 
       - name: Baixar e verificar Godot
         run: |

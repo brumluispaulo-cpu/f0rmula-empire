@@ -57,7 +57,10 @@ const AUTHORIZED_COMPOSITION_FILES: Array[String] = [
 	"res://ui/composition/app_root.tscn",
 	AUTHORIZED_COMPOSITION,
 	"res://ui/composition/career_identity_generator.gd",
+	"res://ui/composition/localization_setup.gd",  # DEV-009: instala as tabelas de localization/
 	"res://ui/composition/os_entropy_source.gd",
+	"res://ui/composition/platform_effects.gd",  # DEV-009: Engine.max_fps e barramentos de áudio
+	"res://ui/composition/preferences_coordinator.gd",  # DEV-009: preferências efetivas e arquivo
 	"res://ui/composition/save_coordinator.gd",  # DEV-008: slot e estado de salvamento da sessão
 ]
 
@@ -119,7 +122,7 @@ func test_preview_isolated_from_runtime(t) -> void:
 	cfg.load("res://export_presets.cfg")
 	for section in ["preset.0", "preset.1"]:
 		t.is_true(str(cfg.get_value(section, "exclude_filter")).contains("tests/*"), "%s exclui tests/* (vitrine fora do APK)" % section)
-	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "29", "P01: preset API 29 preservado")
+	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "33", "preset API 33 (D04-R, decisão de 20/12/2026)")
 	var boot := FileAccess.get_file_as_string("res://ui/boot/boot.gd")
 	t.is_false(boot.contains("theme") or boot.contains("preview"), "cena de abertura DEV-001 não alterada para o DEV-003")
 

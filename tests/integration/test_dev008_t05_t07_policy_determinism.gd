@@ -79,7 +79,8 @@ func test_t06_restore_is_deterministic(t) -> void:
 	var root := SF.new_root()
 	var st = SF.store(root)
 	var a = F.session(97531)
-	F.set_draft(a, F.ready_patch(F.options(a), 3, ["facility:research_aero"]))
+	# UX-INV-01: Ambicioso exige 30
+	F.set_draft(a, F.ready_patch(F.options(a), 2, ["facility:research_aero"]))
 	t.ok(st.write_snapshot("slot:1", a.capture_snapshot().value), "salvo")
 	var loaded: Result = st.load_slot("slot:1")
 	var b = loaded.value["validated"]

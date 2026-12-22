@@ -1,0 +1,33 @@
+# Reconferência da §7, revisão 1.3 (20/12/2026)
+# Base: main ab49f8c9f71f481f4845195a39f52950fa95a94c (DEV-009 em 2ca301c, #48, #55, #103)
+# Godot 4.7.2-stable oficial (SHA-512 do smoke.yml conferido); shellcheck 0.11.0 (shellcheck-py 0.11.0.1, fora do repositório)
+# Worktrees descartáveis fora do repositório, removidas depois.
+
+## 1. main sem alteração: test_android_tools.sh (parte simulada)
+[android-tests] RESUMO: 35 casos, 348 verificações, 348 aprovadas, 0 falhas
+[android-tests] RESULTADO: SUCESSO
+
+## 2. simulacao.diff da revisão 1.2 (sem as trocas de teste da §7)
+### run_tests.sh
+[tests] FAIL test_dev007_t02_menu::test_credits_real_and_back_preserves_session
+        - nome de trabalho
+[tests] RESUMO: 78 arquivos, 465 testes, 464 aprovados, 1 falhos, 10132 asserções, 0 erros fora de testes, 0 avisos
+== tools/run_tests.sh: FALHA (testes)
+### test_android_tools.sh
+[android-tests]   FALHOU: ANR do app: saída 1
+[android-tests]   FALHOU: app encerrado antes de abrir
+[android-tests]   FALHOU: desinstalado
+[android-tests]   FALHOU: erro fatal do app
+[android-tests]   FALHOU: preset (package/unique_name): relatado
+[android-tests] RESULTADO: FALHA
+[android-tests] RESUMO: 35 casos, 348 verificações, 343 aprovadas, 5 falhas
+
+## 3. simulacao-1.3-completa.diff (simulacao.diff + asserção de test_dev007_t02_menu + fixtures das linhas 272, 694, 702-706, 833-834, 882)
+### test_android_tools.sh
+[android-tests] RESUMO: 35 casos, 348 verificações, 348 aprovadas, 0 falhas
+[android-tests] RESULTADO: SUCESSO
+### run_tests.sh
+[tests] RESUMO: 78 arquivos, 465 testes, 465 aprovados, 0 falhos, 10132 asserções, 0 erros fora de testes, 0 avisos
+[catalogs] TOTAL: 9 catálogos, 92 registros
+[pck] controle negativo: falha detectada pelo motivo esperado
+== tools/run_tests.sh: SUCESSO

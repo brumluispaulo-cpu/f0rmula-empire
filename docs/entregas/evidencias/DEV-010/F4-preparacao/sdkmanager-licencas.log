@@ -1,0 +1,39 @@
+# C06 — §8, passo 5b, em 20/12/2026, sessão na nuvem (caminho A), executor amparado na PD-08
+# comando: sdkmanager --sdk_root="$ANDROID_SDK_ROOT" "platform-tools" "build-tools;36.1.0" "platforms;android-36" "ndk;29.0.14206865"
+# sdkmanager 19.0
+
+## 1. Leitura (resposta N, nada instalado): licenças apresentadas e pacotes cobertos
+License android-sdk-license:
+Accept? (y/N): Skipping following packages as the license is not accepted:
+NDK (Side by side) 29.0.14206865
+Android SDK Platform-Tools
+Android SDK Platform 36
+Android SDK Build-Tools 36.1
+The following packages can not be installed since their licenses or those of the packages they depend on were not accepted:
+  ndk;29.0.14206865
+  platforms;android-36
+  build-tools;36.1.0
+  platform-tools
+
+## 2. Aceite (resposta y à única licença apresentada; N preparado para qualquer outra)
+License android-sdk-license:
+Accept? (y/N): 
+Installing Android SDK Build-Tools
+Installing Android SDK Platform 36
+Installing Android SDK Platform-To
+Installing NDK (Side by side) 29.0
+
+## 3. Passo 5c: ls $ANDROID_SDK_ROOT/licenses/
+total 12
+drwxr-xr-x 2 root root 4096 Dec 20 23:30 .
+drwxr-xr-x 9 root root 4096 Dec 20 23:38 ..
+-rw-r--r-- 1 root root   41 Dec 20 23:30 android-sdk-license
+
+## 4. Pacotes instalados (sdkmanager --list_installed)
+Installed packages:
+  Path                 | Version       | Description                      | Location            
+  -------              | -------       | -------                          | -------             
+  build-tools;36.1.0   | 36.1.0        | Android SDK Build-Tools 36.1     | build-tools/36.1.0  
+  ndk;29.0.14206865    | 29.0.14206865 | NDK (Side by side) 29.0.14206865 | ndk/29.0.14206865   
+  platform-tools       | 37.0.3        | Android SDK Platform-Tools       | platform-tools      
+  platforms;android-36 | 2             | Android SDK Platform 36          | platforms/android-36

@@ -2,6 +2,8 @@ extends RefCounted
 ## DEV-007 T02 — menu inicial: seis opções na ordem do GDD, estados com
 ## sessão ausente/rascunho/criada, bloqueadas sem operação, motivos em texto,
 ## foco explícito, aviso de não salvamento e créditos reais.
+## DEV-009: "Configurações" passou a ser ativa (rota settings); só o
+## Tutorial segue bloqueado por versão.
 
 const Fx := preload("res://tests/fixtures/app/app_fixture.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
@@ -17,9 +19,9 @@ func _check_menu(t, app, continue_enabled: bool, reason_part: String, label: Str
 	for i in ORDER.size():
 		t.eq(m.buttons[ORDER[i]].text, LABELS[i], "%s: rótulo %s" % [label, ORDER[i]])
 	t.eq(m.is_enabled("continue"), continue_enabled, "%s: Continuar" % label)
-	for id in ["new", "credits"]:
+	for id in ["new", "settings", "credits"]:
 		t.is_true(m.is_enabled(id) and not m.buttons[id].disabled, "%s: %s disponível" % [label, id])
-	for id in ["load", "settings", "tutorial"]:
+	for id in ["load", "tutorial"]:
 		var b = m.buttons[id]
 		t.is_true(b.disabled and b.is_reason_visible() and b.reason_text().begins_with("Indisponível"),
 				"%s: %s bloqueado com motivo em texto e ícone" % [label, id])
@@ -55,7 +57,7 @@ func test_blocked_options_do_nothing(t) -> void:
 	var fx = o[1]
 	var events: Array = []
 	fx.app.route_changed.connect(func(r: String) -> void: events.append(r))
-	for id in ["continue", "load", "settings", "tutorial"]:
+	for id in ["continue", "load", "tutorial"]:
 		fx.app.screen.buttons[id].activated.emit()
 		fx.app.screen.buttons[id].button.pressed.emit()
 		fx.app.screen._on_activated(id)
@@ -73,10 +75,14 @@ func test_focus_order_and_keyboard(t) -> void:
 	var fx = o[1]
 	var m = fx.app.screen
 	var new_btn: Button = m.buttons["new"].button
+	var settings_btn: Button = m.buttons["settings"].button
 	var credits_btn: Button = m.buttons["credits"].button
 	t.is_true(new_btn.has_focus(), "foco inicial na primeira opção habilitada")
-	t.eq(new_btn.get_node(new_btn.focus_next), credits_btn, "próximo foco pula opções bloqueadas")
+	t.eq(new_btn.get_node(new_btn.focus_next), settings_btn, "próximo foco pula opções bloqueadas")
+	t.eq(settings_btn.get_node(settings_btn.focus_next), credits_btn, "Tutorial bloqueado fica fora")
 	t.eq(credits_btn.get_node(credits_btn.focus_next), new_btn, "foco circular")
+	h.key_action(&"ui_down")
+	await h.settle(2)
 	h.key_action(&"ui_down")
 	await h.settle(2)
 	t.is_true(credits_btn.has_focus(), "seta para baixo segue a ordem explícita")
@@ -106,7 +112,9 @@ func test_credits_real_and_back_preserves_session(t) -> void:
 	t.is_true(text_all.contains("Godot Engine %d.%d.%d" % [v["major"], v["minor"], v["patch"]]), "versão real do motor")
 	t.is_true(text_all.contains(Engine.get_license_text().get_slice("\n", 0)), "licença real do motor")
 	t.eq(c.third_party_count, Engine.get_copyright_info().size(), "todos os componentes de terceiros do motor")
-	t.is_true(text_all.contains("nome de trabalho"), "nome de trabalho")
+	t.is_true(text_all.contains("Motorsport Empire"), "marca Motorsport Empire (DEV-010-M)")
+	for provisional in ["nome de trabalho", "Fórmula 1000", "Formula Empire"]:
+		t.is_false(text_all.contains(provisional), "sem texto provisório (%s)" % provisional)
 	for invented in ["Patrocín", "Produtor", "Diretor", "http"]:
 		t.is_false(text_all.contains(invented), "nada inventado (%s)" % invented)
 	c.back_button.activated.emit()

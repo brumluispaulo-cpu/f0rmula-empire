@@ -41,10 +41,25 @@ const Result := preload("res://core/contracts/result.gd")
 const H := preload("res://core/application/career/career_handlers.gd")
 const Text := preload("res://ui/screens/team_creation/team_creation_text.gd")
 const Preview := preload("res://ui/screens/team_creation/identity_preview.gd")
+const Swatch := preload("res://ui/components/ui_color_swatch.gd")
+const Swatches := preload("res://ui/screens/team_creation/color_swatches.gd")
 
 enum Step { IDENTITY, INVESTOR, INFRASTRUCTURE, SUMMARY }
 const STEP_IDS := ["identity", "investor", "infrastructure", "summary"]
 const STEP_ICONS := [UiIcon.Kind.SLOT, UiIcon.Kind.DOT, UiIcon.Kind.DASH, UiIcon.Kind.CHECK]
+## Limite bruto do campo de cor: nenhum (0). BUG-COR-02 B1 (AUD-BUG-COR-02):
+## com o limite de 9 da BUG-COR-01, o LineEdit descartava o resto da entrada
+## antes de remover os espaços, e um prefixo cortado podia ser aceito
+## ("#ff 00 00a" virava #FF0000). A entrada completa é normalizada e só então
+## medida (COLOR_LENGTH); o valor gravado continua com 7.
+const COLOR_INPUT_MAX := 0
+## BUG-COR-02: tamanho do valor depois de normalizar (#RRGGBB). Acima disso,
+## ou abaixo com só dígitos válidos, o campo mostra o erro de tamanho.
+const COLOR_LENGTH := 7
+const COLOR_KEYS := ["primaryColor", "secondaryColor"]
+
+static var _spaces := RegEx.create_from_string("\\s")
+static var _hex_prefix := RegEx.create_from_string("^#[0-9A-F]*$")
 
 var session = null  # CareerSession (fachada); nunca a fonte RNG nem o estado interno
 var shell: Shell
@@ -64,6 +79,16 @@ var retry_button: UiButton
 var confirm_button: UiButton = null
 var name_field: UiField = null
 var color_fields: Dictionary = {}
+## Forma canônica do último texto de cada campo de cor já levado ao rascunho
+## (ou mostrado a partir dele). A gravação ao sair/confirmar só age quando o
+## texto do campo mudou desde então: não sobrescreve o rascunho com texto antigo.
+var _color_synced: Dictionary = {}
+## UX-COR-01 / BUG-COR-02: amostras tocáveis por campo de cor (chave -> lista)
+## e o campo #RRGGBB como opção avançada, recolhida por padrão.
+var color_swatches: Dictionary = {}
+var color_advanced_button: UiButton = null
+var color_advanced_box: VBoxContainer = null
+var _color_advanced: bool = false
 var identity_preview: Array = []
 var step: Step = Step.IDENTITY
 var options: Dictionary = {}
@@ -130,6 +155,9 @@ func is_created() -> bool:
 func go_to_step(s: Step) -> void:
 	if not data_ready():
 		return  # C03: sem navegação sobre dados ausentes ou desatualizados
+	_commit_text_fields()
+	if not data_ready():
+		return  # a gravação pendente falhou (C03)
 	step = s
 	_render()
 
@@ -297,7 +325,9 @@ func _build() -> void:
 			func() -> void: main_menu_requested.emit())
 	menu_button.name = "MainMenuButton"
 	save_button = _footer_button("team_creation.save_draft", UiButton.Variant.SECONDARY,
-			func() -> void: save_requested.emit())
+			func() -> void:
+				_commit_text_fields()
+				save_requested.emit())
 	save_button.name = "SaveDraftButton"
 	save_button.visible = false
 	retry_button.name = "RetryButton"
@@ -319,13 +349,20 @@ func _footer_button(key: String, variant: UiButton.Variant, action: Callable) ->
 
 
 func _clear_step() -> void:
-	for c in step_box.get_children():
-		step_box.remove_child(c)
-		c.queue_free()
+	# Referências limpas antes de remover os nós: tirar da árvore um campo de cor
+	# com foco emite `focus_exited`, e o `committed` não pode regravar no
+	# rascunho (por exemplo, logo depois de "Limpar") um valor da tela antiga.
 	name_field = null
 	confirm_button = null
 	color_fields.clear()
+	_color_synced.clear()
+	color_swatches.clear()
+	color_advanced_button = null
+	color_advanced_box = null
 	identity_preview.clear()
+	for c in step_box.get_children():
+		step_box.remove_child(c)
+		c.queue_free()
 
 
 func _render() -> void:
@@ -400,21 +437,54 @@ func _render_identity() -> void:
 	var flow := _flow()
 	for c: Dictionary in options["countries"]:
 		var id: String = c["id"]
-		flow.add_child(_choice(c["namePtBr"], d.get("countryId") == id, func() -> void: _apply({"countryId": id})))
+		flow.add_child(_choice(Text.catalog_name(c), d.get("countryId") == id, func() -> void: _apply({"countryId": id})))
 	s.add_child(flow)
-	s = _section("team_creation.primary_color", "team_creation.color_help")
+	s = _section("team_creation.colors", "team_creation.colors_help")
+	for key: String in COLOR_KEYS:
+		s.add_child(_label(Text.t("team_creation.primary_color" if key == "primaryColor" else "team_creation.secondary_color"),
+				ThemeFactory.LABEL_BODY))
+		var grid := _flow()
+		grid.name = "Swatches_" + key
+		var list: Array = []
+		for item: Dictionary in Swatches.PALETTE:
+			var sw := Swatch.new(item["hex"])
+			sw.name = "Swatch_%s_%s" % [key, item["id"]]
+			sw.pressed.connect(_on_swatch_pressed.bind(key, item["hex"]))
+			list.append(sw)
+			grid.add_child(sw)
+		color_swatches[key] = list
+		s.add_child(grid)
+	# Cor fora da paleta (digitada antes) abre a opção avançada para mostrá-la.
+	for key: String in COLOR_KEYS:
+		if d.get(key) != null and Swatches.id_of(d.get(key)).is_empty():
+			_color_advanced = true
+	color_advanced_button = UiButton.new()
+	color_advanced_button.name = "ColorAdvancedToggle"
+	color_advanced_button.primary_target = false
+	color_advanced_button.activated.connect(_toggle_color_advanced)
+	s.add_child(color_advanced_button)
+	color_advanced_box = VBoxContainer.new()
+	color_advanced_box.name = "ColorAdvanced"
+	color_advanced_box.add_theme_constant_override(&"separation", Tokens.SPACE_S)
+	color_advanced_box.add_child(_label(Text.t("team_creation.color_help"), ThemeFactory.LABEL_AUX))
 	var colors := _flow()
-	for key in ["primaryColor", "secondaryColor"]:
+	for key: String in COLOR_KEYS:
 		var f := UiField.new()
 		f.label_text = Text.t("team_creation.primary_color" if key == "primaryColor" else "team_creation.secondary_color")
-		f.placeholder = "#1A2B3C"
-		f.max_length = 7
+		f.placeholder = Text.t("team_creation.color_placeholder")
+		f.max_length = COLOR_INPUT_MAX
+		f.suggestions_off = true
 		f.set_text(d.get(key) if d.get(key) != null else "")
+		_color_synced[key] = normalize_color(f.text())
 		f.custom_minimum_size = Vector2(Tokens.CARD_MIN_WIDTH, 0)
 		f.edited.connect(_on_color_edited.bind(key))
+		f.committed.connect(_on_color_committed.bind(key))
 		color_fields[key] = f
 		colors.add_child(f)
-	s.add_child(colors)
+	color_advanced_box.add_child(colors)
+	s.add_child(color_advanced_box)
+	_refresh_color_advanced()
+	_refresh_swatches()
 	s = _section("team_creation.symbol")
 	s.add_child(_identity_choices(options["symbols"], "symbolId", "geometryKey", Preview.Mode.SYMBOL))
 	s = _section("team_creation.livery")
@@ -436,7 +506,7 @@ func _identity_choices(items: Array, field: String, key_field: String, mode: Pre
 		p.secondary = Preview.color_or(d.get("secondaryColor"), Tokens.SURFACE_ELEVATED)
 		identity_preview.append(p)
 		box.add_child(p)
-		box.add_child(_choice(item["namePtBr"], d.get(field) == id, func() -> void: _apply({field: id})))
+		box.add_child(_choice(Text.catalog_name(item), d.get(field) == id, func() -> void: _apply({field: id})))
 		flow.add_child(box)
 	return flow
 
@@ -469,7 +539,7 @@ func _key_of(list: String, id: Variant, key_field: String) -> String:
 func _name_of(list: String, id: Variant) -> String:
 	for item: Dictionary in options.get(list, []):
 		if item["id"] == id:
-			return item["namePtBr"]
+			return Text.catalog_name(item)
 	return str(id) if id != null else "—"
 
 
@@ -477,15 +547,29 @@ func _render_investor() -> void:
 	var s := _section("team_creation.step.investor", "team_creation.investor_intro")
 	var grid := CardGrid.new()
 	var chosen: Variant = draft().get("investorId")
+	# UX-INV-01: a exigência e o bloqueio vêm da cotação (regra no domínio).
+	var needs: Dictionary = quote.get("investorRequirements", {})
+	var locked: Array = quote.get("lockedInvestorIds", [])
 	for o: Dictionary in options["initialInvestors"]:
 		var id: String = o["id"]
 		var card := UiCard.new()
-		card.title = o["namePtBr"]
-		card.body = "%s\n%s\n%s" % [Text.t("team_creation.capital"), Text.t("team_creation.profile") % o["profileNamePtBr"],
+		card.name = "Investor_" + id.get_slice(":", 1)
+		card.title = Text.catalog_name(o)
+		card.body = "%s\n%s\n%s" % [Text.t("team_creation.capital"), Text.t("team_creation.profile") % Text.catalog_name(o, "profileName"),
 				Text.t("team_creation.target") % o["targetConstructorsPosition"]]
 		card.value_text = Text.currency(o["capitalCents"])
-		card.content.add_child(_choice(Text.t("team_creation.chosen") if chosen == id else Text.t("team_creation.choose"),
-				chosen == id, func() -> void: _apply({"investorId": id})))
+		if needs.has(id):
+			var req := UiBadge.new()
+			req.name = "Requirement"
+			req.status = UiBadge.Status.UNAVAILABLE if locked.has(id) else UiBadge.Status.POSITIVE
+			req.text = Text.t("team_creation.investor_requirement") % needs[id]
+			card.content.add_child(req)
+		var b := _choice(Text.t("team_creation.chosen") if chosen == id else Text.t("team_creation.choose"),
+				chosen == id, func() -> void: _apply({"investorId": id}))
+		if locked.has(id):
+			b.disabled = true
+			b.disabled_reason = Text.t("team_creation.investor_locked") % [needs[id], int(quote.get("reputation", 0))]
+		card.content.add_child(b)
 		grid.add_child(card)
 	s.add_child(grid)
 
@@ -501,9 +585,11 @@ func _render_infrastructure() -> void:
 	for line: Dictionary in lines:
 		var id: String = line["facilityId"]
 		var on := selected.has(id)
-		var b := _choice(Text.t("team_creation.remove") if on else Text.t("team_creation.add"), on,
+		# UX-UI-02: "Remover" é uma ação, não um estado: sem a marca de seleção
+		# "✓" e no estilo secundário. O estado escolhido segue no selo da linha.
+		var b := _choice(Text.t("team_creation.remove") if on else Text.t("team_creation.add"), false,
 				func() -> void: _toggle_center(id))
-		b.accessible_name = "%s: %s" % [b.text, line["namePtBr"]]
+		b.accessible_name = "%s: %s" % [b.text, Text.catalog_name(line)]
 		s.add_child(_facility_row(line, UiBadge.Status.POSITIVE if on else UiBadge.Status.NEUTRAL,
 				Text.t("team_creation.chosen") if on else "", b))
 	s = _section("team_creation.unavailable")
@@ -514,7 +600,7 @@ func _render_infrastructure() -> void:
 
 func _facility_row(line: Dictionary, status: UiBadge.Status, badge_text: String, action: Variant) -> HFlowContainer:
 	var row := _flow()
-	var name_label := _label(line["namePtBr"], ThemeFactory.LABEL_BODY)
+	var name_label := _label(Text.catalog_name(line), ThemeFactory.LABEL_BODY)
 	name_label.custom_minimum_size = Vector2(240, 0)
 	row.add_child(name_label)
 	var cost := _label(Text.t("team_creation.cost") % Text.currency(line["costCents"]), ThemeFactory.LABEL_BODY)
@@ -652,7 +738,17 @@ func _on_name_edited(text: String) -> void:
 
 func _on_color_edited(text: String, key: String) -> void:
 	var f: UiField = color_fields[key]
-	var r := _apply({key: text if not text.is_empty() else null}, false)
+	var value := normalize_color(text)
+	_color_synced[key] = value
+	var length_error := color_length_error(value)
+	if not length_error.is_empty():
+		# BUG-COR-02: tamanho errado não chega ao domínio; o rascunho fica vazio.
+		_apply({key: null}, false)
+		if color_fields.has(key):
+			f.set_error(length_error)
+			_refresh_swatches()
+		return
+	var r := _apply({key: value if not value.is_empty() else null}, false)
 	if not color_fields.has(key):
 		return  # bloqueada por falha de atualização (C03)
 	if r.is_ok:
@@ -660,6 +756,94 @@ func _on_color_edited(text: String, key: String) -> void:
 	else:
 		f.set_error(Text.reason(r.context.get("reason", "")))
 		_apply({key: null}, false)
+	_refresh_swatches()
+
+
+## BUG-COR-02: erro de tamanho do valor normalizado, ou "" se não há. Mais de
+## 7 caracteres é sempre erro de tamanho; menos de 7 só quando o que foi
+## digitado é um começo válido de #RRGGBB (caracteres inválidos seguem com o
+## erro de formato do domínio). Vazio não é erro: a cor só fica pendente.
+static func color_length_error(value: String) -> String:
+	if value.is_empty() or value.length() == COLOR_LENGTH:
+		return ""
+	if value.length() < COLOR_LENGTH and _hex_prefix.search(value) == null:
+		return ""
+	return Text.t("reason.color_length") % value.length()
+
+
+## Toque numa amostra: grava a cor no rascunho e mostra o mesmo valor no
+## campo avançado, sem reconstruir o passo (o foco fica na amostra).
+func _on_swatch_pressed(key: String, hex: String) -> void:
+	if not data_ready():
+		return
+	var r := _apply({key: hex}, false)
+	if not r.is_ok:
+		_show_error(r)
+		return
+	if color_fields.has(key):
+		var f: UiField = color_fields[key]
+		_color_synced[key] = hex
+		if f.text() != hex:
+			f.set_text(hex)
+		f.set_error("")
+	_refresh_swatches()
+
+
+## Marca a amostra igual ao valor do rascunho (nenhuma, se a cor é avançada).
+func _refresh_swatches() -> void:
+	var d := draft()
+	for key: String in color_swatches:
+		for sw: Swatch in color_swatches[key]:
+			sw.selected = d.get(key) == sw.hex
+			var id := Swatches.id_of(sw.hex)
+			var name_text := "%s %s" % [Text.t("team_creation.swatch." + id), sw.hex]
+			sw.accessibility_name = name_text + (" (" + Text.t("team_creation.chosen") + ")" if sw.selected else "")
+			sw.tooltip_text = name_text
+
+
+func _toggle_color_advanced() -> void:
+	_color_advanced = not _color_advanced
+	_refresh_color_advanced()
+
+
+func _refresh_color_advanced() -> void:
+	if color_advanced_box == null:
+		return
+	color_advanced_box.visible = _color_advanced
+	color_advanced_button.text = Text.t("team_creation.color_advanced_hide" if _color_advanced else "team_creation.color_advanced_show")
+
+
+## BUG-COR-01: grava o texto do campo ao sair dele, no Enter/Concluir e antes
+## de navegar ou confirmar (no Android, a composição do teclado pode deixar
+## texto sem `text_changed`). Depois de gravar, o campo mostra a forma
+## normalizada; durante a digitação o texto nunca é reescrito (TEC-002-P05).
+func _on_color_committed(text: String, key: String) -> void:
+	if not color_fields.has(key) or not data_ready():
+		return
+	var value := normalize_color(text)
+	if value != _color_synced.get(key, ""):
+		_on_color_edited(text, key)
+	if color_fields.has(key):
+		var f: UiField = color_fields[key]
+		if f.text() != value:
+			f.set_text(value)
+
+
+## Leva ao rascunho o que estiver nos campos de cor do passo atual.
+func _commit_text_fields() -> void:
+	for key in color_fields.keys():
+		if color_fields.has(key):
+			(color_fields[key] as UiField).commit()
+
+
+## UX-COR-01: forma canônica antes de validar. Remove espaços, converte para
+## maiúsculas e acrescenta # se faltar. Não valida: o domínio continua aceitando
+## só #RRGGBB (save inalterado); o que não virar #RRGGBB segue recusado com erro.
+static func normalize_color(text: String) -> String:
+	var compact := _spaces.sub(text, "", true).to_upper()
+	if compact.is_empty() or compact.begins_with("#"):
+		return compact
+	return "#" + compact
 
 
 ## Atualiza prévias sem reconstruir o passo (mantém o foco do campo).
@@ -687,6 +871,7 @@ func _on_clear() -> void:
 
 
 func _on_confirm_pressed() -> void:
+	_commit_text_fields()
 	if _confirming or _created_confirmed or refresh_failed or not quote.get("canConfirm", false):
 		return
 	_dialog_action = "confirm"

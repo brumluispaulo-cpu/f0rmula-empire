@@ -21,6 +21,7 @@ const Screen := preload("res://ui/screens/team_creation/team_creation_screen.gd"
 const Command := preload("res://core/contracts/command.gd")
 const H := preload("res://core/application/career/career_handlers.gd")
 const Flaky := preload("res://tests/fixtures/career/flaky_session.gd")
+const LocalizationSetup := preload("res://ui/composition/localization_setup.gd")
 
 const PREVIEW_CAREER_ID := "career:preview"
 const PREVIEW_SEED := 20261207
@@ -39,6 +40,7 @@ func _ready() -> void:
 	if _args.has("base"):
 		var wh: PackedStringArray = str(_args["base"]).split("x")
 		get_window().content_scale_size = Vector2i(wh[0].to_int(), wh[1].to_int())
+	LocalizationSetup.install(_args.get("lang", "pt_BR"))
 	var profile: int = {"small": Tokens.Profile.SMALL, "large": Tokens.Profile.LARGE}.get(_args.get("profile", ""), Tokens.Profile.NORMAL)
 	ThemeFactory.apply_profile(self, profile)
 	session = Composition.create_new(PREVIEW_CAREER_ID, PREVIEW_SEED).value
@@ -51,6 +53,9 @@ func _ready() -> void:
 	if _args.get("scenario", "") == "refresh_failed":
 		session = Flaky.new(session)
 	screen.setup(session)
+	if _args.has("dpi"):
+		# UX-UI-04: densidade lógica simulada (Android densityDpi).
+		screen.shell.dpi_override = int(_args["dpi"])
 	show_scenario(screen, _args.get("scenario", "identity_empty"))
 	if _args.has("capture"):
 		_capture.call_deferred(str(_args["capture"]), int(_args.get("frames", "10")))
@@ -64,6 +69,11 @@ static func _apply_patch(s, patch: Dictionary) -> void:
 static func prepare(s, scenario: String) -> void:
 	var opts: Dictionary = s.query(preload("res://core/contracts/query.gd").create(H.QRY_GET_CREATION_OPTIONS).value).value
 	if scenario == "identity_empty":
+		return
+	if scenario in ["colors_swatches", "colors_advanced_length"]:
+		# BUG-COR-02: cores escolhidas pelas amostras (valores da paleta).
+		_apply_patch(s, {"name": "Equipe Aurora", "countryId": opts["countries"][0]["id"], "primaryColor": "#D7192D",
+				"secondaryColor": "#FFFFFF", "symbolId": opts["symbols"][3]["id"], "liveryId": opts["liveries"][1]["id"]})
 		return
 	_apply_patch(s, {"name": "Equipe Aurora", "countryId": opts["countries"][0]["id"], "primaryColor": "#0E7490",
 			"secondaryColor": "#FDE68A", "symbolId": opts["symbols"][3]["id"], "liveryId": opts["liveries"][1]["id"]})
@@ -91,6 +101,12 @@ static func show_scenario(screen: Screen, scenario: String) -> void:
 			screen._on_confirm_pressed()
 		"clear_dialog":
 			screen._on_clear()
+		"colors_advanced_length":
+			# Campo avançado aberto com 8 caracteres: erro de tamanho.
+			screen.color_advanced_button.button.pressed.emit()
+			var cf = screen.color_fields["secondaryColor"]
+			cf.input.text = "#FFFFFF0"
+			cf.input.text_changed.emit("#FFFFFF0")
 		"name_rejected":
 			# Nome só com seletor de variação (sem conteúdo visível): recusado.
 			screen.name_field.input.text = "\ufe0f"
@@ -110,6 +126,15 @@ static func show_scenario(screen: Screen, scenario: String) -> void:
 func _capture(path: String, frames: int) -> void:
 	for i in maxi(frames, 2):
 		await get_tree().process_frame
+	if _args.get("scroll", "") == "colors":
+		# BUG-COR-02: rola até a seção de cores (topo das amostras).
+		var section: Control = screen.color_swatches["primaryColor"][0].get_parent().get_parent()
+		var y := section.position.y
+		if screen.color_advanced_box.visible:
+			y += screen.color_advanced_button.position.y  # mostra o campo e o erro
+		screen.shell.content_scroll.scroll_vertical = int(y)
+		for i in 4:
+			await get_tree().process_frame
 	if _args.get("scroll", "") == "end":
 		screen.shell.content_scroll.scroll_vertical = int(screen.shell.content_scroll.get_v_scroll_bar().max_value)
 		for i in 4:

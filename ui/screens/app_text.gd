@@ -1,169 +1,27 @@
 extends RefCounted
-## Textos PT-BR do menu principal, dos créditos e do shell gerencial (DEV-007).
-## Chaves estáveis (`menu.*`, `credits.*`, `shell.*`, `home.*`, `reason.*`),
-## para que o DEV-009 troque a fonte por tabelas PT-BR/EN sem mudar as telas.
+## Fachada dos textos do menu, créditos, slots, salvamentos, shell, Início e
+## configurações (DEV-007/008/009). Os textos ficam em localization/
+## (pt_br.gd, en.gd, seção APP); o idioma vem de ui_locale.gd. Chaves estáveis
+## (`menu.*`, `credits.*`, `shell.*`, `home.*`, `settings.*`, `io.*`...).
 ## Nenhum texto do jogador passa por aqui.
 
-const CreationText := preload("res://ui/screens/team_creation/team_creation_text.gd")
-
-const TEXT := {
-	"app.name": "Fórmula 1000",
-	"app.not_saved": "Esta versão não salva: o progresso fica só na memória e é perdido ao fechar o aplicativo.",
-	"app.retry": "Tentar novamente",
-	"app.error": "Não foi possível concluir",
-	"app.cancel": "Cancelar",
-
-	"menu.subtitle": "Menu principal",
-	"menu.continue": "Continuar carreira",
-	"menu.continue_none": "Nenhuma carreira em andamento nesta sessão.",
-	"menu.continue_draft": "Retoma a criação da equipe em andamento.",
-	"menu.continue_created": "Retoma a equipe %s.",
-	"menu.continue_unreadable": "A carreira em memória não pôde ser lida agora.",
-	"menu.retry_read": "Tentar ler novamente",
-	"menu.new": "Nova carreira",
-	"menu.load": "Carregar partida",
-	"menu.load_blocked": "Indisponível: o armazenamento local não está acessível neste aparelho.",
-	"menu.saves_notice": "Salvar é manual: use Salvar na criação ou no painel. Nada é salvo ao fechar o aplicativo; alterações não salvas são perdidas.",
-	"menu.continue_last": "Retoma o último salvamento: %s (slot %d).",
-	"menu.continue_last_bad": "O último salvamento (slot %d) está %s. Escolha uma cópia em Carregar partida.",
-	"menu.continue_no_saves": "Nenhuma carreira em andamento nesta sessão nem salva.",
-	"menu.unsaved_title": "Descartar alterações não salvas?",
-	"menu.unsaved_message": "A carreira em uso tem progresso não salvo, que será perdido.",
-	"menu.settings": "Configurações",
-	"menu.settings_blocked": "Indisponível: as configurações chegam em uma próxima versão.",
-	"menu.tutorial": "Tutorial",
-	"menu.tutorial_blocked": "Indisponível: previsto para uma versão posterior.",
-	"menu.credits": "Créditos",
-	"menu.discard_title": "Começar uma nova carreira?",
-	"menu.discard_message": "A carreira em memória será descartada para sempre (rascunho ou equipe criada). Esta versão não salva: não há como recuperá-la.",
-	"menu.discard_confirm": "Descartar e começar",
-	"menu.quit_title": "Sair do jogo?",
-	"menu.quit_message": "A carreira em memória será perdida ao fechar: esta versão não salva.",
-	"menu.quit_confirm": "Sair e perder a carreira",
-
-	"credits.title": "Créditos",
-	"credits.project": "Fórmula 1000 — nome de trabalho do projeto.",
-	"credits.content": "Catálogos de dados, textos e elementos visuais desta versão foram criados para o projeto; não há fontes, imagens ou sons de terceiros além dos embutidos no motor.",
-	"credits.engine": "Feito com Godot Engine %s.",
-	"credits.engine_license": "Licença do Godot Engine",
-	"credits.third_party": "Componentes de terceiros incluídos no motor (%d)",
-	"credits.back": "Voltar ao menu",
-
-	"shell.main_menu": "Menu principal",
-	"shell.save": "Salvar",
-	"shell.save_unavailable": "Salvar (indisponível)",
-	"save.button": "Salvar",
-	"save.button_draft": "Salvar rascunho",
-	"save.unavailable": "Indisponível: armazenamento local inacessível; o progresso fica só na memória.",
-	"save.never": "Slot %d · ainda não salvo",
-	"save.clean": "Slot %d · salvo (cópia nº %d)",
-	"save.dirty": "Slot %d · alterações não salvas",
-	"save.failed": "Falha ao salvar (%s). O último salvamento íntegro foi preservado.",
-	"save.blocked": "Salvar indisponível agora: %s.",
-	"save.indeterminate": "Não foi possível confirmar se o último salvamento foi gravado. Confira o slot em Carregar partida antes de sair; o progresso continua na memória.",
-	"save.migrated": "Slot %d · versão anterior carregada e convertida só na memória. Salve para gravar no formato atual.",
-	"menu.continue_uncertain": "Não é possível saber com segurança qual foi o último salvamento. Escolha o slot em Carregar partida.",
-	"slots.no_longer_empty": "Esse slot deixou de estar vazio. Escolha outro slot.",
-	"slots.title_new": "Nova carreira",
-	"slots.subtitle_new": "Escolha um slot vazio. Nada é gravado até você salvar.",
-	"slots.title_load": "Carregar partida",
-	"slots.subtitle_load": "Cinco slots locais. Carregar não altera os arquivos.",
-	"slots.slot": "Slot %d",
-	"slots.all_full": "Os cinco slots estão ocupados. Exclua um slot para começar uma nova carreira.",
-	"slots.state_empty": "Vazio",
-	"slots.state_ok": "Salvo",
-	"slots.state_recoverable": "Cópia mais recente danificada — há cópia anterior",
-	"slots.state_incompatible": "Incompatível com esta versão",
-	"slots.state_corrupt": "Corrompido — nenhuma cópia válida",
-	"slots.state_deleting": "Exclusão pendente — slot indisponível",
-	"slots.state_io_error": "Erro de leitura",
-	"slots.in_use": "Carreira em uso nesta sessão.",
-	"slots.in_use_dirty": "Carreira em uso nesta sessão, com alterações não salvas.",
-	"slots.phase_draft": "Criação da equipe em andamento",
-	"slots.phase_created": "Equipe criada",
-	"slots.draft_unnamed": "Rascunho sem nome",
-	"slots.copy": "Cópia nº %d",
-	"slots.older_copy": "Cópia anterior válida disponível: nº %d.",
-	"slots.use": "Usar este slot",
-	"slots.load": "Carregar",
-	"slots.recover": "Recuperar cópia nº %d",
-	"slots.load_older": "Carregar cópia anterior nº %d",
-	"slots.delete": "Excluir",
-	"slots.finish_delete": "Concluir exclusão",
-	"slots.load_title": "Carregar o slot %d?",
-	"slots.recover_warning": "A cópia mais recente não pôde ser usada (%s). Será carregada a cópia nº %d: o progresso posterior a ela pode ter sido perdido. Os arquivos não são alterados.",
-	"slots.load_confirm": "Carregar",
-	"slots.delete_title": "Excluir o slot %d?",
-	"slots.delete_message": "Todas as cópias deste slot serão apagadas para sempre. Esta ação não pode ser desfeita.",
-	"slots.delete_active": "A carreira em uso nesta sessão também será encerrada, junto com o progresso não salvo.",
-	"slots.delete_confirm": "Excluir para sempre",
-	"slots.delete_incomplete": "A exclusão foi registrada, mas a limpeza não terminou. O slot fica indisponível até concluir: toque em Concluir exclusão.",
-	"slots.load_failed": "Não foi possível carregar o slot (%s). Nada foi alterado.",
-	"slots.delete_failed": "Não foi possível excluir o slot. Nada foi alterado.",
-	"shell.save_blocked": "Indisponível: os salvamentos chegam em uma próxima versão.",
-	"shell.blocked": "Indisponível nesta versão. Previsto: %s.",
-	"shell.future_title": "Áreas em desenvolvimento",
-	"shell.future_line": "%s — indisponível. Previsto: %s.",
-	"dest.start": "Início",
-	"dest.start_short": "Início",
-	"dest.company": "Empresa",
-	"dest.company_short": "Empr.",
-	"dest.company_areas": "finanças, instalações e contratos",
-	"dest.people": "Pessoas",
-	"dest.people_short": "Pess.",
-	"dest.people_areas": "funcionários, pilotos e jovens pilotos",
-	"dest.engineering": "Engenharia",
-	"dest.engineering_short": "Eng.",
-	"dest.engineering_areas": "desenvolvimento, testes, fabricação e almoxarifado",
-	"dest.garage": "Garagem",
-	"dest.garage_short": "Gar.",
-	"dest.garage_areas": "montagem, acertos e manutenção",
-	"dest.market": "Mercado",
-	"dest.market_short": "Merc.",
-	"dest.market_areas": "materiais, componentes e contratações",
-	"dest.competition": "Competição",
-	"dest.competition_short": "Comp.",
-	"dest.competition_areas": "sessões e campeonato",
-	"dest.analysis": "Análises",
-	"dest.analysis_short": "Anál.",
-	"dest.analysis_areas": "relatórios e histórico",
-
-	"home.subtitle": "Início — painel da equipe",
-	"home.foundation": "Fundação em desenvolvimento: gestão, calendário, finanças recorrentes e corridas chegam nas próximas versões. Nenhum tempo passa nesta versão.",
-	"home.identity": "Identidade",
-	"home.headquarters": "Sede: %s",
-	"home.symbol": "Símbolo: %s",
-	"home.livery": "Pintura: %s",
-	"home.colors": "Cores: %s e %s",
-	"home.category": "Categoria e data",
-	"home.date": "Temporada %d · dia %02d/%02d",
-	"home.reputation": "Reputação: %d",
-	"home.investor": "Investidor inicial",
-	"home.profile": "Perfil: %s",
-	"home.capital": "Capital do contrato: %s",
-	"home.target": "Meta contratual: %dº lugar no campeonato de construtores",
-	"home.finance": "Finanças iniciais (USD)",
-	"home.capital_received": "Capital recebido: %s",
-	"home.infrastructure": "Custo inicial da infraestrutura: %s",
-	"home.cash": "Caixa: %s",
-	"home.ledger": "Livro-caixa inicial",
-	"home.facilities": "Instalações (%d)",
-	"home.level": "nível %d de %d",
-	"home.championship": "Campeonato",
-	"home.next_event": "Próximo evento",
-	"home.notifications": "Notificações e pendências",
-	"home.unavailable": "Ainda indisponível.",
-
-	"reason.refresh_failed": "A tela não conseguiu ler os dados da carreira. Nada foi alterado; toque em Tentar novamente.",
-	"reason.compose_failed": "Não foi possível preparar a nova carreira. A carreira anterior foi mantida.",
-	"reason.identity_failed": "Não foi possível gerar a identidade da nova carreira. A carreira anterior foi mantida.",
-	"reason.state_unreadable": "A carreira em memória não pôde ser lida. Nada foi alterado.",
-}
+const Locale := preload("res://ui/screens/ui_locale.gd")
 
 
 static func t(key: String) -> String:
-	return TEXT.get(key, key)
+	return Locale.lookup("APP", key)
+
+
+## Motivo técnico de IO/salvamento em texto do jogador; código desconhecido
+## vira um texto genérico (nunca o código interno).
+static func reason(code: Variant) -> String:
+	var key := "io.%s" % str(code)
+	return Locale.lookup("APP", key) if Locale.has_key("APP", key) else Locale.lookup("APP", "io.unknown")
 
 
 static func currency(cents: int) -> String:
-	return CreationText.currency(cents)
+	return Locale.currency(cents)
+
+
+static func catalog_name(item: Dictionary, base: String = "name") -> String:
+	return Locale.catalog_name(item, base)

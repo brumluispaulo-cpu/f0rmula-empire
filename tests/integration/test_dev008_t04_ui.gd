@@ -157,7 +157,7 @@ func test_save_and_load_failures_keep_session(t) -> void:
 	fs.deny = ["rename"]
 	app.screen.save_button.activated.emit()
 	await h.settle(2)
-	t.is_true(app.screen.save_status_label.text.contains("Falha ao salvar (publish_failed)"), "falha visível: %s" % app.screen.save_status_label.text)
+	t.is_true(app.screen.save_status_label.text.contains("Falha ao salvar: não foi possível concluir a gravação."), "falha visível (motivo traduzido, sem código interno): %s" % app.screen.save_status_label.text)
 	t.is_true(ExactCompare.equals(app.session.capture_snapshot().value, live), "sessão intacta")
 	t.is_true(ExactCompare.equals(fx.app.saves.store.load_slot("slot:1").value["envelope"], saved), "último salvamento íntegro")
 	fs.deny = []

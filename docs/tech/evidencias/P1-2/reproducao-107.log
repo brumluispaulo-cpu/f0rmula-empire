@@ -1,0 +1,28 @@
+# P1-2 — reprodução local A/B no HEAD do #107 (3fadeb836ea7a9acfe00a10be00403b6977d9bd4), 20/12/2026
+# Godot 4.7.2-stable oficial (SHA-256 8d106cbe…f71e). Disco local: ext4 em /, /tmp no mesmo sistema de arquivos.
+
+## A — checkout esparso (mesmo efeito do smoke.yml proposto): git fetch --depth=1 --filter=blob:none + sparse-checkout --no-cone '/*' '!/tests/experiments/'
+.git: 4.9M   árvore de trabalho: 7.7M   (arquivos versionados no commit: 3109)
+[smoke] RESULTADO: SUCESSO
+[tests] RESUMO: 72 arquivos, 424 testes, 424 aprovados, 0 falhos, 8551 asserções, 0 erros fora de testes, 0 avisos
+[catalogs] RESULTADO: SUCESSO
+[pck] controle negativo: teto de category:f3000 alterado na cópia
+[pck] controle negativo: falha detectada pelo motivo esperado
+[pck] verify_catalog_pck.sh: SUCESSO
+== tools/run_tests.sh: SUCESSO
+rc=0
+
+## B — checkout completo (git worktree do mesmo SHA)
+árvore de trabalho sem .git: 4.7G (du)   soma dos blobs do commit: 4.99 GB (git ls-tree -l; .csv.zst já comprimidos, o pack de um clone --depth=1 fica na mesma ordem)
+[smoke] RESULTADO: SUCESSO
+[tests] RESUMO: 72 arquivos, 424 testes, 424 aprovados, 0 falhos, 8551 asserções, 0 erros fora de testes, 0 avisos
+[catalogs] RESULTADO: SUCESSO
+[pck] controle negativo: teto de category:f3000 alterado na cópia
+[pck] controle negativo: falha detectada pelo motivo esperado
+[pck] verify_catalog_pck.sh: SUCESSO
+== tools/run_tests.sh: SUCESSO
+rc=0
+pico adicional de disco durante tools/run_tests.sh (df /, amostra 1 s): +9530 MB
+
+## Comparação
+linhas [tests] PASS/FAIL de A e B: idênticas (diff vazio); smoke, catálogos e PCK: idênticos

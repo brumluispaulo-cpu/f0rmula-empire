@@ -1,0 +1,12 @@
+# test_android_tools.sh com F1000_ANDROID_INTEGRATION=1 (SDK real), shellcheck 0.11.0 no PATH
+[android-tests] caso: integração: template oficial android_debug.apk é recusado
+[android-tests] caso: integração: APK mínimo com permissão INTERNET, retrato e minSdk 24 (aapt2 link)
+[android-tests] caso: integração: wrapper real do Gradle aceita só a distribuição com o SHA-256 fixado (C01)
+[android-tests] F1000_TEST_APK não definido: casos com APK real PULADOS
+[android-tests] RESUMO: 38 casos, 366 verificações, 366 aprovadas, 0 falhas
+[android-tests] RESULTADO: SUCESSO
+# shellcheck 0.11.0 -x tools/android/*.sh tools/android/tests/*.sh: saída 0
+# android_doctor.sh: saída 0
+[android-doctor] OK       config gradle_build/min_sdk: 33
+[android-doctor] OK       config package/unique_name: com.motorsportempire.manager
+[android-doctor] RESULTADO: PRONTO

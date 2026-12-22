@@ -31,8 +31,17 @@ extends Control
 ##   enviado pela rede. Navegar não envia comandos, não muda o estado, a
 ##   sequência nem o RNG da carreira.
 ##
+## - Configurações (DEV-009): PreferencesCoordinator guarda as preferências
+##   efetivas e o arquivo próprio (user://preferences/), separado dos saves;
+##   a tela só edita um rascunho. Idioma e tamanho do texto reconstroem só a
+##   apresentação (a tela montada é refeita; sessão, slot, rascunho da
+##   criação, sequência e RNG não são tocados). Limite de quadros e volumes
+##   passam pelo adaptador PlatformEffects. Aplicar, cancelar, trocar idioma,
+##   abrir ou fechar nunca gravam salvamento de carreira.
+##
 ## Testes injetam a fonte de entropia, a composição e a ação de saída com
-## `configure()` antes de entrar na árvore.
+## `configure()` antes de entrar na árvore; preferências e efeitos com
+## `configure_preferences()` (sem isso: sem armazenamento e sem efeitos).
 
 signal route_changed(route_id: String)
 
@@ -56,6 +65,13 @@ const SaveCoordinator := preload("res://ui/composition/save_coordinator.gd")
 const SlotStore := preload("res://persistence/saves/local_slot_store.gd")
 const LocalSaveFs := preload("res://persistence/saves/local_save_fs.gd")
 const Slots := preload("res://ui/screens/slots/slots_screen.gd")
+const Settings := preload("res://ui/screens/settings/settings_screen.gd")
+const Prefs := preload("res://core/contracts/preferences.gd")
+const PreferencesCoordinator := preload("res://ui/composition/preferences_coordinator.gd")
+const PreferencesStore := preload("res://persistence/preferences/preferences_store.gd")
+const PlatformEffects := preload("res://ui/composition/platform_effects.gd")
+const LocalizationSetup := preload("res://ui/composition/localization_setup.gd")
+const PROFILE_OF := {"small": Tokens.Profile.SMALL, "normal": Tokens.Profile.NORMAL, "large": Tokens.Profile.LARGE}
 
 var router := Router.new()
 var session = null  # CareerSession em memória (ou null)
@@ -79,6 +95,12 @@ var _insets: Dictionary = SafeArea.zero()
 var saves: SaveCoordinator = SaveCoordinator.new()
 var _slots_mode := "load"
 var _dialog_payload: Dictionary = {}
+var prefs: PreferencesCoordinator = PreferencesCoordinator.new()
+var _effects = null  # PlatformEffects ou null (testes sem efeitos)
+var _prefs_configured := false
+## Rascunho e foco da tela de Configurações preservados ao reconstruí-la.
+var _settings_draft: Dictionary = {}
+var _settings_focus := ""
 
 
 ## Dependências (antes de `_ready`). Produção usa os padrões de `_ready`.
@@ -93,11 +115,21 @@ func configure(entropy: Object, compose: Callable, quit: Callable, system_exit: 
 	_configured = true
 
 
+## Preferências (DEV-009): store = PreferencesStore ou null (sem
+## armazenamento); effects = PlatformEffects ou null (nenhum efeito global).
+func configure_preferences(pref_store, effects) -> void:
+	prefs = PreferencesCoordinator.new(pref_store)
+	_effects = effects
+	_prefs_configured = true
+
+
 func _ready() -> void:
 	if not _configured:
 		configure(OsEntropySource.new(), CareerComposition.create_new, func() -> void: get_tree().quit(), true,
 				SlotStore.new(LocalSaveFs.new(), SlotStore.DEFAULT_ROOT, CareerComposition.restore,
 						SaveCoordinator.summarize))
+		if not _prefs_configured:
+			configure_preferences(PreferencesStore.new(), PlatformEffects.new())
 	if _system_exit:
 		# Intercepta fechar/voltar para confirmar perda da carreira em memória.
 		# Encerramento forçado pelo sistema não pode ser impedido.
@@ -106,8 +138,13 @@ func _ready() -> void:
 		if OS.has_feature("mobile"):
 			_insets = SafeArea.from_display()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	if get_parent() == get_tree().root:
-		ThemeFactory.apply_profile(self, Tokens.DEFAULT_PROFILE)  # cena principal; prévias herdam o perfil do host
+	var effective := prefs.startup()  # só lê; nunca grava
+	LocalizationSetup.install(effective["language"])
+	if _effects != null:
+		_effects.apply(effective)
+	if get_parent() == get_tree().root or _prefs_configured:
+		# cena principal (ou preferências injetadas); prévias herdam o perfil do host
+		ThemeFactory.apply_profile(self, PROFILE_OF[effective["textSize"]])
 	dialog = UiDialog.new()
 	add_child(dialog)
 	dialog.confirmed.connect(_on_dialog_confirmed)
@@ -180,6 +217,8 @@ func handle_back() -> void:
 		Router.Route.TEAM_CREATION:
 			if not screen.handle_back():
 				navigate(Router.Route.MAIN_MENU)
+		Router.Route.SETTINGS:
+			_settings_back()
 		_:
 			navigate(Router.Route.MAIN_MENU)
 
@@ -269,6 +308,19 @@ func _build_screen(route: int) -> Control:
 			sl.action_requested.connect(_on_slot_action)
 			sl.main_menu_requested.connect(_back_to_menu)
 			return sl
+		Router.Route.SETTINGS:
+			var se := Settings.new()
+			se.setup(prefs.confirmed, _settings_draft, _settings_status(), prefs.can_reapply(),
+					prefs.available() and prefs.offers_temporary())
+			se.apply_requested.connect(_settings_apply_requested)
+			se.temporary_requested.connect(func(d: Dictionary) -> void:
+				if not dialog.is_open() and router.current == Router.Route.SETTINGS:
+					_open_dialog_text("settings_temp", Text.t("settings.temp_title"), Text.t("settings.temp_failed_message"),
+							Text.t("settings.temp_confirm"), {"draft": d}))
+			se.reset_requested.connect(func() -> void:
+				_open_dialog("settings_reset", "settings.reset_title", "settings.reset_message", "settings.reset_confirm"))
+			se.back_requested.connect(_settings_back)
+			return se
 	return null
 
 
@@ -326,6 +378,10 @@ func _on_menu_action(id: String) -> void:
 			navigate(Router.Route.SLOTS)
 		"retry_read":
 			_refresh_menu()
+		"settings":
+			_settings_draft = {}
+			prefs.last_error = ""
+			navigate(Router.Route.SETTINGS)
 		# load, settings e tutorial: bloqueados; nunca chegam aqui e são ignorados.
 
 
@@ -457,6 +513,21 @@ func _on_dialog_confirmed() -> void:
 		"discard":
 			if router.current == Router.Route.MAIN_MENU:
 				_start_new()
+		"settings_discard":
+			if router.current == Router.Route.SETTINGS:
+				_settings_draft = {}
+				navigate(Router.Route.MAIN_MENU)
+		"settings_reset":
+			if router.current == Router.Route.SETTINGS:
+				# Confirmação explícita: autoriza guardar e substituir um arquivo inválido.
+				_settings_apply(Prefs.defaults(), true)
+		"settings_replace":
+			if router.current == Router.Route.SETTINGS:
+				_settings_apply(payload["draft"], true)
+		"settings_temp":
+			if router.current == Router.Route.SETTINGS:
+				prefs.apply_temporary(payload["draft"])
+				_settings_after_apply(true)
 		"quit":
 			_quit.call()
 
@@ -553,7 +624,7 @@ func _ask_load(action: String, info: Dictionary, n: int, dirty: bool) -> void:
 func _load_from_slot(slot_id: String, generation: int) -> void:
 	var r: Result = saves.store.load_slot(slot_id, generation)
 	if not r.is_ok:
-		_screen_error(Text.t("slots.load_failed") % str(r.context.get("reason", "erro")))
+		_screen_error(Text.t("slots.load_failed") % Text.reason(r.context.get("reason", "")))
 		return
 	var previous = session
 	var previous_id: Variant = _session_career_id
@@ -570,7 +641,7 @@ func _load_from_slot(slot_id: String, generation: int) -> void:
 		session = previous
 		_session_career_id = previous_id
 		saves.restore_binding(previous_binding)
-		_screen_error(Text.t("slots.load_failed") % str(nav.context.get("reason", "erro")))
+		_screen_error(Text.t("slots.load_failed") % Text.reason(nav.context.get("reason", "")))
 
 
 ## Exclusão confirmada. Se era o slot da sessão viva, a sessão só é
@@ -607,3 +678,82 @@ func _screen_error(text: String) -> void:
 		(screen as Slots).show_error(text)
 	elif screen is MainMenu:
 		(screen as MainMenu).show_error(text)
+
+
+# --- DEV-009: configurações --------------------------------------------------
+
+## Linhas de situação da tela: [{text, status}]. Motivos sempre traduzidos.
+## A falha da última tentativa aparece junto de uma incerteza anterior (C02).
+func _settings_status() -> Array:
+	var lines: Array = []
+	for e: Dictionary in prefs.status_entries():
+		lines.append({"text": Text.t(e["key"]), "status": e["level"]})
+	if not prefs.last_error.is_empty():
+		lines.append({"text": Text.t("settings.state_failed") % Text.reason(prefs.last_error), "status": "critical"})
+	return lines
+
+
+func _settings_apply_requested(draft: Dictionary) -> void:
+	if dialog.is_open() or router.current != Router.Route.SETTINGS or router.is_busy():
+		return
+	if not prefs.available():
+		_open_dialog_text("settings_temp", Text.t("settings.temp_title"), Text.t("settings.temp_message"),
+				Text.t("settings.temp_confirm"), {"draft": draft})
+	elif prefs.needs_replace_confirmation():
+		_open_dialog_text("settings_replace", Text.t("settings.replace_title"), Text.t("settings.replace_message"),
+				Text.t("settings.replace_confirm"), {"draft": draft})
+	else:
+		_settings_apply(draft, false)
+
+
+## Grava e aplica. Falha antes do commit: nada muda e o rascunho continua na
+## tela. Sucesso ou indeterminado DESTA tentativa: as preferências passam a
+## valer (C02: uma incerteza anterior não decide pelo resultado atual).
+func _settings_apply(draft: Dictionary, replace_invalid: bool) -> void:
+	var r := prefs.apply(draft, replace_invalid)
+	var applied: bool = r.is_ok or r.context.get("indeterminate") == true
+	if not applied:
+		_settings_draft = draft.duplicate()
+	_settings_after_apply(applied)
+
+
+func _settings_after_apply(applied: bool) -> void:
+	if applied:
+		_settings_draft = {}
+		_apply_effective()
+	if screen is Settings:
+		_settings_focus = (screen as Settings).focused_key()
+	_rebuild_current()
+
+
+## Efeitos das preferências efetivas. Não toca sessão, slot, sequência nem RNG.
+func _apply_effective() -> void:
+	var p := prefs.confirmed
+	LocalizationSetup.Locale.set_language(p["language"])
+	ThemeFactory.apply_profile(self, PROFILE_OF[p["textSize"]])
+	if _effects != null:
+		_effects.apply(p)
+
+
+## Reconstrói só a apresentação da rota atual (mesma rota, sem navegar):
+## invalida confirmações abertas, preserva rolagem e o foco quando possível.
+func _rebuild_current() -> void:
+	var scroll := 0
+	if screen != null and "shell" in screen and screen.shell != null:
+		scroll = screen.shell.content_scroll.scroll_vertical
+	if not _mount(router.current):
+		return
+	if "shell" in screen and screen.shell != null:
+		screen.shell.content_scroll.set_deferred(&"scroll_vertical", scroll)
+	if screen is Settings and not _settings_focus.is_empty():
+		(screen as Settings).focus_key.call_deferred(_settings_focus)
+
+
+func _settings_back() -> void:
+	if dialog.is_open() or router.current != Router.Route.SETTINGS:
+		return
+	if screen is Settings and (screen as Settings).is_edited():
+		_open_dialog("settings_discard", "settings.discard_title", "settings.discard_message", "settings.discard_confirm")
+		return
+	_settings_draft = {}
+	navigate(Router.Route.MAIN_MENU)

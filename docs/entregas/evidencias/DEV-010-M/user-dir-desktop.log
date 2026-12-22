@@ -1,0 +1,118 @@
+# DEV-010-M §2.5 — caminho efetivo de user:// no desktop antes e depois da troca de config/name
+# Data: 21/12/2026. Godot 4.7.2-stable (Linux x86_64, headless). Ambiente isolado: XDG_DATA_HOME,
+# XDG_CONFIG_HOME, XDG_CACHE_HOME e HOME apontados para um diretório temporário ($T), apagado ao fim.
+# 'antes' = main ee826dc (config/name="Fórmula 1000"); 'depois' = branch dev/010-m-motorsport-empire
+# (config/name="Motorsport Empire"; os commits seguintes só mudam testes e documentos).
+# A versão anterior grava preferências reais pelo PreferencesStore de produção (user://preferences);
+# a versão nova só lê. Nenhuma migração é feita nem esperada (DEV-010-M §2.5).
+#
+# Sonda (--script, fora do repositório):
+#   extends SceneTree
+#   ## Sonda §2.5 (DEV-010-M): caminho efetivo de user:// e preferências pelo store real.
+#   func _init() -> void:
+#   	var Store = load("res://persistence/preferences/preferences_store.gd")
+#   	var Prefs = load("res://core/contracts/preferences.gd")
+#   	var mode := OS.get_environment("PROBE_MODE")
+#   	print("config/name = ", ProjectSettings.get_setting("application/config/name"))
+#   	print("use_custom_user_dir = ", ProjectSettings.get_setting("application/config/use_custom_user_dir", false))
+#   	print("OS.get_user_data_dir() = ", OS.get_user_data_dir())
+#   	print("globalize(user://) = ", ProjectSettings.globalize_path("user://"))
+#   	print("globalize(user://preferences) = ", ProjectSettings.globalize_path("user://preferences"))
+#   	print("globalize(user://careers) = ", ProjectSettings.globalize_path("user://careers"))
+#   	var store = Store.new()
+#   	var loaded: Dictionary = store.load_prefs()
+#   	print("load_prefs antes: state=", loaded.get("state"), " prefs=", loaded.get("prefs"))
+#   	if mode == "write":
+#   		var p: Dictionary = Prefs.defaults()
+#   		p["language"] = "en"
+#   		var r = store.save_prefs(p)
+#   		print("save_prefs(language=en): ok=", r.is_ok)
+#   		print("load_prefs depois: ", store.load_prefs().get("prefs"))
+#   	quit(0)
+#
+# Roteiro:
+#   #!/usr/bin/env bash
+#   # Evidência §2.5 DEV-010-M: user:// no desktop antes/depois da troca de config/name.
+#   set -euo pipefail
+#   REPO=<repo>
+#   S=<scratchpad>
+#   G=$S/godot/Godot_v4.7.2-stable_linux.x86_64
+#   T=$(mktemp -d "$S/ud/iso.XXXX")
+#   export XDG_DATA_HOME=$T/data XDG_CONFIG_HOME=$T/config XDG_CACHE_HOME=$T/cache HOME=$T/home
+#   mkdir -p "$XDG_DATA_HOME" "$HOME"
+#   echo "== ambiente isolado: XDG_DATA_HOME=\$T/data (T=$(basename "$T")); Godot $("$G" --version)"
+#   for tag in antes depois; do
+#     rev=$([ $tag = antes ] && echo ee826dc || echo HEAD)
+#     mkdir -p "$T/$tag" && git -C "$REPO" archive "$rev" | tar -x -C "$T/$tag"
+#     echo "== $tag: commit $(git -C "$REPO" rev-parse --short "$rev"); $(grep '^config/name' "$T/$tag/project.godot")"
+#     "$G" --headless --path "$T/$tag" --import >/dev/null 2>&1 || true
+#   done
+#   run() { PROBE_MODE=$2 "$G" --headless --path "$T/$1" --script "$S/ud/probe.gd" 2>&1 | grep -v '^Godot Engine' | sed "s#$T#\$T#g"; }
+#   echo; echo "== 1) versão anterior (Fórmula 1000): grava preferências reais (language=en)"
+#   run antes write
+#   echo; echo "== árvore de app_userdata após a versão anterior"
+#   (cd "$XDG_DATA_HOME/godot/app_userdata" && find . -type f -print0 | sort -z | xargs -0 sha256sum)
+#   H1=$(cd "$XDG_DATA_HOME/godot/app_userdata/Fórmula 1000" && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum)
+#   echo; echo "== 2) versão nova (Motorsport Empire): só lê, sem gravar"
+#   run depois read
+#   echo; echo "== árvore de app_userdata após a versão nova"
+#   (cd "$XDG_DATA_HOME/godot/app_userdata" && find . | sort)
+#   H2=$(cd "$XDG_DATA_HOME/godot/app_userdata/Fórmula 1000" && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum)
+#   echo; echo "== 3) conferências"
+#   [ "$H1" = "$H2" ] && echo "OK diretório anterior preservado, hash idêntico ($H1)" || { echo "FALHA hash mudou"; exit 1; }
+#   if find "$XDG_DATA_HOME/godot/app_userdata/Motorsport Empire" -path '*preferences*' -type f | grep -q .; then echo "FALHA preferências copiadas"; exit 1; else echo "OK nenhum arquivo de preferências no diretório novo (sem migração)"; fi
+#   echo "== 4) versão anterior de novo: continua lendo o que gravou"
+#   run antes read | grep 'load_prefs\|get_user_data_dir'
+#   rm -rf "$T"
+#   echo "== ambiente isolado removido"
+
+== ambiente isolado: XDG_DATA_HOME=$T/data (T=iso.2chh); Godot 4.7.2.stable.official.ed1daf0bf
+== antes: commit ee826dc; config/name="Fórmula 1000"
+== depois: commit fc21684; config/name="Motorsport Empire"
+
+== 1) versão anterior (Fórmula 1000): grava preferências reais (language=en)
+
+config/name = Fórmula 1000
+use_custom_user_dir = false
+OS.get_user_data_dir() = $T/data/godot/app_userdata/Fórmula 1000
+globalize(user://) = $T/data/godot/app_userdata/Fórmula 1000/
+globalize(user://preferences) = $T/data/godot/app_userdata/Fórmula 1000/preferences
+globalize(user://careers) = $T/data/godot/app_userdata/Fórmula 1000/careers
+load_prefs antes: state=missing prefs={ "language": "pt_BR", "textSize": "normal", "maxFps": 30, "volumeEngines": 100, "volumeInterface": 100, "volumeAlerts": 100 }
+save_prefs(language=en): ok=true
+load_prefs depois: { "language": "en", "maxFps": 30, "textSize": "normal", "volumeAlerts": 100, "volumeEngines": 100, "volumeInterface": 100 }
+
+== árvore de app_userdata após a versão anterior
+8ada61a73aeb9dba783ebae119e7f23c5b7bb4b210b4a55f24d524b19b07696f  ./Fórmula 1000/logs/godot.log
+535fdfb7bd9a028f625eb079d55ba4534d7770865bc2464a3c99858776a21e9f  ./Fórmula 1000/preferences/settings.json
+
+== 2) versão nova (Motorsport Empire): só lê, sem gravar
+
+config/name = Motorsport Empire
+use_custom_user_dir = false
+OS.get_user_data_dir() = $T/data/godot/app_userdata/Motorsport Empire
+globalize(user://) = $T/data/godot/app_userdata/Motorsport Empire/
+globalize(user://preferences) = $T/data/godot/app_userdata/Motorsport Empire/preferences
+globalize(user://careers) = $T/data/godot/app_userdata/Motorsport Empire/careers
+load_prefs antes: state=missing prefs={ "language": "pt_BR", "textSize": "normal", "maxFps": 30, "volumeEngines": 100, "volumeInterface": 100, "volumeAlerts": 100 }
+
+== árvore de app_userdata após a versão nova
+.
+./Fórmula 1000
+./Fórmula 1000/logs
+./Fórmula 1000/logs/godot.log
+./Fórmula 1000/objectdb_snapshots
+./Fórmula 1000/preferences
+./Fórmula 1000/preferences/settings.json
+./Motorsport Empire
+./Motorsport Empire/logs
+./Motorsport Empire/logs/godot.log
+./Motorsport Empire/objectdb_snapshots
+
+== 3) conferências
+OK diretório anterior preservado, hash idêntico (964ac03cd152cab092ee8ea5c74187d57a02851e646d06000c4348ce87b362a5  -)
+OK nenhum arquivo de preferências no diretório novo (sem migração)
+== 4) versão anterior de novo: continua lendo o que gravou
+OS.get_user_data_dir() = $T/data/godot/app_userdata/Fórmula 1000
+load_prefs antes: state=ok prefs={ "language": "en", "maxFps": 30, "textSize": "normal", "volumeAlerts": 100, "volumeEngines": 100, "volumeInterface": 100 }
+== ambiente isolado removido

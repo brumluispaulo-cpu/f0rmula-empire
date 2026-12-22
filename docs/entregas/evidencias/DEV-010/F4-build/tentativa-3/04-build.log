@@ -1,0 +1,16 @@
+[android-build] diagnóstico do ambiente
+[android-doctor] AVISO    rede repo.maven.apache.org: inacessível (HTTP 429); sem cache do Gradle/SDK a compilação falha
+[android-doctor] RESULTADO: PRONTO
+[android-build] integridade das entradas (cópias privadas conferidas antes de executar)
+[android-build] entradas conferidas: Godot, 4 arquivos do template, gradle-8.11.1-bin.zip
+[android-build] fonte: commit 1a504fb2b47cab7febfbaf1c62bde15537c43eb9, árvore limpa, manifesto SHA-256 c6e1b5219ebfe650029b321c75799289ea86c2848240057b5e095a182c9f19dc
+[android-build] wrapper do Gradle: distribuição local conferida + distributionSha256Sum; extração nova em /root/.cache/f1000-android/run.37O9X2/project/wrapper/dists
+[android-build] importação headless
+[android-build] exportação Gradle: "Android Debug (Gradle, API 29)" (limite 1800s)
+[android-build] Gradle: BUILD SUCCESSFUL em 54s, distribuição local conferida
+[android-apk] RESULTADO: CONFORME
+[android-build] APK: /root/.cache/f1000-android/out/v0.1.0-3-20261221T032748Z/formula1000-dev-debug-gradle.apk
+[android-build] SHA-256: 7340cf7c72372b670e436e2bfb2a295e00cd9c7b527b36f65f25ca16e000b491
+[android-build] fonte: commit 1a504fb2b47cab7febfbaf1c62bde15537c43eb9 (árvore limpa), manifesto c6e1b5219ebfe650029b321c75799289ea86c2848240057b5e095a182c9f19dc
+[android-build] conjunto publicado e conferido (SHA256SUMS): /root/.cache/f1000-android/out/v0.1.0-3-20261221T032748Z
+[android-build] RESULTADO: SUCESSO

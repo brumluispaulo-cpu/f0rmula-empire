@@ -1,0 +1,53 @@
+# run_tests.sh — Godot 4.7.2-stable (zip SHA-512 do smoke.yml OK; binário SHA-256 8d106cbe…f71e), branch dev/010-apk-v0.1.0, 20/12/2026 (após D1-b: com.motorsportempire.manager)
+[smoke] Godot 4.7.2-stable (official)
+[smoke] OK   motor é 4.7.2-stable
+[smoke] OK   nome de trabalho = Fórmula 1000
+[smoke] OK   cena principal = res://ui/composition/app_root.tscn
+[smoke] OK   renderizador desktop = Compatibility
+[smoke] OK   renderizador mobile = Compatibility
+[smoke] OK   orientação = paisagem
+[smoke] OK   viewport base = 1280x720
+[smoke] OK   cena raiz carrega
+[smoke] OK   cena raiz instancia como Control
+[smoke] OK   cena raiz está na árvore
+[smoke] OK   cena expõe get_status_text()
+[smoke] OK   texto de estado = "Fórmula 1000 — DEV-001 / Fundação em desenvolvimento" (obtido: "Fórmula 1000 — DEV-001 / Fundação em desenvolvimento")
+[smoke] OK   boot real: cena principal carrega
+[smoke] OK   boot real: instancia como Control
+[smoke] OK   boot real: abre no menu principal
+[smoke] OK   boot real: nenhuma carreira criada na abertura
+[smoke] OK   boot real: seis opções na ordem (["continue", "new", "load", "settings", "tutorial", "credits"])
+[smoke] OK   boot real: Continuar bloqueado e Nova carreira disponível
+[smoke] RESULTADO: SUCESSO
+[tests] RESUMO: 78 arquivos, 465 testes, 465 aprovados, 0 falhos, 10132 asserções, 0 erros fora de testes, 0 avisos
+[tests] RESULTADO: SUCESSO
+WARNING: 21 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 11 resources still in use at exit (run with --verbose for details).
+[catalogs] catalogVersion 1.0.0, schemaVersion 1
+[catalogs] OK catalog:categories: 3 registros — category:f3000, category:f2000, category:f1000
+[catalogs] OK catalog:countries: 32 registros — country:br, country:ar, country:cl, country:co, country:mx, country:us, country:ca, country:gb, country:ie, country:fr, country:es, country:pt, country:it, country:de, country:nl, country:be, country:ch, country:at, country:se, country:fi, country:no, country:dk, country:pl, country:cz, country:jp, country:kr, country:cn, country:in, country:au, country:nz, country:za, country:ae
+[catalogs] OK catalog:investor_profiles: 5 registros — investor_profile:conservative, investor_profile:moderate, investor_profile:competitive, investor_profile:ambitious, investor_profile:elite
+[catalogs] OK catalog:investors: 15 registros — investor:arvenor, investor:velmora, investor:torvian, investor:naverix, investor:orvantis, investor:selvarin, investor:merovex, investor:caldorin, investor:bravelyn, investor:alveriq, investor:novarven, investor:quintorel, investor:dravessa, investor:veridorn, investor:lorvatek
+[catalogs] OK catalog:facilities: 14 registros — facility:headquarters, facility:factory, facility:garage, facility:warehouse, facility:wind_tunnel, facility:supercomputer, facility:training_center, facility:research_aero, facility:research_body, facility:research_power, facility:research_hybrid, facility:research_transmission, facility:research_chassis, facility:research_auxiliary
+[catalogs] OK catalog:facility_levels: 10 registros — facility_level:1, facility_level:2, facility_level:3, facility_level:4, facility_level:5, facility_level:6, facility_level:7, facility_level:8, facility_level:9, facility_level:10
+[catalogs] OK catalog:identity_symbols: 8 registros — symbol:chevron, symbol:diamond, symbol:hexagon, symbol:orbit, symbol:wing, symbol:bolt, symbol:shield, symbol:apex
+[catalogs] OK catalog:livery_templates: 4 registros — livery:solid, livery:stripe, livery:diagonal, livery:split
+[catalogs] OK catalog:career_defaults: 1 registros — career_defaults:standard
+[catalogs] TOTAL: 9 catálogos, 92 registros
+[catalogs] RESULTADO: SUCESSO
+[pck] preset: Android Debug (Gradle, API 29) (somente PCK, sem APK)
+[pck] category:f3000.annualCostCapCents = 2500000000 (TYPE_INT)
+[pck] leitor a partir do PCK: catalogVersion 1.0.0, 92 registros, 5 ofertas iniciais
+[pck] RESULTADO: SUCESSO
+[pck] preset: Android Debug (template, teste rapido) (somente PCK, sem APK)
+[pck] category:f3000.annualCostCapCents = 2500000000 (TYPE_INT)
+[pck] leitor a partir do PCK: catalogVersion 1.0.0, 92 registros, 5 ofertas iniciais
+[pck] RESULTADO: SUCESSO
+[pck] controle negativo: teto de category:f3000 alterado na cópia
+[pck] leitor a partir do PCK: catalogVersion 1.0.0, 92 registros, 5 ofertas iniciais
+[pck] FALHA: annualCostCapCents de category:f3000 = 2500000001 (esperado 2500000000)
+[pck] RESULTADO: FALHA
+[pck] controle negativo: falha detectada pelo motivo esperado
+[pck] verify_catalog_pck.sh: SUCESSO
+== tools/run_tests.sh: SUCESSO
+rc=0

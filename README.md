@@ -60,4 +60,4 @@ godot --headless --path . \
   --export-debug "Android Debug (template, teste rapido)" build/android/formula1000-dev-debug-template.apk
 ```
 
-`applicationId` provisório de desenvolvimento: `dev.formula1000.bootstrap` — reversível, a definir antes de qualquer distribuição. Nenhuma assinatura de produção é configurada.
+`applicationId`: `com.motorsportempire.manager` (DEV-010, decisão D1-b do criador de 20/12/2026; substitui o provisório `dev.formula1000.bootstrap`, que vira outro aplicativo e não migra dados). Nenhuma assinatura de produção é configurada.
