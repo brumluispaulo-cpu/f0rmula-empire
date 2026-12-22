@@ -73,7 +73,7 @@ func test_export_configuration_includes_catalogs(t) -> void:
 		var excludes := (cfg.get_value(section, "exclude_filter") as String).split(",")
 		for e in excludes:
 			t.is_false(e.strip_edges().begins_with("data"), "%s não exclui data/" % section)
-	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "29", "API 29 preservada")
+	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "33", "API 33 (D04-R, decisão de 20/12/2026)")
 
 
 func test_scope_boundaries(t) -> void:

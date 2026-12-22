@@ -1,0 +1,13 @@
+[sonda2] controle: só schemaVersion 3: incompatible / snapshot_unsupported_schema_version ["incompatible", "ok", "ok"] | escrita recusada slot_incompatible | bytes preservados true
+[sonda2] chave nova na raiz: recoverable / snapshot_unexpected_field ["corrupt", "ok", "ok"] | escrita aceita | bytes preservados false
+[sonda2] chave nova em payload (modules): incompatible / snapshot_unsupported_schema_version ["incompatible", "ok", "ok"] | escrita recusada slot_incompatible | bytes preservados true
+[sonda2] chave nova em payload.state: incompatible / snapshot_unsupported_schema_version ["incompatible", "ok", "ok"] | escrita recusada slot_incompatible | bytes preservados true
+[sonda2] rng fora do lugar: recoverable / snapshot_invalid_rng_snapshot ["corrupt", "ok", "ok"] | escrita aceita | bytes preservados false
+[sonda3] 60 dicionários aninhados: PlainData aceito | codec isolado aceito | arquivo (sob payload.state) aceito
+[sonda3] 61 dicionários aninhados: PlainData aceito | codec isolado aceito | arquivo (sob payload.state) aceito
+[sonda3] 62 dicionários aninhados: PlainData aceito | codec isolado aceito | arquivo (sob payload.state) aceito
+[sonda3] 63 dicionários aninhados: PlainData aceito | codec isolado aceito | arquivo (sob payload.state) aceito
+[sonda3] 64 dicionários aninhados: PlainData aceito | codec isolado aceito | arquivo (sob payload.state) recusado too_deep
+[sonda3] 65 dicionários aninhados: PlainData aceito | codec isolado aceito | arquivo (sob payload.state) recusado too_deep
+[sonda3] string ASCII de 1048576 bytes: PlainData aceito | codec aceito
+[sonda3] string ASCII de 1048577 bytes: PlainData aceito | codec recusado string_too_long

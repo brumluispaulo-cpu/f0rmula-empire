@@ -1,0 +1,74 @@
+[android-build] diagnóstico do ambiente
+[android-doctor] AVISO    rede repo.maven.apache.org: inacessível (HTTP 429); sem cache do Gradle/SDK a compilação falha
+[android-doctor] RESULTADO: PRONTO
+[android-build] integridade das entradas (cópias privadas conferidas antes de executar)
+[android-build] entradas conferidas: Godot, 4 arquivos do template, gradle-8.11.1-bin.zip
+[android-build] fonte: commit 1a504fb2b47cab7febfbaf1c62bde15537c43eb9, árvore limpa, manifesto SHA-256 c6e1b5219ebfe650029b321c75799289ea86c2848240057b5e095a182c9f19dc
+[android-build] wrapper do Gradle: distribuição local conferida + distributionSha256Sum; extração nova em /root/.cache/f1000-android/run.CqXoqV/project/wrapper/dists
+[android-build] importação headless
+[android-build] exportação Gradle: "Android Debug (Gradle, API 29)" (limite 1800s)
+[android-build] FALHA: Godot terminou com código 1
+----- últimas 60 linhas de 04-export-gradle.log -----
+/root/.cache/f1000-android/run.CqXoqV/project/android/build/gradlew validateJavaVersion clean assembleStandardDebug -p /root/.cache/f1000-android/run.CqXoqV/project/android/build -Paddons_directory=/root/.cache/f1000-android/run.CqXoqV/project/addons -Pexport_package_name=com.motorsportempire.manager -Pexport_version_code=1 -Pexport_version_name=0.1.0 -Pexport_version_min_sdk=33 -Pexport_version_target_sdk=36 -Pexport_enabled_abis=arm64-v8a -Pplugins_local_binaries= -Pplugins_remote_binaries= -Pplugins_maven_repos= -Pperform_zipalign=true -Pperform_signing=true -Pcompress_native_libraries=false
+Thread exit status: 1
+ERROR: Export: Building of Android project failed, check output for the error:
+
+Picked up JAVA_TOOL_OPTIONS: [omitido pelo build_android_apk.sh: variável do ambiente]
+Picked up _JAVA_OPTIONS: [omitido pelo build_android_apk.sh: variável do ambiente]
+Downloading file:/root/.cache/f1000-android/run.CqXoqV/trusted/gradle-8.11.1-bin.zip
+.............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
+
+Welcome to Gradle 8.11.1!
+
+Here are the highlights of this release:
+ - Parallel load and store for Configuration Cache
+ - Java compilation errors at the end of the build output
+ - Consolidated report for warnings and deprecations
+
+For more details see https://docs.gradle.org/8.11.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+A problem occurred configuring root project 'build'.
+> Could not resolve all artifacts for configuration 'classpath'.
+   > Could not download kotlin-stdlib-1.9.20.jar (org.jetbrains.kotlin:kotlin-stdlib:1.9.20)
+      > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.9.20/kotlin-stdlib-1.9.20.jar'.
+         > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.9.20/kotlin-stdlib-1.9.20.jar'. Received status code 429 from server: Too Many Requests
+   > Could not download kotlin-klib-commonizer-api-2.1.21.jar (org.jetbrains.kotlin:kotlin-klib-commonizer-api:2.1.21)
+      > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-klib-commonizer-api/2.1.21/kotlin-klib-commonizer-api-2.1.21.jar'.
+         > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-klib-commonizer-api/2.1.21/kotlin-klib-commonizer-api-2.1.21.jar'. Received status code 429 from server: Too Many Requests
+   > Could not download jimfs-1.1.jar (com.google.jimfs:jimfs:1.1)
+      > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/jimfs/jimfs/1.1/jimfs-1.1.jar'.
+         > Could not GET 'https://repo.maven.apache.org/maven2/com/google/jimfs/jimfs/1.1/jimfs-1.1.jar'. Received status code 429 from server: Too Many Requests
+   > Could not download dagger-2.28.3.jar (com.google.dagger:dagger:2.28.3)
+      > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/dagger/dagger/2.28.3/dagger-2.28.3.jar'.
+         > Could not GET 'https://repo.maven.apache.org/maven2/com/google/dagger/dagger/2.28.3/dagger-2.28.3.jar'. Received status code 429 from server: Too Many Requests
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 43s
+
+   at: add_message (./editor/export/editor_export_platform.h:270)
+[92m[ DONE ][39m [1mexport[22m
+[0m
+ERROR: Project export for preset "Android Debug (Gradle, API 29)" failed.
+   at: _fs_changed (editor/editor_node.cpp:1417)
+Script docs haven't been properly loaded or regenerated, so don't save them to disk.
+cannot connect to daemon at tcp:5037: Address family not supported by protocol
+EditorSettings: Save OK!
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"
+Orphan StringName: Node (static: 6, total: 7)
+StringName: 1 unclaimed string names at exit.
+----- fim -----
+[android-build] logs da execução com falha: /root/.cache/f1000-android/out/v0.1.0-1-20261221T025408Z/logs/ (sem APK)
+[android-build] RESULTADO: FALHA (código 4)

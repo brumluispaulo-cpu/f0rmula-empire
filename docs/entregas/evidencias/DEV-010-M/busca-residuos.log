@@ -1,0 +1,10 @@
+# Busca versionada (DEV-010-M §3), fora de docs/ e *.md, depois da implementação
+project.godot:2:; Fórmula 1000 — DEV-001 (bootstrap). Godot 4.7.2-stable, GDScript, Compatibility.
+tests/fixtures/ui_preview/ui_preview.gd:2:## FIXTURE DE TESTE — "Fórmula 1000 — DEV-003 / Vitrine técnica — sem gameplay".
+tests/fixtures/ui_preview/ui_preview.gd:32:const TITLE_PT := "Fórmula 1000 — DEV-003 / Vitrine técnica — sem gameplay"
+tests/fixtures/ui_preview/ui_preview_data.gd:8:		"title": "Fórmula 1000 — DEV-003 / Vitrine técnica — sem gameplay",
+tests/fixtures/ui_preview/ui_preview_data.gd:45:		"title": "Formula 1000 — DEV-003 / Technical component showcase — no gameplay",
+tests/integration/test_dev007_t02_menu.gd:116:	for provisional in ["nome de trabalho", "Fórmula 1000", "Formula Empire"]:
+tests/unit/test_dev008_t02_codec.gd:32:	for s in ["", "Fórmula 1000", "東京 チーム", "فريق", "👨‍👩‍👧 ❤️‍🔥", "Café", "a".repeat(5000)]:
+ui/theme/theme_factory.gd:2:## Fábrica única do Theme do Fórmula 1000 (DEV-003 / UI01).
+ui/theme/ui_tokens.gd:2:## Tokens visuais centralizados do Fórmula 1000 (DEV-003 / UI01).

@@ -6,9 +6,9 @@ config_version=5
 
 [application]
 
-config/name="Fórmula 1000"
-config/description="Fórmula 1000 — DEV-001 / Fundação em desenvolvimento"
-config/version="0.0.1-dev.1"
+config/name="Motorsport Empire"
+config/description="Motorsport Empire — DEV-001 / Fundação em desenvolvimento"
+config/version="0.1.2"
 run/main_scene="res://ui/composition/app_root.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 

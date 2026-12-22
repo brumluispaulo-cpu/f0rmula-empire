@@ -9,6 +9,7 @@ extends RefCounted
 ## durante ele (DEV-002-C04). Erros ao carregar/instanciar a suíte também reprovam.
 
 const TestContext := preload("res://tests/support/test_context.gd")
+const LocalizationSetup := preload("res://ui/composition/localization_setup.gd")
 
 
 ## Retorna Array de {"name", "passed", "assertions", "failures": Array[String]}.
@@ -36,11 +37,17 @@ static func run_script(path: String, capture) -> Array:
 
 static func _run_one(script: GDScript, path: String, method: String, capture) -> Dictionary:
 	var ctx := TestContext.new()
+	LocalizationSetup.install()  # DEV-009: cada teste começa em pt-BR (estado isolado)
+	var engine_fps := Engine.max_fps
 	var scope: int = capture.begin_scope()
 	var suite: Object = script.new()
 	await suite.call(method, ctx)
 	var errors: Array = capture.end_scope(scope)
 	var failures: Array[String] = ctx.failures.duplicate()
+	if Engine.max_fps != engine_fps:
+		failures.append("Engine.max_fps não restaurado pelo teste")
+		Engine.max_fps = engine_fps
+	LocalizationSetup.install()
 	if ctx.assertions == 0:
 		failures.append("nenhuma asserção executada")
 	for e in errors:

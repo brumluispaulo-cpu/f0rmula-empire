@@ -1,0 +1,47 @@
+# DEV-010-M §4 — marca uma única vez e sem corte, menu (shell.header) e créditos, pt-BR e en, paisagem
+# Medidas impressas por um print temporário em _check_unclipped (não versionado), mesma execução da suíte.
+# 'fonte' = tamanho efetivo do tema; 'texto' = largura de "Motorsport Empire" nessa fonte.
+[medida] menu pt_BR 960x540 large: linhas=1 fonte=36px texto=332.0px rótulo=928.0x50.0 em (16,16) janela=(960.0, 540.0)
+[medida] créditos pt_BR 960x540 large: linhas=1 fonte=24px texto=220.0px rótulo=878.0x34.0 em (35,105) janela=(960.0, 540.0)
+[medida] menu pt_BR 960x540 normal: linhas=1 fonte=30px texto=275.0px rótulo=928.0x42.0 em (16,16) janela=(960.0, 540.0)
+[medida] créditos pt_BR 960x540 normal: linhas=1 fonte=20px texto=184.0px rótulo=884.0x28.0 em (32,94) janela=(960.0, 540.0)
+[medida] menu pt_BR 1280x720 normal: linhas=1 fonte=30px texto=275.0px rótulo=1248.0x42.0 em (16,16) janela=(1280.0, 720.0)
+[medida] créditos pt_BR 1280x720 normal: linhas=1 fonte=20px texto=184.0px rótulo=1204.0x28.0 em (32,94) janela=(1280.0, 720.0)
+[medida] menu pt_BR 1920x1080 normal: linhas=1 fonte=30px texto=275.0px rótulo=1888.0x42.0 em (16,16) janela=(1920.0, 1080.0)
+[medida] créditos pt_BR 1920x1080 normal: linhas=1 fonte=20px texto=184.0px rótulo=1844.0x28.0 em (32,94) janela=(1920.0, 1080.0)
+[medida] menu en 960x540 large: linhas=1 fonte=36px texto=332.0px rótulo=928.0x50.0 em (16,16) janela=(960.0, 540.0)
+[medida] créditos en 960x540 large: linhas=1 fonte=24px texto=220.0px rótulo=878.0x34.0 em (35,105) janela=(960.0, 540.0)
+[medida] menu en 960x540 normal: linhas=1 fonte=30px texto=275.0px rótulo=928.0x42.0 em (16,16) janela=(960.0, 540.0)
+[medida] créditos en 960x540 normal: linhas=1 fonte=20px texto=184.0px rótulo=884.0x28.0 em (32,94) janela=(960.0, 540.0)
+[medida] menu en 1280x720 normal: linhas=1 fonte=30px texto=275.0px rótulo=1248.0x42.0 em (16,16) janela=(1280.0, 720.0)
+[medida] créditos en 1280x720 normal: linhas=1 fonte=20px texto=184.0px rótulo=1204.0x28.0 em (32,94) janela=(1280.0, 720.0)
+[medida] menu en 1920x1080 normal: linhas=1 fonte=30px texto=275.0px rótulo=1888.0x42.0 em (16,16) janela=(1920.0, 1080.0)
+[medida] créditos en 1920x1080 normal: linhas=1 fonte=20px texto=184.0px rótulo=1844.0x28.0 em (32,94) janela=(1920.0, 1080.0)
+
+# Mutação (revertida e conferida com git status): marca duplicada no subtítulo do menu en + janela 150x540
+-	"menu.subtitle": "Main menu",
++	"menu.subtitle": "Motorsport Empire main menu",
++	[Vector2i(960, 540), "large"], [Vector2i(150, 540), "large"],
+[tests] FAIL test_dev010m_brand::test_brand_once_unclipped_landscape
+        - menu pt_BR 150x540 large: rótulo dentro da janela
+        - créditos pt_BR 150x540 large: marca em uma linha — esperado: 1 (int), obtido: 2 (int)
+        - créditos pt_BR 150x540 large: largura do texto (220.0) cabe no rótulo (168.0)
+        - créditos pt_BR 150x540 large: rótulo dentro da janela
+        - menu en 960x540 large: marca uma vez no shell.header — esperado: 1 (int), obtido: 2 (int)
+        - menu en 960x540 large: marca uma vez na tela — esperado: 1 (int), obtido: 2 (int)
+        - menu en 150x540 large: marca uma vez no shell.header — esperado: 1 (int), obtido: 2 (int)
+        - menu en 150x540 large: marca uma vez na tela — esperado: 1 (int), obtido: 2 (int)
+        - menu en 150x540 large: rótulo dentro da janela
+        - créditos en 150x540 large: marca em uma linha — esperado: 1 (int), obtido: 2 (int)
+        - créditos en 150x540 large: largura do texto (220.0) cabe no rótulo (148.0)
+        - créditos en 150x540 large: rótulo dentro da janela
+        - menu en 960x540 normal: marca uma vez no shell.header — esperado: 1 (int), obtido: 2 (int)
+        - menu en 960x540 normal: marca uma vez na tela — esperado: 1 (int), obtido: 2 (int)
+        - menu en 1280x720 normal: marca uma vez no shell.header — esperado: 1 (int), obtido: 2 (int)
+        - menu en 1280x720 normal: marca uma vez na tela — esperado: 1 (int), obtido: 2 (int)
+        - menu en 1920x1080 normal: marca uma vez no shell.header — esperado: 1 (int), obtido: 2 (int)
+        - menu en 1920x1080 normal: marca uma vez na tela — esperado: 1 (int), obtido: 2 (int)
+[tests] FAIL test_dev010m_brand::test_runtime_switch_and_reopen
+        - menu en: marca exatamente uma vez — esperado: 1 (int), obtido: 2 (int)
+        - menu en: marca exatamente uma vez — esperado: 1 (int), obtido: 2 (int)
+[tests] RESUMO: 79 arquivos, 469 testes, 467 aprovados, 2 falhos, 10401 asserções, 0 erros fora de testes, 0 avisos

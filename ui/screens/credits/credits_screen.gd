@@ -1,6 +1,6 @@
 extends Control
 ## Créditos mínimos verificáveis (DEV-007 §2). Tudo o que aparece vem do
-## próprio projeto (nome de trabalho, declaração de conteúdo próprio) ou do
+## próprio projeto (nome Motorsport Empire, declaração de conteúdo próprio) ou do
 ## motor em execução (`Engine.get_version_info`, `get_license_text`,
 ## `get_copyright_info`): nenhum participante, patrocinador ou licença é
 ## inventado, e nada usa rede. "Voltar ao menu" emite `main_menu_requested`;

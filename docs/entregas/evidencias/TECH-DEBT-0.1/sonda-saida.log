@@ -1,0 +1,39 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[sonda] controle: snapshot criado: ok
+[sonda] S1 dia +1: INVALID_STATE { "reason": "setup_defaults_mismatch", "field": "state.day" }
+[sonda] S1 reputação +1: INVALID_STATE { "reason": "setup_defaults_mismatch", "field": "state.reputation" }
+[sonda] S1 categoria f2000: INVALID_STATE { "reason": "setup_defaults_mismatch", "field": "state.categoryId" }
+[sonda] S2 caixa -1: INVALID_STATE { "reason": "team_state_mismatch", "field": "state.finance.cashCents" }
+[sonda] S2 nível +1: INVALID_STATE { "reason": "team_state_mismatch", "field": "state.facilities[0].level" }
+[sonda] S2 contador +1: INVALID_STATE { "reason": "team_state_mismatch", "field": "state.nextEntitySequence" }
+[sonda] S2 lançamento novo: INVALID_STATE { "reason": "team_state_mismatch", "field": "state.finance.ledger" }
+[sonda] S3 catalogVersion 2.0.0: INVALID_STATE { "reason": "catalog_version_mismatch", "field": "state.catalogVersion" }
+[sonda] S4 v3 com rng no lugar: NOT_IMPLEMENTED { "reason": "unsupported_schema_version", "field": "snapshot.schemaVersion" }
+[sonda] S4 v3 com rng movido: INVALID_ARGUMENT { "reason": "invalid_rng_snapshot", "field": "snapshot.payload.rng.state" }
+[sonda] S4 slot (rng no lugar): state=incompatible reason=snapshot_unsupported_schema_version copias=["incompatible", "ok", "ok"]
+[sonda] S4 gravar por cima (rng no lugar): INVALID_STATE { "reason": "slot_incompatible" }
+[sonda] S4 bytes da cópia futura preservados (rng no lugar): true
+[sonda] S4 slot (rng movido): state=recoverable reason=snapshot_invalid_rng_snapshot copias=["corrupt", "ok", "ok"]
+[sonda] S4 gravar por cima (rng movido): ok
+[sonda] S4 bytes da cópia futura preservados (rng movido): false
+[sonda] S5 índice: ok
+[sonda] S5 controle: ok
+[sonda] S5 categoria f2000: INVALID_STATE { "reason": "unknown_reference", "field": "state.categoryId" }
+[sonda] S5 lançamento de salário: INVALID_STATE { "reason": "unknown_reference", "field": "state.finance.ledger" }
+[sonda] S6 PlainData StringName: ok
+[sonda] S6 codec StringName: INVALID_ARGUMENT { "reason": "unsupported_type" }
+[sonda] S6 PlainData chave int: ok
+[sonda] S6 codec chave int: INVALID_ARGUMENT { "reason": "non_string_key" }
+[sonda] S6 PlainData chave StringName: ok
+[sonda] S6 codec chave StringName: INVALID_ARGUMENT { "reason": "non_string_key" }
+[sonda] S7 modules: []
+[sonda] S7 simulation: 4 violações
+[sonda] S7 JavaClassWrapper no domínio: []
+[sonda] S7 ui->modules: ["res://ui/a.gd [ui] -> res://modules/eco/b.gd [modules]: dependência proibida"]
+[sonda] S8 registro duplicado: CONFLICT { "reason": "already_registered", "type": "x:a" }
+[sonda] S9 list_slots: mediana 1351.2 ms, restaurações por chamada 20.0
+[sonda] S9 load_slot: mediana 1176.3 ms, restaurações por chamada 16.0
+[sonda] S9 write_snapshot: mediana 1109.9 ms, restaurações por chamada 18.0
+[sonda] S9 known_career_ids: mediana 1050.4 ms, restaurações por chamada 15.0
+[sonda] S9 uma restauração: 52.14 ms, dos quais abrir catálogos 32.24 ms

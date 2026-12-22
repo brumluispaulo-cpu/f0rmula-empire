@@ -34,6 +34,6 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.886275, 0.909804, 0.941176, 1)
 theme_override_font_sizes/font_size = 32
-text = "Fórmula 1000 — DEV-001 / Fundação em desenvolvimento"
+text = "Motorsport Empire — DEV-001 / Fundação em desenvolvimento"
 horizontal_alignment = 1
 vertical_alignment = 1

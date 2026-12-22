@@ -1,0 +1,207 @@
+diff --git a/export_presets.cfg b/export_presets.cfg
+index 4317f2d..fc05e52 100644
+--- a/export_presets.cfg
++++ b/export_presets.cfg
+@@ -30,9 +30,9 @@ architectures/arm64-v8a=true
+ architectures/x86=false
+ architectures/x86_64=false
+ version/code=1
+-version/name="0.0.1-dev.1"
+-package/unique_name="dev.formula1000.bootstrap"
+-package/name="Fórmula 1000 DEV"
++version/name="0.1.0"
++package/unique_name="com.formulaempire.manager"
++package/name="Formula Empire Manager"
+ package/signed=true
+ screen/immersive_mode=true
+ screen/support_small=true
+@@ -75,9 +75,9 @@ architectures/arm64-v8a=true
+ architectures/x86=false
+ architectures/x86_64=false
+ version/code=1
+-version/name="0.0.1-dev.1"
+-package/unique_name="dev.formula1000.bootstrap"
+-package/name="Fórmula 1000 DEV"
++version/name="0.1.0"
++package/unique_name="com.formulaempire.manager"
++package/name="Formula Empire Manager"
+ package/signed=true
+ screen/immersive_mode=true
+ screen/support_small=true
+diff --git a/localization/en.gd b/localization/en.gd
+index 70ce413..282b1a3 100644
+--- a/localization/en.gd
++++ b/localization/en.gd
+@@ -5,7 +5,7 @@ extends RefCounted
+ ## the catalogs' own `nameEn` fields, not from here.
+ 
+ const APP := {
+-	"app.name": "Fórmula 1000",
++	"app.name": "Formula Empire Manager",
+ 	"app.not_saved": "This version does not save: progress stays in memory only and is lost when the app closes.",
+ 	"app.retry": "Try again",
+ 	"app.error": "Could not complete",
+@@ -39,7 +39,7 @@ const APP := {
+ 	"menu.quit_confirm": "Quit and lose the career",
+ 
+ 	"credits.title": "Credits",
+-	"credits.project": "Fórmula 1000 — working title of the project.",
++	"credits.project": "Formula Empire Manager",
+ 	"credits.content": "Data catalogs, texts and visual elements in this version were created for the project; there are no third-party fonts, images or sounds beyond those built into the engine.",
+ 	"credits.engine": "Made with Godot Engine %s.",
+ 	"credits.engine_license": "Godot Engine license",
+@@ -156,7 +156,7 @@ const APP := {
+ 	"reason.identity_failed": "Could not generate the identity of the new career. The previous career was kept.",
+ 	"reason.state_unreadable": "The career in memory could not be read. Nothing was changed.",
+ 
+-	"app.brand_note": "Fórmula 1000 is the working title; the commercial identity arrives in a later version.",
++	"app.brand_note": "Formula Empire Manager",
+ 	"fmt.thousands": ",",
+ 	"fmt.decimal": ".",
+ 	"fmt.currency": "US$ %s",
+@@ -273,7 +273,7 @@ const APP := {
+ 
+ const CREATION := {
+ 	"team_creation.title": "Create team",
+-	"team_creation.subtitle": "Fórmula 1000 — new career in Formula 3000",
++	"team_creation.subtitle": "Formula Empire Manager — new career in Formula 3000",
+ 	"team_creation.step.identity": "Identity",
+ 	"team_creation.step.identity_short": "Ident.",
+ 	"team_creation.step.investor": "Investor",
+diff --git a/localization/pt_br.gd b/localization/pt_br.gd
+index bab139a..2140ea0 100644
+--- a/localization/pt_br.gd
++++ b/localization/pt_br.gd
+@@ -7,7 +7,7 @@ extends RefCounted
+ ## Nunca contém texto do jogador, IDs, seed ou texto de licença.
+ 
+ const APP := {
+-	"app.name": "Fórmula 1000",
++	"app.name": "Formula Empire Manager",
+ 	"app.not_saved": "Esta versão não salva: o progresso fica só na memória e é perdido ao fechar o aplicativo.",
+ 	"app.retry": "Tentar novamente",
+ 	"app.error": "Não foi possível concluir",
+@@ -41,7 +41,7 @@ const APP := {
+ 	"menu.quit_confirm": "Sair e perder a carreira",
+ 
+ 	"credits.title": "Créditos",
+-	"credits.project": "Fórmula 1000 — nome de trabalho do projeto.",
++	"credits.project": "Formula Empire Manager",
+ 	"credits.content": "Catálogos de dados, textos e elementos visuais desta versão foram criados para o projeto; não há fontes, imagens ou sons de terceiros além dos embutidos no motor.",
+ 	"credits.engine": "Feito com Godot Engine %s.",
+ 	"credits.engine_license": "Licença do Godot Engine",
+@@ -158,7 +158,7 @@ const APP := {
+ 	"reason.identity_failed": "Não foi possível gerar a identidade da nova carreira. A carreira anterior foi mantida.",
+ 	"reason.state_unreadable": "A carreira em memória não pôde ser lida. Nada foi alterado.",
+ 
+-	"app.brand_note": "Fórmula 1000 é o nome de trabalho; a identidade comercial chega em uma versão posterior.",
++	"app.brand_note": "Formula Empire Manager",
+ 	"fmt.thousands": ".",
+ 	"fmt.decimal": ",",
+ 	"fmt.currency": "US$ %s",
+@@ -275,7 +275,7 @@ const APP := {
+ 
+ const CREATION := {
+ 	"team_creation.title": "Criar equipe",
+-	"team_creation.subtitle": "Fórmula 1000 — nova carreira na Fórmula 3000",
++	"team_creation.subtitle": "Formula Empire Manager — nova carreira na Fórmula 3000",
+ 	"team_creation.step.identity": "Identidade",
+ 	"team_creation.step.identity_short": "Ident.",
+ 	"team_creation.step.investor": "Investidor",
+diff --git a/project.godot b/project.godot
+index 88ecb0c..7f9262f 100644
+--- a/project.godot
++++ b/project.godot
+@@ -8,7 +8,7 @@ config_version=5
+ 
+ config/name="Fórmula 1000"
+ config/description="Fórmula 1000 — DEV-001 / Fundação em desenvolvimento"
+-config/version="0.0.1-dev.1"
++config/version="0.1.0"
+ run/main_scene="res://ui/composition/app_root.tscn"
+ config/features=PackedStringArray("4.7", "GL Compatibility")
+ 
+diff --git a/tests/integration/test_dev007_t02_menu.gd b/tests/integration/test_dev007_t02_menu.gd
+index 295f81f..c4027cb 100644
+--- a/tests/integration/test_dev007_t02_menu.gd
++++ b/tests/integration/test_dev007_t02_menu.gd
+@@ -112,7 +112,7 @@ func test_credits_real_and_back_preserves_session(t) -> void:
+ 	t.is_true(text_all.contains("Godot Engine %d.%d.%d" % [v["major"], v["minor"], v["patch"]]), "versão real do motor")
+ 	t.is_true(text_all.contains(Engine.get_license_text().get_slice("\n", 0)), "licença real do motor")
+ 	t.eq(c.third_party_count, Engine.get_copyright_info().size(), "todos os componentes de terceiros do motor")
+-	t.is_true(text_all.contains("nome de trabalho"), "nome de trabalho")
++	t.is_true(text_all.contains("Formula Empire Manager"), "Formula Empire Manager")
+ 	for invented in ["Patrocín", "Produtor", "Diretor", "http"]:
+ 		t.is_false(text_all.contains(invented), "nada inventado (%s)" % invented)
+ 	c.back_button.activated.emit()
+diff --git a/tools/android/android_common.sh b/tools/android/android_common.sh
+index f97ce23..cd66999 100755
+--- a/tools/android/android_common.sh
++++ b/tools/android/android_common.sh
+@@ -53,7 +53,7 @@ F1000_NDK_PACKAGE="ndk;${F1000_NDK}"
+ 
+ # ---------------------------------------------------------------- requisitos do projeto
+ F1000_PRESET_NAME="Android Debug (Gradle, API 29)"
+-F1000_PACKAGE="dev.formula1000.bootstrap"
++F1000_PACKAGE="com.formulaempire.manager"
+ F1000_MIN_SDK="29"
+ F1000_ABI="arm64-v8a"
+ F1000_MAX_APK_BYTES=250000000   # meta de 250 MB do APK de teste
+diff --git a/tools/android/tests/test_android_tools.sh b/tools/android/tests/test_android_tools.sh
+index 66d1941..741edb0 100755
+--- a/tools/android/tests/test_android_tools.sh
++++ b/tools/android/tests/test_android_tools.sh
+@@ -269,7 +269,7 @@ done <<'EOF'
+ gradle_build/min_sdk="29"|gradle_build/min_sdk="24"|gradle_build/min_sdk
+ gradle_build/use_gradle_build=true|gradle_build/use_gradle_build=false|gradle_build/use_gradle_build
+ architectures/x86_64=false|architectures/x86_64=true|architectures/x86_64
+-package/unique_name="dev.formula1000.bootstrap"|package/unique_name="com.example.outro"|package/unique_name
++package/unique_name="com.formulaempire.manager"|package/unique_name="com.example.outro"|package/unique_name
+ permissions/internet=false|permissions/internet=true|permissions/internet
+ EOF
+ mutate "$P" "$TMP/presets.cfg" 'name="Android Debug (Gradle, API 29)"' 'name="Android Release"'
+@@ -691,7 +691,7 @@ case "$*" in
+ 			garbage) echo "isto não é logcat"; exit 0 ;;
+ 		esac
+ 		echo "--------- beginning of main"
+-		echo "12-07 10:00:00.500   800   810 I ActivityManager: Start proc 4321:dev.formula1000.bootstrap/u0a90 for activity"
++		echo "12-07 10:00:00.500   800   810 I ActivityManager: Start proc 4321:com.formulaempire.manager/u0a90 for activity"
+ 		if [ "$m" = oldengine ]; then echo "$L  1111  1111 I godot   : Godot Engine v4.7.2.stable.official - https://godotengine.org"
+ 		else echo "$L  4321  4330 I godot   : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org"; fi
+ 		case "$m" in
+@@ -699,11 +699,11 @@ case "$*" in
+ 				echo "$L   999   999 E AndroidRuntime: Process: com.outro.app, PID: 999"
+ 				echo "$L   998   998 F libc    : Fatal signal 11 (SIGSEGV), code 1 in tid 998 (com.outro.jogo)"
+ 				echo "$L   800   900 E ActivityManager: ANR in com.outro.app" ;;
+-			crash|dies) echo "$L  4321  4321 F libc    : Fatal signal 11 (SIGSEGV), code 1 in tid 4321 (dev.formula1000.bootstrap)"
+-				echo "$L   800   900 I ActivityManager: Process dev.formula1000.bootstrap (pid 4321) has died: fg TOP" ;;
+-			anr) echo "$L   800   900 E ActivityManager: ANR in dev.formula1000.bootstrap (dev.formula1000.bootstrap/com.godot.game.GodotApp)" ;;
++			crash|dies) echo "$L  4321  4321 F libc    : Fatal signal 11 (SIGSEGV), code 1 in tid 4321 (com.formulaempire.manager)"
++				echo "$L   800   900 I ActivityManager: Process com.formulaempire.manager (pid 4321) has died: fg TOP" ;;
++			anr) echo "$L   800   900 E ActivityManager: ANR in com.formulaempire.manager (com.formulaempire.manager/com.godot.game.GodotApp)" ;;
+ 			javacrash) echo "$L  4321  4321 E AndroidRuntime: FATAL EXCEPTION: main"
+-				echo "$L  4321  4321 E AndroidRuntime: Process: dev.formula1000.bootstrap, PID: 4321" ;;
++				echo "$L  4321  4321 E AndroidRuntime: Process: com.formulaempire.manager, PID: 4321" ;;
+ 		esac ;;
+ 	"exec-out screencap -p") printf 'PNG' ;;
+ 	"uninstall "*) echo Success ;;
+@@ -830,8 +830,8 @@ check "logcat-app sem outros apps" hasnt "$DEVOUT/evidencia/logcat-app.txt" "com
+ check "logcat-app com o motor" has "$DEVOUT/evidencia/logcat-app.txt" "Godot Engine v4.7.2"
+ check "global nunca apagado" hasnt "$FAKE/calls.log" "logcat -c"
+ check "janela por horário do aparelho" has "$FAKE/calls.log" "-T 1765101601.000"
+-check "app encerrado antes de abrir" has "$FAKE/calls.log" "am force-stop dev.formula1000.bootstrap"
+-check "desinstalado" has "$FAKE/calls.log" "uninstall dev.formula1000.bootstrap"
++check "app encerrado antes de abrir" has "$FAKE/calls.log" "am force-stop com.formulaempire.manager"
++check "desinstalado" has "$FAKE/calls.log" "uninstall com.formulaempire.manager"
+ check "evidência sem serial" test -z "$(grep -rl SER1 "$DEVOUT/evidencia")"
+ check "serial só em privado/" has "$DEVOUT/privado/serial.txt" "SER1"
+ 
+@@ -879,7 +879,7 @@ if [ "${F1000_ANDROID_INTEGRATION:-0}" = 1 ]; then
+ 	begin "integração: APK mínimo com permissão INTERNET, retrato e minSdk 24 (aapt2 link)"
+ 	mkdir -p "$TMP/mini"
+ 	cat >"$TMP/mini/AndroidManifest.xml" <<'EOF2'
+-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.formula1000.bootstrap">
++<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.formulaempire.manager">
+   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>
+   <uses-permission android:name="android.permission.INTERNET"/>
+   <application android:label="t"><activity android:name=".A" android:exported="true" android:screenOrientation="portrait"/></application>

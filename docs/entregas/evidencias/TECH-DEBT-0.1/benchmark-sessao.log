@@ -1,0 +1,23 @@
+[bench] Godot 4.7.2-stable (official) | Linux | Intel(R) Xeon(R) Processor @ 2.80GHz | 4 núcleos | repetições 10, aquecimento 10
+[bench] carreira_real — estado mínimo real do DEV-005 (catálogo DEV-004) — 584 bytes (var_to_bytes), 2 registros
+[bench]   execute          mediana      415 us | p95      595 us | máx      595 us | n=10
+[bench]   query            mediana      105 us | p95      143 us | máx      143 us | n=10
+[bench]   capture_snapshot mediana      323 us | p95      842 us | máx      842 us | n=10
+[bench]   restore          mediana    72459 us | p95    86968 us | máx    86968 us | n=10
+[bench] sintetico_42x3_1x20 — SINTÉTICO 42 equipes x 3 vagas, 1 temporadas x 20 corridas de histórico — 94508 bytes (var_to_bytes), 1093 registros
+[bench]   execute          mediana    30420 us | p95    36295 us | máx    36295 us | n=10
+[bench]   query            mediana     1355 us | p95     1814 us | máx     1814 us | n=10
+[bench]   capture_snapshot mediana     1216 us | p95     1295 us | máx     1295 us | n=10
+[bench]   restore          mediana    23508 us | p95    27999 us | máx    27999 us | n=10
+[bench] sintetico_42x3_10x20 — SINTÉTICO 42 equipes x 3 vagas, 10 temporadas x 20 corridas de histórico — 702332 bytes (var_to_bytes), 9031 registros
+[bench]   execute          mediana   201737 us | p95   202826 us | máx   202826 us | n=10
+[bench]   query            mediana    16334 us | p95    19038 us | máx    19038 us | n=10
+[bench]   capture_snapshot mediana    19278 us | p95    21622 us | máx    21622 us | n=10
+[bench]   restore          mediana   172440 us | p95   206100 us | máx   206100 us | n=10
+[bench] sintetico_42x3_30x20 — SINTÉTICO 42 equipes x 3 vagas, 30 temporadas x 20 corridas de histórico — 2053052 bytes (var_to_bytes), 26671 registros
+[bench]   execute          mediana   722643 us | p95   751165 us | máx   751165 us | n=10
+[bench]   query            mediana    48229 us | p95    63446 us | máx    63446 us | n=10
+[bench]   capture_snapshot mediana    46420 us | p95    48616 us | máx    48616 us | n=10
+[bench]   restore          mediana   308597 us | p95   397854 us | máx   397854 us | n=10
+[bench] memória estática: antes 26.3 MiB, depois 26.3 MiB (monitor MEMORY_STATIC; 0 = indisponível)
+[bench] RESULTADO: CONCLUÍDO

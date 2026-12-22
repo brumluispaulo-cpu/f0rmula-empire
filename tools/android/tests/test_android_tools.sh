@@ -266,10 +266,10 @@ while IFS='|' read -r old new item; do
 	check "preset ($item): saída 1" eq "$RC" 1
 	check "preset ($item): relatado" has "$TMP/o" "FALTA    config $item"
 done <<'EOF'
-gradle_build/min_sdk="29"|gradle_build/min_sdk="24"|gradle_build/min_sdk
+gradle_build/min_sdk="33"|gradle_build/min_sdk="24"|gradle_build/min_sdk
 gradle_build/use_gradle_build=true|gradle_build/use_gradle_build=false|gradle_build/use_gradle_build
 architectures/x86_64=false|architectures/x86_64=true|architectures/x86_64
-package/unique_name="dev.formula1000.bootstrap"|package/unique_name="com.example.outro"|package/unique_name
+package/unique_name="com.motorsportempire.manager"|package/unique_name="com.example.outro"|package/unique_name
 permissions/internet=false|permissions/internet=true|permissions/internet
 EOF
 mutate "$P" "$TMP/presets.cfg" 'name="Android Debug (Gradle, API 29)"' 'name="Android Release"'
@@ -512,7 +512,7 @@ T_SDK="$TMP/nao/sdk" run "$TMP/o" "$RB" --no-network-check --out "$OUTS/semsdk"
 failcase 3 semsdk
 check "mensagem" has "$TMP/o" "ambiente incompleto"
 check "Godot não exportou" hasnt "$FAKE/calls.log" "--export-debug"
-mutate "$REPO/export_presets.cfg" "$TMP/presets.cfg" 'gradle_build/min_sdk="29"' 'gradle_build/min_sdk="24"'
+mutate "$REPO/export_presets.cfg" "$TMP/presets.cfg" 'gradle_build/min_sdk="33"' 'gradle_build/min_sdk="24"'
 T_PRESETS="$TMP/presets.cfg" run "$TMP/o" "$RB" --no-network-check --out "$OUTS/preset"
 failcase 3 preset
 check "min_sdk relatado" has "$TMP/o" "FALTA    config gradle_build/min_sdk"
@@ -653,9 +653,9 @@ L="12-07 10:00:01.000"
 case "$*" in
 	"shell getprop "*) [ "$m" = noshell ] && { echo "error: device offline" >&2; exit 1; }
 		case "$*" in
-			*ro.build.version.sdk) [ "$m" = api28 ] && echo 28 || echo 29 ;;
+			*ro.build.version.sdk) [ "$m" = api28 ] && echo 28 || echo 33 ;;
 			*ro.product.cpu.abilist) [ "$m" = noarm ] && echo x86_64,x86 || echo arm64-v8a,armeabi-v7a,armeabi ;;
-			*ro.build.version.release) echo 10 ;;
+			*ro.build.version.release) echo 13 ;;
 			*) echo "simulado" ;;
 		esac ;;
 	"install -r "*) case "$m" in
@@ -691,7 +691,7 @@ case "$*" in
 			garbage) echo "isto não é logcat"; exit 0 ;;
 		esac
 		echo "--------- beginning of main"
-		echo "12-07 10:00:00.500   800   810 I ActivityManager: Start proc 4321:dev.formula1000.bootstrap/u0a90 for activity"
+		echo "12-07 10:00:00.500   800   810 I ActivityManager: Start proc 4321:com.motorsportempire.manager/u0a90 for activity"
 		if [ "$m" = oldengine ]; then echo "$L  1111  1111 I godot   : Godot Engine v4.7.2.stable.official - https://godotengine.org"
 		else echo "$L  4321  4330 I godot   : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org"; fi
 		case "$m" in
@@ -699,11 +699,11 @@ case "$*" in
 				echo "$L   999   999 E AndroidRuntime: Process: com.outro.app, PID: 999"
 				echo "$L   998   998 F libc    : Fatal signal 11 (SIGSEGV), code 1 in tid 998 (com.outro.jogo)"
 				echo "$L   800   900 E ActivityManager: ANR in com.outro.app" ;;
-			crash|dies) echo "$L  4321  4321 F libc    : Fatal signal 11 (SIGSEGV), code 1 in tid 4321 (dev.formula1000.bootstrap)"
-				echo "$L   800   900 I ActivityManager: Process dev.formula1000.bootstrap (pid 4321) has died: fg TOP" ;;
-			anr) echo "$L   800   900 E ActivityManager: ANR in dev.formula1000.bootstrap (dev.formula1000.bootstrap/com.godot.game.GodotApp)" ;;
+			crash|dies) echo "$L  4321  4321 F libc    : Fatal signal 11 (SIGSEGV), code 1 in tid 4321 (com.motorsportempire.manager)"
+				echo "$L   800   900 I ActivityManager: Process com.motorsportempire.manager (pid 4321) has died: fg TOP" ;;
+			anr) echo "$L   800   900 E ActivityManager: ANR in com.motorsportempire.manager (com.motorsportempire.manager/com.godot.game.GodotApp)" ;;
 			javacrash) echo "$L  4321  4321 E AndroidRuntime: FATAL EXCEPTION: main"
-				echo "$L  4321  4321 E AndroidRuntime: Process: dev.formula1000.bootstrap, PID: 4321" ;;
+				echo "$L  4321  4321 E AndroidRuntime: Process: com.motorsportempire.manager, PID: 4321" ;;
 		esac ;;
 	"exec-out screencap -p") printf 'PNG' ;;
 	"uninstall "*) echo Success ;;
@@ -830,21 +830,21 @@ check "logcat-app sem outros apps" hasnt "$DEVOUT/evidencia/logcat-app.txt" "com
 check "logcat-app com o motor" has "$DEVOUT/evidencia/logcat-app.txt" "Godot Engine v4.7.2"
 check "global nunca apagado" hasnt "$FAKE/calls.log" "logcat -c"
 check "janela por horário do aparelho" has "$FAKE/calls.log" "-T 1765101601.000"
-check "app encerrado antes de abrir" has "$FAKE/calls.log" "am force-stop dev.formula1000.bootstrap"
-check "desinstalado" has "$FAKE/calls.log" "uninstall dev.formula1000.bootstrap"
+check "app encerrado antes de abrir" has "$FAKE/calls.log" "am force-stop com.motorsportempire.manager"
+check "desinstalado" has "$FAKE/calls.log" "uninstall com.motorsportempire.manager"
 check "evidência sem serial" test -z "$(grep -rl SER1 "$DEVOUT/evidencia")"
 check "serial só em privado/" has "$DEVOUT/privado/serial.txt" "SER1"
 
-begin "device: abertura simulada bem-sucedida em Android 10, processo anterior encerrado (C03)"
+begin "device: abertura simulada bem-sucedida em Android 13, processo anterior encerrado (C03)"
 devrun prerun
 check "saída 0" eq "$RC" 0
-check "Android 10 identificado" has "$TMP/o" "Android 10: mínimo aprovado"
+check "Android 13 identificado" has "$TMP/o" "Android 13: mínimo aprovado"
 check "processo anterior encerrado" has "$TMP/o" "antigo 1111 encerrado"
 check "processo novo" has "$TMP/o" "novo processo (pid 4321)"
 check "estabilidade" has "$TMP/o" "OK       estabilidade"
 check "motor do processo novo" has "$TMP/o" "iniciado pelo processo 4321"
 check "SHA do APK instalado" has "$TMP/o" "OK       apk instalado"
-check "registro do aparelho" has "$DEVOUT/evidencia/aparelho.txt" "api=29"
+check "registro do aparelho" has "$DEVOUT/evidencia/aparelho.txt" "api=33"
 check "aparelho anonimizado" has "$DEVOUT/evidencia/aparelho.txt" "aparelho=aparelho-"
 check "resultado registrado" has "$DEVOUT/evidencia/resultado.txt" "resultado=ABERTURA OK"
 check "identidade comprovada" has "$DEVOUT/evidencia/resultado.txt" "identidade_apk_instalado=comprovada"
@@ -879,7 +879,7 @@ if [ "${F1000_ANDROID_INTEGRATION:-0}" = 1 ]; then
 	begin "integração: APK mínimo com permissão INTERNET, retrato e minSdk 24 (aapt2 link)"
 	mkdir -p "$TMP/mini"
 	cat >"$TMP/mini/AndroidManifest.xml" <<'EOF2'
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.formula1000.bootstrap">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.motorsportempire.manager">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <application android:label="t"><activity android:name=".A" android:exported="true" android:screenOrientation="portrait"/></application>

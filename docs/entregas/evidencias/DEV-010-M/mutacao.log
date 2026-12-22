@@ -1,0 +1,13 @@
+# Mutação dirigida (revertida): en credits.project = texto antigo e preset 0 package/name = "Fórmula 1000 DEV"
+[tests] FAIL test_dev010m_brand::test_brand_keys_in_both_languages
+        - en: credits.project — esperado: "Motorsport Empire" (String), obtido: "Fórmula 1000 — working title of the project." (String)
+        - en: nenhum texto com nome anterior — esperado: [] (Array), obtido: ["credits.project (Fórmula 1000)", "credits.project (working title)"] (Array)
+[tests] FAIL test_dev010m_brand::test_presets_and_project_identity
+        - preset.0.options: rótulo Motorsport Empire — esperado: "Motorsport Empire" (String), obtido: "Fórmula 1000 DEV" (String)
+[tests] FAIL test_dev010m_brand::test_runtime_switch_and_reopen
+        - créditos en: marca visível
+        - créditos en: sem nome anterior — esperado: [] (Array), obtido: ["Fórmula 1000 — working title of the project.", "Fórmula 1000 — working title of the project."] (Array)
+        - créditos en: marca visível
+        - créditos en: sem nome anterior — esperado: [] (Array), obtido: ["Fórmula 1000 — working title of the project.", "Fórmula 1000 — working title of the project."] (Array)
+[tests] RESUMO: 79 arquivos, 468 testes, 465 aprovados, 3 falhos, 10190 asserções, 0 erros fora de testes, 0 avisos
+# arquivos restaurados; run_tests.sh posterior: ver run-tests-resumo.log

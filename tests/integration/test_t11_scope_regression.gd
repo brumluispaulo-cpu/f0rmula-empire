@@ -4,7 +4,7 @@ extends RefCounted
 ## código de negócio.
 
 const BOOT_SCENE := "res://ui/boot/boot.tscn"
-const EXPECTED_STATUS := "Fórmula 1000 — DEV-001 / Fundação em desenvolvimento"
+const EXPECTED_STATUS := "Motorsport Empire — DEV-001 / Fundação em desenvolvimento"
 
 
 func test_boot_scene_unchanged(t) -> void:
@@ -37,7 +37,7 @@ func test_android_presets_preserved(t) -> void:
 	t.eq(cfg.load("res://export_presets.cfg"), OK, "presets carregam")
 	t.eq(cfg.get_value("preset.0", "name"), "Android Debug (Gradle, API 29)", "preset de referência")
 	t.eq(cfg.get_value("preset.0.options", "gradle_build/use_gradle_build"), true, "Gradle ativo")
-	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "29", "min SDK 29 (P01 preservada)")
+	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "33", "min SDK 33 (D04-R, decisão de 20/12/2026)")
 	t.eq(cfg.get_value("preset.1", "name"), "Android Debug (template, teste rapido)", "preset interno")
 	for section in ["preset.0.options", "preset.1.options"]:
 		t.eq(cfg.get_value(section, "architectures/arm64-v8a"), true, "%s arm64" % section)
@@ -89,12 +89,20 @@ const DEV004_ALLOWED: Dictionary = {
 		"res://persistence/saves/local_slot_store.gd",
 		"res://persistence/saves/plain_codec.gd",
 		"res://persistence/saves/save_file_format.gd",
+		# DEV-009: arquivo de preferências do aplicativo.
+		"res://persistence/preferences/preferences_store.gd",
+	],
+	# DEV-009 §3: tabelas de texto PT-BR/EN (só dados, sem lógica).
+	"res://localization": [
+		"res://localization/README.md",
+		"res://localization/en.gd",
+		"res://localization/pt_br.gd",
 	],
 }
 
 
 func test_future_layers_have_no_business_code(t) -> void:
-	for d in ["res://modules", "res://localization", "res://assets"]:
+	for d in ["res://modules", "res://assets"]:
 		var files := _all_files(d)
 		t.eq(files, [d.path_join("README.md")] as Array[String], "%s contém apenas README" % d)
 	for d: String in DEV004_ALLOWED:
