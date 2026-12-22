@@ -1,0 +1,4 @@
+./RESULTADO.txt: OK
+./build-info.txt: OK
+./formula1000-dev-debug-gradle.apk: OK
+./formula1000-dev-debug-gradle.apk.sha256: OK

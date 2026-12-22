@@ -1,6 +1,9 @@
 # Motorsport Empire — Game Design Document (GDD) mestre
 
-> [NOME-001](NOME-001.md) · 22/12/2026. **Motorsport Empire** é o jogo e **Fórmula Empire** é a modalidade. Empire Bronze, Empire Silver e Empire Gold correspondem às categorias de entrada, intermediária e elite. As decisões 030.01–02 e o histórico de revisões preservam os termos da época. Os códigos das rodadas permanecem inalterados.
+> [NOME-001](NOME-001.md) · 22/12/2026. O corpo deste documento preserva a redação histórica integral, inclusive as decisões numeradas e os códigos de rodada. Como nome do projeto, “Fórmula 1000” corresponde a **Motorsport Empire**. A modalidade é **Fórmula Empire** em português e **Formula Empire** em inglês.
+>
+> Na hierarquia esportiva, Fórmula 3000 (F3000) corresponde a **Empire Bronze** (entrada, 16 equipes), Fórmula 2000 (F2000) a **Empire Silver** (intermediária, 14 equipes) e Fórmula 1000 (F1000) a **Empire Gold** (elite, 12 equipes). Para uso vigente, consultar o [GDD consolidado](GDD-CONSOLIDADO.md).
+
 **Versão 1.2.0 | 06/12/2026 | Fase: design e planejamento aprovados / preparação técnica**
 
 ## 0. Governança do projeto
@@ -13,20 +16,20 @@
 Manager de automobilismo combinado com simulador estratégico de corridas. O jogador gerencia a equipe, não pilota diretamente. Ênfase em decisões, engenharia, dados, comparação e consequências. Desenvolvimento visualizado com carros e peças 3D low-poly; corrida em mapa 2D da pista com pontos coloridos para os carros. Interface estilizada de videogame, leve e analítica, tema escuro; plataforma inicial Android, paisagem prioritária (F1000-027).
 
 ## F1000-002 — Universo esportivo [DEFINIDO/PENDENTE]
-- Categorias: Empire Gold, Empire Silver, Empire Bronze. Hierarquia APROVADA: Empire Bronze (entrada) -> Empire Silver (intermediária) -> Empire Gold (elite).
+- Categorias: Fórmula 1000, Fórmula 2000, Fórmula 3000. Hierarquia APROVADA: Fórmula 3000 (entrada) -> Fórmula 2000 (intermediária) -> Fórmula 1000 (elite).
 - Equipes e pilotos fictícios inspirados nos reais, com nomes e identidades suficientemente distintos. O criador delegou a criação dos nomes. Não há nomes definitivos aprovados. Não tratar pequenas alterações de nomes como garantia jurídica; marcas, símbolos, pinturas, circuitos e demais identidades requerem avaliação de originalidade/licenças. Não há liberação jurídica.
 - Calendário semelhante ao da Fórmula 1; regras inspiradas nela, sem obrigação de reproduzir cada edição.
-- Quantidade aprovada: Empire Gold = 12 equipes; Empire Silver = 14; Empire Bronze = 16; total 42. Projeção, assumindo dois titulares e um reserva em todas as equipes: 84 carros e 126 pilotos contratados (não inclui promessas e desempregados).
+- Quantidade aprovada: F1000 = 12 equipes; F2000 = 14; F3000 = 16; total 42. Projeção, assumindo dois titulares e um reserva em todas as equipes: 84 carros e 126 pilotos contratados (não inclui promessas e desempregados).
 - F1000-013 define pontuação, 24 corridas por categoria, condições de acesso, teto de gastos, ciclos regulamentares e liberação automática de componentes. Circuitos, calendário, premiações, limites numéricos e detalhes de implementação conceitual continuam abertos.
 
 ### Acesso esportivo entre categorias [DEFINIDO]
 - Ao final de cada temporada: campeão de construtores recebe 25 pontos de acesso; segundo lugar recebe 15; terceiro recebe 5; demais recebem zero (inferência direta da tabela fornecida).
 - Pontos de acesso independentes dos pontos das corridas e acumulados entre temporadas. Somente após atingir 50 pontos a equipe pode subir para a próxima categoria.
-- Hierarquia aprovada: Empire Bronze -> Empire Silver -> Empire Gold. Mínimo de duas temporadas por categoria, se campeã em ambas.
+- Hierarquia aprovada: Fórmula 3000 -> Fórmula 2000 -> Fórmula 1000. Mínimo de duas temporadas por categoria, se campeã em ambas.
 - Promoção opcional: o jogador decide quando subir após atingir o requisito de 50 pontos. Ao subir, a pontuação da nova categoria começa em zero, inclusive sem transferência de excedentes. A equipe encerra sua participação na categoria anterior; não mantém equipe secundária nessa categoria.
 - Rebaixamento por problemas financeiros ou esportivos; critérios objetivos ainda a definir.
 - Equipes adversárias controladas pela IA seguem as mesmas regras de promoção.
-- A carreira começa obrigatoriamente na Empire Bronze, com temporadas ilimitadas. Regulamentos técnicos e esportivos mudam periodicamente.
+- A carreira começa obrigatoriamente na Fórmula 3000, com temporadas ilimitadas. Regulamentos técnicos e esportivos mudam periodicamente.
 - F1000-013 complementa as regras de acesso: promoção opcional com pontos, vaga (inclusive aberta por rebaixamento), capacidade financeira e infraestrutura mínima; prioridade pela maior pontuação acumulada; último colocado pode descer; rebaixamento financeiro com prazo de recuperação e requisitos mínimos; pontos zerados ao descer. A proposta anterior de depender exclusivamente de uma vaga já aberta foi superada.
 
 ## F1000-003 — Calendário e progressão [DEFINIDO]
@@ -87,7 +90,7 @@ Atributos comuns aprovados em F1000-018A.1: confiabilidade, durabilidade, peso, 
 ## F1000-006 — Pesquisa, engenharia e fabricação [DEFINIDO/PENDENTE]
 - Pesquisa própria só com centro de pesquisa habilitado para a peça.
 - Sem centro, adquirir peças no mercado de fabricantes, inferiores às de referência do desenvolvimento próprio (critérios e limites a definir).
-- Testes limitados (F1000-018E): supercomputador 50/60/70 e túnel de vento 10/15/20 por temporada (Empire Bronze/Empire Silver/Empire Gold), cinco testes de pista na pré-temporada em cada categoria; externos compartilham quota interna. Capacidade própria, custo, duração e efeitos pendentes.
+- Testes limitados (F1000-018E): supercomputador 50/60/70 e túnel de vento 10/15/20 por temporada (F3000/F2000/F1000), cinco testes de pista na pré-temporada em cada categoria; externos compartilham quota interna. Capacidade própria, custo, duração e efeitos pendentes.
 - Atributos da peça dependem dos atributos relevantes dos engenheiros e da qualidade dos materiais; F1000-018F exclui efeito direto do nível da fábrica e do centro de pesquisa sobre qualidade/prazo, mantendo seus efeitos de capacidade.
 - Projetos levam tempo e destinam-se à temporada vigente ou seguinte.
 - PROPOSTA: pesquisa -> definição do objetivo técnico -> projeto -> simulação/testes -> revisão -> liberação -> fabricação -> controle de qualidade -> estoque -> instalação -> avaliação em pista. Não é fluxo aprovado.
@@ -125,7 +128,7 @@ ABERTO: navegação, hierarquia, filtros, acessibilidade, resoluções, idiomas,
 
 ## F1000-012 — Modo carreira [APROVADO]
 Decisões expressas do criador:
-- 012.01: criar uma equipe do zero; entrada obrigatória na Empire Bronze.
+- 012.01: criar uma equipe do zero; entrada obrigatória na Fórmula 3000.
 - 012.02: jogador é proprietário e diretor.
 - 012.03: escolher diferentes investidores iniciais.
 - 012.04: infraestrutura inicial variável conforme investimento inicial.
@@ -174,7 +177,7 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 - Observações adicionais do criador: nenhuma.
 ### Interpretações e propostas não aprovadas
 - Contabilizar o ponto de volta mais rápida também para o campeonato de construtores. Com essa hipótese e sem pontos adicionais, máximos de 624 pontos por piloto e 1.056 por equipe em 24 corridas; 102 pontos distribuídos por corrida.
-- Manter quantitativos aprovados (Empire Bronze: 16; Empire Silver: 14; Empire Gold: 12) mediante trocas de vagas. Avaliar as promoções/rebaixamentos na transição de temporada; não está definida a quantidade máxima de trocas nem o tratamento de várias promoções simultâneas.
+- Manter quantitativos aprovados (F3000: 16; F2000: 14; F1000: 12) mediante trocas de vagas. Avaliar as promoções/rebaixamentos na transição de temporada; não está definida a quantidade máxima de trocas nem o tratamento de várias promoções simultâneas.
 - Primeiro ciclo: temporadas 1–5 com o regulamento inicial; anúncio na temporada 5 e novo regulamento na temporada 6; próximo anúncio na 10 e mudança na 11. Marco inicial confirmado em 031A.24.
 - Validar automaticamente projetos, instalações e despesas sujeitas ao teto antes de executar operações incompatíveis. Componente legal fabricado fica imediatamente liberado. Não confundir liberação automática com permissão de usar peças incompatíveis. Não há sistema de trapaça regulamentar planejado. Alcance da proibição sobre incidentes, erros de pilotos, limites de pista e penalidades esportivas deverá ser confirmado em F1000-024.
 ### Pendências de implementação conceitual
@@ -239,7 +242,7 @@ Investidores e patrocinadores oferecem investimentos maiores de acordo com a pos
 - 015.16: empréstimo padronizado para todas as equipes.
 - 015.17: concessão de empréstimos baseada somente em reputação e capacidade financeira, sem ativos como garantia.
 - 015.18: teto orçamentário incide sobre desenvolvimento, fabricação, engenharia e operação esportiva.
-- 015.19: tetos anuais de referência: Empire Bronze = $25.000.000; Empire Silver = $75.000.000; Empire Gold = $200.000.000. Substituem exemplos anteriores.
+- 015.19: tetos anuais de referência: F3000 = $25.000.000; F2000 = $75.000.000; F1000 = $200.000.000. Substituem exemplos anteriores.
 - 015.20: todo saldo financeiro não utilizado permanece para a temporada seguinte.
 - 015.21: preços, salários e tetos podem variar ao longo das temporadas (inflação).
 - 015.22: logística tem custo fixo por corrida, diferente por categoria; não depende de rota ou distância.
@@ -330,7 +333,7 @@ A observação original F1000-015 dizia todos os contratos; a decisão posterior
 - 017.21: academia permite acompanhar e financiar jovens.
 - 017.22: quantidade de jovens financiados limitada pelo nível do centro de treinamento.
 - 017.23: jovens promessas de 16 a 23 anos.
-- 017.24: categorias juvenis simplificadas simuladas abaixo da Empire Bronze.
+- 017.24: categorias juvenis simplificadas simuladas abaixo da F3000.
 - 017.25: prioridade contratual de contratação de pilotos financiados.
 - 017.26: compensação financeira pela transferência de pilotos financiados.
 - 017.27: jogador escolhe atributos prioritários do treinamento.
@@ -566,7 +569,7 @@ As observações finais do criador substituem as listas de cinco atributos do ch
 
 ## F1000-018E — Tecnologias e limites regulamentares por categoria [APROVADO]
 ### Configurações iniciais oficiais
-| Parâmetro | Empire Bronze | Empire Silver | Empire Gold |
+| Parâmetro | F3000 | F2000 | F1000 |
 | --- | --- | --- | --- |
 | Motor | 4 cilindros aspirado 2.0 L | V6 turbo 2.5 L | V8 turbo 2.4 L |
 | Potência de referência (cv) | 450 | 700 | 1000 |
@@ -574,9 +577,9 @@ As observações finais do criador substituem as listas de cinco atributos do ch
 | ERS | Ausente | Básico | Avançado |
 | Potência elétrica de referência (kW) | Não aplicável | 75 | 150 |
 | Teto anual de referência ($) | 25.000.000 | 75.000.000 | 200.000.000 |
-Potência de referência não equivale ao teto regulamentar. F1000-018F definiu máximos de combustão 500/800/1150 cv, elétricos 100/200 kW (Empire Silver/Empire Gold) e baterias 5/10 kWh.
+Potência de referência não equivale ao teto regulamentar. F1000-018F definiu máximos de combustão 500/800/1150 cv, elétricos 100/200 kW (F2000/F1000) e baterias 5/10 kWh.
 ### Quotas aprovadas de unidades por temporada
-| Componente | Empire Bronze | Empire Silver | Empire Gold |
+| Componente | F3000 | F2000 | F1000 |
 | --- | --- | --- | --- |
 | Motor | 5 | 5 | 4 |
 | Turbo | Não aplicável | 5 | 4 |
@@ -585,29 +588,29 @@ Potência de referência não equivale ao teto regulamentar. F1000-018F definiu 
 | Escapamento | 8 | 8 | 8 |
 | Chassi | 4 | 4 | 4 |
 | Demais componentes | Sem limite | Sem limite | Sem limite |
-A tabela original aprovada incluía seis turbos para Empire Bronze, mas o motor aspirado escolhido em 018E.01 torna esse item inaplicável; ajuste de coerência registrado explicitamente. Não utilizar essa quota para outro componente.
+A tabela original aprovada incluía seis turbos para F3000, mas o motor aspirado escolhido em 018E.01 torna esse item inaplicável; ajuste de coerência registrado explicitamente. Não utilizar essa quota para outro componente.
 ### Limites oficiais de testes (observação final do criador)
-| Recurso | Empire Bronze | Empire Silver | Empire Gold |
+| Recurso | F3000 | F2000 | F1000 |
 | --- | --- | --- | --- |
 | Supercomputador | 50 | 60 | 70 |
 | Túnel de vento | 10 | 15 | 20 |
 | Teste de pista na pré-temporada | 5 | 5 | 5 |
 Os limites de supercomputador e túnel de vento são por temporada conforme a rodada; os cinco testes de pista são restritos à pré-temporada. Interpretar inicialmente como quotas de equipe, a confirmar escopo, duração e contabilização de testes de pista (um ou dois carros por teste). Não confundir com sessões oficiais de treino livre, nem criar testes adicionais automaticamente. Testes externos consomem a mesma quota que os internos.
 ### Decisões expressas
-- 018E.01: Empire Bronze, quatro cilindros aspirado 2.0 L.
-- 018E.02: Empire Silver, V6 turbo 2.5 L.
-- 018E.03: Empire Gold, V8 turbo 2.4 L, reforçado pela observação final.
+- 018E.01: F3000, quatro cilindros aspirado 2.0 L.
+- 018E.02: F2000, V6 turbo 2.5 L.
+- 018E.03: F1000, V8 turbo 2.4 L, reforçado pela observação final.
 - 018E.04: potências de referência 450/700/1000 cv.
 - 018E.05: limite máximo regulamentar de potência por categoria; números pendentes.
 - 018E.06: 6/7/8 marchas.
-- 018E.07: Empire Bronze sem ERS, Empire Silver básico, Empire Gold avançado.
+- 018E.07: F3000 sem ERS, F2000 básico, F1000 avançado.
 - 018E.08: em carros sem ERS, modo ultrapassagem concede potência temporária adicional do motor com aumento de consumo e desgaste; manter elegibilidade previamente definida.
 - 018E.09: potências elétricas de referência 75/150 kW.
-- 018E.10: limite de capacidade da bateria diferente por categoria; F1000-018F aprovou 5 kWh na Empire Silver e 10 kWh na Empire Gold.
+- 018E.10: limite de capacidade da bateria diferente por categoria; F1000-018F aprovou 5 kWh na F2000 e 10 kWh na F1000.
 - 018E.11: mesmos cinco componentes aerodinâmicos, com possibilidades tecnológicas distintas por categoria.
 - 018E.12: não implementar aerodinâmica ativa.
 - 018E.13: escala qualitativa 0–100 igual em todas as categorias, sem teto artificial distinto; limites físicos regulamentares permanecem.
-- 018E.14: aprovar tabela de unidades apresentada, com ajuste de turbo Empire Bronze descrito acima.
+- 018E.14: aprovar tabela de unidades apresentada, com ajuste de turbo F3000 descrito acima.
 - 018E.15: contabilizar unidade na primeira utilização em sessão oficial.
 - 018E.16: reparação não consome nova quota de unidade.
 - 018E.17: esgotada quota, permitir unidade emergencial mediante penalidade esportiva. Exceção regulamentada à proibição geral de infrações de 013.18; não autoriza outras infrações nem dispensa demais requisitos. Penalidade definida em F1000-018F: largada do final do grid, uma por corrida; aplicação e registro detalhados pendentes.
@@ -671,9 +674,9 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - 018F.23: evolução de engenheiros direcionada aos atributos relacionados às atividades executadas.
 - 018F.24: promoção reduz atributos técnicos em 20% relativos ao valor original (multiplicar por 0,8); arredondamento, atributos elegíveis e frequência a definir. Não reduzir atributos de pilotos ou demais funcionários por inferência.
 - 018F.25: rebaixamento reduz conhecimento técnico; 020.04 aprovou 20% relativos, como na promoção.
-- 018F.26: potência máxima de combustão Empire Bronze 500 cv, Empire Silver 800 cv, Empire Gold 1150 cv.
-- 018F.27: potência elétrica máxima Empire Silver 100 kW, Empire Gold 200 kW; Empire Bronze não aplicável.
-- 018F.28: capacidade máxima de bateria Empire Silver 5 kWh, Empire Gold 10 kWh; Empire Bronze não aplicável.
+- 018F.26: potência máxima de combustão F3000 500 cv, F2000 800 cv, F1000 1150 cv.
+- 018F.27: potência elétrica máxima F2000 100 kW, F1000 200 kW; F3000 não aplicável.
+- 018F.28: capacidade máxima de bateria F2000 5 kWh, F1000 10 kWh; F3000 não aplicável.
 - 018F.29: ultrapassar quota de componentes mediante unidade adicional emergencial gera largada no final do grid.
 - 018F.30: apenas uma penalidade por corrida, independentemente de quantas unidades adicionais a gerem.
 - 018F.31: elaborar tabelas individuais de custos e prazos das instalações no balanceamento econômico.
@@ -723,7 +726,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 - 019.33: relatórios de estoque apresentam apenas quantidades atuais; não exigir histórico de movimentações na interface. Preservar registros mínimos necessários a custos, rastreabilidade e regras do jogo sem impor relatório adicional.
 - 019.34: alertas de estoque mínimo, capacidade máxima e falta de sobressalentes.
 ### Tabelas quantitativas aprovadas em F1000-020.01–02
-| Componente | Empire Bronze | Empire Silver | Empire Gold |
+| Componente | F3000 | F2000 | F1000 |
 | --- | --- | --- | --- |
 | Asa dianteira | 2 | 3 | 4 |
 | Asa traseira | 2 | 3 | 4 |
@@ -752,7 +755,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 
 ## F1000-020 — Montagem, configuração e manutenção [APROVADO]
 ### Decisões expressas do criador
-- 020.01: aprovar tabela de consumo de materiais de F1000-019, total 39/62/79 unidades por carro Empire Bronze/Empire Silver/Empire Gold.
+- 020.01: aprovar tabela de consumo de materiais de F1000-019, total 39/62/79 unidades por carro F3000/F2000/F1000.
 - 020.02: 145 vagas compartilhadas por nível; cada unidade de material ou componente ocupa uma vaga; máximo cinco níveis e 725 vagas (revisão v0.18).
 - 020.03: debitar todos os materiais no início de fabricação e recuperar parcialmente os ainda não utilizados no cancelamento. Controlar consumo físico interno sem disponibilizar insumos comprometidos.
 - 020.04: rebaixamento reduz 20% dos atributos técnicos dos engenheiros, assim como promoção (redução relativa).
@@ -793,7 +796,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 ### Formato oficial
 - Mesmo formato nas três categorias, sem sprint.
 - Dois treinos livres de 35 minutos (70 minutos totais), conforme observação final do criador, substituindo a seleção original de três sessões de 60 minutos.
-- Classificação Q1/Q2/Q3 de 18/15/12 minutos; Empire Bronze: 32/22/10 pilotos; Empire Silver: 28/20/10; Empire Gold: 24/18/10. Eliminações respectivas entre Q1/Q2 e Q2/Q3: 10/12, 8/10, 6/8. Quantidades nominais com grid completo; tratamento de ausências pendente.
+- Classificação Q1/Q2/Q3 de 18/15/12 minutos; F3000: 32/22/10 pilotos; F2000: 28/20/10; F1000: 24/18/10. Eliminações respectivas entre Q1/Q2 e Q2/Q3: 10/12, 8/10, 6/8. Quantidades nominais com grid completo; tratamento de ausências pendente.
 - Proposta de distribuição semanal mantida: quinta preparação, sexta dois treinos, sábado classificação, domingo corrida. Horários exatos e exceções noturnas pendentes. Não confundir treinos livres com cinco testes de pista de pré-temporada.
 ### Decisões expressas
 - 021.01: mesmo formato nas três categorias.
@@ -872,7 +875,7 @@ As observações finais substituem a progressão linear inicialmente selecionada
 Substituição pelo reserva vale para todo o final de semana, não apenas uma sessão. O reserva assume temporariamente a posição titular e quota restante do carro; pode participar dos treinos como substituto inscrito para o final de semana inteiro, sem alternância por sessão. F1000-024.19–20 confirma substituição antes do primeiro treino, proíbe troca após início do fim de semana e permite reserva nos testes de pré-temporada. Pontos individuais do substituto seguem resultados próprios; detalhar elegibilidade.
 ### Pendências
 - Equações, pesos dos atributos por setor, frequência de atualização, variabilidade controlada, posição contínua e conflitos entre carros. Velocidade de reprodução não altera resultados físicos (proposta).
-- Duração, frequência e encerramento do modo definidos em F1000-023; definir limite adicional de energia/potência, recarga e consumo; Empire Bronze usa potência extra do motor, Empire Silver/Empire Gold ERS.
+- Duração, frequência e encerramento do modo definidos em F1000-023; definir limite adicional de energia/potência, recarga e consumo; F3000 usa potência extra do motor, F2000/F1000 ERS.
 - Definir percentual e alcance do ar sujo, probabilidade de disputa, defesa, fadiga/recuperação, largada, erros e acidentes; sem vácuo nem bônus artificiais.
 - Definir ordens válidas e execução quando segura, pausas configuráveis, comportamento de retardatários, controle de boxes, penalidades e falhas; detalhar em F1000-023/024/025.
 - Dados e protótipos ilustrativos não aprovam equações ou interface final.
@@ -926,7 +929,7 @@ Substituição pelo reserva vale para todo o final de semana, não apenas uma se
 ### Decisões expressas do criador
 - 024.01: dez jogos secos por piloto por evento, distribuição livre entre macios, médios e duros.
 - 024.02: quatro intermediários e três de chuva intensa por piloto/evento. Total de 17 jogos por piloto e 34 por equipe com dois carros. Confirmam 023.02; momento da escolha e restrições de distribuição ainda a definir.
-- 024.03: capacidade máxima de combustível Empire Bronze 90 L, Empire Silver 110 L, Empire Gold 130 L. Substitui limites em kg de 023.16. Densidade de 0,75 kg/L confirmada posteriormente em 029E.2.14.
+- 024.03: capacidade máxima de combustível F3000 90 L, F2000 110 L, F1000 130 L. Substitui limites em kg de 023.16. Densidade de 0,75 kg/L confirmada posteriormente em 029E.2.14.
 - 024.04: planejamento de pit stops antes da corrida, alterável durante prova.
 - 024.05: jogador confirma cada parada planejada. Interpretação: quando corrida delegada, equipe decide/autoriza paradas pela IA, sem exigir confirmação do jogador.
 - 024.06: tempo de troca de pneus variável conforme atributos dos mecânicos e condições operacionais.
@@ -1158,8 +1161,8 @@ Almoxarifado permanece restrito às quantidades atuais e manutenção à condiç
 
 ## F1000-029A — Balanceamento econômico [APROVADO]
 ### Decisões expressas do criador
-- 029A.01: manter tetos anuais iniciais Empire Bronze $25 milhões, Empire Silver $75 milhões, Empire Gold $200 milhões.
-- 029A.02: cinco opções de investidores iniciais na Empire Bronze, tabela abaixo.
+- 029A.01: manter tetos anuais iniciais F3000 $25 milhões, F2000 $75 milhões, F1000 $200 milhões.
+- 029A.02: cinco opções de investidores iniciais na F3000, tabela abaixo.
 - 029A.03: investimento inicial recebido integralmente.
 - 029A.04: novas ofertas nas temporadas seguintes conforme categoria, reputação e resultados, respeitando contratos vigentes de 1–5 temporadas e um investidor principal.
 - 029A.05: multa progressiva conforme posições abaixo da meta: 1=5%, 2=10%, 3=20%, 4=30%, 5=40%, 6 ou mais=50%.
@@ -1192,7 +1195,7 @@ Almoxarifado permanece restrito às quantidades atuais e manutenção à condiç
 - 029A.32: rebaixamento encerra contratos comerciais e de fornecedores sem multa de rescisão, preservando profissionais e pilotos, como na promoção. Não extinguir dívidas ou multas constituídas por inferência.
 ### Tabelas econômicas iniciais aprovadas
 Todos os valores em dólares do jogo, base da primeira temporada.
-| Investidor inicial Empire Bronze | Capital | Meta de construtores |
+| Investidor inicial F3000 | Capital | Meta de construtores |
 | --- | ---: | ---: |
 | Conservador | 10.000.000 | 12º |
 | Moderado | 15.000.000 | 9º |
@@ -1200,7 +1203,7 @@ Todos os valores em dólares do jogo, base da primeira temporada.
 | Ambicioso | 25.000.000 | 3º |
 | Elite | 30.000.000 | 1º |
 
-| Receita/despesa | Empire Bronze | Empire Silver | Empire Gold |
+| Receita/despesa | F3000 | F2000 | F1000 |
 | --- | ---: | ---: | ---: |
 | Patrocínio principal anual | 3.000.000 | 9.000.000 | 25.000.000 |
 | Cada patrocínio secundário anual | 600.000 | 1.800.000 | 5.000.000 |
@@ -1213,7 +1216,7 @@ Todos os valores em dólares do jogo, base da primeira temporada.
 | Operação anual 24 GPs | 1.800.000 | 5.400.000 | 14.400.000 |
 | Teto regulamentar anual | 25.000.000 | 75.000.000 | 200.000.000 |
 
-| Posição piloto | Empire Bronze | Empire Silver | Empire Gold |
+| Posição piloto | F3000 | F2000 | F1000 |
 | --- | ---: | ---: | ---: |
 | 1 | 150.000 | 450.000 | 1.200.000 |
 | 2 | 120.000 | 360.000 | 960.000 |
@@ -1226,8 +1229,8 @@ Todos os valores em dólares do jogo, base da primeira temporada.
 | 9 | 20.000 | 60.000 | 160.000 |
 | 10 | 10.000 | 30.000 | 80.000 |
 ### Pendências e conciliação
-- F1000-029B.24 confirma referência de investidores multiplicada por 3 na Empire Silver e por 8 na Empire Gold, adaptando metas aos grids. Metas superiores confirmadas em 031A.03; fórmula de ofertas pendente.
-- Receita bruta inicial Empire Bronze com todos os sete espaços preenchidos e transmissão: $18,6/23,6/28,6/33,6/38,6 milhões conforme investidor, antes de custos, multas e premiações; calendário de pagamento pode variar. Capacidade efetiva de atingir teto depende de despesas fora do teto e compromissos. Validar no balanceamento integrado.
+- F1000-029B.24 confirma referência de investidores multiplicada por 3 na F2000 e por 8 na F1000, adaptando metas aos grids. Metas superiores confirmadas em 031A.03; fórmula de ofertas pendente.
+- Receita bruta inicial F3000 com todos os sete espaços preenchidos e transmissão: $18,6/23,6/28,6/33,6/38,6 milhões conforme investidor, antes de custos, multas e premiações; calendário de pagamento pode variar. Capacidade efetiva de atingir teto depende de despesas fora do teto e compromissos. Validar no balanceamento integrado.
 - Definir ofertas, multiplicadores, pagamentos e metas de contratos multianuais, acertos proporcionais em transições, indexação de receitas/contratos, juros de mora, projeção de receita e solvência.
 - Definir contabilização de compromissos e despesas obrigatórias para prevenir ultrapassagem de teto, classificação de despesas não listadas, custos de instalações, salários, desenvolvimento, fabricação, materiais, testes e reparações. Não reduzir arbitrariamente despesas obrigatórias já assumidas.
 - Confirmar valores após testes de viabilidade/competitividade; nenhuma programação iniciada.
@@ -1244,7 +1247,7 @@ Todos os valores em dólares do jogo, base da primeira temporada.
 - 029B.10: venda recupera 60% do investimento acumulado corrigido pela inflação; proposta operacional de correção de cada desembolso pela inflação desde sua data, sem dupla correção.
 - 029B.11: cancelamento recupera 50% da parcela de investimento correspondente à obra ainda não executada; critério de avanço físico pendente.
 - 029B.12: durante melhoria, manter capacidade e funcionamento do nível anterior.
-- 029B.13: promoção exige sede, fábrica, garagem e almoxarifado pelo menos nível 2 na Empire Silver e nível 3 na Empire Gold.
+- 029B.13: promoção exige sede, fábrica, garagem e almoxarifado pelo menos nível 2 na F2000 e nível 3 na F1000.
 - 029B.14: quatro profissionais por nível da sede, compartilhados entre administração e comercial.
 - 029B.15: três funcionários por nível da fábrica.
 - 029B.16: seis profissionais por nível da garagem (operação esportiva).
@@ -1255,7 +1258,7 @@ Todos os valores em dólares do jogo, base da primeira temporada.
 - 029B.21: salários no primeiro dia de cada mês, proporcionais ao período contratado quando necessário.
 - 029B.22: multa de demissão antecipada = 25% dos salários restantes.
 - 029B.23: contratação de profissionais livres sem taxa, somente salário contratual.
-- 029B.24: capital de referência de investidores Empire Bronze multiplicado por 3 na Empire Silver e por 8 na Empire Gold; adaptar metas ao grid.
+- 029B.24: capital de referência de investidores F3000 multiplicado por 3 na F2000 e por 8 na F1000; adaptar metas ao grid.
 - 029B.25: impedir venda de instalação obrigatória ou com atividades em andamento.
 - Observações: nenhuma.
 ### Tabela inicial de instalações
@@ -1289,7 +1292,7 @@ Valores em dólares, base da primeira temporada.
 | 9 | 400% | 90 |
 | 10 | 500% | 120 |
 
-Almoxarifado limitado a nível 5. Demais instalações até nível 10. Melhorias sequenciais, não preço total do nível; preço acumulado é soma das etapas. Construção inicial obrigatória imediata antes do calendário. Estrutura mínima (base sem inflação): Empire Bronze $1,4 mi e $28 mil/mês; Empire Silver $2,45 mi e $56 mil/mês; Empire Gold $3,85 mi e $84 mil/mês. Capacidades máximas: sede 40, fábrica 30, garagem 60, 50 engenheiros por centro, 350 no conjunto de sete, oito profissionais de formação, quatro jovens, 725 vagas. Capacidades de serviços/projetos/testes permanecem conforme 018F/020 e quotas. Não obrigar contratação até o máximo.
+Almoxarifado limitado a nível 5. Demais instalações até nível 10. Melhorias sequenciais, não preço total do nível; preço acumulado é soma das etapas. Construção inicial obrigatória imediata antes do calendário. Estrutura mínima (base sem inflação): F3000 $1,4 mi e $28 mil/mês; F2000 $2,45 mi e $56 mil/mês; F1000 $3,85 mi e $84 mil/mês. Capacidades máximas: sede 40, fábrica 30, garagem 60, 50 engenheiros por centro, 350 no conjunto de sete, oito profissionais de formação, quatro jovens, 725 vagas. Capacidades de serviços/projetos/testes permanecem conforme 018F/020 e quotas. Não obrigar contratação até o máximo.
 ### Salários mensais de referência
 | Função | Inicial | Intermediário | Especialista |
 | --- | ---: | ---: | ---: |
@@ -1301,7 +1304,7 @@ Almoxarifado limitado a nível 5. Demais instalações até nível 10. Melhorias
 | Comercial | 3.000 | 7.000 | 15.000 |
 | Desenvolvimento de pilotos | 3.000 | 8.000 | 18.000 |
 ### Investidores de referência
-| Perfil | Empire Bronze | Empire Silver | Empire Gold |
+| Perfil | F3000 | F2000 | F1000 |
 | --- | ---: | ---: | ---: |
 | Conservador | 10.000.000 | 30.000.000 | 80.000.000 |
 | Moderado | 15.000.000 | 45.000.000 | 120.000.000 |
@@ -1324,7 +1327,7 @@ Almoxarifado limitado a nível 5. Demais instalações até nível 10. Melhorias
 - 029C.05: quantidades/qualidades variadas conforme fornecedor, reputação e valor contratado.
 - 029C.06: raros limitados a ofertas especiais e contratos específicos.
 - 029C.07–08: custos de desenvolvimento e fabricação conforme tabela, materiais cobrados separadamente.
-- 029C.09: multiplicadores de custos de desenvolvimento e fabricação Empire Bronze 1x, Empire Silver 3x, Empire Gold 8x.
+- 029C.09: multiplicadores de custos de desenvolvimento e fabricação F3000 1x, F2000 3x, F1000 8x.
 - 029C.10: preço unitário de material igual entre categorias; consumo conforme tabela aprovada em 019/020.
 - 029C.11–12: prazos de desenvolvimento/fabricação conforme tabela.
 - 029C.13: mesmos prazos-base entre categorias, variáveis por profissionais e complexidade.
@@ -1358,7 +1361,7 @@ Almoxarifado limitado a nível 5. Demais instalações até nível 10. Melhorias
 | Muito alta | 40.000 |
 | Raro | 70.000 |
 ### Custos e prazos-base por componente
-Custos em dólares da primeira temporada, base 1x. ERS e turbo não disponíveis na Empire Bronze; seus valores-base servem para multiplicação nas categorias superiores. Materiais e salários não incluídos nos custos por etapa; salários são pagos pela folha, sem dupla cobrança.
+Custos em dólares da primeira temporada, base 1x. ERS e turbo não disponíveis na F3000; seus valores-base servem para multiplicação nas categorias superiores. Materiais e salários não incluídos nos custos por etapa; salários são pagos pela folha, sem dupla cobrança.
 | Componente | Desenvolvimento normal | Fabricação unitária | Prazo desenvolvimento (dias) | Prazo fabricação (dias) |
 | --- | ---: | ---: | ---: | ---: |
 | Asa dianteira | 100.000 | 20.000 | 9 | 2 |
@@ -1377,7 +1380,7 @@ Custos em dólares da primeira temporada, base 1x. ERS e turbo não disponíveis
 | Freios | 100.000 | 20.000 | 9 | 2 |
 | Radiador | 80.000 | 15.000 | 6 | 1 |
 ### Testes técnicos
-| Teste | Empire Bronze | Empire Silver | Empire Gold |
+| Teste | F3000 | F2000 | F1000 |
 | --- | ---: | ---: | ---: |
 | Supercomputador próprio | 10.000 | 30.000 | 80.000 |
 | Supercomputador externo | 25.000 | 75.000 | 200.000 |
@@ -1386,8 +1389,8 @@ Custos em dólares da primeira temporada, base 1x. ERS e turbo não disponíveis
 | Pista | 40.000 | 120.000 | 320.000 |
 ### Referências derivadas e pendências
 - Materiais médios por carro: 39/62/79 unidades, $585.000/$930.000/$1.185.000. Fabricação base por carro na categoria: $455.000/$1.695.000/$4.520.000. Compra externa de referência por carro: $1.560.000/$3.937.500/$8.557.500; dois carros $3.120.000/$7.875.000/$17.115.000. Não inclui sobressalentes, projetos, testes ou folha. Preços efetivos variam.
-- Estrutura obrigatória Empire Bronze $1.400.000 + dois carros externos $3.120.000 = $4.520.000 de desembolso inicial de referência; saldo dos investidores $5,48/10,48/15,48/20,48/25,48 mi antes de demais receitas/despesas. Não comprova sustentabilidade anual.
-- Uma fábrica nível 1, sem modificadores, utiliza 34 dias de capacidade para conjunto Empire Bronze e 68 para dois conjuntos, sem desenvolvimento. Compra externa inicial permite evitar esse gargalo; montagem e condições de preparação inicial ainda a definir.
+- Estrutura obrigatória F3000 $1.400.000 + dois carros externos $3.120.000 = $4.520.000 de desembolso inicial de referência; saldo dos investidores $5,48/10,48/15,48/20,48/25,48 mi antes de demais receitas/despesas. Não comprova sustentabilidade anual.
+- Uma fábrica nível 1, sem modificadores, utiliza 34 dias de capacidade para conjunto F3000 e 68 para dois conjuntos, sem desenvolvimento. Compra externa inicial permite evitar esse gargalo; montagem e condições de preparação inicial ainda a definir.
 - Reparação mantém recuperação de 15–20% da condição perdida, máximo 2 por unidade e seis tipos elegíveis conforme 018A.1/018D. Não aplicar reparo a peças não autorizadas. Definir referência de custo para peças externas sem custo histórico próprio de fabricação.
 - Definir distribuição de qualidade de desconhecidos, influência de materiais e atributos dos engenheiros, potencial por modalidade, variações de atributos/complexidade e pesos por prioridade, custos de revisão antes da fabricação, disponibilidade de profissionais, tempos de montagem e substituição, análise simultânea e arredondamento de prazos. Não pressupor qualidade superior garantida.
 - Definir recuperação de materiais discretos, percentual de progresso e cancelamento, validade de peças de próxima temporada, desvalorização no estudo, orçamento e comprometimento de custos. Conciliar saldo/estoque/quotas antes de iniciar projetos, sem filas.
@@ -1422,7 +1425,7 @@ Custos em dólares da primeira temporada, base 1x. ERS e turbo não disponíveis
 - 029D.25: ganhos/perdas de reputação conforme tabela.
 - 029D.26: multiplicador comercial linear de 0,75x a 1,25x conforme reputação R: M=0,75+0,005R. Valores de referência continuam influenciados por metas, duração, categoria, resultados e condições contratuais. Não presumir multiplicador aplicado duas vezes, nem alterar capital inicial fixo escolhido por inferência.
 - 029D.27: confirmar pontos de acesso de construtores: campeão 25, vice 15, terceiro 5, demais 0; acumular 50 para elegibilidade.
-- 029D.28: reserva financeira própria mínima para promoção: Empire Silver $5 milhões, Empire Gold $15 milhões, corrigidos pela inflação.
+- 029D.28: reserva financeira própria mínima para promoção: F2000 $5 milhões, F1000 $15 milhões, corrigidos pela inflação.
 - 029D.29: até uma promoção por transição entre categorias por temporada.
 - 029D.30: empate em pontos de acesso prioriza melhor posição de construtores na última temporada; desempate residual pendente.
 - 029D.31: rebaixar última equipe da categoria superior quando promoção confirmada, preservando regras de rebaixamento financeiro.
@@ -1564,13 +1567,13 @@ Valores salariais de referência em dólares da primeira temporada.
 - 029E.2.09: desempenho relativo em condição ideal de pista seca: macio 100%, médio 98,5%, duro 97%.
 - 029E.2.10: perda progressiva de desempenho dos pneus usados, mais acentuada abaixo de 30% de condição.
 - 029E.2.11: risco de furo aumenta significativamente abaixo de 20%; danos podem provocar furos em outras condições.
-- 029E.2.12: consumo-base Empire Bronze 24, Empire Silver 30, Empire Gold 35 L/100 km.
+- 029E.2.12: consumo-base F3000 24, F2000 30, F1000 35 L/100 km.
 - 029E.2.13: modos de combustível 80/90/100/110/118% de consumo-base.
 - 029E.2.14: densidade fictícia padronizada 0,75 kg/L para massa interna do combustível; unidade de gestão permanece litros.
 - 029E.2.15: ERS em cinco níveis 0/25/50/75/100% da potência disponível, respeitando carga e condições.
 - 029E.2.16: recuperação de energia conforme frenagem, atributos do ERS e eficiência de recuperação, limitada pela capacidade da bateria e potência de recuperação.
-- 029E.2.17: modo ultrapassagem Empire Bronze até 3% de potência adicional do motor, dentro do teto regulamentar, com consumo/desgaste adicional.
-- 029E.2.18: Empire Silver/Empire Gold liberam potência adicional disponível de ERS, dentro de limites regulamentares e carga existente; sem criação de energia. Manter duração, elegibilidade e frequência aprovadas em 022/023.
+- 029E.2.17: modo ultrapassagem F3000 até 3% de potência adicional do motor, dentro do teto regulamentar, com consumo/desgaste adicional.
+- 029E.2.18: F2000/F1000 liberam potência adicional disponível de ERS, dentro de limites regulamentares e carga existente; sem criação de energia. Manter duração, elegibilidade e frequência aprovadas em 022/023.
 - 029E.2.19: probabilidade de ultrapassagem considera diferença de ritmo, ataque, defesa e dificuldade do setor.
 - 029E.2.20: tabela de redução de desempenho por fadiga aprovada abaixo.
 - 029E.2.21: desgaste de componentes por distância, durabilidade, esforço, temperatura e condições de uso. Desgaste normal não reduz desempenho de peças progressivamente, preservando 018A.1; pneus são exceção.
@@ -1674,8 +1677,6 @@ Valores salariais de referência em dólares da primeira temporada.
 
 ## F1000-030 — Identidade autoral e universo fictício [APROVADO]
 ### Decisões expressas
-> **Nota histórica.** As denominações provisórias de 030.01 e 030.02 foram substituídas pela decisão [NOME-001](NOME-001.md). Mantêm-se as regras e os identificadores.
-
 - 030.01: manter Fórmula 1000 como nome do projeto, sujeito a verificação antes de publicação.
 - 030.02: criar novas denominações fictícias para as três categorias. Até definição do catálogo, F3000/F2000/F1000 permanecem identificadores provisórios e referências das regras já aprovadas; não alterar hierarquia, valores ou tecnologias.
 - 030.03: utilizar nomes de equipes semelhantes aos de equipes reais, como inspiração; preservar caráter fictício e diferenciação suficiente, sujeito à verificação de propriedade intelectual.
@@ -1743,7 +1744,7 @@ Valores salariais de referência em dólares da primeira temporada.
 - 031A.30: encerrar temporada em sequência consistente: classificação, premiações, multas, bônus, envelhecimento, transições, novos contratos e abertura da próxima temporada.
 - Observações: nenhuma.
 ### Metas dos investidores
-| Perfil | Empire Bronze (16 equipes) | Empire Silver (14) | Empire Gold (12) |
+| Perfil | F3000 (16 equipes) | F2000 (14) | F1000 (12) |
 | --- | ---: | ---: | ---: |
 | Conservador | 12º | 11º | 9º |
 | Moderado | 9º | 8º | 7º |

@@ -1,0 +1,7 @@
+4.7.2.stable.official.ed1daf0bf
+[smoke] RESULTADO: SUCESSO
+[tests] RESUMO: 79 arquivos, 469 testes, 469 aprovados, 0 falhos, 10359 asserções, 0 erros fora de testes, 0 avisos
+[catalogs] RESULTADO: SUCESSO
+[pck] verify_catalog_pck.sh: SUCESSO
+== tools/run_tests.sh: SUCESSO
+rc=0

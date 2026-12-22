@@ -1,0 +1,1 @@
+[android-apk] OK       páginas 16 KB: segmentos LOAD das bibliotecas nativas alinhados em ≥ 0x4000

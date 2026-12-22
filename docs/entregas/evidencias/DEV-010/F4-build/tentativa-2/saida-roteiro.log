@@ -1,0 +1,29 @@
+== tentativa 2, commit 1a504fb2b47cab7febfbaf1c62bde15537c43eb9, 2026-12-21T03:11:05Z
+== 1. senha gerada (openssl rand -hex 24), não impressa
+== 2. chave gerada (PKCS12, RSA 2048, validade 10000 dias, alias motorsportempire-teste-010)
+alias=motorsportempire-teste-010
+SHA256: E2:06:E1:04:95:44:92:69:93:A2:DB:87:56:50:92:8B:18:21:80:A7:C2:1C:58:8B:5D:69:D4:AE:06:65:7E:11
+Owner: CN=Motorsport Empire Teste
+Valid from: Mon Dec 21 03:11:05 UTC 2026 until: Fri May 08 03:11:05 UTC 2054
+== 4. build: tools/android/build_android_apk.sh --out /root/.cache/f1000-android/out/v0.1.0-2-20261221T031106Z (sem --keep-work)
+build_android_apk.sh saída 4
+XR: Removed interface "OpenXR"
+Orphan StringName: Node (static: 6, total: 7)
+StringName: 1 unclaimed string names at exit.
+----- fim -----
+[android-build] logs da execução com falha: /root/.cache/f1000-android/out/v0.1.0-2-20261221T031106Z/logs/ (sem APK)
+[android-build] RESULTADO: FALHA (código 4)
+<scratchpad>/f4/tentativa-2/04-build.log:2:[android-doctor] AVISO    rede repo.maven.apache.org: inacessível (HTTP 429); sem cache do Gradle/SDK a compilação falha
+<scratchpad>/f4/tentativa-2/04-build.log:40:> Could not resolve all files for configuration ':standardDebugRuntimeClasspath'.
+<scratchpad>/f4/tentativa-2/04-build.log:44:            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.6.4/kotlinx-coroutines-android-1.6.4.jar'. Received status code 429 from server: Too Many Requests
+<scratchpad>/f4/tentativa-2/04-build.log:48:            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.21/kotlin-stdlib-2.1.21.jar'. Received status code 429 from server: Too Many Requests
+<scratchpad>/f4/tentativa-2/logs-falha/01-doctor.log:55:[android-doctor] AVISO    rede repo.maven.apache.org: inacessível (HTTP 429); sem cache do Gradle/SDK a compilação falha
+<scratchpad>/f4/tentativa-2/logs-falha/04-export-gradle.log:388:> Could not resolve all files for configuration ':standardDebugRuntimeClasspath'.
+<scratchpad>/f4/tentativa-2/logs-falha/04-export-gradle.log:392:            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.6.4/kotlinx-coroutines-android-1.6.4.jar'. Received status code 429 from server: Too Many Requests
+<scratchpad>/f4/tentativa-2/logs-falha/04-export-gradle.log:396:            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.21/kotlin-stdlib-2.1.21.jar'. Received status code 429 from server: Too Many Requests
+== K6 nos logs da falha:
+Busca literal concluída, sem ocorrência
+k6 saída 0
+sem diretório de execução residual
+LIMPEZA: senha retirada do ambiente; keystore e temporários da chave removidos
+rc=20

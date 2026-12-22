@@ -1,0 +1,18 @@
+[android-apk] OK       zip: íntegro
+[android-apk] OK       assinatura: v2 (apksigner verify)
+[android-apk] OK       pacote: com.motorsportempire.manager (versionName 0.1.0, versionCode 1)
+[android-apk] OK       minSdk: 33
+[android-apk] OK       targetSdk: 36
+[android-apk] OK       permissões: nenhuma uses-permission
+[android-apk] OK       arquitetura: arm64-v8a
+[android-apk] OK       orientação: screenOrientation=0 (paisagem)
+[android-apk] OK       opengl es: 3.0 (renderizador Compatibility)
+[android-apk] OK       renderizador: gl_compatibility
+[android-apk] OK       tamanho: 84124980 bytes (meta ≤ 250000000)
+[android-apk] OK       sha256: 7340cf7c72372b670e436e2bfb2a295e00cd9c7b527b36f65f25ca16e000b491
+[android-apk] OK       alinhamento zip: zipalign -c -P 16 4 aprovado
+[android-apk] OK       páginas 16 KB: segmentos LOAD das bibliotecas nativas alinhados em ≥ 0x4000
+[android-apk] OK       catálogos: 10 arquivos idênticos aos do repositório
+[android-apk] OK       conteúdo: sem tests/, tools/, docs/ ou .github/
+[android-apk] OK       leitor: leitor a partir do APK: catalogVersion 1.0.0, 92 registros, 5 ofertas iniciais
+[android-apk] RESULTADO: CONFORME

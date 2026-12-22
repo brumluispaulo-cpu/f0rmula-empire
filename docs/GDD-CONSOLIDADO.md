@@ -1,6 +1,6 @@
 # Motorsport Empire — GDD consolidado
 
-> [NOME-001](NOME-001.md) · 22/12/2026. **Motorsport Empire** é o jogo e **Fórmula Empire** é a modalidade. Empire Bronze, Empire Silver e Empire Gold correspondem às categorias de entrada, intermediária e elite.
+> [NOME-001](NOME-001.md) · 22/12/2026. **Motorsport Empire** é o jogo e a modalidade é **Fórmula Empire** em pt-BR e **Formula Empire** em inglês. Empire Bronze, Empire Silver e Empire Gold correspondem às categorias de entrada, intermediária e elite.
 **Revisão 1.4.0 | 21/12/2026 | Linha de base 1.2.0 de 06/12/2026 mantida nas seções 1–10; seção 11 incorpora decisões do registro contínuo de 18–20/12/2026; seção 12 (CONS-001) incorpora decisões aprovadas que estavam fora do GDD. As seções 11 e 12 prevalecem onde divergirem das anteriores**
 
 Este documento é a referência funcional de regras vigentes, derivada de [GDD-MESTRE.md](GDD-MESTRE.md) até F1000-032B. As decisões expressas e observações mais recentes prevalecem; o Mestre conserva a íntegra histórica. As equações complementares, catálogos e critérios técnicos detalhados são elaborados antes da entrega correspondente, sem modificar parâmetros aprovados. Não há implementação ou validação empírica nesta revisão. Os identificadores de categoria permanecem estáveis. Todos os valores monetários de referência são em dólares da primeira temporada.
