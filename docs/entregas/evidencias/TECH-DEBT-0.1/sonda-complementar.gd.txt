@@ -1,0 +1,55 @@
+# Complemento após o parecer AUD-TECH-DEBT-0.1. Scripts descartáveis (texto), executados numa cópia de 085ea52 fora do repositório.
+# ===== td_probe2.gd
+extends SceneTree
+## Complemento do parecer AUD-TECH-DEBT-0.1: qual mudança em um snapshot v3 é reconhecida como versão futura.
+const SF := preload("res://tests/fixtures/saves/save_fixture.gd")
+const Format := preload("res://persistence/saves/save_file_format.gd")
+
+func _initialize() -> void:
+	var c := SF.created_snapshot(7)
+	var cases := {
+		"controle: só schemaVersion 3": func(_d): pass,
+		"chave nova na raiz": func(d): d["metadata"] = {},
+		"chave nova em payload (modules)": func(d): d["payload"]["modules"] = {},
+		"chave nova em payload.state": func(d): d["payload"]["state"]["extra"] = 1,
+		"rng fora do lugar": func(d): d["payload"].erase("rng"),
+	}
+	for name: String in cases:
+		var d := c.duplicate(true)
+		d["schemaVersion"] = 3
+		cases[name].call(d)
+		var root := SF.new_root()
+		var st = SF.store(root)
+		for g in 3:
+			st.write_snapshot("slot:1", c)
+		var p := SF.file(root, 1, "copy_a.f1s")
+		SF.write_bytes(p, Format.encode(1, 9, 9, d).value)
+		var before := SF.read_bytes(p)
+		var info: Dictionary = st.inspect("slot:1").value
+		var w = st.write_snapshot("slot:1", c)
+		print("[sonda2] %s: %s / %s %s | escrita %s | bytes preservados %s" % [name, info["state"], info["reason"],
+				info["copies"].map(func(x): return x["kind"]), "aceita" if w.is_ok else "recusada " + str(w.context["reason"]), SF.read_bytes(p) == before])
+		SF.wipe(root)
+	quit(0)
+
+# ===== td_probe3.gd
+extends SceneTree
+## Complemento do parecer AUD-TECH-DEBT-0.1: limites aceitos em memória e recusados no save.
+const Plain := preload("res://core/domain/values/plain_data.gd")
+const Codec := preload("res://persistence/saves/plain_codec.gd")
+const Format := preload("res://persistence/saves/save_file_format.gd")
+
+func say(r) -> String:
+	return "aceito" if r.is_ok else "recusado " + str(r.context.get("reason"))
+
+func _initialize() -> void:
+	for n in [60, 61, 62, 63, 64, 65]:
+		var v := {}
+		for i in n - 1:
+			v = {"a": v}
+		var env := {"schemaVersion": 2, "payload": {"state": v}}
+		print("[sonda3] %d dicionários aninhados: PlainData %s | codec isolado %s | arquivo (sob payload.state) %s" % [n, say(Plain.validate(v)), say(Codec.encode(v)), say(Format.encode(1, 1, 1, env))])
+	for n in [1048576, 1048577]:
+		var s := "x".repeat(n)
+		print("[sonda3] string ASCII de %d bytes: PlainData %s | codec %s" % [n, say(Plain.validate({"a": s})), say(Codec.encode({"a": s}))])
+	quit(0)
