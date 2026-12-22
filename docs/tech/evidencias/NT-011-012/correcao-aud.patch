@@ -1,0 +1,86 @@
+diff -ruN -x .godot -x '*.uid' -x v2 -x sonda.gd -x controles.gd ../nt_proto/core/domain/career/career_snapshot.gd ./core/domain/career/career_snapshot.gd
+--- ../nt_proto/core/domain/career/career_snapshot.gd	2026-12-22 19:16:15.030030749 +0000
++++ ./core/domain/career/career_snapshot.gd	2026-12-22 19:18:40.261774475 +0000
+@@ -33,6 +33,7 @@
+ const PAYLOAD_KEYS_V2: Array[String] = ["state", "confirmedSequence", "rng"]
+ const PAYLOAD_KEYS: Array[String] = ["state", "creation", "modules", "confirmedSequence", "rng"]
+ ## Só para demonstrar o efeito da ordem inversa (seções depois da base).
++const PROTO_SECTION_VERSION := 1  # no contrato real, vem do descritor do módulo
+ static var proto_base_first := false
+ const RNG_KEYS: Array[String] = ["schemaVersion", "algorithm", "state"]
+ 
+@@ -94,6 +95,12 @@
+ 		payload["state"] = Rebind.rebind(payload["state"], index["catalogVersion"])
+ 	if payload["state"] is Dictionary and payload["state"].get("phase") == CareerState.PHASE_TEAM_CREATED and payload["creation"] == null:
+ 		return Result.failure(Result.INVALID_STATE, {"reason": "creation_missing", "field": "snapshot.payload.creation"})
++	# Origem histórica: lista própria, separada das versões correntes migráveis.
++	# Só depois de a versão corrente estar resolvida: senão a versão de estado incompatível mudaria de motivo.
++	if payload["state"] is Dictionary and payload["state"].get("catalogVersion") == index["catalogVersion"] \
++			and payload["creation"] is Dictionary and typeof(payload["creation"].get("catalogVersion")) == TYPE_STRING \
++			and not Rebind.Rules.known_origins(index["catalogVersion"]).has(payload["creation"]["catalogVersion"]):
++		return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "unknown_creation_origin", "field": "snapshot.payload.creation.catalogVersion"})
+ 	var state := CareerState.validate(payload["state"], index, payload["creation"], owners)
+ 	if not state.is_ok:
+ 		if rebound:
+@@ -109,6 +116,10 @@
+ 	for id: Variant in modules:
+ 		if not owners.has(id):
+ 			return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "unknown_module_section", "field": "snapshot.payload.modules"})
++		if typeof(modules[id]) != TYPE_DICTIONARY or typeof(modules[id].get("sectionVersion")) != TYPE_INT:
++			return _arg("wrong_type", "snapshot.payload.modules")
++		if modules[id]["sectionVersion"] > PROTO_SECTION_VERSION:
++			return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "future_section_version", "field": "snapshot.payload.modules"})
+ 	return Result.success(null)
+ 
+ 
+@@ -116,16 +127,24 @@
+ static func check_rng(rng: Variant) -> Result:
+ 	if typeof(rng) != TYPE_DICTIONARY:
+ 		return _arg("wrong_type", "snapshot.payload.rng")
+-	var shape := _exact(rng, RNG_KEYS, "snapshot.payload.rng")
+-	if not shape.is_ok:
+-		return shape
+-	if typeof(rng["schemaVersion"]) != TYPE_INT or typeof(rng["algorithm"]) != TYPE_STRING \
+-			or typeof(rng["state"]) != TYPE_INT:
+-		return _arg("wrong_type", "snapshot.payload.rng")
++	# Versão, depois algoritmo; só então forma, tipo e faixa específicos.
++	if not rng.has("schemaVersion"):
++		return _arg("missing_field", "snapshot.payload.rng.schemaVersion")
++	if typeof(rng["schemaVersion"]) != TYPE_INT:
++		return _arg("wrong_type", "snapshot.payload.rng.schemaVersion")
+ 	if rng["schemaVersion"] != RNG_SCHEMA_VERSION:
+ 		return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "unsupported_rng_schema_version", "field": "snapshot.payload.rng.schemaVersion"})
++	if not rng.has("algorithm"):
++		return _arg("missing_field", "snapshot.payload.rng.algorithm")
++	if typeof(rng["algorithm"]) != TYPE_STRING:
++		return _arg("wrong_type", "snapshot.payload.rng.algorithm")
+ 	if rng["algorithm"] != RNG_ALGORITHM:
+ 		return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "unsupported_rng_algorithm", "field": "snapshot.payload.rng.algorithm"})
++	var shape := _exact(rng, RNG_KEYS, "snapshot.payload.rng")
++	if not shape.is_ok:
++		return shape
++	if typeof(rng["state"]) != TYPE_INT:
++		return _arg("wrong_type", "snapshot.payload.rng.state")
+ 	if rng["state"] < RNG_STATE_MIN or rng["state"] > RNG_STATE_MAX:
+ 		return _arg("rng_state_out_of_range", "snapshot.payload.rng.state")
+ 	return Result.success(null)
+diff -ruN -x .godot -x '*.uid' -x v2 -x sonda.gd -x controles.gd ../nt_proto/core/domain/catalogs/catalog_content_rules.gd ./core/domain/catalogs/catalog_content_rules.gd
+--- ../nt_proto/core/domain/catalogs/catalog_content_rules.gd	2026-12-22 19:16:15.030231435 +0000
++++ ./core/domain/catalogs/catalog_content_rules.gd	2026-12-22 19:18:21.958115163 +0000
+@@ -60,6 +60,7 @@
+ 		"entry_category": "category:f3000",
+ 		"initial_offers": 5,
+ 		"compatible_from": ["1.0.0"],
++		"known_origins": ["1.0.0", "2.0.0"],
+ 	},
+ }
+ 
+@@ -134,3 +135,8 @@
+ ## PROTÓTIPO NT-011-012: versões de origem que a versão dada aceita reassociar.
+ static func compatible_from(version: String) -> Array:
+ 	return (RULES.get(version, {}) as Dictionary).get("compatible_from", [])
++
++
++## Origens históricas aceitas em creation.catalogVersion (não são migráveis por si).
++static func known_origins(version: String) -> Array:
++	return (RULES.get(version, {}) as Dictionary).get("known_origins", [])

@@ -1,0 +1,30 @@
+# parte 2: prototipo.patch
+[C1] RNG 2, algoritmo novo, estado inteiro fora da faixa (P4): slot incompatible / snapshot_unsupported_rng_schema_version | escrita recusada | bytes preservados true
+[C1] RNG 2, algoritmo novo, state [1,2]: slot recoverable / snapshot_wrong_type | escrita aceita | bytes preservados false
+[C1] RNG 2, algoritmo novo, streams no lugar de state: slot recoverable / snapshot_unexpected_field | escrita aceita | bytes preservados false
+[C1] RNG 1, algoritmo desconhecido, state [1,2]: slot recoverable / snapshot_wrong_type | escrita aceita | bytes preservados false
+[C1] controle: RNG 1 e algoritmo atuais, state [1,2] (malformado): slot recoverable / snapshot_wrong_type | escrita aceita | bytes preservados false
+[C1] controle: RNG sem schemaVersion (malformado): slot recoverable / snapshot_missing_field | escrita aceita | bytes preservados false
+[C2] data evoluída, calendar registrado, modules = {}: aceito
+[C2] data evoluída, calendar registrado, seção presente com data vazio: aceito
+[C2] só o contador avançado, só calendar registrado: aceito
+[C3] seção economy conhecida, sectionVersion 999: aceito
+[C4] state 2.0.0, creation 1.0.0: aceito | reabertura: aceito, origem gravada 1.0.0
+[C4] state 2.0.0, creation 2.0.0: aceito | reabertura: aceito, origem gravada 2.0.0
+[C4] state 2.0.0, creation 9.9.9: aceito | reabertura: aceito, origem gravada 9.9.9
+[C4] o mesmo save com creation 9.9.9, no slot: slot ok /  | escrita aceita | bytes preservados true
+# corrigido: prototipo.patch + correcao-aud.patch
+[C1] RNG 2, algoritmo novo, estado inteiro fora da faixa (P4): slot incompatible / snapshot_unsupported_rng_schema_version | escrita recusada | bytes preservados true
+[C1] RNG 2, algoritmo novo, state [1,2]: slot incompatible / snapshot_unsupported_rng_schema_version | escrita recusada | bytes preservados true
+[C1] RNG 2, algoritmo novo, streams no lugar de state: slot incompatible / snapshot_unsupported_rng_schema_version | escrita recusada | bytes preservados true
+[C1] RNG 1, algoritmo desconhecido, state [1,2]: slot incompatible / snapshot_unsupported_rng_algorithm | escrita recusada | bytes preservados true
+[C1] controle: RNG 1 e algoritmo atuais, state [1,2] (malformado): slot recoverable / snapshot_wrong_type | escrita aceita | bytes preservados false
+[C1] controle: RNG sem schemaVersion (malformado): slot recoverable / snapshot_missing_field | escrita aceita | bytes preservados false
+[C2] data evoluída, calendar registrado, modules = {}: aceito
+[C2] data evoluída, calendar registrado, seção presente com data vazio: aceito
+[C2] só o contador avançado, só calendar registrado: aceito
+[C3] seção economy conhecida, sectionVersion 999: NOT_IMPLEMENTED future_section_version
+[C4] state 2.0.0, creation 1.0.0: aceito | reabertura: aceito, origem gravada 1.0.0
+[C4] state 2.0.0, creation 2.0.0: aceito | reabertura: aceito, origem gravada 2.0.0
+[C4] state 2.0.0, creation 9.9.9: NOT_IMPLEMENTED unknown_creation_origin | reabertura: -
+[C4] o mesmo save com creation 9.9.9, no slot: slot incompatible / snapshot_unknown_creation_origin | escrita recusada | bytes preservados true
