@@ -1,6 +1,6 @@
 # TECH-DEBT-0.1 — Levantamento de dívida técnica da 0.1.x
 
-Revisão 1.1 | 22/12/2026 (1.1: decisão do criador sobre TD-01, TD-02 e TD-03, §1.3) | Executor: FEM-CCD | Base: `main` em `085ea52` (0.1.2) | Branch `claude/loving-curie-tj2bqb`
+Revisão 1.2 | 22/12/2026 (1.1: decisão do criador, §1.3; 1.2: ajustes do parecer AUD-TECH-DEBT-0.1, §8) | Executor: FEM-CCD | Base: `main` em `085ea52` (0.1.2) | Branch `claude/loving-curie-tj2bqb`
 
 **Pedido do criador.** Levantar a dívida técnica de `core/`, `ui/`, `persistence/`, `simulation/`, `tests/` e dos scripts de build Android, com identificador, linha, evidência, risco, esforço e entrega da 0.2.0 para cada achado.
 
@@ -10,12 +10,12 @@ Revisão 1.1 | 22/12/2026 (1.1: decisão do criador sobre TD-01, TD-02 e TD-03, 
 
 A base da 0.1.x está sã: a suíte passa inteira (§6). Não encontrei defeito que afete hoje uma carreira gravada. A dívida está nos pontos em que o código **fixa o estado da carreira no dia da criação**, o que era correto na 0.1.0 e impede a gestão da 0.2.0.
 
-São **25 achados**: 7 bloqueiam a 0.2.0, 11 a encarecem e 7 são menores.
+São **27 achados**: 7 bloqueiam a 0.2.0, 13 a encarecem e 7 são menores. TD-26 e TD-27 vieram do parecer de auditoria.
 
 | | Alto | Médio | Baixo | Total |
 | --- | --- | --- | --- | --- |
-| Bloqueiam | 6 | 1 | 0 | **7** |
-| Encarecem | 2 | 8 | 1 | **11** |
+| Bloqueiam | 7 | 0 | 0 | **7** |
+| Encarecem | 2 | 10 | 1 | **13** |
 | Menores | 0 | 0 | 7 | **7** |
 
 ### 1.1 O que bloqueia
@@ -25,7 +25,7 @@ São **25 achados**: 7 bloqueiam a 0.2.0, 11 a encarecem e 7 são menores.
 | TD-01 | Data, categoria e reputação não podem mudar: qualquer valor diferente do inicial é recusado | DEV-011 |
 | TD-02 | Caixa, livro-caixa, instalações e contador de IDs não podem mudar depois da criação | DEV-011 |
 | TD-03 | Trocar os catálogos para 2.0.0 torna incompatíveis todos os saves da 0.1.x | DEV-012 |
-| TD-04 | O Início e o cartão do slot falham com outra categoria ou com um lançamento novo no livro-caixa | DEV-014 |
+| TD-04 | O Início e o cartão do slot falham com outra categoria ou com um lançamento que cite uma referência desconhecida (por exemplo, uma pessoa) | DEV-014 |
 | TD-05 | Um save de versão futura pode ser tratado como corrompido e **sobrescrito** | DEV-011 |
 | TD-06 | A verificação do APK recusa qualquer conjunto de catálogos que não seja o 1.0.0 com 92 registros | DEV-012 |
 | TD-07 | Testes de escopo reprovam o primeiro módulo, os catálogos v2 e qualquer arquivo novo em `ui/composition/` | DEV-011 |
@@ -34,7 +34,7 @@ São **25 achados**: 7 bloqueiam a 0.2.0, 11 a encarecem e 7 são menores.
 
 As especificações da DEV-011 (PR nº 84) e da DEV-012 (PR nº 85) ainda não estão integradas. Elas proíbem ou omitem arquivos que estes achados exigem alterar:
 
-- **`career_state.gd` está proibido nas duas** (DEV-011 §4.2 e DEV-012 §9). TD-01 e TD-02 ficam sem entrega responsável.
+- **`career_state.gd` está proibido nas duas** (DEV-011 §4.2 e DEV-012 §9). TD-01 e TD-02 já têm entrega responsável (DEV-011, §1.3), mas falta a permissão na especificação.
 - **`tools/android/` e `tools/pck_catalog_check.gd` não estão na lista de permitidos da DEV-012 §9.** Sem eles, a etapa 5 da suíte e o APK da 0.2.0 reprovam (TD-06).
 - **`local_slot_store.gd` está proibido e `save_coordinator.gd` não está listado na DEV-011 §4.** Isso afeta TD-08 e TD-12.
 
@@ -51,6 +51,8 @@ Recomendo resolver isso na próxima revisão das duas especificações, antes de
 | `core/domain/career/career_state.gd` | DEV-011 |
 | `tools/android/` e `tools/pck_catalog_check.gd` | DEV-012 |
 | `persistence/saves/local_slot_store.gd` e `ui/composition/save_coordinator.gd` | Onde for preciso, a definir na revisão |
+
+`tools/verify_catalog_pck.sh` já é permitido pela DEV-012 §9 e também precisa mudar: a linha 76, do controle negativo, aponta para a v1.
 
 As especificações não foram alteradas neste PR. O desenho da solução de TD-01 e TD-02 (§4.1) continua em aberto e cabe à revisão da DEV-011. Os demais achados seguem pendentes.
 
@@ -69,24 +71,26 @@ As especificações não foram alteradas neste PR. O desenho da solução de TD-
 | **TD-02** | Finanças, instalações e contador de IDs presos ao estado da criação | `career_state.gd:188-212` | Alto | G | **DEV-011** (decidido); uso na DEV-014, 018 e 019 |
 | **TD-03** | Igualdade exata de `catalogVersion` | `career_state.gd:141-142`; `persistence/saves/local_slot_store.gd:60` | Alto | M | **DEV-012** (DP-05, decidido) |
 | **TD-04** | Visão geral só entende o estado da criação | `core/domain/career/career_overview.gd:43-47`, `:105-118`; `ui/composition/save_coordinator.gd:266-269` | Alto | M | DEV-014 (livro-caixa); DEV-015 (investidor e categoria) |
-| **TD-05** | Save futuro classificado como corrompido | `ui/composition/career_composition.gd:36-40`; `local_slot_store.gd:410`, `:333-335` | Alto | P | DEV-011 |
+| **TD-05** | Save futuro classificado como corrompido | `ui/composition/career_composition.gd:36-40`; `core/domain/career/career_snapshot.gd:41-50`; `local_slot_store.gd:410`, `:333-335` | Alto | P | DEV-011 |
 | **TD-06** | Ferramentas do APK e do PCK fixas em v1, 1.0.0 e 92 registros | `tools/android/android_common.sh:60-62`; `tools/android/verify_android_apk.sh:129-136`, `:155`; `tools/pck_catalog_check.gd:23-24`, `:62`; `tools/verify_catalog_pck.sh:76` | Alto | M | DEV-012 |
-| **TD-07** | Listas fixas de arquivos nos testes de escopo | `tests/integration/test_t11_scope_regression.gd:67-112`; `test_dev003_t10_scope.gd:55`; `test_dev004_t10_scope_export.gd:60`, `:80`; `test_dev006_t08_architecture.gd:48` | Médio | P | DEV-011 e DEV-012 |
+| **TD-07** | Listas fixas de arquivos nos testes de escopo | `tests/integration/test_t11_scope_regression.gd:67-112`; `test_dev003_t10_scope.gd:55`; `test_dev004_t10_scope_export.gd:60`, `:80`; `test_dev006_t08_architecture.gd:48` | Alto | P | DEV-011 e DEV-012 |
 | TD-08 | Cada tela de slots restaura todas as cópias e reabre os catálogos | `local_slot_store.gd:139`, `:168-171`, `:213-249`, `:376-407`, `:472`; `career_composition.gd:41` | Alto | M | DEV-011 (índice compartilhado); DEV-026 (varredura) |
-| TD-09 | Custo de um comando cresce com o estado inteiro | `core/application/application_session.gd:121`, `:146-155`, `:215-224` | Alto | G | DEV-011 |
+| TD-09 | Custo de um comando cresce com o estado inteiro | `core/application/application_session.gd:121`, `:148`, `:150`, `:155` (comando); `:215-224` (consulta) | Alto | G | DEV-011 |
 | TD-10 | Estado aceito em memória que o save recusa | `core/domain/values/plain_data.gd:35`, `:52`; `persistence/saves/plain_codec.gd:97-98`, `:105-106` | Médio | P | DEV-011 |
 | TD-11 | Verificador não protege `modules/` nem APIs de plataforma | `tools/dependency_checker.gd:32`, `:46`, `:167` | Médio | P | DEV-011 (já previsto na §5.10) |
-| TD-12 | Conversão de snapshot sem cadeia de versões | `core/domain/career/career_snapshot.gd:23`, `:63-68`; `save_coordinator.gd:71` | Médio | M | DEV-011 (§5.8); aviso de seção migrada sem dono |
+| TD-12 | Conversão de snapshot sem cadeia de versões | `core/domain/career/career_snapshot.gd:23`, `:63-68`; `save_coordinator.gd:71` | Médio | M | DEV-011 (§5.8); aviso de seção migrada na DEV-026 |
 | TD-13 | Uma só versão de esquema e uma só lista de catálogos para todos os conjuntos | `core/domain/catalogs/catalog_schema.gd:25-26`, `:44`; `catalog_content_rules.gd:62-65`; `persistence/catalogs/catalog_file_reader.gd:95`, `:112` | Médio | M | DEV-012 |
-| TD-14 | Regras de jogo no código em vez do catálogo | `core/domain/career/investor_access.gd:14-17`; `career_catalog.gd:39` | Médio | P | DEV-012 (DP-01) |
+| TD-14 | Regras de jogo no código em vez do catálogo | `core/domain/career/investor_access.gd:14-17`; `career_catalog.gd:39` | Médio | P | Dados na DEV-012 (DP-01); troca das constantes sem entrega definida |
 | TD-15 | Falha de registro de comando ignorada | `core/application/career/career_handlers.gd:42-48` | Médio | P | DEV-011 |
 | TD-16 | Controlador raiz e tela de criação concentram responsabilidades | `ui/composition/app_root.gd` (759 linhas; `:190`, `:270`); `ui/screens/team_creation/team_creation_screen.gd` (942 linhas) | Médio | M | Antes da DEV-027 |
 | TD-17 | Textos em duas tabelas únicas por idioma | `localization/pt_br.gd` (399 linhas), `en.gd` (397); `ui/composition/localization_setup.gd:11-15` | Baixo | P | DEV-011 (DP-03) |
-| TD-18 | CI não executa os testes das ferramentas Android, os de arte nem o shellcheck | `.github/workflows/smoke.yml:30`, última etapa | Médio | P | Antes da DEV-012 |
+| TD-18 | CI não executa os testes das ferramentas Android, os de arte nem o shellcheck | `.github/workflows/smoke.yml:47-48` (suíte), `:30` (checkout) | Médio | P | Antes da DEV-012 |
+| TD-26 | Limites do save mais estreitos que os da memória | `plain_data.gd:10`, `:32`; `plain_codec.gd:38-43`, `:56`, `:136`; `persistence/saves/save_file_format.gd:35-53` | Médio | P | DEV-011 (limites e testes); DEV-026 |
+| TD-27 | Indicar alterações pendentes captura e compara a carreira inteira | `save_coordinator.gd:99-107`, `:125`, `:225` | Médio | M | DEV-011 (medição); DEV-026 |
 | TD-19 | Código sem consumidor em produção e contexto esportivo fixo | `core/application/career/save_policy.gd:35`; `simulation/logical_clock.gd`; `save_coordinator.gd:199-201` | Baixo | P | DEV-013 (relógio); DEV-026 (política) |
 | TD-20 | Tabela de dias do mês duplicada | `career_state.gd:41`; `catalog_schema.gd:182` | Baixo | P | DEV-011 (§5.7) ou DEV-013 |
 | TD-21 | Fases da carreira repetidas como texto | `career_creation.gd:17-18`; `career_state.gd:35-36`; 9 usos em `ui/` (§4.3) | Baixo | P | DEV-011 |
-| TD-22 | Ramo inalcançável | `career_state.gd:252-253` | Baixo | P | Junto com TD-01 |
+| TD-22 | Ramo inalcançável | `career_state.gd:252-253` | Baixo | P | DEV-011, junto com TD-01 |
 | TD-23 | Referências sem tipo em pontos centrais | `app_root.gd:77`; `save_coordinator.gd:28`; `team_creation_screen.gd:64`; `manager_home_screen.gd:41`; `local_slot_store.gd:62`; `preferences_store.gd:77` | Baixo | P | DEV-011 e DEV-027 |
 | TD-24 | Cópia da árvore inteira no build e na verificação do PCK | `tools/android/build_android_apk.sh:195`; `verify_catalog_pck.sh:36` | Baixo | P | Próxima mudança nas ferramentas |
 | TD-25 | Descrição do projeto e documentos de base desatualizados | `project.godot:10`; `docs/PLANO-DE-DESENVOLVIMENTO.md:35`; `docs/ARQUITETURA-TECNICA.md:16` | Baixo | P | PR documental próprio |
@@ -114,7 +118,7 @@ As especificações não foram alteradas neste PR. O desenho da solução de TD-
 - categoria `category:f2000`: `unknown_reference` em `state.categoryId`, porque só a categoria de entrada é procurada;
 - lançamento com referência diferente do investidor ou de uma instalação: `unknown_reference` em `state.finance.ledger`.
 
-Uma única linha desconhecida derruba o painel inteiro. O resumo do slot usa a mesma consulta e fica vazio. Hoje TD-01 e TD-02 impedem que isso aconteça; ao resolvê-los, este passa a aparecer.
+Um lançamento novo com referência conhecida é aceito por essa consulta. Uma única referência desconhecida derruba o painel inteiro. O resumo do slot usa a mesma consulta e fica vazio. Hoje TD-01 e TD-02 impedem que isso aconteça; ao resolvê-los, este passa a aparecer.
 
 **TD-05 — Save futuro sobrescrito.** `restore` lê o estado do RNG antes de conferir a versão do snapshot. Evidência (S4), com um snapshot de versão 3 gravado num slot que tem outras duas cópias válidas:
 
@@ -122,9 +126,13 @@ Uma única linha desconhecida derruba o painel inteiro. O resumo do slot usa a m
 | --- | --- | --- |
 | Com `payload.rng` no lugar atual | Incompatível (`unsupported_schema_version`) | Recusado; bytes preservados |
 | Com o RNG em outro campo | **Corrompido** (`invalid_rng_snapshot`), slot "recuperável" | **Aceito; a cópia futura é substituída** |
+| Com uma chave nova na raiz (`metadata`) | **Corrompido** (`unexpected_field`), slot "recuperável" | **Aceito; a cópia futura é substituída** |
+| Com uma chave nova dentro de `payload` (`modules`) | Incompatível | Recusado; bytes preservados |
 
-- Contraria a regra de nunca sobrescrever um save incompatível. Não há snapshot v3 hoje, e a forma proposta na DEV-011 mantém `payload.rng`. O risco surge se a decisão sobre fluxos de RNG separados (H-02) mudar esse campo.
-- A correção não alcança os APKs 0.1.x já instalados. Manter `payload.rng.state` válido em formatos futuros também protege esses leitores.
+- São duas causas: `restore` exige o RNG, e `CareerSnapshot.validate` exige a forma exata da raiz, ambos antes de reconhecer a versão. A segunda foi apontada pela auditoria e está reproduzida na sonda complementar.
+- Contraria a regra de nunca sobrescrever um save incompatível. Não há snapshot v3 hoje, e nenhuma carreira 0.1.x válida é afetada. A forma proposta na DEV-011 mantém a raiz e `payload.rng`, e por isso é recusada com segurança.
+- **A registrar na DEV-011:** reconhecer a versão não suportada antes de exigir a forma atual e o RNG. Testar os dois casos pela API de slots, com escrita recusada e bytes preservados.
+- **Leitores 0.1.x já instalados:** a correção não os alcança. Para que recusem um formato futuro sem sobrescrevê-lo, a raiz deve ter só `schemaVersion` e `payload`, e `payload.rng.state` deve continuar válido. Campos novos entram dentro de `payload`.
 - O problema foi previsto no A05 da AUD-DEV-011; aqui está reproduzido.
 
 **TD-06 — Verificação do APK e do PCK.** `verify_android_apk.sh:155` exige o texto `catalogVersion 1.0.0` e 92 registros. `pck_catalog_check.gd` fixa os dez arquivos, a versão e a contagem, e é usado também pela etapa 5 da suíte. Com catálogos 2.0.0, as duas verificações reprovam, e `build_android_apk.sh` não publica APK sem a verificação aprovada. A lista de arquivos está repetida em `catalog_manifest.gd:18-28`, `android_common.sh:60-61` e `pck_catalog_check.gd`. Evidência: leitura estática; não há conjunto 2.0.0 para reproduzir.
@@ -173,9 +181,13 @@ As máquinas e as amostras diferem, então a comparação **não indica regress�
 
 **TD-13 — Esquema dos catálogos.** `SUPPORTED_VERSIONS` vale para todos os arquivos, e o leitor publica sempre `SCHEMA_VERSION` 1. A DEV-012 pode levar `facility_levels` a esquema 2 mantendo os demais em 1. Além disso, `catalog_content_rules.gd:63-64` percorre a lista global e indexa as contagens da versão: um catálogo novo não teria contagem em "1.0.0".
 
-**TD-14 — Regras no código.** Os limiares 30 e 50 dos investidores e os centros selecionáveis estão em constantes. `PADROES-DE-CODIGO.md:30` pede tabela configurável. Os limiares já estão na PEND-INV-02, e a DEV-012 (DV-04) os coloca sob a DP-01. Os centros selecionáveis não tinham registro.
+**TD-14 — Regras no código.** São três passos distintos: carregar os dados (DEV-012), trocar as constantes que a criação usa (fora da DEV-012, segundo a DV-04 e o I12) e decidir sobre a lista de centros. Os dois últimos ainda precisam de dono. Os limiares 30 e 50 dos investidores e os centros selecionáveis estão em constantes. `PADROES-DE-CODIGO.md:30` pede tabela configurável. Os limiares já estão na PEND-INV-02, e a DEV-012 (DV-04) os coloca sob a DP-01. Os centros selecionáveis não tinham registro.
 
 **TD-15 — Registro ignorado.** Evidência (S8): registrar um tipo repetido devolve `CONFLICT already_registered`, mas `build_dispatcher` descarta o retorno. Com vários módulos, uma colisão de nomes passaria em silêncio e o segundo comando não existiria.
+
+**TD-26 — Limites de tamanho.** Complementa TD-10. Evidência (sonda complementar): 64 dicionários aninhados passam em `PlainData` e no codec isolado, mas falham com `too_deep` quando gravados sob `payload.state`; com 63, o arquivo é aceito. Uma string ASCII de 1.048.577 bytes passa em memória e falha com `string_too_long`. Convém definir os limites sobre o envelope completo e testar as fronteiras antes de aceitar estado de módulos.
+
+**TD-27 — Alterações pendentes.** `is_dirty` captura e compara o snapshot inteiro. É chamado ao montar as telas de criação e Início, a cada alteração na criação, depois de salvar e no cartão do slot em uso. Hoje o estado é pequeno. No benchmark, só a captura da sessão chega a 46 ms com 2 MB, sem contar a revalidação da carreira nem a comparação. O caminho completo com estado grande **não foi medido** e deve ser medido à parte de TD-08 e TD-09. Uma otimização precisa preservar migração, RNG e gravação indeterminada.
 
 **TD-16 — Arquivos centrais.** Cada rota nova altera `app_root.gd` em pelo menos dois pontos (`_guard`, `_build_screen`), além do roteador. As quatro entregas de interface (DEV-027 a 030) disputariam o mesmo arquivo. `team_creation_screen.gd` só encarece se as novas telas copiarem seu modelo.
 
@@ -190,7 +202,7 @@ As máquinas e as amostras diferem, então a comparação **não indica regress�
 - **TD-21:** usos em `app_root.gd:190`, `:345`, `:403`, `:638`; `save_coordinator.gd:266`, `:290`; `team_creation_screen.gd:152`, `:211`, `:215` (a primeira linha contém as duas fases). Uma fase nova exigiria revisar todos.
 - **TD-22:** `researchCenterIds` retorna em `:245-246`, antes do `match`.
 - **TD-23:** `Variant` impede o analisador de conferir chamadas. Parte é deliberada, para injetar dublês nos testes; `RefCounted` ou a porta já ajudariam.
-- **TD-24:** a cópia inclui `docs/` e `tests/`. Na `main` são cerca de 9 MB. Em branches de experimento já esgotou o disco do CI (P1-2, comentário em `smoke.yml`).
+- **TD-24:** a cópia por `tar` inclui `docs/` e `tests/`, cerca de 9 MB na `main`. O caso P1-2 (`smoke.yml`) é de outra ordem: o checkout de branches com GB de dados de experimento, somado às duas cópias do PCK, esgotou o disco do CI. O checkout esparso resolveu ali; as cópias seguem sem exclusão.
 - **TD-25:** a descrição ainda diz "DEV-001 / Fundação em desenvolvimento"; o plano diz "Nenhum APK ou teste executado"; a arquitetura diz "Nenhum código criado". A parte de API 29 já está registrada na DEV-010 (I27).
 
 ## 5. Pendências por entrega e pendências antigas
@@ -198,17 +210,17 @@ As máquinas e as amostras diferem, então a comparação **não indica regress�
 | Entrega | Achados |
 | --- | --- |
 | Revisão das especificações DEV-011 e DEV-012 | TD-01, TD-02, TD-03, TD-06, TD-07 (dono e lista de arquivos) |
-| DEV-011 base modular | TD-01, TD-02, TD-05, TD-07, TD-08 (índice), TD-09, TD-10, TD-11, TD-12, TD-15, TD-17, TD-20, TD-21 |
-| DEV-012 catálogos | TD-03, TD-06, TD-07, TD-13, TD-14; TD-18 antes de começar |
+| DEV-011 base modular | TD-01, TD-02, TD-05, TD-07, TD-08 (índice), TD-09, TD-10, TD-11, TD-12, TD-15, TD-17, TD-20, TD-21, TD-22, TD-23, TD-26, TD-27 (medição) |
+| DEV-012 catálogos | TD-03, TD-06, TD-07, TD-13, TD-14 (dados); TD-18 antes de começar |
 | DEV-013 calendário | TD-01 (data), TD-19 (relógio) |
 | DEV-014 economia | TD-02 (saldo e razão), TD-04 (livro-caixa) |
 | DEV-015 comercial e reputação | TD-01 (reputação), TD-04 (investidor e categoria) |
 | DEV-018 e DEV-019 | TD-02 (instalações; IDs novos) |
-| DEV-026 persistência | TD-08 (varredura), TD-12 (aviso), TD-19 (política) |
+| DEV-026 persistência | TD-08 (varredura), TD-12 (aviso), TD-19 (política), TD-26, TD-27 |
 | DEV-027 a 030 interfaces | TD-16, TD-23 |
-| Sem entrega fixa | TD-22, TD-24, TD-25 |
+| Sem entrega fixa | TD-14 (constantes e centros), TD-24, TD-25 |
 
-**Ordem sugerida:** revisar as duas especificações com a decisão da §1.3 e tratar TD-05, TD-07, TD-10, TD-11 e TD-15 no início da DEV-011, porque são pequenos e protegem o resto.
+**Ordem sugerida:** revisar as duas especificações com a decisão da §1.3 e tratar TD-05, TD-07, TD-10, TD-11, TD-15 e TD-26 no início da DEV-011, porque são pequenos e protegem o resto.
 
 **Já registradas, não recontadas aqui:** tabela sem virtualização (R-DEV003-01), relevante para mercado e pessoas; ausência de fsync (R-DEV008-01); `.gitignore` que esconde arquivos novos em `tools/android/` (TEC-001-PROP-01); dependências do Gradle sem conferência (TEC-001-PROP-06); caso de API 32 e aviso SC2164 (N2 e OBS-DEV010-01); nome do preset com "API 29" (I26). O fluxo único de RNG é uma decisão pendente (H-02), não um defeito.
 
@@ -227,3 +239,19 @@ As máquinas e as amostras diferem, então a comparação **não indica regress�
 - **Revisão documental:** conferência das linhas citadas, dos estados da sonda e das referências às especificações.
 - **`code-review` não se aplica:** o PR não altera código, testes, scripts, cenas nem configuração. A sonda está anexada como texto, não é executável no projeto.
 - Esta revisão não substitui a auditoria independente.
+
+## 8. Ajustes do parecer AUD-TECH-DEBT-0.1
+
+Parecer do FEM-CDX de 22/12/2026 sobre `bac6a4f`, no PR nº 129. Todos os pontos foram aceitos; os que dependiam de comportamento foram reproduzidos antes.
+
+| Ponto | Ajuste |
+| --- | --- |
+| TD-05: segunda causa na forma da raiz | Reproduzida; recomendação corrigida, pois manter só o RNG era insuficiente |
+| TD-01 a TD-03: "sem entrega responsável" | Corrigido na §1.2 e na descrição do PR |
+| TD-04: resumo amplo demais | Limitado a referência desconhecida |
+| TD-06: linha 76 de `verify_catalog_pck.sh` | Incluída na §1.3 |
+| TD-07: risco diferente do critério | Elevado a alto |
+| TD-09, TD-18: linhas | Corrigidas |
+| TD-12, TD-14, TD-22, TD-23: entregas | Alinhadas entre a §3 e a §5 |
+| TD-24: checkout e cópia | Separados |
+| Duas dívidas adicionais | Incluídas como TD-26 e TD-27 |
