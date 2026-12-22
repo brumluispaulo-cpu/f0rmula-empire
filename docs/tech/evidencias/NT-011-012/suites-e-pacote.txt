@@ -1,0 +1,75 @@
+# main 3ed90d4, sem alteração
+[tests] RESUMO: 83 arquivos, 508 testes, 508 aprovados, 0 falhos, 11066 asserções, 0 erros fora de testes, 0 avisos
+# protótipo completo (snapshot v3 + catálogo 2.0.0)
+[tests] RESUMO: 83 arquivos, 508 testes, 469 aprovados, 39 falhos, 11081 asserções, 0 erros fora de testes, 0 avisos
+[tests] FAIL test_dev004_c03_content_rules::test_c03_counts_per_catalog
+[tests] FAIL test_dev004_c03_content_rules::test_c03_entry_category_moved_coherently
+[tests] FAIL test_dev004_c03_content_rules::test_c03_facility_max_levels
+[tests] FAIL test_dev004_c03_content_rules::test_c03_mandatory_core_set
+[tests] FAIL test_dev004_c03_content_rules::test_c03_profile_and_offer_removed_together
+[tests] FAIL test_dev004_c03_content_rules::test_c03_unvalidated_content_version_rejected
+[tests] FAIL test_dev004_t02_reading::test_reads_nine_real_catalogs_and_92_records
+[tests] FAIL test_dev004_t06_references::test_categories_levels_and_defaults
+[tests] FAIL test_dev004_t06_references::test_duplicate_ids
+[tests] FAIL test_dev004_t06_references::test_investor_offers
+[tests] FAIL test_dev004_t06_references::test_profiles_categories_and_targets
+[tests] FAIL test_dev004_t06_references::test_references
+[tests] FAIL test_dev004_t08_immutability::test_failure_never_publishes_partial_set
+[tests] FAIL test_dev004_t09_io_security::test_manifest_entries
+[tests] FAIL test_dev004_t09_io_security::test_manifest_paths_rejected
+[tests] FAIL test_dev004_t09_io_security::test_missing_large_and_failing_files
+[tests] FAIL test_dev004_t09_io_security::test_production_source_guards
+[tests] FAIL test_dev004_t10_scope_export::test_scope_boundaries
+[tests] FAIL test_dev005_t02_init::test_real_composition_defaults_with_exact_types
+[tests] FAIL test_dev005_t05_queries::test_creation_options_dto
+[tests] FAIL test_dev005_t07_snapshot::test_invalid_snapshots_rejected_without_session
+[tests] FAIL test_dev005_t07_snapshot::test_snapshot_shape_and_contents
+[tests] FAIL test_dev006_t06_state_snapshot::test_c02_v1_name_incompatible_is_explicit
+[tests] FAIL test_dev006_t06_state_snapshot::test_roundtrip_pending_and_created
+[tests] FAIL test_dev006_t06_state_snapshot::test_v1_snapshot_upgraded_explicitly
+[tests] FAIL test_dev008_c01_c04::test_c03_continue_target_changed_and_v1_loaded
+[tests] FAIL test_t11_scope_regression::test_future_layers_have_no_business_code
+[tests] FAIL test_dev004_c01_c02_parser::test_c01_reader_rejects_int64_min_in_real_path
+[tests] FAIL test_dev004_c01_c02_parser::test_c02_reader_rejects_escaped_long_string_in_real_file
+[tests] FAIL test_dev004_t03_structure::test_color_slots
+[tests] FAIL test_dev004_t03_structure::test_diagnostic_is_stable_and_has_no_content
+[tests] FAIL test_dev004_t03_structure::test_envelope_and_schema_version
+[tests] FAIL test_dev004_t03_structure::test_fields_missing_extra_types_ranges
+[tests] FAIL test_dev004_t03_structure::test_ids
+[tests] FAIL test_dev004_t03_structure::test_names
+[tests] FAIL test_dev004_t03_structure::test_payload_structure
+[tests] FAIL test_dev004_t04_strict_json::test_reader_rejects_set_on_json_defects
+[tests] FAIL test_dev004_t05_money::test_reader_rejects_money_defects
+[tests] FAIL test_dev008_t02_codec::test_v1_migration_without_touching_bytes
+# arquivos de catálogo no PCK do protótipo, com o export_presets.cfg da main
+data/catalogs/v1/career_defaults.json
+data/catalogs/v1/categories.json
+data/catalogs/v1/countries.json
+data/catalogs/v1/facilities.json
+data/catalogs/v1/facility_levels.json
+data/catalogs/v1/identity_symbols.json
+data/catalogs/v1/investor_profiles.json
+data/catalogs/v1/investors.json
+data/catalogs/v1/livery_templates.json
+data/catalogs/v1/manifest.json
+data/catalogs/v2/career_defaults.json
+data/catalogs/v2/categories.json
+data/catalogs/v2/countries.json
+data/catalogs/v2/facilities.json
+data/catalogs/v2/facility_levels.json
+data/catalogs/v2/identity_symbols.json
+data/catalogs/v2/investor_profiles.json
+data/catalogs/v2/investors.json
+data/catalogs/v2/livery_templates.json
+data/catalogs/v2/manifest.json
+# o mesmo, com data/catalogs/v1/* no exclude_filter
+data/catalogs/v2/career_defaults.json
+data/catalogs/v2/categories.json
+data/catalogs/v2/countries.json
+data/catalogs/v2/facilities.json
+data/catalogs/v2/facility_levels.json
+data/catalogs/v2/identity_symbols.json
+data/catalogs/v2/investor_profiles.json
+data/catalogs/v2/investors.json
+data/catalogs/v2/livery_templates.json
+data/catalogs/v2/manifest.json

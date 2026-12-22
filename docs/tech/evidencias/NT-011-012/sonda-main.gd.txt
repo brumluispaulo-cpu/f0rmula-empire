@@ -1,0 +1,114 @@
+extends SceneTree
+## NT-011-012, parte 1: código da `main` 3ed90d4 sem alteração. Grava saves reais da 0.1.x e mede lacunas.
+const SF := preload("res://tests/fixtures/saves/save_fixture.gd")
+const Format := preload("res://persistence/saves/save_file_format.gd")
+const Store := preload("res://persistence/saves/local_slot_store.gd")
+const Faulty := preload("res://tests/fixtures/saves/faulty_fs.gd")
+const Composition := preload("res://ui/composition/career_composition.gd")
+const Coordinator := preload("res://ui/composition/save_coordinator.gd")
+const Creation := preload("res://core/domain/career/career_creation.gd")
+const State := preload("res://core/domain/career/career_state.gd")
+const Snapshot := preload("res://core/domain/career/career_snapshot.gd")
+const Loader := preload("res://core/application/career/career_catalog_loader.gd")
+const Reader := preload("res://persistence/catalogs/catalog_file_reader.gd")
+const Manifest := preload("res://persistence/catalogs/catalog_manifest.gd")
+const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
+const Exact := preload("res://core/domain/values/exact_compare.gd")
+const Result := preload("res://core/contracts/result.gd")
+const OUT := "user://nt_saves"
+
+
+func p(id: String, text: String) -> void:
+	print("[%s] %s" % [id, text])
+
+
+func _slot(id: String, name: String, env: Dictionary, validator: Callable = Composition.restore) -> void:
+	var good := SF.created_snapshot(7)
+	var root := SF.new_root()
+	var st := Store.new(Faulty.new(), root, validator, Coordinator.summarize)
+	for g in 3:
+		st.write_snapshot("slot:1", good)
+	var path := SF.file(root, 1, "copy_a.f1s")
+	SF.write_bytes(path, Format.encode(1, 9, 9, env).value)
+	var before := SF.read_bytes(path)
+	var info: Dictionary = st.inspect("slot:1").value
+	var w = st.write_snapshot("slot:1", good)
+	p(id, "%s: slot %s / %s | escrita %s | bytes preservados %s" % [name, info["state"], info["reason"],
+			"aceita" if w.is_ok else "recusada", SF.read_bytes(path) == before])
+	SF.wipe(root)
+
+
+func _initialize() -> void:
+	var index: Dictionary = Loader.load_index(Reader.open_default().value).value
+	var c := SF.created_snapshot(7)
+	var s: Dictionary = c["payload"]["state"]
+
+	# M1: sem _check_defaults, a reconstrução ainda prende a data.
+	var moved := s.duplicate(true)
+	moved["month"] = 2
+	var direct := State._check_team_created(moved, index)
+	p("M1", "mês 1 -> 2, chamando só a reconstrução (sem _check_defaults): %s em %s" % [direct.context["reason"], direct.context["field"]])
+	# M2: seleção deduzida do estado muda quando a equipe evolui.
+	var grown := s.duplicate(true)
+	var extra: Dictionary = grown["facilities"][0].duplicate(true)
+	extra["id"] = "facility_instance:99"
+	for id: String in index["selectableFacilityIds"]:
+		if not Creation.selection_of(s, index)["researchCenterIds"].has(id):
+			extra["facilityId"] = id
+			break
+	grown["facilities"].append(extra)
+	p("M2", "selection_of antes %s | depois de comprar um centro %s" % [Creation.selection_of(s, index)["researchCenterIds"], Creation.selection_of(grown, index)["researchCenterIds"]])
+	# M3: categorias no índice.
+	p("M3", "índice da carreira tem categoryIds: %s | category:f2000 aparece no índice: %s" % [index.has("categoryIds"), str(index).contains("category:f2000")])
+	# M4: manifest recusa campo novo.
+	var man: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/catalogs/v1/manifest.json"))["payload"]
+	man["compatibleFrom"] = ["1.0.0"]
+	p("M4", "manifest com compatibleFrom: %s | a porta de leitura expõe só catalog_version()" % Manifest.decode(man).context["reason"])
+	# M5: alocador.
+	p("M5", "alocar ID no namespace person: %s" % Allocator.allocate(13, "person").context["reason"])
+	# M6: ordem de validação e classificação.
+	var v3 := {"schemaVersion": 3, "payload": {"state": s.duplicate(true), "creation": s.duplicate(true), "modules": {},
+			"confirmedSequence": c["payload"]["confirmedSequence"], "rng": c["payload"]["rng"]}}
+	_slot("M6a", "v3 na forma proposta (creation e modules em payload), lido pela 0.1.x", v3)
+	var alg := c.duplicate(true)
+	alg["payload"]["rng"] = {"schemaVersion": 2, "algorithm": "novo-v2", "state": 9000000000}
+	_slot("M6b", "v2 com RNG de versão e algoritmo futuros, estado fora da faixa atual", alg)
+	var internal := func(e: Variant) -> Result:
+		if e["payload"]["confirmedSequence"] == 77:
+			return Result.failure(Result.INTERNAL_ERROR, {"reason": "migrator_failed"})
+		return Composition.restore(e)
+	var old := c.duplicate(true)
+	old["payload"]["confirmedSequence"] = 77
+	_slot("M6c", "cópia íntegra em que o validador devolve INTERNAL_ERROR (falha simulada do migrador)", old, internal)
+	# M7: aviso de conversão só olha schemaVersion.
+	var co := Coordinator.new(null)
+	var other := c.duplicate(true)
+	other["payload"]["state"]["catalogVersion"] = "2.0.0"
+	co.bind_loaded("slot:1", c, 1, other)
+	p("M7", "bind_loaded com catálogo 1.0.0 -> 2.0.0 e mesmo schema: migrated = %s" % co.migrated)
+
+	# Saves reais da 0.1.x para a parte 2.
+	DirAccess.make_dir_recursive_absolute(OUT)
+	var saves := {"v2_rascunho": SF.draft_snapshot(11), "v2_equipe": c}
+	var v1 := SF.draft_snapshot(12)
+	v1["schemaVersion"] = 1
+	v1["payload"]["state"]["draft"].erase("researchCenterIds")
+	saves["v1_rascunho"] = v1
+	var elite := s.duplicate(true)
+	elite.merge({"phase": "setup_pending", "team": null, "finance": null, "facilities": [], "nextEntitySequence": 1}, true)
+	elite["draft"] = Creation.selection_of(s, index)
+	for o: Dictionary in index["creationOptions"]["initialInvestors"]:
+		if o["profileId"] == "investor_profile:elite":
+			elite["draft"]["investorId"] = o["id"]
+	elite["draft"]["researchCenterIds"] = index["selectableFacilityIds"].duplicate()
+	var e := c.duplicate(true)
+	var built := Creation.build_team_state(elite, index, false)
+	if built.is_ok:
+		e["payload"]["state"] = built.value
+		saves["v2_equipe_elite_010_todos_centros"] = e
+	else:
+		p("M8", "elite não montado: %s" % built.context)
+	for name: String in saves:
+		p("M8", "save %s: restaura na 0.1.x = %s, catálogo %s" % [name, Composition.restore(saves[name]).is_ok, saves[name]["payload"]["state"]["catalogVersion"]])
+		SF.write_bytes("%s/%s.f1s" % [OUT, name], Format.encode(1, 1, 1, saves[name]).value)
+	quit(0)
