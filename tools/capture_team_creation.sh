@@ -34,3 +34,7 @@ shot BUG-COR-02-01-amostras-1280x720.png 1280x720 --scenario=colors_swatches --s
 shot BUG-COR-02-02-amostras-compacto-960x540.png 960x540 --base=960x540 --scenario=colors_swatches --scroll=colors
 shot BUG-COR-02-03-avancado-erro-tamanho-1280x720.png 1280x720 --scenario=colors_advanced_length --scroll=colors
 shot BUG-COR-02-04-amostras-texto-grande-960x540.png 960x540 --base=960x540 --profile=large --scenario=colors_swatches --scroll=colors
+# UX-UI-04: barra de rolagem vertical com área de toque de 48.
+shot UX-UI-04-01-rolagem-compacto-960x540.png 960x540 --base=960x540 --scenario=identity_empty
+shot UX-UI-04-02-rolagem-texto-grande-960x540.png 960x540 --base=960x540 --profile=large --scenario=colors_swatches --scroll=colors
+shot UX-UI-04-03-rolagem-1280x720.png 1280x720 --scenario=colors_swatches --scroll=colors

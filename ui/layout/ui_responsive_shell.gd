@@ -70,6 +70,10 @@ func _init() -> void:
 	content_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	content_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# UX-UI-04: barra vertical com área de toque de 48 (todas as telas que
+	# usam o shell). A rolagem por arraste no conteúdo é a do ScrollContainer,
+	# sem alteração.
+	content_scroll.get_v_scroll_bar().theme_type_variation = ThemeFactory.SCROLLBAR_TOUCH
 	body.add_child(content_scroll)
 	content = VBoxContainer.new()
 	content.name = "Content"

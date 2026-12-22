@@ -48,6 +48,11 @@ const RADIUS := 8
 const BORDER_WIDTH := 1
 const FOCUS_WIDTH := 2
 const SCROLLBAR_THICKNESS := 12
+## UX-UI-04: barra vertical da rolagem de conteúdo das telas (shell). A área de
+## toque tem a largura do alvo secundário (48, ~48 dp aferido no DEV-010); o
+## visual é mais largo que a barra comum (16 contra 12) e fica centrado nela.
+const SCROLLBAR_TOUCH_WIDTH := TOUCH_TARGET_SECONDARY
+const SCROLLBAR_TOUCH_VISUAL := 16
 ## Indicador de ordenação da tabela (espaço próprio reservado no cabeçalho).
 const TABLE_SORT_ICON := 16
 
