@@ -1,0 +1,8 @@
+controle: [escopo] 28 testes
+modules/calendar/calendar.gd: [escopo] FAIL test_t11_scope_regression::test_future_layers_have_no_business_code ["res://modules contém apenas README — esperado: Array[String]([\"res://modules/README.md\"]) (Array), obtido: Array[String]([\"res://modules/README.md\", \"res://modules/calend"]
+modules/calendar/calendar.gd: [escopo] 28 testes
+data/catalogs/v2 + ui/composition/modules_setup.gd: [escopo] FAIL test_t11_scope_regression::test_future_layers_have_no_business_code ["res://data contém apenas a allowlist do DEV-004 — esperado: Array[String]([\"res://data/README.md\", \"res://data/catalogs/v1/career_defaults.json\", \"res://data/catalogs/v1/"]
+data/catalogs/v2 + ui/composition/modules_setup.gd: [escopo] FAIL test_dev004_t10_scope_export::test_runtime_does_not_use_tests_or_ui_composition ["ui/composition contém apenas os arquivos autorizados (DEV-007) — esperado: Array[String]([\"res://ui/composition/app_root.gd\", \"res://ui/composition/app_root.tscn\", \"res:/"]
+data/catalogs/v2 + ui/composition/modules_setup.gd: [escopo] FAIL test_dev004_t10_scope_export::test_scope_boundaries ["nenhuma versão de esquema extra"]
+data/catalogs/v2 + ui/composition/modules_setup.gd: [escopo] FAIL test_dev006_t08_architecture::test_no_new_exceptions_and_boot_untouched ["composição só com os arquivos autorizados (DEV-007) — esperado: Array[String]([\"res://ui/composition/app_root.gd\", \"res://ui/composition/app_root.tscn\", \"res://ui/composi"]
+data/catalogs/v2 + ui/composition/modules_setup.gd: [escopo] 28 testes
