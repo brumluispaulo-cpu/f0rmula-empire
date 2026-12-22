@@ -33,12 +33,12 @@ func _draft(investor: Variant, research: Array) -> Dictionary:
 func test_offers_and_bounds(t) -> void:
 	var index := _index()
 	for o in OFFERS:
-		var q := Creation.quote(_draft(o[0], []), index)
+		var q := Creation.quote(_draft(o[0], []), index, 100)
 		t.eq([q["investor"]["capitalCents"], q["investor"]["targetConstructorsPosition"]], [o[1], o[2]], "oferta %s" % o[0])
 		t.eq(q["totalCostCents"], MANDATORY_TOTAL, "mínimo US$ 1,4 mi (%s)" % o[0])
 		t.eq(q["projectedCashCents"], o[1] - MANDATORY_TOTAL, "caixa com o mínimo (%s)" % o[0])
 	var all: Array = CENTER_COSTS.map(func(c): return c[0])
-	var q_all := Creation.quote(_draft(OFFERS[0][0], all), index)
+	var q_all := Creation.quote(_draft(OFFERS[0][0], all), index, 100)
 	t.eq([q_all["mandatoryTotalCents"], q_all["optionalTotalCents"], q_all["totalCostCents"]], [140000000, 250000000, 390000000],
 			"todos os centros: US$ 2,5 mi + 1,4 mi = 3,9 mi")
 
@@ -55,7 +55,7 @@ func test_all_640_combinations_exact(t) -> void:
 				if mask & (1 << i):
 					research.append(CENTER_COSTS[i][0])
 					expected_optional += CENTER_COSTS[i][1]
-			var q := Creation.quote(_draft(o[0], research), index)
+			var q := Creation.quote(_draft(o[0], research), index, 100)
 			var cash: int = o[1] - MANDATORY_TOTAL - expected_optional
 			checked += 1
 			if q["optionalTotalCents"] != expected_optional or q["projectedCashCents"] != cash or not q["canConfirm"] \
@@ -67,7 +67,7 @@ func test_all_640_combinations_exact(t) -> void:
 
 func test_pending_without_fabrication(t) -> void:
 	var q := Creation.quote({"name": null, "countryId": null, "primaryColor": null, "secondaryColor": null, "symbolId": null,
-			"liveryId": null, "investorId": null, "researchCenterIds": []}, _index())
+			"liveryId": null, "investorId": null, "researchCenterIds": []}, _index(), 100)
 	t.eq(q["pending"], ["name", "countryId", "primaryColor", "secondaryColor", "symbolId", "liveryId", "investorId"], "o que falta")
 	t.eq([q["investor"], q["projectedCashCents"], q["canConfirm"]], [null, null, false], "sem investidor: sem oferta fabricada nem caixa")
 	t.eq(q["totalCostCents"], MANDATORY_TOTAL, "custo obrigatório já informado")
@@ -77,19 +77,19 @@ func test_zero_negative_overflow_with_domain_fixtures(t) -> void:
 	var index := _index()
 	var zero := index.duplicate(true)
 	zero["offers"]["investor:arvenor"]["capitalCents"] = MANDATORY_TOTAL
-	var qz := Creation.quote(_draft("investor:arvenor", []), zero)
+	var qz := Creation.quote(_draft("investor:arvenor", []), zero, 100)
 	t.eq([qz["projectedCashCents"], qz["canConfirm"]], [0, true], "caixa zero permitido (custo não passa do capital)")
 	var neg := index.duplicate(true)
 	neg["offers"]["investor:arvenor"]["capitalCents"] = MANDATORY_TOTAL - 1
-	var qn := Creation.quote(_draft("investor:arvenor", []), neg)
+	var qn := Creation.quote(_draft("investor:arvenor", []), neg, 100)
 	t.eq([qn["projectedCashCents"], qn["canConfirm"], qn["problems"][0]["reason"]], [-1, false, "insufficient_funds"], "custo acima do capital bloqueia")
 	var over := index.duplicate(true)
 	over["facilities"]["facility:research_aero"]["level1CostCents"] = Int64.MAX
-	var qo := Creation.quote(_draft("investor:arvenor", ["facility:research_aero"]), over)
+	var qo := Creation.quote(_draft("investor:arvenor", ["facility:research_aero"]), over, 100)
 	t.eq([qo["totalCostCents"], qo["canConfirm"], qo["problems"][0]["reason"]], [null, false, "cost_overflow"], "estouro de soma detectado")
 	var sub := index.duplicate(true)
 	sub["offers"]["investor:arvenor"]["capitalCents"] = Int64.MIN
-	var qs := Creation.quote(_draft("investor:arvenor", []), sub)
+	var qs := Creation.quote(_draft("investor:arvenor", []), sub, 100)
 	t.eq(qs["problems"][0]["reason"], "cost_overflow", "estouro na subtração detectado")
 	var built := Creation.build_team_state(_setup_state(neg, "investor:arvenor"), neg)
 	t.fails(built, Result.INVALID_STATE, "confirmação com orçamento insuficiente")

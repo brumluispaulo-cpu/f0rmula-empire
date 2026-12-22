@@ -11,6 +11,7 @@ const Rng := preload("res://simulation/rng_pm48271.gd")
 const CareerSession := preload("res://core/application/career/career_session.gd")
 const CareerHandlers := preload("res://core/application/career/career_handlers.gd")
 const WrappedReader := preload("res://tests/fixtures/career/wrapped_catalog_reader.gd")
+const MemorySource := preload("res://tests/fixtures/catalogs/memory_catalog_source.gd")
 
 const CAREER_ID := "career:fixture"
 const SEED := 20261207
@@ -18,6 +19,20 @@ const SEED := 20261207
 
 static func reader():
 	return CatalogFileReader.open_default().value
+
+
+## UX-INV-01: leitor com outra reputação inicial (catálogo em memória; o
+## arquivo real não muda). null se a substituição não se aplicar.
+static func reader_with_reputation(reputation: int):
+	var src = MemorySource.from_real_files()
+	if not src.replace_once("career_defaults.json", "\"initialReputation\": 10", "\"initialReputation\": %d" % reputation):
+		return null
+	return CatalogFileReader.open_with_source(src).value
+
+
+## Sessão nova com reputação inicial `reputation` (UX-INV-01).
+static func session_with_reputation(reputation: int, seed_value: int = SEED) -> RefCounted:
+	return CareerSession.create(reader_with_reputation(reputation), rng(seed_value), CAREER_ID).value
 
 
 static func rng(seed_value: int = SEED):
@@ -84,8 +99,10 @@ static func confirm(s: RefCounted, sequence: int = 0) -> Result:
 
 
 ## Sessão já com equipe criada (investidor `investor`, centros `research`).
-static func created_session(investor: int = 1, research: Array = ["facility:research_aero"], seed_value: int = SEED) -> RefCounted:
-	var s := session(seed_value)
+## `reputation` < 0 usa a do catálogo real (10); Ambicioso/Elite exigem 30/50.
+static func created_session(investor: int = 1, research: Array = ["facility:research_aero"], seed_value: int = SEED,
+		reputation: int = -1) -> RefCounted:
+	var s := session(seed_value) if reputation < 0 else session_with_reputation(reputation, seed_value)
 	set_draft(s, ready_patch(options(s), investor, research))
 	confirm(s)
 	return s
