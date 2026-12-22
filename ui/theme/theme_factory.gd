@@ -38,6 +38,9 @@ const LABEL_TABLE_CELL := &"TableCellLabel"
 const SCROLLBAR_TOUCH := &"TouchVScrollBar"
 
 static var _cache: Dictionary = {}
+## UX-UI-04: StyleBoxes da barra de toque por largura (unidades locais),
+## compartilhados e somente leitura; criados uma vez por largura distinta.
+static var _touch_bar_cache: Dictionary = {}
 
 
 ## Theme compartilhado do perfil (construído uma única vez). Somente leitura.
@@ -174,14 +177,31 @@ static func _build(p: Tokens.Profile) -> Theme:
 	return t
 
 
-## Caixa da barra de toque: largura total SCROLLBAR_TOUCH_WIDTH, visual
-## SCROLLBAR_TOUCH_VISUAL centrado. `grabber`: comprimento mínimo de toque.
-static func _touch_bar_box(bg: Color, grabber: bool) -> StyleBoxFlat:
+## StyleBoxes da barra de toque com a largura dada (piso SCROLLBAR_TOUCH_WIDTH):
+## {"scroll", "scroll_focus", "grabber", "grabber_highlight", "grabber_pressed"}.
+## Compartilhados por largura (cache): o chamador só os aplica como override.
+static func touch_bar_styles(width: int) -> Dictionary:
+	width = maxi(width, Tokens.SCROLLBAR_TOUCH_WIDTH)
+	if not _touch_bar_cache.has(width):
+		_touch_bar_cache[width] = {
+			&"scroll": _touch_bar_box(Tokens.BACKGROUND, false, width),
+			&"scroll_focus": _touch_bar_box(Tokens.BACKGROUND, false, width),
+			&"grabber": _touch_bar_box(Tokens.BORDER, true, width),
+			&"grabber_highlight": _touch_bar_box(Tokens.MUTED_TEXT, true, width),
+			&"grabber_pressed": _touch_bar_box(Tokens.TEXT, true, width),
+		}
+	return _touch_bar_cache[width]
+
+
+## Caixa da barra de toque: largura total `width` (área de toque e de clique),
+## visual SCROLLBAR_TOUCH_VISUAL centrado e independente da largura.
+## `grabber`: comprimento mínimo igual à largura de toque.
+static func _touch_bar_box(bg: Color, grabber: bool, width: int = Tokens.SCROLLBAR_TOUCH_WIDTH) -> StyleBoxFlat:
 	var b := StyleBoxFlat.new()
 	b.bg_color = bg
 	b.set_corner_radius_all(Tokens.SCROLLBAR_TOUCH_VISUAL / 2)
-	var half := Tokens.SCROLLBAR_TOUCH_WIDTH / 2.0
-	var inset := (Tokens.SCROLLBAR_TOUCH_WIDTH - Tokens.SCROLLBAR_TOUCH_VISUAL) / 2.0
+	var half := width / 2.0
+	var inset := (width - Tokens.SCROLLBAR_TOUCH_VISUAL) / 2.0
 	b.content_margin_left = half
 	b.content_margin_right = half
 	b.content_margin_top = half if grabber else 0.0

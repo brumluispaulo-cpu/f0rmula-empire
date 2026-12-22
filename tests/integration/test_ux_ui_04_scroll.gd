@@ -23,9 +23,11 @@ const SCREEN_SCRIPTS := [
 ]
 
 
-## Shell com conteúdo mais alto que a área (a barra aparece).
-func _tall_shell(h, rows: int = 60) -> Shell:
+## Shell com conteúdo mais alto que a área (a barra aparece). `dpi` 160 =
+## 1 dp por pixel: com escala 1, a área de toque fica no piso de 48 locais.
+func _tall_shell(h, rows: int = 60, dpi: int = 160) -> Shell:
 	var shell := Shell.new()
+	shell.dpi_override = dpi
 	h.host.add_child(shell)
 	for i in rows:
 		var l := Label.new()
@@ -194,3 +196,142 @@ func test_all_screens_share_the_shell_scroll(t) -> void:
 				found.append("res://ui/screens/%s/%s" % [sub, f])
 	found.sort()
 	t.eq(found, SCREEN_SCRIPTS, "lista de telas completa")
+
+
+# --- Correção do parecer AUD-UX-UI-04: ≥ 48 dp reais pela densidade e escala ---
+
+## Harness com tela física `physical` e área lógica `logical`, como o stretch
+## canvas_items do projeto (size_2d_override com stretch = escala efetiva).
+func _stretched(physical: Vector2i, logical: Vector2i, profile: int = Tokens.Profile.NORMAL):
+	var h = Harness.create(logical, profile)
+	h.viewport.size = physical
+	h.viewport.size_2d_override = logical
+	h.viewport.size_2d_override_stretch = true
+	await h.settle(2)
+	return h
+
+
+## Largura efetiva em pixels de tela de um controle (local × escala efetiva).
+static func _px(c: Control) -> float:
+	var t := c.get_viewport().get_final_transform() * c.get_global_transform_with_canvas()
+	return c.size.x * absf(t.get_scale().x)
+
+
+static func _scale(c: Control) -> float:
+	return absf((c.get_viewport().get_final_transform() * c.get_global_transform_with_canvas()).get_scale().x)
+
+
+func test_width_formula_pure(t) -> void:
+	var cases := [
+		# [dpi, escala, largura local esperada]
+		[480, 1.5, 96],   # 1080p a 480 dpi: 144 px
+		[480, 1.0, 144],
+		[420, 1.5, 84],   # 126 px
+		[640, 2.0, 96],   # 192 px
+		[320, 1.5, 64],   # 96 px
+		[160, 1.0, 48],
+		[96, 1.0, 48],    # desktop: piso de 48 locais
+		[480, 0.75, 192], # tela pequena: a escala reduz, a área local cresce
+		[0, 1.0, 48], [480, 0.0, 48],
+	]
+	for c in cases:
+		t.eq(Shell.touch_bar_width_for(c[0], c[1]), c[2], "dpi %d, escala %.2f" % [c[0], c[1]])
+	for dpi in [120, 160, 213, 240, 320, 400, 420, 480, 560, 640]:
+		for scale in [0.75, 1.0, 1.25, 1.5, 2.0, 2.25, 3.0]:
+			var w := Shell.touch_bar_width_for(dpi, scale)
+			t.is_true(w * scale * 160.0 / dpi >= 48.0 - 0.001 and w >= Tokens.SCROLLBAR_TOUCH_WIDTH,
+					"dpi %d escala %.2f: %d locais = %.1f dp" % [dpi, scale, w, w * scale * 160.0 / dpi])
+
+
+## Mesma resolução física, densidades diferentes: a largura EFETIVA (px de
+## tela) cresce com a densidade e nunca fica abaixo de 48 dp; o visual fica em
+## 16 locais e o puxador também tem pelo menos 48 dp de comprimento.
+func test_same_resolution_different_densities(t) -> void:
+	for screen: Array in [[Vector2i(1920, 1080), Vector2i(1280, 720)], [Vector2i(2400, 1080), Vector2i(1600, 720)],
+			[Vector2i(1280, 720), Vector2i(1280, 720)]]:
+		var widths: Array = []
+		for dpi in [160, 320, 420, 480, 640]:
+			var h = await _stretched(screen[0], screen[1])
+			var shell := await _tall_shell(h, 60, dpi)
+			var bar := shell.content_scroll.get_v_scroll_bar()
+			var scale := _scale(bar)
+			var px := _px(bar)
+			var dp: float = px * 160.0 / dpi
+			var where := "%s a %d dpi (escala %.2f)" % [screen[0], dpi, scale]
+			t.is_true(bar.is_visible_in_tree(), "%s: barra visível" % where)
+			t.eq(bar.size.x, float(Shell.touch_bar_width_for(dpi, scale)), "%s: largura local pela fórmula" % where)
+			t.is_true(dp >= 48.0 - 0.01, "%s: área efetiva %.0f px = %.1f dp (≥ 48)" % [where, px, dp])
+			var grab: StyleBox = bar.get_theme_stylebox(&"grabber")
+			var grab_dp: float = grab.get_minimum_size().y * scale * 160.0 / dpi
+			t.is_true(grab_dp >= 48.0 - 0.01, "%s: puxador com %.1f dp de comprimento mínimo" % [where, grab_dp])
+			for key in [&"scroll", &"grabber", &"grabber_highlight", &"grabber_pressed"]:
+				var b: StyleBoxFlat = bar.get_theme_stylebox(key)
+				var visual := b.get_minimum_size().x + b.expand_margin_left + b.expand_margin_right
+				t.eq(visual, float(Tokens.SCROLLBAR_TOUCH_VISUAL), "%s: visual %s de 16 locais, independente da área" % [where, key])
+			t.is_false(Harness.overlaps(Harness.rect(bar), Harness.rect(shell.content)), "%s: barra não cobre o conteúdo" % where)
+			widths.append(px)
+			h.dispose()
+		var sorted := widths.duplicate()
+		sorted.sort()
+		t.eq(widths, sorted, "%s: largura efetiva não diminui com a densidade %s" % [screen[0], str(widths)])
+	# Exemplo do parecer: 1080p a 480 dpi → 144 px (96 locais a 1,5×).
+	var h2 = await _stretched(Vector2i(1920, 1080), Vector2i(1280, 720))
+	var s2 := await _tall_shell(h2, 60, 480)
+	var b2 := s2.content_scroll.get_v_scroll_bar()
+	t.eq([b2.size.x, _px(b2)], [96.0, 144.0], "1920×1080 a 480 dpi: 96 locais = 144 px = 48 dp")
+	h2.dispose()
+
+
+## A largura acompanha a troca de densidade e a mudança de escala da janela.
+func test_width_follows_density_and_window_scale(t) -> void:
+	var h = await _stretched(Vector2i(1920, 1080), Vector2i(1280, 720))
+	var shell := await _tall_shell(h, 60, 160)
+	var bar := shell.content_scroll.get_v_scroll_bar()
+	t.eq(bar.size.x, 48.0, "160 dpi: piso de 48")
+	shell.dpi_override = 480
+	await h.settle(3)
+	t.eq([bar.size.x, _px(bar)], [96.0, 144.0], "480 dpi: 96 locais")
+	h.viewport.size = Vector2i(1280, 720)  # escala 1,0
+	await h.settle(4)
+	t.eq([bar.size.x, _px(bar)], [144.0, 144.0], "escala 1: 144 locais = 144 px")
+	var n := shell.layout_count()
+	await h.settle(10)
+	t.eq(shell.layout_count(), n, "sem recálculo por quadro")
+	h.dispose()
+
+
+## Sem densidade simulada, usa a do sistema (no Android, densityDpi).
+func test_system_density_used_by_default(t) -> void:
+	var h = Harness.create(Vector2i(1280, 720), Tokens.Profile.NORMAL)
+	var shell := await _tall_shell(h, 60, 0)
+	t.eq(shell.density_dpi(), DisplayServer.screen_get_dpi(), "densidade do DisplayServer")
+	t.eq(shell.content_scroll.get_v_scroll_bar().size.x,
+			float(Shell.touch_bar_width_for(DisplayServer.screen_get_dpi(), shell.effective_scale())), "largura pela densidade do sistema")
+	h.dispose()
+
+
+## Conteúdo estreito e texto grande com a área de toque mais larga.
+func test_narrow_content_and_large_text_high_density(t) -> void:
+	for cfg: Array in [[Vector2i(960, 540), Vector2i(960, 540), 480], [Vector2i(1920, 1080), Vector2i(1280, 720), 480],
+			[Vector2i(2400, 1080), Vector2i(1600, 720), 560]]:
+		for profile in [Tokens.Profile.NORMAL, Tokens.Profile.LARGE]:
+			var h = await _stretched(cfg[0], cfg[1], profile)
+			var screen := Screen.new()
+			h.host.add_child(screen)
+			screen.setup(F.session())
+			screen.shell.dpi_override = cfg[2]
+			await h.settle(8)
+			var bar := screen.shell.content_scroll.get_v_scroll_bar()
+			var where := "%s a %d dpi, perfil %d" % [cfg[0], cfg[2], profile]
+			var dp: float = _px(bar) * 160.0 / cfg[2]
+			t.is_true(bar.is_visible_in_tree() and dp >= 48.0 - 0.01, "%s: barra com %.1f dp" % [where, dp])
+			var content := Harness.rect(screen.shell.content)
+			t.is_true(content.size.x >= Tokens.CARD_MIN_WIDTH, "%s: conteúdo com %.0f de largura (≥ cartão mínimo)" % [where, content.size.x])
+			var out: Array = []
+			for n in Harness.find_all(screen.shell.content, "Control"):
+				var r := Harness.rect(n as Control)
+				if r.size.x > 0.0 and r.end.x > content.end.x + 0.5:
+					out.append(String(n.name))
+			t.eq(out, [], "%s: nada passa da largura do conteúdo" % where)
+			t.is_false(Harness.overlaps(Harness.rect(bar), content), "%s: barra não cobre o conteúdo" % where)
+			h.dispose()

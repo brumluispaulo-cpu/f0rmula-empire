@@ -35,7 +35,7 @@ Estados derivados: hover/pressed de `ACCENT` (#1D4ED8/#1E40AF), de `CRITICAL` (#
 
 ### Outros tokens
 
-- **Espaçamento** (unidades lógicas): 4/8/12/16/24/32. **Raio** 8. **Borda** 1. **Foco** 2. **Barra de rolagem** 12 (navegação, tabelas e diálogos); a barra vertical do conteúdo das telas tem área de toque de 48 e visual de 16, centrado (UX-UI-04).
+- **Espaçamento** (unidades lógicas): 4/8/12/16/24/32. **Raio** 8. **Borda** 1. **Foco** 2. **Barra de rolagem** 12 (navegação, tabelas e diálogos); a barra vertical do conteúdo das telas tem área de toque de pelo menos 48 dp reais (convertida pela densidade lógica e pela escala efetiva, com piso de 48 unidades) e visual de 16, centrado e independente da área (UX-UI-04).
 - **Alvos de toque**: principal 64x64; secundário 48x48 unidades lógicas. A meta física é ~48 dp, a aferir no DEV-010.
 
 ## 2. Tipografia e perfis (028.22)

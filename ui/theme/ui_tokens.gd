@@ -49,10 +49,15 @@ const BORDER_WIDTH := 1
 const FOCUS_WIDTH := 2
 const SCROLLBAR_THICKNESS := 12
 ## UX-UI-04: barra vertical da rolagem de conteúdo das telas (shell). A área de
-## toque tem a largura do alvo secundário (48, ~48 dp aferido no DEV-010); o
-## visual é mais largo que a barra comum (16 contra 12) e fica centrado nela.
+## toque tem pelo menos 48 dp reais: o shell converte pela densidade lógica
+## (Android: densityDpi; 1 dp = dpi/160 px) e pela escala efetiva da árvore
+## (ui_responsive_shell.gd, `touch_bar_width_for`). SCROLLBAR_TOUCH_WIDTH é o
+## piso em unidades locais (alvo secundário). O visual (16) é independente da
+## área de toque, mais largo que a barra comum (12) e centrado nela.
 const SCROLLBAR_TOUCH_WIDTH := TOUCH_TARGET_SECONDARY
 const SCROLLBAR_TOUCH_VISUAL := 16
+const TOUCH_TARGET_DP := 48
+const ANDROID_BASELINE_DPI := 160
 ## Indicador de ordenação da tabela (espaço próprio reservado no cabeçalho).
 const TABLE_SORT_ICON := 16
 

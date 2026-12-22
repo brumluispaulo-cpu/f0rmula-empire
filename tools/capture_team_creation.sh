@@ -10,7 +10,7 @@ mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 RUN=("$GODOT")
 if [ -z "${DISPLAY:-}" ] && command -v xvfb-run >/dev/null; then
-  RUN=(xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT")
+  RUN=(xvfb-run -a -s "-screen 0 2400x1080x24" "$GODOT")
 fi
 SCENE=res://tests/fixtures/team_creation_preview/team_creation_preview.tscn
 shot() { # nome resolução args...
@@ -38,3 +38,7 @@ shot BUG-COR-02-04-amostras-texto-grande-960x540.png 960x540 --base=960x540 --pr
 shot UX-UI-04-01-rolagem-compacto-960x540.png 960x540 --base=960x540 --scenario=identity_empty
 shot UX-UI-04-02-rolagem-texto-grande-960x540.png 960x540 --base=960x540 --profile=large --scenario=colors_swatches --scroll=colors
 shot UX-UI-04-03-rolagem-1280x720.png 1280x720 --scenario=colors_swatches --scroll=colors
+# UX-UI-04 (parecer AUD-UX-UI-04): área de toque ≥ 48 dp pela densidade e escala.
+shot UX-UI-04-04-1920x1080-480dpi.png 1920x1080 --dpi=480 --scenario=colors_swatches --scroll=colors
+shot UX-UI-04-05-2400x1080-480dpi-texto-grande.png 2400x1080 --dpi=480 --profile=large --scenario=colors_swatches --scroll=colors
+shot UX-UI-04-06-960x540-480dpi-texto-grande.png 960x540 --base=960x540 --dpi=480 --profile=large --scenario=colors_swatches --scroll=colors

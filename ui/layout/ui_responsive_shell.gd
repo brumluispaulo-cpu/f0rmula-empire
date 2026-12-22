@@ -27,6 +27,14 @@ var content: VBoxContainer
 var footer: HFlowContainer
 
 var mode: Mode = Mode.COMPACT
+## UX-UI-04: densidade lógica usada na conversão de dp (0 = a do sistema:
+## `DisplayServer.screen_get_dpi()`, que no Android 4.7.2 devolve
+## `DisplayMetrics.densityDpi`). Substituível em teste e por simulação.
+var dpi_override: int = 0:
+	set(value):
+		dpi_override = maxi(value, 0)
+		_refresh_touch_bar()
+var _touch_bar_width: int = 0
 var _insets: Dictionary = SafeArea.zero()
 var _layout_count: int = 0
 
@@ -132,6 +140,57 @@ func layout_count() -> int:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_THEME_CHANGED:
 		_update_layout()
+	elif what == NOTIFICATION_ENTER_TREE:
+		# A escala efetiva muda com a janela (stretch canvas_items), mesmo sem
+		# mudar o tamanho local do shell.
+		if not get_viewport().size_changed.is_connected(_refresh_touch_bar):
+			get_viewport().size_changed.connect(_refresh_touch_bar)
+		_refresh_touch_bar()
+	elif what == NOTIFICATION_EXIT_TREE:
+		if get_viewport().size_changed.is_connected(_refresh_touch_bar):
+			get_viewport().size_changed.disconnect(_refresh_touch_bar)
+
+
+## UX-UI-04: largura local da área de toque para ≥ TOUCH_TARGET_DP dp reais.
+## px necessários = dp × dpi / 160; unidades locais = px / escala efetiva.
+## Nunca abaixo de SCROLLBAR_TOUCH_WIDTH. Ex.: 480 dpi e escala 1,5 → 96.
+static func touch_bar_width_for(dpi: float, effective_scale: float) -> int:
+	if dpi <= 0.0 or effective_scale <= 0.0:
+		return Tokens.SCROLLBAR_TOUCH_WIDTH
+	var px := Tokens.TOUCH_TARGET_DP * dpi / Tokens.ANDROID_BASELINE_DPI
+	return maxi(Tokens.SCROLLBAR_TOUCH_WIDTH, ceili(px / effective_scale - 0.001))
+
+
+## Pixels de tela por unidade local do shell: transformação final da viewport
+## (stretch canvas_items) × transformação global com canvas.
+func effective_scale() -> float:
+	if not is_inside_tree():
+		return 1.0
+	var t := get_viewport().get_final_transform() * get_global_transform_with_canvas()
+	return absf(t.get_scale().x)
+
+
+func density_dpi() -> int:
+	return dpi_override if dpi_override > 0 else DisplayServer.screen_get_dpi()
+
+
+func touch_bar_width() -> int:
+	return _touch_bar_width
+
+
+## Aplica a largura calculada à barra do conteúdo (StyleBoxes compartilhados
+## por largura). Só age quando a largura muda; nunca por frame.
+func _refresh_touch_bar() -> void:
+	if content_scroll == null or not is_inside_tree():
+		return
+	var w := touch_bar_width_for(density_dpi(), effective_scale())
+	if w == _touch_bar_width:
+		return
+	_touch_bar_width = w
+	var bar := content_scroll.get_v_scroll_bar()
+	var styles := ThemeFactory.touch_bar_styles(w)
+	for key: StringName in styles:
+		bar.add_theme_stylebox_override(key, styles[key])
 
 
 func _apply_insets() -> void:
@@ -148,6 +207,7 @@ func _update_layout() -> void:
 	if nav_scroll == null:
 		return
 	_layout_count += 1
+	_refresh_touch_bar()
 	var new_mode := mode_for(usable_size())
 	nav_scroll.custom_minimum_size = Vector2(nav_width_for(new_mode), 0)
 	var changed := new_mode != mode

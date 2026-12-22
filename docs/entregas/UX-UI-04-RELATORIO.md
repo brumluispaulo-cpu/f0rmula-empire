@@ -1,6 +1,6 @@
 # UX-UI-04: barra de rolagem com área de toque de 48 — relatório
 
-Revisão 1.0 | 22/12/2026 | Executor: FEM-CCD | Branch `dev/ux-ui-04-rolagem`, a partir da `main` em `fd3ac44`
+Revisão 1.1 | 22/12/2026 (1.1: correção do bloqueio do parecer AUD-UX-UI-04, §6) | Executor: FEM-CCD | Branch `dev/ux-ui-04-rolagem`, a partir da `main` em `fd3ac44`
 
 **Pedido do criador.** A barra de rolagem vertical das telas (por exemplo, Criar equipe) era estreita demais para arrastar com o dedo no celular. O pedido tem três partes:
 
@@ -89,3 +89,51 @@ A revisão foi feita nestes eixos:
 - `tools/run_tests.sh`: SUCESSO, 503/503.
 - SHA do commit e CI do GitHub: registrados no PR.
 - Sem merge e sem APK.
+
+## 6. Correção do bloqueio (parecer AUD-UX-UI-04, revisão 1.1)
+
+**Achado do FEM-CDX.** A largura de 48 era fixa em unidades do Godot. O projeto usa `canvas_items` com `expand` a partir de 1280×720, então a escala da tela varia com a janela. Num aparelho de alta densidade, 48 unidades podem dar menos que 48 dp. Exemplo do parecer: 1920×1080 a 480 dpi, com escala 1,5, dá 72 px, ou seja, 24 dp. O teste antigo media só a largura local e não pegava esse caso.
+
+**Correção.**
+
+- **Conversão.** O shell calcula a área de toque com `touch_bar_width_for(dpi, escala)`:
+  - pixels necessários = `48 dp × dpi / 160`;
+  - unidades locais = pixels ÷ escala efetiva, arredondadas para cima;
+  - nunca abaixo de 48 unidades locais.
+  - Exemplos:
+    - 1080p a 480 dpi, escala 1,5: **96 locais = 144 px**;
+    - 1280×720 a 480 dpi: 144 locais;
+    - desktop a 96 dpi: piso de 48.
+- **Densidade.** A densidade vem de `DisplayServer.screen_get_dpi()`. No Android 4.7.2, esse valor é o `DisplayMetrics.densityDpi`: o `GodotIO.getScreenDPI()` e o `display_server_android.cpp` foram conferidos no fonte da tag 4.7.2-stable, em `raw.githubusercontent.com`. Para testes e capturas, a densidade pode ser simulada com `dpi_override`.
+- **Escala efetiva.** É a escala de `get_viewport().get_final_transform() * get_global_transform_with_canvas()`, a mesma medida usada no parecer. Inclui o stretch da janela.
+  - A largura é recalculada quando a viewport muda de tamanho (`size_changed`), no layout e na troca de tema. Nunca é recalculada por quadro, e o teste confirma isso.
+  - Viewports aninhadas não entram no cálculo; o aplicativo não tem nenhuma.
+- **Faixa visual independente.** O visual continua com 16 unidades locais, centrado. A margem de expansão negativa passa a ser calculada a partir da largura de toque de cada caso.
+- **Puxador.** O comprimento mínimo é igual à largura de toque, portanto também tem pelo menos 48 dp. O teste mede isso.
+- **StyleBoxes.** `ThemeFactory.touch_bar_styles(largura)` guarda um conjunto de StyleBoxes por largura distinta, em cache compartilhado e somente leitura. O shell aplica esse conjunto como override na barra do conteúdo. Assim não se cria StyleBox por instância nem por quadro, como pede a regra do DEV-003.
+
+**Testes novos** (em `test_ux_ui_04_scroll.gd`). Os testes com escala montam a SubViewport como o projeto faz: `size_2d_override` com stretch, tela física maior que a área lógica.
+
+| Teste | O que prova |
+| --- | --- |
+| `test_width_formula_pure` | Casos fixos (480 dpi a 1,5 → 96; a 1,0 → 144; 96 dpi → 48; entradas inválidas → 48). Varredura de 10 densidades × 7 escalas: sempre ≥ 48 dp e ≥ 48 locais |
+| `test_same_resolution_different_densities` | Mesma resolução (1920×1080, 2400×1080 e 1280×720) com 160, 320, 420, 480 e 640 dpi. Mede a **largura efetiva em px** (local × escala) e a converte em dp: sempre ≥ 48 dp, crescendo com a densidade. Puxador ≥ 48 dp. Visual de 16 nos quatro estilos. Barra sem cobrir o conteúdo. Caso do parecer: 96 locais = 144 px |
+| `test_width_follows_density_and_window_scale` | A largura acompanha a troca de densidade (48 → 96) e a mudança de escala da janela (1,5 → 1,0: 144 locais = 144 px), sem recálculo por quadro |
+| `test_system_density_used_by_default` | Sem simulação, usa `DisplayServer.screen_get_dpi()` |
+| `test_narrow_content_and_large_text_high_density` | Criar equipe com texto normal e grande, em 960×540 a 480 dpi (144 locais), 1920×1080 a 480 dpi e 2400×1080 a 560 dpi: barra ≥ 48 dp; conteúdo com pelo menos a largura mínima de cartão (320); nada passa da largura; barra sem cobrir o conteúdo |
+
+Nos testes anteriores, só o auxiliar `_tall_shell` mudou: passou a fixar 160 dpi, para que a largura local continue determinística em 48. As asserções anteriores continuam iguais.
+
+**Prova de regressão.** Voltei temporariamente a largura para o valor fixo de 48, como no HEAD auditado. Três testes falharam: `test_same_resolution_different_densities`, `test_width_follows_density_and_window_scale` e `test_narrow_content_and_large_text_high_density`.
+
+**Capturas novas.** A cena de prévia ganhou a opção `--dpi`, e o `xvfb` do script passou a uma tela de 2400×1080.
+
+| Arquivo | SHA-256 (16) |
+| --- | --- |
+| `UX-UI-04-04-1920x1080-480dpi.png` (96 locais, 144 px) | `f38f8039b3888bed` |
+| `UX-UI-04-05-2400x1080-480dpi-texto-grande.png` | `e680bc9d46fdc027` |
+| `UX-UI-04-06-960x540-480dpi-texto-grande.png` (144 locais) | `3aa1b69856a4671d` |
+
+**Limite.** A densidade real de cada aparelho só se confere no teste físico (C10). A coluna em dp é calculada com `densityDpi`, como no parecer.
+
+**Resultado.** `tools/run_tests.sh` local (Godot 4.7.2-stable): SUCESSO nas cinco etapas, 508/508, 11.066 asserções.
