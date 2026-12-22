@@ -1,6 +1,6 @@
 # DEV-010 — Relatório de entrega: implementação (F3) do APK de teste v0.1.0
 
-Status: **F3 integrada na `main` em `5a07237`** (#110, HEAD `edd7785`, parecer FEM-CCH favorável, D1-b aplicada). **F4 (§18, rev. 1.5): APK 0.1.0 compilado e entregue em 21/12/2026, na 3ª tentativa, no commit `1a504fb`, §9.** Aguardando auditoria. **F5 (§10, 22/12/2026): matriz C/A/N do teste físico das versões 0.1.0 a 0.1.2; aceite parcial, com os itens não testados listados para o criador** | Alvo: v0.1.0 | Data: 20–21/12/2026
+Status: **F3 integrada na `main` em `5a07237`** (#110, HEAD `edd7785`, parecer FEM-CCH favorável, D1-b aplicada). **F4 (§18, rev. 1.5): APK 0.1.0 compilado e entregue em 21/12/2026, na 3ª tentativa, no commit `1a504fb`, §9.** **F5 (§10): fundação ACEITA pelo criador em 22/12/2026, 07:07, no APK 0.1.2, com pendências registradas. Matriz C/A/N fechada; PR nº 117 sem merge, à espera de auditoria e autorização** | Alvo: v0.1.0 | Data: 20–21/12/2026
 Branch: `dev/010-apk-v0.1.0` | Base: `main` @ `9d0b0d6` (PR nº 106 integrado; especificação DEV-010 rev. 1.4 integrada em `9667a66`) | Executor: Claude
 Especificação: [DEV-010.md](DEV-010.md), §7 | Autorização: criador, 20/12/2026 (FEM-CCD, F3 da ORG-005)
 
@@ -276,7 +276,7 @@ O zip CCGS continua indisponível (limitação registrada). Eixos usados como te
 
 Entrega documental. Não muda código, não gera APK e não faz merge.
 
-**Fonte.** O registro contínuo do criador (Google Doc), lido em 22/12/2026. Entram as entradas de teste físico de 21/12/2026: 0.1.0 (com capturas), 0.1.1 às 18:05, a sessão das 20:20 e 0.1.2 às 22:00. Também entram as decisões das 18:54, 23:30 e 23:36. Nada foi reexecutado pelo executor. Esta seção só organiza o que o criador relatou.
+**Fonte.** O registro contínuo do criador (Google Doc), lido em 22/12/2026 e relido depois do aceite. Entram as entradas de teste físico de 21/12/2026: 0.1.0 (com capturas), 0.1.1 às 18:05, a sessão das 20:20 e 0.1.2 às 22:00. Também entram as decisões das 18:54, 23:30 e 23:36, a confirmação das 23:55 e, de 22/12, os testes das 07:00, 07:03 e 07:06 e o aceite das 07:07 (também em [comentário no PR nº 117](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/117#issuecomment-7946559049)). Nada foi reexecutado pelo executor. Esta seção só organiza o que o criador relatou.
 
 **Aparelhos e versões.**
 
@@ -284,9 +284,9 @@ Entrega documental. Não muda código, não gera APK e não faz merge.
 | --- | --- | --- | --- |
 | 0.1.0 | 1 | `1a504fb` | 21/12, com capturas |
 | 0.1.1 | 2 | relatório no #124 | 21/12, 18:05, relato |
-| 0.1.2 | 3 | `fd3ac44` | 21/12, 22:00, relato |
+| 0.1.2 | 3 | `fd3ac44` | 21/12, 20:20 e 22:00; 22/12, 07:00 a 07:06, relato. **Versão do aceite** |
 
-O aparelho de aceite é o Realme RMX5070 (§9.7). A captura do F00, com modelo e versão do Android, não consta do registro.
+O aparelho de aceite é o Realme RMX5070, com Android 16 (F00).
 
 **Legenda.**
 
@@ -296,82 +296,83 @@ O aparelho de aceite é o Realme RMX5070 (§9.7). A captura do F00, com modelo e
 - **N**: não executável sem `adb`.
 - **—**: não consta do registro.
 
-A sessão das 20:20 não indica a versão instalada; está entre o teste da 0.1.1 (18:05) e o da 0.1.2 (22:00). **O criador confirma qual era.**
+O criador confirmou às 23:55 que a sessão das 20:20 foi feita na 0.1.2.
 
 ### 10.1 Matriz por tema (versões 0.1.0 a 0.1.2)
 
-| # | Tema | 0.1.0 | 0.1.1 | 20:20 (versão a confirmar) | 0.1.2 | Evidência | Situação |
+| # | Tema | 0.1.0 | 0.1.1 | 0.1.2, sessão das 20:20 | 0.1.2, demais testes | Evidência | Situação |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T01 | Abertura e menu `Motorsport Empire` em paisagem | C | — | — | — | Capturas 0.1.0 | Conforme |
 | T02 | Tutorial bloqueado com motivo | C | — | — | — | Capturas 0.1.0 | Conforme |
-| T03 | Configurações: idioma, texto, 30/60 FPS, volumes com aviso de sons futuros, gravação | C | — | — | — | Capturas 0.1.0 | Conforme. O achado UX-UI-01 ("Sem alterações" em três linhas) foi corrigido na 0.1.1 (#121); a revalidação física não consta |
+| T03 | Configurações: idioma, texto, 30/60 FPS, volumes com aviso de sons futuros, gravação | C | — | — | C (idiomas, tamanhos de texto e FPS) | Capturas 0.1.0 e relato 07:00 | Conforme. O achado UX-UI-01 ("Sem alterações" em três linhas) foi corrigido na 0.1.1 (#121); a revalidação física não consta |
 | T04 | Criação: nome, país, símbolo, pintura, infraestrutura, resumo com custos e caixa | C | — | — | — | Capturas 0.1.0 (Elite: 30 mi − 3,9 mi = 26,1 mi) | Conforme. O achado UX-UI-02 ("✓ Remover") foi corrigido na 0.1.1 (#121); a revalidação física não consta |
-| T05 | Nomes longos e curtos | — | — | C | — | Relato | Sem falhas |
+| T05 | Nomes longos e curtos | — | — | C | C (também colar, vazio e espaços) | Relatos | Sem falhas |
 | T06 | Estruturas: todas e nenhuma | — | — | C | — | Relato | Sem falhas |
 | T07 | Investidores por reputação (UX-INV-01) | R (cinco livres) | **C** | — | — | Relato 18:05: Ambicioso e Elite bloqueados com requisito 30/50, atual 10 | **Aprovado na 0.1.1** |
 | T08 | Cor da equipe | R (BUG-COR-01: cor não gravava; UX-COR-01: campo texto) | R (BUG-COR-02: aceitou `#FFFFFFFF`, erro de maiúsculas indevido, sem grade) | — | **C** | Relato 22:00: grade de amostras aprovada | **Aprovado na 0.1.2.** BUG-COR-01 e BUG-COR-02 encerrados em validação física |
-| T09 | Criação e exclusão de várias carreiras | — | — | C | — | Relato | Sem falhas |
-| T10 | Fechar e reabrir o app; Continuar retoma | C (retoma a criação em andamento) | — | C | — | Capturas 0.1.0 e relato | Sem falhas. O método de fechar (recentes ou Forçar parada) não consta |
+| T09 | Criação e exclusão de várias carreiras | — | — | C | C (cinco slots usados; exclusão) | Relatos | Sem falhas |
+| T10 | Fechar e reabrir o app; Continuar retoma | C (retoma a criação em andamento) | — | C | C (inclusive com Forçar parada) | Capturas 0.1.0 e relatos | Sem falhas |
 | T11 | Rolagem vertical (UX-UI-04) | — | — | R (barra estreita para o dedo) | — | Relato 20:20, esclarecido às 20:28 | Corrigido na `main` (#128, `085ea52`). **Não está em nenhum APK**: o C11 foi suspenso às 23:36. Revalidação física no próximo build |
 | T12 | Teclado do nome em paisagem (UX-UI-03) | — | R (teclado flutuante e pequeno no canto, cobrindo parte da tela) | — | — | Relato 18:05 | **Aberto**, sem entrega (§10.3) |
 
-### 10.2 Roteiro F00–F21 (18.5): o que está coberto e o que falta
+### 10.2 Roteiro F00–F21 (18.5): resultado final
 
-Cada linha diz o que o registro cobre e o que **ainda não foi testado**, para o criador conferir.
+Todos os itens estão encerrados para a fundação pelo aceite das 07:07, exceto os N, que seguem como pendência aceita. O aceite não transforma em C o que não foi relatado: a última coluna guarda essa diferença. Sem outra indicação, o resultado é da 0.1.2.
 
-| ID | Classe 18.5 | Coberto pelo registro | Ainda não testado (a conferir) | Bloqueia |
+| ID | Classe 18.5 | Resultado | Relatado pelo criador | Sem relato específico |
 | --- | --- | --- | --- | --- |
-| F00 | C | — | Captura de "Sobre o dispositivo" e "Versão" (modelo, Android ≥ 13, RAM) | Sim |
-| F01 | Parcial | — | Pacote antigo `dev.formula1000.bootstrap` ausente; SHA-256 do arquivo baixado conferido ou declarado, nas três versões. A identidade do instalado é N | Sim |
-| F02 | C | Menu `Motorsport Empire` em paisagem (T01) | Rótulo exato no launcher e nos recentes; ícone e splash padrão; abertura a frio | Sim |
-| F03 | C | Uso em paisagem (T01) | Lançar em retrato; girar nos dois sentidos; recortes; modo imersivo; segundo plano e volta | Sim |
-| F04 | C | Tutorial bloqueado (T02) | Continuar indisponível com motivo sem carreira; Créditos abre e volta | Sim |
-| F05 | C | — | Voltar em cada tela, inclusive diálogo e Configurações; sem perda de progresso sem confirmação; módulo futuro bloqueado com motivo | Sim |
-| F06 | C | Nome, país, símbolo, pintura, investidor, infraestrutura (T04–T08); cor e investidor aprovados | IME e colar; cursor; nomes inválidos com mensagem traduzida; chegada ao Início com o escolhido; teclado (UX-UI-03, aberto) | Sim |
-| F07 | C | Fechar, reabrir e Continuar (T10) | Salvar, depois **Forçar parada** pelas informações do app, depois Continuar, conferindo nome, cores, investidor e painel | Sim |
-| F08 | Parcial | Várias carreiras criadas (T09) | Cinco slots ocupados; três saves no slot 1 pela interface. A contagem de `copy_*.f1s` e de `write.tmp` é N | Sim |
-| F09 | C | Exclusão de carreiras (T09) | Excluir o slot 3: cancelar preserva, confirmar remove só o slot 3 | Sim |
-| F10 | N | — | Exige `adb` | Sim |
-| F11 | N | — | Exige `adb` | Sim |
-| F12 | A | — | Fechar pelos recentes durante o save, cinco vezes, e conferir a carreira | Sim |
-| F13 | C | Preferências gravadas (T03) | Três tamanhos de texto; Aplicar e Cancelar (Cancelar não grava); aplicar preferência não grava a carreira | Sim |
-| F14 | N | — | Exige `adb` | Sim |
-| F15 | C | — | Modo avião em F04–F13 | Sim |
-| F16 | A | — | Três aberturas a frio cronometradas, com mediana (meta ≤ 5 s informativa) | Medir |
-| F17 | A | — | Três cargas e três saves cronometrados (metas ≤ 3 s e ≤ 2 s informativas) | Medir |
-| F18 | N | — | `dumpsys meminfo`; memória por app nas opções do desenvolvedor, se houver | Medir |
-| F19 | A | — | Fluidez em 30 e 60 FPS, dois minutos cada, por observação | Medir |
-| F20 | C, quando viável | — | 30 e 60 minutos no Início, com bateria e temperatura antes e depois | Quando viável |
-| F21 | N | — | Fixture v1 | Quando viável |
-| AC-15 | N | — | `device_smoke_test.sh` exige `adb` | — |
+| F00 | C | C | Realme RMX5070, Android 16, atualização de segurança de 1/11/2026 | A RAM vem do registro (12 GB), não da captura |
+| F01 | Parcial | — | Nenhum relato específico | Pacote antigo ausente e SHA-256 do arquivo baixado. Identidade do instalado: N |
+| F02 | C | C parcial | Menu em paisagem (0.1.0); abertura em cerca de 2 s | Rótulo no launcher e nos recentes; ícone e splash |
+| F03 | C | C parcial | Celular em retrato, o jogo abre em paisagem; troca de aplicativo e retorno sem problemas | Giro nos dois sentidos; recortes; modo imersivo |
+| F04 | C | C parcial | Tutorial bloqueado com motivo (0.1.0) | Continuar indisponível sem carreira; Créditos |
+| F05 | C | C parcial | Voltar funciona na criação | Voltar nas demais telas e diálogos; módulo futuro bloqueado |
+| F06 | C | C | Nome (colar, vazio, espaços, longo), cor e infraestrutura na 0.1.2; investidor na 0.1.1; país, símbolo e pintura na 0.1.0 | UX-UI-03 (teclado) sem novo relato |
+| F07 | C | C | Forçar parada; fechar e reabrir mantém o save | Conferência campo a campo não detalhada |
+| F08 | Parcial | C parcial | Cinco slots usados | Três saves seguidos no slot 1. Contagem de arquivos: N |
+| F09 | C | C | Exclusão de save | Cancelar a exclusão não detalhado |
+| F10 | N | N | — | Exige `adb` |
+| F11 | N | N | — | Exige `adb` |
+| F12 | A | — | Nenhum relato específico | Fechar durante o save, cinco vezes |
+| F13 | C | C | Todos os idiomas e tamanhos de texto; FPS; preferências gravadas (0.1.0) | Cancelar sem gravar não detalhado |
+| F14 | N | N | — | Exige `adb` |
+| F15 | C | — | Nenhum relato específico | Modo avião |
+| F16 | A | A | Abertura em cerca de 2 s (meta ≤ 5 s, informativa) | Mediana de três aberturas |
+| F17 | A | — | Nenhum relato específico | Tempos de carga e de save |
+| F18 | N | N | — | Exige `adb` |
+| F19 | A | A | Fluido em qualquer configuração de FPS | Duração não informada |
+| F20 | C, quando viável | C parcial | 1% de bateria em 30 min com a tela ligada | 60 minutos; temperatura |
+| F21 | N | N | — | Exige `adb` |
+| AC-15 | N | N | — | Exige `adb` |
 
-Os itens F02–F09, F12, F13 e F15–F20 já cobertos pela 0.1.0 ou pela 0.1.1 dependem de código que mudou depois (criação de equipe, cor, investidores, rolagem). O executor recomenda conferi-los no **último APK disponível**, a 0.1.2, ou no próximo build com o UX-UI-04, quando o C11 for retomado.
+"C parcial" indica que só parte do item foi relatada, sem falha.
 
-### 10.3 Pendências abertas
+### 10.3 Pendências
+
+**Aceitas expressamente pelo criador (22/12/2026, 07:07)**
+
+| ID | Item | Quando |
+| --- | --- | --- |
+| PEND-DEV010-F4-ADB | F10, F11, F14, F18, F21 e AC-15. Seguem junto as partes N de F01 (identidade do instalado) e F08 (contagem de arquivos), já reunidas neste identificador | Primeira versão com computador e `adb` |
+| UX-UI-04 (validação) | Correção na `main` (`085ea52`), ainda sem APK | Próximo APK (C11 suspenso) |
+
+**Demais pendências, abertas e fora do texto do aceite**
 
 | ID | Item | Situação |
 | --- | --- | --- |
-| PEND-DEV010-F4-ADB | Itens N: AC-15, F10, F11, F14, F18, F21, a identidade do instalado (F01) e a contagem de arquivos (F08) | Aberta. Exige um computador com `adb`. A 18.5 diz que a DEV-010 só se fecha com ela cumprida ou com outra decisão do criador |
-| PEND-APK-012-01 | Cópia do APK 0.1.2 no Drive ("02 - ANDROID"). O conector recusa arquivos acima de cerca de 7 MB, e o APK tem 84 MB | Aberta, com o criador. Só o `.sha256.txt` foi enviado (#127) |
-| UX-UI-03 | Teclado do nome flutuante e pequeno no canto, em paisagem, cobrindo parte da tela (teste da 0.1.1, 18:05) | Aberta, sem especificação nem entrega. Pode depender do teclado e do modo do aparelho; precisa ser reproduzida antes de decidir a correção |
-| UX-UI-04 (validação) | A correção está na `main` (`085ea52`), mas não em APK | Revalidação física no próximo build (C11 suspenso às 23:36) |
+| UX-UI-03 | Teclado do nome flutuante e pequeno em paisagem (0.1.1, 18:05) | Sem especificação nem entrega. O relato das 07:06 diz "tudo ok", sem citar o teclado |
+| Nome da categoria | O subtítulo da criação mostra "Fórmula 3000", nome do catálogo 1.0.0 | Vai para a DEV-012. O ajuste nos documentos está com o ChatGPT |
+| PEND-APK-012-01 | Cópia do APK 0.1.2 no Drive | Com o criador |
 | PEND-DEV010-F4-01 | Padrão `sdkVersion` no comando da §11 (9.5) | Aberta |
 | R-C05-429 | Maven Central com 429 intermitente | Observação |
-| PEND-INV-01/02, PEND-COR-01-01, PEND-COR-02-02, PEND-UX-UI-04-01 | Pendências das entregas 0.1.1 e 0.1.2 | Abertas, fora do roteiro F |
+| PEND-INV-01/02, PEND-COR-01-01, PEND-COR-02-02, PEND-UX-UI-04-01 | Pendências das entregas 0.1.1 e 0.1.2 | Abertas. Na PEND-COR-02-02, o aviso de pouco contraste no Resumo foi visto funcionando (07:06) |
 
-PEND-COR-02-01 (paleta) foi decidida às 18:54.
+### 10.4 Aceite da fundação
 
-### 10.4 Situação do aceite
-
-- **Temas pedidos pelo criador:** criação e exclusão de carreiras, fechar e reabrir, nomes, estruturas, cor e investidores. Todos estão **conformes no aparelho**, em alguma versão entre a 0.1.0 e a 0.1.2. Cor e investidores foram aprovados expressamente.
-- **Roteiro F00–F21:**
-  - itens C obrigatórios: a maior parte segue **sem registro**, e o executor não tem como dar por executado o que não consta;
-  - itens N: aguardam a PEND-DEV010-F4-ADB.
-- **Conclusão:** a F4 continua em **aceite parcial**, como na 18.5. O fechamento da DEV-010 é decisão do criador. As opções são estas:
-  1. conferir os itens da §10.2 no último APK;
-  2. cumprir a PEND-DEV010-F4-ADB com computador;
-  3. aceitar a fundação com essas pendências registradas.
-- **Defeitos:** o defeito obrigatório reprovado na 0.1.0 (F06/F07, cor) foi tratado como BUG-COR-01. Depois veio o BUG-COR-02, e ambos foram encerrados em validação física na 0.1.2. Não se abriu um `R-DEV010-NN` separado; o criador pode pedir esse registro, se quiser.
+- **Decisão do criador, 22/12/2026, 07:07:** aceite da fundação (DEV-010 / F5) no APK 0.1.2, com as pendências da §10.3.
+- **Efeito sobre a 18.5:** ela só permite fechar a DEV-010 com a PEND-DEV010-F4-ADB cumprida **ou com outra decisão do criador**. Este aceite é essa decisão. O aceite parcial da F4 fica substituído, e a pendência de `adb` continua aberta sem impedir o fechamento.
+- **Defeitos:** nenhum nos testes de 22/12. Os anteriores foram encerrados em validação física (BUG-COR-01, BUG-COR-02 e UX-INV-01), exceto UX-UI-03 e UX-UI-04 (§10.3).
+- **Merge:** este PR continua sem merge até auditoria e autorização.
 
 ### 10.5 Revisão complementar (REF-001)
 
@@ -381,4 +382,5 @@ PEND-COR-02-01 (paleta) foi decidida às 18:54.
   - legenda e classes da 18.5;
   - critérios da §13;
   - fidelidade de cada célula ao texto do registro contínuo.
+- **Fechamento (22/12/2026):** células conferidas contra as entradas das 23:55, 07:00, 07:03, 07:06 e 07:07 do registro contínuo.
 - **Regra das células:** nenhuma célula marcada como C deixa de ter uma entrada correspondente no registro. O que não consta ficou como "—".
