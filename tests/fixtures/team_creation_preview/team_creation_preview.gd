@@ -53,6 +53,9 @@ func _ready() -> void:
 	if _args.get("scenario", "") == "refresh_failed":
 		session = Flaky.new(session)
 	screen.setup(session)
+	if _args.has("dpi"):
+		# UX-UI-04: densidade lógica simulada (Android densityDpi).
+		screen.shell.dpi_override = int(_args["dpi"])
 	show_scenario(screen, _args.get("scenario", "identity_empty"))
 	if _args.has("capture"):
 		_capture.call_deferred(str(_args["capture"]), int(_args.get("frames", "10")))
