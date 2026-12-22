@@ -1,0 +1,12 @@
+4bd714e91c0c750faa3b11fca52667a7a33c944d8d0cab399956ec67909da710  ./RESULTADO.txt
+29043c5d6452abedb79b94c507d3ea28e6e1d241e51fc4d463732bf2a28055da  ./build-info.txt
+7340cf7c72372b670e436e2bfb2a295e00cd9c7b527b36f65f25ca16e000b491  ./formula1000-dev-debug-gradle.apk
+99dcffd8d85e104573f40094869fd30ec389fd34707dadffec981df37bd777de  ./formula1000-dev-debug-gradle.apk.sha256
+2b585d84666b7c80e6352caaae6fc6ab640d8e851b1e4caadd198b35e6f59208  ./logs/01-doctor.log
+9aaa00cfbcf73d3726b647453c639e63e0bc1f32afdde686c679673fe53a3dc3  ./logs/02-gradle-wrapper.properties.original
+36b3ec6c3a3340dcd63b7f9dd02f9e810f73b119350dfa4d9068e5988821d792  ./logs/02-gradle-wrapper.properties.usado
+c1cae91a27066c0ce4bf6e4eb10ffb1725c1e36b5c22304f49e2d174de50cf1b  ./logs/02-integrity.log
+f97ac2b3102ae63e2a4c0c25024489efb590de8c739e03a038167390cfa2aa54  ./logs/03-import.log
+8f63776d95707138ad26550ba654c35dcccce4b944b7b9e8da1191aac7e98f6b  ./logs/04-export-gradle.log
+355545ef84040841161612e9e0980b63f0a5c8774bf738f6a51721cd05f29dee  ./logs/05-verify.log
+c6e1b5219ebfe650029b321c75799289ea86c2848240057b5e095a182c9f19dc  ./source-manifest.sha256

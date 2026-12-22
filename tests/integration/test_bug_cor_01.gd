@@ -25,6 +25,9 @@ func _open(h) -> Array:
 	var s := F.session()
 	screen.setup(s)
 	await h.settle(6)
+	# BUG-COR-02: o campo #RRGGBB é opção avançada, recolhida por padrão.
+	screen.color_advanced_button.button.pressed.emit()
+	await h.settle(2)
 	return [screen, s]
 
 
@@ -154,7 +157,8 @@ func test_keyboard_without_suggestions_and_distinct_placeholder(t) -> void:
 		t.is_false(Screen.normalize_color(cf.input.placeholder_text).length() == 7
 				and Screen.normalize_color(cf.input.placeholder_text).begins_with("#"),
 				"%s: o exemplo não é um valor #RRGGBB válido" % key)
-		t.is_true(cf.max_length >= 9, "%s: limite admite espaços que a normalização remove" % key)
+		# BUG-COR-02 B1: sem limite bruto; a entrada inteira é normalizada antes de medir.
+		t.eq([cf.max_length, cf.input.max_length], [0, 0], "%s: sem corte antes da normalização (admite espaços)" % key)
 	t.eq(screen.name_field.input.virtual_keyboard_type, LineEdit.KEYBOARD_TYPE_DEFAULT, "nome mantém o teclado padrão")
 	h.dispose()
 

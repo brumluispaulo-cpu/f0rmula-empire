@@ -1,0 +1,7 @@
+# Reescrito por tools/android/build_android_apk.sh (TEC-001) só na cópia temporária.
+distributionBase=PROJECT
+distributionPath=wrapper/dists
+distributionUrl=file\:/root/.cache/f1000-android/run.37O9X2/trusted/gradle-8.11.1-bin.zip
+distributionSha256Sum=f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6
+zipStoreBase=PROJECT
+zipStorePath=wrapper/dists
