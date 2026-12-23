@@ -1,0 +1,429 @@
+diff -ruN -x .godot -x '*.uid' -x v2 ../nt_main/core/application/career/career_session.gd ./core/application/career/career_session.gd
+--- ../nt_main/core/application/career/career_session.gd	2026-12-22 10:24:54.000000000 +0000
++++ ./core/application/career/career_session.gd	2026-12-22 10:52:47.764587074 +0000
+@@ -30,6 +30,7 @@
+ 
+ var _app: ApplicationSession = null
+ var _catalog_version: String = ""
++var _origin: Dictionary = {"creation": null, "modules": {}}  # PROTÓTIPO
+ var _index: Dictionary = {}  # imutável por convenção; usado para revalidar snapshots
+ 
+ 
+@@ -45,7 +46,7 @@
+ 	var index := CareerCatalogLoader.load_index(reader)
+ 	if not index.is_ok:
+ 		return index
+-	return _assemble(index.value, CareerState.initial_state(career_id, index.value), 0, random)
++	return _assemble(index.value, CareerState.initial_state(career_id, index.value), 0, random, {"creation": null, "modules": {}})
+ 
+ 
+ ## Restaura em instância NOVA: valida o snapshot inteiro contra o catálogo
+@@ -69,11 +70,13 @@
+ 				"cause": restored.code})
+ 	if not ExactCompare.equals(random.capture_state(), payload["rng"]):  # R-DEV005-03
+ 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "random_restore_mismatch", "field": "random"})
+-	return _assemble(index.value, payload["state"], payload["confirmedSequence"], random)
++	return _assemble(index.value, payload["state"], payload["confirmedSequence"], random,
++			{"creation": payload["creation"], "modules": payload["modules"]})
+ 
+ 
+-static func _assemble(index: Dictionary, state: Dictionary, sequence: int, random: RandomSourcePort) -> Result:
+-	var validator := func(s: Dictionary) -> Result: return CareerState.validate(s, index)
++static func _assemble(index: Dictionary, state: Dictionary, sequence: int, random: RandomSourcePort,
++		origin: Dictionary) -> Result:
++	var validator := func(s: Dictionary) -> Result: return CareerState.validate(s, index, origin["creation"])
+ 	var app := ApplicationSession.create(state, CareerHandlers.build_dispatcher(index), random, sequence, validator)
+ 	if not app.is_ok:
+ 		return app
+@@ -81,6 +84,7 @@
+ 	session._app = app.value
+ 	session._catalog_version = index["catalogVersion"]
+ 	session._index = index
++	session._origin = origin
+ 	return Result.success(session)
+ 
+ 
+@@ -113,7 +117,11 @@
+ 	var captured := _app.capture_snapshot()
+ 	if not captured.is_ok:
+ 		return captured
+-	var snapshot := CareerSnapshot.build(captured.value)
++	var st: Dictionary = captured.value["state"]
++	if _origin["creation"] == null and st["phase"] == CareerState.PHASE_TEAM_CREATED:
++		_origin["creation"] = st.duplicate(true)  # sem evolução possível entre confirmar e capturar
++	var snapshot := CareerSnapshot.build({"state": st, "creation": _origin["creation"], "modules": _origin["modules"],
++			"confirmedSequence": captured.value["confirmedSequence"], "rng": captured.value["rng"]})
+ 	var checked := CareerSnapshot.validate(snapshot, _index)
+ 	if not checked.is_ok:
+ 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "snapshot_invalid",
+diff -ruN -x .godot -x '*.uid' -x v2 ../nt_main/core/domain/career/career_catalog.gd ./core/domain/career/career_catalog.gd
+--- ../nt_main/core/domain/career/career_catalog.gd	2026-12-22 10:24:54.000000000 +0000
++++ ./core/domain/career/career_catalog.gd	2026-12-22 10:52:47.763415228 +0000
+@@ -143,6 +143,7 @@
+ 			"season": defaults["initialSeason"], "month": defaults["startMonth"], "day": defaults["startDay"],
+ 			"categoryId": entry_id, "reputation": defaults["initialReputation"],
+ 		},
++		"categoryIds": _ids(_sorted(payloads[S.CATEGORIES]["items"])),
+ 		"countryIds": _ids(options["countries"]),
+ 		"symbolIds": _ids(options["symbols"]),
+ 		"liveryIds": _ids(options["liveries"]),
+diff -ruN -x .godot -x '*.uid' -x v2 ../nt_main/core/domain/career/career_snapshot.gd ./core/domain/career/career_snapshot.gd
+--- ../nt_main/core/domain/career/career_snapshot.gd	2026-12-22 10:24:54.000000000 +0000
++++ ./core/domain/career/career_snapshot.gd	2026-12-22 10:56:15.515011221 +0000
+@@ -19,8 +19,9 @@
+ 
+ ## v2 (DEV-006): estado v2. v1 (DEV-005) ainda é aceito na restauração, com
+ ## conversão explícita em memória (CareerState.upgrade_v1_state).
+-const SCHEMA_VERSION := 2
+-const SUPPORTED_SCHEMA_VERSIONS: Array[int] = [1, 2]
++const SCHEMA_VERSION := 3
++const Rebind := preload("res://core/domain/catalogs/catalog_rebind.gd")
++const SUPPORTED_SCHEMA_VERSIONS: Array[int] = [1, 2, 3]
+ const RNG_SCHEMA_VERSION := 1
+ const RNG_ALGORITHM := "pm48271-v1"
+ ## Faixa do estado do pm48271-v1 (contrato; espelha simulation/rng_pm48271.gd,
+@@ -29,7 +30,10 @@
+ const RNG_STATE_MAX := 2147483646
+ 
+ const ENVELOPE_KEYS: Array[String] = ["schemaVersion", "payload"]
+-const PAYLOAD_KEYS: Array[String] = ["state", "confirmedSequence", "rng"]
++const PAYLOAD_KEYS_V2: Array[String] = ["state", "confirmedSequence", "rng"]
++const PAYLOAD_KEYS: Array[String] = ["state", "creation", "modules", "confirmedSequence", "rng"]
++## Só para demonstrar o efeito da ordem inversa (seções depois da base).
++static var proto_base_first := false
+ const RNG_KEYS: Array[String] = ["schemaVersion", "algorithm", "state"]
+ 
+ 
+@@ -38,40 +42,76 @@
+ 	return {"schemaVersion": SCHEMA_VERSION, "payload": capture.duplicate(true)}
+ 
+ 
+-static func validate(snapshot: Variant, index: Dictionary) -> Result:
++## PROTÓTIPO NT-011-012: cabeçalho antes de qualquer exigência de forma.
++static func check_header(snapshot: Variant) -> Result:
+ 	if typeof(snapshot) != TYPE_DICTIONARY or not PlainData.validate(snapshot).is_ok:
+ 		return _arg("snapshot_not_plain", "snapshot")
+-	var shape := _exact(snapshot, ENVELOPE_KEYS, "snapshot")
+-	if not shape.is_ok:
+-		return shape
++	if not snapshot.has("schemaVersion"):
++		return _arg("missing_field", "snapshot.schemaVersion")
+ 	if typeof(snapshot["schemaVersion"]) != TYPE_INT:
+ 		return _arg("wrong_type", "snapshot.schemaVersion")
+ 	if not SUPPORTED_SCHEMA_VERSIONS.has(snapshot["schemaVersion"]):
+ 		return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "unsupported_schema_version", "field": "snapshot.schemaVersion"})
++	var shape := _exact(snapshot, ENVELOPE_KEYS, "snapshot")
++	if not shape.is_ok:
++		return shape
+ 	if typeof(snapshot["payload"]) != TYPE_DICTIONARY:
+ 		return _arg("wrong_type", "snapshot.payload")
+-	var payload: Dictionary = snapshot["payload"]
+-	shape = _exact(payload, PAYLOAD_KEYS, "snapshot.payload")
++	shape = _exact(snapshot["payload"], PAYLOAD_KEYS if snapshot["schemaVersion"] >= 3 else PAYLOAD_KEYS_V2, "snapshot.payload")
+ 	if not shape.is_ok:
+ 		return shape
++	return check_rng(snapshot["payload"]["rng"])
++
++
++static func validate(snapshot: Variant, index: Dictionary, owners: Array = []) -> Result:
++	var header := check_header(snapshot)
++	if not header.is_ok:
++		return header
++	var out: Dictionary = (snapshot as Dictionary).duplicate(true)
++	var payload: Dictionary = out["payload"]
+ 	if typeof(payload["confirmedSequence"]) != TYPE_INT or payload["confirmedSequence"] < 0:
+ 		return _arg("invalid_sequence", "snapshot.payload.confirmedSequence")
+-	var rng := check_rng(payload["rng"])
+-	if not rng.is_ok:
+-		return rng
+-	var out: Dictionary = (snapshot as Dictionary).duplicate(true)
+-	if snapshot["schemaVersion"] == 1:
++	# Migração pura, sem catálogo.
++	if out["schemaVersion"] == 1:
+ 		var upgraded := CareerState.upgrade_v1_state(payload["state"])
+ 		if not upgraded.is_ok:
+ 			return upgraded
++		payload["state"] = upgraded.value
++	if out["schemaVersion"] < 3:
++		if typeof(payload["state"]) != TYPE_DICTIONARY:
++			return _arg("wrong_type", "snapshot.payload.state")
++		var created: bool = payload["state"].get("phase") == CareerState.PHASE_TEAM_CREATED
++		out["payload"] = {"state": payload["state"], "creation": payload["state"].duplicate(true) if created else null,
++				"modules": {}, "confirmedSequence": payload["confirmedSequence"], "rng": payload["rng"]}
++		payload = out["payload"]
+ 		out["schemaVersion"] = SCHEMA_VERSION
+-		out["payload"]["state"] = upgraded.value
+-	var state := CareerState.validate(out["payload"]["state"], index)
++	if not proto_base_first:
++		var mods := _check_modules(payload["modules"], owners)
++		if not mods.is_ok:
++			return mods
++	var rebound := Rebind.needs(payload["state"], index["catalogVersion"])
++	if rebound:
++		payload["state"] = Rebind.rebind(payload["state"], index["catalogVersion"])
++	if payload["state"] is Dictionary and payload["state"].get("phase") == CareerState.PHASE_TEAM_CREATED and payload["creation"] == null:
++		return Result.failure(Result.INVALID_STATE, {"reason": "creation_missing", "field": "snapshot.payload.creation"})
++	var state := CareerState.validate(payload["state"], index, payload["creation"], owners)
+ 	if not state.is_ok:
++		if rebound:
++			return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "catalog_rebind_mismatch", "field": state.context["field"],
++					"cause": state.context["reason"]})
+ 		return state
+ 	return Result.success(out)
+ 
+ 
++static func _check_modules(modules: Variant, owners: Array) -> Result:
++	if typeof(modules) != TYPE_DICTIONARY:
++		return _arg("wrong_type", "snapshot.payload.modules")
++	for id: Variant in modules:
++		if not owners.has(id):
++			return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "unknown_module_section", "field": "snapshot.payload.modules"})
++	return Result.success(null)
++
++
+ ## Forma do snapshot de RNG (também usada para aceitar a fonte na criação).
+ static func check_rng(rng: Variant) -> Result:
+ 	if typeof(rng) != TYPE_DICTIONARY:
+diff -ruN -x .godot -x '*.uid' -x v2 ../nt_main/core/domain/career/career_state.gd ./core/domain/career/career_state.gd
+--- ../nt_main/core/domain/career/career_state.gd	2026-12-22 10:24:54.000000000 +0000
++++ ./core/domain/career/career_state.gd	2026-12-22 10:57:17.775362256 +0000
+@@ -30,6 +30,7 @@
+ const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
+ const TeamNamePolicy := preload("res://core/domain/career/team_name_policy.gd")
+ const CareerCreation := preload("res://core/domain/career/career_creation.gd")
++const Int64 := preload("res://core/domain/values/int64.gd")
+ 
+ const STATE_VERSION := 2
+ const PHASE_SETUP_PENDING := "setup_pending"
+@@ -92,7 +93,7 @@
+ 
+ 
+ ## Validação integral do estado contra o índice de catálogo.
+-static func validate(state: Variant, index: Dictionary) -> Result:
++static func validate(state: Variant, index: Dictionary, creation: Variant = null, owners: Array = []) -> Result:
+ 	if typeof(state) != TYPE_DICTIONARY:
+ 		return _bad("state_not_dictionary", "state")
+ 	var plain := PlainData.validate(state)
+@@ -105,6 +106,13 @@
+ 	var scalars := _check_scalars(s, index)
+ 	if not scalars.is_ok:
+ 		return scalars
++	if s["phase"] == PHASE_TEAM_CREATED and creation != null:
++		var proof := check_proof(creation, index)
++		if not proof.is_ok:
++			return proof
++		return _check_current(s, creation, index, owners)
++	if s["phase"] == PHASE_SETUP_PENDING and creation != null:
++		return _bad("setup_has_creation", "creation")
+ 	var defaults := _check_defaults(s, index["defaults"])
+ 	if not defaults.is_ok:
+ 		return defaults
+@@ -384,3 +392,107 @@
+ 		return Result.success(null)  # válido, ou já inválido em v1 (validação v2 informa)
+ 	return Result.failure(Result.INVALID_STATE, {"reason": "v1_name_incompatible", "field": "state.draft.name",
+ 			"cause": policy.context["reason"], "action": "keep_snapshot_start_new_career"})
++
++
++## PROTÓTIPO NT-011-012 -------------------------------------------------
++## Prova da criação = o estado v2 literal do momento da confirmação. É
++## conferida pela MESMA validação estrita da 0.1.x, sem mudança. A versão de
++## catálogo de origem é preservada; só a cópia conferida é reassociada.
++static func check_proof(creation: Variant, index: Dictionary) -> Result:
++	if typeof(creation) != TYPE_DICTIONARY or creation.get("phase") != PHASE_TEAM_CREATED:
++		return _bad("creation_invalid", "creation")
++	var c: Dictionary = creation
++	if typeof(c.get("catalogVersion")) != TYPE_STRING:
++		return _bad("creation_invalid", "creation.catalogVersion")
++	c = c.duplicate(true)
++	c["catalogVersion"] = index["catalogVersion"]  # a versão de origem é histórico; o conteúdo é conferido
++	var r := validate(c, index)
++	if not r.is_ok:
++		return _bad("creation_" + str(r.context["reason"]), "creation:" + str(r.context["field"]))
++	return Result.success(null)
++
++
++static func _date(d: Dictionary, a: String = "season", b: String = "month", c: String = "day") -> int:
++	return (d[a] * 100 + d[b]) * 100 + d[c]
++
++
++static func _check_current(s: Dictionary, o: Dictionary, index: Dictionary, owners: Array) -> Result:
++	if s["draft"] != null:
++		return _bad("created_has_draft", "state.draft")
++	var shape := _check_created_shapes(s)
++	if not shape.is_ok:
++		return shape
++	if s["careerId"] != o["careerId"] or not ExactCompare.equals(s["team"], o["team"]):
++		return _bad("identity_changed", "state.team")
++	# Evolução sem responsável neste build. Seção de módulo desconhecido já foi
++	# recusada antes (NOT_IMPLEMENTED); aqui, sem seção que explique, é estado inválido.
++	var changed := {"calendar": _date(s) != _date(o), "commercial": s["reputation"] != o["reputation"],
++			"economy": not ExactCompare.equals(s["finance"], o["finance"]),
++			"facilities": not ExactCompare.equals(s["facilities"], o["facilities"]),
++			"career": s["categoryId"] != o["categoryId"]}
++	for m: String in changed:
++		if changed[m] and not owners.has(m):
++			return _bad("unowned_change", "state:" + m)
++	if owners.is_empty() and s["nextEntitySequence"] != o["nextEntitySequence"]:
++		return _bad("unowned_change", "state.nextEntitySequence")
++	if _date(s) < _date(o):
++		return _bad("date_before_creation", "state.day")
++	if not (index["categoryIds"] as Array).has(s["categoryId"]):
++		return _bad("unknown_reference", "state.categoryId")
++	if s["reputation"] < 0 or s["reputation"] > 100:
++		return _bad("reputation_out_of_range", "state.reputation")
++	var fin := _check_finance(s, o)
++	if not fin.is_ok:
++		return fin
++	return _check_facilities_now(s, o, index)
++
++
++static func _check_finance(s: Dictionary, o: Dictionary) -> Result:
++	for k in ["capitalReceivedCents", "infrastructureCostCents"]:
++		if not ExactCompare.equals(s["finance"][k], o["finance"][k]):
++			return _bad("opening_changed", "state.finance." + k)
++	if typeof(s["finance"]["ledger"]) != TYPE_ARRAY or typeof(s["finance"]["cashCents"]) != TYPE_INT:
++		return _bad("wrong_type", "state.finance")
++	var led: Array = s["finance"]["ledger"]
++	var opening: Array = o["finance"]["ledger"]
++	if led.size() < opening.size() or not ExactCompare.equals(led.slice(0, opening.size()), opening):
++		return _bad("ledger_prefix_changed", "state.finance.ledger")
++	var cash := 0
++	var last := _date(o)
++	for i in led.size():
++		var e: Dictionary = led[i]
++		if e.get("entry") != i + 1 or typeof(e.get("amountCents")) != TYPE_INT:
++			return _bad("ledger_entry_invalid", "state.finance.ledger[%d]" % i)
++		var d := _date(e)
++		if d < last or d > _date(s):
++			return _bad("ledger_date_invalid", "state.finance.ledger[%d]" % i)
++		last = d
++		var sum := Int64.add(cash, e["amountCents"])
++		if not sum.is_ok:
++			return _bad("ledger_overflow", "state.finance.ledger")
++		cash = sum.value
++	if cash != s["finance"]["cashCents"]:
++		return _bad("cash_not_reconciled", "state.finance.cashCents")
++	return Result.success(null)
++
++
++static func _check_facilities_now(s: Dictionary, o: Dictionary, index: Dictionary) -> Result:
++	if s["nextEntitySequence"] < o["nextEntitySequence"]:
++		return _bad("entity_sequence_regressed", "state.nextEntitySequence")
++	var ids := {}
++	var kinds := {}
++	for i in (s["facilities"] as Array).size():
++		var f: Dictionary = s["facilities"][i]
++		var c: Dictionary = (index["facilities"] as Dictionary).get(f["facilityId"], {})
++		if c.is_empty() or ids.has(f["id"]) or kinds.has(f["facilityId"]):
++			return _bad("facility_invalid", "state.facilities[%d]" % i)
++		if typeof(f["level"]) != TYPE_INT or f["level"] < 1 or f["level"] > c["maxLevel"]:
++			return _bad("facility_level_invalid", "state.facilities[%d].level" % i)
++		if int(str(f["id"]).get_slice(":", 1)) >= s["nextEntitySequence"]:
++			return _bad("entity_id_not_allocated", "state.facilities[%d].id" % i)
++		ids[f["id"]] = true
++		kinds[f["facilityId"]] = true
++	for id: String in index["mandatoryFacilityIds"]:
++		if not kinds.has(id):
++			return _bad("mandatory_facility_missing", "state.facilities")
++	return Result.success(s)
+diff -ruN -x .godot -x '*.uid' -x v2 ../nt_main/core/domain/catalogs/catalog_content_rules.gd ./core/domain/catalogs/catalog_content_rules.gd
+--- ../nt_main/core/domain/catalogs/catalog_content_rules.gd	2026-12-22 10:24:54.000000000 +0000
++++ ./core/domain/catalogs/catalog_content_rules.gd	2026-12-22 10:52:47.763199734 +0000
+@@ -42,6 +42,25 @@
+ 		"entry_category": "category:f3000",
+ 		"initial_offers": 5,
+ 	},
++	"2.0.0": {
++		"counts": {
++			"catalog:categories": 3,
++			"catalog:countries": 32,
++			"catalog:investor_profiles": 5,
++			"catalog:investors": 15,
++			"catalog:facilities": 14,
++			"catalog:facility_levels": 10,
++			"catalog:identity_symbols": 8,
++			"catalog:livery_templates": 4,
++			"catalog:career_defaults": 1,
++		},
++		"mandatory_core": ["facility:headquarters", "facility:factory", "facility:garage", "facility:warehouse"],
++		"max_level_overrides": {"facility:warehouse": 5},
++		"default_max_level": 10,
++		"entry_category": "category:f3000",
++		"initial_offers": 5,
++		"compatible_from": ["1.0.0"],
++	},
+ }
+ 
+ 
+@@ -110,3 +129,8 @@
+ 	return Result.failure(Result.INVALID_STATE, {
+ 		"reason": reason, "catalogId": catalog_id, "recordId": record_id, "field": field,
+ 	})
++
++
++## PROTÓTIPO NT-011-012: versões de origem que a versão dada aceita reassociar.
++static func compatible_from(version: String) -> Array:
++	return (RULES.get(version, {}) as Dictionary).get("compatible_from", [])
+diff -ruN -x .godot -x '*.uid' -x v2 ../nt_main/core/domain/catalogs/catalog_rebind.gd ./core/domain/catalogs/catalog_rebind.gd
+--- ../nt_main/core/domain/catalogs/catalog_rebind.gd	1970-01-01 00:00:00.000000000 +0000
++++ ./core/domain/catalogs/catalog_rebind.gd	2026-12-22 10:52:47.763499548 +0000
+@@ -0,0 +1,14 @@
++extends RefCounted
++## PROTÓTIPO NT-011-012: reassociação de catálogo. Pura; só troca state.catalogVersion numa cópia.
++const Rules := preload("res://core/domain/catalogs/catalog_content_rules.gd")
++
++
++static func needs(state: Variant, version: String) -> bool:
++	return typeof(state) == TYPE_DICTIONARY and typeof(state.get("catalogVersion")) == TYPE_STRING \
++			and state["catalogVersion"] != version and Rules.compatible_from(version).has(state["catalogVersion"])
++
++
++static func rebind(state: Dictionary, version: String) -> Dictionary:
++	var out: Dictionary = state.duplicate(true)
++	out["catalogVersion"] = version
++	return out
+diff -ruN -x .godot -x '*.uid' -x v2 ../nt_main/persistence/catalogs/catalog_manifest.gd ./persistence/catalogs/catalog_manifest.gd
+--- ../nt_main/persistence/catalogs/catalog_manifest.gd	2026-12-22 10:24:54.000000000 +0000
++++ ./persistence/catalogs/catalog_manifest.gd	2026-12-22 10:52:47.762274832 +0000
+@@ -12,7 +12,7 @@
+ const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
+ 
+ const MANIFEST_FILE := "manifest.json"
+-const RELATIVE_ROOT := "data/catalogs/v1"
++const RELATIVE_ROOT := "data/catalogs/v2"
+ 
+ ## Allowlist fixa: catalogId -> nome do arquivo em data/catalogs/v1/.
+ const CATALOG_FILES: Dictionary = {
+diff -ruN -x .godot -x '*.uid' -x v2 ../nt_main/persistence/catalogs/res_catalog_source.gd ./persistence/catalogs/res_catalog_source.gd
+--- ../nt_main/persistence/catalogs/res_catalog_source.gd	2026-12-22 10:24:54.000000000 +0000
++++ ./persistence/catalogs/res_catalog_source.gd	2026-12-22 10:52:47.762418340 +0000
+@@ -12,7 +12,7 @@
+ const Result := preload("res://core/contracts/result.gd")
+ const CatalogManifest := preload("res://persistence/catalogs/catalog_manifest.gd")
+ 
+-const ROOT := "res://data/catalogs/v1"
++const ROOT := "res://data/catalogs/v2"
+ 
+ 
+ func read_bytes(file_name: String, max_bytes: int) -> Result:
+diff -ruN -x .godot -x '*.uid' -x v2 ../nt_main/ui/composition/career_composition.gd ./ui/composition/career_composition.gd
+--- ../nt_main/ui/composition/career_composition.gd	2026-12-22 10:24:54.000000000 +0000
++++ ./ui/composition/career_composition.gd	2026-12-22 10:52:47.764765740 +0000
+@@ -16,6 +16,7 @@
+ const Result := preload("res://core/contracts/result.gd")
+ const CareerSession := preload("res://core/application/career/career_session.gd")
+ const CatalogFileReader := preload("res://persistence/catalogs/catalog_file_reader.gd")
++const CareerSnapshot := preload("res://core/domain/career/career_snapshot.gd")
+ const Rng := preload("res://simulation/rng_pm48271.gd")
+ 
+ 
+@@ -34,6 +35,9 @@
+ ## estado do snapshot (que também é uma seed válida do contrato) e a sessão
+ ## revalida o snapshot inteiro, inclusive o RNG, antes de existir.
+ static func restore(snapshot: Variant) -> Result:
++	var header := CareerSnapshot.check_header(snapshot)
++	if not header.is_ok:
++		return header
+ 	var rng_state: Variant = _rng_state_of(snapshot)
+ 	var rng := Rng.create(rng_state)
+ 	if not rng.is_ok:

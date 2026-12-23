@@ -1,0 +1,74 @@
+extends SceneTree
+## NT-011-012, parte 3: controles pedidos pela AUD-NT-011-012. Mesmo arquivo nas duas cópias:
+## "parte 2" = prototipo.patch; "corrigido" = prototipo.patch + correcao-aud.patch.
+const SF := preload("res://tests/fixtures/saves/save_fixture.gd")
+const Format := preload("res://persistence/saves/save_file_format.gd")
+const Composition := preload("res://ui/composition/career_composition.gd")
+const Snapshot := preload("res://core/domain/career/career_snapshot.gd")
+const Loader := preload("res://core/application/career/career_catalog_loader.gd")
+const Reader := preload("res://persistence/catalogs/catalog_file_reader.gd")
+const OWNERS := ["calendar", "commercial", "economy", "facilities", "career"]
+
+
+func say(r) -> String:
+	return "aceito" if r.is_ok else "%s %s" % [r.code, r.context.get("reason")]
+
+
+func _slot(id: String, name: String, env: Dictionary) -> void:
+	var good := SF.created_snapshot(7)
+	var root := SF.new_root()
+	var st = SF.store(root)
+	for g in 3:
+		st.write_snapshot("slot:1", good)
+	var path := SF.file(root, 1, "copy_a.f1s")
+	SF.write_bytes(path, Format.encode(1, 9, 9, env).value)
+	var before := SF.read_bytes(path)
+	var info: Dictionary = st.inspect("slot:1").value
+	var w = st.write_snapshot("slot:1", good)
+	print("[%s] %s: slot %s / %s | escrita %s | bytes preservados %s" % [id, name, info["state"], info["reason"],
+			"aceita" if w.is_ok else "recusada", SF.read_bytes(path) == before])
+	SF.wipe(root)
+
+
+func _initialize() -> void:
+	var index: Dictionary = Loader.load_index(Reader.open_default().value).value
+	var base: Dictionary = Composition.restore(SF.created_snapshot(7)).value.capture_snapshot().value
+	var rngs := {
+		"RNG 2, algoritmo novo, estado inteiro fora da faixa (P4)": {"schemaVersion": 2, "algorithm": "novo-v2", "state": 9000000000},
+		"RNG 2, algoritmo novo, state [1,2]": {"schemaVersion": 2, "algorithm": "novo-v2", "state": [1, 2]},
+		"RNG 2, algoritmo novo, streams no lugar de state": {"schemaVersion": 2, "algorithm": "novo-v2", "streams": [1, 2]},
+		"RNG 1, algoritmo desconhecido, state [1,2]": {"schemaVersion": 1, "algorithm": "novo-v2", "state": [1, 2]},
+		"controle: RNG 1 e algoritmo atuais, state [1,2] (malformado)": {"schemaVersion": 1, "algorithm": "pm48271-v1", "state": [1, 2]},
+		"controle: RNG sem schemaVersion (malformado)": {"algorithm": "pm48271-v1", "state": 7},
+	}
+	for name: String in rngs:
+		var e := base.duplicate(true)
+		e["payload"]["rng"] = rngs[name]
+		_slot("C1", name, e)
+	# C2: módulo registrado, seção presente e versão da seção.
+	var ev := base.duplicate(true)
+	var s: Dictionary = ev["payload"]["state"]
+	s["month"] = 2
+	print("[C2] data evoluída, calendar registrado, modules = {}: %s" % say(Snapshot.validate(ev, index, OWNERS)))
+	ev["payload"]["modules"] = {"calendar": {"sectionVersion": 1, "data": {}}}
+	print("[C2] data evoluída, calendar registrado, seção presente com data vazio: %s" % say(Snapshot.validate(ev, index, OWNERS)))
+	var seq := base.duplicate(true)
+	seq["payload"]["state"]["nextEntitySequence"] += 1
+	print("[C2] só o contador avançado, só calendar registrado: %s" % say(Snapshot.validate(seq, index, ["calendar"])))
+	var fut := base.duplicate(true)
+	fut["payload"]["modules"] = {"economy": {"sectionVersion": 999, "data": {}}}
+	print("[C3] seção economy conhecida, sectionVersion 999: %s" % say(Snapshot.validate(fut, index, OWNERS)))
+	# C4: versão de origem da prova num v3 já reassociado.
+	for v: String in ["1.0.0", "2.0.0", "9.9.9"]:
+		var o := base.duplicate(true)
+		o["payload"]["creation"]["catalogVersion"] = v
+		var r = Composition.restore(o)
+		var again := "-"
+		if r.is_ok:
+			var cap: Dictionary = r.value.capture_snapshot().value
+			again = "%s, origem gravada %s" % [say(Composition.restore(cap)), cap["payload"]["creation"]["catalogVersion"]]
+		print("[C4] state 2.0.0, creation %s: %s | reabertura: %s" % [v, say(r), again])
+	var o9 := base.duplicate(true)
+	o9["payload"]["creation"]["catalogVersion"] = "9.9.9"
+	_slot("C4", "o mesmo save com creation 9.9.9, no slot", o9)
+	quit(0)
