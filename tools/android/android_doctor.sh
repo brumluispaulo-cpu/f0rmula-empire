@@ -27,6 +27,7 @@ for arg in "$@"; do
 done
 
 MISSING=0
+TD18_MUTACAO=sem_uso
 ok() { [ "$QUIET" = 1 ] || f1000_report "$TAG" OK "$1" "$2"; }
 missing() { f1000_report "$TAG" FALTA "$1" "$2"; MISSING=$((MISSING + 1)); }
 warn() { f1000_report "$TAG" AVISO "$1" "$2"; }
