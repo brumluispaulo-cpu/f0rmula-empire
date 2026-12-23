@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:inflation",
+    "items": [
+      {
+        "id": "inflation:standard",
+        "annualRateBp": 300,
+        "appliesTo": [
+          "new_offers",
+          "prices",
+          "reference_salaries",
+          "cost_cap"
+        ],
+        "existingContracts": "fixed_until_expiry",
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "015.21",
+          "029A.19",
+          "031A.04"
+        ]
+      }
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 extends RefCounted
-## Lê os nove catálogos pela CatalogReaderPort e monta o índice da carreira
+## Lê todos os catálogos pela CatalogReaderPort e monta o índice da carreira
 ## (DEV-005 §3). Depende só da porta: nunca do adaptador concreto.
 ##
 ## Falhas explícitas, sem sessão e sem fallback:

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:facility_policy",
+    "items": [
+      {
+        "id": "facility_policy:standard",
+        "maintenanceFormulaId": "base_times_operational_level_v1",
+        "buildPaidUpfront": true,
+        "previousLevelOperatesDuringUpgrade": true,
+        "saleRecoveryBp": {
+          "value": 6000,
+          "status": "dormant",
+          "blockedBy": [
+            "V2-N03"
+          ]
+        },
+        "cancelRecoveryBp": {
+          "value": 5000,
+          "status": "dormant",
+          "blockedBy": [
+            "V2-N03"
+          ]
+        },
+        "saleForbiddenFor": [
+          "mandatory",
+          "activity_in_progress"
+        ],
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "029B.05",
+          "029B.09",
+          "029B.10",
+          "029B.11",
+          "029B.12",
+          "029B.25"
+        ]
+      }
+    ]
+  }
+}

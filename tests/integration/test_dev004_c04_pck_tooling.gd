@@ -27,11 +27,13 @@ func test_c04_no_hidden_logs_and_no_false_success(t) -> void:
 	t.is_true(sh.contains("[pck] RESULTADO: SUCESSO") and sh.contains("SCRIPT ERROR"), "sucesso exige linha final e ausência de erro de script")
 	t.is_true(sh.contains("timeout"), "chamadas ao Godot com limite de tempo")
 	t.is_true(sh.contains("controle negativo") and sh.contains("2500000001"), "controle negativo presente")
+	for name in ["teto", "filtro-v1-gradle", "filtro-v1-template", "arquivo-ausente", "arquivo-extra", "versao", "total"]:
+		t.is_true(sh.contains("launch %s " % name), "controle negativo %s (DEV-012 T13, T16)" % name)
 
 
 func test_c04_checker_verifies_type_value_and_completion(t) -> void:
 	var gd := _text("res://tools/pck_catalog_check.gd")
 	t.is_true(gd.contains("TYPE_INT") and gd.contains("2500000000"), "tipo e valor do teto de category:f3000")
-	t.is_true(gd.contains('"1.0.0"') and gd.contains("EXPECTED_OFFERS := 5"), "versão de conteúdo e cinco ofertas")
+	t.is_true(gd.contains('"2.0.0"') and gd.contains("EXPECTED_OFFERS := 5"), "versão de conteúdo e cinco ofertas")
 	t.is_true(gd.contains("_completed"), "marcador de conclusão contra verificações puladas")
 	t.is_true(gd.contains("MUST_BE_PRESENT") and gd.contains("MUST_BE_ABSENT"), "ausências com controle positivo")

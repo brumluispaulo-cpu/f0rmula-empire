@@ -1,7 +1,14 @@
 extends RefCounted
-## Esquemas dos nove catálogos do DEV-004 (schemaVersion 1) e decodificação
-## estrutural de um payload já decodificado do JSON. Puro: sem IO, JSON, Node,
-## relógio ou aleatoriedade.
+## Esquemas dos catálogos do conjunto v2 (nove do DEV-004 e dezenove do
+## DEV-012) e decodificação estrutural de um payload já decodificado do JSON.
+## Puro: sem IO, JSON, Node, relógio ou aleatoriedade.
+##
+## Cada catálogo tem a própria versão de esquema (SCHEMA_VERSIONS; TD-13).
+## Um catálogo pode reunir tipos de registro diferentes ("kinds"), escolhidos
+## pelo prefixo do ID (ex.: regra, faixas e eventos em catalog:reputation).
+## Unidades (DEV-012 §3.2): `*Cents` dinheiro, `*Bp` ponto-base (1/10.000),
+## `*Tenths` décimo de ponto de reputação. `status` dormant = dado aprovado cuja
+## execução está bloqueada: exige `blockedBy`; active exige `blockedBy` vazio.
 ##
 ## Entrada: payload {"catalogId": String, "items": Array} vindo do decodificador
 ## estrito (valores Dictionary/Array/String/int/bool/null).
@@ -22,13 +29,17 @@ const Int64 := preload("res://core/domain/values/int64.gd")
 const Money := preload("res://core/domain/values/money.gd")
 const StableId := preload("res://core/domain/values/stable_id.gd")
 
-const SCHEMA_VERSION := 1
-const SUPPORTED_VERSIONS: Array[int] = [1]
+const DEFAULT_SCHEMA_VERSION := 1
 
 const MAX_SAFE_INTEGER := 9007199254740991  # 2^53 - 1
 const MAX_NAME_LENGTH := 160
 const MAX_ITEMS := 10000
 const MAX_ORDER := 10000
+const MAX_BP := 1000000
+const BP_BASE := 10000
+const MAX_TENTHS := 1000
+const MAX_AGE := 150
+const MAX_REPUTATION := 100
 
 const CATEGORIES := "catalog:categories"
 const COUNTRIES := "catalog:countries"
@@ -39,12 +50,38 @@ const FACILITY_LEVELS := "catalog:facility_levels"
 const IDENTITY_SYMBOLS := "catalog:identity_symbols"
 const LIVERY_TEMPLATES := "catalog:livery_templates"
 const CAREER_DEFAULTS := "catalog:career_defaults"
+const SPONSOR_SLOTS := "catalog:sponsor_slots"
+const COMMERCIAL_REFERENCES := "catalog:commercial_references"
+const RACE_ECONOMY := "catalog:race_economy"
+const INVESTOR_SETTLEMENT := "catalog:investor_settlement"
+const REPUTATION := "catalog:reputation"
+const INVESTOR_PROFILE_ELIGIBILITY := "catalog:investor_profile_eligibility"
+const INFLATION := "catalog:inflation"
+const CREDIT := "catalog:credit"
+const COST_CAP_SCOPE := "catalog:cost_cap_scope"
+const FACILITY_POLICY := "catalog:facility_policy"
+const FACILITY_CAPACITIES := "catalog:facility_capacities"
+const STAFF_FUNCTIONS := "catalog:staff_functions"
+const STAFF_SALARY_REFERENCES := "catalog:staff_salary_references"
+const DRIVER_ATTRIBUTES := "catalog:driver_attributes"
+const DRIVER_SALARY_BANDS := "catalog:driver_salary_bands"
+const DRIVER_DEVELOPMENT := "catalog:driver_development"
+const CONTRACT_RULES := "catalog:contract_rules"
+const ACADEMY := "catalog:academy"
+const PROMOTION_RULES := "catalog:promotion_rules"
 
-## Ordem canônica dos nove catálogos (DEV-004 §2).
+## Ordem canônica: os nove do DEV-004 §2 e os do DEV-012 §4.
 const CATALOG_IDS: Array[String] = [
 	CATEGORIES, COUNTRIES, INVESTOR_PROFILES, INVESTORS, FACILITIES,
 	FACILITY_LEVELS, IDENTITY_SYMBOLS, LIVERY_TEMPLATES, CAREER_DEFAULTS,
+	SPONSOR_SLOTS, COMMERCIAL_REFERENCES, RACE_ECONOMY, INVESTOR_SETTLEMENT, REPUTATION,
+	INVESTOR_PROFILE_ELIGIBILITY, INFLATION, CREDIT, COST_CAP_SCOPE, FACILITY_POLICY,
+	FACILITY_CAPACITIES, STAFF_FUNCTIONS, STAFF_SALARY_REFERENCES, DRIVER_ATTRIBUTES,
+	DRIVER_SALARY_BANDS, DRIVER_DEVELOPMENT, CONTRACT_RULES, ACADEMY, PROMOTION_RULES,
 ]
+
+## Versão de esquema de cada catálogo que não está em DEFAULT_SCHEMA_VERSION.
+const SCHEMA_VERSIONS: Dictionary = {FACILITY_LEVELS: 2}
 
 const COLOR_SLOTS: Array[String] = ["primary", "secondary"]
 const GEOMETRY_KEYS: Array[String] = ["chevron", "diamond", "hexagon", "orbit", "wing", "bolt", "shield", "apex"]
@@ -52,9 +89,27 @@ const PATTERN_KEYS: Array[String] = ["solid", "stripe", "diagonal", "split"]
 
 const _NAME := {"type": "name"}
 const _ORDER := {"type": "int", "min": 1, "max": MAX_ORDER}
+const _BOOL := {"type": "bool"}
+const _MONEY := {"type": "money", "positive": true}
+const _BP := {"type": "int", "min": 0, "max": MAX_BP}
+const _TENTHS := {"type": "int", "min": -MAX_TENTHS, "max": MAX_TENTHS}
+const _POINTS := {"type": "int", "min": 0, "max": 100}
+const _AGE := {"type": "int", "min": 1, "max": MAX_AGE}
+const _COUNT := {"type": "int", "min": 1, "max": 1000}
+const _CATEGORY := {"type": "ref", "prefix": "category", "nullable": false}
+const _DEPARTMENT := {"type": "ref", "prefix": "department", "nullable": false}
+const STATUS_ACTIVE := "active"
+const STATUS_DORMANT := "dormant"
+const _STATUS := {"type": "enum", "values": [STATUS_ACTIVE, STATUS_DORMANT]}
+const _BLOCKED_BY := {"type": "list", "of": {"type": "blocker"}, "min_items": 0, "max_items": 8, "distinct": true}
+const _SOURCES := {"type": "list", "of": {"type": "decision"}, "min_items": 1, "max_items": 16, "distinct": true}
+## Valor com situação própria dentro de um registro (DEV-012 §4.8, §4.10).
+const _GATED_BP := {"type": "object", "fields": {"value": _BP, "status": _STATUS, "blockedBy": _BLOCKED_BY}}
+const _GATED_AGE := {"type": "object", "fields": {"value": _AGE, "status": _STATUS, "blockedBy": _BLOCKED_BY}}
 
 ## Esquema por catálogo: prefixo do ID dos registros, campos exatos, campos
-## únicos dentro do catálogo e contagem de registros permitida.
+## únicos dentro do catálogo e contagem de registros permitida. Catálogo com
+## mais de um tipo de registro usa "kinds": {prefixo: {unique, fields, exact_items?}}.
 const SCHEMAS: Dictionary = {
 	CATEGORIES: {
 		"prefix": "category",
@@ -135,7 +190,7 @@ const SCHEMAS: Dictionary = {
 		"fields": {
 			"id": {"type": "id"},
 			"level": {"type": "int", "min": 1, "max": 100},
-			"incrementalBuildPercent": {"type": "int", "min": 1, "max": 100000},
+			"incrementalBuildBp": {"type": "int", "min": 1, "max": MAX_BP},
 			"buildDays": {"type": "int", "min": 1, "max": 100000},
 		},
 	},
@@ -176,6 +231,426 @@ const SCHEMAS: Dictionary = {
 			"initialReputation": {"type": "int", "min": 0, "max": 100},
 		},
 	},
+	SPONSOR_SLOTS: {
+		"prefix": "sponsor_slot",
+		"exact_items": 7,
+		"unique": ["order"],
+		"fields": {
+			"id": {"type": "id"},
+			"order": _ORDER,
+			"namePtBr": _NAME,
+			"nameEn": _NAME,
+			"kind": {"type": "enum", "values": ["principal", "secondary"]},
+			"sources": _SOURCES,
+		},
+	},
+	COMMERCIAL_REFERENCES: {
+		"prefix": "commercial_reference",
+		"unique": ["categoryId"],
+		"fields": {
+			"id": {"type": "id"},
+			"categoryId": _CATEGORY,
+			"principalAnnualCents": _MONEY,
+			"secondaryAnnualCents": _MONEY,
+			"broadcastAnnualCents": _MONEY,
+			"broadcastTiming": {"type": "enum", "values": ["season_start"]},
+			"paymentModes": {"type": "fixed_list", "values": ["annual", "monthly"]},
+			"paymentSplitBp": {"type": "object", "fields": {
+				"signature": _BP, "perRace": _BP, "final": _BP, "status": _STATUS, "blockedBy": _BLOCKED_BY,
+			}},
+			"status": _STATUS,
+			"blockedBy": _BLOCKED_BY,
+			"sources": _SOURCES,
+		},
+	},
+	RACE_ECONOMY: {
+		"prefix": "race_economy",
+		"unique": ["categoryId"],
+		"fields": {
+			"id": {"type": "id"},
+			"categoryId": _CATEGORY,
+			"racePrizeByPositionCents": {"type": "list", "of": _MONEY, "min_items": 10, "max_items": 10},
+			"constructorsPrizeMaxCents": _MONEY,
+			"constructorsPrizeMinCents": _MONEY,
+			"constructorsPrizeFormulaId": {"type": "enum", "values": ["linear_by_position_v1"]},
+			"status": _STATUS,
+			"blockedBy": _BLOCKED_BY,
+			"sources": _SOURCES,
+		},
+	},
+	INVESTOR_SETTLEMENT: {
+		"prefix": "investor_settlement",
+		"exact_items": 1,
+		"unique": [],
+		"fields": {
+			"id": {"type": "id"},
+			"bonusPerPositionAboveBp": _BP,
+			"bonusMaxBp": _BP,
+			"penaltyByPositionsBelowBp": {"type": "list", "of": _BP, "min_items": 6, "max_items": 6},
+			"baseValue": {"type": "enum", "values": ["annual_contract_value"]},
+			"settlementTiming": {"type": "enum", "values": ["season_end"]},
+			"status": _STATUS,
+			"blockedBy": _BLOCKED_BY,
+			"sources": _SOURCES,
+		},
+	},
+	REPUTATION: {
+		"kinds": {
+			"reputation_rule": {
+				"exact_items": 1,
+				"unique": [],
+				"fields": {
+					"id": {"type": "id"},
+					"minimum": _POINTS,
+					"maximum": _POINTS,
+					"commercialMultiplierBaseBp": _BP,
+					"commercialMultiplierPerPointBp": _BP,
+					"status": _STATUS,
+					"blockedBy": _BLOCKED_BY,
+					"sources": _SOURCES,
+				},
+			},
+			"reputation_band": {
+				"exact_items": 5,
+				"unique": ["order"],
+				"fields": {
+					"id": {"type": "id"},
+					"order": _ORDER,
+					"namePtBr": _NAME,
+					"nameEn": _NAME,
+					"minimum": _POINTS,
+					"maximum": _POINTS,
+					"sources": _SOURCES,
+				},
+			},
+			"reputation_event": {
+				"unique": ["order"],
+				"fields": {
+					"id": {"type": "id"},
+					"order": _ORDER,
+					"namePtBr": _NAME,
+					"nameEn": _NAME,
+					"deltaTenths": _TENTHS,
+					"status": _STATUS,
+					"blockedBy": _BLOCKED_BY,
+					"sources": _SOURCES,
+				},
+			},
+		},
+	},
+	INVESTOR_PROFILE_ELIGIBILITY: {
+		"prefix": "investor_profile_eligibility",
+		"unique": ["profileId"],
+		"fields": {
+			"id": {"type": "id"},
+			"profileId": {"type": "ref", "prefix": "investor_profile", "nullable": false},
+			"minimumReputation": {"type": "int", "min": 1, "max": MAX_REPUTATION},
+			"status": _STATUS,
+			"blockedBy": _BLOCKED_BY,
+			"sources": _SOURCES,
+		},
+	},
+	INFLATION: {
+		"prefix": "inflation",
+		"exact_items": 1,
+		"unique": [],
+		"fields": {
+			"id": {"type": "id"},
+			"annualRateBp": _BP,
+			"appliesTo": {"type": "fixed_list", "values": ["new_offers", "prices", "reference_salaries", "cost_cap"]},
+			"existingContracts": {"type": "enum", "values": ["fixed_until_expiry"]},
+			"status": _STATUS,
+			"blockedBy": _BLOCKED_BY,
+			"sources": _SOURCES,
+		},
+	},
+	CREDIT: {
+		"prefix": "credit",
+		"exact_items": 1,
+		"unique": [],
+		"fields": {
+			"id": {"type": "id"},
+			"monthlyInterestBp": _BP,
+			"termsMonths": {"type": "list", "of": {"type": "int", "min": 1, "max": 1200}, "min_items": 3, "max_items": 3, "distinct": true},
+			"installmentFormulaId": {"type": "enum", "values": ["fixed_installment_v1"]},
+			"debtLimitBp": _BP,
+			"debtLimitBase": {"type": "enum", "values": ["guaranteed_contract_revenue_season"]},
+			"debtMeasure": {"type": "enum", "values": ["aggregate_outstanding_principal"]},
+			"multipleLoans": _BOOL,
+			"earlyRepaymentReducesFutureInterest": _BOOL,
+			"collateral": {"type": "enum", "values": ["none"]},
+			"insolvencyRecoveryDays": {"type": "int", "min": 1, "max": 100000},
+			"status": _STATUS,
+			"blockedBy": _BLOCKED_BY,
+			"sources": _SOURCES,
+		},
+	},
+	COST_CAP_SCOPE: {
+		"kinds": {
+			"cost_cap_policy": {
+				"exact_items": 1,
+				"unique": [],
+				"fields": {
+					"id": {"type": "id"},
+					"unusedMarginCarriesOver": _BOOL,
+					"cashCarriesOver": _BOOL,
+					"nextSeasonDevelopmentCountsInSpendingYear": _BOOL,
+					"sources": _SOURCES,
+				},
+			},
+			"cost_cap_class": {
+				"unique": ["order"],
+				"fields": {
+					"id": {"type": "id"},
+					"order": _ORDER,
+					"namePtBr": _NAME,
+					"nameEn": _NAME,
+					"insideCap": _BOOL,
+					"sources": _SOURCES,
+				},
+			},
+		},
+	},
+	FACILITY_POLICY: {
+		"prefix": "facility_policy",
+		"exact_items": 1,
+		"unique": [],
+		"fields": {
+			"id": {"type": "id"},
+			"maintenanceFormulaId": {"type": "enum", "values": ["base_times_operational_level_v1"]},
+			"buildPaidUpfront": _BOOL,
+			"previousLevelOperatesDuringUpgrade": _BOOL,
+			"saleRecoveryBp": _GATED_BP,
+			"cancelRecoveryBp": _GATED_BP,
+			"saleForbiddenFor": {"type": "fixed_list", "values": ["mandatory", "activity_in_progress"]},
+			"status": _STATUS,
+			"blockedBy": _BLOCKED_BY,
+			"sources": _SOURCES,
+		},
+	},
+	FACILITY_CAPACITIES: {
+		"kinds": {
+			"facility_staffing_policy": {
+				"exact_items": 1,
+				"unique": [],
+				"fields": {
+					"id": {"type": "id"},
+					"headquartersStaffPerLevel": _COUNT,
+					"headquartersSharedBy": {"type": "list", "of": _DEPARTMENT, "min_items": 1, "max_items": 6, "distinct": true},
+					"factoryStaffPerLevel": _COUNT,
+					"garageStaffPerLevel": _COUNT,
+					"garageDepartmentId": _DEPARTMENT,
+					"trainingCenterStaffPerLevel": _COUNT,
+					"trainingCenterMaxStaff": _COUNT,
+					"maxFundedYouths": _COUNT,
+					"status": _STATUS,
+					"blockedBy": _BLOCKED_BY,
+					"sources": _SOURCES,
+				},
+			},
+			"facility_capacity": {
+				"unique": ["level"],
+				"fields": {
+					"id": {"type": "id"},
+					"level": {"type": "int", "min": 1, "max": 100},
+					"engineersPerCenter": _COUNT,
+					"fundedYouths": _COUNT,
+					"sources": _SOURCES,
+				},
+			},
+		},
+	},
+	STAFF_FUNCTIONS: {
+		"kinds": {
+			"department": {
+				"exact_items": 6,
+				"unique": ["order"],
+				"fields": {
+					"id": {"type": "id"},
+					"order": _ORDER,
+					"namePtBr": _NAME,
+					"nameEn": _NAME,
+					"sources": _SOURCES,
+				},
+			},
+			"staff_function": {
+				"unique": ["order"],
+				"fields": {
+					"id": {"type": "id"},
+					"order": _ORDER,
+					"namePtBr": _NAME,
+					"nameEn": _NAME,
+					"departmentId": _DEPARTMENT,
+					"sources": _SOURCES,
+				},
+			},
+		},
+	},
+	STAFF_SALARY_REFERENCES: {
+		"prefix": "staff_salary_reference",
+		"unique": ["functionId"],
+		"fields": {
+			"id": {"type": "id"},
+			"functionId": {"type": "ref", "prefix": "staff_function", "nullable": false},
+			"initialMonthlyCents": _MONEY,
+			"intermediateMonthlyCents": _MONEY,
+			"specialistMonthlyCents": _MONEY,
+			"sources": _SOURCES,
+		},
+	},
+	DRIVER_ATTRIBUTES: {
+		"prefix": "driver_attribute",
+		"exact_items": 16,
+		"unique": ["order"],
+		"fields": {
+			"id": {"type": "id"},
+			"order": _ORDER,
+			"namePtBr": _NAME,
+			"nameEn": _NAME,
+			"minimum": _POINTS,
+			"maximum": _POINTS,
+			"physicalDecline": _BOOL,
+			"sources": _SOURCES,
+		},
+	},
+	DRIVER_SALARY_BANDS: {
+		"kinds": {
+			"driver_salary_band": {
+				"exact_items": 5,
+				"unique": ["order"],
+				"fields": {
+					"id": {"type": "id"},
+					"order": _ORDER,
+					"namePtBr": _NAME,
+					"nameEn": _NAME,
+					"titularMonthlyCents": _MONEY,
+					"sources": _SOURCES,
+				},
+			},
+			"driver_salary_policy": {
+				"exact_items": 1,
+				"unique": [],
+				"fields": {
+					"id": {"type": "id"},
+					"reserveShareBp": _BP,
+					"status": _STATUS,
+					"blockedBy": _BLOCKED_BY,
+					"sources": _SOURCES,
+				},
+			},
+			"driver_bonus_policy": {
+				"exact_items": 1,
+				"unique": [],
+				"fields": {
+					"id": {"type": "id"},
+					"poleBp": _BP,
+					"winBp": _BP,
+					"secondPlaceBp": _BP,
+					"thirdPlaceBp": _BP,
+					"driversTitleBp": _BP,
+					"constructorsTitleBp": _BP,
+					"podiumBonusesCumulative": _BOOL,
+					"status": _STATUS,
+					"blockedBy": _BLOCKED_BY,
+					"sources": _SOURCES,
+				},
+			},
+		},
+	},
+	DRIVER_DEVELOPMENT: {
+		"kinds": {
+			"driver_development_policy": {
+				"exact_items": 1,
+				"unique": [],
+				"fields": {
+					"id": {"type": "id"},
+					"potentialUncertaintyPoints": _POINTS,
+					"declineStartAge": _AGE,
+					"declineMinPoints": _POINTS,
+					"declineMaxPoints": _POINTS,
+					"retirementLikelyFromAge": _GATED_AGE,
+					"minimumAgeMainCategories": _AGE,
+					"status": _STATUS,
+					"blockedBy": _BLOCKED_BY,
+					"sources": _SOURCES,
+				},
+			},
+			"driver_growth_limit": {
+				"unique": ["order", "minAge"],
+				"fields": {
+					"id": {"type": "id"},
+					"order": _ORDER,
+					"minAge": _AGE,
+					"maxAge": {"type": "int", "min": 1, "max": MAX_AGE, "optional": true},
+					"maxAnnualGainPoints": _POINTS,
+					"sources": _SOURCES,
+				},
+			},
+		},
+	},
+	CONTRACT_RULES: {
+		"prefix": "contract_rules",
+		"exact_items": 1,
+		"unique": [],
+		"fields": {
+			"id": {"type": "id"},
+			"minSeasons": _COUNT,
+			"maxSeasons": _COUNT,
+			"terminationPenaltyBp": _BP,
+			"terminationBase": {"type": "enum", "values": ["remaining_time_by_simulated_month_length"]},
+			"terminationRounding": {"type": "enum", "values": ["final_amount_nearest_cent_half_away_from_zero"]},
+			"freeAgentFee": {"type": "enum", "values": ["none"]},
+			"rivalHirePaysPreviousTeamPenalty": _BOOL,
+			"payrollDay": {"type": "int", "min": 1, "max": 28},
+			"proRataWhenNeeded": _BOOL,
+			"maxActiveContractsPerPerson": _COUNT,
+			"status": _STATUS,
+			"blockedBy": _BLOCKED_BY,
+			"sources": _SOURCES,
+		},
+	},
+	ACADEMY: {
+		"prefix": "academy",
+		"exact_items": 1,
+		"unique": [],
+		"fields": {
+			"id": {"type": "id"},
+			"minAge": _AGE,
+			"maxAge": _AGE,
+			"monthlyFeePerYouthCents": _MONEY,
+			"maxFundedYouths": _COUNT,
+			"fundedYouthsSource": {"type": "enum", "values": ["facility_capacities.fundedYouths"]},
+			"transferCompensationBp": _BP,
+			"compensationBase": {"type": "enum", "values": ["fees_effectively_paid"]},
+			"maxPriorityAttributes": _COUNT,
+			"financingEndsAtAge": _AGE,
+			"status": _STATUS,
+			"blockedBy": _BLOCKED_BY,
+			"sources": _SOURCES,
+		},
+	},
+	PROMOTION_RULES: {
+		"prefix": "promotion_rules",
+		"exact_items": 1,
+		"unique": [],
+		"fields": {
+			"id": {"type": "id"},
+			"accessPointsByConstructorsPosition": {"type": "list", "of": {"type": "int", "min": 1, "max": 1000}, "min_items": 3, "max_items": 3},
+			"accessPointsOtherPositions": {"type": "int", "min": 0, "max": 1000},
+			"accessPointsThreshold": _COUNT,
+			"promotionsPerTransition": _COUNT,
+			"reserves": {
+				"type": "object_array", "min_items": 1, "max_items": 100,
+				"fields": {"categoryId": _CATEGORY, "reserveCents": _MONEY},
+			},
+			"reserveIndexedByInflation": _BOOL,
+			"engineerAttributeFactorBp": _BP,
+			"requiresConstructorsTop": _COUNT,
+			"status": _STATUS,
+			"blockedBy": _BLOCKED_BY,
+			"sources": _SOURCES,
+		},
+	},
 }
 
 ## Dias por mês sem ano civil (DEV-004 §4.7 não define ano): fevereiro com 28.
@@ -183,15 +658,36 @@ const _DAYS_IN_MONTH: Array[int] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 
 
 static var _slug_pattern: RegEx = RegEx.create_from_string("\\A[a-z0-9][a-z0-9_]*\\z")
 static var _iso_pattern: RegEx = RegEx.create_from_string("\\A[A-Z]{2}\\z")
+## IDs de decisão do registro (029A.09, 029E.1.03, GP-03, Q02, DESIGN-001...).
+const _DECISION := "[0-9]{3}[A-Z]?(\\.[0-9])?\\.[0-9]{2}|Q[0-9]{2}|(GP|DP)-[0-9]{2}|(DESIGN|NOME)-[0-9]{3}|ORG-D[0-9]{2}[a-z]?|CONS-C[0-9]{2}|UX-[A-Z]+-[0-9]{2}|ECO-[0-9]{3}-D[0-9]{2,3}"
+static var _decision_pattern: RegEx = RegEx.create_from_string("\\A(" + _DECISION + ")\\z")
+## Bloqueio: decisão, pendência do plano da 0.2.0 (V2-N03) ou versão do jogo (0.4.0).
+static var _blocker_pattern: RegEx = RegEx.create_from_string("\\A(" + _DECISION + "|V2-[BN][0-9]{2}|[0-9]\\.[0-9]{1,2}\\.[0-9]{1,2})\\z")
 
 
 static func is_known_catalog(catalog_id: String) -> bool:
 	return SCHEMAS.has(catalog_id)
 
 
-## Prefixo de namespace dos registros de um catálogo ("" se desconhecido).
-static func record_prefix(catalog_id: String) -> String:
-	return SCHEMAS[catalog_id]["prefix"] if SCHEMAS.has(catalog_id) else ""
+## Versão de esquema vigente do catálogo; é também a única aceita na leitura.
+static func schema_version(catalog_id: String) -> int:
+	return SCHEMA_VERSIONS.get(catalog_id, DEFAULT_SCHEMA_VERSION)
+
+
+static func supported_versions(catalog_id: String) -> Array[int]:
+	return [schema_version(catalog_id)]
+
+
+## Tipos de registro do catálogo: {prefixo: {unique, fields, exact_items?}}.
+static func record_kinds(catalog_id: String) -> Dictionary:
+	var schema: Dictionary = SCHEMAS.get(catalog_id, {})
+	if schema.is_empty() or schema.has("kinds"):
+		return schema.get("kinds", {})
+	return {schema["prefix"]: schema}
+
+
+static func prefix_of(record_id: String) -> String:
+	return record_id.get_slice(":", 0)
 
 
 ## Valida o formato de ID de registro: StableId com exatamente um namespace,
@@ -236,9 +732,10 @@ static func decode_payload(catalog_id: String, payload: Variant) -> Result:
 		return _err("catalog_id_mismatch", catalog_id, "", "payload.catalogId")
 	if typeof(p["items"]) != TYPE_ARRAY:
 		return _err("items_not_array", catalog_id, "", "payload.items")
-	var schema: Dictionary = SCHEMAS[catalog_id]
+	var kinds := record_kinds(catalog_id)
 	var items: Array = p["items"]
-	if schema.has("exact_items") and items.size() != int(schema["exact_items"]):
+	var single: Dictionary = kinds.values()[0] if kinds.size() == 1 else {}
+	if single.has("exact_items") and items.size() != int(single["exact_items"]):
 		return _err("wrong_item_count", catalog_id, "", "payload.items")
 	if items.is_empty():
 		return _err("empty_catalog", catalog_id, "", "payload.items")
@@ -246,14 +743,20 @@ static func decode_payload(catalog_id: String, payload: Variant) -> Result:
 		return _err("too_many_items", catalog_id, "", "payload.items")
 	var out_items: Array = []
 	var seen: Dictionary = {}
+	var kind_counts: Dictionary = {}
 	for i in items.size():
 		var path := "payload.items[%d]" % i
+		var prefix := _kind_of(items[i], kinds)
+		if prefix == "":
+			return _err("unknown_record_kind", catalog_id, "", path)
+		var schema: Dictionary = kinds[prefix]
+		kind_counts[prefix] = kind_counts.get(prefix, 0) + 1
 		var decoded := _decode_object(catalog_id, "", items[i], schema["fields"], path)
 		if not decoded.is_ok:
 			return decoded
 		var item: Dictionary = decoded.value
 		var record_id: String = item["id"]
-		var id_problem := check_record_id(record_id, schema["prefix"])
+		var id_problem := check_record_id(record_id, prefix)
 		if id_problem != "":
 			# Um ID malformado é conteúdo arbitrário do arquivo: só entra no
 			# diagnóstico se ao menos tiver a forma segura de StableId.
@@ -262,12 +765,26 @@ static func decode_payload(catalog_id: String, payload: Variant) -> Result:
 		if not semantic.is_ok:
 			return semantic
 		for field: String in ["id"] + (schema["unique"] as Array):
-			var key := "%s=%s" % [field, str(item[field])]
+			var key := "%s.%s=%s" % [prefix, field, str(item[field])]
 			if seen.has(key):
 				return _err("duplicate_id" if field == "id" else "duplicate_value", catalog_id, record_id, "%s.%s" % [path, field])
 			seen[key] = true
 		out_items.append(item)
+	for prefix: String in kinds:
+		if kinds[prefix].has("exact_items") and kind_counts.get(prefix, 0) != int(kinds[prefix]["exact_items"]):
+			return _err("wrong_item_count", catalog_id, "", "payload.items")
 	return Result.success({"catalogId": catalog_id, "items": out_items})
+
+
+## Prefixo do tipo de registro. Com um só tipo, é sempre ele (o defeito do ID
+## sai com o motivo próprio); com vários, "" se o ID não aponta para nenhum.
+static func _kind_of(record: Variant, kinds: Dictionary) -> String:
+	if kinds.size() == 1:
+		return kinds.keys()[0]
+	if typeof(record) != TYPE_DICTIONARY or typeof(record.get("id")) != TYPE_STRING:
+		return ""
+	var prefix := prefix_of(record["id"])
+	return prefix if kinds.has(prefix) else ""
 
 
 ## Regras por registro que dependem de mais de um campo do mesmo registro.
@@ -277,8 +794,8 @@ static func _check_item(catalog_id: String, item: Dictionary, path: String) -> R
 		COUNTRIES:
 			if record_id != "country:" + (item["isoAlpha2"] as String).to_lower():
 				return _err("id_iso_mismatch", catalog_id, record_id, path + ".id")
-		FACILITY_LEVELS:
-			if record_id != "facility_level:%d" % item["level"]:
+		FACILITY_LEVELS, FACILITY_CAPACITIES:
+			if item.has("level") and record_id != "%s:%d" % [prefix_of(record_id), item["level"]]:
 				return _err("id_level_mismatch", catalog_id, record_id, path + ".id")
 		CAREER_DEFAULTS:
 			if item["startDay"] > _DAYS_IN_MONTH[item["startMonth"] - 1]:
@@ -310,11 +827,15 @@ static func _decode_object(catalog_id: String, record_id: String, value: Variant
 	for field: String in fields.keys():
 		var field_path := "%s.%s" % [path, field]
 		if not obj.has(field):
+			if fields[field].get("optional", false):
+				continue
 			return _err("missing_field", catalog_id, rid, field_path)
 		var decoded := _decode_value(catalog_id, rid, obj[field], fields[field], field_path)
 		if not decoded.is_ok:
 			return decoded
 		out[field] = decoded.value
+	if out.has("status") and (out["status"] == STATUS_DORMANT) == (out["blockedBy"] as Array).is_empty():
+		return _err("status_blockers_mismatch", catalog_id, rid, path + ".blockedBy")
 	return Result.success(out)
 
 
@@ -388,7 +909,45 @@ static func _decode_value(catalog_id: String, record_id: String, v: Variant, spe
 					return decoded
 				out.append(decoded.value)
 			return Result.success(out)
+		"object":
+			return _decode_object(catalog_id, record_id, v, spec["fields"], path)
+		"list":
+			return _decode_list(catalog_id, record_id, v, spec, path)
+		"fixed_list":
+			if typeof(v) != TYPE_ARRAY:
+				return _err("wrong_type", catalog_id, record_id, path)
+			var expected: Array = spec["values"]
+			# Tipo elemento a elemento: no Godot 4.7, &"a" == "a".
+			if (v as Array).size() != expected.size() or not (v as Array).all(func(e: Variant) -> bool: return typeof(e) == TYPE_STRING) \
+					or v != expected:
+				return _err("invalid_fixed_list", catalog_id, record_id, path)
+			return Result.success(expected.duplicate())
+		"decision", "blocker":
+			if typeof(v) != TYPE_STRING:
+				return _err("wrong_type", catalog_id, record_id, path)
+			if (_decision_pattern if t == "decision" else _blocker_pattern).search(v) == null:
+				return _err("invalid_decision_id", catalog_id, record_id, path)
+			return Result.success(v)
 	return _err("unknown_field_type", catalog_id, record_id, path)
+
+
+## Lista homogênea de valores do esquema `of`, com tamanho limitado e, se
+## `distinct`, sem repetição.
+static func _decode_list(catalog_id: String, record_id: String, v: Variant, spec: Dictionary, path: String) -> Result:
+	if typeof(v) != TYPE_ARRAY:
+		return _err("wrong_type", catalog_id, record_id, path)
+	var arr: Array = v
+	if arr.size() < int(spec["min_items"]) or arr.size() > int(spec["max_items"]):
+		return _err("wrong_item_count", catalog_id, record_id, path)
+	var out: Array = []
+	for i in arr.size():
+		var decoded := _decode_value(catalog_id, record_id, arr[i], spec["of"], "%s[%d]" % [path, i])
+		if not decoded.is_ok:
+			return decoded
+		if spec.get("distinct", false) and out.has(decoded.value):
+			return _err("duplicate_value", catalog_id, record_id, "%s[%d]" % [path, i])
+		out.append(decoded.value)
+	return Result.success(out)
 
 
 ## Dinheiro físico: string decimal canônica de int64 em centavos (DEV-004 §3).

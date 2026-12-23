@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:livery_templates",
+    "items": [
+      {
+        "id": "livery:solid",
+        "order": 1,
+        "namePtBr": "Sólida",
+        "nameEn": "Solid",
+        "patternKey": "solid",
+        "colorSlots": [
+          "primary",
+          "secondary"
+        ]
+      },
+      {
+        "id": "livery:stripe",
+        "order": 2,
+        "namePtBr": "Faixa",
+        "nameEn": "Stripe",
+        "patternKey": "stripe",
+        "colorSlots": [
+          "primary",
+          "secondary"
+        ]
+      },
+      {
+        "id": "livery:diagonal",
+        "order": 3,
+        "namePtBr": "Diagonal",
+        "nameEn": "Diagonal",
+        "patternKey": "diagonal",
+        "colorSlots": [
+          "primary",
+          "secondary"
+        ]
+      },
+      {
+        "id": "livery:split",
+        "order": 4,
+        "namePtBr": "Dividida",
+        "nameEn": "Split",
+        "patternKey": "split",
+        "colorSlots": [
+          "primary",
+          "secondary"
+        ]
+      }
+    ]
+  }
+}

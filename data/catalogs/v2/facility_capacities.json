@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:facility_capacities",
+    "items": [
+      {
+        "id": "facility_staffing_policy:standard",
+        "headquartersStaffPerLevel": 4,
+        "headquartersSharedBy": [
+          "department:administration",
+          "department:commercial"
+        ],
+        "factoryStaffPerLevel": 3,
+        "garageStaffPerLevel": 6,
+        "garageDepartmentId": "department:sporting_operations",
+        "trainingCenterStaffPerLevel": 2,
+        "trainingCenterMaxStaff": 8,
+        "maxFundedYouths": 4,
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "029B.14",
+          "029B.15",
+          "029B.16",
+          "029B.17",
+          "029D.19"
+        ]
+      },
+      {
+        "id": "facility_capacity:1",
+        "level": 1,
+        "engineersPerCenter": 5,
+        "fundedYouths": 1,
+        "sources": [
+          "018F.01",
+          "018F.04",
+          "029D.19"
+        ]
+      },
+      {
+        "id": "facility_capacity:2",
+        "level": 2,
+        "engineersPerCenter": 10,
+        "fundedYouths": 2,
+        "sources": [
+          "018F.01",
+          "018F.04",
+          "029D.19"
+        ]
+      },
+      {
+        "id": "facility_capacity:3",
+        "level": 3,
+        "engineersPerCenter": 15,
+        "fundedYouths": 3,
+        "sources": [
+          "018F.01",
+          "018F.04",
+          "029D.19"
+        ]
+      },
+      {
+        "id": "facility_capacity:4",
+        "level": 4,
+        "engineersPerCenter": 20,
+        "fundedYouths": 4,
+        "sources": [
+          "018F.01",
+          "018F.04",
+          "029D.19"
+        ]
+      },
+      {
+        "id": "facility_capacity:5",
+        "level": 5,
+        "engineersPerCenter": 25,
+        "fundedYouths": 4,
+        "sources": [
+          "018F.01",
+          "018F.04",
+          "029D.19"
+        ]
+      },
+      {
+        "id": "facility_capacity:6",
+        "level": 6,
+        "engineersPerCenter": 30,
+        "fundedYouths": 4,
+        "sources": [
+          "018F.01",
+          "018F.04",
+          "029D.19"
+        ]
+      },
+      {
+        "id": "facility_capacity:7",
+        "level": 7,
+        "engineersPerCenter": 35,
+        "fundedYouths": 4,
+        "sources": [
+          "018F.01",
+          "018F.04",
+          "029D.19"
+        ]
+      },
+      {
+        "id": "facility_capacity:8",
+        "level": 8,
+        "engineersPerCenter": 40,
+        "fundedYouths": 4,
+        "sources": [
+          "018F.01",
+          "018F.04",
+          "029D.19"
+        ]
+      },
+      {
+        "id": "facility_capacity:9",
+        "level": 9,
+        "engineersPerCenter": 45,
+        "fundedYouths": 4,
+        "sources": [
+          "018F.01",
+          "018F.04",
+          "029D.19"
+        ]
+      },
+      {
+        "id": "facility_capacity:10",
+        "level": 10,
+        "engineersPerCenter": 50,
+        "fundedYouths": 4,
+        "sources": [
+          "018F.01",
+          "018F.04",
+          "029D.19"
+        ]
+      }
+    ]
+  }
+}

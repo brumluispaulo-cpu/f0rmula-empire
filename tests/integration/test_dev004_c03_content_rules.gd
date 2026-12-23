@@ -67,6 +67,7 @@ func test_c03_profile_and_offer_removed_together(t) -> void:
 		for it: Dictionary in p["items"]:
 			if it["initialOfferProfileId"] == "investor_profile:elite":
 				it["initialOfferProfileId"] = null)
+	_edit(s, "investor_profile_eligibility.json", func(p: Dictionary) -> void: _remove(p, "investor_profile_eligibility:elite"))
 	_reject(t, s, "content_count_mismatch", "perfil e oferta removidos juntos", "investor_profiles.json")
 
 
@@ -88,22 +89,23 @@ func test_c03_entry_category_moved_coherently(t) -> void:
 		_item(p, "category:f3000")["entryCategory"] = false
 		_item(p, "category:f2000")["entryCategory"] = true)
 	_edit(s, "career_defaults.json", func(p: Dictionary) -> void: p["items"][0]["entryCategoryId"] = "category:f2000")
+	_edit(s, "promotion_rules.json", func(p: Dictionary) -> void: p["items"][0]["reserves"][0]["categoryId"] = "category:f3000")
 	_reject(t, s, "entry_category_mismatch", "entrada trocada para categoria superior", "categories.json")
 
 
 func test_c03_unvalidated_content_version_rejected(t) -> void:
-	for version in ["1.0.1", "2.0.0", "0.9.0"]:
-		var s = Cases.mutated(t, "manifest.json", '"catalogVersion": "1.0.0"', '"catalogVersion": "%s"' % version)
+	for version in ["2.0.1", "1.0.0", "0.9.0"]:
+		var s = Cases.mutated(t, "manifest.json", '"catalogVersion": "2.0.0"', '"catalogVersion": "%s"' % version)
 		var r := Cases.open(s)
 		t.fails(r, Result.NOT_IMPLEMENTED, "versão de conteúdo %s sem invariantes registradas" % version)
 		if not r.is_ok:
 			t.eq(r.context["reason"], "unsupported_catalog_version", "motivo (%s)" % version)
-			t.eq(r.context["file"], "data/catalogs/v1/manifest.json", "arquivo (%s)" % version)
+			t.eq(r.context["file"], "data/catalogs/v2/manifest.json", "arquivo (%s)" % version)
 	# Trocar o texto da versão não contorna as invariantes: a versão de uma
 	# mutação incoerente continua a única aceita, e a mutação é reprovada.
 	var s2 = Cases.real_source()
 	_edit(s2, "facilities.json", func(p: Dictionary) -> void: _item(p, "facility:warehouse")["maxLevel"] = 6)
-	t.is_true(s2.replace_once("manifest.json", '"catalogVersion": "1.0.0"', '"catalogVersion": "1.0.1"'), "fixture versão")
+	t.is_true(s2.replace_once("manifest.json", '"catalogVersion": "2.0.0"', '"catalogVersion": "2.0.1"'), "fixture versão")
 	t.fails(Cases.open(s2), Result.NOT_IMPLEMENTED, "trocar a versão não publica conjunto incoerente")
 
 
@@ -133,7 +135,7 @@ func test_c03_payload_keys_must_be_string(t) -> void:
 
 
 func _manifest_payload() -> Dictionary:
-	var doc: Dictionary = Parser.parse(FileAccess.get_file_as_bytes("res://data/catalogs/v1/manifest.json")).value
+	var doc: Dictionary = Parser.parse(FileAccess.get_file_as_bytes("res://data/catalogs/v2/manifest.json")).value
 	return doc["payload"]
 
 

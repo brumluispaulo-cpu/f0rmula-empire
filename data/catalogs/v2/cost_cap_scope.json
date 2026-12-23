@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:cost_cap_scope",
+    "items": [
+      {
+        "id": "cost_cap_policy:standard",
+        "unusedMarginCarriesOver": false,
+        "cashCarriesOver": true,
+        "nextSeasonDevelopmentCountsInSpendingYear": true,
+        "sources": [
+          "029A.25",
+          "029A.29"
+        ]
+      },
+      {
+        "id": "cost_cap_class:development_manufacturing_engineering",
+        "order": 1,
+        "namePtBr": "Desenvolvimento, fabricação e engenharia",
+        "nameEn": "Development, manufacturing and engineering",
+        "insideCap": true,
+        "sources": [
+          "015.18"
+        ]
+      },
+      {
+        "id": "cost_cap_class:race_operation",
+        "order": 2,
+        "namePtBr": "Operação de corrida (logística, pneus)",
+        "nameEn": "Race operations (logistics, tyres)",
+        "insideCap": true,
+        "sources": [
+          "015.18",
+          "029A.28"
+        ]
+      },
+      {
+        "id": "cost_cap_class:capped_department_salaries",
+        "order": 3,
+        "namePtBr": "Salários de engenharia, fabricação e operação esportiva",
+        "nameEn": "Engineering, manufacturing and sporting operations salaries",
+        "insideCap": true,
+        "sources": [
+          "029A.27"
+        ]
+      },
+      {
+        "id": "cost_cap_class:facilities",
+        "order": 4,
+        "namePtBr": "Construção, melhorias e manutenção de instalações",
+        "nameEn": "Facility construction, upgrades and maintenance",
+        "insideCap": false,
+        "sources": [
+          "029A.26"
+        ]
+      },
+      {
+        "id": "cost_cap_class:driver_salaries",
+        "order": 5,
+        "namePtBr": "Salários de pilotos",
+        "nameEn": "Driver salaries",
+        "insideCap": false,
+        "sources": [
+          "029A.27"
+        ]
+      },
+      {
+        "id": "cost_cap_class:other_department_salaries",
+        "order": 6,
+        "namePtBr": "Salários dos demais departamentos (administração, comercial, desenvolvimento de pilotos)",
+        "nameEn": "Other department salaries (administration, commercial, driver development)",
+        "insideCap": false,
+        "sources": [
+          "029A.27"
+        ]
+      },
+      {
+        "id": "cost_cap_class:marketing",
+        "order": 7,
+        "namePtBr": "Marketing",
+        "nameEn": "Marketing",
+        "insideCap": false,
+        "sources": [
+          "ECO-003-D29"
+        ]
+      }
+    ]
+  }
+}

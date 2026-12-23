@@ -19,12 +19,12 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var reader = r.value
-	print("[catalogs] catalogVersion %s, schemaVersion %d" % [reader.catalog_version(), Schema.SCHEMA_VERSION])
+	print("[catalogs] catalogVersion %s" % reader.catalog_version())
 	var total := 0
 	for id: String in reader.catalog_ids():
 		var items: Array = reader.read_catalog(id).value["payload"]["items"]
 		total += items.size()
-		print("[catalogs] OK %s: %d registros — %s" % [id, items.size(), ", ".join(PackedStringArray(items.map(func(i): return i["id"])))])
+		print("[catalogs] OK %s (schemaVersion %d): %d registros — %s" % [id, Schema.schema_version(id), items.size(), ", ".join(PackedStringArray(items.map(func(i): return i["id"])))])
 	print("[catalogs] TOTAL: %d catálogos, %d registros" % [reader.catalog_ids().size(), total])
 	print("[catalogs] RESULTADO: SUCESSO")
 	quit(0)

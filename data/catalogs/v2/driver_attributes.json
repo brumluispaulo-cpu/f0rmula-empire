@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:driver_attributes",
+    "items": [
+      {
+        "id": "driver_attribute:speed",
+        "order": 1,
+        "namePtBr": "Velocidade",
+        "nameEn": "Speed",
+        "minimum": 0,
+        "maximum": 100,
+        "physicalDecline": false,
+        "sources": [
+          "017.01"
+        ]
+      },
+      {
+        "id": "driver_attribute:qualifying",
+        "order": 2,
+        "namePtBr": "Classificação",
+        "nameEn": "Qualifying",
+        "minimum": 0,
+        "maximum": 100,
+        "physicalDecline": false,
+        "sources": [
+          "017.01"
+        ]
+      },
+      {
+        "id": "driver_attribute:consistency",
+        "order": 3,
+        "namePtBr": "Consistência",
+        "nameEn": "Consistency",
+        "minimum": 0,
+        "maximum": 100,
+        "physicalDecline": false,
+        "sources": [
+          "017.01"
+        ]
+      },
+      {
+        "id": "driver_attribute:overtaking",
+        "order": 4,
+        "namePtBr": "Ultrapassagem",
+        "nameEn": "Overtaking",
+        "minimum": 0,
+        "maximum": 100,
+        "physicalDecline": false,
+        "sources": [
+          "017.01"
+        ]
+      },
+      {
+        "id": "driver_attribute:defending",
+        "order": 5,
+        "namePtBr": "Defesa",
+        "nameEn": "Defending",
+        "minimum": 0,
+        "maximum": 100,
+        "physicalDecline": false,
+        "sources": [
+          "017.01"
+        ]
+      },
+      {
+        "id": "driver_attribute:braking",
+        "order": 6,
+        "namePtBr": "Frenagem",
+        "nameEn": "Braking",
+        "minimum": 0,
+        "maximum": 100,
+        "physicalDecline": false,
+        "sources": [
+          "017.01"
+        ]
+      },
+      {
+        "id": "driver_attribute:reflexes",
+        "order": 7,
+        "namePtBr": "Reflexos",
+        "nameEn": "Reflexes",
+        "minimum": 0,
+        "maximum": 100,
+        "physicalDecline": true,
+        "sources": [
+          "017.01",
+          "029D.13",
+          "GP-01"
+        ]
+      },
+      {
+        "id": "driver_attribute:tyre_management",
+        "order": 8,
+        "namePtBr": "Controle de pneus",
+        "nameEn": "Tyre management",
+        "minimum": 0,
+        "maximum": 100,
+        "physicalDecline": false,
+        "sources": [
+          "017.01"
+        ]
+      },
+      {
+        "id": "driver_attribute:fuel_management",
+        "order": 9,
+        "namePtBr": "Gestão de combustível",
+        "nameEn": "Fuel management",
+        "minimum": 0,
+        "maximum": 100,
+        "physicalDecline": false,
+        "sources": [
+          "017.01"
+        ]
+      },
+      {
+        "id": "driver_attribute:energy_management",
+        "order": 10,
+        "namePtBr": "Gestão de energia",
+        "nameEn": "Energy management",
+        "minimum": 0,
+        "maximum": 100,
+        "physicalDecline": false,
+        "sources": [
+          "017.01"
+        ]
+      },
+      {
+        "id": "driver_attribute:wet_weather",
+        "order": 11,
+        "namePtBr": "Chuva",
+        "nameEn": "Wet weather",
+        "minimum": 0,
+        "maximum": 100,
+        "physicalDecline": false,
+        "sources": [
+          "017.01"
+        ]
+      },
+      {
+        "id": "driver_attribute:stamina",
+        "order": 12,
+        "namePtBr": "Resistência física",
+        "nameEn": "Stamina",
+        "minimum": 0,
+        "maximum": 100,
+        "physicalDecline": true,
+        "sources": [
+          "017.01",
+          "029D.13",
+          "GP-01"
+        ]
+      },
+      {
+        "id": "driver_attribute:concentration",
+        "order": 13,
+        "namePtBr": "Concentração",
+        "nameEn": "Concentration",
+        "minimum": 0,
+        "maximum": 100,
+        "physicalDecline": false,
+        "sources": [
+          "017.01"
+        ]
+      },
+      {
+        "id": "driver_attribute:technical_feedback",
+        "order": 14,
+        "namePtBr": "Feedback técnico",
+        "nameEn": "Technical feedback",
+        "minimum": 0,
+        "maximum": 100,
+        "physicalDecline": false,
+        "sources": [
+          "017.01"
+        ]
+      },
+      {
+        "id": "driver_attribute:adaptability",
+        "order": 15,
+        "namePtBr": "Adaptabilidade",
+        "nameEn": "Adaptability",
+        "minimum": 0,
+        "maximum": 100,
+        "physicalDecline": false,
+        "sources": [
+          "017.01"
+        ]
+      },
+      {
+        "id": "driver_attribute:learning",
+        "order": 16,
+        "namePtBr": "Aprendizado",
+        "nameEn": "Learning",
+        "minimum": 0,
+        "maximum": 100,
+        "physicalDecline": false,
+        "sources": [
+          "017.01"
+        ]
+      }
+    ]
+  }
+}

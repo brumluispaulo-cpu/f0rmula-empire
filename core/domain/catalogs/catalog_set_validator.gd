@@ -1,15 +1,17 @@
 extends RefCounted
-## Validação referencial e semântica do conjunto dos nove catálogos (DEV-004 §6),
+## Validação referencial e semântica do conjunto (DEV-004 §6, DEV-012 §8),
 ## depois que cada um passou por CatalogSchema.decode_payload. Pura: sem IO.
 ##
 ## Entrada: Dictionary catalogId -> payload lógico normalizado.
-## Verifica: presença exata dos nove catálogos; IDs únicos em todo o conjunto;
+## Verifica: presença exata dos catálogos conhecidos; IDs únicos em todo o conjunto;
 ## referências existentes e do tipo certo; uma única categoria de entrada;
 ## perfis de investidor com exatamente uma referência por categoria e meta
 ## dentro do número de equipes; uma oferta inicial por perfil; níveis contíguos
 ## 1..N cobrindo o maxLevel de toda instalação; mínimo por categoria dentro do
 ## maxLevel das instalações obrigatórias; padrão de carreira apontando para a
-## categoria de entrada. Os valores aprovados em si são verificados pelos
+## categoria de entrada; e, dos catálogos do DEV-012, um registro por categoria,
+## por nível ou por função, faixas contíguas e tabelas crescentes ou
+## decrescentes. Os valores aprovados em si são verificados pelos
 ## testes golden, não aqui.
 ## Erros: Result INVALID_STATE com {"reason", "catalogId", "recordId", "field"}.
 
@@ -36,7 +38,10 @@ static func validate(payloads: Dictionary) -> Result:
 				return _err("duplicate_id_in_set", catalog_id, id, "id")
 			owner[id] = catalog_id
 	for check: Callable in [_check_categories, _check_investor_profiles, _check_investors,
-			_check_facility_levels, _check_facilities, _check_career_defaults]:
+			_check_facility_levels, _check_facilities, _check_career_defaults,
+			_check_sponsor_slots, _check_per_category, _check_race_economy, _check_reputation, _check_eligibility,
+			_check_facility_capacities, _check_staff, _check_driver_attributes, _check_salary_bands,
+			_check_driver_development, _check_ranges, _check_promotion]:
 		var r: Result = check.call(payloads, owner)
 		if not r.is_ok:
 			return r
@@ -132,6 +137,192 @@ static func _check_career_defaults(payloads: Dictionary, owner: Dictionary) -> R
 		if c["id"] == d["entryCategoryId"] and not c["entryCategory"]:
 			return _err("default_not_entry_category", S.CAREER_DEFAULTS, d["id"], "entryCategoryId")
 	return Result.success(null)
+
+
+# --- DEV-012 §8 ---------------------------------------------------------------
+
+## Registros de um tipo (prefixo do ID) dentro de um catálogo.
+static func _kind(payloads: Dictionary, catalog_id: String, prefix: String) -> Array:
+	return _items(payloads, catalog_id).filter(func(i: Dictionary) -> bool: return S.prefix_of(i["id"]) == prefix)
+
+
+static func _check_sponsor_slots(payloads: Dictionary, _owner: Dictionary) -> Result:
+	var principal := _items(payloads, S.SPONSOR_SLOTS).filter(func(i: Dictionary) -> bool: return i["kind"] == "principal")
+	if principal.size() != 1:
+		return _err("principal_slot_count", S.SPONSOR_SLOTS, "", "kind")
+	return Result.success(null)
+
+
+## Exatamente um registro por categoria, com referência válida.
+static func _check_per_category(payloads: Dictionary, owner: Dictionary) -> Result:
+	for catalog_id: String in [S.COMMERCIAL_REFERENCES, S.RACE_ECONOMY]:
+		var r := _one_per_target(payloads, owner, catalog_id, _items(payloads, catalog_id), "categoryId", S.CATEGORIES, "category")
+		if not r.is_ok:
+			return r
+	for c: Dictionary in _items(payloads, S.COMMERCIAL_REFERENCES):
+		var split: Dictionary = c["paymentSplitBp"]
+		if split["signature"] + split["perRace"] + split["final"] != S.BP_BASE:
+			return _err("payment_split_total", S.COMMERCIAL_REFERENCES, c["id"], "paymentSplitBp")
+	return Result.success(null)
+
+
+## `items` referencia, pelo campo `field`, cada registro `prefix` de `target`
+## exatamente uma vez.
+static func _one_per_target(payloads: Dictionary, owner: Dictionary, catalog_id: String, items: Array, field: String,
+		target: String, prefix: String) -> Result:
+	var seen: Dictionary = {}
+	for i: Dictionary in items:
+		var r := _check_ref(owner, i[field], target, catalog_id, i["id"], field)
+		if not r.is_ok:
+			return r
+		if seen.has(i[field]):
+			return _err("duplicate_reference", catalog_id, i["id"], field)
+		seen[i[field]] = true
+	if seen.size() != _kind(payloads, target, prefix).size():
+		return _err("references_incomplete", catalog_id, "", field)
+	return Result.success(null)
+
+
+static func _check_race_economy(payloads: Dictionary, _owner: Dictionary) -> Result:
+	for e: Dictionary in _items(payloads, S.RACE_ECONOMY):
+		if not _is_monotonic(e["racePrizeByPositionCents"], -1):
+			return _err("prizes_not_decreasing", S.RACE_ECONOMY, e["id"], "racePrizeByPositionCents")
+		if e["constructorsPrizeMaxCents"] <= e["constructorsPrizeMinCents"]:
+			return _err("range_inverted", S.RACE_ECONOMY, e["id"], "constructorsPrizeMinCents")
+	var settlement: Dictionary = _items(payloads, S.INVESTOR_SETTLEMENT)[0]
+	if not _is_monotonic(settlement["penaltyByPositionsBelowBp"], 1):
+		return _err("penalties_not_increasing", S.INVESTOR_SETTLEMENT, settlement["id"], "penaltyByPositionsBelowBp")
+	return Result.success(null)
+
+
+static func _check_reputation(payloads: Dictionary, _owner: Dictionary) -> Result:
+	var rule: Dictionary = _kind(payloads, S.REPUTATION, "reputation_rule")[0]
+	var next: int = rule["minimum"]
+	for b: Dictionary in _by_order(_kind(payloads, S.REPUTATION, "reputation_band")):
+		if b["minimum"] != next or b["maximum"] < b["minimum"]:
+			return _err("bands_not_contiguous", S.REPUTATION, b["id"], "minimum")
+		next = b["maximum"] + 1
+	if next != rule["maximum"] + 1:
+		return _err("bands_not_contiguous", S.REPUTATION, rule["id"], "maximum")
+	return Result.success(null)
+
+
+static func _check_eligibility(payloads: Dictionary, owner: Dictionary) -> Result:
+	for e: Dictionary in _items(payloads, S.INVESTOR_PROFILE_ELIGIBILITY):
+		var r := _check_ref(owner, e["profileId"], S.INVESTOR_PROFILES, S.INVESTOR_PROFILE_ELIGIBILITY, e["id"], "profileId")
+		if not r.is_ok:
+			return r
+	return Result.success(null)
+
+
+static func _check_facility_capacities(payloads: Dictionary, owner: Dictionary) -> Result:
+	var capacities := _kind(payloads, S.FACILITY_CAPACITIES, "facility_capacity")
+	var levels: Dictionary = {}
+	for c: Dictionary in capacities:
+		levels[c["level"]] = true
+	for l: Dictionary in _items(payloads, S.FACILITY_LEVELS):
+		if not levels.has(l["level"]):
+			return _err("capacity_levels_mismatch", S.FACILITY_CAPACITIES, "facility_capacity:%d" % l["level"], "level")
+	if capacities.size() != _items(payloads, S.FACILITY_LEVELS).size():
+		return _err("capacity_levels_mismatch", S.FACILITY_CAPACITIES, "", "level")
+	var limit: int = _items(payloads, S.ACADEMY)[0]["maxFundedYouths"]
+	for c: Dictionary in capacities:
+		if c["fundedYouths"] > limit:
+			return _err("funded_youths_above_limit", S.FACILITY_CAPACITIES, c["id"], "fundedYouths")
+	var staffing: Dictionary = _kind(payloads, S.FACILITY_CAPACITIES, "facility_staffing_policy")[0]
+	if staffing["maxFundedYouths"] != limit:
+		return _err("funded_youths_above_limit", S.FACILITY_CAPACITIES, staffing["id"], "maxFundedYouths")
+	for id: String in staffing["headquartersSharedBy"] + [staffing["garageDepartmentId"]]:
+		var r := _check_ref(owner, id, S.STAFF_FUNCTIONS, S.FACILITY_CAPACITIES, staffing["id"], "headquartersSharedBy")
+		if not r.is_ok:
+			return r
+	return Result.success(null)
+
+
+static func _check_staff(payloads: Dictionary, owner: Dictionary) -> Result:
+	for f: Dictionary in _kind(payloads, S.STAFF_FUNCTIONS, "staff_function"):
+		var r := _check_ref(owner, f["departmentId"], S.STAFF_FUNCTIONS, S.STAFF_FUNCTIONS, f["id"], "departmentId")
+		if not r.is_ok:
+			return r
+	var salaries := _items(payloads, S.STAFF_SALARY_REFERENCES)
+	for s: Dictionary in salaries:
+		if not _is_monotonic([s["initialMonthlyCents"], s["intermediateMonthlyCents"], s["specialistMonthlyCents"]], 1):
+			return _err("salaries_not_increasing", S.STAFF_SALARY_REFERENCES, s["id"], "initialMonthlyCents")
+	return _one_per_target(payloads, owner, S.STAFF_SALARY_REFERENCES, salaries, "functionId", S.STAFF_FUNCTIONS, "staff_function")
+
+
+static func _check_driver_attributes(payloads: Dictionary, _owner: Dictionary) -> Result:
+	var physical := 0
+	for a: Dictionary in _items(payloads, S.DRIVER_ATTRIBUTES):
+		if a["maximum"] <= a["minimum"]:
+			return _err("range_inverted", S.DRIVER_ATTRIBUTES, a["id"], "maximum")
+		physical += int(a["physicalDecline"])
+	if physical != 2:
+		return _err("physical_attribute_count", S.DRIVER_ATTRIBUTES, "", "physicalDecline")
+	return Result.success(null)
+
+
+static func _check_salary_bands(payloads: Dictionary, _owner: Dictionary) -> Result:
+	var bands := _by_order(_kind(payloads, S.DRIVER_SALARY_BANDS, "driver_salary_band"))
+	if not _is_monotonic(bands.map(func(b: Dictionary) -> int: return b["titularMonthlyCents"]), 1):
+		return _err("salaries_not_increasing", S.DRIVER_SALARY_BANDS, "", "titularMonthlyCents")
+	return Result.success(null)
+
+
+## Faixas de idade contíguas a partir da idade mínima da academia; só a última
+## (e sempre ela) é aberta, sem `maxAge`.
+static func _check_driver_development(payloads: Dictionary, _owner: Dictionary) -> Result:
+	var next: int = _items(payloads, S.ACADEMY)[0]["minAge"]
+	var limits := _by_order(_kind(payloads, S.DRIVER_DEVELOPMENT, "driver_growth_limit"))
+	for i in limits.size():
+		var l: Dictionary = limits[i]
+		if l["minAge"] != next or l.has("maxAge") == (i == limits.size() - 1) or l.get("maxAge", next) < next:
+			return _err("bands_not_contiguous", S.DRIVER_DEVELOPMENT, l["id"], "minAge")
+		next = l.get("maxAge", next) + 1
+	return Result.success(null) if not limits.is_empty() else _err("bands_not_contiguous", S.DRIVER_DEVELOPMENT, "", "minAge")
+
+
+## Pares mínimo/máximo em registros únicos.
+static func _check_ranges(payloads: Dictionary, _owner: Dictionary) -> Result:
+	for c: Array in [[S.CONTRACT_RULES, "contract_rules", "minSeasons", "maxSeasons"], [S.ACADEMY, "academy", "minAge", "maxAge"],
+			[S.DRIVER_DEVELOPMENT, "driver_development_policy", "declineMinPoints", "declineMaxPoints"],
+			[S.REPUTATION, "reputation_rule", "minimum", "maximum"]]:
+		var item: Dictionary = _kind(payloads, c[0], c[1])[0]
+		if item[c[3]] <= item[c[2]]:
+			return _err("range_inverted", c[0], item["id"], c[3])
+	return Result.success(null)
+
+
+## Uma reserva para cada categoria de destino (todas menos a de entrada).
+static func _check_promotion(payloads: Dictionary, owner: Dictionary) -> Result:
+	var rules: Dictionary = _items(payloads, S.PROMOTION_RULES)[0]
+	var pending: Dictionary = {}
+	for c: Dictionary in _items(payloads, S.CATEGORIES):
+		if not c["entryCategory"]:
+			pending[c["id"]] = true
+	for reserve: Dictionary in rules["reserves"]:
+		var r := _check_ref(owner, reserve["categoryId"], S.CATEGORIES, S.PROMOTION_RULES, rules["id"], "reserves")
+		if not r.is_ok:
+			return r
+		if not pending.erase(reserve["categoryId"]):
+			return _err("duplicate_reference", S.PROMOTION_RULES, rules["id"], "reserves")
+	if not pending.is_empty():
+		return _err("references_incomplete", S.PROMOTION_RULES, rules["id"], "reserves")
+	return Result.success(null)
+
+
+static func _by_order(items: Array) -> Array:
+	var out := items.duplicate()
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["order"] < b["order"])
+	return out
+
+
+## Estritamente crescente (direction 1) ou decrescente (-1).
+static func _is_monotonic(values: Array, direction: int) -> bool:
+	for i in range(1, values.size()):
+		if (values[i] > values[i - 1]) != (direction > 0) or values[i] == values[i - 1]:
+			return false
+	return true
 
 
 static func _check_ref(owner: Dictionary, target_id: String, target_catalog: String, catalog_id: String, record_id: String, field: String) -> Result:

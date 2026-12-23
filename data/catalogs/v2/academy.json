@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:academy",
+    "items": [
+      {
+        "id": "academy:standard",
+        "minAge": 16,
+        "maxAge": 23,
+        "monthlyFeePerYouthCents": "1500000",
+        "maxFundedYouths": 4,
+        "fundedYouthsSource": "facility_capacities.fundedYouths",
+        "transferCompensationBp": 15000,
+        "compensationBase": "fees_effectively_paid",
+        "maxPriorityAttributes": 3,
+        "financingEndsAtAge": 24,
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "017.23",
+          "029D.19",
+          "029D.20",
+          "029D.21",
+          "029D.22",
+          "GP-05"
+        ]
+      }
+    ]
+  }
+}

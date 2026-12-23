@@ -79,7 +79,7 @@ func test_boot_scenes_and_export(t) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load("res://export_presets.cfg")
 	for section in ["preset.0", "preset.1"]:
-		t.eq(cfg.get_value(section, "exclude_filter"), "docs/*, tests/*, tools/*, .github/*", "%s: testes fora do APK" % section)
+		t.eq(cfg.get_value(section, "exclude_filter"), "docs/*, tests/*, tools/*, .github/*, data/catalogs/v1/*", "%s: testes fora do APK" % section)
 	var project := FileAccess.get_file_as_string("res://project.godot")
 	t.is_false(project.contains("autoload") or project.contains("quit_on_go_back") or project.contains("auto_accept_quit"),
 			"project.godot só mudou a cena principal")

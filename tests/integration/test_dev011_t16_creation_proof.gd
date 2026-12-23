@@ -148,11 +148,11 @@ func test_category_change_without_responsible(t) -> void:
 	t.ok(M.restore(snap, M.full_registry()), "controle: associação com responsável fictício")
 
 
-## B4 e R3: só a versão do índice ativo é origem reconhecida.
+## B4: origem fora da lista reconhecida (DEV-012: 1.0.0 e 2.0.0) é preservada.
 func test_unknown_origin_through_slots(t) -> void:
 	var good := SF.created_snapshot(9)
 	var version: String = good["payload"]["state"]["catalogVersion"]
-	for origin in ["9.9.9", "0.9.0", "2.0.0"]:
+	for origin in ["9.9.9", "0.9.0", "2.0.1"]:
 		var bad := good.duplicate(true)
 		bad["payload"]["creation"]["catalogVersion"] = origin
 		var lab = Lab.open()

@@ -19,7 +19,7 @@ func test_manifest_paths_rejected(t) -> void:
 		"..\\\\countries.json": "backslash_not_allowed",
 		"/etc/passwd": "absolute_path",
 		"C:/x/countries.json": "absolute_path",
-		"res://data/catalogs/v1/countries.json": "url_scheme_not_allowed",
+		"res://data/catalogs/v2/countries.json": "url_scheme_not_allowed",
 		"user://countries.json": "url_scheme_not_allowed",
 		"https://example.invalid/countries.json": "url_scheme_not_allowed",
 		"v1/countries.json": "subdirectory_not_allowed",
@@ -47,9 +47,9 @@ func test_manifest_entries(t) -> void:
 	Cases.expect_reject(t, missing, Result.INVALID_STATE, "missing_entry", "manifest sem um catálogo", "manifest.json")
 	var extra := Cases.mutated(t, "manifest.json", '"file": "countries.json",', '"file": "countries.json", "sha": "x",')
 	Cases.expect_reject(t, extra, Result.INVALID_STATE, "entry_fields", "campo extra na entrada", "manifest.json")
-	Cases.expect_reject(t, Cases.mutated(t, "manifest.json", '"catalogVersion": "1.0.0"', '"catalogVersion": "1.0"'),
+	Cases.expect_reject(t, Cases.mutated(t, "manifest.json", '"catalogVersion": "2.0.0"', '"catalogVersion": "1.0"'),
 			Result.INVALID_STATE, "invalid_catalog_version", "versão não SemVer", "manifest.json")
-	Cases.expect_reject(t, Cases.mutated(t, "manifest.json", '"catalogVersion": "1.0.0"', '"catalogVersion": "01.0.0"'),
+	Cases.expect_reject(t, Cases.mutated(t, "manifest.json", '"catalogVersion": "2.0.0"', '"catalogVersion": "01.0.0"'),
 			Result.INVALID_STATE, "invalid_catalog_version", "SemVer com zero à esquerda", "manifest.json")
 
 
@@ -84,7 +84,7 @@ func test_only_allowlisted_files_requested(t) -> void:
 	var src := Cases.real_source()
 	t.ok(Cases.open(src), "conjunto real")
 	var expected: Array[String] = Manifest.allowed_files()
-	t.eq(src.requested, expected, "manifest e nove catálogos, nesta ordem, nada além")
+	t.eq(src.requested, expected, "manifest e catálogos, nesta ordem, nada além")
 
 
 func test_production_source_guards(t) -> void:
@@ -94,7 +94,7 @@ func test_production_source_guards(t) -> void:
 	var ok: Result = s.read_bytes("manifest.json", 1048576)
 	t.ok(ok, "fonte de produção lê o manifest")
 	t.fails(s.read_bytes("categories.json", 10), Result.INVALID_STATE, "tamanho verificado antes de ler")
-	t.eq(ResSource.ROOT, "res://data/catalogs/v1", "raiz constante")
+	t.eq(ResSource.ROOT, "res://data/catalogs/v2", "raiz constante")
 
 
 func test_no_write_or_external_access_in_adapter(t) -> void:

@@ -14,8 +14,9 @@ extends RefCounted
 ## `validate` (1-10):
 ##   1 dados simples; 2 schemaVersion; 3 raiz e payload exatos; 4 RNG (versão,
 ##   algoritmo, forma); 5 migração estrutural; 6 cabeçalho das seções; 7 versão
-##   de catálogo e origem da prova; 8 prova; 9 estado corrente e, depois,
-##   seções iniciais; 10 migração e conteúdo das seções.
+##   de catálogo, origem da prova e reassociação (CatalogRebind); 8 prova;
+##   9 estado corrente e, depois, seções iniciais; 10 migração e conteúdo das
+##   seções.
 ## A ordem protege os saves: o que é futuro ou desconhecido precisa sair como
 ## NOT_IMPLEMENTED (slot incompatível, preservado) antes de qualquer exigência
 ## de forma que o faria parecer corrompido.
@@ -31,6 +32,7 @@ extends RefCounted
 const Result := preload("res://core/contracts/result.gd")
 const PlainData := preload("res://core/domain/values/plain_data.gd")
 const CareerState := preload("res://core/domain/career/career_state.gd")
+const CatalogRebind := preload("res://core/domain/catalogs/catalog_rebind.gd")
 const SnapshotMigrations := preload("res://core/domain/career/snapshot_migrations.gd")
 
 const SCHEMA_VERSION := SnapshotMigrations.CURRENT_VERSION
@@ -110,15 +112,18 @@ static func validate(snapshot: Variant, index: Dictionary, modules: Dictionary =
 	var missing := _check_section_headers(payload["modules"], modules["descriptors"])
 	if not missing.is_ok:
 		return missing
-	var catalog := _resolve_catalog(payload, index)
+	# Passo 7 (R1): reassociação de catálogo, também para um save que já é v3.
+	var catalog := CatalogRebind.resolve(payload["state"], payload["creation"], index["catalogVersion"])
 	if not catalog.is_ok:
 		return catalog
+	payload = payload.duplicate()
+	payload["state"] = catalog.value["state"]
 	var base := _check_base(payload["state"], payload["creation"], payload["modules"], index, modules)
 	if not base.is_ok:
-		return base
+		return CatalogRebind.mismatch(base) if catalog.value["rebound"] else base
 	var sections := _load_sections(payload, missing.value, modules["descriptors"])
 	if not sections.is_ok:
-		return sections
+		return CatalogRebind.mismatch(sections) if catalog.value["rebound"] else sections
 	return Result.success(build({"career": payload["state"], "creation": payload["creation"], "modules": sections.value},
 			payload["confirmedSequence"], payload["rng"]))
 
@@ -211,24 +216,6 @@ static func _check_section_shape(id: Variant, section: Variant) -> Result:
 		return _arg("invalid_section_version", path + ".sectionVersion")
 	if typeof(section["data"]) != TYPE_DICTIONARY:
 		return _arg("wrong_type", path + ".data")
-	return Result.success(null)
-
-
-## Passo 7. PONTO DE EXTENSÃO DA DEV-012: aqui entra a reassociação de
-## catálogo (também para um save que já é v3), antes das duas conferências.
-## Regra provisória da DEV-011 (R3): a única versão corrente e a única origem
-## reconhecidas são a do índice ativo; a DEV-012 traz as listas. A origem vem
-## depois da versão corrente, para não mudar o motivo `catalog_version_mismatch`.
-static func _resolve_catalog(payload: Dictionary, index: Dictionary) -> Result:
-	var state: Variant = payload["state"]
-	if typeof(state) != TYPE_DICTIONARY or typeof(state.get("catalogVersion")) != TYPE_STRING:
-		return Result.success(null)  # forma inválida: o passo 9 informa
-	if state["catalogVersion"] != index["catalogVersion"]:
-		return _state("catalog_version_mismatch", "state.catalogVersion")
-	var creation: Variant = payload["creation"]
-	if typeof(creation) == TYPE_DICTIONARY and typeof(creation.get("catalogVersion")) == TYPE_STRING \
-			and creation["catalogVersion"] != index["catalogVersion"]:
-		return _unsupported("unknown_creation_origin", "snapshot.payload.creation.catalogVersion")
 	return Result.success(null)
 
 

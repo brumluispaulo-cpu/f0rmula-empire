@@ -2,16 +2,24 @@ extends SceneTree
 ## Verificação de empacotamento dos catálogos (DEV-004 §2, T10; DEV-004-C04).
 ## Roda num projeto vazio temporário (criado por tools/verify_catalog_pck.sh),
 ## monta o PCK exportado e abre o leitor de produção a partir dele.
-## Confere: os dez JSON presentes; leitor abre; versão de conteúdo 1.0.0;
-## 92 registros; category:f3000.annualCostCapCents chega como TYPE_INT com
+## Confere: em data/catalogs/, exatamente os arquivos do conjunto v2 aprovado
+## (nenhum ausente, nenhum extra, nada da v1 — DEV-012 T16); leitor abre;
+## versão de conteúdo 2.0.0; 197 registros; category:f3000.annualCostCapCents chega como TYPE_INT com
 ## valor exato 2500000000; cinco ofertas iniciais; testes, fixtures, tools e
 ## docs representativos ausentes do pacote (com controle positivo de que a
 ## mesma checagem enxerga scripts que devem estar presentes).
 ## Saída 0 = ok; 1 = falha. A última linha é sempre "[pck] RESULTADO: ...".
 ## Ferramenta de desenvolvimento: não faz parte do runtime nem do APK.
 
-const CATALOG_FILES := ["manifest.json", "categories.json", "countries.json", "investor_profiles.json", "investors.json",
-		"facilities.json", "facility_levels.json", "identity_symbols.json", "livery_templates.json", "career_defaults.json"]
+const CATALOG_ROOT := "res://data/catalogs"
+const CATALOG_FILES := ["manifest.json",
+		"categories.json", "countries.json", "investor_profiles.json", "investors.json", "facilities.json",
+		"facility_levels.json", "identity_symbols.json", "livery_templates.json", "career_defaults.json",
+		"sponsor_slots.json", "commercial_references.json", "race_economy.json", "investor_settlement.json",
+		"reputation.json", "investor_profile_eligibility.json", "inflation.json", "credit.json",
+		"cost_cap_scope.json", "facility_policy.json", "facility_capacities.json", "staff_functions.json",
+		"staff_salary_references.json", "driver_attributes.json", "driver_salary_bands.json",
+		"driver_development.json", "contract_rules.json", "academy.json", "promotion_rules.json"]
 const MUST_BE_ABSENT := ["res://tests/run_tests.gd", "res://tests/fixtures/catalogs/memory_catalog_source.gd",
 		"res://tests/fixtures/catalogs/catalog_cases.gd", "res://tests/unit/test_dev004_t04_strict_json.gd",
 		"res://tools/pck_catalog_check.gd", "res://tools/validate_catalogs.gd", "res://tools/verify_catalog_pck.sh",
@@ -20,8 +28,8 @@ const MUST_BE_PRESENT := ["res://persistence/catalogs/catalog_file_reader.gd", "
 		# DEV-009: tabelas de texto e configurações exportadas com o aplicativo.
 		"res://localization/pt_br.gd", "res://localization/en.gd", "res://ui/screens/settings/settings_screen.gd",
 		"res://persistence/preferences/preferences_store.gd", "res://ui/composition/platform_effects.gd"]
-const EXPECTED_VERSION := "1.0.0"
-const EXPECTED_RECORDS := 92
+const EXPECTED_VERSION := "2.0.0"
+const EXPECTED_RECORDS := 197
 const EXPECTED_CAP_CENTS := 2500000000
 const EXPECTED_OFFERS := 5
 
@@ -57,10 +65,31 @@ func _packed(path: String) -> bool:
 			or FileAccess.file_exists(path.get_basename() + ".gdc") or ResourceLoader.exists(path)
 
 
+## Confronta os arquivos empacotados em data/catalogs/ (caminhos relativos a
+## ela) com a lista aprovada. Não confia no manifesto do pacote.
+static func check_files(found: Array[String]) -> Array[String]:
+	var out: Array[String] = []
+	var expected := CATALOG_FILES.map(func(f: String) -> String: return "v2/" + f)
+	for f: String in expected:
+		if not found.has(f):
+			out.append("catálogo ausente no PCK: " + f)
+	for f in found:
+		if not expected.has(f):
+			out.append("catálogo não aprovado no PCK: " + f)
+	return out
+
+
+static func _list(dir_path: String, prefix: String = "") -> Array[String]:
+	var out: Array[String] = []
+	for f in DirAccess.get_files_at(dir_path):
+		out.append(prefix + f)
+	for d in DirAccess.get_directories_at(dir_path):
+		out.append_array(_list(dir_path.path_join(d), prefix + d + "/"))
+	return out
+
+
 func _check(failures: Array[String]) -> void:
-	for f: String in CATALOG_FILES:
-		if not FileAccess.file_exists("res://data/catalogs/v1/" + f):
-			failures.append("ausente no PCK: " + f)
+	failures.append_array(check_files(_list(CATALOG_ROOT)))
 	for path: String in MUST_BE_PRESENT:
 		if not _packed(path):
 			failures.append("controle positivo: runtime ausente no PCK: " + path)

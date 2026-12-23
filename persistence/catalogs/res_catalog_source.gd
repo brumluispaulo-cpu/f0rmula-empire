@@ -1,6 +1,6 @@
 extends RefCounted
 ## Fonte de produção dos catálogos: lê somente arquivos da allowlist em
-## res://data/catalogs/v1/ (somente leitura). A raiz é constante: não há
+## res://data/catalogs/v2/ (somente leitura). A raiz é constante: não há
 ## caminho configurável, nem leitura de user:// ou de caminho absoluto.
 ##
 ## Contrato de fonte (o mesmo da fonte de teste em tests/fixtures/catalogs/):
@@ -12,7 +12,7 @@ extends RefCounted
 const Result := preload("res://core/contracts/result.gd")
 const CatalogManifest := preload("res://persistence/catalogs/catalog_manifest.gd")
 
-const ROOT := "res://data/catalogs/v1"
+const ROOT := "res://data/catalogs/v2"
 
 
 func read_bytes(file_name: String, max_bytes: int) -> Result:

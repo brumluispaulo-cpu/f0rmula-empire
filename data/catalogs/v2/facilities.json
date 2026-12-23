@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:facilities",
+    "items": [
+      {
+        "id": "facility:headquarters",
+        "order": 1,
+        "namePtBr": "Sede administrativa",
+        "nameEn": "Administrative headquarters",
+        "maxLevel": 10,
+        "mandatoryCore": true,
+        "baseBuildCents": "25000000",
+        "baseMonthlyMaintenanceCents": "500000"
+      },
+      {
+        "id": "facility:factory",
+        "order": 2,
+        "namePtBr": "Fábrica",
+        "nameEn": "Factory",
+        "maxLevel": 10,
+        "mandatoryCore": true,
+        "baseBuildCents": "65000000",
+        "baseMonthlyMaintenanceCents": "1200000"
+      },
+      {
+        "id": "facility:garage",
+        "order": 3,
+        "namePtBr": "Garagem",
+        "nameEn": "Garage",
+        "maxLevel": 10,
+        "mandatoryCore": true,
+        "baseBuildCents": "35000000",
+        "baseMonthlyMaintenanceCents": "800000"
+      },
+      {
+        "id": "facility:warehouse",
+        "order": 4,
+        "namePtBr": "Almoxarifado",
+        "nameEn": "Warehouse",
+        "maxLevel": 5,
+        "mandatoryCore": true,
+        "baseBuildCents": "15000000",
+        "baseMonthlyMaintenanceCents": "300000"
+      },
+      {
+        "id": "facility:wind_tunnel",
+        "order": 5,
+        "namePtBr": "Túnel de vento",
+        "nameEn": "Wind tunnel",
+        "maxLevel": 10,
+        "mandatoryCore": false,
+        "baseBuildCents": "120000000",
+        "baseMonthlyMaintenanceCents": "2000000"
+      },
+      {
+        "id": "facility:supercomputer",
+        "order": 6,
+        "namePtBr": "Supercomputador",
+        "nameEn": "Supercomputer",
+        "maxLevel": 10,
+        "mandatoryCore": false,
+        "baseBuildCents": "90000000",
+        "baseMonthlyMaintenanceCents": "1500000"
+      },
+      {
+        "id": "facility:training_center",
+        "order": 7,
+        "namePtBr": "Centro de treinamento",
+        "nameEn": "Training center",
+        "maxLevel": 10,
+        "mandatoryCore": false,
+        "baseBuildCents": "20000000",
+        "baseMonthlyMaintenanceCents": "400000"
+      },
+      {
+        "id": "facility:research_aero",
+        "order": 8,
+        "namePtBr": "Pesquisa: aerodinâmica",
+        "nameEn": "Research: aerodynamics",
+        "maxLevel": 10,
+        "mandatoryCore": false,
+        "baseBuildCents": "35000000",
+        "baseMonthlyMaintenanceCents": "600000"
+      },
+      {
+        "id": "facility:research_body",
+        "order": 9,
+        "namePtBr": "Pesquisa: carroceria",
+        "nameEn": "Research: bodywork",
+        "maxLevel": 10,
+        "mandatoryCore": false,
+        "baseBuildCents": "30000000",
+        "baseMonthlyMaintenanceCents": "500000"
+      },
+      {
+        "id": "facility:research_power",
+        "order": 10,
+        "namePtBr": "Pesquisa: unidade de potência",
+        "nameEn": "Research: power unit",
+        "maxLevel": 10,
+        "mandatoryCore": false,
+        "baseBuildCents": "50000000",
+        "baseMonthlyMaintenanceCents": "800000"
+      },
+      {
+        "id": "facility:research_hybrid",
+        "order": 11,
+        "namePtBr": "Pesquisa: sistemas híbridos",
+        "nameEn": "Research: hybrid systems",
+        "maxLevel": 10,
+        "mandatoryCore": false,
+        "baseBuildCents": "45000000",
+        "baseMonthlyMaintenanceCents": "700000"
+      },
+      {
+        "id": "facility:research_transmission",
+        "order": 12,
+        "namePtBr": "Pesquisa: transmissão",
+        "nameEn": "Research: transmission",
+        "maxLevel": 10,
+        "mandatoryCore": false,
+        "baseBuildCents": "30000000",
+        "baseMonthlyMaintenanceCents": "500000"
+      },
+      {
+        "id": "facility:research_chassis",
+        "order": 13,
+        "namePtBr": "Pesquisa: chassi e suspensão",
+        "nameEn": "Research: chassis and suspension",
+        "maxLevel": 10,
+        "mandatoryCore": false,
+        "baseBuildCents": "35000000",
+        "baseMonthlyMaintenanceCents": "600000"
+      },
+      {
+        "id": "facility:research_auxiliary",
+        "order": 14,
+        "namePtBr": "Pesquisa: sistemas auxiliares",
+        "nameEn": "Research: auxiliary systems",
+        "maxLevel": 10,
+        "mandatoryCore": false,
+        "baseBuildCents": "25000000",
+        "baseMonthlyMaintenanceCents": "400000"
+      }
+    ]
+  }
+}

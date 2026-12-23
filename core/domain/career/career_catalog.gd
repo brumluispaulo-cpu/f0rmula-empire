@@ -1,7 +1,7 @@
 extends RefCounted
 ## Índice de catálogo da carreira (DEV-005 §3). Puro: sem IO.
 ##
-## Entrada: versão de conteúdo e os nove envelopes {schemaVersion, payload}
+## Entrada: versão de conteúdo e os envelopes {schemaVersion, payload}
 ## lidos pela CatalogReaderPort (payload lógico do DEV-004: dinheiro já em int).
 ## O índice reaproveita o contrato validado do DEV-004 sem repetir nomes nem
 ## preços: o payload lógico é reconvertido para a forma física só no dinheiro
@@ -34,7 +34,6 @@ const CatalogContentRules := preload("res://core/domain/catalogs/catalog_content
 const S := CatalogSchema
 const MONEY_SUFFIX := "Cents"
 const INITIAL_LEVEL := 1
-const PERCENT_BASE := 100
 ## Centros de pesquisa selecionáveis na criação (recorte DEV-006 §1).
 const INITIAL_SELECTABLE_FACILITY_IDS: Array[String] = ["facility:research_aero", "facility:research_body",
 		"facility:research_power", "facility:research_hybrid", "facility:research_transmission",
@@ -70,7 +69,7 @@ static func _decode_envelope(catalog_id: String, envelope: Variant) -> Result:
 		return _err(Result.INVALID_STATE, "catalog_envelope_invalid", catalog_id, "")
 	if typeof(env["schemaVersion"]) != TYPE_INT:
 		return _err(Result.INVALID_STATE, "catalog_envelope_invalid", catalog_id, "schemaVersion")
-	if not S.SUPPORTED_VERSIONS.has(env["schemaVersion"]):
+	if not S.supported_versions(catalog_id).has(env["schemaVersion"]):
 		return _err(Result.NOT_IMPLEMENTED, "unsupported_schema_version", catalog_id, "schemaVersion")
 	var physical := _to_physical(env["payload"])
 	if not physical.is_ok:
@@ -79,7 +78,8 @@ static func _decode_envelope(catalog_id: String, envelope: Variant) -> Result:
 
 
 ## Cópia do payload com dinheiro lógico (int) em string canônica; qualquer
-## campo *Cents que não seja int é erro (payload lógico malformado).
+## campo *Cents que não seja int, nem lista só de int, é erro (payload lógico
+## malformado).
 static func _to_physical(v: Variant, path: String = "payload") -> Result:
 	match typeof(v):
 		TYPE_DICTIONARY:
@@ -87,9 +87,11 @@ static func _to_physical(v: Variant, path: String = "payload") -> Result:
 			for key in (v as Dictionary).keys():
 				var child: Variant = v[key]
 				if typeof(key) == TYPE_STRING and (key as String).ends_with(MONEY_SUFFIX):
-					if typeof(child) != TYPE_INT:
+					var amounts: Array = child if typeof(child) == TYPE_ARRAY else [child]
+					if not amounts.all(func(a: Variant) -> bool: return typeof(a) == TYPE_INT):
 						return Result.failure(Result.INVALID_STATE, {"field": "%s.%s" % [path, key]})
-					out[key] = Int64.to_canonical_string(child)
+					var texts := amounts.map(func(a: int) -> String: return Int64.to_canonical_string(a))
+					out[key] = texts if typeof(child) == TYPE_ARRAY else texts[0]
 					continue
 				var r := _to_physical(child, "%s.%s" % [path, str(key)])
 				if not r.is_ok:
@@ -159,14 +161,14 @@ static func _index(catalog_version: String, payloads: Dictionary) -> Result:
 	})
 
 
-## Instalações por ID com custo de nível 1 (base × percentual do nível 1 / 100,
+## Instalações por ID com custo de nível 1 (base × pontos-base do nível 1 / 10.000,
 ## exato em int64) e classificação de disponibilidade na criação.
 static func _facility_index(payloads: Dictionary) -> Result:
-	var percent := -1
+	var bp := -1
 	for lv: Dictionary in payloads[S.FACILITY_LEVELS]["items"]:
 		if lv["level"] == INITIAL_LEVEL:
-			percent = lv["incrementalBuildPercent"]
-	if percent < 1:
+			bp = lv["incrementalBuildBp"]
+	if bp < 1:
 		return _err(Result.INVALID_STATE, "initial_level_missing", S.FACILITY_LEVELS, "level")
 	var by_id: Dictionary = {}
 	var order: Array = []
@@ -174,14 +176,14 @@ static func _facility_index(payloads: Dictionary) -> Result:
 	var selectable: Array = []
 	var unavailable: Array = []
 	for f: Dictionary in _sorted(payloads[S.FACILITIES]["items"]):
-		var product := Int64.multiply(f["baseBuildCents"], percent)
-		if not product.is_ok or product.value % PERCENT_BASE != 0:
+		var product := Int64.multiply(f["baseBuildCents"], bp)
+		if not product.is_ok or product.value % S.BP_BASE != 0:
 			return _err(Result.INVALID_STATE, "inexact_level_cost", S.FACILITIES, "baseBuildCents")
 		var id: String = f["id"]
 		by_id[id] = {"id": id, "order": f["order"], "namePtBr": f["namePtBr"], "nameEn": f["nameEn"],
 				"mandatoryCore": f["mandatoryCore"], "maxLevel": f["maxLevel"],
 				"baseBuildCents": f["baseBuildCents"], "baseMonthlyMaintenanceCents": f["baseMonthlyMaintenanceCents"],
-				"level1CostCents": product.value / PERCENT_BASE}
+				"level1CostCents": product.value / S.BP_BASE}
 		order.append(id)
 		if f["mandatoryCore"]:
 			mandatory.append(id)

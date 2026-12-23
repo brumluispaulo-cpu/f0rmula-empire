@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:driver_salary_bands",
+    "items": [
+      {
+        "id": "driver_salary_band:rookie",
+        "order": 1,
+        "namePtBr": "Iniciante",
+        "nameEn": "Rookie",
+        "titularMonthlyCents": "1000000",
+        "sources": [
+          "029D.01",
+          "029D.02"
+        ]
+      },
+      {
+        "id": "driver_salary_band:prospect",
+        "order": 2,
+        "namePtBr": "Promessa",
+        "nameEn": "Prospect",
+        "titularMonthlyCents": "2500000",
+        "sources": [
+          "029D.01",
+          "029D.02"
+        ]
+      },
+      {
+        "id": "driver_salary_band:experienced",
+        "order": 3,
+        "namePtBr": "Experiente",
+        "nameEn": "Experienced",
+        "titularMonthlyCents": "6000000",
+        "sources": [
+          "029D.01",
+          "029D.02"
+        ]
+      },
+      {
+        "id": "driver_salary_band:elite",
+        "order": 4,
+        "namePtBr": "Elite",
+        "nameEn": "Elite",
+        "titularMonthlyCents": "15000000",
+        "sources": [
+          "029D.01",
+          "029D.02"
+        ]
+      },
+      {
+        "id": "driver_salary_band:exceptional",
+        "order": 5,
+        "namePtBr": "Excepcional",
+        "nameEn": "Exceptional",
+        "titularMonthlyCents": "35000000",
+        "sources": [
+          "029D.01",
+          "029D.02"
+        ]
+      },
+      {
+        "id": "driver_salary_policy:standard",
+        "reserveShareBp": 4000,
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "029D.03"
+        ]
+      },
+      {
+        "id": "driver_bonus_policy:standard",
+        "poleBp": 1000,
+        "winBp": 3000,
+        "secondPlaceBp": 2000,
+        "thirdPlaceBp": 1000,
+        "driversTitleBp": 20000,
+        "constructorsTitleBp": 10000,
+        "podiumBonusesCumulative": false,
+        "status": "dormant",
+        "blockedBy": [
+          "GP-06",
+          "0.4.0"
+        ],
+        "sources": [
+          "029D.04",
+          "029D.05"
+        ]
+      }
+    ]
+  }
+}

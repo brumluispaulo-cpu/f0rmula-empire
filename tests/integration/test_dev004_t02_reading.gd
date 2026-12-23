@@ -1,6 +1,6 @@
 extends RefCounted
-## DEV-004 T02 — leitura real: manifest e nove arquivos reais de
-## res://data/catalogs/v1 pelo adaptador de produção (open_default), 92
+## DEV-004 T02 — leitura real: manifest e arquivos reais de
+## res://data/catalogs/v2 pelo adaptador de produção (open_default), 197
 ## registros, versão, porta existente, cópias e códigos de erro.
 
 const Result := preload("res://core/contracts/result.gd")
@@ -12,6 +12,13 @@ const EXPECTED_COUNTS: Dictionary = {
 	"catalog:categories": 3, "catalog:countries": 32, "catalog:investor_profiles": 5,
 	"catalog:investors": 15, "catalog:facilities": 14, "catalog:facility_levels": 10,
 	"catalog:identity_symbols": 8, "catalog:livery_templates": 4, "catalog:career_defaults": 1,
+	# DEV-012 §4
+	"catalog:sponsor_slots": 7, "catalog:commercial_references": 3, "catalog:race_economy": 3,
+	"catalog:investor_settlement": 1, "catalog:reputation": 15, "catalog:investor_profile_eligibility": 2,
+	"catalog:inflation": 1, "catalog:credit": 1, "catalog:cost_cap_scope": 8, "catalog:facility_policy": 1,
+	"catalog:facility_capacities": 11, "catalog:staff_functions": 13, "catalog:staff_salary_references": 7,
+	"catalog:driver_attributes": 16, "catalog:driver_salary_bands": 7, "catalog:driver_development": 6,
+	"catalog:contract_rules": 1, "catalog:academy": 1, "catalog:promotion_rules": 1,
 }
 
 
@@ -21,23 +28,24 @@ func _reader(t):
 	return r.value
 
 
-func test_reads_nine_real_catalogs_and_92_records(t) -> void:
+func test_reads_real_catalogs_and_197_records(t) -> void:
 	var reader = _reader(t)
 	t.is_true(reader is Port, "implementa CatalogReaderPort (porta existente)")
-	t.eq(reader.catalog_version(), "1.0.0", "catalogVersion do manifest")
-	t.eq(reader.catalog_ids(), Schema.CATALOG_IDS, "nove catálogos na ordem canônica")
+	t.eq(reader.catalog_version(), "2.0.0", "catalogVersion do manifest")
+	t.eq(reader.catalog_ids(), Schema.CATALOG_IDS, "ordem canônica")
+	t.eq(reader.catalog_ids(), EXPECTED_COUNTS.keys(), "28 catálogos: os nove e os dezenove do DEV-012")
 	var total := 0
 	for id: String in EXPECTED_COUNTS:
 		var r: Result = reader.read_catalog(id)
 		t.ok(r, "read_catalog(%s)" % id)
 		var env: Dictionary = r.value
 		t.eq(env.keys(), ["schemaVersion", "payload"], "%s: envelope lógico" % id)
-		t.eq(env["schemaVersion"], 1, "%s: schemaVersion int 1" % id)
+		t.eq(env["schemaVersion"], 2 if id == "catalog:facility_levels" else 1, "%s: schemaVersion por catálogo (TD-13)" % id)
 		t.eq(env["payload"]["catalogId"], id, "%s: catalogId" % id)
 		var n: int = (env["payload"]["items"] as Array).size()
 		t.eq(n, EXPECTED_COUNTS[id], "%s: contagem" % id)
 		total += n
-	t.eq(total, 92, "92 registros (3+32+5+15+14+10+8+4+1)")
+	t.eq(total, 197, "197 registros (92 dos nove migrados + 105 novos)")
 
 
 func test_through_port_type(t) -> void:
@@ -63,7 +71,7 @@ func test_error_codes(t) -> void:
 	var reader = _reader(t)
 	t.fails(reader.read_catalog("catalog:teams"), Result.NOT_FOUND, "catálogo desconhecido NOT_FOUND")
 	t.fails(reader.read_catalog("catalog:manifest"), Result.NOT_FOUND, "manifest não é catálogo publicado")
-	for bad: String in ["", " catalog:categories", "catalog:categories\n", "../manifest.json", "res://data/catalogs/v1/categories.json", "catalog::x"]:
+	for bad: String in ["", " catalog:categories", "catalog:categories\n", "../manifest.json", "res://data/catalogs/v2/categories.json", "catalog::x"]:
 		t.fails(reader.read_catalog(bad), Result.INVALID_ARGUMENT, "ID inválido %s" % bad.c_escape())
 	t.fails(reader.get_record("catalog:categories", "category:f500"), Result.NOT_FOUND, "registro inexistente NOT_FOUND")
 	t.fails(reader.get_record("catalog:nope", "category:f3000"), Result.NOT_FOUND, "catálogo inexistente em get_record")

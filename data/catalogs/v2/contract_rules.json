@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:contract_rules",
+    "items": [
+      {
+        "id": "contract_rules:standard",
+        "minSeasons": 1,
+        "maxSeasons": 5,
+        "terminationPenaltyBp": 2500,
+        "terminationBase": "remaining_time_by_simulated_month_length",
+        "terminationRounding": "final_amount_nearest_cent_half_away_from_zero",
+        "freeAgentFee": "none",
+        "rivalHirePaysPreviousTeamPenalty": true,
+        "payrollDay": 1,
+        "proRataWhenNeeded": true,
+        "maxActiveContractsPerPerson": 1,
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "016.23",
+          "017.10",
+          "029B.21",
+          "029B.22",
+          "029B.23",
+          "029D.06",
+          "029D.07",
+          "029D.08",
+          "GP-02",
+          "GP-03",
+          "GP-04",
+          "Q05"
+        ]
+      }
+    ]
+  }
+}

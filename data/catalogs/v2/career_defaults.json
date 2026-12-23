@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:career_defaults",
+    "items": [
+      {
+        "id": "career_defaults:standard",
+        "entryCategoryId": "category:f3000",
+        "initialSeason": 1,
+        "startMonth": 1,
+        "startDay": 1,
+        "initialReputation": 10
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 extends RefCounted
 ## DEV-004 T07 — golden data: os valores aprovados (DEV-004 §4, GDD
-## consolidado) lidos pelo leitor real são exatamente estes, sem registros a
+## consolidado; DEV-012 §5.1 e §7.5 nos nove migrados) lidos pelo leitor real são exatamente estes, sem registros a
 ## mais. Os testes podem repetir valores de referência; o runtime não.
 
 const Reader := preload("res://persistence/catalogs/catalog_file_reader.gd")
@@ -24,9 +24,9 @@ func test_categories(t) -> void:
 	var items := _items(t, "catalog:categories")
 	t.eq(_ids(items), ["category:f3000", "category:f2000", "category:f1000"], "três categorias, ordem")
 	var expected := [
-		["Fórmula Horizonte", "Horizon Formula", 1, 16, 1, 2500000000, true],
-		["Fórmula Vetor", "Vector Formula", 2, 14, 2, 7500000000, false],
-		["Fórmula Vértice", "Vertex Formula", 3, 12, 3, 20000000000, false],
+		["Empire Bronze", "Empire Bronze", 1, 16, 1, 2500000000, true],
+		["Empire Silver", "Empire Silver", 2, 14, 3, 7500000000, false],
+		["Empire Gold", "Empire Gold", 3, 12, 5, 20000000000, false],
 	]
 	for i in 3:
 		var c: Dictionary = items[i]
@@ -34,7 +34,7 @@ func test_categories(t) -> void:
 		t.eq([c["namePtBr"], c["nameEn"], c["tier"], c["gridSize"], c["minimumCoreFacilityLevel"], c["annualCostCapCents"], c["entryCategory"]],
 				e, "categoria %s" % c["id"])
 		t.eq([c["order"], c["titularSlotsPerTeam"], c["reserveSlotsPerTeam"], c["carsPerTeam"], c["racesPerSeason"]],
-				[i + 1, 2, 1, 2, 24], "%s: vagas, carros e corridas" % c["id"])
+				[i + 1, 2, 2, 2, 24], "%s: vagas, carros e corridas" % c["id"])
 
 
 func test_countries(t) -> void:
@@ -118,11 +118,11 @@ func test_facilities_and_totals(t) -> void:
 
 func test_facility_levels(t) -> void:
 	var items := _items(t, "catalog:facility_levels")
-	var table := [[100, 15], [75, 20], [100, 25], [125, 30], [150, 40], [200, 50], [250, 60], [300, 75], [400, 90], [500, 120]]
+	var table := [[10000, 15], [11250, 20], [15000, 25], [18750, 30], [22500, 40], [30000, 50], [37500, 60], [45000, 75], [60000, 90], [75000, 120]]
 	t.eq(items.size(), 10, "dez níveis")
 	for i in items.size():
 		var l: Dictionary = items[i]
-		t.eq([l["id"], l["level"], l["incrementalBuildPercent"], l["buildDays"]], ["facility_level:%d" % (i + 1), i + 1, table[i][0], table[i][1]], "nível %d" % (i + 1))
+		t.eq([l["id"], l["level"], l["incrementalBuildBp"], l["buildDays"]], ["facility_level:%d" % (i + 1), i + 1, table[i][0], table[i][1]], "nível %d" % (i + 1))
 
 
 func test_symbols_liveries_defaults(t) -> void:

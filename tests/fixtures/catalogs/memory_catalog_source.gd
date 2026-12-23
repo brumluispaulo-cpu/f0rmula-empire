@@ -1,7 +1,7 @@
 extends RefCounted
 ## FIXTURE DE TESTE — fonte de catálogos em memória para o leitor do DEV-004.
 ## Só existe em tests/fixtures; nunca é referenciada pelo runtime.
-## Começa com cópias em memória dos arquivos reais (data/catalogs/v1) e permite
+## Começa com cópias em memória dos arquivos reais (data/catalogs/v2) e permite
 ## substituir o texto de um arquivo, removê-lo ou simular erro de leitura,
 ## sem jamais alterar os arquivos reais.
 ## Mesmo contrato da fonte de produção: read_bytes(file_name, max_bytes) -> Result.
@@ -9,14 +9,14 @@ extends RefCounted
 const Result := preload("res://core/contracts/result.gd")
 const CatalogManifest := preload("res://persistence/catalogs/catalog_manifest.gd")
 
-const REAL_ROOT := "res://data/catalogs/v1"
+const REAL_ROOT := "res://data/catalogs/v2"
 
 var files: Dictionary = {}          # file_name -> PackedByteArray
 var failing: Dictionary = {}        # file_name -> true (simula erro de leitura)
 var requested: Array[String] = []   # nomes pedidos pelo leitor, em ordem
 
 
-## Fonte com cópias dos dez arquivos reais.
+## Fonte com cópias dos arquivos reais.
 static func from_real_files() -> RefCounted:
 	var s := new()
 	for name in CatalogManifest.allowed_files():

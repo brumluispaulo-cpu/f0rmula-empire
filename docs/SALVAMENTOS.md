@@ -37,7 +37,7 @@ offset  campo                     tipo
 112     payload: PlainCodec(snapshot lógico), comprimido com DEFLATE
 ```
 
-- **Versões independentes:** a versão física é independente da `schemaVersion` lógica (v2, aceitando v1), do `catalogVersion` e da versão do RNG, que viajam dentro do snapshot.
+- **Versões independentes:** a versão física é independente da `schemaVersion` lógica (v3, aceitando v1 e v2), do `catalogVersion` e da versão do RNG, que viajam dentro do snapshot.
 - **Hashes:** o hash do cabeçalho permite confiar em geração e ordem mesmo com o payload danificado. O hash do payload é conferido **antes** de descomprimir, e a descompressão usa o tamanho declarado como limite de saída real.
 - **Descompressão (auditoria C04):** usa `decompress(tamanho declarado)`. Saída maior que a declarada é recusada pelo motor; saída menor dá `size_mismatch`. `decompress_dynamic` **não** é usado: no 4.7.2 ele entra em laço infinito quando há bytes após o fim do fluxo DEFLATE (reproduzido). **Limitação:** bytes inertes depois do fim do fluxo DEFLATE, com os hashes recalculados, são ignorados pelo motor e o arquivo é aceito se o snapshot for válido. Isso exige adulteração deliberada com hash refeito (mesma classe de R-DEV006-02) e não muda o snapshot carregado.
 - **O que o SHA-256 cobre:** detecta corrupção acidental. Não é assinatura contra adulteração deliberada e coerente (R-DEV006-02 continua como limitação declarada).
@@ -212,7 +212,7 @@ O formato físico (§2) não mudou. O envelope lógico passa a ser:
 
 **Migração:** v1 → v2 → v3 por passos puros em `core/domain/career/snapshot_migrations.gd`. O arquivo antigo não é alterado.
 
-**Ordem de restauração** (`career_snapshot.gd`): 1 dados simples; 2 `schemaVersion`; 3 raiz e payload; 4 RNG; 5 migração estrutural; 6 cabeçalho das seções; 7 versão do catálogo e origem da prova; 8 prova; 9 estado corrente; 10 seções. O que é futuro ou desconhecido sai como `NOT_IMPLEMENTED` antes de qualquer exigência que o faria parecer corrompido.
+**Ordem de restauração** (`career_snapshot.gd`): 1 dados simples; 2 `schemaVersion`; 3 raiz e payload; 4 RNG; 5 migração estrutural; 6 cabeçalho das seções; 7 versão do catálogo, origem da prova e reassociação; 8 prova; 9 estado corrente; 10 seções. O que é futuro ou desconhecido sai como `NOT_IMPLEMENTED` antes de qualquer exigência que o faria parecer corrompido.
 
 | Caso | Motivo | Slot |
 | --- | --- | --- |
@@ -220,11 +220,13 @@ O formato físico (§2) não mudou. O envelope lógico passa a ser:
 | Seção de versão futura | `future_section_version` | incompatível |
 | Seção ausente sem `initialSection` | `module_section_missing` | incompatível |
 | Prova de origem não reconhecida | `unknown_creation_origin` | incompatível |
+| Versão corrente de catálogo fora de `compatibleFrom` | `catalog_version_mismatch` | incompatível |
+| Prova, estado ou seção divergente depois da reassociação de catálogo | `catalog_rebind_mismatch` | incompatível |
 | RNG de versão ou algoritmo desconhecido | `unsupported_rng_*` | incompatível |
 | Migrador, seção inicial ou validador de módulo com defeito; catálogo do aplicativo indisponível | `INTERNAL_ERROR` | incompatível |
 | Campo que mudou sem módulo responsável com seção presente | `change_without_owner` | corrompida |
 | Prova, saldo, lançamento, instalação ou contador incoerente | vários | corrompida |
 
-**Origem provisória (R3):** só a versão do catálogo ativo é aceita como versão corrente e como origem da prova. A DEV-012 traz a lista de origens e a reassociação, no ponto marcado em `_resolve_catalog`.
+**Versão de catálogo (DEV-012):** o save de uma versão em `compatibleFrom` é reassociado à vigente no passo 7, em `core/domain/catalogs/catalog_rebind.gd`; a prova mantém a origem, que precisa estar em `recognizedOrigins`. Regras e listas em [CATALOGOS.md §1.1](CATALOGOS.md). Divergência depois da reassociação não vira corrupção: o slot fica incompatível, com os bytes preservados.
 
 **Tamanho:** a prova quase dobra o payload lógico de uma carreira recém-criada: 2.653 → 5.164 bytes sem centros opcionais e 5.212 → 10.282 bytes com os sete, antes da compressão. É um custo único por carreira.

@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:reputation",
+    "items": [
+      {
+        "id": "reputation_rule:standard",
+        "minimum": 0,
+        "maximum": 100,
+        "commercialMultiplierBaseBp": 7500,
+        "commercialMultiplierPerPointBp": 50,
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "029D.23",
+          "029D.26"
+        ]
+      },
+      {
+        "id": "reputation_band:unknown",
+        "order": 1,
+        "namePtBr": "Desconhecida",
+        "nameEn": "Unknown",
+        "minimum": 0,
+        "maximum": 19,
+        "sources": [
+          "029D.23"
+        ]
+      },
+      {
+        "id": "reputation_band:emerging",
+        "order": 2,
+        "namePtBr": "Emergente",
+        "nameEn": "Emerging",
+        "minimum": 20,
+        "maximum": 39,
+        "sources": [
+          "029D.23"
+        ]
+      },
+      {
+        "id": "reputation_band:recognized",
+        "order": 3,
+        "namePtBr": "Reconhecida",
+        "nameEn": "Recognized",
+        "minimum": 40,
+        "maximum": 59,
+        "sources": [
+          "029D.23"
+        ]
+      },
+      {
+        "id": "reputation_band:prestigious",
+        "order": 4,
+        "namePtBr": "Prestigiada",
+        "nameEn": "Prestigious",
+        "minimum": 60,
+        "maximum": 79,
+        "sources": [
+          "029D.23"
+        ]
+      },
+      {
+        "id": "reputation_band:world_reference",
+        "order": 5,
+        "namePtBr": "Referência mundial",
+        "nameEn": "World reference",
+        "minimum": 80,
+        "maximum": 100,
+        "sources": [
+          "029D.23"
+        ]
+      },
+      {
+        "id": "reputation_event:race_win",
+        "order": 1,
+        "namePtBr": "Vitória em corrida",
+        "nameEn": "Race win",
+        "deltaTenths": 5,
+        "status": "dormant",
+        "blockedBy": [
+          "Q03"
+        ],
+        "sources": [
+          "029D.25"
+        ]
+      },
+      {
+        "id": "reputation_event:podium_without_win",
+        "order": 2,
+        "namePtBr": "Pódio sem vitória",
+        "nameEn": "Podium without a win",
+        "deltaTenths": 2,
+        "status": "dormant",
+        "blockedBy": [
+          "Q03"
+        ],
+        "sources": [
+          "029D.25"
+        ]
+      },
+      {
+        "id": "reputation_event:investor_target_met",
+        "order": 3,
+        "namePtBr": "Cumprir meta do investidor",
+        "nameEn": "Investor target met",
+        "deltaTenths": 20,
+        "status": "dormant",
+        "blockedBy": [
+          "Q02",
+          "GP-06"
+        ],
+        "sources": [
+          "029D.25"
+        ]
+      },
+      {
+        "id": "reputation_event:investor_target_exceeded",
+        "order": 4,
+        "namePtBr": "Superar meta do investidor",
+        "nameEn": "Investor target exceeded",
+        "deltaTenths": 40,
+        "status": "dormant",
+        "blockedBy": [
+          "Q02",
+          "GP-06"
+        ],
+        "sources": [
+          "029D.25"
+        ]
+      },
+      {
+        "id": "reputation_event:constructors_title",
+        "order": 5,
+        "namePtBr": "Título de construtores",
+        "nameEn": "Constructors' title",
+        "deltaTenths": 50,
+        "status": "dormant",
+        "blockedBy": [
+          "Q03"
+        ],
+        "sources": [
+          "029D.25"
+        ]
+      },
+      {
+        "id": "reputation_event:promotion",
+        "order": 6,
+        "namePtBr": "Promoção",
+        "nameEn": "Promotion",
+        "deltaTenths": 50,
+        "status": "dormant",
+        "blockedBy": [
+          "Q02"
+        ],
+        "sources": [
+          "029D.25"
+        ]
+      },
+      {
+        "id": "reputation_event:investor_target_missed",
+        "order": 7,
+        "namePtBr": "Descumprir meta do investidor",
+        "nameEn": "Investor target missed",
+        "deltaTenths": -30,
+        "status": "dormant",
+        "blockedBy": [
+          "Q02",
+          "GP-06"
+        ],
+        "sources": [
+          "029D.25"
+        ]
+      },
+      {
+        "id": "reputation_event:relegation",
+        "order": 8,
+        "namePtBr": "Rebaixamento",
+        "nameEn": "Relegation",
+        "deltaTenths": -50,
+        "status": "dormant",
+        "blockedBy": [
+          "Q02"
+        ],
+        "sources": [
+          "029D.25"
+        ]
+      },
+      {
+        "id": "reputation_event:insolvency_not_settled",
+        "order": 9,
+        "namePtBr": "Insolvência não regularizada",
+        "nameEn": "Unresolved insolvency",
+        "deltaTenths": -100,
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "029D.25"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:race_economy",
+    "items": [
+      {
+        "id": "race_economy:f3000",
+        "categoryId": "category:f3000",
+        "racePrizeByPositionCents": [
+          "15000000",
+          "12000000",
+          "10000000",
+          "8000000",
+          "6500000",
+          "5000000",
+          "4000000",
+          "3000000",
+          "2000000",
+          "1000000"
+        ],
+        "constructorsPrizeMaxCents": "400000000",
+        "constructorsPrizeMinCents": "50000000",
+        "constructorsPrizeFormulaId": "linear_by_position_v1",
+        "status": "dormant",
+        "blockedBy": [
+          "GP-06",
+          "0.4.0"
+        ],
+        "sources": [
+          "029A.12",
+          "029A.14",
+          "029A.15"
+        ]
+      },
+      {
+        "id": "race_economy:f2000",
+        "categoryId": "category:f2000",
+        "racePrizeByPositionCents": [
+          "45000000",
+          "36000000",
+          "30000000",
+          "24000000",
+          "19500000",
+          "15000000",
+          "12000000",
+          "9000000",
+          "6000000",
+          "3000000"
+        ],
+        "constructorsPrizeMaxCents": "1200000000",
+        "constructorsPrizeMinCents": "150000000",
+        "constructorsPrizeFormulaId": "linear_by_position_v1",
+        "status": "dormant",
+        "blockedBy": [
+          "GP-06",
+          "0.4.0"
+        ],
+        "sources": [
+          "029A.12",
+          "029A.14",
+          "029A.15"
+        ]
+      },
+      {
+        "id": "race_economy:f1000",
+        "categoryId": "category:f1000",
+        "racePrizeByPositionCents": [
+          "120000000",
+          "96000000",
+          "80000000",
+          "64000000",
+          "52000000",
+          "40000000",
+          "32000000",
+          "24000000",
+          "16000000",
+          "8000000"
+        ],
+        "constructorsPrizeMaxCents": "3200000000",
+        "constructorsPrizeMinCents": "400000000",
+        "constructorsPrizeFormulaId": "linear_by_position_v1",
+        "status": "dormant",
+        "blockedBy": [
+          "GP-06",
+          "0.4.0"
+        ],
+        "sources": [
+          "029A.12",
+          "029A.14",
+          "029A.15"
+        ]
+      }
+    ]
+  }
+}

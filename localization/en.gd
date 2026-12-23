@@ -273,7 +273,7 @@ const APP := {
 
 const CREATION := {
 	"team_creation.title": "Create team",
-	"team_creation.subtitle": "Motorsport Empire — new career in Formula 3000",
+	"team_creation.subtitle": "Motorsport Empire — new career in Empire Bronze",
 	"team_creation.step.identity": "Identity",
 	"team_creation.step.identity_short": "Ident.",
 	"team_creation.step.investor": "Investor",
