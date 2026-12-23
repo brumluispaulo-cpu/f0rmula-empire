@@ -36,7 +36,12 @@ godot --headless --path . --script res://tests/smoke/bootstrap_test.gd   # exit 
 godot --headless --path . --script res://tests/run_tests.gd              # exit 0 = sucesso
 ```
 
-O workflow `.github/workflows/smoke.yml` (job `smoke`) executa `tools/run_tests.sh` no GitHub Actions.
+O workflow `.github/workflows/smoke.yml` (job `smoke`) executa no GitHub Actions o `tools/run_tests.sh`, os testes das ferramentas Android (parte simulada, com shellcheck) e os testes do validador de arte. Os dois últimos não precisam do Godot nem do SDK:
+
+```bash
+tools/android/tests/test_android_tools.sh
+python3 -B -m unittest discover -s tools/art/tests -v
+```
 
 ## Vitrine de componentes (DEV-003, somente teste)
 
