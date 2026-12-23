@@ -1,5 +1,7 @@
 # DEV-010 — decisões aprovadas pelo criador
 
+> [NOME-001](../NOME-001.md) · **Correspondência histórica.** O texto registra a nomenclatura da época. Hoje, o jogo é **Motorsport Empire** e a modalidade é **Fórmula Empire**. F3000 → Empire Bronze, F2000 → Empire Silver e F1000 → Empire Gold. Os nomes citados em evidências e decisões anteriores permanecem como registrados.
+
 08/12/2026 — registro de aprovação expressa na conversa de coordenação.
 
 | ID | Parâmetro | Decisão aprovada |

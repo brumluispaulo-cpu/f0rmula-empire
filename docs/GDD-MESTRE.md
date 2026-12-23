@@ -1,4 +1,9 @@
-# FÓRMULA 1000 — Game Design Document (GDD)
+# Motorsport Empire — Game Design Document (GDD) mestre
+
+> [NOME-001](NOME-001.md) · 22/12/2026. O corpo deste documento preserva a redação histórica integral, inclusive as decisões numeradas e os códigos de rodada. Como nome do projeto, “Fórmula 1000” corresponde a **Motorsport Empire**. A modalidade é **Fórmula Empire** em português e **Formula Empire** em inglês.
+>
+> Na hierarquia esportiva, Fórmula 3000 (F3000) corresponde a **Empire Bronze** (entrada, 16 equipes), Fórmula 2000 (F2000) a **Empire Silver** (intermediária, 14 equipes) e Fórmula 1000 (F1000) a **Empire Gold** (elite, 12 equipes). Para uso vigente, consultar o [GDD consolidado](GDD-CONSOLIDADO.md).
+
 **Versão 1.2.0 | 06/12/2026 | Fase: design e planejamento aprovados / preparação técnica**
 
 ## 0. Governança do projeto

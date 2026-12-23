@@ -1,4 +1,4 @@
-# Sistema visual — Fórmula 1000
+# Sistema visual — Motorsport Empire
 
 Revisão 1.0 | 06/12/2026 | Origem: DEV-003 | Normas: 027.01–09, 027.20/26–28, 028.17–22, 028.25, 032A.17/18. Código: `ui/theme/`, `ui/components/`, `ui/layout/`.
 Este documento descreve a implementação técnica. Não cria regra de jogo nem cor normativa nova.

@@ -1,5 +1,7 @@
 # DEV-009 — Parecer de auditoria técnica
 
+> [NOME-001](../NOME-001.md) · **Correspondência histórica.** O texto registra a nomenclatura da época. Hoje, o jogo é **Motorsport Empire** e a modalidade é **Fórmula Empire**. F3000 → Empire Bronze, F2000 → Empire Silver e F1000 → Empire Gold. Os nomes citados em evidências e decisões anteriores permanecem como registrados.
+
 Resultado final: **FAVORÁVEL À INTEGRAÇÃO no escopo DEV-009; autorizado e integrado em 20/12/2026 (merge `2ca301c`)** | Auditor final: FEM-CDX (Codex), AUD-DEV-009-R2 | Data: 09/12/2026
 PR: [#43](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/43) | Branch: `dev/009-settings` | Base: `main` @ `1cff3aa` (`1cff3aa8c739a1915582a625268d15b18a5e3f9a`: DEV-008 em `b0bf6ae` e especificação DEV-009, PR nº 41)
 **Commit auditado (final): `e1eeebf`** (`e1eeebf8c95d69f8b7dbdae32d85c7be6119b350`)

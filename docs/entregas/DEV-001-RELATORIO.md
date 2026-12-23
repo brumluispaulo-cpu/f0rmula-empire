@@ -1,5 +1,7 @@
 # DEV-001 — Relatório de implementação
 
+> [NOME-001](../NOME-001.md) · **Correspondência histórica.** O texto registra a nomenclatura da época. Hoje, o jogo é **Motorsport Empire** e a modalidade é **Fórmula Empire**. F3000 → Empire Bronze, F2000 → Empire Silver e F1000 → Empire Gold. Os nomes citados em evidências e decisões anteriores permanecem como registrados.
+
 Status: **APROVADO COM RESSALVAS** pela auditoria técnica de 06/12/2026 (commit auditado `2377db9`, parecer em [DEV-001-AUDITORIA.md](DEV-001-AUDITORIA.md)) | Alvo: v0.1.0 | Data: 06/12/2026
 Status original na entrega: IMPLEMENTADO PARCIALMENTE — aguardando auditoria técnica
 Branch: `dev/001-godot-bootstrap` | Base: `main` @ `16ffd0778cb9c43befa3c294189025dd50454350`

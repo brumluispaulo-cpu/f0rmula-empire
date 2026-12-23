@@ -1,5 +1,7 @@
 # DEV-010-M — Relatório de entrega: marca Motorsport Empire no aplicativo
 
+> [NOME-001](../NOME-001.md) · **Correspondência histórica.** O texto registra a nomenclatura da época. Hoje, o jogo é **Motorsport Empire** e a modalidade é **Fórmula Empire**. F3000 → Empire Bronze, F2000 → Empire Silver e F1000 → Empire Gold. Os nomes citados em evidências e decisões anteriores permanecem como registrados.
+
 Status: **implementado; parecer do #115 atendido (evidências §2.5 e §4), aguardando CI, auditoria e autorização.** Sem merge, keystore, build nem APK | Alvo: v0.1.0 (antes da F4, calendário A) | Data: 21/12/2026
 Branch: `dev/010-m-motorsport-empire` | Base: `main` @ `408f021` (#108 integrado, CI da `main` [50706283756](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/actions/runs/50706283756) verde); atualizada com a `main` @ `ee826dc` (#113, CI [50710581146](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/actions/runs/50710581146) verde) e @ `adba8b9` (#114, documental) | Executor: Claude Code (FEM-CCD)
 Especificação: [DEV-010-M.md](DEV-010-M.md), reauditada em AUD-DEV-010-M-R2 ([#108](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/108#issuecomment-7898418579)), com O1 e O2 aplicadas por autorização do criador (21/12/2026)
