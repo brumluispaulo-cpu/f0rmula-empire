@@ -1,0 +1,46 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[P0] catálogo carregado: 2.0.0, categorias no índice: ["category:f3000", "category:f2000", "category:f1000"]
+[P1] v1_rascunho.f1s: abre; schema 1 -> 3; estado igual salvo catalogVersion: true; RNG e sequência iguais: true; entrada intacta: true; catálogo da prova: sem prova (rascunho); reabre idêntico: true; codec 596 -> 651 bytes
+[P1] v2_equipe.f1s: abre; schema 2 -> 3; estado igual salvo catalogVersion: true; RNG e sequência iguais: true; entrada intacta: true; catálogo da prova: 1.0.0; reabre idêntico: true; codec 2653 -> 5164 bytes
+[P1] v2_equipe_elite_010_todos_centros.f1s: abre; schema 2 -> 3; estado igual salvo catalogVersion: true; RNG e sequência iguais: true; entrada intacta: true; catálogo da prova: 1.0.0; reabre idêntico: true; codec 5211 -> 10280 bytes
+[P1] v2_rascunho.f1s: abre; schema 2 -> 3; estado igual salvo catalogVersion: true; RNG e sequência iguais: true; entrada intacta: true; catálogo da prova: sem prova (rascunho); reabre idêntico: true; codec 622 -> 651 bytes
+[P2] evoluído, com os cinco responsáveis: aceito
+[P2] evoluído, sem calendar: INVALID_STATE unowned_change em state:calendar
+[P2] evoluído, sem commercial: INVALID_STATE unowned_change em state:commercial
+[P2] evoluído, sem economy: INVALID_STATE unowned_change em state:economy
+[P2] evoluído, sem facilities: INVALID_STATE unowned_change em state:facilities
+[P2] evoluído, sem career: INVALID_STATE unowned_change em state:career
+[P2] só o contador avançado, sem nenhum responsável: INVALID_STATE unowned_change em state.nextEntitySequence
+[P2] visão geral atual sobre o estado evoluído: INVALID_STATE unknown_reference em state.categoryId
+[P2] visão geral atual, só com o lançamento novo: INVALID_STATE unknown_reference em state.finance.ledger
+[P3] data antes da criação: INVALID_STATE date_before_creation em state.day
+[P3] data inválida: INVALID_STATE invalid_date em state.day
+[P3] reputação 101: INVALID_STATE reputation_out_of_range em state.reputation
+[P3] categoria inexistente: INVALID_STATE unknown_reference em state.categoryId
+[P3] caixa alterado sem lançamento: INVALID_STATE cash_not_reconciled em state.finance.cashCents
+[P3] lançamento da abertura alterado: INVALID_STATE ledger_prefix_changed em state.finance.ledger
+[P3] numeração do razão repetida: INVALID_STATE ledger_entry_invalid em state.finance.ledger[5]
+[P3] capital recebido alterado: INVALID_STATE opening_changed em state.finance.capitalReceivedCents
+[P3] nível 11: INVALID_STATE facility_level_invalid em state.facilities[0].level
+[P3] instalação com ID repetido: INVALID_STATE facility_invalid em state.facilities[1]
+[P3] obrigatória ausente: INVALID_STATE mandatory_facility_missing em state.facilities
+[P3] contador regressivo: INVALID_STATE entity_sequence_regressed em state.nextEntitySequence
+[P3] prova com custo falso: INVALID_STATE creation_team_state_mismatch em creation:state.facilities[0].costCents
+[P3] prova com outro investidor: INVALID_STATE creation_team_state_mismatch em creation:state.team.initialInvestor.capitalCents
+[P3] prova ausente: INVALID_STATE creation_missing em snapshot.payload.creation
+[P3] prova de outra carreira: INVALID_STATE identity_changed em state.team
+[P3] recusadas 16 de 16
+[P4] v4 sem outra mudança: slot incompatible / snapshot_unsupported_schema_version | escrita recusada | bytes preservados true
+[P4] v4 com chave nova na raiz: slot incompatible / snapshot_unsupported_schema_version | escrita recusada | bytes preservados true
+[P4] v4 sem rng no lugar atual: slot incompatible / snapshot_unsupported_schema_version | escrita recusada | bytes preservados true
+[P4] v3 com RNG de versão futura: slot incompatible / snapshot_unsupported_rng_schema_version | escrita recusada | bytes preservados true
+[P4] controle: v3 com chave indevida na raiz (corrompido de fato): slot recoverable / snapshot_unexpected_field | escrita aceita | bytes preservados false
+[P5] v3 evoluído, seção de módulo que este build não tem; seções antes da base: slot incompatible / snapshot_unknown_module_section | escrita recusada | bytes preservados true
+[P5] o mesmo save, com a base validada antes das seções: slot recoverable / snapshot_unowned_change | escrita aceita | bytes preservados false
+[P6] 2.0.0 com manutenção e nível máximo diferentes: aceito
+[P6] 2.0.0 com um centavo a mais no nível 1 da fábrica: NOT_IMPLEMENTED catalog_rebind_mismatch em creation:state.finance.infrastructureCostCents (causa creation_team_state_mismatch)
+[P6] 2.0.0 com reputação inicial 11: NOT_IMPLEMENTED catalog_rebind_mismatch em creation:state.reputation (causa creation_setup_defaults_mismatch)
+[P6] save com catálogo 1.0.1: INVALID_STATE catalog_version_mismatch em state.catalogVersion
+[P6] save com catálogo 3.0.0: INVALID_STATE catalog_version_mismatch em state.catalogVersion
+[P6] save 1.0.0 adulterado em um centavo: NOT_IMPLEMENTED catalog_rebind_mismatch em creation:state.finance.cashCents (causa creation_team_state_mismatch)

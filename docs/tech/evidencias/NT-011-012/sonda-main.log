@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[M1] mês 1 -> 2, chamando só a reconstrução (sem _check_defaults): team_state_mismatch em state.team.initialInvestor.acceptedMonth
+[M2] selection_of antes [] | depois de comprar um centro ["facility:research_aero"]
+[M3] índice da carreira tem categoryIds: false | category:f2000 aparece no índice: false
+[M4] manifest com compatibleFrom: unexpected_field | a porta de leitura expõe só catalog_version()
+[M5] alocar ID no namespace person: namespace_not_allowed
+[M6a] v3 na forma proposta (creation e modules em payload), lido pela 0.1.x: slot incompatible / snapshot_unsupported_schema_version | escrita recusada | bytes preservados true
+[M6b] v2 com RNG de versão e algoritmo futuros, estado fora da faixa atual: slot recoverable / snapshot_invalid_rng_snapshot | escrita aceita | bytes preservados false
+[M6c] cópia íntegra em que o validador devolve INTERNAL_ERROR (falha simulada do migrador): slot recoverable / snapshot_migrator_failed | escrita aceita | bytes preservados false
+[M7] bind_loaded com catálogo 1.0.0 -> 2.0.0 e mesmo schema: migrated = false
+[M8] save v2_rascunho: restaura na 0.1.x = true, catálogo 1.0.0
+[M8] save v2_equipe: restaura na 0.1.x = true, catálogo 1.0.0
+[M8] save v1_rascunho: restaura na 0.1.x = true, catálogo 1.0.0
+[M8] save v2_equipe_elite_010_todos_centros: restaura na 0.1.x = true, catálogo 1.0.0

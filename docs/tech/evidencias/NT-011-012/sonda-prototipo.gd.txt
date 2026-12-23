@@ -1,0 +1,166 @@
+extends SceneTree
+## NT-011-012, parte 2: protótipo descartável (creation = estado literal da confirmação; catálogo 2.0.0 de teste com os dados da v1).
+const SF := preload("res://tests/fixtures/saves/save_fixture.gd")
+const Format := preload("res://persistence/saves/save_file_format.gd")
+const Composition := preload("res://ui/composition/career_composition.gd")
+const Coordinator := preload("res://ui/composition/save_coordinator.gd")
+const State := preload("res://core/domain/career/career_state.gd")
+const Snapshot := preload("res://core/domain/career/career_snapshot.gd")
+const Overview := preload("res://core/domain/career/career_overview.gd")
+const Loader := preload("res://core/application/career/career_catalog_loader.gd")
+const Reader := preload("res://persistence/catalogs/catalog_file_reader.gd")
+const Codec := preload("res://persistence/saves/plain_codec.gd")
+const Exact := preload("res://core/domain/values/exact_compare.gd")
+const OWNERS := ["calendar", "commercial", "economy", "facilities", "career"]
+const OUT := "user://nt_saves"
+
+
+func p(id: String, text: String) -> void:
+	print("[%s] %s" % [id, text])
+
+
+func say(r) -> String:
+	return "aceito" if r.is_ok else "%s %s em %s%s" % [r.code, r.context.get("reason"), r.context.get("field"),
+			(" (causa %s)" % r.context["cause"]) if r.context.has("cause") else ""]
+
+
+func _slot(id: String, name: String, env: Dictionary) -> void:
+	var good := SF.created_snapshot(7)
+	var root := SF.new_root()
+	var st = SF.store(root)
+	for g in 3:
+		st.write_snapshot("slot:1", good)
+	var path := SF.file(root, 1, "copy_a.f1s")
+	SF.write_bytes(path, Format.encode(1, 9, 9, env).value)
+	var before := SF.read_bytes(path)
+	var info: Dictionary = st.inspect("slot:1").value
+	var w = st.write_snapshot("slot:1", good)
+	p(id, "%s: slot %s / %s | escrita %s | bytes preservados %s" % [name, info["state"], info["reason"],
+			"aceita" if w.is_ok else "recusada", SF.read_bytes(path) == before])
+	SF.wipe(root)
+
+
+func _initialize() -> void:
+	var index: Dictionary = Loader.load_index(Reader.open_default().value).value
+	p("P0", "catálogo carregado: %s, categorias no índice: %s" % [index["catalogVersion"], index["categoryIds"]])
+	# P1: saves reais da 0.1.x.
+	var envs := {}
+	for f in DirAccess.get_files_at(OUT):
+		var env: Dictionary = Format.decode(SF.read_bytes(OUT + "/" + f), 1)["envelope"]
+		envs[f.get_basename()] = env
+		var copy := env.duplicate(true)
+		var r = Composition.restore(env)
+		if not r.is_ok:
+			p("P1", "%s: %s" % [f, say(r)])
+			continue
+		var cap: Dictionary = r.value.capture_snapshot().value
+		var st: Dictionary = cap["payload"]["state"].duplicate(true)
+		st["catalogVersion"] = "1.0.0"
+		var src: Dictionary = env["payload"]["state"].duplicate(true)
+		if env["schemaVersion"] == 1:
+			src["draft"]["researchCenterIds"] = []
+		var again = Composition.restore(cap)
+		var cr: Variant = cap["payload"]["creation"]
+		p("P1", "%s: abre; schema %d -> %d; estado igual salvo catalogVersion: %s; RNG e sequência iguais: %s; entrada intacta: %s; catálogo da prova: %s; reabre idêntico: %s; codec %d -> %d bytes" % [
+				f, env["schemaVersion"], cap["schemaVersion"], Exact.equals(st, src),
+				Exact.equals(cap["payload"]["rng"], env["payload"]["rng"]) and cap["payload"]["confirmedSequence"] == env["payload"]["confirmedSequence"],
+				Exact.equals(copy, env), cr["catalogVersion"] if cr != null else "sem prova (rascunho)",
+				again.is_ok and Exact.equals(again.value.capture_snapshot().value, cap),
+				Codec.encode(env).value.size(), Codec.encode(cap).value.size()])
+
+	# P2: evolução com responsáveis.
+	var base: Dictionary = Composition.restore(envs["v2_equipe"]).value.capture_snapshot().value
+	var ev := base.duplicate(true)
+	var s: Dictionary = ev["payload"]["state"]
+	s["month"] = 2
+	s["reputation"] = 12
+	s["categoryId"] = "category:f2000"
+	s["facilities"][0]["level"] = 2
+	s["nextEntitySequence"] += 1
+	var led: Array = s["finance"]["ledger"]
+	led.append({"entry": led.size() + 1, "kind": "teste", "referenceId": "person:6", "amountCents": -1, "season": 1, "month": 2, "day": 1})
+	s["finance"]["cashCents"] -= 1
+	p("P2", "evoluído, com os cinco responsáveis: %s" % say(Snapshot.validate(ev, index, OWNERS)))
+	for m: String in OWNERS:
+		var some := OWNERS.filter(func(x: String) -> bool: return x != m)
+		p("P2", "evoluído, sem %s: %s" % [m, say(Snapshot.validate(ev, index, some))])
+	var seq := base.duplicate(true)
+	seq["payload"]["state"]["nextEntitySequence"] += 1
+	p("P2", "só o contador avançado, sem nenhum responsável: %s" % say(Snapshot.validate(seq, index)))
+	p("P2", "visão geral atual sobre o estado evoluído: %s" % say(Overview.build(s, index)))
+	var only_ledger := s.duplicate(true)
+	only_ledger["categoryId"] = "category:f3000"
+	p("P2", "visão geral atual, só com o lançamento novo: %s" % say(Overview.build(only_ledger, index)))
+
+	# P3: mutações. Cada uma tem de ser recusada.
+	var muts := {
+		"data antes da criação": func(e): e["payload"]["state"]["season"] = 0,
+		"data inválida": func(e): e["payload"]["state"]["day"] = 31,
+		"reputação 101": func(e): e["payload"]["state"]["reputation"] = 101,
+		"categoria inexistente": func(e): e["payload"]["state"]["categoryId"] = "category:f9",
+		"caixa alterado sem lançamento": func(e): e["payload"]["state"]["finance"]["cashCents"] += 1,
+		"lançamento da abertura alterado": func(e): e["payload"]["state"]["finance"]["ledger"][0]["amountCents"] += 1,
+		"numeração do razão repetida": func(e): e["payload"]["state"]["finance"]["ledger"][-1]["entry"] = 1,
+		"capital recebido alterado": func(e): e["payload"]["state"]["finance"]["capitalReceivedCents"] += 1,
+		"nível 11": func(e): e["payload"]["state"]["facilities"][0]["level"] = 11,
+		"instalação com ID repetido": func(e): e["payload"]["state"]["facilities"][1]["id"] = e["payload"]["state"]["facilities"][0]["id"],
+		"obrigatória ausente": func(e): e["payload"]["state"]["facilities"].remove_at(0),
+		"contador regressivo": func(e): e["payload"]["state"]["nextEntitySequence"] = 2,
+		"prova com custo falso": func(e): e["payload"]["creation"]["facilities"][0]["costCents"] += 1,
+		"prova com outro investidor": func(e): e["payload"]["creation"]["team"]["initialInvestor"]["capitalCents"] += 1,
+		"prova ausente": func(e): e["payload"]["creation"] = null,
+		"prova de outra carreira": func(e): e["payload"]["creation"]["careerId"] = "career:outra",
+	}
+	var refused := 0
+	for name: String in muts:
+		var m := ev.duplicate(true)
+		muts[name].call(m)
+		var r = Snapshot.validate(m, index, OWNERS)
+		refused += 0 if r.is_ok else 1
+		p("P3", "%s: %s" % [name, say(r)])
+	p("P3", "recusadas %d de %d" % [refused, muts.size()])
+
+	# P4: TD-05 com a ordem proposta, pela API de slots.
+	var fut := base.duplicate(true)
+	fut["schemaVersion"] = 4
+	_slot("P4", "v4 sem outra mudança", fut)
+	var a := fut.duplicate(true)
+	a["metadata"] = {}
+	_slot("P4", "v4 com chave nova na raiz", a)
+	a = fut.duplicate(true)
+	a["payload"].erase("rng")
+	_slot("P4", "v4 sem rng no lugar atual", a)
+	a = base.duplicate(true)
+	a["payload"]["rng"] = {"schemaVersion": 2, "algorithm": "novo-v2", "state": 9000000000}
+	_slot("P4", "v3 com RNG de versão futura", a)
+	a = base.duplicate(true)
+	a["metadata"] = {}
+	_slot("P4", "controle: v3 com chave indevida na raiz (corrompido de fato)", a)
+	var mod := ev.duplicate(true)
+	mod["payload"]["modules"] = {"economy": {"sectionVersion": 1, "data": {}}}
+	_slot("P5", "v3 evoluído, seção de módulo que este build não tem; seções antes da base", mod)
+	Snapshot.proto_base_first = true
+	_slot("P5", "o mesmo save, com a base validada antes das seções", mod)
+	Snapshot.proto_base_first = false
+
+	# P6: limites da reassociação.
+	var env2: Dictionary = envs["v2_equipe"]
+	var hi: Dictionary = index.duplicate(true)
+	for id: String in hi["facilities"]:
+		hi["facilities"][id]["maxLevel"] = 12
+		hi["facilities"][id]["baseMonthlyMaintenanceCents"] += 100
+	p("P6", "2.0.0 com manutenção e nível máximo diferentes: %s" % say(Snapshot.validate(env2, hi)))
+	hi = index.duplicate(true)
+	hi["facilities"]["facility:factory"]["level1CostCents"] += 1
+	p("P6", "2.0.0 com um centavo a mais no nível 1 da fábrica: %s" % say(Snapshot.validate(env2, hi)))
+	hi = index.duplicate(true)
+	hi["defaults"]["reputation"] = 11
+	p("P6", "2.0.0 com reputação inicial 11: %s" % say(Snapshot.validate(env2, hi)))
+	for v in ["1.0.1", "3.0.0"]:
+		var o := env2.duplicate(true)
+		o["payload"]["state"]["catalogVersion"] = v
+		p("P6", "save com catálogo %s: %s" % [v, say(Snapshot.validate(o, index))])
+	var bad := env2.duplicate(true)
+	bad["payload"]["state"]["finance"]["cashCents"] += 1
+	p("P6", "save 1.0.0 adulterado em um centavo: %s" % say(Snapshot.validate(bad, index)))
+	quit(0)

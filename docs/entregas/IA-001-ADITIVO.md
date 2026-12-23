@@ -1,5 +1,7 @@
 > **Anexo da IA-001 (fonte rastreável).** Cópia integral, sem alteração de conteúdo, do documento "Aditivo de Inteligência Artificial das equipes" mantido no Projeto do Claude (`claude/ADITIVO-IA-SIM-ECO-009.md`), versão de 20/12/2026 após a aprovação. A Rodada 90 do registro contínuo (Google Docs `10rY-gCtASQM5YhTPZJ6BdX3ceU5ffDZjBO2oLSPgtMA`) aprovou A1 como decisão e A2–A11 como comportamento experimental. Incluído por solicitação do achado 10 da AUD-IA-001 (PR nº 114). Nota de leitura: "segundo piloto reserva por carro" na §4, item 3, significa o segundo reserva da equipe — um reserva por carro, dois por equipe (Rodada 90.3; IA-001 §8).
 
+> [NOME-001](../NOME-001.md) · Resultados experimentais anteriores preservam as formas curtas Bronze, Silver e Gold para Empire Bronze, Empire Silver e Empire Gold.
+
 # Aditivo de Inteligência Artificial das equipes — proposta consolidada para a SIM-ECO-009
 
 Motorsport Empire | 20/12/2026 | Claude Chat (FEM-CCH)
@@ -88,7 +90,7 @@ Motorsport Empire | 20/12/2026 | Claude Chat (FEM-CCH)
 ### A6. Estoque por tempo de reposição
 - Estoque-alvo[c] = consumo esperado × (prazo de reposição ÷ 30) × fator de estoque + reserva mínima.
 - Reserva mínima: 1 para os componentes críticos (motor, chassi, ERS quando aplicável) e 0 para os demais.
-- Cobertura de planejamento: Bronze 2 GPs, Silver 3 GPs, Gold 4 GPs, contando os dois carros. Não significa fabricar 4 unidades de cada componente.
+- Cobertura de planejamento: Empire Bronze 2 GPs, Empire Silver 3 GPs, Empire Gold 4 GPs, contando os dois carros. Não significa fabricar 4 unidades de cada componente.
 - Peças de compra externa (Rodada 75) usam o prazo do fornecedor.
 - O planejamento de até 6 GPs já aprovado é preservado.
 
@@ -126,7 +128,7 @@ Motorsport Empire | 20/12/2026 | Claude Chat (FEM-CCH)
 - **Não altera o valor das multas.** A confirmação da origem vem da SIM-ECO-008 (89.1); uma eventual calibração é decisão do criador.
 
 ## 3. Plano de teste — SIM-ECO-009 (depois da SIM-ECO-008)
-- Base: a melhor configuração de receita da Bronze que sair da SIM-ECO-008.
+- Base: a melhor configuração de receita da Empire Bronze que sair da SIM-ECO-008.
 - Mesmas 8 sementes, 42 equipes e 100 anos.
 
 | Cenário | Conteúdo |

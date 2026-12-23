@@ -1,4 +1,7 @@
 # Registro de decisões — Fórmula 1000
+
+> [NOME-001](NOME-001.md) · **Correspondência histórica.** O texto registra a nomenclatura da época. Hoje, o jogo é **Motorsport Empire** e a modalidade é **Fórmula Empire**. F3000 → Empire Bronze, F2000 → Empire Silver e F1000 → Empire Gold. Os nomes citados em evidências e decisões anteriores permanecem como registrados.
+
 Revisão 1.2.0 | 06/12/2026
 
 Fonte: [GDD-MESTRE.md](GDD-MESTRE.md), blob ba38cca6ef4fee19eb90e60e6ad4cd64e9b6eaf0. Registro histórico rastreável, não lista de regras vigentes. Para implementar usar [GDD-CONSOLIDADO.md](GDD-CONSOLIDADO.md), especificação do módulo e os parâmetros aprovados; em caso de dúvida confrontar o Mestre e não resolver divergência silenciosamente. Decisões posteriores e observações expressas prevalecem. Os textos numerados abaixo são extraídos do Mestre; alguns itens foram registrados em grupos, e 001–011 são registrados narrativamente, portanto quantidade de linhas não é quantidade de decisões.
@@ -1196,5 +1199,6 @@ Registradas no documento "FEM — Registro contínuo de decisões e pesquisa" e 
 | 17/12/2026 | Nome do jogo | Motorsport Empire. Escolha encerrada | Nome de trabalho Fórmula 1000 e nome visual Fórmula Empire, mantidos como referência histórica |
 | 17/12/2026 | Carreiras | Empire Formula é a primeira (Empire Bronze, Silver e Gold) e deve ser concluída e validada antes das demais. Futuras: Empire GT, Empire Endurance, Empire Touring, Empire Rally, Empire Truck e Empire Street Racing, sem ordem, versão ou data | — |
 | 20/12/2026 | Plataforma | Android 13 (API 33) em diante, somente paisagem. Aplicação técnica no DEV-010 (D04-R, integrada na `main` em `9667a66`) | 029F.01 (Android 10) e o mínimo de API 29 do TEC-001 |
+| 22/12/2026 | [NOME-001](NOME-001.md) · jogo, modalidade e categorias | Motorsport Empire é o jogo. A primeira modalidade é Fórmula Empire (pt-BR) e Formula Empire (en). Empire Bronze, Empire Silver e Empire Gold têm a mesma grafia nos dois idiomas. Decisões do [registro contínuo de 22/12/2026](https://docs.google.com/document/d/10rY-gCtASQM5YhTPZJ6BdX3ceU5ffDZjBO2oLSPgtMA/edit), às 07:07 e 13:44. O [comentário do #117](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/117#issuecomment-7946559049) registra o subtítulo do APK 0.1.2 e encaminha os nomes à DEV-012. | Substitui “Empire Formula” e o uso de “Fórmula Empire” apenas como referência histórica nas linhas de 17/12. Mantém o nome do jogo, a ordem das modalidades, as regras e os IDs. O corpo do GDD-MESTRE permanece histórico. |
 
 Não altera: identificador interno do preset (`Android Debug (Gradle, API 29)`, I26 do DEV-010), `config/name` do `project.godot`, pacote ou textos de interface. A troca do nome exibido no aplicativo depende de entrega própria, autorizada pelo criador.

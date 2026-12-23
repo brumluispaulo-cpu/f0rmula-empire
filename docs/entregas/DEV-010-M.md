@@ -1,5 +1,7 @@
 # DEV-010-M — Identidade do aplicativo Motorsport Empire
 
+> [NOME-001](../NOME-001.md) · **Correspondência histórica.** O texto registra a nomenclatura da época. Hoje, o jogo é **Motorsport Empire** e a modalidade é **Fórmula Empire**. F3000 → Empire Bronze, F2000 → Empire Silver e F1000 → Empire Gold. Os nomes citados em evidências e decisões anteriores permanecem como registrados.
+
 **Decisões do criador (registro contínuo de 20/12/2026).** A6 define DEV-010-M como complemento da DEV-010. DEV-011 fica reservado à base modular 0.2.0 (#84, auditoria #86). A3 aprova o novo nome interno. O criador também aprovou a opção A em 20/12. Não há decisão de marca pendente.
 
 Especificação de 20/12/2026 · ChatGPT · base main `5a07237f464793c0535b731c84f1fe5bc8a8e52d` · Godot 4.7.2 · Android 13+ em paisagem.
