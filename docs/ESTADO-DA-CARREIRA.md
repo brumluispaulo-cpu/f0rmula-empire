@@ -1,8 +1,8 @@
 # Estado da carreira (DEV-005)
 
-Revisão 2.2 | 07/12/2026 (2.2: consulta de visão geral, DEV-007; 2.1: correções C01–C03 da auditoria do DEV-006; 2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md)
+Revisão 2.3 | 23/12/2026 (2.3: snapshot v3, prova da criação e estado corrente, DEV-011; 2.2: consulta de visão geral, DEV-007; 2.1: correções C01–C03 da auditoria do DEV-006; 2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md), [entregas/DEV-011.md](entregas/DEV-011.md)
 
-> As seções 1–7 descrevem a fundação do DEV-005. A §8 descreve o que o DEV-006 acrescentou (estado v2, fase `team_created`, cotação, confirmação, snapshot v2 e tela) e prevalece onde houver diferença.
+> As seções 1–7 descrevem a fundação do DEV-005. A §8 descreve o que o DEV-006 acrescentou (estado v2, fase `team_created`, cotação, confirmação e tela). A §10 descreve o que a DEV-011 mudou (prova da criação, estado corrente e snapshot v3). Onde houver diferença, prevalece a seção mais recente.
 
 Fundação funcional de uma sessão de carreira **em memória**:
 
@@ -29,6 +29,7 @@ Contratos gerais (Result, Command/Query, ApplicationSession, portas, RNG) em [CO
 | | `career_catalog.gd` | Índice do catálogo (revalida o contrato do DEV-004, monta defaults e opções) |
 | | `entity_id_allocator.gd` | Alocador puro de IDs de entidades |
 | | `career_snapshot.gd` | Forma e validação do snapshot lógico |
+| | `snapshot_migrations.gd` | Cadeia de migração do snapshot, v1 → v2 → v3 (DEV-011) |
 | `core/application/career/` | `career_session.gd` | Fachada da sessão: create, restore, execute, query, capture_snapshot |
 | | `career_handlers.gd` | Comandos e consultas da carreira |
 | | `career_catalog_loader.gd` | Leitura dos nove catálogos pela `CatalogReaderPort` |
@@ -79,7 +80,7 @@ Não há ano civil nem data do dispositivo. A data é validada pelo mês, com fe
 - `season`, `month`, `day`, `categoryId` e `reputation` precisam ser iguais aos defaults e não são editáveis por comando.
 - `nextEntitySequence` precisa ser 1: o rascunho não aloca IDs.
 - `team` e `finance` são `null` e `facilities` é `[]`. Isso significa: sem equipe constituída, sem capital ou saldo (nem zero), sem instalações, sem calendário e sem resultado esportivo.
-- No DEV-005, `phase` diferente de `setup_pending` era recusada. Desde o DEV-006, `team_created` também é válida, mas só com o estado criado completo e coerente (§8).
+- No DEV-005, `phase` diferente de `setup_pending` era recusada. Desde o DEV-006, `team_created` também é válida, mas só com o estado criado completo e coerente (§8). Desde a DEV-011, essa coerência é conferida contra a prova da criação (§10).
 - O DEV-006 preencherá `team`, `finance` e `facilities` atomicamente, com IDs alocados e dinheiro inteiro.
 
 **`careerId`.**
@@ -106,7 +107,7 @@ O contexto traz `field` com o caminho (ex.: `state.draft.name`), sem copiar valo
   - roda `CatalogSetValidator` e `CatalogContentRules`.
 
   Assim, uma porta injetada defeituosa falha explicitamente, sem fallback. Nomes e preços não são repetidos no código.
-- **Falhas da porta.** Cada uma gera um erro explícito e **nenhuma sessão parcial**:
+- **Falhas da porta.** Cada uma gera um erro explícito e **nenhuma sessão parcial**. A tabela vale para a criação da sessão. Na restauração, com exceção da porta nula, todas saem como INTERNAL_ERROR (`catalog_unavailable`, com `cause`), porque o defeito é do aplicativo e não do save (§10.4):
 
 | Falha | Código | `reason` |
 | --- | --- | --- |
@@ -172,30 +173,33 @@ Sequência, conflito, rollback, overflow e adulteração seguem o DEV-002 (CONTR
 ## 6. Snapshot lógico (em memória)
 
 ```
-{schemaVersion: 1, payload: {state: Dictionary, confirmedSequence: int,
+{schemaVersion: 3, payload: {state: Dictionary, creation: Dictionary | null,
+ modules: {<moduleId>: {sectionVersion: int, data: Dictionary}},
+ confirmedSequence: int,
  rng: {schemaVersion: 1, algorithm: "pm48271-v1", state: int}}}
 ```
 
-**Escopo.** Não é o formato físico de save: não tem JSON, arquivo, slot, hash, data real nem estado gráfico. A representação física de int64, as migrações e as cópias são do DEV-008. `catalogVersion` fica dentro de `state`.
+`creation` e `modules` entraram na v3 (§10). As versões 1 e 2 não os têm e continuam aceitas na restauração (§8.5).
 
-**Captura.** `CareerSession.capture_snapshot()` devolve uma cópia defensiva. Desde a correção C02, o snapshot montado é **revalidado integralmente** antes de sair, inclusive a faixa do RNG e o estado contra o catálogo. Se a fonte passar a capturar um estado inválido depois da abertura, o resultado é INTERNAL_ERROR (`snapshot_invalid`), nunca um snapshot normal que depois não restauraria.
+**Escopo.** Não é o formato físico de save: não tem JSON, arquivo, slot, hash, data real nem estado gráfico. A representação física de int64 e as cópias ficam em [SALVAMENTOS.md](SALVAMENTOS.md). `catalogVersion` fica dentro de `state` (corrente) e de `creation` (histórica).
+
+**Captura.** `CareerSession.capture_snapshot()` devolve uma cópia defensiva, sempre na v3. Desde a correção C02, o snapshot montado é **revalidado integralmente** antes de sair, inclusive a faixa do RNG, a prova, o estado contra o catálogo e as seções. Se a fonte passar a capturar um estado inválido depois da abertura, o resultado é INTERNAL_ERROR (`snapshot_invalid`), nunca um snapshot normal que depois não restauraria.
 
 - Em sessão **bloqueada** por falha de rollback (DEV-002-C02), devolve INVALID_STATE (`session_blocked`), nunca um snapshot normal enganoso.
-- A recuperação técnica é `recovery_info()`, com estado, sequência e `expectedRandomState`, sem auto-save.
+- A recuperação técnica é `recovery_info()`, com `state`, `creation`, `modules`, `confirmedSequence` e `expectedRandomState`, sem auto-save.
 
-**Restauração.** `CareerSession.restore(snapshot, reader, random)` cria uma instância **nova**:
+**Restauração.** `CareerSession.restore(snapshot, reader, random)` cria uma instância **nova**. O quarto argumento, opcional, é o registro de módulos; sem ele a sessão não tem módulos.
 
-1. Valida tudo:
-   - chaves exatas e tipos;
+1. Carrega o catálogo e valida o snapshot inteiro contra ele, na ordem da §10.4. Entre as conferências:
+   - chaves exatas e tipos: erro de forma do envelope gera INVALID_ARGUMENT;
    - versões: snapshot ou RNG com versão desconhecida, ou algoritmo diferente, geram NOT_IMPLEMENTED;
-   - forma: erro de forma gera INVALID_ARGUMENT;
    - sequência ≥ 0;
    - estado de RNG em [1, 2147483646] (C02);
-   - estado contra o catálogo injetado.
+   - prova, estado e seções contra o catálogo injetado.
 2. Restaura a fonte aleatória nova e confere a captura efetiva: uma restauração "bem-sucedida" que não restaura gera INTERNAL_ERROR (`random_restore_mismatch`).
 3. Só então cria a sessão.
 
-Uma falha não afeta nenhuma sessão viva. `CareerComposition.restore(snapshot)` usa um leitor e um RNG novos.
+Uma falha não afeta nenhuma sessão viva. `CareerComposition.restore(snapshot)` confere o cabeçalho antes de criar o RNG e usa um leitor e um RNG novos.
 
 **Replay.** A mesma sequência de comandos depois da retomada produz os mesmos dados (T07, T13). O replay técnico do DEV-002 (T09) continua intacto.
 
@@ -247,14 +251,14 @@ nextEntitySequence: 2 + quantidade de instalações
   - a soma das entradas é igual a `cashCents`.
 - **O que não existe:** transmissão, patrocínio, folha, empréstimo, juros ou manutenção cobrada.
 - **Instalações:** fora do teto de custos; não simulam teto consumido nem manutenção.
-- **Datas, categoria e reputação:** continuam iguais aos defaults (1/1, temporada 1, Empire Bronze, reputação 10). Não há avanço automático.
-- **Revalidação do estado criado, por reconstrução:**
+- **Datas, categoria e reputação:** na criação são iguais aos defaults (1/1, temporada 1, Empire Bronze, reputação 10). Não há avanço automático. Depois, só o módulo responsável pode alterá-las (§10.2).
+- **Revalidação do estado criado, por reconstrução** (desde a DEV-011, aplicada à prova da criação, §10.1):
   1. a seleção (identidade, investidor e centros) é extraída do próprio estado e validada como rascunho;
   2. ela passa pelo mesmo construtor da confirmação;
   3. o resultado precisa ser **exatamente igual** ao estado (`ExactCompare`, tipos exatos).
 
-  Preço, saldo, capital, meta, IDs, níveis, contador, datas e livro-caixa falsificados são recusados (`team_state_mismatch`, com o caminho da primeira diferença).
-- **Limite:** uma edição coerente de identidade num snapshot (por exemplo, outro país válido) é indistinguível de uma criação legítima. A integridade física do snapshot é do DEV-008.
+  Preço, saldo, capital, meta, IDs, níveis, contador, datas e livro-caixa falsificados na prova são recusados (`team_state_mismatch`, com o caminho da primeira diferença).
+- **Limite:** uma edição coerente de identidade num snapshot (por exemplo, outro país válido, na prova e no estado) é indistinguível de uma criação legítima. A integridade física do snapshot é do DEV-008.
 
 ### 8.2 Nome da equipe (resolve R-DEV005-01; revisado em C01)
 
@@ -326,15 +330,15 @@ Em qualquer falha, nada muda (rollback da `ApplicationSession`).
 
 **Após a criação.** `set_draft`, `clear_draft`, `get_creation_options` e `get_creation_quote` devolvem INVALID_STATE (`career_already_created`). Nunca simulam uma segunda equipe.
 
-### 8.5 Snapshot v2
+### 8.5 Snapshots v1 e v2
 
-- `schemaVersion: 2`.
-- **v1 (DEV-005) é aceito na restauração:**
+- O DEV-006 criou a `schemaVersion: 2`, com payload `{state, confirmedSequence, rng}`. A versão atual é a 3 (§6 e §10).
+- **v1 (DEV-005) e v2 (DEV-006 até a 0.1.x) são aceitos na restauração**, convertidos em cadeia: v1 → v2 → v3. O passo v2 → v3 está na §10.3. O passo v1 → v2:
   1. o formato antigo é validado antes de converter: fase `setup_pending` e rascunho com exatamente as sete chaves v1;
   2. a conversão em memória acrescenta só `researchCenterIds: []`;
-  3. o resultado passa pela validação v2 completa.
-- **Nova captura** sai sempre v2.
-- **Recusados:** v1 com campo v2, v1 com `team_created` e v2 sem o campo novo. Versão 3 ou outra desconhecida gera NOT_IMPLEMENTED.
+  3. o resultado segue para o passo v2 → v3 e para a validação completa.
+- **Nova captura** sai sempre v3.
+- **Recusados:** v1 com campo v2, v1 com `team_created` e v2 sem o campo novo. Versão 4 ou outra desconhecida gera NOT_IMPLEMENTED (`unsupported_schema_version`).
 - **Incompatibilidade explícita de v1 (C02).** Um rascunho v1 cujo nome a regra do DEV-005 aceitava e a política atual (§8.2) recusa **não é limpo nem normalizado**. A restauração falha com `INVALID_STATE` e o contexto `{reason: "v1_name_incompatible", field: "state.draft.name", cause: <motivo da política>, action: "keep_snapshot_start_new_career"}`:
   - o snapshot recebido não é alterado;
   - a sessão em uso continua intacta;
@@ -399,4 +403,64 @@ Em qualquer falha, nada muda (rollback da `ApplicationSession`).
 
 - cada chamada devolve uma cópia nova (cópia defensiva);
 - estado, sequência e RNG não mudam;
-- o esquema do estado e do snapshot continua v2, sem mudança.
+- a consulta não mudou o esquema do estado nem o do snapshot. O estado segue na v2; o snapshot passou à v3 na DEV-011 (§10).
+
+**Limite conhecido (TD-04):** a visão geral ainda só entende a categoria de entrada e os lançamentos da criação. Outra categoria, ou um lançamento com outra referência, devolve `unknown_reference`.
+
+## 10. Prova da criação, estado corrente e snapshot v3 (DEV-011)
+
+Especificação: [entregas/DEV-011.md](entregas/DEV-011.md). Contratos dos módulos: [CONTRATOS-TECNICOS.md §12](CONTRATOS-TECNICOS.md). Efeito nos slots: [SALVAMENTOS.md §6](SALVAMENTOS.md).
+
+A **forma do estado não mudou**: continua a v2 da §8.1. O que mudou é a validação depois da criação, porque a abertura e o estado corrente passaram a ser coisas separadas. Nenhum módulo de produção existe ainda; por isso, no aplicativo, o estado de uma carreira criada continua igual ao da criação.
+
+### 10.1 Prova da criação
+
+`creation` é a cópia integral do estado no instante da confirmação, ou `null` no rascunho.
+
+- A reconstrução estrita da §8.1 vale sobre a prova (`CareerState.validate_creation`), e não mais sobre o estado corrente.
+- Rascunho com prova é recusado (`setup_has_creation`); equipe criada sem prova também (`creation_missing`).
+- A versão de catálogo da prova é histórica. Por enquanto só é aceita a do catálogo ativo (`unknown_creation_origin` nos outros casos); a DEV-012 traz a lista de origens.
+
+### 10.2 Estado corrente
+
+`CareerState.validate_current` confere o estado contra a prova. Nunca mudam: `careerId`, `team`, `capitalReceivedCents` e `infrastructureCostCents` (`opening_changed`). Os demais grupos só podem diferir da prova quando o módulo responsável está registrado **e** tem seção no snapshot (senão, `change_without_owner`):
+
+| Grupo | Responsável | Regra do valor corrente |
+| --- | --- | --- |
+| `season`, `month`, `day` | `calendar` | data válida, nunca anterior à criação |
+| `categoryId` | ninguém, por ora | existe no catálogo |
+| `reputation` | `commercial` | 0 a 100 |
+| `finance` | `economy` | lançamentos da abertura intactos; `entry` sequencial; datas em ordem e nunca futuras; referência válida; soma igual a `cashCents` |
+| `facilities` | `facilities` | IDs já alocados e tipos sem repetição; nível de 1 ao máximo do catálogo; obrigatórias presentes. Numa instalação da abertura, só o nível pode mudar |
+| `nextEntitySequence` | módulo com `allocatesIds: true` | nunca menor que o da prova |
+
+O módulo não devolve o estado-base: ele faz pedidos (`baseOps`), e a sessão os aplica. `execute` devolve `{sequence, state, events}`, e `career:confirm_creation` emite `career.team_created` uma vez.
+
+### 10.3 Migração v2 → v3
+
+`snapshot_migrations.gd`, em passos puros, sem catálogo nem RNG. A entrada não é alterada.
+
+- `creation` recebe a cópia do próprio estado, se a equipe já foi criada, ou `null` no rascunho. Na 0.1.x o estado não evolui depois da confirmação, então a cópia é a abertura. Copiar não valida: a reconstrução estrita vem depois.
+- `modules` começa vazio.
+
+### 10.4 Ordem de restauração
+
+1. dados simples;
+2. `schemaVersion`;
+3. raiz e payload exatos;
+4. RNG;
+5. migração estrutural;
+6. cabeçalho das seções;
+7. versão do catálogo e origem da prova;
+8. prova da criação;
+9. estado corrente e, depois, as seções iniciais dos módulos ausentes;
+10. migração e conteúdo das seções.
+
+A ordem protege os saves: o que é futuro ou desconhecido sai como NOT_IMPLEMENTED antes de qualquer exigência de forma que o faria parecer corrompido.
+
+| Código | Quando |
+| --- | --- |
+| INVALID_ARGUMENT | forma ou tipo do envelope |
+| INVALID_STATE | dado incoerente |
+| NOT_IMPLEMENTED | versão, seção ou origem que este build não conhece |
+| INTERNAL_ERROR | defeito de módulo ou do catálogo do aplicativo, nunca do save |

@@ -15,6 +15,10 @@ env:
   GODOT_BIN: Godot_v4.7.2-stable_linux.x86_64
   # SHA-512 oficial (SHA512-SUMS.txt da release 4.7.2-stable)
   GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+  # Mesma versão usada nas entregas, em vez da que vier na imagem do runner.
+  # SHA-256 do arquivo da release oficial; igual ao fixado pelo shellcheck-py (TD-18)
+  SHELLCHECK_VERSION: 0.11.0
+  SHELLCHECK_SHA256: 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
 
 jobs:
   smoke:
@@ -27,7 +31,9 @@ jobs:
       # completo e as duas cópias do verify_catalog_pck.sh esgotavam o disco do
       # runner. Checkout esparso (o actions/checkout v4 aplica filter blob:none
       # quando há sparse-checkout): esses blobs não são baixados nem copiados.
-      - uses: actions/checkout@v4
+      # Fixado por SHA (TD-18): uma tag pode ser movida. Ao atualizar, trocar o
+      # SHA e a versão do comentário juntos.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -46,3 +52,27 @@ jobs:
 
       - name: Importação headless + smoke DEV-001 + testes DEV-002
         run: tools/run_tests.sh
+
+      # TD-18: testes das ferramentas, sem SDK Android. No mesmo job, para que
+      # uma falha aqui reprove o check `smoke`. O `!cancelled()` faz cada grupo
+      # rodar e aparecer mesmo quando um anterior falha; o job continua reprovado.
+      - name: Baixar e verificar shellcheck
+        if: ${{ !cancelled() }}
+        run: |
+          tarball="shellcheck-v${SHELLCHECK_VERSION}.linux.x86_64.tar.xz"
+          curl -sSfL -o "$RUNNER_TEMP/$tarball" "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/${tarball}"
+          echo "${SHELLCHECK_SHA256}  $RUNNER_TEMP/$tarball" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/shellcheck-v${SHELLCHECK_VERSION}" >> "$GITHUB_PATH"
+
+      # O script pula o shellcheck, sem falhar, quando ele não está no PATH; a
+      # conferência da versão impede que isso passe despercebido.
+      - name: Testes das ferramentas Android (parte simulada) + shellcheck
+        if: ${{ !cancelled() }}
+        run: |
+          shellcheck --version | grep -Fx "version: ${SHELLCHECK_VERSION}"
+          tools/android/tests/test_android_tools.sh
+
+      - name: Testes do validador de arte
+        if: ${{ !cancelled() }}
+        run: python3 -B -m unittest discover -s tools/art/tests -v
