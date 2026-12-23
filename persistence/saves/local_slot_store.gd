@@ -56,8 +56,13 @@ const MARKER_FILE := "deleting.marker"
 const MARKER_TMP := "deleting.tmp"
 const MARKER_BYTES := "F1KS-DELETE-1"
 const INT64_MAX := 9223372036854775807
-## Motivos lógicos tratados como incompatibilidade (não corrupção).
+## Motivos lógicos tratados como incompatibilidade (não corrupção), qualquer
+## que seja o código com que cheguem.
 const INCOMPATIBLE_REASONS := ["v1_name_incompatible", "catalog_version_mismatch", "unsupported_phase"]
+## DEV-011 (A4): só estes códigos provam que o dado é inválido e permitem
+## `corrupt`, que uma gravação posterior pode substituir. Qualquer outro
+## (NOT_IMPLEMENTED, INTERNAL_ERROR...) é incompatível: a cópia é preservada.
+const CORRUPT_CODES := [Result.INVALID_ARGUMENT, Result.INVALID_STATE]
 
 var _fs
 var _root: String
@@ -407,7 +412,7 @@ func _read_copy(path: String, file: String, n: int) -> Dictionary:
 		var v: Result = _validator.call(d["envelope"])
 		if not v.is_ok:
 			var why: String = str(v.context.get("reason", ""))
-			meta["kind"] = "incompatible" if (v.code == Result.NOT_IMPLEMENTED or why in INCOMPATIBLE_REASONS) else "corrupt"
+			meta["kind"] = "corrupt" if v.code in CORRUPT_CODES and not why in INCOMPATIBLE_REASONS else "incompatible"
 			meta["reason"] = "snapshot_" + why
 	return meta
 

@@ -8,6 +8,7 @@ const Codec := preload("res://persistence/saves/plain_codec.gd")
 const Format := preload("res://persistence/saves/save_file_format.gd")
 const SF := preload("res://tests/fixtures/saves/save_fixture.gd")
 const Result := preload("res://core/contracts/result.gd")
+const Legacy := preload("res://tests/fixtures/modules/legacy_snapshots.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 const INT64_MIN := -9223372036854775807 - 1
 const INT64_MAX := 9223372036854775807
@@ -126,9 +127,7 @@ func test_format_corruption_versions_and_limits(t) -> void:
 func test_v1_migration_without_touching_bytes(t) -> void:
 	var root := SF.new_root()
 	var st = SF.store(root)
-	var v1: Dictionary = SF.draft_snapshot(55, "Legado")
-	v1["schemaVersion"] = 1
-	v1["payload"]["state"]["draft"].erase("researchCenterIds")
+	var v1 := Legacy.as_v1(SF.draft_snapshot(55, "Legado"))
 	DirAccess.make_dir_recursive_absolute(root + "/slot_1")
 	var bytes: PackedByteArray = Format.encode(1, 1, 1, v1).value
 	SF.write_bytes(SF.file(root, 1, "copy_a.f1s"), bytes)

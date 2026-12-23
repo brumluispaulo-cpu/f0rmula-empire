@@ -57,8 +57,8 @@ offset  campo                     tipo
 | Tamanho do arquivo diferente do declarado (truncado ou bytes extras) | corrompida | `size_mismatch` |
 | Hash do payload inválido | corrompida, geração confiável | `payload_corrupt` |
 | Codec inválido | corrompida | `payload_<motivo>` |
-| Snapshot recusado: `NOT_IMPLEMENTED`, `v1_name_incompatible`, `catalog_version_mismatch` ou `unsupported_phase` | incompatível | `snapshot_<motivo>` |
-| Snapshot recusado por outro motivo | corrompida | `snapshot_<motivo>` |
+| Snapshot recusado com `v1_name_incompatible`, `catalog_version_mismatch` ou `unsupported_phase`, ou com qualquer código que não seja `INVALID_ARGUMENT` nem `INVALID_STATE` (DEV-011: inclui `NOT_IMPLEMENTED` e `INTERNAL_ERROR`) | incompatível | `snapshot_<motivo>` |
+| Snapshot recusado com `INVALID_ARGUMENT` ou `INVALID_STATE`, por outro motivo | corrompida | `snapshot_<motivo>` |
 | Arquivo maior que 16 MiB + 112 | incompatível | `file_too_large` (recusado antes de ler) |
 
 Cópias `foreign` contam como incompatíveis para o slot (C01): o arquivo pode vir de outro programa ou de uma versão futura com outro cabeçalho, e nunca é sobrescrito nem tratado como corrupção recuperável.
@@ -156,7 +156,7 @@ O estado do slot é determinado assim:
 
 **Colisão de carreira entre slots (C01):** carregar um slot cuja carreira também está em outro slot é recusado (`career_in_other_slot`), assim como gravar.
 
-**Snapshot v1 (C03):** é normalizado em memória. A referência de "alterações não salvas" é o snapshot normalizado, então a migração não suja a sessão; o estado diz "versão anterior carregada — salve para gravar no formato atual". Nada é gravado automaticamente; o primeiro salvamento grava v2 e a cópia v1 fica como backup rotativo.
+**Snapshot convertido (C03; ampliado na DEV-011):** vale para qualquer conversão na carga — `schemaVersion`, versão do catálogo ou seção de módulo. O snapshot é normalizado em memória. A referência de "alterações não salvas" é o snapshot normalizado, então a migração não suja a sessão; o estado diz "versão anterior carregada — salve para gravar no formato atual". Nada é gravado automaticamente; o primeiro salvamento grava a versão atual (v3) e a cópia antiga fica como backup rotativo.
 
 ### 4.3 Exclusão
 
@@ -198,3 +198,33 @@ Com o marcador presente, o slot está excluído: não ressuscita, não carrega e
 **Determinismo:** salvar, listar e carregar não consomem RNG nem alteram a sessão; a restauração reproduz estado, sequência e RNG (T06).
 
 **Sem armazenamento acessível:** Carregar partida e Salvar ficam indisponíveis com motivo, e vale o comportamento do DEV-007 (carreira só em memória).
+
+## 6. Snapshot lógico v3 (DEV-011)
+
+O formato físico (§2) não mudou. O envelope lógico passa a ser:
+
+```
+{schemaVersion: 3, payload: {state, creation, modules, confirmedSequence, rng}}
+```
+
+- `creation`: cópia integral do estado no momento da criação da equipe, ou `null` no rascunho. É a prova da abertura: a reconstrução estrita do DEV-006 vale sobre ela, e o estado corrente é validado contra ela.
+- `modules`: `{<moduleId>: {sectionVersion, data}}`, gravado em ordem crescente de id. Vazio em produção.
+
+**Migração:** v1 → v2 → v3 por passos puros em `core/domain/career/snapshot_migrations.gd`. O arquivo antigo não é alterado.
+
+**Ordem de restauração** (`career_snapshot.gd`): 1 dados simples; 2 `schemaVersion`; 3 raiz e payload; 4 RNG; 5 migração estrutural; 6 cabeçalho das seções; 7 versão do catálogo e origem da prova; 8 prova; 9 estado corrente; 10 seções. O que é futuro ou desconhecido sai como `NOT_IMPLEMENTED` antes de qualquer exigência que o faria parecer corrompido.
+
+| Caso | Motivo | Slot |
+| --- | --- | --- |
+| Seção que este build não conhece | `unknown_module_section` | incompatível |
+| Seção de versão futura | `future_section_version` | incompatível |
+| Seção ausente sem `initialSection` | `module_section_missing` | incompatível |
+| Prova de origem não reconhecida | `unknown_creation_origin` | incompatível |
+| RNG de versão ou algoritmo desconhecido | `unsupported_rng_*` | incompatível |
+| Migrador, seção inicial ou validador de módulo com defeito; catálogo do aplicativo indisponível | `INTERNAL_ERROR` | incompatível |
+| Campo que mudou sem módulo responsável com seção presente | `change_without_owner` | corrompida |
+| Prova, saldo, lançamento, instalação ou contador incoerente | vários | corrompida |
+
+**Origem provisória (R3):** só a versão do catálogo ativo é aceita como versão corrente e como origem da prova. A DEV-012 traz a lista de origens e a reassociação, no ponto marcado em `_resolve_catalog`.
+
+**Tamanho:** a prova quase dobra o payload lógico de uma carreira recém-criada: 2.653 → 5.164 bytes sem centros opcionais e 5.212 → 10.282 bytes com os sete, antes da compressão. É um custo único por carreira.

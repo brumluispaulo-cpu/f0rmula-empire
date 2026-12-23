@@ -12,7 +12,7 @@ extends RefCounted
 ##
 ## Saída (dado simples, imutável por convenção, guardado FORA do estado):
 ## {catalogVersion, defaults{season, month, day, categoryId, reputation},
-##  countryIds, symbolIds, liveryIds, initialInvestorIds, investorIds,
+##  categoryIds, countryIds, symbolIds, liveryIds, initialInvestorIds, investorIds,
 ##  offers {investorId: oferta}, facilities {facilityId: dados + level1CostCents},
 ##  facilityOrder, mandatoryFacilityIds, selectableFacilityIds,
 ##  unavailableFacilityIds, creationOptions (DTO de get_creation_options)}.
@@ -143,6 +143,7 @@ static func _index(catalog_version: String, payloads: Dictionary) -> Result:
 			"season": defaults["initialSeason"], "month": defaults["startMonth"], "day": defaults["startDay"],
 			"categoryId": entry_id, "reputation": defaults["initialReputation"],
 		},
+		"categoryIds": _ids(_sorted(payloads[S.CATEGORIES]["items"])),  # DEV-011: todas, não só a de entrada
 		"countryIds": _ids(options["countries"]),
 		"symbolIds": _ids(options["symbols"]),
 		"liveryIds": _ids(options["liveries"]),

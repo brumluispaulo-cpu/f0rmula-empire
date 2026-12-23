@@ -36,7 +36,8 @@ var indeterminate := false
 ## C06: gravação cujo commit não pôde ser confirmado ({snapshot, generation}).
 ## Mantida até reconciliação comprovada, gravação confirmada ou novo vínculo.
 var _pending := {}
-## C03: carregado de snapshot v1 (convertido só em memória; nada gravado).
+## C03: carregado de um snapshot convertido só em memória; nada gravado.
+## DEV-011: vale para schema, versão de catálogo ou seção de módulo.
 var migrated := false
 var _saving := false
 
@@ -58,8 +59,8 @@ func bind_new(slot_id: String) -> void:
 	migrated = false
 
 
-## `normalized` = snapshot da sessão logo após a restauração (v2). Para um
-## arquivo v1, a comparação de "alterações não salvas" usa o normalizado, e
+## `normalized` = snapshot da sessão logo após a restauração (versão atual).
+## Para um arquivo convertido, a comparação de "alterações não salvas" usa o normalizado, e
 ## o estado diz que a versão anterior foi convertida só em memória; nada é
 ## gravado até o jogador salvar (C03).
 func bind_loaded(slot_id: String, envelope: Dictionary, generation: int, normalized: Dictionary) -> void:
@@ -68,7 +69,22 @@ func bind_loaded(slot_id: String, envelope: Dictionary, generation: int, normali
 	saved_generation = generation
 	last_error = ""
 	_clear_pending()  # vínculo novo com o que está de fato no disco
-	migrated = envelope.get("schemaVersion") != normalized.get("schemaVersion")
+	migrated = was_converted(envelope, normalized)
+
+
+## Houve conversão na carga? Compara só os eixos de versão: schema, catálogo
+## corrente e seções (versão ou presença). Ordem de chaves não conta.
+static func was_converted(envelope: Dictionary, normalized: Dictionary) -> bool:
+	return not ExactCompare.equals(_version_axes(envelope), _version_axes(normalized))
+
+
+static func _version_axes(snapshot: Dictionary) -> Dictionary:
+	var payload: Dictionary = snapshot.get("payload", {})
+	var sections := {}
+	for id: String in payload.get("modules", {}):
+		sections[id] = payload["modules"][id].get("sectionVersion")
+	return {"schema": snapshot.get("schemaVersion"), "catalog": (payload.get("state", {}) as Dictionary).get("catalogVersion"),
+			"sections": sections}
 
 
 func clear() -> void:

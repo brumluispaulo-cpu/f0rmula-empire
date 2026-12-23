@@ -29,7 +29,14 @@ const ALLOWED: Dictionary = {
 
 ## Camadas que não podem usar APIs de cena, IO, tempo, rede, renderização ou
 ## aleatoriedade global.
-const PURE_LAYERS: Array[String] = ["core.result", "core.domain", "core.contracts", "core.application", "simulation"]
+## DEV-011 §5.10: os módulos de jogo seguem a mesma proibição.
+const PURE_LAYERS: Array[String] = ["core.result", "core.domain", "core.contracts", "core.application", "simulation",
+		"modules"]
+## Camadas independentes da plataforma (ORG-D01, D-CORE): as puras e qualquer
+## outro arquivo de core/. Dependência de plataforma só em ui/composition/ e
+## persistence/.
+const PLATFORM_FREE_LAYERS: Array[String] = ["core.result", "core.domain", "core.contracts", "core.application",
+		"simulation", "modules", "core.other"]
 ## Camadas de runtime (exportadas no app). Nelas vale a proibição de
 ## construção/carregamento dinâmico (DEV-005 / R05), além das regras acima.
 const RUNTIME_LAYERS: Array[String] = ["core.result", "core.domain", "core.contracts", "core.application",
@@ -44,6 +51,11 @@ const DYNAMIC_API_PATTERN := "\\b(ClassDB|Expression|GDScript|ResourceLoader|loa
 const DYNAMIC_INDIRECT_PATTERN := "(?:\\.\\s*(?:call|callv|call_deferred|callp)|\\bCallable)\\s*\\([^\\n]*?&?[\"'](load|load_threaded_request|instantiate|set_script|new|execute|parse|get_singleton|str_to_var|dict_to_inst)[\"']"
 
 const FORBIDDEN_API_PATTERN := "\\b(Node|Node2D|Node3D|Control|CanvasItem|SceneTree|Input|Timer|FileAccess|DirAccess|HTTPRequest|HTTPClient|StreamPeerTCP|PacketPeerUDP|WebSocketPeer|RenderingServer|DisplayServer|OS|Time|Engine|JSON|ResourceLoader|ResourceSaver|load|get_tree|randf|randi|randf_range|randi_range|randfn|randomize|seed|RandomNumberGenerator|Thread|Mutex|Semaphore|WorkerThreadPool)\\b"
+
+
+## D-CORE — pontes para a plataforma hospedeira (Android/JNI, navegador).
+## `OS`, `DisplayServer` e `Engine` já estão em FORBIDDEN_API_PATTERN.
+const PLATFORM_API_PATTERN := "\\b(JavaClassWrapper|JavaClass|JNISingleton|JavaScriptBridge)\\b"
 
 
 static func layer_of(path: String) -> String:
@@ -142,6 +154,7 @@ static func check(sources: Dictionary) -> Array[String]:
 	var violations: Array[String] = []
 	var graph: Dictionary = {}
 	var api_re := RegEx.create_from_string(FORBIDDEN_API_PATTERN)
+	var platform_re := RegEx.create_from_string(PLATFORM_API_PATTERN)
 	var dyn_re := RegEx.create_from_string(DYNAMIC_API_PATTERN)
 	var indirect_re := RegEx.create_from_string(DYNAMIC_INDIRECT_PATTERN)
 	var paths: Array = sources.keys()
@@ -168,6 +181,9 @@ static func check(sources: Dictionary) -> Array[String]:
 			var code := strip_strings(strip_comments(src))
 			for m in api_re.search_all(code):
 				violations.append("%s [%s]: API proibida '%s'" % [path, layer, m.get_string()])
+		if PLATFORM_FREE_LAYERS.has(layer) and path.ends_with(".gd"):
+			for m in platform_re.search_all(strip_strings(strip_comments(src))):
+				violations.append("%s [%s]: API de plataforma proibida '%s'" % [path, layer, m.get_string()])
 		if RUNTIME_LAYERS.has(layer) and path.ends_with(".gd"):
 			violations.append_array(dynamic_violations(path, layer, src, dyn_re, indirect_re))
 	for cycle in find_cycles(graph):

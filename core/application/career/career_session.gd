@@ -8,11 +8,14 @@ extends RefCounted
 ## coexistem sem compartilhar nada mutável.
 ##
 ## API pública (nunca devolve a fonte RNG, o dispatcher nem o estado interno):
-##   create(reader, random, career_id) -> Result(CareerSession)
-##   restore(snapshot, reader, random) -> Result(CareerSession)   instância nova
+##   create(reader, random, career_id, registry) -> Result(CareerSession)
+##   restore(snapshot, reader, random, registry) -> Result(CareerSession)   instância nova
 ##   execute(command) / query(query) -> Result
 ##   capture_snapshot() -> Result(snapshot lógico)   §5
 ##   last_sequence(), is_blocked(), recovery_info(), catalog_version()
+## DEV-011: `registry` (ModuleRegistry) é opcional nos dois construtores; sem
+## ele a sessão não tem módulos. O estado interno é {career, creation, modules};
+## o DTO público continua sendo o estado-base.
 ## Falha em create/restore: nenhum objeto de sessão parcial é devolvido.
 
 const Result := preload("res://core/contracts/result.gd")
@@ -27,13 +30,17 @@ const CareerCatalogLoader := preload("res://core/application/career/career_catal
 const CareerState := preload("res://core/domain/career/career_state.gd")
 const CareerSnapshot := preload("res://core/domain/career/career_snapshot.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
+const ModuleRegistry := preload("res://core/application/module_registry.gd")
+const ModuleTransaction := preload("res://core/application/module_transaction.gd")
 
 var _app: ApplicationSession = null
 var _catalog_version: String = ""
 var _index: Dictionary = {}  # imutável por convenção; usado para revalidar snapshots
+var _modules: Dictionary = {}  # ModuleRegistry.restore_context(), idem
 
 
-static func create(reader: CatalogReaderPort, random: RandomSourcePort, career_id: Variant) -> Result:
+static func create(reader: CatalogReaderPort, random: RandomSourcePort, career_id: Variant,
+		registry: ModuleRegistry = null) -> Result:
 	if random == null:
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "missing_dependency", "field": "random"})
 	var id_check := CareerState.validate_career_id(career_id)
@@ -45,19 +52,45 @@ static func create(reader: CatalogReaderPort, random: RandomSourcePort, career_i
 	var index := CareerCatalogLoader.load_index(reader)
 	if not index.is_ok:
 		return index
-	return _assemble(index.value, CareerState.initial_state(career_id, index.value), 0, random)
+	var modules := registry if registry != null else ModuleRegistry.empty()
+	var career := CareerState.initial_state(career_id, index.value)
+	var sections := _new_sections(career, modules)
+	if not sections.is_ok:
+		return sections
+	return _assemble(index.value, {"career": career, "creation": null, "modules": sections.value}, 0, random, modules)
+
+
+## Seções de uma carreira nova. Módulo sem `initialSection` começa com a seção
+## vazia: todo módulo registrado precisa ter a sua gravada desde o começo, ou o
+## próprio save sairia incompatível (`module_section_missing`).
+static func _new_sections(career: Dictionary, registry: ModuleRegistry) -> Result:
+	var out := {}
+	for d: Dictionary in registry.restore_context()["descriptors"]:
+		var data := Result.success({})
+		if not (d["initialSection"] as Callable).is_null():
+			data = CareerSnapshot.initial_section(d, career)
+		if not data.is_ok:
+			return data
+		out[d["moduleId"]] = {"sectionVersion": d["sectionVersion"], "data": data.value}
+	return Result.success(out)
 
 
 ## Restaura em instância NOVA: valida o snapshot inteiro contra o catálogo
 ## injetado e só então restaura a fonte aleatória (também nova, de posse
 ## exclusiva). Falha em qualquer etapa: nenhuma sessão.
-static func restore(snapshot: Variant, reader: CatalogReaderPort, random: RandomSourcePort) -> Result:
+static func restore(snapshot: Variant, reader: CatalogReaderPort, random: RandomSourcePort,
+		registry: ModuleRegistry = null) -> Result:
 	if random == null:
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "missing_dependency", "field": "random"})
+	if reader == null:
+		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "missing_dependency", "field": "reader"})
 	var index := CareerCatalogLoader.load_index(reader)
 	if not index.is_ok:
-		return index
-	var checked := CareerSnapshot.validate(snapshot, index.value)
+		# Defeito do catálogo do aplicativo, não do save (DEV-011 A4).
+		return Result.failure(Result.INTERNAL_ERROR, {"reason": "catalog_unavailable", "field": index.context.get("field", "reader"),
+				"cause": index.context.get("reason", index.code)})
+	var modules := registry if registry != null else ModuleRegistry.empty()
+	var checked := CareerSnapshot.validate(snapshot, index.value, modules.restore_context())
 	if not checked.is_ok:
 		return checked
 	var payload: Dictionary = checked.value["payload"]
@@ -69,18 +102,27 @@ static func restore(snapshot: Variant, reader: CatalogReaderPort, random: Random
 				"cause": restored.code})
 	if not ExactCompare.equals(random.capture_state(), payload["rng"]):  # R-DEV005-03
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "random_restore_mismatch", "field": "random"})
-	return _assemble(index.value, payload["state"], payload["confirmedSequence"], random)
+	return _assemble(index.value, {"career": payload["state"], "creation": payload["creation"],
+			"modules": payload["modules"]}, payload["confirmedSequence"], random, modules)
 
 
-static func _assemble(index: Dictionary, state: Dictionary, sequence: int, random: RandomSourcePort) -> Result:
-	var validator := func(s: Dictionary) -> Result: return CareerState.validate(s, index)
-	var app := ApplicationSession.create(state, CareerHandlers.build_dispatcher(index), random, sequence, validator)
+static func _assemble(index: Dictionary, composite: Dictionary, sequence: int, random: RandomSourcePort,
+		registry: ModuleRegistry) -> Result:
+	var context := registry.restore_context()
+	var validator := func(s: Dictionary) -> Result: return CareerSnapshot.validate_composite(s, index, context)
+	var dispatcher := CareerHandlers.build_dispatcher(index)
+	var registered := registry.register_into(dispatcher)
+	if not registered.is_ok:
+		return registered
+	var app := ApplicationSession.create(composite, dispatcher, random, sequence, validator,
+			ModuleTransaction.new(registry, index))
 	if not app.is_ok:
 		return app
 	var session := new()
 	session._app = app.value
 	session._catalog_version = index["catalogVersion"]
 	session._index = index
+	session._modules = context
 	return Result.success(session)
 
 
@@ -113,8 +155,8 @@ func capture_snapshot() -> Result:
 	var captured := _app.capture_snapshot()
 	if not captured.is_ok:
 		return captured
-	var snapshot := CareerSnapshot.build(captured.value)
-	var checked := CareerSnapshot.validate(snapshot, _index)
+	var snapshot := CareerSnapshot.build(captured.value["state"], captured.value["confirmedSequence"], captured.value["rng"])
+	var checked := CareerSnapshot.validate(snapshot, _index, _modules)
 	if not checked.is_ok:
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "snapshot_invalid",
 				"cause": checked.context.get("reason", ""), "field": checked.context.get("field", "")})
@@ -130,8 +172,14 @@ func is_blocked() -> bool:
 
 
 ## Recuperação técnica após falha de rollback (DEV-002-C02); sem auto-save.
+## Mesmos nomes do payload do snapshot: `state` é o estado-base.
 func recovery_info() -> Result:
-	return _app.recovery_info()
+	var info := _app.recovery_info()
+	if not info.is_ok:
+		return info
+	var composite: Dictionary = info.value["state"]
+	return Result.success({"state": composite["career"], "creation": composite["creation"], "modules": composite["modules"],
+			"confirmedSequence": info.value["confirmedSequence"], "expectedRandomState": info.value["expectedRandomState"]})
 
 
 func catalog_version() -> String:
