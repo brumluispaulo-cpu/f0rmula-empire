@@ -27,7 +27,7 @@ import xml.etree.ElementTree as ET
 
 FORMATO = 1
 PERFIL = "art001-preliminar"
-EXIT_OK, EXIT_ACHADOS, EXIT_OPERACIONAL = 0, 1, 2
+EXIT_OK, EXIT_ACHADOS, EXIT_OPERACIONAL = 0, 0, 2
 SEVERIDADES = ("erro", "aviso", "info")
 
 LIMITES = {
