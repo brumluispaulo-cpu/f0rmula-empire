@@ -34,7 +34,9 @@ As regras abaixo são verificadas por `tools/dependency_checker.gd` (teste T02):
 | ui.composition | todas as camadas de runtime (ponto de composição) |
 | tests, tools | qualquer camada |
 
-O verificador também barra outras três situações. Primeiro, ciclos entre arquivos. Segundo, referências `res://` a `.gd`/`.tscn` inexistentes. Terceiro, nas camadas puras (core e simulation), o uso de APIs de cena, entrada, tempo, IO, rede, renderização, threads e aleatoriedade global: `Node`, `Control`, `SceneTree`, `Input`, `Timer`, `FileAccess`, `DirAccess`, `HTTPRequest`, `RenderingServer`, `DisplayServer`, `OS`, `Time`, `Engine`, `JSON`, `load`, `randi`/`randf`/`randomize`/`seed`, `RandomNumberGenerator`, `Thread` etc. O uso de `preload` é permitido.
+O verificador também barra outras três situações. Primeiro, ciclos entre arquivos. Segundo, referências `res://` a `.gd`/`.tscn` inexistentes. Terceiro, nas camadas puras (core, simulation e, desde a DEV-011, modules), o uso de APIs de cena, entrada, tempo, IO, rede, renderização, threads e aleatoriedade global: `Node`, `Control`, `SceneTree`, `Input`, `Timer`, `FileAccess`, `DirAccess`, `HTTPRequest`, `RenderingServer`, `DisplayServer`, `OS`, `Time`, `Engine`, `JSON`, `load`, `randi`/`randf`/`randomize`/`seed`, `RandomNumberGenerator`, `Thread` etc. O uso de `preload` é permitido.
+
+**Plataforma (DEV-011, ORG-D01, D-CORE).** `JavaClassWrapper`, `JavaClass`, `JNISingleton` e `JavaScriptBridge` são proibidos em todo `core/` (inclusive arquivos fora das subcamadas), `simulation/` e `modules/`. Dependência de plataforma só em `ui/composition/` e `persistence/`.
 
 A cena de abertura do DEV-001 não instancia serviços. O primeiro ponto de composição real é `ui/composition/career_composition.gd` (DEV-005). Ele não é chamado no boot nem por telas e é o único que conhece o leitor de produção e o RNG concreto.
 
@@ -115,6 +117,7 @@ São definidas em `core/contracts/ports/`. Adaptadores são injetados e nunca in
 | CatalogReaderPort | `read_catalog(catalog_id: String) -> Result`; `catalog_version() -> String` (DEV-005; base `""`, que não é versão válida) | envelope `{schemaVersion, payload}` validado | INVALID_ARGUMENT, NOT_FOUND, INVALID_STATE, NOT_IMPLEMENTED | o chamador recebe uma cópia própria |
 | SnapshotStorePort | `write_snapshot(slot_id: String, envelope: Dictionary) -> Result` | `slot_id` | INVALID_ARGUMENT, INTERNAL_ERROR, NOT_IMPLEMENTED; escrita tudo-ou-nada | a porta guarda uma cópia |
 | SnapshotStorePort | `read_snapshot(slot_id: String) -> Result` | cópia do envelope | INVALID_ARGUMENT, NOT_FOUND, INVALID_STATE, NOT_IMPLEMENTED | o chamador recebe uma cópia própria |
+| TimePort (DEV-011) | `now() -> Result` | `{season, month, day}` | NOT_IMPLEMENTED (base), INVALID_ARGUMENT | cópia |
 | RandomSourcePort | `capture_state() -> Dictionary`, `restore_state(Dictionary) -> Result`, `next_int(bound) -> Result`, `next_unit_float() -> Result` (DEV-005 / R03; antes `float`) | ver §7 | INVALID_ARGUMENT, NOT_IMPLEMENTED (a base devolve NOT_IMPLEMENTED, nunca um 0 falso) | o estado capturado é uma cópia |
 
 As implementações de produção são o leitor de catálogo (DEV-004, abaixo) e o armazenamento (DEV-008).
@@ -247,3 +250,68 @@ O estado lógico (v2 desde o DEV-006), o rascunho, a criação da equipe (`caree
   - diretório de log indisponível;
   - falha do `tee` (os dois status do pipe são conferidos);
   - log ausente ou vazio.
+
+## 12. Módulos de jogo (DEV-011)
+
+Contratos da [DEV-011 §5](entregas/DEV-011.md). Nenhum módulo de produção existe ainda: `ui/composition/production_modules.gd` devolve uma lista vazia. Os módulos de exemplo ficam em `tests/fixtures/modules/`.
+
+### 12.1 Descritor e registro
+
+`core/contracts/module_descriptor.gd` valida e normaliza o descritor. Só `initialSection` e `allocatesIds` podem faltar (vazio e `false`). `core/application/module_registry.gd` monta o registro inteiro ou nada, e ele não muda depois.
+
+| Situação | Código e motivo |
+| --- | --- |
+| Módulo repetido | CONFLICT `duplicate_module_id` |
+| Tipo de comando, consulta ou evento que já é de `career` | CONFLICT `already_registered` (conferido antes da regra de namespace) |
+| Tipo fora do namespace do módulo | INVALID_ARGUMENT `type_outside_namespace` |
+| Dependência ausente; evento sem publicador | NOT_FOUND `unknown_dependency`; `event_without_publisher` |
+| Ciclo; lista fora da ordem topológica | INVALID_ARGUMENT `dependency_cycle`; `order_not_topological` |
+
+A ordem canônica é a da lista. É ela que decide a entrega dos eventos.
+
+`ModuleRegistry.build(descriptors, base_owners)`: o segundo argumento diz qual módulo responde por cada grupo de campos do estado-base. O padrão é `CareerState.BASE_OWNERS`: `date` → `calendar`, `reputation` → `commercial`, `finance` → `economy`, `facilities` → `facilities` e `categoryId` → ninguém. Só testes informam outro valor.
+
+### 12.2 Comando de módulo
+
+Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Result`. O `ctx` é `{career, section, random, time, ask}`, só com cópias. O retorno é `{section, events, baseOps?}`:
+
+- `section`: os dados da própria seção. A versão é carimbada pela sessão;
+- `events`: rascunhos `{type, payload}`. `source`, `ordinal` e `at` são impostos pela transação, e `at` é a data depois dos `baseOps` do emissor;
+- `baseOps`: pedidos ao estado-base. O módulo nunca devolve o estado-base.
+
+| Pedido | Campos | Responsável |
+| --- | --- | --- |
+| `advance_date` | `date` (igual ou posterior à atual) | `date` |
+| `set_category` | `categoryId` | `categoryId` (sem responsável em produção) |
+| `set_reputation` | `reputation` (0 a 100) | `reputation` |
+| `post_ledger` | `kind`, `referenceId`, `amountCents` | `finance` |
+| `add_facility` | `id`, `facilityId`, `costCents` | `facilities` |
+| `remove_facility` | `id` (só opcionais) | `facilities` |
+| `set_facility_level` | `id`, `level`, `costCents` | `facilities` |
+| `allocate_id` | `namespace` | módulo com `allocatesIds: true` |
+
+- Saldo, número, data e ordem dos lançamentos são calculados pela sessão.
+- Um `costCents` maior que zero exige, na mesma transação, um `post_ledger` de mesmo valor negativo com a mesma referência. Sem ele: INVALID_STATE `cost_without_debit`, e nada é confirmado.
+- O módulo prevê o ID com `EntityIdAllocator` sobre `ctx.career.nextEntitySequence` e pede `allocate_id` antes de usá-lo.
+- Chave extra, pedido desconhecido ou de quem não responde pelo campo: INTERNAL_ERROR `module_outcome_invalid`, com `cause`.
+
+### 12.3 Transação e eventos
+
+`core/application/module_transaction.gd`, chamado pela `ApplicationSession`, que continua dona das guardas, do RNG, da confirmação e do rollback:
+
+1. manipulador, seção, `baseOps`, eventos no fim da fila;
+2. fila FIFO; cada evento vai aos assinantes na ordem canônica, com o mesmo tratamento;
+3. conferência dos custos e validação composta;
+4. confirmação única, ou rollback de estado, seções, sequência e RNG.
+
+O limite `MAX_EVENTS_PER_COMMAND` é técnico (INVALID_STATE `event_limit_exceeded`). O valor é proposta da DP-04.
+
+`execute` passa a devolver `{sequence, state, events}`. `state` continua sendo o estado-base, sem seções nem prova. `career.team_created {teamId, categoryId}` sai uma vez, na confirmação da criação.
+
+### 12.4 Consultas
+
+`func(view, query) -> Result`, com `view = {career, section, ask}`. `ask.call(tipo, params)` só alcança módulos declarados em `dependsOn` (senão INVALID_STATE `undeclared_dependency`), responde sobre a cópia de trabalho atual e deixa de responder quando a transação termina (`ask_closed`).
+
+### 12.5 Tempo
+
+`core/domain/time/sim_date.gd` é a fonte única da tabela de dias por mês, da validação e da comparação de datas. `TimePort.now()` é implementada por `career_state_time_source.gd` sobre a data do estado-base.

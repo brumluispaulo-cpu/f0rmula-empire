@@ -20,6 +20,7 @@ const Fx := preload("res://tests/fixtures/app/app_fixture.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
 const Router := preload("res://ui/navigation/app_router.gd")
 const Result := preload("res://core/contracts/result.gd")
+const Legacy := preload("res://tests/fixtures/modules/legacy_snapshots.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 
 
@@ -264,9 +265,7 @@ func test_c03_identity_avoids_all_slots_and_late_confirmation(t) -> void:
 func test_c03_continue_target_changed_and_v1_loaded(t) -> void:
 	var root := SF.new_root()
 	var st = SF.store(root)
-	var v1: Dictionary = SF.draft_snapshot(1601, "Legado")
-	v1["schemaVersion"] = 1
-	v1["payload"]["state"]["draft"].erase("researchCenterIds")
+	var v1 := Legacy.as_v1(SF.draft_snapshot(1601, "Legado"))
 	DirAccess.make_dir_recursive_absolute(root + "/slot_2")
 	var v1_bytes: PackedByteArray = Format.encode(2, 1, 1, v1).value
 	SF.write_bytes(SF.file(root, 2, "copy_a.f1s"), v1_bytes)
@@ -293,7 +292,7 @@ func test_c03_continue_target_changed_and_v1_loaded(t) -> void:
 	app.screen.save_button.activated.emit()
 	await h.settle(2)
 	t.is_false(app.saves.migrated, "salvar grava no formato atual")
-	t.eq(st.load_slot("slot:2").value["envelope"]["schemaVersion"], 2, "nova cópia v2; a v1 segue como backup")
+	t.eq(st.load_slot("slot:2").value["envelope"]["schemaVersion"], 3, "nova cópia v3; a v1 segue como backup")
 	h.dispose()
 	SF.wipe(root)
 

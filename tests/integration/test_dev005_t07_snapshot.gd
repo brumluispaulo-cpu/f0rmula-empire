@@ -19,8 +19,9 @@ func test_snapshot_shape_and_contents(t) -> void:
 	F.set_draft(s, {"name": "Equipe S"})
 	var snap: Dictionary = s.capture_snapshot().value
 	t.eq(snap.keys(), ["schemaVersion", "payload"], "envelope")
-	t.eq(snap["schemaVersion"], 2, "schemaVersion 2 (estado v2, DEV-006)")
-	t.eq(snap["payload"].keys(), ["state", "confirmedSequence", "rng"], "payload")
+	t.eq(snap["schemaVersion"], 3, "schemaVersion 3 (DEV-011)")
+	t.eq(snap["payload"].keys(), ["state", "creation", "modules", "confirmedSequence", "rng"], "payload")
+	t.eq([snap["payload"]["creation"], snap["payload"]["modules"]], [null, {}], "rascunho sem prova; produção sem módulos")
 	t.eq(snap["payload"]["confirmedSequence"], 1, "sequência confirmada")
 	t.eq(snap["payload"]["rng"], {"schemaVersion": 1, "algorithm": "pm48271-v1", "state": 4321}, "RNG")
 	t.eq(snap["payload"]["state"]["catalogVersion"], "1.0.0", "versão do catálogo dentro do estado")
@@ -60,7 +61,7 @@ func test_invalid_snapshots_rejected_without_session(t) -> void:
 	var s := F.session()
 	var good: Dictionary = s.capture_snapshot().value
 	var cases := [
-		[func(x: Dictionary) -> void: x["schemaVersion"] = 3, Result.NOT_IMPLEMENTED, "versão de snapshot"],
+		[func(x: Dictionary) -> void: x["schemaVersion"] = 4, Result.NOT_IMPLEMENTED, "versão de snapshot"],
 		[func(x: Dictionary) -> void: x["schemaVersion"] = 1.0, Result.INVALID_ARGUMENT, "versão float"],
 		[func(x: Dictionary) -> void: x["extra"] = 1, Result.INVALID_ARGUMENT, "campo extra no envelope"],
 		[func(x: Dictionary) -> void: x["payload"].erase("rng"), Result.INVALID_ARGUMENT, "sem RNG"],

@@ -7,6 +7,7 @@ extends RefCounted
 const Result := preload("res://core/contracts/result.gd")
 const CareerSession := preload("res://core/application/career/career_session.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
+const Legacy := preload("res://tests/fixtures/modules/legacy_snapshots.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 
 
@@ -20,7 +21,7 @@ func test_roundtrip_pending_and_created(t) -> void:
 	F.set_draft(pending, F.ready_patch(F.options(pending), 2, ["facility:research_power"]))
 	for s in [pending, F.created_session(2, ["facility:research_body", "facility:research_auxiliary"])]:
 		var snap: Dictionary = s.capture_snapshot().value
-		t.eq(snap["schemaVersion"], 2, "snapshot v2")
+		t.eq(snap["schemaVersion"], 3, "snapshot v3 (DEV-011)")
 		var r := _restore(snap)
 		t.ok(r, "restaura (%s)" % snap["payload"]["state"]["phase"])
 		t.eq(r.value.capture_snapshot().value, snap, "ida e volta exata (%s)" % snap["payload"]["state"]["phase"])
@@ -34,27 +35,25 @@ func test_roundtrip_pending_and_created(t) -> void:
 func test_v1_snapshot_upgraded_explicitly(t) -> void:
 	var s := F.session()
 	F.set_draft(s, {"name": "Legado", "countryId": "country:br"})
-	var v1: Dictionary = s.capture_snapshot().value.duplicate(true)
-	v1["schemaVersion"] = 1
-	v1["payload"]["state"]["draft"].erase("researchCenterIds")
+	var v1 := Legacy.as_v1(s.capture_snapshot().value)
 	var r := _restore(v1)
 	t.ok(r, "snapshot v1 (DEV-005) aceito")
 	var st := F.state(r.value)
 	t.eq(st["draft"]["researchCenterIds"], [], "conversão acrescenta seleção vazia (sem inventar escolhas)")
 	t.eq(st["draft"]["name"], "Legado", "dados v1 preservados")
-	t.eq(r.value.capture_snapshot().value["schemaVersion"], 2, "nova captura já sai v2")
+	t.eq(r.value.capture_snapshot().value["schemaVersion"], 3, "nova captura já sai na versão atual (v3)")
 	var bad_v1 := v1.duplicate(true)
 	bad_v1["payload"]["state"]["draft"]["researchCenterIds"] = []
 	t.fails(_restore(bad_v1), Result.INVALID_STATE, "v1 com campo v2: formato antigo inválido")
-	var created_v1: Dictionary = F.created_session().capture_snapshot().value.duplicate(true)
-	created_v1["schemaVersion"] = 1
+	var created_v1 := Legacy.as_v1(F.created_session().capture_snapshot().value)
 	t.fails(_restore(created_v1), Result.INVALID_STATE, "v1 não tem fase team_created")
-	var missing: Dictionary = s.capture_snapshot().value.duplicate(true)
-	missing["payload"]["state"]["draft"].erase("researchCenterIds")
-	t.fails(_restore(missing), Result.INVALID_STATE, "v2 sem o campo novo: rejeitado")
-	var v3: Dictionary = s.capture_snapshot().value.duplicate(true)
-	v3["schemaVersion"] = 3
-	t.fails(_restore(v3), Result.NOT_IMPLEMENTED, "versão desconhecida")
+	for current: Dictionary in [Legacy.as_v2(s.capture_snapshot().value), s.capture_snapshot().value]:
+		var missing := current.duplicate(true)
+		missing["payload"]["state"]["draft"].erase("researchCenterIds")
+		t.fails(_restore(missing), Result.INVALID_STATE, "v%d sem o campo novo: rejeitado" % missing["schemaVersion"])
+	var v4: Dictionary = s.capture_snapshot().value.duplicate(true)
+	v4["schemaVersion"] = 4
+	t.fails(_restore(v4), Result.NOT_IMPLEMENTED, "versão desconhecida")
 
 
 ## C02: rascunho v1 que a regra do DEV-005 aceitava e a política atual recusa
@@ -63,9 +62,7 @@ func test_v1_snapshot_upgraded_explicitly(t) -> void:
 func test_c02_v1_name_incompatible_is_explicit(t) -> void:
 	var s := F.session()
 	F.set_draft(s, {"name": "Legado", "countryId": "country:br"})
-	var base: Dictionary = s.capture_snapshot().value.duplicate(true)
-	base["schemaVersion"] = 1
-	base["payload"]["state"]["draft"].erase("researchCenterIds")
+	var base := Legacy.as_v1(s.capture_snapshot().value)
 	var cases := [["Au\u200brora", "name_format_character"], ["\u202eAurora", "name_format_character"],
 			["\u00a0Equipe", "name_untrimmed"], ["\u00ad", "name_format_character"],
 			["\ufe0f", "name_no_visible_content"], ["\u0301Aurora", "name_misplaced_modifier"],

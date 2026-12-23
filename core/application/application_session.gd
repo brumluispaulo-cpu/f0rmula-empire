@@ -21,7 +21,13 @@ extends RefCounted
 ##    · Rollback confere a captura efetivamente restaurada (C02).
 ##    · capture_snapshot() -> Result verificado; sessão bloqueada não produz
 ##      snapshot normal (INVALID_STATE) e expõe recovery_info().
-## Dependências injetadas (dispatcher, fonte aleatória, validador); nenhuma é criada aqui.
+##  - DEV-011: com um ModuleTransaction injetado, o estado é o composto
+##    {career, creation, modules} e o comando inclui os assinantes de eventos.
+##    Continua uma transação só: o DrawScope fecha depois do último assinante e
+##    qualquer falha desfaz tudo. O resultado traz `events` (cópia; vazio sem
+##    transação de módulos) e `state` continua sendo só o estado-base.
+## Dependências injetadas (dispatcher, fonte aleatória, validador, transação);
+## nenhuma é criada aqui.
 
 const Result := preload("res://core/contracts/result.gd")
 const Command := preload("res://core/contracts/command.gd")
@@ -32,6 +38,7 @@ const CommandDispatcher := preload("res://core/application/command_dispatcher.gd
 const Int64 := preload("res://core/domain/values/int64.gd")
 const DrawScope := preload("res://core/application/draw_scope.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
+const ModuleTransaction := preload("res://core/application/module_transaction.gd")
 
 var _state: Dictionary = {}
 var _last_sequence: int = 0
@@ -40,6 +47,7 @@ var _random: RandomSourcePort
 var _blocked: bool = false
 var _blocked_context: Dictionary = {}
 var _validator: Callable = Callable()
+var _transaction: ModuleTransaction = null
 var _busy: bool = false
 
 
@@ -47,8 +55,10 @@ var _busy: bool = false
 ## lógica já aplicada, >= 0); o contador persistível é especificado no DEV-005.
 ## `validator`: Callable(state: Dictionary) -> Result opcional (vazio = sem
 ## validação semântica, comportamento técnico do DEV-002).
+## `transaction`: execução com módulos (DEV-011); null = manipulador direto.
 static func create(initial_state: Variant, dispatcher: CommandDispatcher, random: RandomSourcePort,
-		confirmed_sequence: Variant = 0, validator: Callable = Callable()) -> Result:
+		confirmed_sequence: Variant = 0, validator: Callable = Callable(),
+		transaction: ModuleTransaction = null) -> Result:
 	if typeof(initial_state) != TYPE_DICTIONARY:
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "state_not_dictionary"})
 	var plain := PlainData.validate(initial_state)
@@ -66,6 +76,7 @@ static func create(initial_state: Variant, dispatcher: CommandDispatcher, random
 			return checked
 	var s := new()
 	s._validator = validator
+	s._transaction = transaction
 	s._last_sequence = confirmed_sequence
 	s._state = PlainData.deep_copy(initial_state)
 	s._dispatcher = dispatcher
@@ -118,11 +129,20 @@ func _execute_guarded(command: Command) -> Result:
 	# o próprio dicionário interno não altera a referência de rollback.
 	var random_before: Dictionary = (captured as Dictionary).duplicate(true)
 	var scope := DrawScope.open(_random)
-	var context := {"state": _state.duplicate(true), "random": scope}
-	var outcome: Variant = (handler.value as Callable).call(context, command)
+	var outcome: Variant = _run_handler(handler.value, scope, command)
 	scope.close()  # R04: fechado antes de avaliar o retorno, em todo caminho
-	context.clear()
 	return _commit_or_rollback(outcome, random_before, expected, command.type)
+
+
+## Manipulador direto (retorna o novo estado) ou transação de módulos
+## (retorna {state, events}, já com os assinantes executados).
+func _run_handler(handler: Callable, scope: DrawScope, command: Command) -> Variant:
+	if _transaction != null:
+		return _transaction.run_command(handler, _state.duplicate(true), scope, command)
+	var context := {"state": _state.duplicate(true), "random": scope}
+	var outcome: Variant = handler.call(context, command)
+	context.clear()
+	return outcome
 
 
 ## Resultado de uma operação guardada: Result malformado ou null (erro de
@@ -143,16 +163,19 @@ func _commit_or_rollback(outcome: Variant, random_before: Dictionary, expected: 
 		return _rollback(random_before, Result.failure(Result.INTERNAL_ERROR, {"reason": "handler_malformed_result", "type": type}))
 	if not outcome.is_ok:
 		return _rollback(random_before, outcome)
-	if typeof(outcome.value) != TYPE_DICTIONARY or not PlainData.validate(outcome.value).is_ok:
+	var produced: Variant = outcome.value["state"] if _transaction != null else outcome.value
+	var events: Array = outcome.value["events"] if _transaction != null else []
+	if typeof(produced) != TYPE_DICTIONARY or not PlainData.validate(produced).is_ok:
 		return _rollback(random_before, Result.failure(Result.INTERNAL_ERROR, {"reason": "handler_state_not_plain", "type": type}))
-	var next_state: Dictionary = PlainData.deep_copy(outcome.value)
+	var next_state: Dictionary = PlainData.deep_copy(produced)
 	if not _validator.is_null():
 		var checked := _run_validator(_validator, next_state.duplicate(true))
 		if not checked.is_ok:
 			return _rollback(random_before, checked)
 	_state = next_state
 	_last_sequence = expected
-	return Result.success({"sequence": expected, "state": snapshot()})
+	var public := snapshot() if _transaction == null else _transaction.public_state(_state)
+	return Result.success({"sequence": expected, "state": public, "events": events.duplicate(true)})
 
 
 ## Sessão bloqueada após falha de rollback do RNG (DEV-002-C02). O estado e a
@@ -212,7 +235,7 @@ func _query_guarded(q: Query) -> Result:
 	var handler := _dispatcher.query_handler(q.type)
 	if not handler.is_ok:
 		return handler
-	var outcome: Variant = (handler.value as Callable).call(_state.duplicate(true), q)
+	var outcome: Variant = _run_query_handler(handler.value, q)
 	if outcome == null:
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "handler_returned_null", "type": q.type})
 	if not Result.is_wellformed(outcome):
@@ -222,6 +245,12 @@ func _query_guarded(q: Query) -> Result:
 	if not PlainData.validate(outcome.value).is_ok:
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "dto_not_plain", "type": q.type})
 	return Result.success(PlainData.deep_copy(outcome.value))
+
+
+func _run_query_handler(handler: Callable, q: Query) -> Variant:
+	if _transaction != null:
+		return _transaction.run_query(handler, _state.duplicate(true), q)
+	return handler.call(_state.duplicate(true), q)
 
 
 ## Snapshot lógico verificado (DEV-005 §5): {"state", "confirmedSequence", "rng"},

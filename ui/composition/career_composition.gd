@@ -12,14 +12,22 @@ extends RefCounted
 ##   jogador será decidido no DEV-006.
 ## - careerId: StableId "career:<...>" fornecido pelo chamador técnico; a
 ##   unicidade global entre carreiras será garantida no DEV-008 (slots).
+## - Módulos (DEV-011): o registro sai de production_modules.gd e é injetado na
+##   sessão. `registry` só é informado por testes.
 
 const Result := preload("res://core/contracts/result.gd")
 const CareerSession := preload("res://core/application/career/career_session.gd")
 const CatalogFileReader := preload("res://persistence/catalogs/catalog_file_reader.gd")
 const Rng := preload("res://simulation/rng_pm48271.gd")
+const CareerSnapshot := preload("res://core/domain/career/career_snapshot.gd")
+const ModuleRegistry := preload("res://core/application/module_registry.gd")
+const ProductionModules := preload("res://ui/composition/production_modules.gd")
 
 
-static func create_new(career_id: Variant, rng_seed: Variant) -> Result:
+static func create_new(career_id: Variant, rng_seed: Variant, registry: ModuleRegistry = null) -> Result:
+	var modules := _registry(registry)
+	if not modules.is_ok:
+		return modules
 	var rng := Rng.create(rng_seed)
 	if not rng.is_ok:
 		return Result.failure(rng.code, {"reason": "invalid_seed", "field": "seed",
@@ -27,30 +35,37 @@ static func create_new(career_id: Variant, rng_seed: Variant) -> Result:
 	var reader := CatalogFileReader.open_default()
 	if not reader.is_ok:
 		return reader
-	return CareerSession.create(reader.value, rng.value, career_id)
+	return CareerSession.create(reader.value, rng.value, career_id, modules.value)
 
 
-## Restauração em instância nova: leitor e RNG próprios. O RNG nasce já no
-## estado do snapshot (que também é uma seed válida do contrato) e a sessão
-## revalida o snapshot inteiro, inclusive o RNG, antes de existir.
-static func restore(snapshot: Variant) -> Result:
-	var rng_state: Variant = _rng_state_of(snapshot)
-	var rng := Rng.create(rng_state)
+## Restauração em instância nova: leitor e RNG próprios. O cabeçalho (versão,
+## forma e RNG) é conferido ANTES de criar o RNG (DEV-011 §5.8): um save de
+## versão futura tem de sair como incompatível, nunca como corrompido. O RNG
+## nasce no estado do snapshot (que também é uma seed válida do contrato) e a
+## sessão revalida o snapshot inteiro antes de existir.
+##
+## É o validador dos slots: falha que não vem do save (registro de módulos,
+## catálogo do aplicativo) sai como INTERNAL_ERROR, para nunca classificar uma
+## cópia íntegra como corrompida.
+static func restore(snapshot: Variant, registry: ModuleRegistry = null) -> Result:
+	var header := CareerSnapshot.check_header(snapshot)
+	if not header.is_ok:
+		return header
+	var modules := _registry(registry)
+	if not modules.is_ok:
+		return _app_fault("module_registry_invalid", modules)
+	var rng := Rng.create(snapshot["payload"]["rng"]["state"])
 	if not rng.is_ok:
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "invalid_rng_snapshot", "field": "snapshot.payload.rng.state"})
 	var reader := CatalogFileReader.open_default()
 	if not reader.is_ok:
-		return reader
-	return CareerSession.restore(snapshot, reader.value, rng.value)
+		return _app_fault("catalog_unavailable", reader)
+	return CareerSession.restore(snapshot, reader.value, rng.value, modules.value)
 
 
-static func _rng_state_of(snapshot: Variant) -> Variant:
-	if typeof(snapshot) != TYPE_DICTIONARY:
-		return null
-	var payload: Variant = (snapshot as Dictionary).get("payload")
-	if typeof(payload) != TYPE_DICTIONARY:
-		return null
-	var rng: Variant = (payload as Dictionary).get("rng")
-	if typeof(rng) != TYPE_DICTIONARY:
-		return null
-	return (rng as Dictionary).get("state")
+static func _registry(injected: ModuleRegistry) -> Result:
+	return Result.success(injected) if injected != null else ModuleRegistry.build(ProductionModules.descriptors())
+
+
+static func _app_fault(reason: String, cause: Result) -> Result:
+	return Result.failure(Result.INTERNAL_ERROR, {"reason": reason, "cause": cause.context.get("reason", cause.code)})

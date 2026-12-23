@@ -1,6 +1,10 @@
 extends RefCounted
 ## Estado lógico da carreira, versão 2 (DEV-006; v1 = DEV-005). Puro: sem IO.
 ##
+## DEV-011: a forma do estado não muda. O que muda é a validação depois da
+## criação: a abertura é conferida na prova (`validate_creation`) e o estado
+## corrente, contra a prova (`validate_current`), com um responsável por campo.
+##
 ## v2 acrescenta ao rascunho `researchCenterIds` (array canônico de IDs únicos
 ## de centros de pesquisa selecionáveis, na ordem autorada do catálogo; [] =
 ## nenhum) e a fase `team_created`. Snapshots v1 (rascunho sem o campo) são
@@ -16,8 +20,8 @@ extends RefCounted
 ##
 ## Fases: `setup_pending` (rascunho; team/finance null, facilities []) e
 ## `team_created` (DEV-006: draft null; team, finance e facilities preenchidos
-## atomicamente pela confirmação). season/month/day/categoryId/reputation
-## são os defaults do catálogo e não são editáveis nesta entrega.
+## atomicamente pela confirmação). No rascunho, season/month/day/categoryId/
+## reputation são os defaults do catálogo; depois, só o responsável os altera.
 ## O índice de catálogo (CareerCatalog) é recebido, nunca copiado no estado.
 ##
 ## Erros: Result {reason, field} — field é o caminho ("state.draft.name").
@@ -30,6 +34,9 @@ const PlainData := preload("res://core/domain/values/plain_data.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 const TeamNamePolicy := preload("res://core/domain/career/team_name_policy.gd")
 const CareerCreation := preload("res://core/domain/career/career_creation.gd")
+const InvestorAccess := preload("res://core/domain/career/investor_access.gd")
+const SimDate := preload("res://core/domain/time/sim_date.gd")
+const Int64 := preload("res://core/domain/values/int64.gd")
 
 const STATE_VERSION := 2
 const PHASE_SETUP_PENDING := "setup_pending"
@@ -38,7 +45,7 @@ const CAREER_NAMESPACE := "career"
 const INITIAL_ENTITY_SEQUENCE := 1
 ## Teto técnico provisório (não é a regra final de nome do DEV-006).
 const NAME_MAX_LENGTH := TeamNamePolicy.MAX_LENGTH
-const DAYS_IN_MONTH: Array[int] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+const DAYS_IN_MONTH := SimDate.DAYS_IN_MONTH  # fonte única: SimDate (DEV-011)
 
 const STATE_KEYS: Array[String] = ["careerId", "catalogVersion", "phase", "season", "month", "day", "categoryId",
 		"reputation", "nextEntitySequence", "draft", "team", "finance", "facilities"]
@@ -53,7 +60,22 @@ const INVESTOR_KEYS: Array[String] = ["investorId", "profileId", "capitalCents",
 const FACILITY_KEYS: Array[String] = ["id", "facilityId", "level", "costCents", "acquiredSeason", "acquiredMonth",
 		"acquiredDay"]
 const FINANCE_KEYS: Array[String] = ["capitalReceivedCents", "infrastructureCostCents", "cashCents", "ledger"]
+const LEDGER_KEYS: Array[String] = ["entry", "kind", "referenceId", "amountCents", "season", "month", "day"]
 
+## DEV-011 §5.2.1 — grupos de campos correntes que podem evoluir depois da
+## criação e o módulo responsável por cada um. "" = sem responsável: ninguém
+## altera. A categoria fica assim até uma entrega aprovar a transição (R2).
+## A associação é dado injetável no registro de módulos; esta é a de produção.
+const DATE := "date"
+const CATEGORY := "categoryId"
+const REPUTATION := "reputation"
+const FINANCE := "finance"
+const FACILITIES := "facilities"
+const ENTITY_SEQUENCE := "nextEntitySequence"
+const BASE_OWNERS := {DATE: "calendar", CATEGORY: "", REPUTATION: "commercial", FINANCE: "economy",
+		FACILITIES: "facilities"}
+
+static var _kind_pattern: RegEx = RegEx.create_from_string("\\A[a-z][a-z0-9_]*\\z")
 static var _color_pattern: RegEx = RegEx.create_from_string("\\A#[0-9A-F]{6}\\z")
 
 
@@ -91,7 +113,9 @@ static func validate_career_id(v: Variant) -> Result:
 	return Result.success(v)
 
 
-## Validação integral do estado contra o índice de catálogo.
+## Validação integral do estado de ABERTURA contra o índice de catálogo:
+## rascunho, ou equipe no instante da confirmação. O estado que já evoluiu
+## passa por `validate_current`, com esta validação aplicada à prova.
 static func validate(state: Variant, index: Dictionary) -> Result:
 	if typeof(state) != TYPE_DICTIONARY:
 		return _bad("state_not_dictionary", "state")
@@ -117,6 +141,221 @@ static func validate(state: Variant, index: Dictionary) -> Result:
 	if not draft.is_ok:
 		return draft
 	return Result.success(state)
+
+
+## DEV-011 §5.2.1 — prova da criação: a cópia integral do estado no instante
+## da confirmação, conferida pela mesma reconstrução estrita do DEV-006. A
+## versão de catálogo da prova é histórica (o reconhecimento da origem é do
+## CareerSnapshot): aqui só o conteúdo é conferido, contra o índice ativo.
+static func validate_creation(creation: Variant, index: Dictionary) -> Result:
+	if typeof(creation) != TYPE_DICTIONARY:
+		return _bad("creation_missing", "creation")
+	if (creation as Dictionary).get("phase") != PHASE_TEAM_CREATED \
+			or typeof((creation as Dictionary).get("catalogVersion")) != TYPE_STRING:
+		return _bad("creation_invalid", "creation")
+	var proof: Dictionary = (creation as Dictionary).duplicate(true)
+	proof["catalogVersion"] = index["catalogVersion"]
+	var checked := validate(proof, index)
+	if checked.is_ok:
+		return Result.success(null)
+	var context := checked.context.duplicate(true)
+	context["field"] = "creation" + str(context.get("field", "state")).trim_prefix("state")
+	return Result.failure(checked.code, context)
+
+
+## Estado corrente contra a prova já validada. `evolvable` lista os grupos de
+## campos que têm responsável registrado COM seção presente (evidência, B3);
+## fora dela, o valor tem de ser igual ao da prova. No rascunho não há prova.
+static func validate_current(state: Variant, creation: Variant, index: Dictionary, evolvable: Array) -> Result:
+	if typeof(state) != TYPE_DICTIONARY or (state as Dictionary).get("phase") != PHASE_TEAM_CREATED:
+		if creation != null and typeof(state) == TYPE_DICTIONARY and state.get("phase") == PHASE_SETUP_PENDING:
+			return _bad("setup_has_creation", "creation")
+		return validate(state, index)
+	if typeof(creation) != TYPE_DICTIONARY:
+		return _bad("creation_missing", "creation")
+	if not PlainData.validate(state).is_ok:
+		return _bad("state_not_plain", "state")
+	var s: Dictionary = state
+	var shape := _exact_keys(s, STATE_KEYS, "state")
+	if not shape.is_ok:
+		return shape
+	for check: Callable in [_check_scalars.bind(index), _check_identity_kept.bind(creation),
+			_check_evidence.bind(creation, evolvable), _check_current_scalars.bind(creation, index),
+			_check_current_finance.bind(creation, index), _check_current_facilities.bind(creation, index)]:
+		var checked: Result = check.call(s)
+		if not checked.is_ok:
+			return checked
+	return Result.success(state)
+
+
+## Fatos da abertura: nunca mudam (§5.2.1).
+static func _check_identity_kept(s: Dictionary, creation: Dictionary) -> Result:
+	if s["draft"] != null:
+		return _bad("created_has_draft", "state.draft")
+	var shape := _check_created_shapes(s)
+	if not shape.is_ok:
+		return shape
+	for k in ["careerId", "team"]:
+		if not ExactCompare.equals(s[k], creation[k]):
+			return _bad("opening_changed", "state." + k)
+	for k in ["capitalReceivedCents", "infrastructureCostCents"]:
+		if not ExactCompare.equals(s["finance"][k], creation["finance"][k]):
+			return _bad("opening_changed", "state.finance." + k)
+	return Result.success(null)
+
+
+## Todo campo diferente da prova precisa de um responsável com evidência.
+static func _check_evidence(s: Dictionary, creation: Dictionary, evolvable: Array) -> Result:
+	for group in changed_groups(s, creation):
+		if not evolvable.has(group):
+			return _bad("change_without_owner", "state." + ("day" if group == DATE else group))
+	return Result.success(null)
+
+
+static func changed_groups(s: Dictionary, creation: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for k in SimDate.KEYS:
+		if not ExactCompare.equals(s[k], creation[k]) and not out.has(DATE):
+			out.append(DATE)
+	for k in [CATEGORY, REPUTATION, FINANCE, FACILITIES, ENTITY_SEQUENCE]:
+		if not ExactCompare.equals(s[k], creation[k]):
+			out.append(k)
+	return out
+
+
+static func _check_current_scalars(s: Dictionary, creation: Dictionary, index: Dictionary) -> Result:
+	var now := SimDate.of(s)
+	if not now.is_ok:
+		return _bad("invalid_date", "state.day")
+	if SimDate.is_before(now.value, SimDate.of(creation).value):
+		return _bad("date_before_creation", "state.day")
+	if not (index["categoryIds"] as Array).has(s["categoryId"]):
+		return _bad("unknown_reference", "state.categoryId")
+	if s["reputation"] < 0 or s["reputation"] > InvestorAccess.MAX_REPUTATION:
+		return _bad("reputation_out_of_range", "state.reputation")
+	if s["nextEntitySequence"] < creation["nextEntitySequence"]:
+		return _bad("entity_sequence_regressed", "state.nextEntitySequence")
+	return Result.success(null)
+
+
+## Razão: prefixo da abertura intacto, `entry` sequencial, datas em ordem e
+## nunca futuras, referências válidas e saldo igual à soma (Int64).
+static func _check_current_finance(s: Dictionary, creation: Dictionary, index: Dictionary) -> Result:
+	var finance: Dictionary = s["finance"]
+	if typeof(finance["ledger"]) != TYPE_ARRAY or typeof(finance["cashCents"]) != TYPE_INT:
+		return _bad("wrong_type", "state.finance")
+	var ledger: Array = finance["ledger"]
+	var opening: Array = creation["finance"]["ledger"]
+	if ledger.size() < opening.size() or not ExactCompare.equals(ledger.slice(0, opening.size()), opening):
+		return _bad("ledger_opening_changed", "state.finance.ledger")
+	var last: Dictionary = SimDate.of(creation).value
+	var now: Dictionary = SimDate.of(s).value
+	var cash := 0
+	for i in ledger.size():
+		var path := "state.finance.ledger[%d]" % i
+		var entry := _check_ledger_entry(ledger[i], i + 1, path)
+		if not entry.is_ok:
+			return entry
+		var date: Dictionary = SimDate.of(ledger[i]).value
+		if SimDate.is_before(date, last) or SimDate.is_before(now, date):
+			return _bad("ledger_date_out_of_order", path)
+		last = date
+		if i >= opening.size() and not is_ledger_reference(ledger[i]["referenceId"], s, index):
+			return _bad("unknown_reference", path + ".referenceId")
+		var sum := Int64.add(cash, ledger[i]["amountCents"])
+		if not sum.is_ok:
+			return _bad("ledger_overflow", path)
+		cash = sum.value
+	if cash != finance["cashCents"]:
+		return _bad("cash_not_reconciled", "state.finance.cashCents")
+	return Result.success(null)
+
+
+static func _check_ledger_entry(entry: Variant, expected: int, path: String) -> Result:
+	if typeof(entry) != TYPE_DICTIONARY:
+		return _bad("wrong_type", path)
+	var shape := _exact_keys(entry, LEDGER_KEYS, path)
+	if not shape.is_ok:
+		return shape
+	if typeof(entry["entry"]) != TYPE_INT or entry["entry"] != expected:
+		return _bad("ledger_entry_not_sequential", path + ".entry")
+	if not is_ledger_kind(entry["kind"]):
+		return _bad("invalid_ledger_kind", path + ".kind")
+	if typeof(entry["amountCents"]) != TYPE_INT:
+		return _bad("wrong_type", path + ".amountCents")
+	if not SimDate.of(entry).is_ok:
+		return _bad("invalid_date", path)
+	return Result.success(null)
+
+
+static func is_ledger_kind(v: Variant) -> bool:
+	return typeof(v) == TYPE_STRING and (v as String).length() <= StableId.MAX_LENGTH and _kind_pattern.search(v) != null
+
+
+## Referência de lançamento novo: investidor do catálogo, a própria equipe ou
+## uma instalação cujo ID já foi alocado (pode ter sido vendida depois).
+static func is_ledger_reference(v: Variant, s: Dictionary, index: Dictionary) -> bool:
+	if typeof(v) != TYPE_STRING:
+		return false
+	if (index["investorIds"] as Array).has(v) or v == s["team"]["id"]:
+		return true
+	var number := entity_number(v, "facility_instance")
+	return number > 0 and number < s["nextEntitySequence"]
+
+
+## Número alocado em "<namespace>:<decimal canônico>"; 0 se não for esse formato.
+static func entity_number(id: Variant, id_namespace: String) -> int:
+	if typeof(id) != TYPE_STRING or not (id as String).begins_with(id_namespace + ":"):
+		return 0
+	var number := Int64.parse_canonical_string((id as String).trim_prefix(id_namespace + ":"))
+	return number.value if number.is_ok and number.value > 0 else 0
+
+
+## Instalações atuais: IDs e tipos únicos, já alocados, nível até o máximo do
+## catálogo e obrigatórias presentes. Opcional pode ter sido vendida.
+static func _check_current_facilities(s: Dictionary, creation: Dictionary, index: Dictionary) -> Result:
+	var opening := {}
+	for f: Dictionary in creation["facilities"]:
+		opening[f["id"]] = f
+	var ids := {}
+	var kinds := {}
+	for i in (s["facilities"] as Array).size():
+		var f: Dictionary = s["facilities"][i]
+		var path := "state.facilities[%d]" % i
+		var checked := _check_facility(f, opening, s, creation, index, path)
+		if not checked.is_ok:
+			return checked
+		if ids.has(f["id"]) or kinds.has(f["facilityId"]):
+			return _bad("duplicate_facility", path)
+		ids[f["id"]] = true
+		kinds[f["facilityId"]] = true
+	for id: String in index["mandatoryFacilityIds"]:
+		if not kinds.has(id):
+			return _bad("mandatory_facility_missing", "state.facilities")
+	return Result.success(null)
+
+
+static func _check_facility(f: Dictionary, opening: Dictionary, s: Dictionary, creation: Dictionary, index: Dictionary,
+		path: String) -> Result:
+	var known: Variant = (index["facilities"] as Dictionary).get(f["facilityId"])
+	if known == null:
+		return _bad("unknown_reference", path + ".facilityId")
+	if typeof(f["level"]) != TYPE_INT or f["level"] < 1 or f["level"] > known["maxLevel"]:
+		return _bad("facility_level_out_of_range", path + ".level")
+	if opening.has(f["id"]):
+		var original: Dictionary = (opening[f["id"]] as Dictionary).duplicate()
+		original["level"] = f["level"]  # só o nível de uma instalação da abertura pode mudar
+		return Result.success(null) if ExactCompare.equals(f, original) else _bad("opening_changed", path)
+	var number := entity_number(f["id"], "facility_instance")
+	if number < creation["nextEntitySequence"] or number >= s["nextEntitySequence"]:
+		return _bad("entity_id_not_allocated", path + ".id")
+	if typeof(f["costCents"]) != TYPE_INT or f["costCents"] < 0:
+		return _bad("invalid_cost", path + ".costCents")
+	var acquired := SimDate.validate({"season": f["acquiredSeason"], "month": f["acquiredMonth"], "day": f["acquiredDay"]})
+	if not acquired.is_ok or SimDate.is_before(acquired.value, SimDate.of(creation).value) \
+			or SimDate.is_before(SimDate.of(s).value, acquired.value):
+		return _bad("invalid_date", path)
+	return Result.success(null)
 
 
 static func _check_draft(draft: Variant, index: Dictionary, path: String) -> Result:
@@ -156,8 +395,8 @@ static func _check_scalars(s: Dictionary, index: Dictionary) -> Result:
 	return Result.success(null)
 
 
-## Data, categoria e reputação continuam os defaults do catálogo nas duas
-## fases desta entrega (não há avanço de tempo nem alteração por confirmação).
+## Na abertura (rascunho e instante da confirmação), data, categoria e
+## reputação são os defaults do catálogo.
 static func _check_defaults(s: Dictionary, defaults: Dictionary) -> Result:
 	for k in ["season", "month", "day", "categoryId", "reputation"]:
 		if s[k] != defaults[k]:
