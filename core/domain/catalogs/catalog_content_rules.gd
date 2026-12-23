@@ -12,10 +12,19 @@ extends RefCounted
 ##   preços nem demais valores: isso é verificado pelos testes golden.
 ##
 ## Política de versão: só versões registradas em RULES são publicadas. Uma
-## versão desconhecida (ex.: "1.0.1") é rejeitada com NOT_IMPLEMENTED, de modo
+## versão desconhecida (ex.: "2.0.1") é rejeitada com NOT_IMPLEMENTED, de modo
 ## que trocar o texto de catalogVersion no manifest não contorna as
 ## invariantes. Uma nova versão de conteúdo aprovada entra acrescentando suas
 ## invariantes aqui, na mesma revisão que altera os dados.
+## A 1.0.0 (DEV-004) saiu da lista com a 2.0.0 (DEV-012): o aplicativo lê um
+## conjunto só, e os saves antigos entram pela reassociação (CatalogRebind).
+##
+## Listas de versão, separadas de propósito (DEV-012 §7.2):
+## - `compatibleFrom`: versões do ESTADO CORRENTE que são reassociadas a esta;
+## - `recognizedOrigins`: versões aceitas na PROVA DA CRIAÇÃO, que guarda para
+##   sempre a versão em que a carreira nasceu.
+## Congelado enquanto houver origem anterior na lista (D2): preços do nível 1,
+## termos dos investidores, IDs e padrões de abertura.
 ## Erros: Result {"reason", "catalogId", "recordId", "field"}.
 
 const Result := preload("res://core/contracts/result.gd")
@@ -24,7 +33,9 @@ const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
 const S := CatalogSchema
 
 const RULES: Dictionary = {
-	"1.0.0": {
+	"2.0.0": {
+		"compatibleFrom": ["1.0.0"],
+		"recognizedOrigins": ["1.0.0", "2.0.0"],
 		"counts": {
 			"catalog:categories": 3,
 			"catalog:countries": 32,
@@ -35,6 +46,25 @@ const RULES: Dictionary = {
 			"catalog:identity_symbols": 8,
 			"catalog:livery_templates": 4,
 			"catalog:career_defaults": 1,
+			"catalog:sponsor_slots": 7,
+			"catalog:commercial_references": 3,
+			"catalog:race_economy": 3,
+			"catalog:investor_settlement": 1,
+			"catalog:reputation": 15,  # regra, 5 faixas, 9 eventos
+			"catalog:investor_profile_eligibility": 2,
+			"catalog:inflation": 1,
+			"catalog:credit": 1,
+			"catalog:cost_cap_scope": 8,  # política, 7 classes
+			"catalog:facility_policy": 1,
+			"catalog:facility_capacities": 11,  # política de pessoas, 10 níveis
+			"catalog:staff_functions": 13,  # 6 departamentos, 7 funções
+			"catalog:staff_salary_references": 7,
+			"catalog:driver_attributes": 16,
+			"catalog:driver_salary_bands": 7,  # 5 faixas, 2 políticas
+			"catalog:driver_development": 6,  # política, 5 faixas de idade
+			"catalog:contract_rules": 1,
+			"catalog:academy": 1,
+			"catalog:promotion_rules": 1,
 		},
 		"mandatory_core": ["facility:headquarters", "facility:factory", "facility:garage", "facility:warehouse"],
 		"max_level_overrides": {"facility:warehouse": 5},
@@ -51,6 +81,16 @@ static func supported_versions() -> Array[String]:
 	for v: String in RULES.keys():
 		out.append(v)
 	return out
+
+
+## Versões do estado corrente aceitas para reassociação a `catalog_version`.
+static func compatible_from(catalog_version: String) -> Array:
+	return (RULES.get(catalog_version, {}).get("compatibleFrom", []) as Array).duplicate()
+
+
+## Versões de origem aceitas na prova da criação sob `catalog_version`.
+static func recognized_origins(catalog_version: String) -> Array:
+	return (RULES.get(catalog_version, {}).get("recognizedOrigins", []) as Array).duplicate()
 
 
 static func validate(catalog_version: Variant, payloads: Dictionary) -> Result:

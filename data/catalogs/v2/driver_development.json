@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:driver_development",
+    "items": [
+      {
+        "id": "driver_development_policy:standard",
+        "potentialUncertaintyPoints": 5,
+        "declineStartAge": 33,
+        "declineMinPoints": 1,
+        "declineMaxPoints": 3,
+        "retirementLikelyFromAge": {
+          "value": 35,
+          "status": "dormant",
+          "blockedBy": [
+            "V2-B12"
+          ]
+        },
+        "minimumAgeMainCategories": 18,
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "017.06",
+          "029D.11",
+          "029D.12",
+          "029D.13",
+          "029D.14",
+          "029D.22",
+          "GP-01"
+        ]
+      },
+      {
+        "id": "driver_growth_limit:from_16",
+        "order": 1,
+        "minAge": 16,
+        "maxAge": 20,
+        "maxAnnualGainPoints": 6,
+        "sources": [
+          "029D.09"
+        ]
+      },
+      {
+        "id": "driver_growth_limit:from_21",
+        "order": 2,
+        "minAge": 21,
+        "maxAge": 25,
+        "maxAnnualGainPoints": 4,
+        "sources": [
+          "029D.09"
+        ]
+      },
+      {
+        "id": "driver_growth_limit:from_26",
+        "order": 3,
+        "minAge": 26,
+        "maxAge": 30,
+        "maxAnnualGainPoints": 3,
+        "sources": [
+          "029D.09"
+        ]
+      },
+      {
+        "id": "driver_growth_limit:from_31",
+        "order": 4,
+        "minAge": 31,
+        "maxAge": 35,
+        "maxAnnualGainPoints": 2,
+        "sources": [
+          "029D.09"
+        ]
+      },
+      {
+        "id": "driver_growth_limit:from_36",
+        "order": 5,
+        "minAge": 36,
+        "maxAnnualGainPoints": 1,
+        "sources": [
+          "029D.09"
+        ]
+      }
+    ]
+  }
+}

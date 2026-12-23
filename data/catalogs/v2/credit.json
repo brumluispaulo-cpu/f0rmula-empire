@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:credit",
+    "items": [
+      {
+        "id": "credit:standard",
+        "monthlyInterestBp": 100,
+        "termsMonths": [
+          12,
+          24,
+          36
+        ],
+        "installmentFormulaId": "fixed_installment_v1",
+        "debtLimitBp": 3000,
+        "debtLimitBase": "guaranteed_contract_revenue_season",
+        "debtMeasure": "aggregate_outstanding_principal",
+        "multipleLoans": true,
+        "earlyRepaymentReducesFutureInterest": true,
+        "collateral": "none",
+        "insolvencyRecoveryDays": 90,
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "015.17",
+          "029A.20",
+          "029A.21",
+          "029A.23",
+          "029A.24",
+          "029A.30",
+          "031A.05",
+          "031A.06",
+          "031A.07"
+        ]
+      }
+    ]
+  }
+}

@@ -1,20 +1,20 @@
 extends RefCounted
-## Manifest dos catálogos (data/catalogs/v1/manifest.json) e allowlist de
+## Manifest dos catálogos (data/catalogs/v2/manifest.json) e allowlist de
 ## arquivos (DEV-004 §2). Os arquivos lidos são exclusivamente os desta tabela:
 ## nenhum caminho é derivado de ID recebido de fora, e o manifest precisa
 ## coincidir exatamente com ela.
 ##
 ## Formato lógico do payload do manifest (envelope schemaVersion 1):
-##   {"catalogVersion": "1.0.0", "entries": [{"catalogId", "file", "schemaVersion"}]}
+##   {"catalogVersion": "2.0.0", "entries": [{"catalogId", "file", "schemaVersion"}]}
 ## O manifest não se registra a si mesmo.
 
 const Result := preload("res://core/contracts/result.gd")
 const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
 
 const MANIFEST_FILE := "manifest.json"
-const RELATIVE_ROOT := "data/catalogs/v1"
+const RELATIVE_ROOT := "data/catalogs/v2"
 
-## Allowlist fixa: catalogId -> nome do arquivo em data/catalogs/v1/.
+## Allowlist fixa: catalogId -> nome do arquivo em data/catalogs/v2/.
 const CATALOG_FILES: Dictionary = {
 	"catalog:categories": "categories.json",
 	"catalog:countries": "countries.json",
@@ -25,6 +25,25 @@ const CATALOG_FILES: Dictionary = {
 	"catalog:identity_symbols": "identity_symbols.json",
 	"catalog:livery_templates": "livery_templates.json",
 	"catalog:career_defaults": "career_defaults.json",
+	"catalog:sponsor_slots": "sponsor_slots.json",
+	"catalog:commercial_references": "commercial_references.json",
+	"catalog:race_economy": "race_economy.json",
+	"catalog:investor_settlement": "investor_settlement.json",
+	"catalog:reputation": "reputation.json",
+	"catalog:investor_profile_eligibility": "investor_profile_eligibility.json",
+	"catalog:inflation": "inflation.json",
+	"catalog:credit": "credit.json",
+	"catalog:cost_cap_scope": "cost_cap_scope.json",
+	"catalog:facility_policy": "facility_policy.json",
+	"catalog:facility_capacities": "facility_capacities.json",
+	"catalog:staff_functions": "staff_functions.json",
+	"catalog:staff_salary_references": "staff_salary_references.json",
+	"catalog:driver_attributes": "driver_attributes.json",
+	"catalog:driver_salary_bands": "driver_salary_bands.json",
+	"catalog:driver_development": "driver_development.json",
+	"catalog:contract_rules": "contract_rules.json",
+	"catalog:academy": "academy.json",
+	"catalog:promotion_rules": "promotion_rules.json",
 }
 
 const MAX_SCHEMA_VERSION := 1000000
@@ -37,7 +56,7 @@ static func relative_path(file_name: String) -> String:
 	return RELATIVE_ROOT.path_join(file_name)
 
 
-## Todos os nomes de arquivo que podem ser lidos (manifest + nove catálogos).
+## Todos os nomes de arquivo que podem ser lidos (manifest + catálogos).
 static func allowed_files() -> Array[String]:
 	var out: Array[String] = [MANIFEST_FILE]
 	for id in CatalogSchema.CATALOG_IDS:

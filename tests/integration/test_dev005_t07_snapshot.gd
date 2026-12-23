@@ -24,7 +24,7 @@ func test_snapshot_shape_and_contents(t) -> void:
 	t.eq([snap["payload"]["creation"], snap["payload"]["modules"]], [null, {}], "rascunho sem prova; produção sem módulos")
 	t.eq(snap["payload"]["confirmedSequence"], 1, "sequência confirmada")
 	t.eq(snap["payload"]["rng"], {"schemaVersion": 1, "algorithm": "pm48271-v1", "state": 4321}, "RNG")
-	t.eq(snap["payload"]["state"]["catalogVersion"], "1.0.0", "versão do catálogo dentro do estado")
+	t.eq(snap["payload"]["state"]["catalogVersion"], "2.0.0", "versão do catálogo dentro do estado")
 	t.eq(snap["payload"]["state"], F.state(s), "estado igual ao confirmado")
 	for absent in ["slot", "savedAt", "file", "hash", "ui"]:
 		t.is_false(snap.has(absent) or snap["payload"].has(absent), "sem %s" % absent)

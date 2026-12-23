@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:promotion_rules",
+    "items": [
+      {
+        "id": "promotion_rules:standard",
+        "accessPointsByConstructorsPosition": [
+          25,
+          15,
+          5
+        ],
+        "accessPointsOtherPositions": 0,
+        "accessPointsThreshold": 50,
+        "promotionsPerTransition": 1,
+        "reserves": [
+          {
+            "categoryId": "category:f2000",
+            "reserveCents": "500000000"
+          },
+          {
+            "categoryId": "category:f1000",
+            "reserveCents": "1500000000"
+          }
+        ],
+        "reserveIndexedByInflation": true,
+        "engineerAttributeFactorBp": 8000,
+        "requiresConstructorsTop": 3,
+        "status": "dormant",
+        "blockedBy": [
+          "Q02",
+          "0.4.0"
+        ],
+        "sources": [
+          "029D.27",
+          "029D.28",
+          "029D.29",
+          "029D.33",
+          "031A.13",
+          "DESIGN-001"
+        ]
+      }
+    ]
+  }
+}

@@ -2,7 +2,7 @@ extends "res://core/contracts/ports/catalog_reader_port.gd"
 ## Leitor de catálogos de produção (DEV-004): implementa CatalogReaderPort.
 ## Adaptador de IO somente leitura; não implementa saves (DEV-008).
 ##
-## Uso: open_default() -> Result. Carrega o manifest e os nove catálogos da
+## Uso: open_default() -> Result. Carrega o manifest e os catálogos da
 ## allowlist, valida tudo (JSON estrito, envelope, esquema, referências e
 ## invariantes da versão de conteúdo) e só
 ## então devolve um leitor. Qualquer falha reprova o conjunto inteiro: nunca há
@@ -37,7 +37,7 @@ var _envelopes: Dictionary = {}   # catalogId -> envelope lógico (privado)
 var _records: Dictionary = {}     # catalogId -> {recordId -> registro} (índice interno)
 
 
-## Leitor sobre os arquivos empacotados em res://data/catalogs/v1/.
+## Leitor sobre os arquivos empacotados em res://data/catalogs/v2/.
 static func open_default() -> Result:
 	return open_with_source(ResCatalogSource.new())
 
@@ -63,7 +63,7 @@ static func open_with_source(source: Object) -> Result:
 	return _publish(payloads.value, files.value["catalogVersion"])
 
 
-## Fase 1: manifest e bytes dos nove arquivos, com tamanhos e total verificados
+## Fase 1: manifest e bytes dos arquivos da allowlist, com tamanhos e total verificados
 ## antes de qualquer decodificação de catálogo.
 static func _read_all(source: Object) -> Result:
 	var budget := [MAX_TOTAL_BYTES]
@@ -92,7 +92,7 @@ static func _decode_all(entries: Dictionary, raw: Dictionary) -> Result:
 	for catalog_id in CatalogSchema.CATALOG_IDS:
 		var entry: Dictionary = entries[catalog_id]
 		var file_name: String = entry["file"]
-		var doc := _decode_document(raw[catalog_id], file_name, catalog_id, CatalogSchema.SUPPORTED_VERSIONS)
+		var doc := _decode_document(raw[catalog_id], file_name, catalog_id, CatalogSchema.supported_versions(catalog_id))
 		if not doc.is_ok:
 			return doc
 		var envelope: Dictionary = doc.value
@@ -109,7 +109,7 @@ static func _decode_all(entries: Dictionary, raw: Dictionary) -> Result:
 static func _publish(payloads: Dictionary, catalog_version: String) -> Result:
 	var reader := new()
 	for catalog_id in CatalogSchema.CATALOG_IDS:
-		var made := SchemaEnvelope.make(CatalogSchema.SCHEMA_VERSION, payloads[catalog_id])
+		var made := SchemaEnvelope.make(CatalogSchema.schema_version(catalog_id), payloads[catalog_id])
 		if not made.is_ok:
 			return _fail(Result.INVALID_STATE, "not_plain_data", catalog_id, "payload", CatalogManifest.CATALOG_FILES[catalog_id])
 		reader._envelopes[catalog_id] = made.value

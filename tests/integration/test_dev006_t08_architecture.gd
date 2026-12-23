@@ -59,10 +59,10 @@ func test_preview_outside_runtime_and_data_untouched(t) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load("res://export_presets.cfg")
 	for section in ["preset.0", "preset.1"]:
-		t.eq(cfg.get_value(section, "exclude_filter"), "docs/*, tests/*, tools/*, .github/*", "%s exclui tests/ e tools/ do APK" % section)
+		t.eq(cfg.get_value(section, "exclude_filter"), "docs/*, tests/*, tools/*, .github/*, data/catalogs/v1/*", "%s exclui tests/ e tools/ do APK" % section)
 	t.is_false(DirAccess.dir_exists_absolute("res://ui/screens/team_creation/preview"), "nenhuma prévia dentro do runtime")
 	var reader = preload("res://persistence/catalogs/catalog_file_reader.gd").open_default().value
 	var total := 0
 	for id: String in reader.catalog_ids():
 		total += reader.read_catalog(id).value["payload"]["items"].size()
-	t.eq(total, 92, "92 registros oficiais")
+	t.eq(total, 197, "197 registros oficiais (DEV-012)")

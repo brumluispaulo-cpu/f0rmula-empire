@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:categories",
+    "items": [
+      {
+        "id": "category:f3000",
+        "order": 1,
+        "namePtBr": "Empire Bronze",
+        "nameEn": "Empire Bronze",
+        "tier": 1,
+        "gridSize": 16,
+        "titularSlotsPerTeam": 2,
+        "reserveSlotsPerTeam": 2,
+        "carsPerTeam": 2,
+        "racesPerSeason": 24,
+        "minimumCoreFacilityLevel": 1,
+        "annualCostCapCents": "2500000000",
+        "entryCategory": true
+      },
+      {
+        "id": "category:f2000",
+        "order": 2,
+        "namePtBr": "Empire Silver",
+        "nameEn": "Empire Silver",
+        "tier": 2,
+        "gridSize": 14,
+        "titularSlotsPerTeam": 2,
+        "reserveSlotsPerTeam": 2,
+        "carsPerTeam": 2,
+        "racesPerSeason": 24,
+        "minimumCoreFacilityLevel": 3,
+        "annualCostCapCents": "7500000000",
+        "entryCategory": false
+      },
+      {
+        "id": "category:f1000",
+        "order": 3,
+        "namePtBr": "Empire Gold",
+        "nameEn": "Empire Gold",
+        "tier": 3,
+        "gridSize": 12,
+        "titularSlotsPerTeam": 2,
+        "reserveSlotsPerTeam": 2,
+        "carsPerTeam": 2,
+        "racesPerSeason": 24,
+        "minimumCoreFacilityLevel": 5,
+        "annualCostCapCents": "20000000000",
+        "entryCategory": false
+      }
+    ]
+  }
+}

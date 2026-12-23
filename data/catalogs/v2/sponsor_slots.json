@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:sponsor_slots",
+    "items": [
+      {
+        "id": "sponsor_slot:main",
+        "order": 1,
+        "namePtBr": "Principal",
+        "nameEn": "Main sponsor",
+        "kind": "principal",
+        "sources": [
+          "029A.08"
+        ]
+      },
+      {
+        "id": "sponsor_slot:front_wing",
+        "order": 2,
+        "namePtBr": "Asa dianteira",
+        "nameEn": "Front wing",
+        "kind": "secondary",
+        "sources": [
+          "029A.08"
+        ]
+      },
+      {
+        "id": "sponsor_slot:rear_wing",
+        "order": 3,
+        "namePtBr": "Asa traseira",
+        "nameEn": "Rear wing",
+        "kind": "secondary",
+        "sources": [
+          "029A.08"
+        ]
+      },
+      {
+        "id": "sponsor_slot:sidepods",
+        "order": 4,
+        "namePtBr": "Sidepods",
+        "nameEn": "Sidepods",
+        "kind": "secondary",
+        "sources": [
+          "029A.08"
+        ]
+      },
+      {
+        "id": "sponsor_slot:engine_cover",
+        "order": 5,
+        "namePtBr": "Cobertura do motor",
+        "nameEn": "Engine cover",
+        "kind": "secondary",
+        "sources": [
+          "029A.08"
+        ]
+      },
+      {
+        "id": "sponsor_slot:uniforms",
+        "order": 6,
+        "namePtBr": "Uniformes",
+        "nameEn": "Uniforms",
+        "kind": "secondary",
+        "sources": [
+          "029A.08"
+        ]
+      },
+      {
+        "id": "sponsor_slot:helmets",
+        "order": 7,
+        "namePtBr": "Capacetes",
+        "nameEn": "Helmets",
+        "kind": "secondary",
+        "sources": [
+          "029A.08"
+        ]
+      }
+    ]
+  }
+}

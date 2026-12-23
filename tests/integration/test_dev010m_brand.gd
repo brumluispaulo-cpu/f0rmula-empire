@@ -15,12 +15,21 @@ const En := preload("res://localization/en.gd")
 const Prefs := preload("res://core/contracts/preferences.gd")
 
 const BRAND := "Motorsport Empire"
-## Nomes anteriores que não podem aparecer em texto visível do produto.
-const OLD_NAMES := ["Fórmula 1000", "Formula 1000", "Formula Empire", "Fórmula Empire", "nome de trabalho", "working title"]
+## Nomes anteriores que não podem aparecer em texto visível do produto: o nome
+## de trabalho e os rótulos de categoria da v1 (NOME-001, DEV-012 T14).
+const OLD_NAMES := ["Fórmula 1000", "Formula 1000", "Fórmula 2000", "Formula 2000", "Fórmula 3000", "Formula 3000",
+		"Fórmula Horizonte", "Horizon Formula", "Fórmula Vetor", "Vector Formula", "Fórmula Vértice", "Vertex Formula",
+		"nome de trabalho", "working title"]
+## A modalidade é permitida só na grafia do idioma: aqui, a grafia errada.
+const WRONG_MODALITY := {"pt_BR": "Formula Empire", "en": "Fórmula Empire"}
 const SUBTITLE := {
-	"pt_BR": "Motorsport Empire — nova carreira na Fórmula 3000",
-	"en": "Motorsport Empire — new career in Formula 3000",
+	"pt_BR": "Motorsport Empire — nova carreira na Empire Bronze",
+	"en": "Motorsport Empire — new career in Empire Bronze",
 }
+
+
+static func _forbidden(lang: String) -> Array:
+	return OLD_NAMES + [WRONG_MODALITY[lang]]
 
 
 func test_presets_and_project_identity(t) -> void:
@@ -51,7 +60,7 @@ func test_brand_keys_in_both_languages(t) -> void:
 		var stale: Array = []
 		for section in [table.APP, table.CREATION]:
 			for k: String in section:
-				for old: String in OLD_NAMES:
+				for old: String in _forbidden(lang):
 					if (section[k] as String).contains(old):
 						stale.append("%s (%s)" % [k, old])
 		t.eq(stale, [], "%s: nenhum texto com nome anterior" % lang)
@@ -80,11 +89,11 @@ static func _brand_count(texts: Array) -> int:
 	return n
 
 
-func _check_brand(t, texts: Array, where: String) -> void:
+func _check_brand(t, texts: Array, where: String, lang: String) -> void:
 	t.eq(_brand_count(texts), 1, "%s: marca exatamente uma vez" % where)
 	var stale: Array = []
 	for s: String in texts:
-		for old: String in OLD_NAMES:
+		for old: String in _forbidden(lang):
 			if s.contains(old):
 				stale.append(s)
 	t.eq(stale, [], "%s: sem nome anterior" % where)
@@ -95,11 +104,11 @@ func _menu_and_credits(t, h, fx, lang: String) -> void:
 	if app.current_route_id() != "main_menu":
 		app.navigate(app.Router.Route.MAIN_MENU)
 		await h.settle(3)
-	_check_brand(t, _labels(app.screen), "menu %s" % lang)
+	_check_brand(t, _labels(app.screen), "menu %s" % lang, lang)
 	t.eq(app.screen.buttons["new"].text, "New career" if lang == "en" else "Nova carreira", "menu no idioma %s" % lang)
 	await fx.menu_press(h, "credits")
 	t.eq(app.current_route_id(), "credits", "créditos abertos (%s)" % lang)
-	_check_brand(t, _labels(app.screen), "créditos %s" % lang)
+	_check_brand(t, _labels(app.screen), "créditos %s" % lang, lang)
 	app.screen.back_button.activated.emit()
 	await h.settle(3)
 
@@ -111,7 +120,7 @@ func _creation_subtitle(t, h, app, lang: String) -> void:
 	t.eq(app.current_route_id(), "team_creation", "criação aberta (%s)" % lang)
 	var texts := _labels(app.screen)
 	t.is_true(texts.has(SUBTITLE[lang]), "criação %s: subtítulo com a marca" % lang)
-	var stale := texts.filter(func(s: String) -> bool: return OLD_NAMES.any(func(o: String) -> bool: return s.contains(o)))
+	var stale := texts.filter(func(s: String) -> bool: return _forbidden(lang).any(func(o: String) -> bool: return s.contains(o)))
 	t.eq(stale, [], "criação %s: sem nome anterior" % lang)
 
 

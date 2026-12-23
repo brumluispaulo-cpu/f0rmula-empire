@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:investor_settlement",
+    "items": [
+      {
+        "id": "investor_settlement:standard",
+        "bonusPerPositionAboveBp": 500,
+        "bonusMaxBp": 2500,
+        "penaltyByPositionsBelowBp": [
+          500,
+          1000,
+          2000,
+          3000,
+          4000,
+          5000
+        ],
+        "baseValue": "annual_contract_value",
+        "settlementTiming": "season_end",
+        "status": "dormant",
+        "blockedBy": [
+          "GP-06",
+          "Q02"
+        ],
+        "sources": [
+          "029A.05",
+          "029A.06",
+          "029A.07",
+          "CONS-C01"
+        ]
+      }
+    ]
+  }
+}

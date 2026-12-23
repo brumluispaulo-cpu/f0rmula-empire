@@ -582,6 +582,38 @@ check "não-zip relatado" has "$TMP/o" "FALHA    zip"
 run "$TMP/o" "$V" "$TMP/falso.apk" --expect-sha256
 check "--expect-sha256 sem valor: saída 2" eq "$RC" 2
 
+# DEV-012 T13 — conteúdo de data/catalogs/ no pacote, com a função usada pelo
+# verificador e assets simulados (sem APK nem SDK).
+catalogs() {  # dir-assets -> $TMP/o
+	# shellcheck disable=SC2016  # expandido pelo bash filho
+	bash -c 'source "$1/android_common.sh"; f1000_catalog_problems "$2"' _ "$TOOLS" "$1" >"$TMP/o" 2>&1
+}
+fresh_assets() { mkdir -p "$1/data/catalogs" && cp -r "$REPO/data/catalogs/v2" "$1/data/catalogs/"; }
+begin "verify: conjunto v2 do pacote confrontado com a lista aprovada (DEV-012 T13)"
+A="$TMP/cat"
+fresh_assets "$A/ok"; catalogs "$A/ok"
+check "conjunto v2 correto: nenhum problema" test ! -s "$TMP/o"
+fresh_assets "$A/falta"; rm "$A/falta/data/catalogs/v2/credit.json"; catalogs "$A/falta"
+check "arquivo ausente recusado" eq "$(cat "$TMP/o")" "catálogo credit.json: ausente no APK ou diferente do repositório"
+fresh_assets "$A/valor"; sed -i 's/"2500000000"/"2500000001"/' "$A/valor/data/catalogs/v2/categories.json"; catalogs "$A/valor"
+check "valor alterado recusado" eq "$(cat "$TMP/o")" "catálogo categories.json: ausente no APK ou diferente do repositório"
+fresh_assets "$A/versao"; sed -i 's/"2.0.0"/"2.0.1"/' "$A/versao/data/catalogs/v2/manifest.json"; catalogs "$A/versao"
+check "versão alterada recusada" has "$TMP/o" "catálogo manifest.json"
+fresh_assets "$A/extra"; echo '{}' >"$A/extra/data/catalogs/v2/extra.json"; catalogs "$A/extra"
+check "arquivo extra recusado" eq "$(cat "$TMP/o")" "catálogos: arquivo não aprovado no APK: data/catalogs/v2/extra.json"
+fresh_assets "$A/v1"; cp -r "$REPO/data/catalogs/v1" "$A/v1/data/catalogs/"; catalogs "$A/v1"
+check "pacote misto: os dez arquivos da v1 recusados" eq "$(grep -c 'não aprovado no APK: data/catalogs/v1/' "$TMP/o")" 10
+mkdir -p "$A/so1/data/catalogs"; cp -r "$REPO/data/catalogs/v1" "$A/so1/data/catalogs/"; catalogs "$A/so1"
+check "pacote só com a v1: todo o conjunto v2 ausente" eq "$(grep -c 'ausente no APK' "$TMP/o")" 29
+mkdir -p "$A/vazio"; catalogs "$A/vazio"
+check "pacote sem catálogos recusado" eq "$(grep -c 'ausente no APK' "$TMP/o")" 29
+# shellcheck disable=SC2016  # expandido pelo bash filho
+check "total e versão iguais aos do verificador do PCK" eq \
+	"$(grep -oE 'EXPECTED_(VERSION|RECORDS) := .*' "$REPO/tools/pck_catalog_check.gd" | sed 's/.*:= //; s/"//g' | paste -sd, -)" \
+	"$(bash -c 'source "$1/android_common.sh"; echo "$F1000_CATALOG_VERSION,$F1000_EXPECTED_RECORDS"' _ "$TOOLS")"
+# shellcheck disable=SC2016  # texto literal procurado
+check "verificador usa a função testada" has "$V" 'f1000_catalog_problems "$WORK/x/assets"'
+
 begin "setup: licenças não aceitas não instalam nada no SDK"
 rm -rf "$TMP/sdk2"; mkdir -p "$TMP/sdk2/cmdline-tools"
 cp -r "$FAKE/sdk/cmdline-tools/latest" "$TMP/sdk2/cmdline-tools/"
@@ -924,7 +956,7 @@ EOF2
 		begin "integração: APK real conforme"
 		ireal "$TMP/o" "$V" "$F1000_TEST_APK" --expect-sha256 "$(sha256sum "$F1000_TEST_APK" | cut -d' ' -f1)"
 		check "saída 0" eq "$RC" 0
-		check "92 registros" has "$TMP/o" "92 registros"
+		check "197 registros" has "$TMP/o" "catalogVersion 2.0.0, 197 registros"
 		check "páginas 16 KB" has "$TMP/o" "OK       páginas 16 KB"
 		check "alinhamento zip" has "$TMP/o" "OK       alinhamento zip"
 		check "sem permissões" has "$TMP/o" "OK       permissões: nenhuma uses-permission"
@@ -943,15 +975,24 @@ EOF2
 		check "binário adulterado não executado" test ! -e "$TMP/EXEC-VERIFY"
 
 		begin "integração: APK com catálogo adulterado"
-		mkdir -p "$TMP/mut/assets/data/catalogs/v1"
+		mkdir -p "$TMP/mut/assets/data/catalogs/v2"
 		cp "$F1000_TEST_APK" "$TMP/mut.apk"
 		sed 's/"annualCostCapCents": "2500000000"/"annualCostCapCents": "2500000001"/' \
-			"$REPO/data/catalogs/v1/categories.json" >"$TMP/mut/assets/data/catalogs/v1/categories.json"
-		(cd "$TMP/mut" && zip -q "$TMP/mut.apk" assets/data/catalogs/v1/categories.json)
+			"$REPO/data/catalogs/v2/categories.json" >"$TMP/mut/assets/data/catalogs/v2/categories.json"
+		(cd "$TMP/mut" && zip -q "$TMP/mut.apk" assets/data/catalogs/v2/categories.json)
 		ireal "$TMP/o" "$V" "$TMP/mut.apk"
 		check "saída 1" eq "$RC" 1
 		check "catálogo diferente" has "$TMP/o" "FALHA    catálogo categories.json"
 		check "assinatura quebrada" has "$TMP/o" "FALHA    assinatura"
+
+		begin "integração: APK com catálogo da v1 indevido (DEV-012 T13)"
+		mkdir -p "$TMP/v1/assets/data/catalogs/v1"
+		cp "$F1000_TEST_APK" "$TMP/v1.apk"
+		cp "$REPO/data/catalogs/v1/categories.json" "$TMP/v1/assets/data/catalogs/v1/"
+		(cd "$TMP/v1" && zip -q "$TMP/v1.apk" assets/data/catalogs/v1/categories.json)
+		ireal "$TMP/o" "$V" "$TMP/v1.apk"
+		check "saída 1" eq "$RC" 1
+		check "arquivo da v1 recusado" has "$TMP/o" "arquivo não aprovado no APK: data/catalogs/v1/categories.json"
 
 		begin "integração: APK com ABI extra (x86_64)"
 		mkdir -p "$TMP/abi/lib/x86_64"

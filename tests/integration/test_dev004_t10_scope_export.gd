@@ -10,6 +10,8 @@ const Checker := preload("res://tools/dependency_checker.gd")
 const DOMAIN_FILES: Array[String] = [
 	"res://core/domain/catalogs/catalog_schema.gd",
 	"res://core/domain/catalogs/catalog_set_validator.gd",
+	"res://core/domain/catalogs/catalog_content_rules.gd",
+	"res://core/domain/catalogs/catalog_rebind.gd",
 ]
 const ADAPTER_FILES: Array[String] = [
 	"res://persistence/catalogs/catalog_file_reader.gd",
@@ -62,22 +64,22 @@ func test_runtime_does_not_use_tests_or_ui_composition(t) -> void:
 
 func test_export_configuration_includes_catalogs(t) -> void:
 	t.is_false(FileAccess.file_exists("res://data/.gdignore"), "data/ sem .gdignore")
-	t.is_false(FileAccess.file_exists("res://data/catalogs/.gdignore") or FileAccess.file_exists("res://data/catalogs/v1/.gdignore"), "catálogos sem .gdignore")
+	t.is_false(FileAccess.file_exists("res://data/catalogs/.gdignore") or FileAccess.file_exists("res://data/catalogs/v2/.gdignore"), "catálogos sem .gdignore")
 	t.is_true(ResourceLoader.get_recognized_extensions_for_type("JSON").has("json"), "json é recurso reconhecido (entra em all_resources)")
 	var cfg := ConfigFile.new()
 	t.eq(cfg.load("res://export_presets.cfg"), OK, "presets carregam")
 	for section in ["preset.0", "preset.1"]:
 		t.eq(cfg.get_value(section, "export_filter"), "all_resources", "%s exporta todos os recursos" % section)
 		t.eq(cfg.get_value(section, "include_filter"), "", "%s sem filtro de inclusão adicional (não foi necessário)" % section)
-		t.eq(cfg.get_value(section, "exclude_filter"), "docs/*, tests/*, tools/*, .github/*", "%s: filtros de exclusão preservados" % section)
+		t.eq(cfg.get_value(section, "exclude_filter"), "docs/*, tests/*, tools/*, .github/*, data/catalogs/v1/*", "%s: filtros preservados, mais a v1 histórica (DEV-012 A7)" % section)
 		var excludes := (cfg.get_value(section, "exclude_filter") as String).split(",")
 		for e in excludes:
-			t.is_false(e.strip_edges().begins_with("data"), "%s não exclui data/" % section)
+			t.is_false(e.strip_edges().begins_with("data") and e.strip_edges() != "data/catalogs/v1/*", "%s não exclui o conjunto v2" % section)
 	t.eq(cfg.get_value("preset.0.options", "gradle_build/min_sdk"), "33", "API 33 (D04-R, decisão de 20/12/2026)")
 
 
 func test_scope_boundaries(t) -> void:
-	t.is_false(DirAccess.dir_exists_absolute("res://data/catalogs/v2"), "nenhuma versão de esquema extra")
+	t.eq(Array(DirAccess.get_directories_at("res://data/catalogs")), ["v1", "v2"], "só a v1 histórica e a v2 vigente")
 	var tool_runner := FileAccess.get_file_as_string("res://tools/run_tests.sh")
 	t.is_true(tool_runner.contains("validate_catalogs.gd") and tool_runner.contains("verify_catalog_pck.sh"), "runner executa validação real e verificação do PCK")
 	var reader := FileAccess.get_file_as_string("res://persistence/catalogs/catalog_file_reader.gd")

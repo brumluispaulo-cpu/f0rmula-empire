@@ -30,7 +30,9 @@ func test_real_legacy_files(t) -> void:
 		var state: Dictionary = old["payload"]["state"]
 		if name == "V1_DRAFT":
 			state["draft"]["researchCenterIds"] = []
-		t.is_true(ExactCompare.equals(v3["payload"]["state"], state), "%s: estado-base idêntico" % name)
+		var rebound := state.duplicate(true)
+		rebound["catalogVersion"] = "2.0.0"  # DEV-012: único campo do estado que muda
+		t.is_true(ExactCompare.equals(v3["payload"]["state"], rebound), "%s: estado-base idêntico" % name)
 		t.is_true(ExactCompare.equals([v3["payload"]["rng"], v3["payload"]["confirmedSequence"]],
 				[old["payload"]["rng"], old["payload"]["confirmedSequence"]]), "%s: RNG e sequência idênticos" % name)
 		t.is_true(ExactCompare.equals(v3["payload"]["creation"], state if state["team"] != null else null), "%s: prova" % name)
@@ -47,6 +49,9 @@ func test_real_legacy_files(t) -> void:
 		lab.close()
 
 
+## Sob a DEV-012 o save 1.0.0 passa pela reassociação: a divergência é
+## preservada como incompatível (§7.2, passo 4). Já convertido para a 2.0.0, o
+## mesmo defeito continua sendo corrupção, recuperável pela outra cópia.
 func test_tampered_legacy(t) -> void:
 	var cases := [
 		["V2_TEAM", func(s: Dictionary) -> void: s["finance"]["cashCents"] += 1],
@@ -61,10 +66,21 @@ func test_tampered_legacy(t) -> void:
 		var bad := Saves.envelope(cases[i][0])
 		cases[i][1].call(bad["payload"]["state"])
 		for reg: Variant in [null, M.full_registry()]:
-			t.eq(M.restore(bad, reg).code, Result.INVALID_STATE, "adulteração %d em %s, módulos: %s" % [i, cases[i][0], reg != null])
+			var r := M.restore(bad, reg)
+			t.eq([r.code, r.context.get("reason")], [Result.NOT_IMPLEMENTED, "catalog_rebind_mismatch"],
+					"adulteração %d em %s, módulos: %s" % [i, cases[i][0], reg != null])
 		var lab = Lab.open()
 		var got: Dictionary = lab.probe(Saves.envelope(cases[i][0]), bad)
-		t.eq([got["state"], got["older"]], ["recoverable", true], "adulteração %d: recuperável pela outra cópia" % i)
+		t.eq([got["state"], got["older"], got["write"], got["files_same"]], ["incompatible", true, "slot_incompatible", true],
+				"adulteração %d: incompatível, bytes preservados" % i)
+		lab.close()
+		var current: Dictionary = M.restore(Saves.envelope(cases[i][0])).value.capture_snapshot().value
+		var bad_current := current.duplicate(true)
+		cases[i][1].call(bad_current["payload"]["state"])
+		t.eq(M.restore(bad_current).code, Result.INVALID_STATE, "adulteração %d na 2.0.0" % i)
+		lab = Lab.open()
+		got = lab.probe(current, bad_current)
+		t.eq([got["state"], got["older"]], ["recoverable", true], "adulteração %d na 2.0.0: recuperável pela outra cópia" % i)
 		lab.close()
 
 

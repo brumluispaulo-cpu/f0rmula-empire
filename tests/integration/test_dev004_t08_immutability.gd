@@ -51,7 +51,8 @@ func test_no_rng_or_clock_in_catalog_code(t) -> void:
 	var forbidden := RegEx.create_from_string("\\b(randi|randf|randomize|RandomNumberGenerator|Time|OS|Engine|seed)\\b")
 	for path in ["res://persistence/catalogs/catalog_file_reader.gd", "res://persistence/catalogs/catalog_manifest.gd",
 			"res://persistence/catalogs/res_catalog_source.gd", "res://persistence/catalogs/strict_json_parser.gd",
-			"res://core/domain/catalogs/catalog_schema.gd", "res://core/domain/catalogs/catalog_set_validator.gd"]:
+			"res://core/domain/catalogs/catalog_schema.gd", "res://core/domain/catalogs/catalog_set_validator.gd",
+			"res://core/domain/catalogs/catalog_content_rules.gd", "res://core/domain/catalogs/catalog_rebind.gd"]:
 		var code := FileAccess.get_file_as_string(path)
 		var hits := forbidden.search_all(code).map(func(m): return m.get_string())
 		t.eq(hits, [], "%s sem RNG/relógio" % path)
@@ -64,6 +65,6 @@ func test_failure_never_publishes_partial_set(t) -> void:
 	var r := Cases.open(bad)
 	t.fails(r, Result.INVALID_STATE, "último catálogo inválido reprova tudo")
 	t.eq(r.value, null, "nenhum leitor (nem parcial) devolvido em falha")
-	t.eq(bad.requested.size(), 10, "todos os arquivos lidos antes de publicar")
+	t.eq(bad.requested.size(), 29, "todos os arquivos lidos antes de publicar")
 	t.ok(good.value.read_catalog("catalog:categories"), "leitor já publicado segue intacto após falha")
-	t.eq(good.value.catalog_version(), "1.0.0", "versão do leitor publicado preservada")
+	t.eq(good.value.catalog_version(), "2.0.0", "versão do leitor publicado preservada")

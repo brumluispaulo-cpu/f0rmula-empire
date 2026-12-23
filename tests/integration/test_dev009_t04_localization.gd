@@ -97,7 +97,7 @@ const PLAYER_TEXT := ["Versão futura", "Rascunho com um nome bastante longo", "
 
 static func _catalog_en_names() -> Array:
 	var out: Array = []
-	var dir := "res://data/catalogs/v1"
+	var dir := "res://data/catalogs/v2"
 	for f in DirAccess.get_files_at(dir):
 		if f.ends_with(".json"):
 			var j := JSON.new()
@@ -182,7 +182,7 @@ func test_real_screens_fully_translated(t) -> void:
 		t.eq(app.current_route_id(), "manager_home", "%s: Início" % lang)
 		var home := _texts(app)
 		_check_texts(t, home, lang, "Início")
-		var category := "Horizon Formula" if lang == "en" else "Fórmula Horizonte"
+		var category := "Empire Bronze"  # NOME-001: igual nos dois idiomas
 		t.is_true(home.any(func(s: String) -> bool: return s.contains(category)), "%s: categoria do catálogo no idioma (%s)" % [lang, category])
 		t.is_true(home.any(func(s: String) -> bool: return s.contains("US$ 1" + ("," if lang == "en" else "."))), "%s: moeda no formato do idioma" % lang)
 		app.navigate(app.Router.Route.MAIN_MENU)

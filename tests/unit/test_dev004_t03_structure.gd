@@ -132,7 +132,7 @@ func test_diagnostic_is_stable_and_has_no_content(t) -> void:
 	var r := Cases.open(Cases.mutated(t, "facilities.json", '"maxLevel": 5', '"maxLevel": 500'))
 	t.fails(r, Result.INVALID_STATE, "maxLevel fora da faixa")
 	t.eq(r.context, {"reason": "out_of_range", "catalogId": "catalog:facilities", "recordId": "facility:warehouse",
-			"field": "payload.items[3].maxLevel", "file": "data/catalogs/v1/facilities.json"}, "diagnóstico completo e estável")
+			"field": "payload.items[3].maxLevel", "file": "data/catalogs/v2/facilities.json"}, "diagnóstico completo e estável")
 	var secret := Cases.open(Cases.mutated(t, "countries.json", '"catalogId": "catalog:countries",', '"catalogId": "catalog:countries", "SEGREDO_xyz!": 1,'))
 	t.is_false(str(secret.context).contains("SEGREDO"), "chave desconhecida não é copiada para o diagnóstico")
 

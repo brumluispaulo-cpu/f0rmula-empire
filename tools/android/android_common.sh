@@ -57,9 +57,16 @@ F1000_PACKAGE="com.motorsportempire.manager"
 F1000_MIN_SDK="33"
 F1000_ABI="arm64-v8a"
 F1000_MAX_APK_BYTES=250000000   # meta de 250 MB do APK de teste
-F1000_CATALOG_FILES=(manifest.json categories.json countries.json investor_profiles.json investors.json
-	facilities.json facility_levels.json identity_symbols.json livery_templates.json career_defaults.json)
-F1000_EXPECTED_RECORDS=92
+F1000_CATALOG_DIR="data/catalogs/v2"   # único conjunto do pacote (DEV-012)
+F1000_CATALOG_VERSION="2.0.0"
+F1000_CATALOG_FILES=(manifest.json
+	categories.json countries.json investor_profiles.json investors.json facilities.json facility_levels.json
+	identity_symbols.json livery_templates.json career_defaults.json sponsor_slots.json
+	commercial_references.json race_economy.json investor_settlement.json reputation.json
+	investor_profile_eligibility.json inflation.json credit.json cost_cap_scope.json facility_policy.json
+	facility_capacities.json staff_functions.json staff_salary_references.json driver_attributes.json
+	driver_salary_bands.json driver_development.json contract_rules.json academy.json promotion_rules.json)
+F1000_EXPECTED_RECORDS=197
 
 # ---------------------------------------------------------------- caminhos (sobrescrevíveis)
 F1000_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
@@ -74,6 +81,23 @@ F1000_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 # ---------------------------------------------------------------- saída
 # f1000_report TAG ESTADO ITEM DETALHE — linha estável, fácil de filtrar.
 f1000_report() { printf '[%s] %-8s %s: %s\n' "$1" "$2" "$3" "$4"; }
+
+# f1000_catalog_problems ASSETS — confronta ASSETS/data/catalogs/ com a lista
+# aprovada e com os arquivos do repositório; uma linha por problema (ausente,
+# diferente ou extra, inclusive de outra versão). Sem saída = conforme.
+f1000_catalog_problems() {
+	local f rel
+	for f in "${F1000_CATALOG_FILES[@]}"; do
+		cmp -s "$1/$F1000_CATALOG_DIR/$f" "$F1000_REPO_ROOT/$F1000_CATALOG_DIR/$f" \
+			|| echo "catálogo $f: ausente no APK ou diferente do repositório"
+	done
+	while IFS= read -r rel; do
+		for f in "${F1000_CATALOG_FILES[@]}"; do
+			[ "data/catalogs/$rel" = "$F1000_CATALOG_DIR/$f" ] && continue 2
+		done
+		echo "catálogos: arquivo não aprovado no APK: $(printf '%s' "data/catalogs/$rel" | f1000_sanitize)"
+	done < <(cd "$1/data/catalogs" 2>/dev/null && find . ! -type d -printf '%P\n' | sort)
+}
 
 # Sem cor e sem caracteres de controle vindos de arquivos externos.
 f1000_sanitize() { tr -d '\000-\010\013-\037\177' | head -c 400; }

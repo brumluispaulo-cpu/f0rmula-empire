@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:staff_functions",
+    "items": [
+      {
+        "id": "department:engineering",
+        "order": 1,
+        "namePtBr": "Engenharia",
+        "nameEn": "Engineering",
+        "sources": [
+          "016.16"
+        ]
+      },
+      {
+        "id": "department:manufacturing",
+        "order": 2,
+        "namePtBr": "Fabricação",
+        "nameEn": "Manufacturing",
+        "sources": [
+          "016.16"
+        ]
+      },
+      {
+        "id": "department:sporting_operations",
+        "order": 3,
+        "namePtBr": "Operação esportiva",
+        "nameEn": "Sporting operations",
+        "sources": [
+          "016.16"
+        ]
+      },
+      {
+        "id": "department:administration",
+        "order": 4,
+        "namePtBr": "Administração",
+        "nameEn": "Administration",
+        "sources": [
+          "016.16"
+        ]
+      },
+      {
+        "id": "department:commercial",
+        "order": 5,
+        "namePtBr": "Comercial",
+        "nameEn": "Commercial",
+        "sources": [
+          "016.16"
+        ]
+      },
+      {
+        "id": "department:driver_development",
+        "order": 6,
+        "namePtBr": "Desenvolvimento de pilotos",
+        "nameEn": "Driver development",
+        "sources": [
+          "016.16"
+        ]
+      },
+      {
+        "id": "staff_function:engineer",
+        "order": 1,
+        "namePtBr": "Engenheiro",
+        "nameEn": "Engineer",
+        "departmentId": "department:engineering",
+        "sources": [
+          "016.16",
+          "029B.18"
+        ]
+      },
+      {
+        "id": "staff_function:manufacturing_technician",
+        "order": 2,
+        "namePtBr": "Técnico de fabricação",
+        "nameEn": "Manufacturing technician",
+        "departmentId": "department:manufacturing",
+        "sources": [
+          "016.16",
+          "029B.18"
+        ]
+      },
+      {
+        "id": "staff_function:mechanic",
+        "order": 3,
+        "namePtBr": "Mecânico",
+        "nameEn": "Mechanic",
+        "departmentId": "department:sporting_operations",
+        "sources": [
+          "016.16",
+          "029B.18",
+          "DP-07"
+        ]
+      },
+      {
+        "id": "staff_function:race_engineer",
+        "order": 4,
+        "namePtBr": "Engenheiro de corrida",
+        "nameEn": "Race engineer",
+        "departmentId": "department:sporting_operations",
+        "sources": [
+          "016.16",
+          "029B.18",
+          "DP-07"
+        ]
+      },
+      {
+        "id": "staff_function:administrative",
+        "order": 5,
+        "namePtBr": "Administrativo",
+        "nameEn": "Administrative",
+        "departmentId": "department:administration",
+        "sources": [
+          "016.16",
+          "029B.18"
+        ]
+      },
+      {
+        "id": "staff_function:commercial",
+        "order": 6,
+        "namePtBr": "Comercial",
+        "nameEn": "Commercial",
+        "departmentId": "department:commercial",
+        "sources": [
+          "016.16",
+          "029B.18"
+        ]
+      },
+      {
+        "id": "staff_function:driver_development",
+        "order": 7,
+        "namePtBr": "Desenvolvimento de pilotos",
+        "nameEn": "Driver development",
+        "departmentId": "department:driver_development",
+        "sources": [
+          "016.16",
+          "029B.18"
+        ]
+      }
+    ]
+  }
+}

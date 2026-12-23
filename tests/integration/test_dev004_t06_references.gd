@@ -1,6 +1,6 @@
 extends RefCounted
 ## DEV-004 T06 — integridade referencial e semântica do conjunto: um defeito em
-## qualquer catálogo reprova os nove (nenhum leitor parcial).
+## qualquer catálogo reprova todos (nenhum leitor parcial).
 
 const Result := preload("res://core/contracts/result.gd")
 const Cases := preload("res://tests/fixtures/catalogs/catalog_cases.gd")
@@ -80,7 +80,7 @@ func test_categories_levels_and_defaults(t) -> void:
 	_reject(t, "categories.json", '"annualCostCapCents": "7500000000",\n        "entryCategory": false', '"annualCostCapCents": "7500000000",\n        "entryCategory": true',
 			"entry_category_count", "duas categorias de entrada")
 	_reject(t, "categories.json", '"entryCategory": true', '"entryCategory": false', "entry_category_count", "nenhuma categoria de entrada")
-	_reject(t, "categories.json", '"minimumCoreFacilityLevel": 3', '"minimumCoreFacilityLevel": 6', "core_minimum_above_max_level",
+	_reject(t, "categories.json", '"minimumCoreFacilityLevel": 5', '"minimumCoreFacilityLevel": 6', "core_minimum_above_max_level",
 			"mínimo da F1000 acima do máximo do almoxarifado (5)", "facilities.json")
 	_reject(t, "facility_levels.json", '"id": "facility_level:10",\n        "level": 10', '"id": "facility_level:11",\n        "level": 11',
 			"levels_not_contiguous", "níveis não contíguos")

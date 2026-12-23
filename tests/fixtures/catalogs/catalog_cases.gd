@@ -25,7 +25,7 @@ static func expect_reject(t, source: RefCounted, code: String, reason: String, m
 		return
 	t.eq(str(r.context.get("reason", "")), reason, message + " (motivo)")
 	if file != "":
-		t.eq(str(r.context.get("file", "")), "data/catalogs/v1/" + file, message + " (arquivo)")
+		t.eq(str(r.context.get("file", "")), "data/catalogs/v2/" + file, message + " (arquivo)")
 
 
 ## Fonte real com uma substituição de texto; falha o teste se o trecho não

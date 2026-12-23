@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:investor_profile_eligibility",
+    "items": [
+      {
+        "id": "investor_profile_eligibility:ambitious",
+        "profileId": "investor_profile:ambitious",
+        "minimumReputation": 30,
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "DESIGN-001",
+          "UX-INV-01"
+        ]
+      },
+      {
+        "id": "investor_profile_eligibility:elite",
+        "profileId": "investor_profile:elite",
+        "minimumReputation": 50,
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "DESIGN-001",
+          "UX-INV-01"
+        ]
+      }
+    ]
+  }
+}

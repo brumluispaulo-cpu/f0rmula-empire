@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:investor_profiles",
+    "items": [
+      {
+        "id": "investor_profile:conservative",
+        "order": 1,
+        "namePtBr": "Conservador",
+        "nameEn": "Conservative",
+        "categoryReferences": [
+          {
+            "categoryId": "category:f3000",
+            "capitalCents": "1000000000",
+            "targetConstructorsPosition": 12
+          },
+          {
+            "categoryId": "category:f2000",
+            "capitalCents": "3000000000",
+            "targetConstructorsPosition": 11
+          },
+          {
+            "categoryId": "category:f1000",
+            "capitalCents": "8000000000",
+            "targetConstructorsPosition": 9
+          }
+        ]
+      },
+      {
+        "id": "investor_profile:moderate",
+        "order": 2,
+        "namePtBr": "Moderado",
+        "nameEn": "Moderate",
+        "categoryReferences": [
+          {
+            "categoryId": "category:f3000",
+            "capitalCents": "1500000000",
+            "targetConstructorsPosition": 9
+          },
+          {
+            "categoryId": "category:f2000",
+            "capitalCents": "4500000000",
+            "targetConstructorsPosition": 8
+          },
+          {
+            "categoryId": "category:f1000",
+            "capitalCents": "12000000000",
+            "targetConstructorsPosition": 7
+          }
+        ]
+      },
+      {
+        "id": "investor_profile:competitive",
+        "order": 3,
+        "namePtBr": "Competitivo",
+        "nameEn": "Competitive",
+        "categoryReferences": [
+          {
+            "categoryId": "category:f3000",
+            "capitalCents": "2000000000",
+            "targetConstructorsPosition": 6
+          },
+          {
+            "categoryId": "category:f2000",
+            "capitalCents": "6000000000",
+            "targetConstructorsPosition": 5
+          },
+          {
+            "categoryId": "category:f1000",
+            "capitalCents": "16000000000",
+            "targetConstructorsPosition": 5
+          }
+        ]
+      },
+      {
+        "id": "investor_profile:ambitious",
+        "order": 4,
+        "namePtBr": "Ambicioso",
+        "nameEn": "Ambitious",
+        "categoryReferences": [
+          {
+            "categoryId": "category:f3000",
+            "capitalCents": "2500000000",
+            "targetConstructorsPosition": 3
+          },
+          {
+            "categoryId": "category:f2000",
+            "capitalCents": "7500000000",
+            "targetConstructorsPosition": 3
+          },
+          {
+            "categoryId": "category:f1000",
+            "capitalCents": "20000000000",
+            "targetConstructorsPosition": 2
+          }
+        ]
+      },
+      {
+        "id": "investor_profile:elite",
+        "order": 5,
+        "namePtBr": "Elite",
+        "nameEn": "Elite",
+        "categoryReferences": [
+          {
+            "categoryId": "category:f3000",
+            "capitalCents": "3000000000",
+            "targetConstructorsPosition": 1
+          },
+          {
+            "categoryId": "category:f2000",
+            "capitalCents": "9000000000",
+            "targetConstructorsPosition": 1
+          },
+          {
+            "categoryId": "category:f1000",
+            "capitalCents": "24000000000",
+            "targetConstructorsPosition": 1
+          }
+        ]
+      }
+    ]
+  }
+}

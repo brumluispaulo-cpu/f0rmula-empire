@@ -1,32 +1,55 @@
 # Catálogos de dados
 
-Revisão 1.0 | 07/12/2026 | Origem: DEV-004 ([especificação](entregas/DEV-004.md)) | Conjunto `catalogVersion` 1.0.0, `schemaVersion` 1
+Revisão 2.0 | 23/12/2026 | Origem: DEV-004 ([especificação](entregas/DEV-004.md)) e DEV-012 ([especificação](entregas/DEV-012.md)) | Conjunto `catalogVersion` 2.0.0
 
-Este documento descreve o formato e o conteúdo dos catálogos estáticos versionados. Ele não cria regra de jogo: os valores vêm do [`GDD-CONSOLIDADO.md`](GDD-CONSOLIDADO.md) e da especificação DEV-004, e os nomes de exibição inéditos são conteúdo autoral delegado ao ChatGPT.
+Este documento descreve o formato e o conteúdo dos catálogos estáticos versionados. Ele não cria regra de jogo: os valores vêm do [`GDD-CONSOLIDADO.md`](GDD-CONSOLIDADO.md) e das especificações DEV-004 e DEV-012, e os nomes de exibição inéditos são conteúdo autoral delegado ao ChatGPT.
 
 ## 1. Organização
 
 | Item | Valor |
 | --- | --- |
-| Pasta | `data/catalogs/v1/` (só os dez arquivos abaixo; a allowlist é verificada pelo teste DEV-002 T11) |
-| Manifest | `manifest.json`: versão do conjunto e as nove entradas `{catalogId, file, schemaVersion}`. Não se registra a si mesmo |
+| Pasta | `data/catalogs/v2/`: manifesto e 28 catálogos (allowlist verificada pelo teste DEV-002 T11). `data/catalogs/v1/` fica só como histórico no repositório: nenhum código de produção a lê e ela está fora do pacote exportado (DEV-012 D4) |
+| Manifest | `manifest.json`: versão do conjunto e as 28 entradas `{catalogId, file, schemaVersion}`. Não se registra a si mesmo |
 | Leitor | `persistence/catalogs/catalog_file_reader.gd` (`open_default()`), implementa `CatalogReaderPort` |
 | Validação pura | `core/domain/catalogs/catalog_schema.gd` (esquemas e decodificação) e `catalog_set_validator.gd` (referências e regras do conjunto) |
+| Reassociação de saves | `core/domain/catalogs/catalog_rebind.gd` (§1.1) |
 | JSON estrito | `persistence/catalogs/strict_json_parser.gd` |
-| Ferramenta | `tools/validate_catalogs.gd` (etapa 4 do runner/CI) e `tools/verify_catalog_pck.sh` (etapa 5: PCK exportado com os dois presets Android, leitura a partir dele, tipo e valor conferidos e controle negativo) |
+| Ferramenta | `tools/validate_catalogs.gd` (etapa 4 do runner/CI) e `tools/verify_catalog_pck.sh` (etapa 5: PCK exportado com os dois presets Android, leitura a partir dele, tipo e valor conferidos, conjunto exato de arquivos sob `res://data/catalogs` e sete controles negativos) |
 
 ### Versões
 
-- **`catalogVersion`** (`"1.0.0"`, SemVer técnica, no manifest): versão do conteúdo do conjunto. É independente da versão do app, do GDD e do `schemaVersion`. Não substitui a identidade estável dos registros.
-- **Invariantes por versão de conteúdo** (`core/domain/catalogs/catalog_content_rules.gd`): só é publicada uma `catalogVersion` com invariantes registradas. Para a 1.0.0, elas são:
-  - contagens 3/32/5/15/14/10/8/4/1;
+- **`catalogVersion`** (`"2.0.0"`, SemVer técnica, no manifest): versão do conteúdo do conjunto. É independente da versão do app, do GDD e do `schemaVersion`. Não substitui a identidade estável dos registros.
+- **Invariantes por versão de conteúdo** (`core/domain/catalogs/catalog_content_rules.gd`): só é publicada uma `catalogVersion` com invariantes registradas. Para a 2.0.0, elas são:
+  - contagens por catálogo da §4 (197 registros);
   - exatamente as quatro instalações obrigatórias (`headquarters`, `factory`, `garage`, `warehouse`), sem extras;
   - `maxLevel` 5 no almoxarifado e 10 nas demais;
   - entrada `category:f3000`;
   - cinco ofertas iniciais, uma por perfil.
 
   Uma versão sem invariantes registradas gera `NOT_IMPLEMENTED` (`unsupported_catalog_version`), então trocar o texto do manifest não contorna a validação. O esquema genérico continua separado e reutilizável. Nomes e preços não são repetidos no código: eles ficam nos testes golden.
-- **`schemaVersion`** (`1`, inteiro, em cada arquivo e em cada entrada do manifest): versão do formato. As duas precisam coincidir. Versão positiva desconhecida gera `NOT_IMPLEMENTED`. Ausente, zero, negativa, fracionária ou de tipo errado gera `INVALID_STATE`. Não há migração (DEV-008): o dado incompatível é preservado e o erro é devolvido.
+- **`schemaVersion`** (inteiro, em cada arquivo e em cada entrada do manifest): versão do formato **de cada catálogo** (TD-13). As duas precisam coincidir. Hoje só `catalog:facility_levels` está na 2; os demais, na 1. Versão positiva desconhecida gera `NOT_IMPLEMENTED`. Ausente, zero, negativa, fracionária ou de tipo errado gera `INVALID_STATE`. Não há migração de catálogo: o dado incompatível é preservado e o erro é devolvido.
+
+### 1.1 Saves de outra versão de catálogo
+
+`catalog_content_rules.gd` guarda duas listas por versão, separadas porque respondem a perguntas diferentes:
+
+| Lista | 2.0.0 | Pergunta |
+| --- | --- | --- |
+| `compatibleFrom` | `1.0.0` | De qual versão corrente do save dá para passar para esta? |
+| `recognizedOrigins` | `1.0.0`, `2.0.0` | Com qual catálogo a carreira pode ter sido criada? (prova `creation`) |
+
+Ao carregar, depois da migração do snapshot e da conferência das seções desconhecidas (gancho R1):
+
+1. a versão corrente do estado é a vigente ou está em `compatibleFrom`; senão `catalog_version_mismatch`;
+2. a origem da prova está em `recognizedOrigins`; senão `unknown_creation_origin`;
+3. numa cópia, só `state.catalogVersion` passa à vigente. A prova mantém a origem para sempre;
+4. prova, estado e seções são conferidos contra o conjunto vigente. Divergência depois da reassociação é `NOT_IMPLEMENTED` `catalog_rebind_mismatch`, com `field` e `cause`.
+
+As três recusas deixam o slot incompatível: os bytes ficam no disco e a escrita sobre eles é negada. A consequência do passo 4 é que um save 1.0.0 com valor adulterado também fica incompatível, e não corrompido, porque não dá para distinguir adulteração de catálogo mudado. Num save já 2.0.0, o mesmo defeito continua sendo corrupção.
+
+**Os valores que incidem na abertura estão congelados** entre versões compatíveis: preço do nível 1, capital e meta da oferta, padrões da carreira, IDs e a regra de criação, que fica vinculada ao `catalogVersion` da prova (DEV-012 D2). Mudar qualquer um deles exige uma versão de catálogo nova, com regra própria por origem.
+
+O aviso de "versão anterior carregada" aparece quando o envelope no disco difere do restaurado, inclusive quando só o catálogo mudou. Carregar e listar não gravam; o arquivo passa à 2.0.0 no primeiro salvamento.
 
 ## 2. Formato físico e formato lógico
 
@@ -48,11 +71,14 @@ Retorno do leitor (lógico): `{"schemaVersion": 1 (int), "payload": {"catalogId"
 
 | Tipo | No arquivo | No retorno lógico |
 | --- | --- | --- |
-| Inteiro pequeno (`order`, `tier`, níveis, dias, mês, posição, percentual) | número JSON inteiro canônico: sem fração, sem expoente, sem `-0`, sem zero à esquerda, sem `+`, −(2^53 − 1) ≤ n ≤ 2^53 − 1 (comparação direta nos dois sinais) | `int` (TYPE_INT) |
+| Inteiro pequeno (`order`, `tier`, níveis, dias, mês, posição, pontos-base, décimos) | número JSON inteiro canônico: sem fração, sem expoente, sem `-0`, sem zero à esquerda, sem `+`, −(2^53 − 1) ≤ n ≤ 2^53 − 1 (comparação direta nos dois sinais) | `int` (TYPE_INT) |
 | Dinheiro (todo campo terminado em `Cents`) | **string** decimal canônica de int64 em centavos (`"2500000000"` = US$ 25 mi) | `int` (TYPE_INT), int64 exato |
 | Texto (nomes, IDs, enums, ISO) | string JSON | `String` |
 | Booleano | `true`/`false` | `bool` |
 | Referência opcional | ID ou `null` explícito | `String` ou `null` |
+| Pontos-base (campo terminado em `Bp`) | número inteiro, 0 a 1.000.000; base 10.000 = 100% | `int` |
+| Décimos (campo terminado em `Tenths`) | número inteiro, −1.000 a 1.000; 5 = 0,5 | `int` |
+| Lista de dinheiro | array de strings decimais canônicas | `Array` de `int` |
 
 Regras do JSON estrito (DEV-004 §3), implementadas sem `JSON.parse`, que no Godot 4.7.2 aceita duplicatas, vírgula final, `-0`, zeros à esquerda e controles crus, e converte inteiros em float:
 
@@ -68,7 +94,7 @@ Regras do JSON estrito (DEV-004 §3), implementadas sem `JSON.parse`, que no God
 | Limite | Valor |
 | --- | --- |
 | Arquivo | 1 MiB, verificado antes de ler |
-| Conjunto (manifest + nove) | 8 MiB, verificado antes de decodificar |
+| Conjunto (manifest + catálogos) | 8 MiB, verificado antes de decodificar |
 | Aninhamento | 32 níveis |
 | Elementos por array / registros por catálogo | 10.000 |
 | Membros por objeto | 256 |
@@ -81,7 +107,7 @@ Faixas numéricas por campo estão em `catalog_schema.gd`. São limites de sanid
 
 ### Erros
 
-O leitor publica tudo ou nada: qualquer defeito em qualquer arquivo reprova os nove catálogos, e um leitor já publicado não muda.
+O leitor publica tudo ou nada: qualquer defeito em qualquer arquivo reprova o conjunto inteiro, e um leitor já publicado não muda.
 
 - `read_catalog` e `get_record`:
   - `INVALID_ARGUMENT` para ID inválido;
@@ -94,13 +120,15 @@ O diagnóstico tem a forma `{"reason", "catalogId", "recordId", "field", "file"}
 
 ### Segurança de IO
 
-- Lê somente a allowlist fixa (manifest + nove arquivos) em `res://data/catalogs/v1/`, com raiz constante.
+- Lê somente a allowlist fixa (manifest + 28 arquivos) em `res://data/catalogs/v2/`, com raiz constante.
 - O manifest precisa coincidir exatamente com a tabela. São rejeitados: caminho absoluto, `..`, barra invertida, esquema (`res://`, `user://`, URL), subpasta, extensão errada, arquivo não autorizado, duplicata, entrada faltante ou extra, e referência ao próprio manifest.
 - Nenhum `FileAccess` usa caminho derivado de ID recebido de fora. Sem escrita, sem `user://`, sem rede, sem `JSON`/`Expression`/carga dinâmica.
 
-## 3. Esquemas (schemaVersion 1)
+## 3. Esquemas
 
 Todos os registros têm `id` (`StableId` com o prefixo do catálogo). A ordem de apresentação é o array autorado e o campo `order` (ou `level`), nunca a iteração de `Dictionary`. Campos exatos: ausente ou extra reprova.
+
+### 3.1 Catálogos do DEV-004
 
 | Catálogo | Prefixo | Campos (além de `id`) | Únicos | Regras de conjunto |
 | --- | --- | --- | --- | --- |
@@ -109,7 +137,7 @@ Todos os registros têm `id` (`StableId` com o prefixo do catálogo). A ordem de
 | `catalog:investor_profiles` | `investor_profile` | `order`, `namePtBr`, `nameEn`, `categoryReferences`: lista de `{categoryId, capitalCents, targetConstructorsPosition}` | id, order | uma referência por categoria existente; meta ≤ `gridSize` da categoria |
 | `catalog:investors` | `investor` | `order`, `namePtBr`, `nameEn`, `initialOfferProfileId` (ID de perfil ou `null`) | id, order | cada perfil recebe exatamente uma oferta inicial |
 | `catalog:facilities` | `facility` | `order`, `namePtBr`, `nameEn`, `maxLevel`, `mandatoryCore`, `baseBuildCents`, `baseMonthlyMaintenanceCents` | id, order | `maxLevel` ≤ níveis existentes; obrigatórias com `maxLevel` ≥ maior `minimumCoreFacilityLevel`; ao menos uma obrigatória |
-| `catalog:facility_levels` | `facility_level` | `level`, `incrementalBuildPercent`, `buildDays` | id, level | `id` = `facility_level:<level>`; níveis contíguos 1..N |
+| `catalog:facility_levels` | `facility_level` | `level`, `incrementalBuildBp`, `buildDays` (schemaVersion 2) | id, level | `id` = `facility_level:<level>`; níveis contíguos 1..N |
 | `catalog:identity_symbols` | `symbol` | `order`, `namePtBr`, `nameEn`, `geometryKey` (enum), `colorSlots` | id, order, geometryKey | — |
 | `catalog:livery_templates` | `livery` | `order`, `namePtBr`, `nameEn`, `patternKey` (enum), `colorSlots` | id, order, patternKey | — |
 | `catalog:career_defaults` | `career_defaults` | `entryCategoryId`, `initialSeason`, `startMonth`, `startDay`, `initialReputation` (0–100) | id | exatamente 1 registro; aponta para a categoria de entrada; dia válido no mês (fevereiro com 28, sem ano civil) |
@@ -117,30 +145,70 @@ Todos os registros têm `id` (`StableId` com o prefixo do catálogo). A ordem de
 Semântica de campos que pode causar confusão:
 
 - **`gridSize`:** número de **equipes** da categoria (16/14/12), não de carros. É o mesmo limite das metas de construtores.
-- **`incrementalBuildPercent`:** percentual inteiro sobre o preço base do **nível 1** (não sobre o nível anterior). Exemplo: 75 = 75%.
+- **`incrementalBuildBp`:** pontos-base sobre o preço base do **nível 1** (não sobre o nível anterior). Exemplo: 11.250 = 112,5%. O percentual inteiro da v1 não representava 112,5%, 187,5% e 225%.
+- **`reserveSlotsPerTeam`:** pilotos reservas por equipe, 2 (GP-02). É limite de vagas; quem decide que a segunda pode ficar vazia é a entrega de elenco.
 - **`colorSlots`:** sempre `["primary", "secondary"]`, as duas cores escolhidas pelo jogador (validação das cores no DEV-006). Não há catálogo de cores.
 - **`geometryKey`:** um de `chevron, diamond, hexagon, orbit, wing, bolt, shield, apex`.
 - **`patternKey`:** um de `solid, stripe, diagonal, split`. Os dois são chaves técnicas estáveis, sem asset renderizado nesta entrega.
 - **`namePtBr`/`nameEn`:** nomes de exibição. Não existe mecanismo de localização aqui (DEV-009). Nomes próprios podem ser iguais nos dois idiomas.
 
-## 4. Conteúdo (catalogVersion 1.0.0)
+### 3.2 Catálogos do DEV-012
 
-Origem: [DEV-004.md](entregas/DEV-004.md) §4. Os valores aprovados seguem o `GDD-CONSOLIDADO.md` e são reproduzidos sem alteração. Os testes golden (`tests/integration/test_dev004_t07_golden.gd`) conferem cada valor.
+Um catálogo pode ter mais de um tipo de registro; o prefixo do ID escolhe o esquema. Todo registro traz `sources`.
 
-> [NOME-001](NOME-001.md) · A tabela usa os nomes vigentes. Os rótulos gravados no catálogo v1 continuam os originais. A DEV-012 deve aplicar os novos nomes em pt-BR e en, preservando IDs e compatibilidade dos saves.
+| Catálogo | Prefixos (registros) | Regras de conjunto |
+| --- | --- | --- |
+| `sponsor_slots` | `sponsor_slot` (7) | um principal e seis secundários |
+| `commercial_references` | `commercial_reference` (3) | uma por categoria; `paymentSplitBp` soma 10.000 |
+| `race_economy` | `race_economy` (3) | uma por categoria; prêmios da 1ª à 10ª estritamente decrescentes; mínimo menor que máximo |
+| `investor_settlement` | `investor_settlement` (1) | seis penalidades crescentes |
+| `reputation` | `reputation_rule` (1), `reputation_band` (5), `reputation_event` (9) | faixas contíguas cobrindo 0–100 |
+| `investor_profile_eligibility` | `investor_profile_eligibility` (2) | perfil existente e único |
+| `inflation` | `inflation` (1) | — |
+| `credit` | `credit` (1) | — |
+| `cost_cap_scope` | `cost_cap_policy` (1), `cost_cap_class` (7) | — |
+| `facility_policy` | `facility_policy` (1) | — |
+| `facility_capacities` | `facility_staffing_policy` (1), `facility_capacity` (10) | um registro por nível existente; departamentos existentes; jovens até o limite da academia |
+| `staff_functions` | `department` (6), `staff_function` (7) | departamento existente |
+| `staff_salary_references` | `staff_salary_reference` (7) | uma por função; inicial < intermediário < especialista |
+| `driver_attributes` | `driver_attribute` (16) | mínimo menor que máximo; dois com declínio físico |
+| `driver_salary_bands` | `driver_salary_band` (5), `driver_salary_policy` (1), `driver_bonus_policy` (1) | faixas crescentes |
+| `driver_development` | `driver_development_policy` (1), `driver_growth_limit` (5) | idades contíguas; só a última faixa sem `maxAge` |
+| `contract_rules` | `contract_rules` (1) | mínimo de temporadas até o máximo |
+| `academy` | `academy` (1) | idade mínima até a máxima |
+| `promotion_rules` | `promotion_rules` (1) | uma reserva por categoria acima da entrada, sem repetição |
+
+**`status` e `blockedBy`.** `active` exige `blockedBy` vazio. `dormant` exige ao menos um motivo e significa valor aprovado para consulta, **sem efeito** até a decisão ou versão indicada: nenhum código de produção pode ler um dado dormente (teste T11). Quando só um valor do registro está dormente, ele é um objeto próprio com `value`, `status` e `blockedBy` (`saleRecoveryBp`, `cancelRecoveryBp`, `retirementLikelyFromAge`) ou, no parcelamento comercial, `paymentSplitBp`.
+
+**`sources`.** IDs do [registro de decisões](REGISTRO-DE-DECISOES.md) ou das decisões consolidadas no GDD e na DEV-012. O esquema confere só o formato; o teste golden confere a existência. O motivo de bloqueio é um ID de questão ou decisão, ou a versão que ativa (`0.4.0`).
+
+**Formato x conteúdo.** Campos `*FormulaId`, `*Base` e `terminationRounding` são identificadores: dizem qual regra vale, e a fórmula fica no código da entrega que a usa.
+
+## 4. Conteúdo (catalogVersion 2.0.0)
+
+Origem: [DEV-004.md](entregas/DEV-004.md) §4 e [DEV-012.md](entregas/DEV-012.md) §4 e §5.1. Os testes golden (`test_dev004_t07_golden.gd` e `test_dev012_t04_golden.gd`) conferem cada valor.
+
+### 4.1 Migrados da v1
+
+Sete dos nove catálogos têm os mesmos bytes da v1. Mudaram:
+
+| Catálogo | Mudança | Origem |
+| --- | --- | --- |
+| `categories` | nomes Empire Bronze, Silver e Gold nos dois idiomas; `minimumCoreFacilityLevel` 1/3/5 (era 1/2/3); `reserveSlotsPerTeam` 2 (era 1) | NOME-001, 029E.2.13, GP-02 |
+| `facility_levels` | `incrementalBuildBp` no lugar de `incrementalBuildPercent`; custos 100/112,5/150/187,5/225/300/375/450/600/750% | 029E.2.13 |
 
 | Catálogo | Registros | Conteúdo |
 | --- | ---: | --- |
-| Categorias | 3 | `category:f3000` Empire Bronze (entrada, tier 1, 16 equipes, mínimo 1, teto US$ 25 mi); `category:f2000` Empire Silver (14, mínimo 2, US$ 75 mi); `category:f1000` Empire Gold (12, mínimo 3, US$ 200 mi). Todas com 2 titulares, 1 reserva, 2 carros e 24 corridas |
+| Categorias | 3 | `category:f3000` Empire Bronze (entrada, tier 1, 16 equipes, mínimo 1, teto US$ 25 mi); `category:f2000` Empire Silver (14, mínimo 3, US$ 75 mi); `category:f1000` Empire Gold (12, mínimo 5, US$ 200 mi). Todas com 2 titulares, 2 reservas, 2 carros e 24 corridas |
 | Países | 32 | BR, AR, CL, CO, MX, US, CA, GB, IE, FR, ES, PT, IT, DE, NL, BE, CH, AT, SE, FI, NO, DK, PL, CZ, JP, KR, CN, IN, AU, NZ, ZA, AE, com nomes reais pt-BR/en. Seleção inicial expansível. País não dá bônus, custo, restrição nem dificuldade (016.29) |
 | Perfis de investidor | 5 | Conservador, Moderado, Competitivo, Ambicioso, Elite, com capital e meta por categoria (tabela abaixo) |
 | Investidores | 15 | Cinco com oferta inicial: Arvenor Capital (conservador), Velmora Participações (moderado), Torvian Ventures (competitivo), Naverix Investimentos (ambicioso), Orvantis Capital (elite). Dez sem oferta (`null`): Selvarin Capital, Merovex Partners, Caldorin Investimentos, Bravelyn Holdings, Alveriq Ventures, Novarven Partners, Quintorel Capital, Dravessa Participações, Veridorn Investments, Lorvatek Holdings |
 | Instalações | 14 | Sede, fábrica, garagem e almoxarifado obrigatórias (almoxarifado até nível 5; demais até 10), túnel, supercomputador, centro de treinamento e sete centros de pesquisa, com os custos do GDD. Obrigatórias no nível 1: US$ 1.400.000 de construção e US$ 28.000/mês de manutenção (totais derivados, não gravados) |
-| Níveis | 10 | (percentual, dias): (100, 15), (75, 20), (100, 25), (125, 30), (150, 40), (200, 50), (250, 60), (300, 75), (400, 90), (500, 120) |
+| Níveis | 10 | (pontos-base, dias): (10.000, 15), (11.250, 20), (15.000, 25), (18.750, 30), (22.500, 40), (30.000, 50), (37.500, 60), (45.000, 75), (60.000, 90), (75.000, 120). Acumulado das obrigatórias (derivado): US$ 1,4 mi no nível 1, US$ 5,075 mi no 3 e US$ 10,85 mi no 5 |
 | Símbolos | 8 | Chevron, Losango, Hexágono, Órbita, Asa, Raio, Escudo, Ápice |
 | Pinturas | 4 | Sólida, Faixa, Diagonal, Dividida |
 | Padrões de carreira | 1 | `career_defaults:standard`: categoria de entrada Empire Bronze, temporada 1, 1º de janeiro (014.06), reputação 10 |
-| **Total** | **92** | 3 + 32 + 5 + 15 + 14 + 10 + 8 + 4 + 1 |
+| **Subtotal** | **92** | 3 + 32 + 5 + 15 + 14 + 10 + 8 + 4 + 1 |
 
 Capital inicial (US$) e meta de construtores por perfil:
 
@@ -152,7 +220,37 @@ Capital inicial (US$) e meta de construtores por perfil:
 | Ambicioso | 25.000.000 / 3º | 75.000.000 / 3º | 200.000.000 / 2º |
 | Elite | 30.000.000 / 1º | 90.000.000 / 1º | 240.000.000 / 1º |
 
-Os valores de capital e meta são referências do perfil, não ofertas automáticas nem garantia de capital, e não se repetem no investidor. A fórmula de ofertas, a inflação e a reputação ficam para entregas posteriores.
+Os valores de capital e meta são referências do perfil, não ofertas automáticas nem garantia de capital, e não se repetem no investidor. A fórmula de ofertas fica para a entrega que a usa.
+
+### 4.2 Novos
+
+105 registros. Valores completos nos arquivos; aqui, o que cada um guarda e a situação.
+
+| Catálogo | Conteúdo | Situação |
+| --- | --- | --- |
+| `sponsor_slots` | Principal; asa dianteira, asa traseira, sidepods, cobertura do motor, uniformes e capacetes | ativo |
+| `commercial_references` | Principal, secundário e transmissão por categoria (US$ 3 mi, 600 mil e 2 mi; 9, 1,8 e 6 mi; 25, 5 e 16 mi) | ativo; divisão por GP dormente (GP-06, 0.4.0) |
+| `race_economy` | Prêmio por corrida (1ª à 10ª) e extremos do prêmio de construtores | dormente (GP-06, 0.4.0) |
+| `investor_settlement` | Bônus de 5% por posição até 25%; multa de 5/10/20/30/40/50% | dormente (GP-06, Q02) |
+| `reputation` | Escala 0–100, multiplicador 0,75 + 0,005 por ponto, cinco faixas e nove eventos | só a insolvência (−10) ativa; os demais dormentes (Q02, Q03, GP-06) |
+| `investor_profile_eligibility` | Ambicioso 30, Elite 50; os demais livres | ativo, só como dado: a regra em uso é `investor_access.gd` (TD-14) e um teste exige igualdade |
+| `inflation` | 3% ao ano sobre ofertas novas, preços, salários de referência e teto | ativo |
+| `credit` | 1% ao mês, 12/24/36 meses, limite de 30%, 90 dias de recuperação | ativo |
+| `cost_cap_scope` | Sete classes. Dentro: desenvolvimento, operação de corrida (**com pneus**), salários de engenharia, fabricação e operação esportiva. Fora: instalações, pilotos, demais departamentos e Marketing | ativo |
+| `facility_policy` | Manutenção = base × nível operacional; obra paga à vista; nível anterior opera durante a melhoria | ativo; venda 60% e cancelamento 50% dormentes (V2-N03) |
+| `facility_capacities` | Vagas por nível e, por nível, engenheiros por centro (5 a 50) e jovens financiados (1, 2, 3, 4…) | ativo |
+| `staff_functions` | Seis departamentos e sete funções; Mecânico e Engenheiro de corrida em **Operação esportiva** (DP-07) | ativo |
+| `staff_salary_references` | Salário mensal inicial, intermediário e especialista | ativo |
+| `driver_attributes` | 16 atributos 0–100; declínio físico em Reflexos e Resistência física | ativo |
+| `driver_salary_bands` | US$ 10, 25, 60, 150 e 350 mil por mês; reserva 40% | ativo; bônus dormentes (GP-06, 0.4.0) |
+| `driver_development` | Incerteza ±5, declínio aos 33 (1 a 3), tetos de ganho 6/4/3/2/1 por idade | ativo; aposentadoria provável aos 35 dormente (V2-B12) |
+| `contract_rules` | 1 a 5 temporadas; multa de 25% pelo tempo restante, com um só arredondamento no valor final (GP-03) | ativo |
+| `academy` | 16 a 23 anos, US$ 15 mil por mês por jovem, até 4, compensação de 150% | ativo |
+| `promotion_rules` | Pontos de acesso 25/15/5, corte de 50, reservas de US$ 5 e 15 mi | dormente (Q02, 0.4.0) |
+
+**Total: 197 registros.**
+
+**Fora do conjunto de propósito** (nem como zero, nulo ou provisório): os itens da DEV-012 §6 e os retirados da §5.1, entre eles operação por GP, juros de mora, preço de pneu, quadro iniciante, pesos de atributos e os arredondamentos de inflação, juros e parcelas. Entram na versão de catálogo que a decisão indicar.
 
 **Originalidade (030.25):** os nomes de categorias, investidores, símbolos e pinturas são conteúdo autoral proposto, sem verificação jurídica, e precisam de revisão de originalidade antes da publicação comercial. Os nomes de países são reais e não são marcas.
 
@@ -160,23 +258,24 @@ Os valores de capital e meta são referências do perfil, não ofertas automáti
 
 | Catálogo | Contagem aprovada | Situação | Fase | Fonte |
 | --- | ---: | --- | --- | --- |
-| Categorias | 3 | **Entregue** | DEV-004 | DEV-004 §4.1, GDD |
+| Categorias | 3 | **Entregue** | DEV-004, DEV-012 | DEV-004 §4.1, GDD, DEV-012 §7.5 |
 | Países (opções iniciais) | 32 | **Entregue** | DEV-004 | DEV-004 §4.2 (expansível) |
 | Perfis de investidor | 5 | **Entregue** | DEV-004 | DEV-004 §4.3, GDD |
 | Investidores (identidades) | 15 (5 ofertas iniciais) | **Entregue** | DEV-004 | DEV-004 §4.3, 030.16 |
 | Instalações | 14 | **Entregue** | DEV-004 | DEV-004 §4.4, GDD |
-| Níveis de instalação | 10 | **Entregue** | DEV-004 | DEV-004 §4.5, GDD |
+| Níveis de instalação | 10 | **Entregue** | DEV-004, DEV-012 | GDD, DEV-012 §7.5 |
 | Símbolos de identidade | 8 | **Entregue** (chave técnica, sem asset) | DEV-004 | DEV-004 §4.6 |
 | Modelos de pintura | 4 | **Entregue** (chave técnica, sem asset) | DEV-004 | DEV-004 §4.6 |
 | Padrões de carreira | 1 | **Entregue** | DEV-004 | DEV-004 §4.7 |
-| Equipes (incluindo o jogador) | 42 (16/14/12), 84 titulares, 42 reservas | Pendente | Conforme o plano | GDD |
+| Dezenove catálogos de regras e economia (§4.2) | 105 | **Entregue** | DEV-012 | DEV-012 §4 e §5.1 |
+| Equipes (incluindo o jogador) | 42 (16/14/12), 84 titulares, até 84 reservas (GP-02) | Pendente | Conforme o plano | GDD |
 | Circuitos permanentes / calendários | 48 / 3 × 24 | Pendente | Conforme o plano | GDD |
 | Patrocinadores | 60 | Pendente | Conforme o plano | GDD |
 | Fornecedores de materiais | 12 | Pendente | Conforme o plano | GDD |
 | Fabricantes externos | 15 (5 por categoria) | Pendente | Conforme o plano | GDD |
 | Pneus | 3 (1 por categoria) | Pendente | Conforme o plano | GDD |
 | Funcionários e pilotos | Gerados por bibliotecas | Pendente | Conforme o plano | GDD |
-| Departamentos, componentes, materiais, tecnologias, quotas, regulamentação e economia completa | — | Pendente | Conforme o plano | GDD |
+| Componentes, materiais, tecnologias, quotas, regulamentação e parâmetros da DEV-012 §6 | — | Pendente | Conforme o plano | GDD |
 
 Os catálogos pendentes não existem como arquivos vazios nem como placeholders (032B.06): cada um entra na fase que depende dele, com nomes autorados antes da implementação correspondente. Parâmetro não aprovado é pendência, nunca valor padrão silencioso.
 
@@ -184,6 +283,6 @@ Os catálogos pendentes não existem como arquivos vazios nem como placeholders 
 
 1. A mudança de valor ou nome precisa de revisão aprovada (o executor não decide).
 2. Alterar o JSON e, se mudou conteúdo, subir `catalogVersion` (SemVer). IDs existentes não mudam sem migração explícita.
-   Registrar a nova versão e suas invariantes em `catalog_content_rules.gd` na mesma revisão. Sem isso, o leitor recusa o conjunto com `unsupported_catalog_version`.
+   Registrar a nova versão e suas invariantes em `catalog_content_rules.gd` na mesma revisão. Sem isso, o leitor recusa o conjunto com `unsupported_catalog_version`. Definir também `compatibleFrom` e `recognizedOrigins` e conferir que nenhum valor de abertura mudou (§1.1).
 3. Atualizar os testes golden e este documento.
 4. Rodar `tools/run_tests.sh`: as etapas 4 e 5 validam os catálogos reais e o pacote exportado.

@@ -62,7 +62,7 @@ func test_no_network_or_secrets_in_sources(t) -> void:
 
 
 ## Exceções autorizadas pelo DEV-004 §1–2, em allowlist exata: catálogos JSON
-## em data/catalogs/v1/ e o adaptador de leitura em persistence/catalogs/
+## em data/catalogs/ (v1 histórica e v2 vigente, DEV-012) e o adaptador de leitura em persistence/catalogs/
 ## (sem saves). Qualquer outro arquivo nessas pastas reprova.
 const DEV004_ALLOWED: Dictionary = {
 	"res://data": [
@@ -77,6 +77,35 @@ const DEV004_ALLOWED: Dictionary = {
 		"res://data/catalogs/v1/investors.json",
 		"res://data/catalogs/v1/livery_templates.json",
 		"res://data/catalogs/v1/manifest.json",
+		"res://data/catalogs/v2/academy.json",
+		"res://data/catalogs/v2/career_defaults.json",
+		"res://data/catalogs/v2/categories.json",
+		"res://data/catalogs/v2/commercial_references.json",
+		"res://data/catalogs/v2/contract_rules.json",
+		"res://data/catalogs/v2/cost_cap_scope.json",
+		"res://data/catalogs/v2/countries.json",
+		"res://data/catalogs/v2/credit.json",
+		"res://data/catalogs/v2/driver_attributes.json",
+		"res://data/catalogs/v2/driver_development.json",
+		"res://data/catalogs/v2/driver_salary_bands.json",
+		"res://data/catalogs/v2/facilities.json",
+		"res://data/catalogs/v2/facility_capacities.json",
+		"res://data/catalogs/v2/facility_levels.json",
+		"res://data/catalogs/v2/facility_policy.json",
+		"res://data/catalogs/v2/identity_symbols.json",
+		"res://data/catalogs/v2/inflation.json",
+		"res://data/catalogs/v2/investor_profile_eligibility.json",
+		"res://data/catalogs/v2/investor_profiles.json",
+		"res://data/catalogs/v2/investor_settlement.json",
+		"res://data/catalogs/v2/investors.json",
+		"res://data/catalogs/v2/livery_templates.json",
+		"res://data/catalogs/v2/manifest.json",
+		"res://data/catalogs/v2/promotion_rules.json",
+		"res://data/catalogs/v2/race_economy.json",
+		"res://data/catalogs/v2/reputation.json",
+		"res://data/catalogs/v2/sponsor_slots.json",
+		"res://data/catalogs/v2/staff_functions.json",
+		"res://data/catalogs/v2/staff_salary_references.json",
 	],
 	"res://persistence": [
 		"res://persistence/README.md",

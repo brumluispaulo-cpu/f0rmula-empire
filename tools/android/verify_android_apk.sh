@@ -4,9 +4,9 @@
 #   integridade do ZIP; assinatura (apksigner verify); pacote; minSdk 33;
 #   targetSdk; somente arm64-v8a; nenhuma uses-permission; atividade principal
 #   em paisagem; OpenGL ES 3.0 (Compatibility); tamanho ≤ 250 MB; SHA-256;
-#   os dez arquivos de catálogo idênticos aos do repositório; e lê os catálogos
+#   só os arquivos de catálogo aprovados, idênticos aos do repositório; e lê os catálogos
 #   de dentro do APK com o leitor de produção (tools/pck_catalog_check.gd):
-#   92 registros. Não altera o APK nem o repositório.
+#   versão e total de registros esperados. Não altera o APK nem o repositório.
 #
 # Uso: tools/android/verify_android_apk.sh ARQUIVO.apk [--expect-sha256 HEX]
 # Variáveis: ANDROID_SDK_ROOT, GODOT (para a leitura dos catálogos),
@@ -125,15 +125,9 @@ fi
 # 5. Conteúdo: catálogos idênticos ao repositório e sem arquivos de desenvolvimento --
 mkdir -p "$WORK/x"
 unzip -q "$APK" 'assets/*' -d "$WORK/x" 2>/dev/null || { bad "assets" "APK sem assets/"; finish; }
-cat_bad=0
-for f in "${F1000_CATALOG_FILES[@]}"; do
-	if ! cmp -s "$WORK/x/assets/data/catalogs/v1/$f" "$F1000_REPO_ROOT/data/catalogs/v1/$f"; then
-		bad "catálogo $f" "ausente no APK ou diferente do repositório"; cat_bad=1
-	fi
-done
-extra="$(find "$WORK/x/assets/data/catalogs/v1" -type f 2>/dev/null | wc -l)"
-[ "$extra" = "${#F1000_CATALOG_FILES[@]}" ] || { bad "catálogos" "$extra arquivos em data/catalogs/v1 (esperado ${#F1000_CATALOG_FILES[@]})"; cat_bad=1; }
-[ "$cat_bad" = 0 ] && ok "catálogos" "${#F1000_CATALOG_FILES[@]} arquivos idênticos aos do repositório"
+f1000_catalog_problems "$WORK/x/assets" >"$WORK/catalogs.txt"
+while IFS= read -r line; do bad "${line%%: *}" "${line#*: }"; done <"$WORK/catalogs.txt"
+[ -s "$WORK/catalogs.txt" ] || ok "catálogos" "${#F1000_CATALOG_FILES[@]} arquivos idênticos aos do repositório, nenhum outro em data/catalogs/"
 dev="$(cd "$WORK/x/assets" && find tests tools docs .github -type f 2>/dev/null | head -5 | paste -sd, -)"
 if [ -z "$dev" ]; then ok "conteúdo" "sem tests/, tools/, docs/ ou .github/"; else bad "conteúdo" "arquivos de desenvolvimento no APK: $dev"; fi
 
@@ -152,7 +146,7 @@ else
 	code=$?
 	if [ "$code" -eq 0 ] && [ "$(grep '^\[pck\] RESULTADO:' "$WORK/reader.log" | tail -1)" = "[pck] RESULTADO: SUCESSO" ] \
 			&& ! grep -q "SCRIPT ERROR" "$WORK/reader.log" \
-			&& grep -q "catalogVersion 1.0.0, $F1000_EXPECTED_RECORDS registros" "$WORK/reader.log"; then
+			&& grep -q "catalogVersion $F1000_CATALOG_VERSION, $F1000_EXPECTED_RECORDS registros" "$WORK/reader.log"; then
 		ok "leitor" "$(grep -m1 'leitor a partir do PCK' "$WORK/reader.log" | sed 's/^\[pck\] //; s/PCK/APK/')"
 	else
 		bad "leitor" "leitura dos catálogos a partir do APK falhou (código $code)"
