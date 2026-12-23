@@ -1,6 +1,6 @@
-# Fórmula 1000
+# Motorsport Empire
 
-Manager de automobilismo estratégico para Android (nome de trabalho). Design, decisões e plano em [`docs/`](docs/).
+Manager de automobilismo estratégico para Android. A primeira modalidade é **Fórmula Empire**, com **Empire Bronze**, **Empire Silver** e **Empire Gold**. Consulte a [correspondência de nomes e o requisito da DEV-012](docs/NOME-001.md). Design, decisões e plano em [`docs/`](docs/).
 
 Estado atual: **DEV-004 — catálogos mínimos e validação** (sem gameplay), sobre DEV-001/002/003. Catálogos: [`docs/CATALOGOS.md`](docs/CATALOGOS.md). Sistema visual: [`docs/SISTEMA-VISUAL.md`](docs/SISTEMA-VISUAL.md). Entregas em [`docs/entregas/`](docs/entregas/). Arquitetura e contratos: [`docs/CONTRATOS-TECNICOS.md`](docs/CONTRATOS-TECNICOS.md). Convenções: [`docs/PADROES-DE-CODIGO.md`](docs/PADROES-DE-CODIGO.md).
 

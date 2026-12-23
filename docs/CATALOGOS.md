@@ -127,9 +127,11 @@ Semântica de campos que pode causar confusão:
 
 Origem: [DEV-004.md](entregas/DEV-004.md) §4. Os valores aprovados seguem o `GDD-CONSOLIDADO.md` e são reproduzidos sem alteração. Os testes golden (`tests/integration/test_dev004_t07_golden.gd`) conferem cada valor.
 
+> [NOME-001](NOME-001.md) · A tabela usa os nomes vigentes. Os rótulos gravados no catálogo v1 continuam os originais. A DEV-012 deve aplicar os novos nomes em pt-BR e en, preservando IDs e compatibilidade dos saves.
+
 | Catálogo | Registros | Conteúdo |
 | --- | ---: | --- |
-| Categorias | 3 | `category:f3000` Fórmula Horizonte / Horizon Formula (entrada, tier 1, 16 equipes, mínimo 1, teto US$ 25 mi); `category:f2000` Fórmula Vetor / Vector Formula (14, mínimo 2, US$ 75 mi); `category:f1000` Fórmula Vértice / Vertex Formula (12, mínimo 3, US$ 200 mi). Todas com 2 titulares, 1 reserva, 2 carros e 24 corridas |
+| Categorias | 3 | `category:f3000` Empire Bronze (entrada, tier 1, 16 equipes, mínimo 1, teto US$ 25 mi); `category:f2000` Empire Silver (14, mínimo 2, US$ 75 mi); `category:f1000` Empire Gold (12, mínimo 3, US$ 200 mi). Todas com 2 titulares, 1 reserva, 2 carros e 24 corridas |
 | Países | 32 | BR, AR, CL, CO, MX, US, CA, GB, IE, FR, ES, PT, IT, DE, NL, BE, CH, AT, SE, FI, NO, DK, PL, CZ, JP, KR, CN, IN, AU, NZ, ZA, AE, com nomes reais pt-BR/en. Seleção inicial expansível. País não dá bônus, custo, restrição nem dificuldade (016.29) |
 | Perfis de investidor | 5 | Conservador, Moderado, Competitivo, Ambicioso, Elite, com capital e meta por categoria (tabela abaixo) |
 | Investidores | 15 | Cinco com oferta inicial: Arvenor Capital (conservador), Velmora Participações (moderado), Torvian Ventures (competitivo), Naverix Investimentos (ambicioso), Orvantis Capital (elite). Dez sem oferta (`null`): Selvarin Capital, Merovex Partners, Caldorin Investimentos, Bravelyn Holdings, Alveriq Ventures, Novarven Partners, Quintorel Capital, Dravessa Participações, Veridorn Investments, Lorvatek Holdings |
@@ -137,12 +139,12 @@ Origem: [DEV-004.md](entregas/DEV-004.md) §4. Os valores aprovados seguem o `GD
 | Níveis | 10 | (percentual, dias): (100, 15), (75, 20), (100, 25), (125, 30), (150, 40), (200, 50), (250, 60), (300, 75), (400, 90), (500, 120) |
 | Símbolos | 8 | Chevron, Losango, Hexágono, Órbita, Asa, Raio, Escudo, Ápice |
 | Pinturas | 4 | Sólida, Faixa, Diagonal, Dividida |
-| Padrões de carreira | 1 | `career_defaults:standard`: categoria de entrada F3000, temporada 1, 1º de janeiro (014.06), reputação 10 |
+| Padrões de carreira | 1 | `career_defaults:standard`: categoria de entrada Empire Bronze, temporada 1, 1º de janeiro (014.06), reputação 10 |
 | **Total** | **92** | 3 + 32 + 5 + 15 + 14 + 10 + 8 + 4 + 1 |
 
 Capital inicial (US$) e meta de construtores por perfil:
 
-| Perfil | F3000 | F2000 | F1000 |
+| Perfil | Empire Bronze | Empire Silver | Empire Gold |
 | --- | --- | --- | --- |
 | Conservador | 10.000.000 / 12º | 30.000.000 / 11º | 80.000.000 / 9º |
 | Moderado | 15.000.000 / 9º | 45.000.000 / 8º | 120.000.000 / 7º |

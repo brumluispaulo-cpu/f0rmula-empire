@@ -2,7 +2,7 @@
 
 Revisão 1.0 | 06/12/2026 | Decisão do criador após avaliação técnica do ChatGPT.
 
-**Este documento não é normativo.** As fontes normativas do Fórmula 1000 continuam sendo:
+**Este documento não é normativo.** As fontes normativas de Motorsport Empire continuam sendo:
 
 - `GDD-MESTRE.md`
 - `GDD-CONSOLIDADO.md`
@@ -115,3 +115,5 @@ O executor pode consultar esses recursos por conta própria durante as entregas,
 | 22/12/2026 | DEV-010 F5, aceite da fundação: matriz C/A/N do teste físico 0.1.0–0.1.2 (branch `dev/010-apk-v0.1.0`, documental) | Nenhum arquivo do pacote lido: zip CCGS indisponível nesta sessão (limitação registrada). Revisão documental; `code-review` não aplicado por não haver código. Conferência de cada célula contra o registro contínuo e a §18.5/§13. Relatório: [`DEV-010-RELATORIO.md`](entregas/DEV-010-RELATORIO.md) §10 |
 | 22/12/2026 | DEV-010 F5, fechamento da matriz com o aceite da fundação (branch `dev/010-apk-v0.1.0`, documental) | Nenhum arquivo do pacote lido: zip CCGS indisponível nesta sessão (limitação registrada). Revisão documental; `code-review` não aplicado por não haver código. Conferência contra o registro contínuo de 22/12/2026. Relatório: [`DEV-010-RELATORIO.md`](entregas/DEV-010-RELATORIO.md) §10 |
 | 22/12/2026 | TECH-DEBT-0.1 (levantamento documental, `main` `085ea52`) | Nenhum arquivo do pacote lido: zip CCGS indisponível nesta sessão (limitação registrada). Eixos `tech-debt` e `godot-gdscript-specialist`: 27 achados (7 bloqueiam a 0.2.0, 13 a encarecem, 7 menores; 2 vindos da auditoria), com sonda descartável e mutações fora do repositório. Nada corrigido; todos aguardam decisão do criador. `code-review` não aplicado: mudança só documental | [`TECH-DEBT-0.1.md`](entregas/TECH-DEBT-0.1.md) §7 |
+| 22/12/2026 | NT-011-012 (nota técnica documental, `main` `3ed90d4`) | Nenhum arquivo do pacote lido: zip CCGS indisponível nesta sessão (limitação registrada) | Revisão documental; `code-review` não aplicado, sem alteração de código. Sondas e protótipo descartável fora do repositório | `docs/tech/NT-011-012.md`, §10 |
+| 22/12/2026 | NT-011-012, ajustes do parecer AUD-NT-011-012 (mesma branch, documental) | Nenhum arquivo do pacote lido: zip CCGS indisponível nesta sessão (limitação registrada). Revisão documental; `code-review` não aplicado, sem alteração de código. Achados reproduzidos e correção medida em cópias descartáveis fora do repositório | `docs/tech/NT-011-012.md`, §11 |

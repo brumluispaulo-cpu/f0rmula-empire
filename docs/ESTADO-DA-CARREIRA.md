@@ -247,7 +247,7 @@ nextEntitySequence: 2 + quantidade de instalações
   - a soma das entradas é igual a `cashCents`.
 - **O que não existe:** transmissão, patrocínio, folha, empréstimo, juros ou manutenção cobrada.
 - **Instalações:** fora do teto de custos; não simulam teto consumido nem manutenção.
-- **Datas, categoria e reputação:** continuam iguais aos defaults (1/1, temporada 1, F3000, reputação 10). Não há avanço automático.
+- **Datas, categoria e reputação:** continuam iguais aos defaults (1/1, temporada 1, Empire Bronze, reputação 10). Não há avanço automático.
 - **Revalidação do estado criado, por reconstrução:**
   1. a seleção (identidade, investidor e centros) é extraída do próprio estado e validada como rascunho;
   2. ela passa pelo mesmo construtor da confirmação;
