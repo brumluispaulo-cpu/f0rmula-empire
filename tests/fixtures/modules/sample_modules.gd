@@ -10,7 +10,9 @@ const Result := preload("res://core/contracts/result.gd")
 const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
 const CareerState := preload("res://core/domain/career/career_state.gd")
 const CareerSession := preload("res://core/application/career/career_session.gd")
+const SimInstant := preload("res://core/domain/time/sim_instant.gd")
 const ModuleRegistry := preload("res://core/application/module_registry.gd")
+const ProductionModules := preload("res://ui/composition/production_modules.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
 
 const SEASON := "season_fx"
@@ -57,6 +59,11 @@ static func registry(descriptors: Array, base_owners: Dictionary = CareerState.B
 	return ModuleRegistry.build(descriptors, base_owners).value
 
 
+## O registro que o aplicativo usa: é o que os slots de produção restauram.
+static func production() -> RefCounted:
+	return registry(ProductionModules.descriptors())
+
+
 static func session(reg: RefCounted, seed_value: int = F.SEED) -> RefCounted:
 	return CareerSession.create(F.reader(), F.rng(seed_value), F.CAREER_ID, reg).value
 
@@ -89,9 +96,14 @@ static func calendar() -> Dictionary:
 		"commands": {"calendar:advance": func(ctx: Dictionary, c) -> Result:
 			return outcome(ctx["section"], [event("calendar.day_advanced")],
 					[{"op": "advance_date", "date": c.payload()["date"]}])},
-		"queries": {"calendar:today": func(view: Dictionary, _q) -> Result:
-			var s: Dictionary = view["career"]
-			return Result.success({"season": s["season"], "month": s["month"], "day": s["day"]})},
+		"queries": {
+			"calendar:today": func(view: Dictionary, _q) -> Result:
+				var s: Dictionary = view["career"]
+				return Result.success({"season": s["season"], "month": s["month"], "day": s["day"]}),
+			# DEV-013 R3: todo `calendar` registrado informa a posição atual.
+			"calendar:now": func(view: Dictionary, _q) -> Result:
+				return Result.success(SimInstant.position(SimInstant.at_hour(view["career"], 0), SimInstant.NO_PHASE)),
+		},
 	})
 
 

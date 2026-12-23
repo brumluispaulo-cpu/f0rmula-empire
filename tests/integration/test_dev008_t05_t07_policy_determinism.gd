@@ -9,6 +9,7 @@ extends RefCounted
 
 const SavePolicy := preload("res://core/application/career/save_policy.gd")
 const Fx := preload("res://tests/fixtures/app/app_fixture.gd")
+const M := preload("res://tests/fixtures/modules/sample_modules.gd")
 const SF := preload("res://tests/fixtures/saves/save_fixture.gd")
 const Faulty := preload("res://tests/fixtures/saves/faulty_fs.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
@@ -78,7 +79,7 @@ func test_t05_no_write_without_manual_save(t) -> void:
 func test_t06_restore_is_deterministic(t) -> void:
 	var root := SF.new_root()
 	var st = SF.store(root)
-	var a = F.session(97531)
+	var a = M.session(M.production(), 97531)  # DEV-013: os slots restauram com o registro de produção
 	# UX-INV-01: Ambicioso exige 30
 	F.set_draft(a, F.ready_patch(F.options(a), 2, ["facility:research_aero"]))
 	t.ok(st.write_snapshot("slot:1", a.capture_snapshot().value), "salvo")

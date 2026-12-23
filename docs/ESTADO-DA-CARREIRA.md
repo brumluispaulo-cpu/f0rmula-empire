@@ -411,7 +411,7 @@ Em qualquer falha, nada muda (rollback da `ApplicationSession`).
 
 Especificação: [entregas/DEV-011.md](entregas/DEV-011.md). Contratos dos módulos: [CONTRATOS-TECNICOS.md §12](CONTRATOS-TECNICOS.md). Efeito nos slots: [SALVAMENTOS.md §6](SALVAMENTOS.md).
 
-A **forma do estado não mudou**: continua a v2 da §8.1. O que mudou é a validação depois da criação, porque a abertura e o estado corrente passaram a ser coisas separadas. Nenhum módulo de produção existe ainda; por isso, no aplicativo, o estado de uma carreira criada continua igual ao da criação.
+A **forma do estado não mudou**: continua a v2 da §8.1. O que mudou é a validação depois da criação, porque a abertura e o estado corrente passaram a ser coisas separadas. Em produção só o `calendar` está registrado (§11), então por enquanto só a data pode evoluir.
 
 ### 10.1 Prova da criação
 
@@ -464,3 +464,21 @@ A ordem protege os saves: o que é futuro ou desconhecido sai como NOT_IMPLEMENT
 | INVALID_STATE | dado incoerente |
 | NOT_IMPLEMENTED | versão, seção ou origem que este build não conhece |
 | INTERNAL_ERROR | defeito de módulo ou do catálogo do aplicativo, nunca do save |
+
+## 11. Tempo gerencial e seção `calendar` (DEV-013)
+
+Especificação: [entregas/DEV-013.md](entregas/DEV-013.md). Contratos: [CONTRATOS-TECNICOS.md §13](CONTRATOS-TECNICOS.md).
+
+A data continua no estado-base (`season`, `month`, `day`). A seção guarda só o que falta para saber a posição atual:
+
+| Campo | Regra |
+| --- | --- |
+| `hour` | inteiro de 0 a 23 |
+| `phase` | nome da última fase processada no instante; `""` = nenhuma. Nunca o índice: uma fase nova no meio da ordem não exige migração |
+
+- **Carreira nova e save anterior:** `{hour: 0, phase: ""}`. Um save sem a seção abre com o aviso de conversão já existente, e nada é gravado até o jogador salvar.
+- **Aplicativo anterior:** recusa o save novo como incompatível (`unknown_module_section`) e preserva o arquivo.
+- **Data evoluída (TD-01):** exige a seção `calendar` presente. Sem ela, `change_without_owner`.
+- **Fim da temporada:** o tempo para em 31/12 às 23h até a virada de temporada existir.
+
+**Dois relógios separados (TD-19).** O tempo desta seção é o gerencial, em horas inteiras, e só muda por comando. `simulation/logical_clock.gd` é o relógio do motor de corrida, em ticks de 500 ms; não tem consumidor em produção, não é gravado na carreira e não converte de um para o outro. A ligação entre os dois será definida com o fim de semana de corrida.
