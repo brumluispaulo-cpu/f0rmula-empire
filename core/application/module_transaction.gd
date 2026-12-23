@@ -23,10 +23,15 @@ const CareerSnapshot := preload("res://core/domain/career/career_snapshot.gd")
 const ModuleRegistry := preload("res://core/application/module_registry.gd")
 const CareerHandlers := preload("res://core/application/career/career_handlers.gd")
 const TimeSource := preload("res://core/application/career/career_state_time_source.gd")
+const SimDate := preload("res://core/domain/time/sim_date.gd")
+const SimInstant := preload("res://core/domain/time/sim_instant.gd")
 
 ## Trava técnica contra cascata infinita, sem efeito de jogo (DP-04: valor
 ## proposto com medição no relatório da DEV-011).
 const MAX_EVENTS_PER_COMMAND := 1024
+## Módulo e consulta que informam a hora e a última fase processada (DEV-013 §4.2).
+const CALENDAR := "calendar"
+const CALENDAR_NOW := "calendar:now"
 const OUTCOME_KEYS: Array[String] = ["section", "events", "baseOps"]
 
 var _registry: ModuleRegistry
@@ -85,10 +90,12 @@ func _run_career(handler: Callable, tx: Dictionary, command: Command) -> Result:
 ## Roda um manipulador ou assinante e aplica o retorno: seção própria,
 ## pedidos ao estado-base e, por último, eventos.
 func _run_module(id: String, handler: Callable, tx: Dictionary, input: Variant) -> Result:
-	var career: Dictionary = tx["work"]["career"]
+	var time := _time_source(tx)
+	if not time.is_ok:
+		return time
 	var ctx := _view(id, tx)
 	ctx["random"] = tx["random"]
-	ctx["time"] = TimeSource.from_state(career)
+	ctx["time"] = time.value
 	var r: Variant = handler.call(ctx, input)
 	ctx.clear()
 	if r == null:
@@ -102,11 +109,37 @@ func _run_module(id: String, handler: Callable, tx: Dictionary, input: Variant) 
 		return shape
 	var outcome: Dictionary = (r.value as Dictionary).duplicate(true)
 	tx["work"]["modules"][id]["data"] = outcome["section"]
+	if id == CALENDAR or outcome.has("baseOps"):
+		tx.erase("time")  # hora, fase ou data podem ter mudado
 	for op: Variant in outcome.get("baseOps", []):
 		var applied := _apply_op(id, op, tx)
 		if not applied.is_ok:
 			return applied
 	return _enqueue(id, outcome["events"], _registry.publishes(id), tx)
+
+
+## Porta de tempo do momento atual da transação. A hora e a fase vêm da consulta
+## `calendar:now`, nunca da seção bruta. Sem `calendar` registrado: 0h da data,
+## nenhuma fase. A porta vale até o estado de que ela depende mudar (ver
+## _run_module). Registrado e sem a consulta, ou com resposta que não bate com a
+## data do estado-base: defeito visível.
+func _time_source(tx: Dictionary) -> Result:
+	if tx.has("time"):
+		return Result.success(tx["time"])
+	var career: Dictionary = tx["work"]["career"]
+	if not _registry.ids().has(CALENDAR):
+		return Result.success(TimeSource.from_state(career))
+	var handler := _registry.query_handler(CALENDAR_NOW, CALENDAR)
+	if handler.is_null():
+		return _fault(CALENDAR, "calendar_now_missing")
+	var r: Variant = handler.call(_view(CALENDAR, tx), Query.create(CALENDAR_NOW).value)
+	if not Result.is_wellformed(r) or not r.is_ok:
+		return _fault(CALENDAR, "calendar_now_invalid")
+	var current := SimInstant.validate_position(r.value)
+	if not current.is_ok or not SimDate.equals(current.value["instant"], career):
+		return _fault(CALENDAR, "calendar_now_invalid")
+	tx["time"] = TimeSource.from_state(career, current.value)
+	return Result.success(tx["time"])
 
 
 func _check_outcome(id: String, value: Variant) -> Result:

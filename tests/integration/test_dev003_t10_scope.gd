@@ -61,7 +61,7 @@ const AUTHORIZED_COMPOSITION_FILES: Array[String] = [
 	"res://ui/composition/os_entropy_source.gd",
 	"res://ui/composition/platform_effects.gd",  # DEV-009: Engine.max_fps e barramentos de áudio
 	"res://ui/composition/preferences_coordinator.gd",  # DEV-009: preferências efetivas e arquivo
-	"res://ui/composition/production_modules.gd",  # DEV-011: lista de módulos de produção (vazia)
+	"res://ui/composition/production_modules.gd",  # DEV-011: lista de módulos de produção
 	"res://ui/composition/save_coordinator.gd",  # DEV-008: slot e estado de salvamento da sessão
 ]
 

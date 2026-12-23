@@ -61,6 +61,12 @@ func test_no_network_or_secrets_in_sources(t) -> void:
 	t.eq(hits, [] as Array[String], "sem rede/segredos no runtime")
 
 
+## Módulos de produção entregues, em lista exata (DEV-013).
+const MODULES_ALLOWED: Array[String] = [
+	"res://modules/README.md",
+	"res://modules/calendar/calendar_module.gd",
+]
+
 ## Exceções autorizadas pelo DEV-004 §1–2, em allowlist exata: catálogos JSON
 ## em data/catalogs/ (v1 histórica e v2 vigente, DEV-012) e o adaptador de leitura em persistence/catalogs/
 ## (sem saves). Qualquer outro arquivo nessas pastas reprova.
@@ -131,9 +137,8 @@ const DEV004_ALLOWED: Dictionary = {
 
 
 func test_future_layers_have_no_business_code(t) -> void:
-	for d in ["res://modules", "res://assets"]:
-		var files := _all_files(d)
-		t.eq(files, [d.path_join("README.md")] as Array[String], "%s contém apenas README" % d)
+	t.eq(_all_files("res://assets"), ["res://assets/README.md"] as Array[String], "assets contém apenas README")
+	t.eq(_all_files("res://modules"), MODULES_ALLOWED, "modules contém apenas a allowlist das entregas")
 	for d: String in DEV004_ALLOWED:
 		var expected: Array[String] = []
 		expected.assign(DEV004_ALLOWED[d])
