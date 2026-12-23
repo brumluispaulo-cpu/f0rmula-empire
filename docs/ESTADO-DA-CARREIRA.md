@@ -32,7 +32,7 @@ Contratos gerais (Result, Command/Query, ApplicationSession, portas, RNG) em [CO
 | | `snapshot_migrations.gd` | Cadeia de migração do snapshot, v1 → v2 → v3 (DEV-011) |
 | `core/application/career/` | `career_session.gd` | Fachada da sessão: create, restore, execute, query, capture_snapshot |
 | | `career_handlers.gd` | Comandos e consultas da carreira |
-| | `career_catalog_loader.gd` | Leitura dos nove catálogos pela `CatalogReaderPort` |
+| | `career_catalog_loader.gd` | Leitura dos 28 catálogos pela `CatalogReaderPort` |
 | `core/application/` | `draw_scope.gd` | Invólucro de sorteio com escopo (R04) |
 | `ui/composition/` | `career_composition.gd` | Único ponto que conhece o leitor de produção e o RNG concreto |
 
@@ -419,7 +419,7 @@ A **forma do estado não mudou**: continua a v2 da §8.1. O que mudou é a valid
 
 - A reconstrução estrita da §8.1 vale sobre a prova (`CareerState.validate_creation`), e não mais sobre o estado corrente.
 - Rascunho com prova é recusado (`setup_has_creation`); equipe criada sem prova também (`creation_missing`).
-- A versão de catálogo da prova é histórica. Por enquanto só é aceita a do catálogo ativo (`unknown_creation_origin` nos outros casos); a DEV-012 traz a lista de origens.
+- A versão de catálogo da prova é histórica. São aceitas as origens da lista `recognizedOrigins` do conjunto vigente (hoje `1.0.0` e `2.0.0`); qualquer outra gera `unknown_creation_origin`. A reassociação de catálogo muda só a versão do estado corrente, nunca a da prova (DEV-012, [CATALOGOS.md §1.1](CATALOGOS.md)).
 
 ### 10.2 Estado corrente
 
