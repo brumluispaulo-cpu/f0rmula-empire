@@ -124,7 +124,7 @@ As implementações de produção são o leitor de catálogo (DEV-004, abaixo) e
 
 **Leitor de catálogo de produção (DEV-004)**: `persistence/catalogs/catalog_file_reader.gd`, que estende `CatalogReaderPort` sem alterar a assinatura da porta, de `Result`, de `SchemaEnvelope`, de `StableId` nem de `Money`.
 
-- **Abertura:** `open_default() -> Result` lê o manifest e os nove arquivos da allowlist em `res://data/catalogs/v1/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
+- **Abertura:** `open_default() -> Result` lê o manifest e os 28 catálogos da allowlist em `res://data/catalogs/v2/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
 - **Falhas na abertura:** `INVALID_STATE` (arquivo ausente, corrompido ou grande demais, tipo, faixa, referência ou manifest incoerente) ou `NOT_IMPLEMENTED` (versão de esquema positiva desconhecida). Nunca há leitor parcial, e um leitor já publicado é imutável.
 - **Fonte de teste:** `open_with_source(source)` aceita uma fonte com `read_bytes(file_name, max_bytes) -> Result`. Fontes alternativas existem só em `tests/fixtures/catalogs/`, e a UI não recebe caminhos.
 - **`read_catalog(catalog_id)`:** contrato da porta, com cópia profunda própria. `INVALID_ARGUMENT` para ID inválido e `NOT_FOUND` para catálogo inexistente.

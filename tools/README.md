@@ -18,7 +18,7 @@ Ferramentas de desenvolvimento (fora do APK; nunca referenciadas pelo runtime).
 - `validate_catalogs.gd` — validação headless dos catálogos reais com o leitor de produção; imprime versão, contagens, IDs e resultado por catálogo (exit 0/1).
 - `verify_catalog_pck.sh` + `pck_catalog_check.gd` — trabalha numa cópia temporária e não altera o repositório.
   - Exporta só o PCK (`--export-pack`, sem APK) com cada um dos dois presets Android e lê os catálogos a partir dele num projeto vazio.
-  - Confere versão, 92 registros, tipo `int` e valor do teto de `category:f3000`, as cinco ofertas e a ausência de testes, fixtures, tools e docs.
-  - Roda um controle negativo: altera o teto numa cópia e exige a falha esperada.
+  - Confere o conjunto exato de arquivos (só a v2), versão, 197 registros, tipo `int` e valor do teto de `category:f3000`, as cinco ofertas e a ausência de testes, fixtures, tools e docs.
+  - Roda sete controles negativos, cada um numa cópia, e exige a falha pelo motivo esperado: teto alterado, filtro da v1 removido (nos dois presets), arquivo ausente, arquivo extra, versão e total.
   - Mostra os logs completos em qualquer falha. Sucesso exige saída 0, a linha final de sucesso e nenhum `SCRIPT ERROR`; cada chamada ao Godot tem limite de tempo (`PCK_STEP_TIMEOUT`, padrão 300 s).
 - `art/validate_art.py` — validação local e somente leitura dos recursos gráficos em `assets/` (TEC-003): nomes, caminhos, PNG, SVG, `MANIFEST.csv` e orçamento opcional. Python 3 com biblioteca padrão, manual e fora do CI. Uso, regras e limites em `art/README.md`.

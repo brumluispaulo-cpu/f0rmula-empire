@@ -5,7 +5,7 @@ Núcleo de domínio independente de cenas, Input, FPS, tempo de parede e armazen
 | Pasta | Conteúdo |
 | --- | --- |
 | `contracts/result.gd` | Resultado uniforme e códigos estáveis (base, sem dependências) |
-| `domain/catalogs/` | DEV-004: `catalog_schema.gd` (esquemas dos nove catálogos, decodificação estrutural, dinheiro em string canônica → int64), `catalog_set_validator.gd` (referências e regras do conjunto) e `catalog_content_rules.gd` (invariantes por versão de conteúdo; DEV-004-C03). Puro: sem IO nem JSON |
+| `domain/catalogs/` | DEV-004 e DEV-012: `catalog_schema.gd` (esquemas dos 28 catálogos, com versão de esquema por catálogo, decodificação estrutural, dinheiro em string canônica → int64), `catalog_set_validator.gd` (referências e regras do conjunto), `catalog_content_rules.gd` (invariantes por versão de conteúdo, versões compatíveis e origens reconhecidas; DEV-004-C03) e `catalog_rebind.gd` (reassociação de saves de versão anterior de catálogo). Puro: sem IO nem JSON |
 | `domain/values/` | `exact_compare.gd` (igualdade com tipos exatos, DEV-006), `int64.gd` (aritmética verificada e texto canônico), `money.gd` (centavos e arredondamento explícito), `stable_id.gd` (IDs estáveis), `plain_data.gd` (dados simples e cópia profunda) |
 | `contracts/` | `command.gd`, `query.gd`, `schema_envelope.gd`, `module_descriptor.gd` e `domain_event.gd` (DEV-011) |
 | `contracts/ports/` | `catalog_reader_port.gd` (DEV-004), `snapshot_store_port.gd` (implementada no DEV-008 por `persistence/saves/local_slot_store.gd`), `random_source_port.gd`, `time_port.gd` (DEV-011) |
