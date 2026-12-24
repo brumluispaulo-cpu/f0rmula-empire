@@ -25,9 +25,15 @@ Contratos gerais (Result, Command/Query, ApplicationSession, portas, RNG) em [CO
 
 | Camada | Arquivo | Papel |
 | --- | --- | --- |
-| `core/domain/career/` | `career_state.gd` | Forma do estado v1, validação integral, regras de rascunho |
+| `core/domain/career/` | `career_state.gd` | Entrada única do estado para o resto do projeto; delega aos arquivos abaixo (REFAC-011) |
+| | `career_state_shape.gd` | Forma do estado, fases, responsáveis por campo, estado inicial |
+| | `career_draft.gd` | Regras das escolhas do rascunho |
+| | `career_opening.gd` | Estado de abertura e prova da criação |
+| | `career_current.gd` | Estado corrente contra a prova, e instalações |
+| | `career_ledger.gd` | Livro-caixa |
+| | `career_state_v1.gd` | Conversão do estado v1 |
 | | `career_catalog.gd` | Índice do catálogo (revalida o contrato do DEV-004, monta defaults e opções) |
-| | `entity_id_allocator.gd` | Alocador puro de IDs de entidades |
+| | `entity_id_allocator.gd` | Alocação e leitura puras de IDs de entidades |
 | | `career_snapshot.gd` | Forma e validação do snapshot lógico |
 | | `snapshot_migrations.gd` | Cadeia de migração do snapshot, v1 → v2 → v3 (DEV-011) |
 | `core/application/career/` | `career_session.gd` | Fachada da sessão: create, restore, execute, query, capture_snapshot |

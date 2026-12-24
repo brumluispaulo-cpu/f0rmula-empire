@@ -15,6 +15,7 @@ Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV
 - O módulo escreve só a própria seção. Mudança no estado-base é um pedido em `baseOps`, aceito só do responsável pelo campo; efeito em outro módulo passa por evento.
 - Leitura de outro módulo só por `ask`, com o módulo declarado em `dependsOn`.
 - `validateSection` é pura: o resultado depende só da seção e do estado-base recebidos. O núcleo não a chama de novo enquanto os dois não mudarem (PERF-011).
+- Os lançamentos de `career.finance.ledger` chegam somente leitura (PERF-014). A lista é cópia; para alterar um lançamento em cálculo próprio, `duplicate()` antes.
 - Sorteio só por `ctx.random`; data e hora só por `ctx.time` (a data também por `ctx.career`).
 
 ## Agendamento (DEV-013)
