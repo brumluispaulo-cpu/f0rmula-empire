@@ -1,8 +1,9 @@
 extends RefCounted
 ## Execução de um comando ou consulta sobre o estado composto da carreira,
 ## {career, creation, modules} (DEV-011 §§5.3-5.6). A ApplicationSession
-## continua dona das guardas, do RNG, da confirmação e do rollback; aqui só se
-## trabalha sobre a cópia recebida, que é descartada se algo falhar.
+## continua dona das guardas, do RNG, da confirmação e do rollback; aqui nunca se
+## altera o estado recebido: cada parte (estado-base, seção de cada módulo) só é
+## copiada quando muda, e tudo é descartado se algo falhar (PERF-011).
 ##
 ## Comando: manipulador -> pedidos ao estado-base (baseOps) -> eventos numa
 ## fila FIFO -> assinantes na ordem canônica, cada um com o mesmo tratamento.
@@ -23,19 +24,26 @@ const CareerSnapshot := preload("res://core/domain/career/career_snapshot.gd")
 const ModuleRegistry := preload("res://core/application/module_registry.gd")
 const CareerHandlers := preload("res://core/application/career/career_handlers.gd")
 const TimeSource := preload("res://core/application/career/career_state_time_source.gd")
+const SimDate := preload("res://core/domain/time/sim_date.gd")
+const SimInstant := preload("res://core/domain/time/sim_instant.gd")
 
 ## Trava técnica contra cascata infinita, sem efeito de jogo (DP-04: valor
 ## proposto com medição no relatório da DEV-011).
 const MAX_EVENTS_PER_COMMAND := 1024
+## Módulo e consulta que informam a hora e a última fase processada (DEV-013 §4.2).
+const CALENDAR := "calendar"
+const CALENDAR_NOW := "calendar:now"
 const OUTCOME_KEYS: Array[String] = ["section", "events", "baseOps"]
 
 var _registry: ModuleRegistry
 var _index: Dictionary
+var _modules: Dictionary  # ModuleRegistry.restore_context(), imutável por convenção
 
 
 func _init(registry: ModuleRegistry, index: Dictionary) -> void:
 	_registry = registry
 	_index = index
+	_modules = registry.restore_context()
 
 
 ## Parte do estado composto que o resultado público mostra (contrato da 0.1.0).
@@ -43,15 +51,22 @@ func public_state(composite: Dictionary) -> Dictionary:
 	return (composite["career"] as Dictionary).duplicate(true)
 
 
-## `work` é cópia de trabalho exclusiva. Sucesso: {state: work, events: Array}.
-func run_command(handler: Callable, work: Dictionary, random: RefCounted, command: Command) -> Result:
-	var tx := {"open": true, "work": work, "random": random, "events": [],
+## Sucesso: {state, events: Array}. O que não mudou em `state` é a mesma
+## referência de `confirmed`, que nunca é alterado.
+func run_command(handler: Callable, confirmed: Dictionary, random: RefCounted, command: Command) -> Result:
+	var tx := {"open": true, "confirmed": confirmed, "work": confirmed.duplicate(), "random": random, "events": [],
 			"journal": {"allocated": [], "posted": [], "due": []}}
 	var done := _run_transaction(handler, tx, command)
 	tx["open"] = false  # um `ask` guardado pelo módulo deixa de responder
 	if not done.is_ok:
 		return done
 	return Result.success({"state": tx["work"], "events": tx["events"]})
+
+
+## `produced` (de `run_command`) pode ser confirmado sem a validação integral.
+## Ver CareerSnapshot.proves_change; trava `produced`.
+func proves(produced: Dictionary, confirmed: Dictionary) -> bool:
+	return CareerSnapshot.proves_change(produced, confirmed, _index, _modules)
 
 
 func _run_transaction(handler: Callable, tx: Dictionary, command: Command) -> Result:
@@ -85,10 +100,12 @@ func _run_career(handler: Callable, tx: Dictionary, command: Command) -> Result:
 ## Roda um manipulador ou assinante e aplica o retorno: seção própria,
 ## pedidos ao estado-base e, por último, eventos.
 func _run_module(id: String, handler: Callable, tx: Dictionary, input: Variant) -> Result:
-	var career: Dictionary = tx["work"]["career"]
+	var time := _time_source(tx)
+	if not time.is_ok:
+		return time
 	var ctx := _view(id, tx)
 	ctx["random"] = tx["random"]
-	ctx["time"] = TimeSource.from_state(career)
+	ctx["time"] = time.value
 	var r: Variant = handler.call(ctx, input)
 	ctx.clear()
 	if r == null:
@@ -97,19 +114,96 @@ func _run_module(id: String, handler: Callable, tx: Dictionary, input: Variant) 
 		return _fault(id, "handler_malformed_result")
 	if not r.is_ok:
 		return r
-	var shape := _check_outcome(id, r.value)
-	if not shape.is_ok:
-		return shape
-	var outcome: Dictionary = (r.value as Dictionary).duplicate(true)
-	tx["work"]["modules"][id]["data"] = outcome["section"]
-	for op: Variant in outcome.get("baseOps", []):
+	var kept := _check_outcome(id, r.value, tx["work"]["modules"][id]["data"])
+	if not kept.is_ok:
+		return kept
+	_store_section(id, kept.value, tx)
+	var ops: Array = (r.value.get("baseOps", []) as Array).duplicate(true)
+	if id == CALENDAR or not ops.is_empty():
+		tx.erase("time")  # hora, fase ou data podem ter mudado
+	for op: Variant in ops:
 		var applied := _apply_op(id, op, tx)
 		if not applied.is_ok:
 			return applied
-	return _enqueue(id, outcome["events"], _registry.publishes(id), tx)
+	return _enqueue(id, r.value["events"], _registry.publishes(id), tx)
 
 
-func _check_outcome(id: String, value: Variant) -> Result:
+## A seção a guardar no lugar de `known`: cada campo que voltou igual continua
+## sendo o atual, já conferido, e só o resto é conferido e copiado. Nada mudou:
+## a própria `known`. null: o save não gravaria (CareerSnapshot.is_storable_section).
+static func _merge_section(section: Dictionary, known: Dictionary) -> Variant:
+	var data := {}
+	var changed := section.keys() != known.keys()
+	for key: Variant in section:
+		if typeof(key) != TYPE_STRING:
+			return null
+		if known.has(key) and _same_content(section[key], known[key]):
+			data[key] = known[key]
+		elif CareerSnapshot.is_storable_section({key: section[key]}):  # na profundidade que o campo tem na seção
+			data[key] = PlainData.deep_copy(section[key])
+			changed = true
+		else:
+			return null
+	return data if changed else known
+
+
+func _store_section(id: String, data: Dictionary, tx: Dictionary) -> void:
+	var work: Dictionary = tx["work"]
+	var current: Dictionary = work["modules"][id]
+	if is_same(data, current["data"]):
+		return
+	if is_same(work["modules"], tx["confirmed"]["modules"]):
+		work["modules"] = (work["modules"] as Dictionary).duplicate()
+	work["modules"][id] = {"sectionVersion": current["sectionVersion"], "data": data}
+
+
+## Mesmos tipos, valores e ordem das chaves, em todos os níveis. São os bytes que
+## decidem: o `==` ignora a ordem das chaves e o sinal do zero, e registra erro
+## no motor antes da profundidade máxima de PlainData.
+static func _same_content(a: Variant, b: Variant) -> bool:
+	return typeof(a) == typeof(b) and var_to_bytes(a) == var_to_bytes(b)
+
+
+## Estado-base que os pedidos podem alterar. Na primeira vez copia o que eles
+## mudam; equipe, rascunho e lançamentos existentes continuam compartilhados.
+static func _own_career(tx: Dictionary) -> Dictionary:
+	var work: Dictionary = tx["work"]
+	if is_same(work["career"], tx["confirmed"]["career"]):
+		var career: Dictionary = (work["career"] as Dictionary).duplicate()
+		if career["finance"] != null:
+			career["finance"] = (career["finance"] as Dictionary).duplicate()
+			career["finance"]["ledger"] = (career["finance"]["ledger"] as Array).duplicate()
+		career["facilities"] = (career["facilities"] as Array).duplicate(true)
+		work["career"] = career
+	return work["career"]
+
+
+## Porta de tempo do momento atual da transação. A hora e a fase vêm da consulta
+## `calendar:now`, nunca da seção bruta. Sem `calendar` registrado: 0h da data,
+## nenhuma fase. A porta vale até o estado de que ela depende mudar (ver
+## _run_module). Registrado e sem a consulta, ou com resposta que não bate com a
+## data do estado-base: defeito visível.
+func _time_source(tx: Dictionary) -> Result:
+	if tx.has("time"):
+		return Result.success(tx["time"])
+	var career: Dictionary = tx["work"]["career"]
+	if not _registry.ids().has(CALENDAR):
+		return Result.success(TimeSource.from_state(career))
+	var handler := _registry.query_handler(CALENDAR_NOW, CALENDAR)
+	if handler.is_null():
+		return _fault(CALENDAR, "calendar_now_missing")
+	var r: Variant = handler.call(_view(CALENDAR, tx), Query.create(CALENDAR_NOW).value)
+	if not Result.is_wellformed(r) or not r.is_ok:
+		return _fault(CALENDAR, "calendar_now_invalid")
+	var current := SimInstant.validate_position(r.value)
+	if not current.is_ok or not SimDate.equals(current.value["instant"], career):
+		return _fault(CALENDAR, "calendar_now_invalid")
+	tx["time"] = TimeSource.from_state(career, current.value)
+	return Result.success(tx["time"])
+
+
+## Confere o retorno de um manipulador. Sucesso: a seção a guardar (_merge_section).
+func _check_outcome(id: String, value: Variant, known: Dictionary) -> Result:
 	if typeof(value) != TYPE_DICTIONARY:
 		return _invalid(id, "outcome_not_dictionary")
 	for k: Variant in value:
@@ -117,13 +211,14 @@ func _check_outcome(id: String, value: Variant) -> Result:
 			return _invalid(id, "unexpected_key")
 	if not value.has("section") or not value.has("events"):
 		return _invalid(id, "missing_key")
-	if not CareerSnapshot.is_storable_section(value["section"]):
+	var section: Variant = _merge_section(value["section"], known) if typeof(value["section"]) == TYPE_DICTIONARY else null
+	if section == null:
 		return _invalid(id, "section_not_storable")
 	if typeof(value["events"]) != TYPE_ARRAY or typeof(value.get("baseOps", [])) != TYPE_ARRAY:
 		return _invalid(id, "wrong_type")
 	if not PlainData.validate(value["events"]).is_ok or not PlainData.validate(value.get("baseOps", [])).is_ok:
 		return _invalid(id, "not_plain")
-	return Result.success(null)
+	return Result.success(section)
 
 
 ## Forma e autoria aqui; efeito e regra de negócio no adaptador da carreira.
@@ -142,7 +237,7 @@ func _apply_op(id: String, op: Variant, tx: Dictionary) -> Result:
 			return Result.failure(Result.INVALID_STATE, {"reason": "id_allocation_not_allowed", "module": id})
 	elif _registry.base_owner(spec["group"]) != id:
 		return _invalid(id, "op_not_authorized")
-	return CareerHandlers.apply_base_op(tx["work"]["career"], op, tx["journal"], _index)
+	return CareerHandlers.apply_base_op(_own_career(tx), op, tx["journal"], _index)
 
 
 ## `source`, `ordinal` e `at` são impostos aqui; a data é a da emissão, já com
@@ -169,7 +264,7 @@ func _enqueue(source: String, drafts: Array, declared: Array, tx: Dictionary) ->
 func run_query(handler: Callable, composite: Dictionary, query: Query) -> Variant:
 	var owner := StableId.namespace_of(query.type)
 	if not _registry.ids().has(owner):
-		return handler.call(composite["career"], query)
+		return handler.call(public_state(composite), query)
 	var tx := {"open": true, "work": composite}
 	var r: Variant = handler.call(_view(owner, tx), query)
 	tx["open"] = false

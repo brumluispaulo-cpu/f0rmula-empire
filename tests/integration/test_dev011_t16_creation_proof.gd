@@ -163,7 +163,7 @@ func test_unknown_origin_through_slots(t) -> void:
 	var both := good.duplicate(true)
 	both["payload"]["creation"]["catalogVersion"] = "9.9.9"
 	both["payload"]["state"]["catalogVersion"] = "0.9.0"
-	t.eq(M.restore(both).context.get("reason"), "catalog_version_mismatch", "a versão corrente é resolvida antes da origem")
+	t.eq(M.restore(both, M.production()).context.get("reason"), "catalog_version_mismatch", "a versão corrente é resolvida antes da origem")
 	var lab = Lab.open()
 	t.ok(lab.store.write_snapshot("slot:1", good), "grava")
 	var loaded: Result = lab.store.load_slot("slot:1")

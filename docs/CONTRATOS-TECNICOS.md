@@ -117,7 +117,7 @@ São definidas em `core/contracts/ports/`. Adaptadores são injetados e nunca in
 | CatalogReaderPort | `read_catalog(catalog_id: String) -> Result`; `catalog_version() -> String` (DEV-005; base `""`, que não é versão válida) | envelope `{schemaVersion, payload}` validado | INVALID_ARGUMENT, NOT_FOUND, INVALID_STATE, NOT_IMPLEMENTED | o chamador recebe uma cópia própria |
 | SnapshotStorePort | `write_snapshot(slot_id: String, envelope: Dictionary) -> Result` | `slot_id` | INVALID_ARGUMENT, INTERNAL_ERROR, NOT_IMPLEMENTED; escrita tudo-ou-nada | a porta guarda uma cópia |
 | SnapshotStorePort | `read_snapshot(slot_id: String) -> Result` | cópia do envelope | INVALID_ARGUMENT, NOT_FOUND, INVALID_STATE, NOT_IMPLEMENTED | o chamador recebe uma cópia própria |
-| TimePort (DEV-011) | `now() -> Result` | `{season, month, day}` | NOT_IMPLEMENTED (base), INVALID_ARGUMENT | cópia |
+| TimePort (DEV-011, DEV-013) | `now() -> Result`; `now_instant() -> Result`; `position() -> Result` | `{season, month, day}`; o mesmo com `hour`; `{instant, phase}` | NOT_IMPLEMENTED (base), INVALID_ARGUMENT | cópia |
 | RandomSourcePort | `capture_state() -> Dictionary`, `restore_state(Dictionary) -> Result`, `next_int(bound) -> Result`, `next_unit_float() -> Result` (DEV-005 / R03; antes `float`) | ver §7 | INVALID_ARGUMENT, NOT_IMPLEMENTED (a base devolve NOT_IMPLEMENTED, nunca um 0 falso) | o estado capturado é uma cópia |
 
 As implementações de produção são o leitor de catálogo (DEV-004, abaixo) e o armazenamento (DEV-008).
@@ -253,7 +253,7 @@ O estado lógico (v2 desde o DEV-006), o rascunho, a criação da equipe (`caree
 
 ## 12. Módulos de jogo (DEV-011)
 
-Contratos da [DEV-011 §5](entregas/DEV-011.md). Nenhum módulo de produção existe ainda: `ui/composition/production_modules.gd` devolve uma lista vazia. Os módulos de exemplo ficam em `tests/fixtures/modules/`.
+Contratos da [DEV-011 §5](entregas/DEV-011.md). O primeiro módulo de produção é o `calendar` (§13), e a lista fica em `ui/composition/production_modules.gd`. Os módulos de exemplo ficam em `tests/fixtures/modules/`.
 
 ### 12.1 Descritor e registro
 
@@ -304,6 +304,12 @@ Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Res
 3. conferência dos custos e validação composta;
 4. confirmação única, ou rollback de estado, seções, sequência e RNG.
 
+**Cópia e validação só do que muda (PERF-011).** Regras, erros e resultados são os mesmos; muda o trabalho por comando:
+
+- O estado confirmado fica travado contra escrita (`PlainData.seal`). O comando trabalha sobre as mesmas partes e copia só as que altera: campos da seção devolvida que vieram diferentes, estado-base quando há `baseOps`, e no razão só a lista, nunca os lançamentos. Módulos, consultas e resultados continuam recebendo cópias livres.
+- Na confirmação, `CareerSnapshot.proves_change` compara o estado novo com o confirmado. Só o que é o **mesmo objeto** dispensa conferência; nenhuma lista do que o comando "disse" ter alterado é usada. Estado-base alterado é conferido inteiro, menos os lançamentos já conferidos, e nesse caso toda `validateSection` roda de novo, porque recebe o estado-base.
+- Se a prova falhar por qualquer motivo, vale `validate_composite`, integral, que decide e dá o erro. Carga, criação e `capture_snapshot` continuam validando tudo.
+
 O limite `MAX_EVENTS_PER_COMMAND` é técnico (INVALID_STATE `event_limit_exceeded`). O valor é proposta da DP-04.
 
 `execute` passa a devolver `{sequence, state, events}`. `state` continua sendo o estado-base, sem seções nem prova. `career.team_created {teamId, categoryId}` sai uma vez, na confirmação da criação.
@@ -314,4 +320,58 @@ O limite `MAX_EVENTS_PER_COMMAND` é técnico (INVALID_STATE `event_limit_exceed
 
 ### 12.5 Tempo
 
-`core/domain/time/sim_date.gd` é a fonte única da tabela de dias por mês, da validação e da comparação de datas. `TimePort.now()` é implementada por `career_state_time_source.gd` sobre a data do estado-base.
+`core/domain/time/sim_date.gd` é a fonte única da tabela de dias por mês, da validação e da comparação de datas. `sim_instant.gd` acrescenta a hora, a soma de horas, o dia da semana e a posição (§13). `TimePort` é implementada por `career_state_time_source.gd` sobre a data do estado-base e a posição que o `calendar` informa.
+
+## 13. Calendário gerencial (DEV-013)
+
+Especificação: [DEV-013](entregas/DEV-013.md). Código: `modules/calendar/calendar_module.gd`, `core/domain/time/sim_instant.gd` e `core/application/time/turn_service.gd`.
+
+### 13.1 Instante e posição
+
+- **Instante:** `{season, month, day, hour}`, com hora inteira de 0 a 23. Um dia tem 24 h, a temporada tem 365 dias e 1/1 da temporada 1 é segunda-feira. A semana continua de uma temporada para a outra.
+- **Posição:** `{instant, phase}`, onde `phase` é a última fase processada naquele instante (`""` = nenhuma). Ordena pelo instante e depois pela fase.
+- **Fases**, na ordem em que rodam no mesmo instante: `income`, `payroll`, `maintenance`, `installment`, `construction`, `monthly_decision`, `notice`. `race_weekend`, `session` e `transport` estão reservadas e são recusadas.
+
+A lista de fases e a comparação ficam no `core`, porque todo módulo que agenda precisa delas e um módulo não importa outro.
+
+### 13.2 Como um módulo entrega vencimentos
+
+O calendário não guarda agenda. Cada módulo com vencimentos:
+
+1. entra em `DEPENDS_ON` de `calendar_module.gd` e vem antes do `calendar` na lista de produção;
+2. responde a `<moduleId>:next_due` (parâmetros `{}`) com `null` ou com a **menor posição ainda pendente** e todos os seus itens nela: `{at, phase, items: [{key, mandatory}]}`. Os itens vêm em ordem de `key`, sem repetição;
+3. assina `calendar.due`, trata só os itens com o próprio `module` e os marca como processados na mesma transação;
+4. antes de guardar um item novo, chama `SimInstant.check_schedule(ctx.time.position().value, posição do item)` e devolve a falha como está. O item precisa ser **estritamente posterior** à posição atual, seja qual for a origem: comando, assinante ou cascata;
+5. em `initialSection`, que só conhece a data, agenda a partir da 0h do dia seguinte. Item da própria abertura nasce ao tratar `career.team_created`;
+6. emite no máximo uma cobrança agregada por fase, para não estourar o limite de eventos.
+
+### 13.3 `calendar:step {limit}`
+
+Processa **um** par (instante, fase) por transação. Assim, a cascata de uma fase termina antes de a fase seguinte ser consultada.
+
+| Situação | Efeito |
+| --- | --- |
+| Há posição pendente até o limite | A data e a hora vão para ela, a fase é gravada, e saem `calendar.due {at, phase, items: [{module, key, mandatory}]}` e `calendar.stepped {reached, phase, items, mandatoryHit}` |
+| Nada pendente até o limite | Avança até o limite e sai só `calendar.stepped`, com `phase: null` e `items: []` |
+
+| Recusa | Código e motivo |
+| --- | --- |
+| Carreira sem equipe | INVALID_STATE `career_not_created` |
+| Limite anterior a agora | INVALID_STATE `limit_in_past` |
+| Limite depois de 31/12 23h da temporada atual | INVALID_STATE `season_turn_not_available` |
+| `next_due` ausente, com falha ou malformado | INTERNAL_ERROR `next_due_failed`; `next_due_invalid` |
+| Vencimento em posição já passada | INTERNAL_ERROR `due_in_past` |
+| Fase reservada | INTERNAL_ERROR `phase_blocked` |
+
+`calendar:now` (parâmetros `{}`) devolve a posição. A transação usa essa consulta para montar `ctx.time`. Um `calendar` registrado sem ela, ou com resposta que não bate com a data do estado-base, falha com INTERNAL_ERROR `calendar_now_missing` ou `calendar_now_invalid`. Sem `calendar` registrado, a posição é a 0h da data, sem fase.
+
+### 13.4 Turno
+
+`TurnService.new(session).advance(hours)`, de 1 a 72 horas (padrão 72). Repete passos até o limite, e para antes no primeiro vencimento obrigatório, depois de concluir as fases daquele instante. O limite é cortado em 31/12 23h. Não grava em disco.
+
+Sucesso: `{from, to, stoppedBy, steps}`.
+
+- `stoppedBy`: `limit`, `mandatory` ou `season_end`. `season_end` prevalece em 31/12 23h, mesmo com obrigatório; o obrigatório continua visível em `steps`.
+- `steps`: os `calendar.stepped` com fase, na ordem.
+
+Falha antes do primeiro passo (horas inválidas, carreira sem equipe, sessão bloqueada, chamada reentrante): o erro original. Falha num passo: os anteriores continuam valendo, e o contexto traz `turn`, com `stoppedBy: "error"`. Se um assinante recusou o vencimento, a falha vira INTERNAL_ERROR `due_processing_refused`, com `{code, context}` em `cause`: uma regra de negócio que recusa um vencimento prenderia a carreira naquele instante.

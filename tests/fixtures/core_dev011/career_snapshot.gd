@@ -1,0 +1,351 @@
+extends RefCounted
+## FIXTURE DE TESTE (PERF-011): cópia congelada do núcleo em 78ebf9d, referência
+## do teste de equivalência. Não corrigir nem evoluir.
+##
+## Snapshot lógico da carreira em memória (DEV-005 §5; v3 = DEV-011 §5.8).
+## NÃO é o formato físico de save (DEV-008): sem JSON, arquivo, slot, hash,
+## data real ou estado gráfico.
+##
+## {schemaVersion: 3, payload: {state: <estado corrente>,
+##  creation: <prova da criação ou null>,
+##  modules: {<moduleId>: {sectionVersion: int, data: Dictionary}},
+##  confirmedSequence: int,
+##  rng: {schemaVersion: 1, algorithm: "pm48271-v1", state: int}}}
+## catalogVersion fica dentro de state (corrente) e de creation (histórica).
+##
+## Ordem obrigatória de restauração (A3), em `check_header` (1-4) e
+## `validate` (1-10):
+##   1 dados simples; 2 schemaVersion; 3 raiz e payload exatos; 4 RNG (versão,
+##   algoritmo, forma); 5 migração estrutural; 6 cabeçalho das seções; 7 versão
+##   de catálogo, origem da prova e reassociação (CatalogRebind); 8 prova;
+##   9 estado corrente e, depois, seções iniciais; 10 migração e conteúdo das
+##   seções.
+## A ordem protege os saves: o que é futuro ou desconhecido precisa sair como
+## NOT_IMPLEMENTED (slot incompatível, preservado) antes de qualquer exigência
+## de forma que o faria parecer corrompido.
+##
+## Códigos: forma ou tipo do envelope INVALID_ARGUMENT; dado incoerente
+## INVALID_STATE; versão, seção ou origem que este build não conhece
+## NOT_IMPLEMENTED; defeito de código de módulo INTERNAL_ERROR (nunca culpa do
+## save). `validate` devolve uma CÓPIA defensiva, sempre na versão atual.
+##
+## `modules` nas funções abaixo é {descriptors: Array (ordem canônica),
+## baseOwners: Dictionary}, como em ModuleRegistry.restore_context().
+
+const Result := preload("res://core/contracts/result.gd")
+const PlainData := preload("res://tests/fixtures/core_dev011/plain_data.gd")
+const CareerState := preload("res://tests/fixtures/core_dev011/career_state.gd")
+const CatalogRebind := preload("res://core/domain/catalogs/catalog_rebind.gd")
+const SnapshotMigrations := preload("res://core/domain/career/snapshot_migrations.gd")
+
+const SCHEMA_VERSION := SnapshotMigrations.CURRENT_VERSION
+const SUPPORTED_SCHEMA_VERSIONS: Array[int] = [1, 2, 3]
+const RNG_SCHEMA_VERSION := 1
+const RNG_ALGORITHM := "pm48271-v1"
+## Faixa do estado do pm48271-v1 (contrato; espelha simulation/rng_pm48271.gd,
+## que o domínio não pode importar — igualdade conferida em teste).
+const RNG_STATE_MIN := 1
+const RNG_STATE_MAX := 2147483646
+
+const ENVELOPE_KEYS: Array[String] = ["schemaVersion", "payload"]
+const PAYLOAD_KEYS_V2: Array[String] = ["state", "confirmedSequence", "rng"]
+const PAYLOAD_KEYS: Array[String] = ["state", "creation", "modules", "confirmedSequence", "rng"]
+const RNG_KEYS: Array[String] = ["schemaVersion", "algorithm", "state"]
+const SECTION_KEYS: Array[String] = ["sectionVersion", "data"]
+const MODULES_PATH := "snapshot.payload.modules"
+const NO_MODULES := {"descriptors": [], "baseOwners": {}}
+
+
+## Monta o snapshot a partir da captura verificada da sessão (cópia):
+## `composite` = {career, creation, modules}. Seções em ordem crescente de id.
+static func build(composite: Dictionary, confirmed_sequence: int, rng: Dictionary) -> Dictionary:
+	return {"schemaVersion": SCHEMA_VERSION, "payload": {
+		"state": (composite["career"] as Dictionary).duplicate(true),
+		"creation": PlainData.deep_copy(composite["creation"]),
+		"modules": sorted_sections(composite["modules"]),
+		"confirmedSequence": confirmed_sequence,
+		"rng": rng.duplicate(true),
+	}}
+
+
+static func sorted_sections(sections: Dictionary) -> Dictionary:
+	var ids := sections.keys()
+	ids.sort()
+	var out := {}
+	for id: String in ids:
+		out[id] = {"sectionVersion": sections[id]["sectionVersion"],
+				"data": (sections[id]["data"] as Dictionary).duplicate(true)}
+	return out
+
+
+## Passos 1 a 4, sem catálogo. A composição chama antes de criar o RNG.
+static func check_header(snapshot: Variant) -> Result:
+	if typeof(snapshot) != TYPE_DICTIONARY or not PlainData.validate(snapshot).is_ok:
+		return _arg("snapshot_not_plain", "snapshot")
+	if not snapshot.has("schemaVersion"):
+		return _arg("missing_field", "snapshot.schemaVersion")
+	if typeof(snapshot["schemaVersion"]) != TYPE_INT:
+		return _arg("wrong_type", "snapshot.schemaVersion")
+	if not SUPPORTED_SCHEMA_VERSIONS.has(snapshot["schemaVersion"]):
+		return _unsupported("unsupported_schema_version", "snapshot.schemaVersion")
+	var shape := _exact(snapshot, ENVELOPE_KEYS, "snapshot")
+	if not shape.is_ok:
+		return shape
+	if typeof(snapshot["payload"]) != TYPE_DICTIONARY:
+		return _arg("wrong_type", "snapshot.payload")
+	var payload: Dictionary = snapshot["payload"]
+	shape = _exact(payload, PAYLOAD_KEYS if snapshot["schemaVersion"] >= 3 else PAYLOAD_KEYS_V2, "snapshot.payload")
+	# RNG de versão futura tem precedência sobre outro defeito de forma do payload.
+	var rng := check_rng(payload["rng"]) if payload.has("rng") else shape
+	if not rng.is_ok and rng.code == Result.NOT_IMPLEMENTED:
+		return rng
+	return shape if not shape.is_ok else rng
+
+
+static func validate(snapshot: Variant, index: Dictionary, modules: Dictionary = NO_MODULES) -> Result:
+	var header := check_header(snapshot)
+	if not header.is_ok:
+		return header
+	if typeof(snapshot["payload"]["confirmedSequence"]) != TYPE_INT or snapshot["payload"]["confirmedSequence"] < 0:
+		return _arg("invalid_sequence", "snapshot.payload.confirmedSequence")
+	var migrated := SnapshotMigrations.migrate(snapshot)
+	if not migrated.is_ok:
+		return migrated
+	var payload: Dictionary = migrated.value["payload"]
+	var missing := _check_section_headers(payload["modules"], modules["descriptors"])
+	if not missing.is_ok:
+		return missing
+	# Passo 7 (R1): reassociação de catálogo, também para um save que já é v3.
+	var catalog := CatalogRebind.resolve(payload["state"], payload["creation"], index["catalogVersion"])
+	if not catalog.is_ok:
+		return catalog
+	payload = payload.duplicate()
+	payload["state"] = catalog.value["state"]
+	var base := _check_base(payload["state"], payload["creation"], payload["modules"], index, modules)
+	if not base.is_ok:
+		return CatalogRebind.mismatch(base) if catalog.value["rebound"] else base
+	var sections := _load_sections(payload, missing.value, modules["descriptors"])
+	if not sections.is_ok:
+		return CatalogRebind.mismatch(sections) if catalog.value["rebound"] else sections
+	return Result.success(build({"career": payload["state"], "creation": payload["creation"], "modules": sections.value},
+			payload["confirmedSequence"], payload["rng"]))
+
+
+## Validador composto da sessão viva, sobre {career, creation, modules}: aqui
+## toda seção registrada tem de existir na versão atual.
+static func validate_composite(composite: Dictionary, index: Dictionary, modules: Dictionary) -> Result:
+	var sections: Dictionary = composite["modules"]
+	if sections.size() != (modules["descriptors"] as Array).size():
+		return _state("section_set_mismatch", "modules")
+	for d: Dictionary in modules["descriptors"]:
+		if not sections.has(d["moduleId"]) or sections[d["moduleId"]]["sectionVersion"] != d["sectionVersion"]:
+			return _state("section_set_mismatch", "modules")
+	var base := _check_base(composite["career"], composite["creation"], sections, index, modules)
+	if not base.is_ok:
+		return base
+	for d: Dictionary in modules["descriptors"]:
+		var checked := check_section(d, sections[d["moduleId"]]["data"], composite["career"])
+		if not checked.is_ok:
+			return checked
+	return Result.success(null)
+
+
+## Passos 8 e 9: prova e, contra ela, o estado corrente.
+static func _check_base(state: Variant, creation: Variant, sections: Dictionary, index: Dictionary, modules: Dictionary) -> Result:
+	if typeof(state) == TYPE_DICTIONARY and state.get("phase") == CareerState.PHASE_TEAM_CREATED:
+		var proof := CareerState.validate_creation(creation, index)
+		if not proof.is_ok:
+			return proof
+	return CareerState.validate_current(state, creation, index, evolvable_groups(sections, modules))
+
+
+## Evidência persistida (B3): um grupo de campos só pode ter evoluído se o
+## módulo responsável está registrado E tem seção presente; o contador, se
+## algum módulo com `allocatesIds` está nessas condições.
+static func evolvable_groups(sections: Dictionary, modules: Dictionary) -> Array[String]:
+	var present := {}
+	var out: Array[String] = []
+	for d: Dictionary in modules["descriptors"]:
+		if sections.has(d["moduleId"]):
+			present[d["moduleId"]] = true
+			if d["allocatesIds"] and not out.has(CareerState.ENTITY_SEQUENCE):
+				out.append(CareerState.ENTITY_SEQUENCE)
+	for group: String in modules["baseOwners"]:
+		if present.has(modules["baseOwners"][group]):
+			out.append(group)
+	return out
+
+
+## Passo 6. Primeiro o que este build não conhece (NOT_IMPLEMENTED), depois a
+## forma. Sucesso: ids ausentes que têm seção inicial — só marcados aqui (R4).
+static func _check_section_headers(sections: Variant, descriptors: Array) -> Result:
+	if typeof(sections) != TYPE_DICTIONARY:
+		return _arg("wrong_type", MODULES_PATH)
+	var current := {}
+	for d: Dictionary in descriptors:
+		current[d["moduleId"]] = d["sectionVersion"]
+	for id: Variant in sections:
+		if typeof(id) == TYPE_STRING and not current.has(id):
+			return _unsupported("unknown_module_section", MODULES_PATH)
+	for id: String in current:
+		var section: Variant = sections.get(id)
+		if typeof(section) == TYPE_DICTIONARY and typeof(section.get("sectionVersion")) == TYPE_INT \
+				and section["sectionVersion"] > current[id]:
+			return _unsupported("future_section_version", "%s.%s.sectionVersion" % [MODULES_PATH, id])
+	var missing: Array[String] = []
+	for d: Dictionary in descriptors:
+		if sections.has(d["moduleId"]):
+			continue
+		if (d["initialSection"] as Callable).is_null():
+			return _unsupported("module_section_missing", "%s.%s" % [MODULES_PATH, d["moduleId"]])
+		missing.append(d["moduleId"])
+	for id: Variant in sections:
+		var shape := _check_section_shape(id, sections[id])
+		if not shape.is_ok:
+			return shape
+	return Result.success(missing)
+
+
+static func _check_section_shape(id: Variant, section: Variant) -> Result:
+	if typeof(id) != TYPE_STRING:
+		return _arg("key_not_string", MODULES_PATH)
+	var path := "%s.%s" % [MODULES_PATH, id]
+	if typeof(section) != TYPE_DICTIONARY:
+		return _arg("wrong_type", path)
+	var shape := _exact(section, SECTION_KEYS, path)
+	if not shape.is_ok:
+		return shape
+	if typeof(section["sectionVersion"]) != TYPE_INT or section["sectionVersion"] < 1:
+		return _arg("invalid_section_version", path + ".sectionVersion")
+	if typeof(section["data"]) != TYPE_DICTIONARY:
+		return _arg("wrong_type", path + ".data")
+	return Result.success(null)
+
+
+## Fim do passo 9 (seções iniciais dos ausentes) e passo 10, na ordem canônica.
+static func _load_sections(payload: Dictionary, missing: Array, descriptors: Array) -> Result:
+	var out := {}
+	for d: Dictionary in descriptors:
+		var id: String = d["moduleId"]
+		var from: int = d["sectionVersion"] if missing.has(id) else payload["modules"][id]["sectionVersion"]
+		var data := initial_section(d, payload["state"]) if missing.has(id) else migrate_section(d, payload["modules"][id])
+		if not data.is_ok:
+			return data
+		var checked := check_section(d, data.value, payload["state"])
+		if not checked.is_ok:
+			# Seção gerada ou convertida por código deste build: não há prova de que o save esteja errado.
+			if missing.has(id) or from < d["sectionVersion"]:
+				return _module_fault("section_conversion_invalid", d, checked)
+			return checked
+		out[id] = {"sectionVersion": d["sectionVersion"], "data": data.value}
+	return Result.success(out)
+
+
+## Seção inicial pura de um módulo, a partir da base já validada.
+static func initial_section(d: Dictionary, career: Dictionary) -> Result:
+	var r: Variant = (d["initialSection"] as Callable).call({"career": career.duplicate(true)})
+	if not Result.is_wellformed(r) or not r.is_ok or not is_storable_section(r.value):
+		return _module_fault("initial_section_failed", d, r)
+	return Result.success((r.value as Dictionary).duplicate(true))
+
+
+## Aplica os passos k -> k+1 do descritor até a versão atual.
+static func migrate_section(d: Dictionary, section: Dictionary) -> Result:
+	var data: Dictionary = (section["data"] as Dictionary).duplicate(true)
+	for k in range(section["sectionVersion"], d["sectionVersion"]):
+		var r: Variant = (d["sectionMigrations"][k] as Callable).call(data.duplicate(true))
+		if not Result.is_wellformed(r) or not r.is_ok or not is_storable_section(r.value):
+			return _module_fault("section_migration_failed", d, r)
+		data = (r.value as Dictionary).duplicate(true)
+	return Result.success(data)
+
+
+## Conteúdo de uma seção na versão atual. Recusa do módulo por dado inválido
+## vira INVALID_STATE com o caminho; outro código ou Result malformado é
+## defeito do módulo.
+static func check_section(d: Dictionary, data: Dictionary, career: Dictionary) -> Result:
+	var path := "%s.%s.data" % [MODULES_PATH, d["moduleId"]]
+	if not is_storable_section(data):
+		return _state("section_not_storable", path)
+	var r: Variant = (d["validateSection"] as Callable).call(data.duplicate(true), {"career": career.duplicate(true)})
+	if Result.is_wellformed(r) and r.is_ok:
+		return Result.success(null)
+	if Result.is_wellformed(r) and r.code in [Result.INVALID_ARGUMENT, Result.INVALID_STATE, Result.NOT_FOUND]:
+		return _state(str(r.context.get("reason", "section_invalid")), path)
+	return _module_fault("section_validator_failed", d, r)
+
+
+## O que o PlainCodec sabe gravar: dados simples, só chaves e textos String.
+static func is_storable_section(v: Variant) -> bool:
+	return typeof(v) == TYPE_DICTIONARY and PlainData.validate(v).is_ok and _only_strings(v)
+
+
+static func _only_strings(v: Variant) -> bool:
+	match typeof(v):
+		TYPE_STRING_NAME:
+			return false
+		TYPE_ARRAY:
+			return (v as Array).all(_only_strings)
+		TYPE_DICTIONARY:
+			for k: Variant in v:
+				if typeof(k) != TYPE_STRING or not _only_strings(v[k]):
+					return false
+	return true
+
+
+static func _module_fault(reason: String, d: Dictionary, r: Variant) -> Result:
+	var cause := "malformed_result"
+	if Result.is_wellformed(r):
+		cause = str(r.context.get("reason", r.code)) if not r.is_ok else "invalid_value"
+	return Result.failure(Result.INTERNAL_ERROR, {"reason": reason, "field": "%s.%s" % [MODULES_PATH, d["moduleId"]],
+			"cause": cause})
+
+
+## Forma do snapshot de RNG (também usada para aceitar a fonte na criação).
+## Versão e algoritmo antes de chaves, tipo e faixa (B1): um RNG futuro nunca
+## pode parecer corrompido.
+static func check_rng(rng: Variant) -> Result:
+	var path := "snapshot.payload.rng"
+	if typeof(rng) != TYPE_DICTIONARY:
+		return _arg("wrong_type", path)
+	for pair in [["schemaVersion", TYPE_INT, RNG_SCHEMA_VERSION, "unsupported_rng_schema_version"],
+			["algorithm", TYPE_STRING, RNG_ALGORITHM, "unsupported_rng_algorithm"]]:
+		var field := "%s.%s" % [path, pair[0]]
+		if not rng.has(pair[0]):
+			return _arg("missing_field", field)
+		if typeof(rng[pair[0]]) != pair[1]:
+			return _arg("wrong_type", field)
+		if rng[pair[0]] != pair[2]:
+			return _unsupported(pair[3], field)
+	var shape := _exact(rng, RNG_KEYS, path)
+	if not shape.is_ok:
+		return shape
+	if typeof(rng["state"]) != TYPE_INT:
+		return _arg("wrong_type", path + ".state")
+	if rng["state"] < RNG_STATE_MIN or rng["state"] > RNG_STATE_MAX:
+		return _arg("rng_state_out_of_range", path + ".state")
+	return Result.success(null)
+
+
+static func _exact(d: Dictionary, keys: Array[String], path: String) -> Result:
+	for k in d.keys():
+		if typeof(k) != TYPE_STRING:
+			return _arg("key_not_string", path)
+		if not keys.has(k):
+			return _arg("unexpected_field", path)  # sem ecoar a chave recebida (C02)
+	for k in keys:
+		if not d.has(k):
+			return _arg("missing_field", "%s.%s" % [path, k])
+	return Result.success(null)
+
+
+static func _arg(reason: String, field: String) -> Result:
+	return Result.failure(Result.INVALID_ARGUMENT, {"reason": reason, "field": field})
+
+
+static func _state(reason: String, field: String) -> Result:
+	return Result.failure(Result.INVALID_STATE, {"reason": reason, "field": field})
+
+
+static func _unsupported(reason: String, field: String) -> Result:
+	return Result.failure(Result.NOT_IMPLEMENTED, {"reason": reason, "field": field})
