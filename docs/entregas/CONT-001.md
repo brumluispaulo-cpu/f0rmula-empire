@@ -1,5 +1,7 @@
 # CONT-001 — Catálogo dos 60 patrocinadores
 
+**Revisão 1.2 · 24/12/2026 · Claude Chat (FEM-CCH) — decisão C3 do criador (24/12/2026 20:38): troca de 11 nomes: Novacite Labs → Quirvel Labs; Nexoria Telecom → Zentrova Telecom; Citrino Fresh → Limbrisa Fresh; Freightora → Carvessa Freight; Horavell → Valtinoir; Kinetra Wear → Drovanta Wear; Atleza → Sprintelo; Cumulo Viagens → Ventorama Viagens; Nutrillo → Farelli; Protessa Seguros → Amparel Seguros; Assurel → Custodra.**
+
 **Revisão 1.1 · 24/12/2026 · Claude Chat (FEM-CCH) — troca os 4 nomes que coincidem com empresa real (busca do FEM-CCD no #147): Quanterra Systems → Thessiq Systems; Signalis Mobile → Ondrevo Mobile; Rotamar Logística → Travessul Logística; Altivo Air → Nubrelle Air.**
 
 **Revisão 1.0 · 24/12/2026 · Claude Chat (FEM-CCH) · Motorsport Empire · Fórmula Empire (en: Formula Empire)**
@@ -49,7 +51,7 @@ Fora deste catálogo: logotipos (entrega visual autorizada à parte), valor por 
 | ---: | --- | --- | --- | --- |
 | 1 | `sponsor:thessiq` | Thessiq Systems | `sponsor_sector:technology` | `country:br` |
 | 2 | `sponsor:vexalon` | Vexalon Digital | `sponsor_sector:technology` | `country:ar` |
-| 3 | `sponsor:novacite` | Novacite Labs | `sponsor_sector:technology` | `country:cl` |
+| 3 | `sponsor:quirvel` | Quirvel Labs | `sponsor_sector:technology` | `country:cl` |
 | 4 | `sponsor:orbitrex` | Orbitrex Software | `sponsor_sector:technology` | `country:co` |
 | 5 | `sponsor:lumivane` | Lumivane Tech | `sponsor_sector:technology` | `country:mx` |
 | 6 | `sponsor:solvarra` | Solvarra Energia | `sponsor_sector:energy` | `country:br` |
@@ -59,7 +61,7 @@ Fora deste catálogo: logotipos (entrega visual autorizada à parte), valor por 
 | 10 | `sponsor:ampervale` | Ampervale | `sponsor_sector:energy` | `country:gb` |
 | 11 | `sponsor:telvora` | Telvora | `sponsor_sector:telecom` | `country:ie` |
 | 12 | `sponsor:ondrevo` | Ondrevo Mobile | `sponsor_sector:telecom` | `country:fr` |
-| 13 | `sponsor:nexoria` | Nexoria Telecom | `sponsor_sector:telecom` | `country:es` |
+| 13 | `sponsor:zentrova` | Zentrova Telecom | `sponsor_sector:telecom` | `country:es` |
 | 14 | `sponsor:cirrona` | Cirrona Net | `sponsor_sector:telecom` | `country:pt` |
 | 15 | `sponsor:fibrallis` | Fibrallis | `sponsor_sector:telecom` | `country:it` |
 | 16 | `sponsor:bancorvia` | Bancorvia | `sponsor_sector:finance` | `country:de` |
@@ -70,7 +72,7 @@ Fora deste catálogo: logotipos (entrega visual autorizada à parte), valor por 
 | 21 | `sponsor:aquavelle` | Aquavelle | `sponsor_sector:beverages` | `country:se` |
 | 22 | `sponsor:zestorra` | Zestorra | `sponsor_sector:beverages` | `country:fi` |
 | 23 | `sponsor:brisalto` | Brisalto | `sponsor_sector:beverages` | `country:no` |
-| 24 | `sponsor:citrino` | Citrino Fresh | `sponsor_sector:beverages` | `country:dk` |
+| 24 | `sponsor:limbrisa` | Limbrisa Fresh | `sponsor_sector:beverages` | `country:dk` |
 | 25 | `sponsor:voltaj` | Voltaj Energy | `sponsor_sector:beverages` | `country:pl` |
 | 26 | `sponsor:torkane` | Torkane Oil | `sponsor_sector:lubricants` | `country:cz` |
 | 27 | `sponsor:viscorra` | Viscorra Lubrificantes | `sponsor_sector:lubricants` | `country:br` |
@@ -80,39 +82,39 @@ Fora deste catálogo: logotipos (entrega visual autorizada à parte), valor por 
 | 31 | `sponsor:cargavia` | Cargavia | `sponsor_sector:logistics` | `country:in` |
 | 32 | `sponsor:transvelo` | Transvelo | `sponsor_sector:logistics` | `country:au` |
 | 33 | `sponsor:travessul` | Travessul Logística | `sponsor_sector:logistics` | `country:pt` |
-| 34 | `sponsor:freightora` | Freightora | `sponsor_sector:logistics` | `country:nz` |
+| 34 | `sponsor:carvessa` | Carvessa Freight | `sponsor_sector:logistics` | `country:nz` |
 | 35 | `sponsor:velantra` | Velantra Freight | `sponsor_sector:logistics` | `country:za` |
-| 36 | `sponsor:horavell` | Horavell | `sponsor_sector:watches` | `country:ch` |
+| 36 | `sponsor:valtinoir` | Valtinoir | `sponsor_sector:watches` | `country:ch` |
 | 37 | `sponsor:chronesse` | Chronesse | `sponsor_sector:watches` | `country:ch` |
 | 38 | `sponsor:tempivaro` | Tempivaro | `sponsor_sector:watches` | `country:it` |
 | 39 | `sponsor:minuteria` | Minuteria Lux | `sponsor_sector:watches` | `country:fr` |
 | 40 | `sponsor:orlevant` | Orlevant | `sponsor_sector:watches` | `country:de` |
 | 41 | `sponsor:strivane` | Strivane | `sponsor_sector:sportswear` | `country:ae` |
 | 42 | `sponsor:pacelyn` | Pacelyn | `sponsor_sector:sportswear` | `country:br` |
-| 43 | `sponsor:kinetra` | Kinetra Wear | `sponsor_sector:sportswear` | `country:ar` |
-| 44 | `sponsor:atleza` | Atleza | `sponsor_sector:sportswear` | `country:cl` |
+| 43 | `sponsor:drovanta` | Drovanta Wear | `sponsor_sector:sportswear` | `country:ar` |
+| 44 | `sponsor:sprintelo` | Sprintelo | `sponsor_sector:sportswear` | `country:cl` |
 | 45 | `sponsor:vortiva` | Vortiva Sport | `sponsor_sector:sportswear` | `country:co` |
 | 46 | `sponsor:aerolis` | Aerolis Airways | `sponsor_sector:aviation` | `country:mx` |
 | 47 | `sponsor:skyvara` | Skyvara | `sponsor_sector:aviation` | `country:us` |
 | 48 | `sponsor:nubrelle` | Nubrelle Air | `sponsor_sector:aviation` | `country:ca` |
 | 49 | `sponsor:jetmora` | Jetmora Travel | `sponsor_sector:aviation` | `country:gb` |
-| 50 | `sponsor:cumulo` | Cumulo Viagens | `sponsor_sector:aviation` | `country:br` |
+| 50 | `sponsor:ventorama` | Ventorama Viagens | `sponsor_sector:aviation` | `country:br` |
 | 51 | `sponsor:doravita` | Doravita Foods | `sponsor_sector:food` | `country:us` |
 | 52 | `sponsor:crocantti` | Crocantti | `sponsor_sector:food` | `country:it` |
-| 53 | `sponsor:nutrillo` | Nutrillo | `sponsor_sector:food` | `country:ie` |
+| 53 | `sponsor:farelli` | Farelli | `sponsor_sector:food` | `country:ie` |
 | 54 | `sponsor:pastavera` | Pastavera | `sponsor_sector:food` | `country:it` |
 | 55 | `sponsor:granovia` | Granovia | `sponsor_sector:food` | `country:fr` |
 | 56 | `sponsor:segurana` | Segurana | `sponsor_sector:insurance` | `country:es` |
-| 57 | `sponsor:protessa` | Protessa Seguros | `sponsor_sector:insurance` | `country:br` |
+| 57 | `sponsor:amparel` | Amparel Seguros | `sponsor_sector:insurance` | `country:br` |
 | 58 | `sponsor:guardivo` | Guardivo | `sponsor_sector:insurance` | `country:pt` |
-| 59 | `sponsor:assurel` | Assurel | `sponsor_sector:insurance` | `country:it` |
+| 59 | `sponsor:custodra` | Custodra | `sponsor_sector:insurance` | `country:it` |
 | 60 | `sponsor:fianzia` | Fianzia | `sponsor_sector:insurance` | `country:de` |
 
 Os países foram distribuídos para cobrir o catálogo, com os nomes em português ligados a países lusófonos ou ao Brasil.
 
 ## 4. Verificação de identidade
 
-Nomes criados por FEM-CCH. **Busca na web pelo FEM-CCD (#147, 24/12/2026)** sobre a rev. 1.0: 4 coincidências (trocadas na rev. 1.1), 5 coincidências fracas, 12 só parecidos, 39 sem resultado; sem consulta a bases de marcas (INPI, EUIPO, USPTO, WIPO). **PEND-CONT001-01** continua aberta até a busca dos 4 nomes novos e a decisão C3 (§5).
+Nomes criados por FEM-CCH. **Busca na web pelo FEM-CCD (#147, 24/12/2026)** sobre a rev. 1.0: 4 coincidências (trocadas na rev. 1.1), 5 coincidências fracas, 12 só parecidos, 39 sem resultado; sem consulta a bases de marcas (INPI, EUIPO, USPTO, WIPO). **PEND-CONT001-01** continua aberta até a busca dos 15 nomes novos (rev. 1.1 e 1.2).
 
 ## 5. Decisões do criador
 
@@ -120,7 +122,7 @@ Nomes criados por FEM-CCH. **Busca na web pelo FEM-CCD (#147, 24/12/2026)** sobr
 | --- | --- | --- |
 | C1 | Aprovar os 12 setores e os 60 nomes, sujeitos à PEND-CONT001-01 | Aprovar |
 | C2 | Sem bebidas alcoólicas, apostas e tabaco entre os setores | Aprovar |
-| C3 | Trocar também as 5 coincidências fracas (Novacite Labs, Nexoria Telecom, Citrino Fresh, Kinetra Wear, Cumulo Viagens) e os 6 parecidos do mesmo setor (Atleza ~ Athleta, Nutrillo ~ Nutrilon, Horavell ~ Horvelle, Freightora ~ Freightera, Protessa ~ Protesa, Assurel ~ Assuréa) | A decidir |
+| C3 | Trocar também as 5 coincidências fracas (Novacite Labs, Nexoria Telecom, Citrino Fresh, Kinetra Wear, Cumulo Viagens) e os 6 parecidos do mesmo setor (Atleza ~ Athleta, Nutrillo ~ Nutrilon, Horavell ~ Horvelle, Freightora ~ Freightera, Protessa ~ Protesa, Assurel ~ Assuréa) | **Aprovada** pelo criador em 24/12/2026 20:38 (rev. 1.2) |
 
 ## 6. Revisão
 
