@@ -188,7 +188,7 @@ static func run_command(handler: Callable, work: Dictionary, random: RefCounted,
 
 ## Aplica um pedido já conferido em `career` (cópia de trabalho). `journal` é
 ## da transação: {allocated: IDs ainda sem uso, posted: lançamentos novos,
-## due: custos que exigem débito}. Recusa de negócio aborta a transação.
+## due: custos que exigem débito, ledgerOpen: lista do razão aberta para lançar}. Recusa de negócio aborta a transação.
 static func apply_base_op(career: Dictionary, op: Dictionary, journal: Dictionary, index: Dictionary) -> Result:
 	if career["phase"] != CareerState.PHASE_TEAM_CREATED:
 		return Result.failure(Result.INVALID_STATE, {"reason": "career_not_created", "field": "state.phase"})
@@ -259,11 +259,25 @@ static func _post_ledger(career: Dictionary, op: Dictionary, journal: Dictionary
 	if not cash.is_ok:
 		return Result.failure(Result.OVERFLOW, {"reason": "cash_overflow", "field": "state.finance.cashCents"})
 	var ledger: Array = finance["ledger"]
-	ledger.append({"entry": ledger.size() + 1, "kind": op["kind"], "referenceId": op["referenceId"],
-			"amountCents": op["amountCents"], "season": career["season"], "month": career["month"], "day": career["day"]})
+	if ledger.is_read_only():
+		ledger = ledger.duplicate()
+		finance["ledger"] = ledger
+		journal["ledgerOpen"] = true
+	var entry := {"entry": ledger.size() + 1, "kind": op["kind"], "referenceId": op["referenceId"],
+			"amountCents": op["amountCents"], "season": career["season"], "month": career["month"], "day": career["day"]}
+	entry.make_read_only()  # não muda mais: daqui em diante é compartilhado, nunca copiado (PERF-014)
+	ledger.append(entry)
 	finance["cashCents"] = cash.value
 	(journal["posted"] as Array).append({"referenceId": op["referenceId"], "amountCents": op["amountCents"]})
 	return Result.success(null)
+
+
+## Trava de novo a lista que `_post_ledger` abriu, com todos os lançamentos já
+## travados: até o próximo lançamento ela é compartilhada como está (PERF-014).
+static func lock_ledger(career: Dictionary, journal: Dictionary) -> void:
+	if journal["ledgerOpen"]:
+		(career["finance"]["ledger"] as Array).make_read_only()
+		journal["ledgerOpen"] = false
 
 
 ## O ID tem de ter sido alocado nesta transação e ainda não ter sido usado.
