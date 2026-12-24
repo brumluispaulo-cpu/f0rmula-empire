@@ -36,7 +36,7 @@ const DUE_KEYS: Array[String] = ["at", "phase", "items"]
 const ITEM_KEYS: Array[String] = ["key", "mandatory"]
 
 ## Módulos que têm vencimentos. Cada entrega que agendar algo acrescenta o seu.
-const DEPENDS_ON: Array[String] = []
+const DEPENDS_ON: Array[String] = ["economy"]
 
 
 ## `depends_on` só é informado por testes.

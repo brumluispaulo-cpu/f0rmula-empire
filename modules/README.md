@@ -4,6 +4,7 @@ Módulos de jogo (empresa, pessoas, engenharia, garagem, mercado, competição, 
 
 | Módulo | Conteúdo |
 | --- | --- |
+| `economy/` (DEV-014) | dono do caixa e do razão; cobranças, receitas, obrigações e teto de gastos |
 | `calendar/` (DEV-013) | hora e fase atuais; avanço de vencimento em vencimento |
 
 Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV-011 §3](../docs/entregas/DEV-011.md); os contratos, em [CONTRATOS-TECNICOS.md §12](../docs/CONTRATOS-TECNICOS.md).
@@ -24,8 +25,13 @@ Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV
 - Um item só pode ser agendado em posição posterior à atual. Conferir com `SimInstant.check_schedule` antes de guardar, em comando, assinante ou cascata.
 - Guardar na seção pouco e em ordem de posição. Desde a PERF-011 o núcleo só copia e valida os campos da seção que mudam, mas o módulo recebe uma cópia da seção inteira a cada chamada, e `validateSection` roda também quando o estado-base muda. Lista grande e contador que muda sempre ficam melhor em campos separados do primeiro nível. Preferir derivar o vencimento de uma regra a guardar uma lista de itens futuros, e não acumular os já processados.
 
+## Dinheiro (DEV-014)
+
+- Módulo que cobra, recebe ou assume compromisso publica um pedido ao `economy` e acrescenta o evento em `EconomyModule.REQUESTS`, com teste. Contrato em [CONTRATOS-TECNICOS.md §14](../docs/CONTRATOS-TECNICOS.md).
+- Dentro de `calendar.due`, pedido opcional leva `ifAffordable: true`.
+
 ## Para acrescentar um módulo
 
 1. Criar `modules/<id>/` com uma função que devolve o descritor.
-2. Acrescentar uma linha em `ui/composition/production_modules.gd`, depois dos módulos de que ele depende e antes do `calendar`.
+2. Acrescentar uma linha em `ui/composition/production_modules.gd`, depois dos módulos de que ele depende e antes do `calendar`. Se o módulo usa o catálogo, ler ali o recorte e passá-lo ao descritor.
 3. Definir `initialSection` se saves anteriores ao módulo devem continuar abrindo. Sem ela, um save sem a seção é incompatível.

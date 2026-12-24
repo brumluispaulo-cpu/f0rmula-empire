@@ -36,14 +36,16 @@ func test_shape_and_ranges(t) -> void:
 
 
 func test_production_composition(t) -> void:
-	var built := ModuleRegistry.build(Production.descriptors())
+	var descriptors: Array = Production.descriptors(F.reader()).value
+	var built := ModuleRegistry.build(descriptors)
 	t.ok(built, "lista de produção válida")
-	t.eq(built.value.ids(), ["calendar"] as Array[String], "só o calendário")
-	t.eq(CalendarModule.DEPENDS_ON, [] as Array[String], "nenhum módulo com vencimento ainda")
+	t.eq(built.value.ids(), ["economy", "calendar"] as Array[String], "o calendário por último")
+	t.eq(CalendarModule.DEPENDS_ON, ["economy"] as Array[String], "módulos com vencimento")
 	# §9: módulo que expõe `next_due` e não está no `dependsOn` nunca seria consultado.
-	for d: Dictionary in Production.descriptors():
+	for d: Dictionary in descriptors:
 		if (d["queries"] as Dictionary).has(d["moduleId"] + ":next_due"):
 			t.is_true(CalendarModule.DEPENDS_ON.has(d["moduleId"]), "%s no dependsOn do calendar" % d["moduleId"])
 	var s = Composition.create_new("career:producao", F.SEED).value
-	t.eq(s.capture_snapshot().value["payload"]["modules"], {"calendar": {"sectionVersion": 1, "data": {"hour": 0, "phase": ""}}},
+	t.eq(s.capture_snapshot().value["payload"]["modules"], {"calendar": {"sectionVersion": 1, "data": {"hour": 0, "phase": ""}},
+			"economy": {"sectionVersion": 1, "data": {"obligations": [], "overdueSince": null, "noticeAt": null}}},
 			"carreira nova de produção")

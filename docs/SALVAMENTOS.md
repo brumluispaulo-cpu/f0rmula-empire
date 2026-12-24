@@ -208,7 +208,7 @@ O formato físico (§2) não mudou. O envelope lógico passa a ser:
 ```
 
 - `creation`: cópia integral do estado no momento da criação da equipe, ou `null` no rascunho. É a prova da abertura: a reconstrução estrita do DEV-006 vale sobre ela, e o estado corrente é validado contra ela.
-- `modules`: `{<moduleId>: {sectionVersion, data}}`, gravado em ordem crescente de id. Vazio em produção.
+- `modules`: `{<moduleId>: {sectionVersion, data}}`, gravado em ordem crescente de id. Em produção: `calendar` (DEV-013) e `economy` (DEV-014), descritas em [ESTADO-DA-CARREIRA.md §11 e §12](ESTADO-DA-CARREIRA.md).
 
 **Migração:** v1 → v2 → v3 por passos puros em `core/domain/career/snapshot_migrations.gd`. O arquivo antigo não é alterado.
 
