@@ -94,12 +94,13 @@ static func is_kind(v: Variant) -> bool:
 	return typeof(v) == TYPE_STRING and (v as String).length() <= StableId.MAX_LENGTH and _kind_pattern.search(v) != null
 
 
-## Referência de lançamento novo: investidor do catálogo, a própria equipe ou
-## uma instalação cujo ID já foi alocado (pode ter sido vendida depois).
+## Referência de lançamento novo: investidor do catálogo, a própria equipe ou uma
+## entidade de LEDGER_NAMESPACES com ID já alocado (pode não existir mais).
 static func is_reference(v: Variant, s: Dictionary, index: Dictionary) -> bool:
 	if typeof(v) != TYPE_STRING:
 		return false
 	if (index["investorIds"] as Array).has(v) or v == s["team"]["id"]:
 		return true
-	var number := Allocator.entity_number(v, "facility_instance")
-	return number > 0 and number < s["nextEntitySequence"]
+	return Allocator.LEDGER_NAMESPACES.any(func(id_namespace: String) -> bool:
+		var number := Allocator.entity_number(v, id_namespace)
+		return number > 0 and number < s["nextEntitySequence"])

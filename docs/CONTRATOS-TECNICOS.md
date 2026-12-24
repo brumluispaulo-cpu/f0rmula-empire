@@ -253,7 +253,7 @@ O estado lógico (v2 desde o DEV-006), o rascunho, a criação da equipe (`caree
 
 ## 12. Módulos de jogo (DEV-011)
 
-Contratos da [DEV-011 §5](entregas/DEV-011.md). O primeiro módulo de produção é o `calendar` (§13), e a lista fica em `ui/composition/production_modules.gd`. Os módulos de exemplo ficam em `tests/fixtures/modules/`.
+Contratos da [DEV-011 §5](entregas/DEV-011.md). Os módulos de produção são o `economy` (§14) e o `calendar` (§13), e a lista fica em `ui/composition/production_modules.gd`. Os módulos de exemplo ficam em `tests/fixtures/modules/`.
 
 ### 12.1 Descritor e registro
 
@@ -376,3 +376,65 @@ Sucesso: `{from, to, stoppedBy, steps}`.
 - `steps`: os `calendar.stepped` com fase, na ordem.
 
 Falha antes do primeiro passo (horas inválidas, carreira sem equipe, sessão bloqueada, chamada reentrante): o erro original. Falha num passo: os anteriores continuam valendo, e o contexto traz `turn`, com `stoppedBy: "error"`. Se um assinante recusou o vencimento, a falha vira INTERNAL_ERROR `due_processing_refused`, com `{code, context}` em `cause`: uma regra de negócio que recusa um vencimento prenderia a carreira naquele instante.
+
+## 14. Economia (DEV-014)
+
+Especificação: [DEV-014](entregas/DEV-014.md). Código: `modules/economy/economy_module.gd` e as regras puras de `core/domain/economy/`, que recebem os dados de **uma** equipe e servem ao jogador e à IA.
+
+### 14.1 Pedidos
+
+Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega que o cria acrescenta o evento em `EconomyModule.REQUESTS` (vazio até existir um publicador, porque o registro recusa assinatura sem publicador).
+
+| Evento do módulo | Payload |
+| --- | --- |
+| `<m>.charge_requested` | `{kind, amountCents, referenceId, key, ifAffordable?}` |
+| `<m>.income_requested` | `{kind, amountCents, referenceId, key}` |
+| `<m>.obligation_requested` | `{kind, key, voluntary, ifAffordable?, installments: [{amountCents, dueAt, phase, stopsTurn}]}` |
+| `<m>.obligation_replaced` | o mesmo do registro; cancela as pendentes e registra as novas |
+| `<m>.obligation_cancelled` | `{key}` |
+
+- Valores positivos em centavos; o sinal vem do tipo. `key` de compromisso é um ID estável (§5).
+- A recusa do `economy` desfaz a transação inteira, inclusive o que o módulo pedinte já fez.
+- **Dentro de `calendar.due` nada pode ser recusado por regra de negócio.** Compromisso assumido vira obrigação antes; opcional leva `ifAffordable: true`, e quem pediu só aplica o efeito ao receber a confirmação com a mesma `key`.
+- Compromisso recorrente registra todos os vencimentos até 31/12 num só evento.
+- Substituir confere só o acréscimo; reduzir nunca é recusado. Cancelar sem parcela pendente não tem efeito; substituir sem compromisso anterior vale como registro.
+
+| Resposta | Payload |
+| --- | --- |
+| `economy.charged`, `economy.received` | `{key, entry, amountCents}` |
+| `economy.charge_declined` | `{key, reason}` |
+| `economy.obligation_registered` | `{key, ids}` |
+| `economy.due_processed` | `{at, phase, paid, overdue}`, listas de IDs; um por fase |
+| `economy.overdue_settled` | `{paid}` |
+| `economy.recovered` | `{at}`: não resta vencida |
+
+| Recusa | Código e motivo |
+| --- | --- |
+| Acima do caixa livre; acima da margem do teto | INVALID_STATE `insufficient_free_cash`; `cap_margin_exceeded` |
+| Tipo que depende de resultado oficial | NOT_IMPLEMENTED `official_result_required` |
+| Vencimento em posição já passada | INVALID_STATE `schedule_in_past` |
+| Compromisso já registrado | INVALID_STATE `duplicate_commitment` |
+
+### 14.2 Contas
+
+- **Caixa livre** = caixa − obrigações em aberto (pendentes e vencidas) até 31/12 da temporada atual. Pode ficar negativo por compromisso obrigatório; o caixa, nunca.
+- **Margem livre** = teto da categoria − gasto − reserva, por temporada. Vencida conta na temporada corrente.
+- **Tipos:** tabela fechada em `ledger_kinds.gd`: sinal, classe do teto, fase e se pode ser obrigatório. Tipo novo entra com a entrega que o usa.
+- **No vencimento:** paga na ordem vencimento, fase e número do ID; a que não cabe vira vencida, grava o aviso que para o turno e não impede as menores.
+- **Quitação das vencidas:** depois de entrada de dinheiro e depois de cada fase, da mais antiga, integral, guardando antes o dinheiro das que vencem no mesmo instante.
+- **Referência no razão:** investidor, equipe ou ID já alocado de `EntityIdAllocator.LEDGER_NAMESPACES`.
+
+### 14.3 Consultas
+
+| Consulta | Saída |
+| --- | --- |
+| `economy:balance` | caixa, caixa livre, somas pendente e vencida |
+| `economy:cap` | teto, gasto, reservado e margem livre da temporada atual |
+| `economy:obligations` | lista em ordem de pagamento |
+| `economy:projection {until}` | saldo dia a dia, sem receitas futuras; até 31/12 da temporada seguinte |
+| `economy:can_charge {kind, amountCents, totalUntilSeasonEndCents?}` | `{allowed, reason, freeCashCents, freeMarginCents}` |
+| `economy:next_due` | §13.2 |
+
+### 14.4 Recorte do catálogo
+
+A composição abre o catálogo antes de montar o registro e entrega ao descritor um recorte somente leitura (`CostCap.slice_from`): teto por categoria e classes dentro do teto. Um módulo nunca abre o catálogo.
