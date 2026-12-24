@@ -4,7 +4,8 @@ extends RefCounted
 ##  - Comando válido: estado, sequência lógica e RNG avançam exatamente uma vez.
 ##  - Comando inválido/rejeitado: estado, sequência e RNG permanecem idênticos.
 ##  - Consulta: trabalha sobre cópia, não recebe RNG e não altera nada.
-##  - Snapshots e DTOs são cópias profundas (sem referências mutáveis vazando).
+##  - Snapshots e DTOs são cópias profundas (sem referências mutáveis vazando). No
+##    `state` de `execute`, os lançamentos do razão são somente leitura (PERF-014).
 ##  - Sequência lógica com soma int64 verificada: no limite, OVERFLOW sem mudanças (C01).
 ##  - Rollback do RNG verificado; se falhar, a sessão é bloqueada (C02).
 ##  - Comandos e consultas revalidados na fronteira (C05).
