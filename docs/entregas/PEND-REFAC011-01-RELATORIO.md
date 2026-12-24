@@ -1,8 +1,8 @@
-# PEND-REFAC011-01 — Relatório de entrega: fase de tipo inválido no save
+# BUG-REFAC011-01 (PEND-REFAC011-01) — Relatório de entrega: fase de tipo inválido no save
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 24/12/2026
-Branch: `dev/pend-refac011-01` | Base: `main` @ `1a3b666` | Executor: FEM-CCD (Claude Code)
-Autorização: criador, 24/12/2026, depois da integração da REFAC-011 (PR nº 140) | Origem: [REFAC-011-RELATORIO §7](REFAC-011-RELATORIO.md)
+Branch: `dev/pend-refac011-01` | Base: `main` @ `e8abbfb` (iniciada em `1a3b666` e atualizada por merge) | Executor: FEM-CCD (Claude Code)
+Autorização: criador, 24/12/2026 13:50, depois da integração da REFAC-011 (PR nº 140) | Origem: [REFAC-011-RELATORIO §7](REFAC-011-RELATORIO.md)
 
 ## 1. Resultado
 
@@ -42,14 +42,14 @@ As demais comparações ficaram como estão, porque não recebem dado de save se
 - **Mutações:** desfazer a correção em cada um dos sete pontos, um por vez. As sete são detectadas.
 - **Varredura dos demais campos:** restauração com cada campo trocado por outros valores, 2.315 trocas em saves v3 (equipe e rascunho), v2 e v1, em script descartável. Nenhuma devolve `null` nem causa erro de script: não achei outro campo com o mesmo defeito.
 
-| Verificação | `main` (REFAC-011) | Fim |
+| Verificação | `main` @ `1a3b666` | Com a correção |
 | --- | --- | --- |
 | Arquivos de teste | 112 | 113 |
 | Testes | 677 | 680, todos aprovados |
 | Asserções | 19.091 | 19.235 |
 | Erros fora de testes / avisos | 0 / 0 | 0 / 0 |
 
-Localmente, a suíte rodou em três partes paralelas; importação, smoke, catálogos e PCK também passaram. O CI roda tudo num processo só.
+Localmente, a suíte rodou em três partes paralelas; importação, smoke, catálogos e PCK também passaram. Junto com a PERF-014 (`e8abbfb`), o CI aprovou 114 arquivos, 684 testes e 19.278 asserções, sem erros nem avisos.
 
 Um teste existente mudou só no comentário: `test_refac011_t01` continua sem testar `phase` de outro tipo, porque a cópia congelada com que ele compara ainda tem o defeito.
 

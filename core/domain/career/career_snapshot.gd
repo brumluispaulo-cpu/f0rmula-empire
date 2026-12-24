@@ -178,6 +178,28 @@ static func proves_change(composite: Dictionary, confirmed: Dictionary, index: D
 	return true
 
 
+## Estado-base que um módulo ou o resultado público recebe (PERF-014): cópia
+## livre, menos os lançamentos do razão, que são os mesmos objetos, somente
+## leitura. A lista do razão é cópia. Lista travada só tem lançamento travado
+## (PlainData.seal, CareerHandlers.lock_ledger); aberta, tudo é copiado.
+static func career_view(career: Dictionary) -> Dictionary:
+	var finance: Variant = career.get("finance")
+	if typeof(finance) != TYPE_DICTIONARY or typeof(finance.get("ledger")) != TYPE_ARRAY \
+			or not (finance["ledger"] as Array).is_read_only():
+		return career.duplicate(true)
+	var out := career.duplicate()
+	for key: Variant in out:
+		if key != "finance":
+			out[key] = PlainData.deep_copy(out[key])
+	var own_finance: Dictionary = finance.duplicate()
+	for key: Variant in own_finance:
+		if key != "ledger":
+			own_finance[key] = PlainData.deep_copy(own_finance[key])
+	own_finance["ledger"] = (finance["ledger"] as Array).duplicate()
+	out["finance"] = own_finance
+	return out
+
+
 ## Passos 8 e 9: prova e, contra ela, o estado corrente.
 static func _check_base(state: Variant, creation: Variant, sections: Dictionary, index: Dictionary, modules: Dictionary) -> Result:
 	if typeof(state) == TYPE_DICTIONARY and CareerState.is_phase(state.get("phase"), CareerState.PHASE_TEAM_CREATED):
@@ -300,7 +322,7 @@ static func check_section(d: Dictionary, data: Dictionary, career: Dictionary) -
 
 static func _run_section_validator(d: Dictionary, data: Dictionary, career: Dictionary) -> Result:
 	var path := "%s.%s.data" % [MODULES_PATH, d["moduleId"]]
-	var r: Variant = (d["validateSection"] as Callable).call(data.duplicate(true), {"career": career.duplicate(true)})
+	var r: Variant = (d["validateSection"] as Callable).call(data.duplicate(true), {"career": career_view(career)})
 	if Result.is_wellformed(r) and r.is_ok:
 		return Result.success(null)
 	if Result.is_wellformed(r) and r.code in [Result.INVALID_ARGUMENT, Result.INVALID_STATE, Result.NOT_FOUND]:
