@@ -97,8 +97,8 @@ func test_immutable_and_independent(t) -> void:
 		t.is_false(method["name"] in ["add", "register", "set_descriptor"], "sem API de alteração: %s" % method["name"])
 
 
-## A DEV-013 acrescentou o primeiro módulo; a lista cresce uma linha por entrega.
-func test_production_list_is_only_calendar(t) -> void:
-	t.eq(Production.descriptors().map(func(d: Dictionary) -> String: return d["moduleId"]), ["calendar"], "lista de produção")
-	t.eq(DirAccess.get_directories_at("res://modules"), PackedStringArray(["calendar"]), "pastas de módulos de produção")
+## A lista cresce uma linha por entrega: `calendar` (DEV-013) e `economy` (DEV-014).
+func test_production_list(t) -> void:
+	t.eq(Production.descriptors(F.reader()).value.map(func(d: Dictionary) -> String: return d["moduleId"]), ["economy", "calendar"], "lista de produção")
+	t.eq(DirAccess.get_directories_at("res://modules"), PackedStringArray(["calendar", "economy"]), "pastas de módulos de produção")
 	t.eq(F.session().capture_snapshot().value["payload"]["modules"], {}, "sessão sem registro grava modules = {}")

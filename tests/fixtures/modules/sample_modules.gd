@@ -61,7 +61,7 @@ static func registry(descriptors: Array, base_owners: Dictionary = CareerState.B
 
 ## O registro que o aplicativo usa: é o que os slots de produção restauram.
 static func production() -> RefCounted:
-	return registry(ProductionModules.descriptors())
+	return registry(ProductionModules.descriptors(F.reader()).value)
 
 
 static func session(reg: RefCounted, seed_value: int = F.SEED) -> RefCounted:

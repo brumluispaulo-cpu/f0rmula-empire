@@ -172,7 +172,7 @@ Sequência, conflito, rollback, overflow e adulteração seguem o DEV-002 (CONTR
 
 - **Formato.** `<namespace>:<decimal canônico>`, com um contador único por carreira (`nextEntitySequence`, int64 ≥ 1). Exemplo: `team:1`, depois `facility_instance:2`.
 - **Avanço.** O contador avança com `Int64.add` verificado. Em INT64_MAX, a alocação devolve OVERFLOW e não emite ID: não há wrap nem reaproveitamento.
-- **Namespaces.** Allowlist técnica: `team` e `facility_instance`. O nome do usuário nunca é concatenado.
+- **Namespaces.** Allowlist técnica: `team`, `facility_instance` e `obligation` (DEV-014). O nome do usuário nunca é concatenado.
 - **Uso.** O alocador é puro (`allocate`, `allocate_many` tudo-ou-nada). Ele é aplicado só na **cópia de trabalho** de um comando: se o comando falha, o contador confirmado não muda.
 - **Situação atual.** Nesta entrega nenhum comando aloca IDs. O primeiro consumidor será a criação do DEV-006.
 
@@ -417,7 +417,7 @@ Em qualquer falha, nada muda (rollback da `ApplicationSession`).
 
 Especificação: [entregas/DEV-011.md](entregas/DEV-011.md). Contratos dos módulos: [CONTRATOS-TECNICOS.md §12](CONTRATOS-TECNICOS.md). Efeito nos slots: [SALVAMENTOS.md §6](SALVAMENTOS.md).
 
-A **forma do estado não mudou**: continua a v2 da §8.1. O que mudou é a validação depois da criação, porque a abertura e o estado corrente passaram a ser coisas separadas. Em produção só o `calendar` está registrado (§11), então por enquanto só a data pode evoluir.
+A **forma do estado não mudou**: continua a v2 da §8.1. O que mudou é a validação depois da criação, porque a abertura e o estado corrente passaram a ser coisas separadas. Em produção estão registrados o `economy` (§12) e o `calendar` (§11): podem evoluir a data, o caixa com o razão e o contador de IDs.
 
 ### 10.1 Prova da criação
 
@@ -488,3 +488,22 @@ A data continua no estado-base (`season`, `month`, `day`). A seção guarda só 
 - **Fim da temporada:** o tempo para em 31/12 às 23h até a virada de temporada existir.
 
 **Dois relógios separados (TD-19).** O tempo desta seção é o gerencial, em horas inteiras, e só muda por comando. `simulation/logical_clock.gd` é o relógio do motor de corrida, em ticks de 500 ms; não tem consumidor em produção, não é gravado na carreira e não converte de um para o outro. A ligação entre os dois será definida com o fim de semana de corrida.
+
+## 12. Economia e seção `economy` (DEV-014)
+
+Especificação: [entregas/DEV-014.md](entregas/DEV-014.md). Contratos: [CONTRATOS-TECNICOS.md §14](CONTRATOS-TECNICOS.md).
+
+Caixa e razão continuam no estado-base (`finance`). A seção guarda só o que está **em aberto**:
+
+| Campo | Regra |
+| --- | --- |
+| `obligations` | lista de `{id, key, installment, requester, kind, voluntary, amountCents, dueAt, phase, stopsTurn, status}`. `status`: `pending` ou `overdue`. Paga sai da lista: o histórico é o razão |
+| `overdueSince` | instante em que começou o atraso; `null` se, e só se, não há vencida |
+| `noticeAt` | aviso obrigatório ainda não entregue, por vencimento sem caixa; ou `null` |
+
+- **Derivados não são guardados:** gasto e reserva do teto, margem livre e caixa livre são calculados do razão e das obrigações.
+- **Identidade:** `requester` + `key` + `installment` é única. O `requester` é o módulo que registrou.
+- **Carreira nova e save anterior:** `{obligations: [], overdueSince: null, noticeAt: null}`, também no rascunho.
+- **Recusas do save:** além de forma e tipos, a validação recusa pendente com data passada (travaria o calendário), vencida com data futura, caixa negativo e lançamento com tipo ou sinal fora da tabela.
+- **Limite conhecido:** o validador só conhece a data. Um `noticeAt` ou uma pendente adulterados para uma hora já passada do mesmo dia abrem, e o turno recusa com `due_in_past`, sem mudar a carreira.
+- **Aplicativo anterior:** recusa o save novo como incompatível (`unknown_module_section`) e preserva o arquivo.
