@@ -147,6 +147,37 @@ static func validate_composite(composite: Dictionary, index: Dictionary, modules
 	return Result.success(null)
 
 
+## PERF-011: true só se `composite` passaria em `validate_composite`, dado que
+## `confirmed` já passou. Parte que é a MESMA referência da confirmada não mudou,
+## porque o estado confirmado é travado (PlainData.seal), e não é conferida de
+## novo; não há lista declarada do que mudou em que confiar. Seções são
+## conferidas de novo também quando muda o estado-base, que o validador recebe.
+## false não é recusa: quem chama roda a validação integral, que dá o erro.
+## Trava `composite`.
+static func proves_change(composite: Dictionary, confirmed: Dictionary, index: Dictionary, modules: Dictionary) -> bool:
+	if not PlainData.seal(composite) or not is_same(composite["creation"], confirmed["creation"]):
+		return false
+	var sections: Dictionary = composite["modules"]
+	var career: Dictionary = composite["career"]
+	var same_career := is_same(career, confirmed["career"])
+	if not same_career and not CareerState.proves_current(career, confirmed["career"], composite["creation"], index,
+			evolvable_groups(sections, modules)):
+		return false
+	if is_same(sections, confirmed["modules"]) and same_career:
+		return true
+	if sections.size() != (modules["descriptors"] as Array).size():
+		return false
+	for d: Dictionary in modules["descriptors"]:
+		var id: String = d["moduleId"]
+		if not sections.has(id) or sections[id]["sectionVersion"] != d["sectionVersion"]:
+			return false
+		if same_career and is_same(sections[id]["data"], confirmed["modules"][id]["data"]):
+			continue
+		if not _run_section_validator(d, sections[id]["data"], career).is_ok:
+			return false
+	return true
+
+
 ## Passos 8 e 9: prova e, contra ela, o estado corrente.
 static func _check_base(state: Variant, creation: Variant, sections: Dictionary, index: Dictionary, modules: Dictionary) -> Result:
 	if typeof(state) == TYPE_DICTIONARY and state.get("phase") == CareerState.PHASE_TEAM_CREATED:
@@ -264,6 +295,11 @@ static func check_section(d: Dictionary, data: Dictionary, career: Dictionary) -
 	var path := "%s.%s.data" % [MODULES_PATH, d["moduleId"]]
 	if not is_storable_section(data):
 		return _state("section_not_storable", path)
+	return _run_section_validator(d, data, career)
+
+
+static func _run_section_validator(d: Dictionary, data: Dictionary, career: Dictionary) -> Result:
+	var path := "%s.%s.data" % [MODULES_PATH, d["moduleId"]]
 	var r: Variant = (d["validateSection"] as Callable).call(data.duplicate(true), {"career": career.duplicate(true)})
 	if Result.is_wellformed(r) and r.is_ok:
 		return Result.success(null)
@@ -274,20 +310,7 @@ static func check_section(d: Dictionary, data: Dictionary, career: Dictionary) -
 
 ## O que o PlainCodec sabe gravar: dados simples, só chaves e textos String.
 static func is_storable_section(v: Variant) -> bool:
-	return typeof(v) == TYPE_DICTIONARY and PlainData.validate(v).is_ok and _only_strings(v)
-
-
-static func _only_strings(v: Variant) -> bool:
-	match typeof(v):
-		TYPE_STRING_NAME:
-			return false
-		TYPE_ARRAY:
-			return (v as Array).all(_only_strings)
-		TYPE_DICTIONARY:
-			for k: Variant in v:
-				if typeof(k) != TYPE_STRING or not _only_strings(v[k]):
-					return false
-	return true
+	return typeof(v) == TYPE_DICTIONARY and PlainData.is_storable(v)
 
 
 static func _module_fault(reason: String, d: Dictionary, r: Variant) -> Result:

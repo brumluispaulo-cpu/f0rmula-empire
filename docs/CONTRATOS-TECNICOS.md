@@ -304,6 +304,12 @@ Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Res
 3. conferência dos custos e validação composta;
 4. confirmação única, ou rollback de estado, seções, sequência e RNG.
 
+**Cópia e validação só do que muda (PERF-011).** Regras, erros e resultados são os mesmos; muda o trabalho por comando:
+
+- O estado confirmado fica travado contra escrita (`PlainData.seal`). O comando trabalha sobre as mesmas partes e copia só as que altera: campos da seção devolvida que vieram diferentes, estado-base quando há `baseOps`, e no razão só a lista, nunca os lançamentos. Módulos, consultas e resultados continuam recebendo cópias livres.
+- Na confirmação, `CareerSnapshot.proves_change` compara o estado novo com o confirmado. Só o que é o **mesmo objeto** dispensa conferência; nenhuma lista do que o comando "disse" ter alterado é usada. Estado-base alterado é conferido inteiro, menos os lançamentos já conferidos, e nesse caso toda `validateSection` roda de novo, porque recebe o estado-base.
+- Se a prova falhar por qualquer motivo, vale `validate_composite`, integral, que decide e dá o erro. Carga, criação e `capture_snapshot` continuam validando tudo.
+
 O limite `MAX_EVENTS_PER_COMMAND` é técnico (INVALID_STATE `event_limit_exceeded`). O valor é proposta da DP-04.
 
 `execute` passa a devolver `{sequence, state, events}`. `state` continua sendo o estado-base, sem seções nem prova. `career.team_created {teamId, categoryId}` sai uma vez, na confirmação da criação.
