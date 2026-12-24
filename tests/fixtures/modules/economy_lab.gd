@@ -47,12 +47,17 @@ static func events(id: String, requests: Array) -> Array:
 	return requests.map(func(r: Array) -> Dictionary: return M.event("%s.%s" % [id, r[0]], r[1]))
 
 
-## `economy` primeiro, depois os clientes e o `calendar` real.
+## O `commercial` de que o `economy` depende (DEV-015), o `economy`, depois os
+## clientes e o `calendar` real. Sem cliente `commercial`, entra um sem comportamento.
 static func registry(clients: Array) -> RefCounted:
 	var requests: Array[String] = []
 	for c: Dictionary in clients:
 		requests.assign(requests + c["publishes"])
-	return D.registry([EconomyModule.descriptor(slice(), requests)] + clients)
+	var commercial := clients.filter(func(c: Dictionary) -> bool: return c["moduleId"] == "commercial")
+	var others := clients.filter(func(c: Dictionary) -> bool: return c["moduleId"] != "commercial")
+	if commercial.is_empty():
+		commercial = [M.descriptor("commercial")]
+	return D.registry(commercial + [EconomyModule.descriptor(slice(), requests)] + others)
 
 
 ## Equipe criada, com os módulos dados e `cash` em caixa: o resto da abertura sai
