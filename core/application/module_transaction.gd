@@ -9,7 +9,8 @@ extends RefCounted
 ## fila FIFO -> assinantes na ordem canônica, cada um com o mesmo tratamento.
 ## Qualquer falha encerra a transação inteira.
 ##
-## `ctx` do módulo: {career, section, random, time, ask}, sempre cópias. O
+## `ctx` do módulo: {career, section, random, time, ask}, sempre cópias, menos os
+## lançamentos do razão, somente leitura (CareerSnapshot.career_view). O
 ## módulo devolve {section, events, baseOps?}; o autor é inferido do registro.
 ## Chave extra, pedido desconhecido ou de quem não responde pelo campo:
 ## INTERNAL_ERROR `module_outcome_invalid`, com a causa.
@@ -48,14 +49,14 @@ func _init(registry: ModuleRegistry, index: Dictionary) -> void:
 
 ## Parte do estado composto que o resultado público mostra (contrato da 0.1.0).
 func public_state(composite: Dictionary) -> Dictionary:
-	return (composite["career"] as Dictionary).duplicate(true)
+	return CareerSnapshot.career_view(composite["career"])
 
 
 ## Sucesso: {state, events: Array}. O que não mudou em `state` é a mesma
 ## referência de `confirmed`, que nunca é alterado.
 func run_command(handler: Callable, confirmed: Dictionary, random: RefCounted, command: Command) -> Result:
 	var tx := {"open": true, "confirmed": confirmed, "work": confirmed.duplicate(), "random": random, "events": [],
-			"journal": {"allocated": [], "posted": [], "due": []}}
+			"journal": {"allocated": [], "posted": [], "due": [], "ledgerOpen": false}}
 	var done := _run_transaction(handler, tx, command)
 	tx["open"] = false  # um `ask` guardado pelo módulo deixa de responder
 	if not done.is_ok:
@@ -125,6 +126,7 @@ func _run_module(id: String, handler: Callable, tx: Dictionary, input: Variant) 
 		var applied := _apply_op(id, op, tx)
 		if not applied.is_ok:
 			return applied
+	CareerHandlers.lock_ledger(tx["work"]["career"], tx["journal"])
 	return _enqueue(id, r.value["events"], _registry.publishes(id), tx)
 
 
@@ -165,14 +167,14 @@ static func _same_content(a: Variant, b: Variant) -> bool:
 
 
 ## Estado-base que os pedidos podem alterar. Na primeira vez copia o que eles
-## mudam; equipe, rascunho e lançamentos existentes continuam compartilhados.
+## mudam; equipe, rascunho e razão continuam compartilhados. A lista do razão só
+## é copiada para receber um lançamento (CareerHandlers).
 static func _own_career(tx: Dictionary) -> Dictionary:
 	var work: Dictionary = tx["work"]
 	if is_same(work["career"], tx["confirmed"]["career"]):
 		var career: Dictionary = (work["career"] as Dictionary).duplicate()
 		if career["finance"] != null:
 			career["finance"] = (career["finance"] as Dictionary).duplicate()
-			career["finance"]["ledger"] = (career["finance"]["ledger"] as Array).duplicate()
 		career["facilities"] = (career["facilities"] as Array).duplicate(true)
 		work["career"] = career
 	return work["career"]
@@ -274,7 +276,7 @@ func run_query(handler: Callable, composite: Dictionary, query: Query) -> Varian
 ## Visão somente leitura do módulo: cópias do estado-base e da própria seção,
 ## e o `ask` restrito a `dependsOn`.
 func _view(id: String, tx: Dictionary) -> Dictionary:
-	return {"career": (tx["work"]["career"] as Dictionary).duplicate(true),
+	return {"career": CareerSnapshot.career_view(tx["work"]["career"]),
 			"section": (tx["work"]["modules"][id]["data"] as Dictionary).duplicate(true),
 			"ask": _ask.bind(id, tx)}
 
