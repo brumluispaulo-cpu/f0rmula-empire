@@ -17,8 +17,8 @@ const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
 ## campos que têm responsável registrado COM seção presente (evidência, B3);
 ## fora dela, o valor tem de ser igual ao da prova. No rascunho não há prova.
 static func validate_current(state: Variant, creation: Variant, index: Dictionary, evolvable: Array) -> Result:
-	if typeof(state) != TYPE_DICTIONARY or (state as Dictionary).get("phase") != Shape.PHASE_TEAM_CREATED:
-		if creation != null and typeof(state) == TYPE_DICTIONARY and state.get("phase") == Shape.PHASE_SETUP_PENDING:
+	if typeof(state) != TYPE_DICTIONARY or not Shape.is_phase((state as Dictionary).get("phase"), Shape.PHASE_TEAM_CREATED):
+		if creation != null and typeof(state) == TYPE_DICTIONARY and Shape.is_phase(state.get("phase"), Shape.PHASE_SETUP_PENDING):
 			return Shape.bad("setup_has_creation", "creation")
 		return Opening.validate(state, index)
 	if typeof(creation) != TYPE_DICTIONARY:
@@ -47,7 +47,7 @@ static func _current_checks(creation: Dictionary, index: Dictionary, evolvable: 
 ## passaram por PlainData.seal.
 static func proves_current(state: Dictionary, previous: Dictionary, creation: Variant, index: Dictionary, evolvable: Array) -> bool:
 	if typeof(creation) != TYPE_DICTIONARY or previous["phase"] != Shape.PHASE_TEAM_CREATED \
-			or state.get("phase") != Shape.PHASE_TEAM_CREATED or not Shape.exact_keys(state, Shape.STATE_KEYS, "state").is_ok:
+			or not Shape.is_phase(state.get("phase"), Shape.PHASE_TEAM_CREATED) or not Shape.exact_keys(state, Shape.STATE_KEYS, "state").is_ok:
 		return false
 	return _current_checks(creation, index, evolvable, Ledger.check_growth.bind(previous, index)).all(
 			func(check: Callable) -> bool: return check.call(state).is_ok)

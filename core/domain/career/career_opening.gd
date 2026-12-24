@@ -47,7 +47,7 @@ static func validate(state: Variant, index: Dictionary) -> Result:
 static func validate_creation(creation: Variant, index: Dictionary) -> Result:
 	if typeof(creation) != TYPE_DICTIONARY:
 		return Shape.bad("creation_missing", "creation")
-	if (creation as Dictionary).get("phase") != Shape.PHASE_TEAM_CREATED \
+	if not Shape.is_phase((creation as Dictionary).get("phase"), Shape.PHASE_TEAM_CREATED) \
 			or typeof((creation as Dictionary).get("catalogVersion")) != TYPE_STRING:
 		return Shape.bad("creation_invalid", "creation")
 	var proof: Dictionary = (creation as Dictionary).duplicate(true)

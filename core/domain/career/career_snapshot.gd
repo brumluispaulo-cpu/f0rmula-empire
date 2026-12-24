@@ -202,7 +202,7 @@ static func career_view(career: Dictionary) -> Dictionary:
 
 ## Passos 8 e 9: prova e, contra ela, o estado corrente.
 static func _check_base(state: Variant, creation: Variant, sections: Dictionary, index: Dictionary, modules: Dictionary) -> Result:
-	if typeof(state) == TYPE_DICTIONARY and state.get("phase") == CareerState.PHASE_TEAM_CREATED:
+	if typeof(state) == TYPE_DICTIONARY and CareerState.is_phase(state.get("phase"), CareerState.PHASE_TEAM_CREATED):
 		var proof := CareerState.validate_creation(creation, index)
 		if not proof.is_ok:
 			return proof

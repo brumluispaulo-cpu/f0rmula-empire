@@ -129,6 +129,12 @@ static func check_scalars(s: Dictionary, index: Dictionary) -> Result:
 	return Result.success(null)
 
 
+## Compara a fase conferindo antes o tipo: comparar outro tipo com texto é erro
+## de script, e um save adulterado pode trazer qualquer valor aqui.
+static func is_phase(v: Variant, phase: String) -> bool:
+	return typeof(v) == TYPE_STRING and v == phase
+
+
 static func check_created_shapes(s: Dictionary) -> Result:
 	for pair in [["team", TEAM_KEYS], ["finance", FINANCE_KEYS]]:
 		if typeof(s[pair[0]]) != TYPE_DICTIONARY:

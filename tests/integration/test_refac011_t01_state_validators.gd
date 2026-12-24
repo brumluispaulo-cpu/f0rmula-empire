@@ -163,8 +163,9 @@ func _compare(t, state: Dictionary, label: String, check: Callable) -> void:
 	t.is_true(cases > 200 and reasons.size() >= 5, "%s: %d trocas, %d motivos" % [label, cases, reasons.size()])
 
 
-## Fase de outro tipo já causava erro de script antes da divisão, igual nas duas
-## versões (PEND-REFAC011-01): fica fora, porque um erro de script reprova o teste.
+## Fase de outro tipo fica fora: a cópia congelada ainda dá erro de script, que
+## reprova o teste. No núcleo atual está corrigido (PEND-REFAC011-01) e coberto
+## por test_refac011_t02.
 func _wrong_at(path: Array) -> Array:
 	if path != ["phase"]:
 		return _wrong

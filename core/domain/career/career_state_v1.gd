@@ -25,7 +25,7 @@ static func upgrade(state: Variant) -> Result:
 	var shape := Shape.exact_keys(state, Shape.STATE_KEYS, "state")
 	if not shape.is_ok:
 		return shape
-	if state["phase"] != Shape.PHASE_SETUP_PENDING:
+	if not Shape.is_phase(state["phase"], Shape.PHASE_SETUP_PENDING):
 		return Shape.bad("unsupported_phase", "state.phase")
 	if typeof(state["draft"]) != TYPE_DICTIONARY:
 		return Shape.bad("wrong_type", "state.draft")
