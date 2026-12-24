@@ -552,3 +552,64 @@ Fonte: inventário histórico de 12/12/2026 (ChatGPT), itens com aprovação exp
 | DESIGN-001: multa até 65% | 12.4: até 50% |
 
 O CONS-001 preservou o título anterior. A revisão de nomenclatura de 22/12/2026 atualizou o título e as referências vigentes sem alterar as decisões funcionais.
+
+## 13. Consolidação CONS-002 — Rodadas 13 a 61 do registro contínuo (16–18/12/2026)
+
+Origem: lacuna da §12.3, consolidação autorizada pelo criador em 24/12/2026 11:58. Fonte única: registro contínuo (Google Docs `10rY-gCtASQM5YhTPZJ6BdX3ceU5ffDZjBO2oLSPgtMA`), na **leitura aprovada** de cada rodada (propostas reprovadas, substituídas ou só pesquisadas ficam de fora). Redação resumida, sem criar regra. Salvo indicação, as rodadas foram aprovadas **para testes na V1** — marcação **[E]**: valem como regra de trabalho, com coeficientes sujeitos a simulação e balanceamento. Mesmas regras para jogador e IA. Onde esta seção diverge das §§1–11, prevalece esta seção; o conflito é listado no fim de cada parte. Entrega em quatro partes: **13A** (corrida, Rodadas 13–26), 13B (sessões, resultado e temporada, 27–42), 13C (finanças, mudança de categoria e comercial, 43–49C) e 13D (pré-temporada, pessoas e engenharia, 50–61).
+
+### 13A. Corrida (Rodadas 13–26, 16–17/12/2026)
+
+#### 13A.1 ERS (Rodadas 13, 14, 15, 16 e 23.1)
+- **Escopo.** Empire Bronze sem ERS; Empire Silver até 100 kW e 5 kWh; Empire Gold até 200 kW e 10 kWh, respeitando os valores da unidade instalada. Bateria cheia só na largada inicial; nenhuma recarga gratuita em relargada.
+- **[E] Modos.** Preservação, Econômico, Equilibrado, Desempenho e Máximo pedem 0%, 25%, 50%, 75% e 100% da potência elétrica (U = 0 … 1). Nível zero desliga o uso normal e mantém a recuperação. O ataque automático original (05K) usa só a margem autorizada e integra a mesma descarga. Reprovados o botão de potência máxima e a assistência adicional de combate (05M.5 e 05M.7); a reserva configurável (05M.6) não foi aprovada.
+- **[E] Balanço (23.1, que resolve a compatibilização de 13 e 14).** Potência nominal de tração e limite de captação são medidos **antes** das perdas; a eficiência incide uma vez em cada sentido. Com Δt em s, potência em kW, energia em kWh, carga B e capacidade C:
+  - ηd = 0,80 + 0,0018 × índice de descarga; ηr = 0,55 + 0,0035 × índice de recuperação (índices 0–100);
+  - Psol = Pnom × U (mais a margem de ataque), limitada pela demanda útil e pelos limites da peça e da categoria;
+  - Eretirada = mín(B, Psol × Δt / 3600); Eentregue = ηd × Eretirada;
+  - Earmazenada = mín(C − B, ηr × mín(Efrenagem recuperável, Pcaptação × Δt / 3600)); Bfinal = B − Eretirada + Earmazenada.
+  - Exemplo: Empire Silver a 100 kW por 10 s com ηd = 89% retira 0,2778 kWh e entrega 89 kW; Empire Gold a 200 kW, 0,5556 kWh e 178 kW.
+- **[E] Recuperação só na frenagem.** Energia cinética perdida = m × (vi² − vf²) / 7.200.000 (massa total em kg, velocidades em m/s), descontadas as perdas fora do sistema regenerativo. Tração e frenagem em intervalos separados. Sem descarga em desaceleração sem frenagem, parado ou no limitador dos boxes; sem recarga por tempo parado; pausa não tem fluxo. Bateria cheia interrompe a recuperação; vazia mantém só a combustão. O circuito influi pela sequência real de acelerações e frenagens, sem multiplicador por tipo de pista.
+- **[E] Temperatura (Rodada 15, V2).** Até 60, 70, 80, 90 e 100 °C: potência disponível 100%, 95%, 85%, 60% e 0%, com interpolação linear; multiplicadores de desgaste 1,00 / 1,10 / 1,30 / 1,75 / 2,50. Tnova = Tatual + aquecimento − resfriamento (uso, recuperação, eficiência, ambiente, velocidade e refrigeração). A 100 °C desliga a assistência elétrica, avisa e só reativa a 85 °C ou menos. Desempenho afeta potência; durabilidade, desgaste; confiabilidade, falhas; as eficiências, suas funções.
+- **[E] Por setor (Rodada 16, V3).** Configuração de cada um dos três setores por piloto, com perfis salvos por circuito, piloto e sessão; a mudança vale na entrada do setor; opção de voltar ao controle global. IA decide por circuito, ERS, bateria, dados de treino, clima e estratégia, sem bônus nem informação privilegiada.
+- **Telemetria.** Carga, nível, potência entregue e indicação de recuperação; resumo por volta; nas últimas cinco voltas, consumo, recuperação e saldo; por setor, consumo, recuperação e saldo. Sem sugestão de modo.
+
+#### 13A.2 Paradas (Rodada 17, V1 com revisão)
+- Planejamento por piloto: quantidade, volta e janela, compostos e jogos, ritmo, combustível e ERS; antecipar, adiar e cancelar.
+- Perda estimada = entrada + trânsito no pit lane + serviço + saída − tempo do trecho equivalente na pista, considerando circuito, limite de velocidade, mecânicos, reparos e SC/VSC.
+- Prévia mostra **só** posição atual e perda estimada; sem posição de retorno, intervalos projetados ou previsão de tráfego.
+- Prioridade definida antes da entrada; com equipe compartilhada, espera do segundo carro = máx(0, liberação − chegada).
+- Revisão por clima, pneus, acidentes, danos, neutralizações, tráfego e adversários. Até três estratégias comparáveis por piloto (paradas, tempo, perda, risco de desgaste). Paradas confirmadas pelo jogador, salvo corrida delegada.
+
+#### 13A.3 Ordens de equipe (Rodadas 18, 23.2, 24 e 25)
+- **Ordens:** disputa livre, manter posições, ceder posição, não dificultar e priorizar resultado coletivo. Respostas e recusas pelo rádio. Execução em local seguro, com perda de tempo real, sem inversão instantânea nem troca voluntária sob neutralização (salvo exceção regulamentar).
+- **[E] Probabilidade de obedecer, em %** (entradas 0–100): **V1** P = 0,45D + 0,25R + 0,30E; **V2** P = 0,35D + 0,25M + 0,20R + 0,20E (moral só na V2). Sem novos atributos permanentes.
+- **[E] Entradas da V1 (Rodada 24):** D = 100 para todos; R = máx(0, 100 − 25 × máx(0, C − F)), com C e F = posições cedidas e recebidas por ordem no GP atual, contadas só por trocas concluídas antes da ordem e zeradas no GP seguinte; E = 100 se não exige ceder, 50 se exige ceder sem perda imediata de pontos, 0 se exige ceder com perda imediata (comparando os pontos das posições atuais antes e depois da troca). Exemplo: R = 75, E = 0 → P = 63,75%.
+- **[E] Execução (Rodada 25):** uma resposta por ordem na mesma disputa, sorteada uma vez com o gerador reproduzível (chave GP, disputa, piloto, instrução); repetir, cancelar e reenviar ou mudar a velocidade não dá nova tentativa; P = 100 aceita sempre. Ordem aceita aguarda trecho seguro e se encerra se a disputa acabar ou a ordem for trocada; aguardar não é recusar. Histórico atualizado uma vez por troca concluída por ordem (identificador único), sem contar ultrapassagem independente, abandono ou troca por parada.
+- **V2:** favorecimento recorrente pode afetar moral, relações, renovação e salários futuros.
+
+#### 13A.4 Sinalizações (Rodada 19, V1 revisada)
+Amarela única: redução automática de 20% na zona e ultrapassagem proibida; permite abortar volta rápida ou antecipar parada. Vermelha suspende a sessão e permite rever estratégia, trocar pneus disponíveis e preparar a relargada, preservadas as restrições de reparos e componentes, sem reabastecer. SC e VSC como aprovados. Quadriculada só visual. Retardatários facilitam a passagem automaticamente. Advertências e problemas mecânicos por rádio ou alerta; a interface simplificada não elimina penalidades.
+
+#### 13A.5 Rádio e percepção do piloto (Rodadas 20 e 26)
+- Piloto relata aderência, desgaste, vibrações, potência, dirigibilidade, pista, ritmo e necessidade de parada; engenheiro informa clima, falhas, consumo, temperatura, penalidades, ocorrências e janela programada, sem escolher a melhor estratégia. Telemetria medida fica fora do erro subjetivo.
+- **[E] Erro subjetivo (26):** atributo existente **Feedback técnico** F (0–100); margem relativa m = (25 − 0,20F) / 100 (F = 75 → 10%); erro e = m × (u − v), u e v uniformes independentes; percebido = limitar(referência × (1 + e), mínimo e máximo físicos). Mesmo erro por ocorrência (chave sessão, carro, piloto, tipo, ocorrência), recalculado quando a condição muda, sem novo sorteio ao reabrir o rádio, pausar ou mudar a velocidade; sequência aleatória própria, independente da física. O erro não altera dados medidos, alarmes nem segurança.
+- Prioridades de mensagem: baixa discreta, média temporária, alta destacada, crítica com padrão 1×. Texto com identificação, histórico por carro, supressão de repetições e opção de silenciar baixa prioridade. Comandos acessíveis sem alteração unilateral, exceto proteções e automatismos aprovados. Voz: futuro.
+
+#### 13A.6 Tempo das sessões (Rodada 21, V1 com teto corrigido)
+- Pausa e 1×, 2×, 4× e 8× em treino, classificação e corrida (sem velocidades maiores). Na pausa: consulta, estratégia, comandos para os dois carros e preparação de paradas, executados ao retomar.
+- Volta a 1× na largada, relargada, SC, VSC, acidente próprio, falha crítica, início de chuva, entrada própria nos boxes e última volta; vermelha suspende. Por evento, configurar manter, voltar a 1× ou pausar, respeitadas as interrupções obrigatórias.
+- Em treino e classificação, avançar até saída programada, retorno aos boxes, fim da volta rápida, mudança meteorológica relevante ou fim da sessão, calculando todos os passos. Mesmos comandos nos mesmos instantes com a mesma semente reproduzem o resultado. Passo simulado de 0,5 s (029E.2.03) preservado; no Android pode-se reduzir a frequência visual dos marcadores.
+
+#### 13A.7 Salvamento (Rodada 22)
+Atualiza 028.05 e 031A.29: salvamento **automático antes e depois da corrida** — o anterior logo depois de confirmadas estratégias e configurações, imediatamente antes da largada, preservando o estado aleatório. Salvamento manual só entre sessões e no gerenciamento; nunca durante sessão ativa, mesmo pausada. Segundo plano pausa. Fechamento inesperado recupera o último estado válido. Principal e duas cópias de recuperação por carreira; sem reiniciar corrida em andamento.
+
+#### 13A.8 Ataque e defesa (complemento de 05K, 17/12/2026)
+05K.1–8 mantidas: execução automática pelos atributos, condições e estratégia, a até 1 s do rival, por até 15 s, uma vez por volta, com os critérios de encerramento e os limites por categoria; a agressividade define o risco autorizado. **[E] V1:** por adversário, normal, evitar disputa, priorizar ultrapassagem ou facilitar passagem segura (05K.9); defesa conservadora, equilibrada ou agressiva por piloto, automática e segura (05K.12); efeitos só pelos fenômenos já simulados (vácuo, ar sujo, agressividade, pneus, combustível, ERS, fadiga, desgaste), sem multiplicador por disputar posição (05K.10); perda de tempo pela trajetória e pelas tentativas, sem penalidade fixa (05K.11). Histórico detalhado de tentativas fica para V3 ou depois; só a última corrida (05K.13).
+
+#### 13A.9 Nome e carreiras (17/12/2026)
+Decisão de 17/12/2026: Motorsport Empire é o jogo; a primeira carreira contém Empire Bronze, Silver e Gold; seis expansões futuras sem versão ou ordem (GT, Endurance, Touring, Rally, Truck, Street Racing); concluir e validar a primeira antes das demais. **Atualizado por NOME-001 (22/12/2026):** a modalidade chama-se Fórmula Empire (pt-BR) / Formula Empire (en); "Empire Formula" do registro de 17/12 é nome histórico.
+
+#### 13A.10 Divergências com as §§1–11
+- **Rodada 22 × §9 (028.05, 031A.29):** o salvamento automático passa a ser antes e depois da corrida, como acima.
+- **13A.9 × §1 "nome de trabalho":** prevalece a NOME-001.
+- Nenhuma outra divergência encontrada nesta parte.
