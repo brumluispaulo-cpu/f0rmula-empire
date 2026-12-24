@@ -613,3 +613,53 @@ Decisão de 17/12/2026: Motorsport Empire é o jogo; a primeira carreira contém
 - **Rodada 22 × §9 (028.05, 031A.29):** o salvamento automático passa a ser antes e depois da corrida, como acima.
 - **13A.9 × §1 "nome de trabalho":** prevalece a NOME-001.
 - Nenhuma outra divergência encontrada nesta parte.
+
+### 13B. Sessões, resultado e temporada (Rodadas 27–42, 17/12/2026)
+
+#### 13B.1 Início e identificação da carreira (Rodada 27)
+**[E]** Enquanto houver uma só modalidade jogável, "Nova carreira" abre direto a criação da equipe; o seletor aparece só com duas ou mais, sem opções bloqueadas. Cada partida guarda a modalidade numa chave estável (`"formula"`), independente do nome exibido; partida antiga sem o campo, do formato conhecido, é lida como `"formula"`; chave desconhecida não é substituída. Em "Continuar" e "Carregar", carreira e categoria aparecem separadas (ex.: "Fórmula Empire • Empire Silver"); promoção ou rebaixamento muda só a categoria. Mantidos o menu inicial e os cinco espaços de salvamento.
+
+#### 13B.2 Relatórios do último GP (Rodadas 28–30)
+Calculados sob demanda, por piloto da equipe, sem comparação entre pilotos, sem alterar a física e sem guardar relatórios completos de GPs anteriores. Sem dados → "Sem dados"; amostra pequena → "Amostra insuficiente".
+- **[E] Ritmo e regularidade (28.1–28.2):** por trecho entre paradas, só voltas completas e válidas (fora largada, relargadas, entrada e saída dos boxes, bandeiras e neutralizações), sem corrigir combustível; mínimo de três voltas. Ritmo R = mediana dos tempos; regularidade D = mediana(|t − R|), sem alterar o atributo Consistência.
+- **[E] Parada estimada × realizada (28.3):** perda realizada = tempo pela via dos boxes − referência pela pista (mesmos pontos, espera e serviço uma vez); Δ = realizada − estimada; sinaliza mudança de neutralização; sem posição de retorno nem projeções.
+- **[E] Recursos (29):** desgaste por eixo em pontos percentuais por 100 km, separando danos de incidente; combustível consumido − previsto para o mesmo percurso, com a previsão congelada na confirmação pré-largada; energia não armazenada por falta de espaço (Silver e Gold): máx(0, ηr × mín(Efrenagem, Pcaptação × Δt/3600) − (C − B)), acumulada por volta.
+- **[E] Setores (30), sempre com três setores:** volta teórica = soma das melhores parciais (≥ 3 voltas elegíveis); diferença por setor da melhor volta real para a melhor parcial; evolução = mediana das três últimas − mediana das três primeiras parciais (≥ 6 voltas), sem atribuir causa.
+
+#### 13B.3 Bateria em Silver e Gold (Rodada 31; retoma 05M.6, 05M.9, 05M.10)
+- **[E] Reserva por piloto:** 0% a 50% em passos de 10% (padrão 0%); piso vale para toda descarga, inclusive ataque; R = C × r; energia liberada = máx(0, B − R). Carga abaixo do novo piso suspende a descarga até recuperar.
+- **[E] Voltas até a reserva:** gasto líquido g por volta (retirada − armazenada) nas três últimas voltas verdes, sem boxes e no mesmo nível; G = média; estimativa = (B − R)/G; mensagens "Limite atingido", "Aguardando dados" e "Carga estável ou em alta". Sem sugerir nível.
+- **[E] SC e VSC:** descarga e ataque suspensos (Psol = 0), recuperação só em frenagens reais; o nível normal é guardado, pode ser revisto e é aplicado na liberação; sem devolver ativações consumidas.
+
+#### 13B.4 Alertas durante a corrida (Rodada 32)
+Limites existentes mantidos. **[E]** "Reserva atingida" aparece no painel sem reduzir a velocidade; alertas de carga real seguem (crítico ≤ 5%, atenção ≤ 20%), e havendo coincidência prevalece a gravidade física com a informação da reserva. Pneus por eixo: crítico ≤ 15, atenção ≤ 30; o carro mostra o mais grave, sem esconder os valores. Avisos simultâneos dos dois carros agrupados por passo; entre comandos automáticos de velocidade, vale o mais restritivo, respeitando as preferências; nunca acelera simulação já mais lenta ou pausada; sem retomada automática; suspensão obrigatória prevalece.
+
+#### 13B.5 Chuva e compostos (Rodadas 33 e 34)
+- **[E] Água (33):** mostra a água atual W% e a variação nos últimos 60 s simulados (pausa não avança a janela), sem extrapolar. Faixas: W < 20%, 20–65%, > 65%; aviso de rádio só quando nova faixa se mantém por 10 s; leitura visual imediata e aviso de início de chuva mantidos; as faixas não obrigam composto. Mudança de faixa depois de escolhido o jogo da próxima parada é destacada, com opção de manter ou revisar até o limite operacional; sem resposta, mantém. Previsão de 15/30/60 min continua separada da medição.
+- **[E] Regra de compostos (34):** dois compostos secos distintos na corrida, salvo uso de intermediário ou chuva intensa; descumprimento: desclassificação (regra existente). Conta o composto usado por **um setor completo na pista**, com a corrida em andamento, inclusive sob SC/VSC; montagem no grid, nos boxes ou sob vermelha não conta. Painel: "Cumprida", "Pendente" (x de 2) ou "Dispensada por uso de pneus de chuva" — chuva na pista, sozinha, não dispensa. Aviso único quando o plano não permite mais cumprir, sem bloquear nem impor parada.
+
+#### 13B.6 Penalidades de tempo (Rodada 35)
+**[E]** Saldo P = soma das penalidades confirmadas, distintas (ID único) e não cumpridas, sem fracionar. Ao confirmar a parada, escolher cumprir todo o saldo nos boxes ou deixá-lo para o resultado (padrão); a lista a cumprir fica fixa quando o carro ocupa a posição de atendimento; sem parada, o saldo vai para o resultado. Tempo oficial = cronometrado + saldo pendente no fim. Parada = fila + punição + serviço; a punição começa com o carro parado e o box livre; nenhuma troca antes de terminar; vaga ocupada = punição + serviço. Ex.: fila 3 s, punição 5 s, serviço 2,5 s → parada 10,5 s, vaga 7,5 s.
+
+#### 13B.7 Apuração e desempates (Rodadas 36 e 37)
+- **[E] Classificação do abandono:** 10 × distância do piloto ≥ 9 × distância do vencedor, pela distância oficial (inclui a fração da volta, sem desvios), sem arredondar; desclassificação prevalece.
+- **[E] Ordem:** mais voltas completas; na mesma volta, tempo da última passagem + penalidades pendentes. A fração da volta só serve para a elegibilidade.
+- **[E] Volta mais rápida:** se o autor da mais rápida válida não se classificar, ninguém recebe o ponto; volta anulada fica fora; abandonado classificado pelos 90% é elegível.
+- **[E] Chaves de desempate (crescentes, tempos internos):** corrida (−voltas, tempo ajustado, tempo na linha, posição no grid, ID); volta mais rápida (duração, instante de conclusão, grid, ID); campeonatos (−pontos, −vitórias, −2ºs, … até a última posição; depois resultados GP a GP do mais recente ao mais antigo, melhor carro e depois o segundo para construtores; ausência = depois da última posição; ID estável). Sem pontos extras.
+
+#### 13B.8 Título, valor das posições e disputas (Rodadas 38–40 e diretriz de 17/12/2026)
+- **Diretriz [D]:** o jogo valoriza a disputa por **todas** as colocações, inclusive fora da luta pelo título (ex.: 3º × 4º nos construtores: prêmio anual e pontos de acesso). A eliminação do título não encerra os objetivos.
+- **[E] Máximo disponível:** piloto 26N; construtor 44N (N = GPs restantes). "Título garantido" se líder > vice + M; "Fora da disputa" se pontos + M < líder; empate possível mantém em aberto. Só informativos.
+- **[E] Painel de disputa (39):** rival à frente e atrás, diferença para igualar, saldo a defender, ganho líquido = diferença + 1; impossível por pontos quando excede o máximo; Δprêmio pela fórmula linear dos construtores e Δacesso (25/15/5 no Top 3, só Bronze e Silver), como projeção; resumo pós-GP com o mesmo rival ("tirou 6 pontos do terceiro…").
+- **[E] Campeonato ao vivo (40):** classificação provisória com as posições do instante, bônus provisório de volta rápida uma vez, desempates da 37 e pendências (punições, compostos), sem presumir desclassificação; disputa fixada com saldo e impacto "se a temporada terminasse assim"; impacto de ultrapassagem concluída ou defesa, agrupado, sem histórico permanente.
+
+#### 13B.9 Promoção e permanência (Rodadas 41, 42 e revisão de 41.3)
+- **[E] Caminho para a promoção (Bronze e Silver):** posição mínima de construtores para chegar a 50 pontos de acesso (bônus 25/15/5); com A ≥ 50, ainda é preciso Top 3; reserva exigida (base US$ 5 mi para Silver, 15 mi para Gold, inflação uma vez), caixa próprio livre elegível e falta financeira, sem empréstimos nem prêmios projetados; instalações mínimas em lista separada. "Aguardando seleção" até a confirmação.
+- **[D] Prioridade do jogador (revisão de 41.3, 17/12/2026):** o jogador habilitado recebe **sempre a primeira oferta** da vaga, mesmo atrás da IA em acesso ou classificação; a IA só é consultada se ele recusar ou não estiver habilitado; entre equipes da IA: mais pontos de acesso, melhor posição de construtores, mais pontos de construtores, ID estável. Promoção é opcional depois da oferta. Mantidos Top 3, 50 pontos, reserva, instalações e o limite por transição da 45.2.
+- **[E] Permanência (Silver e Gold):** disputa pela penúltima posição (D = penúltima − última; necessário D + 1; acima de 44N, inalcançável por pontos, sem confirmar rebaixamento). "Risco esportivo" para o último; queda esportiva só com promoção confirmada da inferior e substituta distinta; Bronze não cai.
+- **[E] Painel financeiro (42.3, conciliado na Rodada 43):** valor vencido em aberto, data do vencimento mais antigo e dias até o próximo marco; caixa zero sozinho não inicia contagem; pagamento parcial não reinicia o prazo da mesma ocorrência.
+
+#### 13B.10 Divergências com as §§1–11
+- **Setores:** 014.08 e 026.06 ainda citam cinco setores; vale três (§11.4).
+- **Promoção (§12.1 Top 3):** confirmado; a revisão de 41.3 acrescenta a prioridade do jogador.
+- **42.3 × 031A.07–09:** prazos conciliados na Rodada 43 (parte 13C).
