@@ -53,7 +53,7 @@ static func _v2_to_v3(payload: Dictionary) -> Result:
 	var state: Variant = payload["state"]
 	if typeof(state) != TYPE_DICTIONARY:
 		return Result.failure(Result.INVALID_STATE, {"reason": "state_not_dictionary", "field": "state"})
-	var created: bool = state.get("phase") == CareerState.PHASE_TEAM_CREATED
+	var created: bool = CareerState.is_phase(state.get("phase"), CareerState.PHASE_TEAM_CREATED)
 	return Result.success({
 		"state": state,
 		"creation": (state as Dictionary).duplicate(true) if created else null,
