@@ -124,7 +124,7 @@ As implementações de produção são o leitor de catálogo (DEV-004, abaixo) e
 
 **Leitor de catálogo de produção (DEV-004)**: `persistence/catalogs/catalog_file_reader.gd`, que estende `CatalogReaderPort` sem alterar a assinatura da porta, de `Result`, de `SchemaEnvelope`, de `StableId` nem de `Money`.
 
-- **Abertura:** `open_default() -> Result` lê o manifest e os nove arquivos da allowlist em `res://data/catalogs/v1/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
+- **Abertura:** `open_default() -> Result` lê o manifest e os 28 catálogos da allowlist em `res://data/catalogs/v2/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
 - **Falhas na abertura:** `INVALID_STATE` (arquivo ausente, corrompido ou grande demais, tipo, faixa, referência ou manifest incoerente) ou `NOT_IMPLEMENTED` (versão de esquema positiva desconhecida). Nunca há leitor parcial, e um leitor já publicado é imutável.
 - **Fonte de teste:** `open_with_source(source)` aceita uma fonte com `read_bytes(file_name, max_bytes) -> Result`. Fontes alternativas existem só em `tests/fixtures/catalogs/`, e a UI não recebe caminhos.
 - **`read_catalog(catalog_id)`:** contrato da porta, com cópia profunda própria. `INVALID_ARGUMENT` para ID inválido e `NOT_FOUND` para catálogo inexistente.
@@ -273,7 +273,7 @@ A ordem canônica é a da lista. É ela que decide a entrega dos eventos.
 
 ### 12.2 Comando de módulo
 
-Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Result`. O `ctx` é `{career, section, random, time, ask}`, só com cópias. O retorno é `{section, events, baseOps?}`:
+Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Result`. O `ctx` é `{career, section, random, time, ask}`, só com cópias; a exceção são os lançamentos do razão, somente leitura (§12.3). O retorno é `{section, events, baseOps?}`:
 
 - `section`: os dados da própria seção. A versão é carimbada pela sessão;
 - `events`: rascunhos `{type, payload}`. `source`, `ordinal` e `at` são impostos pela transação, e `at` é a data depois dos `baseOps` do emissor;
@@ -306,7 +306,8 @@ Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Res
 
 **Cópia e validação só do que muda (PERF-011).** Regras, erros e resultados são os mesmos; muda o trabalho por comando:
 
-- O estado confirmado fica travado contra escrita (`PlainData.seal`). O comando trabalha sobre as mesmas partes e copia só as que altera: campos da seção devolvida que vieram diferentes, estado-base quando há `baseOps`, e no razão só a lista, nunca os lançamentos. Módulos, consultas e resultados continuam recebendo cópias livres.
+- O estado confirmado fica travado contra escrita (`PlainData.seal`). O comando trabalha sobre as mesmas partes e copia só as que altera: campos da seção devolvida que vieram diferentes, estado-base quando há `baseOps`, e no razão só a lista, nunca os lançamentos. Módulos, consultas e resultados continuam recebendo cópias livres, menos os lançamentos do razão.
+- **Razão compartilhado (PERF-014).** Em `career.finance.ledger` recebido por manipulador, assinante, consulta de módulo ou `validateSection`, e no `state` devolvido por `execute`, a **lista** é cópia livre, mas cada **lançamento** é o próprio objeto confirmado, somente leitura. Escrever nele é erro do motor e não altera nada; para mudar um, usar `duplicate()`. `career:get_state` e `capture_snapshot` continuam devolvendo tudo livre.
 - Na confirmação, `CareerSnapshot.proves_change` compara o estado novo com o confirmado. Só o que é o **mesmo objeto** dispensa conferência; nenhuma lista do que o comando "disse" ter alterado é usada. Estado-base alterado é conferido inteiro, menos os lançamentos já conferidos, e nesse caso toda `validateSection` roda de novo, porque recebe o estado-base.
 - Se a prova falhar por qualquer motivo, vale `validate_composite`, integral, que decide e dá o erro. Carga, criação e `capture_snapshot` continuam validando tudo.
 
