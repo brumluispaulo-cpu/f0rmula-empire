@@ -1,5 +1,7 @@
 # CONT-001 — Catálogo dos 60 patrocinadores
 
+**Revisão 1.1 · 24/12/2026 · Claude Chat (FEM-CCH) — troca os 4 nomes que coincidem com empresa real (busca do FEM-CCD no #147): Quanterra Systems → Thessiq Systems; Signalis Mobile → Ondrevo Mobile; Rotamar Logística → Travessul Logística; Altivo Air → Nubrelle Air.**
+
 **Revisão 1.0 · 24/12/2026 · Claude Chat (FEM-CCH) · Motorsport Empire · Fórmula Empire (en: Formula Empire)**
 
 **Conteúdo proposto, para aprovação do criador.** Entrega própria pela decisão D7 da DEV-015 (criador, 24/12/2026 16:58). Incorporação aos catálogos pelo FEM-CCD junto com a DEV-015 (catálogo 2.1.0), depois da aprovação.
@@ -45,7 +47,7 @@ Fora deste catálogo: logotipos (entrega visual autorizada à parte), valor por 
 
 | Ordem | ID | Nome | Setor | País |
 | ---: | --- | --- | --- | --- |
-| 1 | `sponsor:quanterra` | Quanterra Systems | `sponsor_sector:technology` | `country:br` |
+| 1 | `sponsor:thessiq` | Thessiq Systems | `sponsor_sector:technology` | `country:br` |
 | 2 | `sponsor:vexalon` | Vexalon Digital | `sponsor_sector:technology` | `country:ar` |
 | 3 | `sponsor:novacite` | Novacite Labs | `sponsor_sector:technology` | `country:cl` |
 | 4 | `sponsor:orbitrex` | Orbitrex Software | `sponsor_sector:technology` | `country:co` |
@@ -56,7 +58,7 @@ Fora deste catálogo: logotipos (entrega visual autorizada à parte), valor por 
 | 9 | `sponsor:kordelia` | Kordelia Energy | `sponsor_sector:energy` | `country:ca` |
 | 10 | `sponsor:ampervale` | Ampervale | `sponsor_sector:energy` | `country:gb` |
 | 11 | `sponsor:telvora` | Telvora | `sponsor_sector:telecom` | `country:ie` |
-| 12 | `sponsor:signalis` | Signalis Mobile | `sponsor_sector:telecom` | `country:fr` |
+| 12 | `sponsor:ondrevo` | Ondrevo Mobile | `sponsor_sector:telecom` | `country:fr` |
 | 13 | `sponsor:nexoria` | Nexoria Telecom | `sponsor_sector:telecom` | `country:es` |
 | 14 | `sponsor:cirrona` | Cirrona Net | `sponsor_sector:telecom` | `country:pt` |
 | 15 | `sponsor:fibrallis` | Fibrallis | `sponsor_sector:telecom` | `country:it` |
@@ -77,7 +79,7 @@ Fora deste catálogo: logotipos (entrega visual autorizada à parte), valor por 
 | 30 | `sponsor:graxion` | Graxion | `sponsor_sector:lubricants` | `country:cn` |
 | 31 | `sponsor:cargavia` | Cargavia | `sponsor_sector:logistics` | `country:in` |
 | 32 | `sponsor:transvelo` | Transvelo | `sponsor_sector:logistics` | `country:au` |
-| 33 | `sponsor:rotamar` | Rotamar Logística | `sponsor_sector:logistics` | `country:pt` |
+| 33 | `sponsor:travessul` | Travessul Logística | `sponsor_sector:logistics` | `country:pt` |
 | 34 | `sponsor:freightora` | Freightora | `sponsor_sector:logistics` | `country:nz` |
 | 35 | `sponsor:velantra` | Velantra Freight | `sponsor_sector:logistics` | `country:za` |
 | 36 | `sponsor:horavell` | Horavell | `sponsor_sector:watches` | `country:ch` |
@@ -92,7 +94,7 @@ Fora deste catálogo: logotipos (entrega visual autorizada à parte), valor por 
 | 45 | `sponsor:vortiva` | Vortiva Sport | `sponsor_sector:sportswear` | `country:co` |
 | 46 | `sponsor:aerolis` | Aerolis Airways | `sponsor_sector:aviation` | `country:mx` |
 | 47 | `sponsor:skyvara` | Skyvara | `sponsor_sector:aviation` | `country:us` |
-| 48 | `sponsor:altivo` | Altivo Air | `sponsor_sector:aviation` | `country:ca` |
+| 48 | `sponsor:nubrelle` | Nubrelle Air | `sponsor_sector:aviation` | `country:ca` |
 | 49 | `sponsor:jetmora` | Jetmora Travel | `sponsor_sector:aviation` | `country:gb` |
 | 50 | `sponsor:cumulo` | Cumulo Viagens | `sponsor_sector:aviation` | `country:br` |
 | 51 | `sponsor:doravita` | Doravita Foods | `sponsor_sector:food` | `country:us` |
@@ -110,7 +112,7 @@ Os países foram distribuídos para cobrir o catálogo, com os nomes em portugu�
 
 ## 4. Verificação de identidade
 
-Nomes criados por FEM-CCH, compostos para não reproduzir marcas conhecidas. **Não houve busca de marcas registradas** nesta revisão. **PEND-CONT001-01:** conferir cada nome em busca na web antes da integração; o nome que coincidir com marca real é trocado nesta tabela, com nova revisão.
+Nomes criados por FEM-CCH. **Busca na web pelo FEM-CCD (#147, 24/12/2026)** sobre a rev. 1.0: 4 coincidências (trocadas na rev. 1.1), 5 coincidências fracas, 12 só parecidos, 39 sem resultado; sem consulta a bases de marcas (INPI, EUIPO, USPTO, WIPO). **PEND-CONT001-01** continua aberta até a busca dos 4 nomes novos e a decisão C3 (§5).
 
 ## 5. Decisões do criador
 
@@ -118,6 +120,7 @@ Nomes criados por FEM-CCH, compostos para não reproduzir marcas conhecidas. **N
 | --- | --- | --- |
 | C1 | Aprovar os 12 setores e os 60 nomes, sujeitos à PEND-CONT001-01 | Aprovar |
 | C2 | Sem bebidas alcoólicas, apostas e tabaco entre os setores | Aprovar |
+| C3 | Trocar também as 5 coincidências fracas (Novacite Labs, Nexoria Telecom, Citrino Fresh, Kinetra Wear, Cumulo Viagens) e os 6 parecidos do mesmo setor (Atleza ~ Athleta, Nutrillo ~ Nutrilon, Horavell ~ Horvelle, Freightora ~ Freightera, Protessa ~ Protesa, Assurel ~ Assuréa) | A decidir |
 
 ## 6. Revisão
 
