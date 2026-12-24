@@ -2,7 +2,7 @@
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 24/12/2026
 Branch: `dev/015-comercial` | Base: `main` @ `6f31fbd` | Executor: FEM-CCD (Claude Code)
-Especificação: [DEV-015](DEV-015.md) rev. 1.2 (PR #145) | Catálogo: [CONT-001](CONT-001.md) (PR #147, `947ce0d`)
+Especificação: [DEV-015](DEV-015.md) rev. 1.2 (PR #145) | Catálogo: [CONT-001](CONT-001.md) rev. 1.2 (PR #147, `6ebff1d`)
 
 > A CONT-001 ainda está em PR aberto (#147): o link dela só funciona depois da integração, que deve vir antes da deste PR.
 

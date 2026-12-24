@@ -4,9 +4,9 @@
     "catalogId": "catalog:sponsors",
     "items": [
       {
-        "id": "sponsor:quanterra",
+        "id": "sponsor:thessiq",
         "order": 1,
-        "name": "Quanterra Systems",
+        "name": "Thessiq Systems",
         "sectorId": "sponsor_sector:technology",
         "countryId": "country:br",
         "status": "active"
@@ -20,9 +20,9 @@
         "status": "active"
       },
       {
-        "id": "sponsor:novacite",
+        "id": "sponsor:quirvel",
         "order": 3,
-        "name": "Novacite Labs",
+        "name": "Quirvel Labs",
         "sectorId": "sponsor_sector:technology",
         "countryId": "country:cl",
         "status": "active"
@@ -92,17 +92,17 @@
         "status": "active"
       },
       {
-        "id": "sponsor:signalis",
+        "id": "sponsor:ondrevo",
         "order": 12,
-        "name": "Signalis Mobile",
+        "name": "Ondrevo Mobile",
         "sectorId": "sponsor_sector:telecom",
         "countryId": "country:fr",
         "status": "active"
       },
       {
-        "id": "sponsor:nexoria",
+        "id": "sponsor:zentrova",
         "order": 13,
-        "name": "Nexoria Telecom",
+        "name": "Zentrova Telecom",
         "sectorId": "sponsor_sector:telecom",
         "countryId": "country:es",
         "status": "active"
@@ -188,9 +188,9 @@
         "status": "active"
       },
       {
-        "id": "sponsor:citrino",
+        "id": "sponsor:limbrisa",
         "order": 24,
-        "name": "Citrino Fresh",
+        "name": "Limbrisa Fresh",
         "sectorId": "sponsor_sector:beverages",
         "countryId": "country:dk",
         "status": "active"
@@ -260,17 +260,17 @@
         "status": "active"
       },
       {
-        "id": "sponsor:rotamar",
+        "id": "sponsor:travessul",
         "order": 33,
-        "name": "Rotamar Logística",
+        "name": "Travessul Logística",
         "sectorId": "sponsor_sector:logistics",
         "countryId": "country:pt",
         "status": "active"
       },
       {
-        "id": "sponsor:freightora",
+        "id": "sponsor:carvessa",
         "order": 34,
-        "name": "Freightora",
+        "name": "Carvessa Freight",
         "sectorId": "sponsor_sector:logistics",
         "countryId": "country:nz",
         "status": "active"
@@ -284,9 +284,9 @@
         "status": "active"
       },
       {
-        "id": "sponsor:horavell",
+        "id": "sponsor:valtinoir",
         "order": 36,
-        "name": "Horavell",
+        "name": "Valtinoir",
         "sectorId": "sponsor_sector:watches",
         "countryId": "country:ch",
         "status": "active"
@@ -340,17 +340,17 @@
         "status": "active"
       },
       {
-        "id": "sponsor:kinetra",
+        "id": "sponsor:drovanta",
         "order": 43,
-        "name": "Kinetra Wear",
+        "name": "Drovanta Wear",
         "sectorId": "sponsor_sector:sportswear",
         "countryId": "country:ar",
         "status": "active"
       },
       {
-        "id": "sponsor:atleza",
+        "id": "sponsor:sprintelo",
         "order": 44,
-        "name": "Atleza",
+        "name": "Sprintelo",
         "sectorId": "sponsor_sector:sportswear",
         "countryId": "country:cl",
         "status": "active"
@@ -380,9 +380,9 @@
         "status": "active"
       },
       {
-        "id": "sponsor:altivo",
+        "id": "sponsor:nubrelle",
         "order": 48,
-        "name": "Altivo Air",
+        "name": "Nubrelle Air",
         "sectorId": "sponsor_sector:aviation",
         "countryId": "country:ca",
         "status": "active"
@@ -396,9 +396,9 @@
         "status": "active"
       },
       {
-        "id": "sponsor:cumulo",
+        "id": "sponsor:ventorama",
         "order": 50,
-        "name": "Cumulo Viagens",
+        "name": "Ventorama Viagens",
         "sectorId": "sponsor_sector:aviation",
         "countryId": "country:br",
         "status": "active"
@@ -420,9 +420,9 @@
         "status": "active"
       },
       {
-        "id": "sponsor:nutrillo",
+        "id": "sponsor:farelli",
         "order": 53,
-        "name": "Nutrillo",
+        "name": "Farelli",
         "sectorId": "sponsor_sector:food",
         "countryId": "country:ie",
         "status": "active"
@@ -452,9 +452,9 @@
         "status": "active"
       },
       {
-        "id": "sponsor:protessa",
+        "id": "sponsor:amparel",
         "order": 57,
-        "name": "Protessa Seguros",
+        "name": "Amparel Seguros",
         "sectorId": "sponsor_sector:insurance",
         "countryId": "country:br",
         "status": "active"
@@ -468,9 +468,9 @@
         "status": "active"
       },
       {
-        "id": "sponsor:assurel",
+        "id": "sponsor:custodra",
         "order": 59,
-        "name": "Assurel",
+        "name": "Custodra",
         "sectorId": "sponsor_sector:insurance",
         "countryId": "country:it",
         "status": "active"
