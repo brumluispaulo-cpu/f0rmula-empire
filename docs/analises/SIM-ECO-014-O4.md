@@ -118,7 +118,7 @@ A decisão do GDD §12.2B (bônus de 5 milhões, capital de giro de 2 milhões e
 ## 6. Para a rev. 1.2 da DEV-014
 
 1. **DP-01 e A11 podem conviver.** Com a equipe mínima, reservar o ano inteiro não bloqueia a abertura. Não é preciso contar receita futura no caixa livre.
-2. **Falta a trava ao assumir o compromisso (decisão do criador).** A §4.5 diz que o caixa não é testado no registro da obrigação. Uma contratação pode, portanto, deixar o livre negativo, como na §4. Recomendo recusar o compromisso **voluntário** cujo total até 31/12 exceda o caixa livre, conforme a 031A.02, e manter sem recusa o obrigatório (B5). A consequência é que a contratação cara só passa depois de a receita entrar.
+2. **Trava ao assumir o compromisso: aprovada pelo criador em 24/12/2026.** A §4.5 diz que o caixa não é testado no registro da obrigação. Uma contratação pode, portanto, deixar o livre negativo, como na §4. Decisão: recusar o compromisso **voluntário** cujo total até 31/12 exceda o caixa livre, conforme a 031A.02, e manter sem recusa o obrigatório (B5). A rev. 1.2 deve ajustar a §4.5. A consequência é que a contratação cara só passa depois de a receita entrar.
 3. **`can_charge` deve responder pelo total até 31/12**, e não pela primeira parcela, para a prévia de contratação.
 4. **Definir caixa livre negativo.** Ele ainda pode ocorrer por obrigação obrigatória: não é insolvência (031A.07), só bloqueia gasto novo. Convém incluir um teste.
 5. **Fixar se a folha paga o mês corrente ou o anterior.** Isso muda de 12 para 11 as parcelas reservadas e deixa dezembro para a temporada seguinte.
