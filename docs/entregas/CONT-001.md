@@ -1,5 +1,7 @@
 # CONT-001 — Catálogo dos 60 patrocinadores
 
+**Revisão 1.3 · 24/12/2026 · Claude Chat (FEM-CCH) — Zentrova Telecom → Varnelo Telecom (coincidência fraca no mesmo setor, busca do FEM-CCD; criador 24/12/2026 20:49). Só o nome muda; o ID continua `sponsor:zentrova`.**
+
 **Revisão 1.2 · 24/12/2026 · Claude Chat (FEM-CCH) — decisão C3 do criador (24/12/2026 20:38): troca de 11 nomes: Novacite Labs → Quirvel Labs; Nexoria Telecom → Zentrova Telecom; Citrino Fresh → Limbrisa Fresh; Freightora → Carvessa Freight; Horavell → Valtinoir; Kinetra Wear → Drovanta Wear; Atleza → Sprintelo; Cumulo Viagens → Ventorama Viagens; Nutrillo → Farelli; Protessa Seguros → Amparel Seguros; Assurel → Custodra.**
 
 **Revisão 1.1 · 24/12/2026 · Claude Chat (FEM-CCH) — troca os 4 nomes que coincidem com empresa real (busca do FEM-CCD no #147): Quanterra Systems → Thessiq Systems; Signalis Mobile → Ondrevo Mobile; Rotamar Logística → Travessul Logística; Altivo Air → Nubrelle Air.**
@@ -61,7 +63,7 @@ Fora deste catálogo: logotipos (entrega visual autorizada à parte), valor por 
 | 10 | `sponsor:ampervale` | Ampervale | `sponsor_sector:energy` | `country:gb` |
 | 11 | `sponsor:telvora` | Telvora | `sponsor_sector:telecom` | `country:ie` |
 | 12 | `sponsor:ondrevo` | Ondrevo Mobile | `sponsor_sector:telecom` | `country:fr` |
-| 13 | `sponsor:zentrova` | Zentrova Telecom | `sponsor_sector:telecom` | `country:es` |
+| 13 | `sponsor:zentrova` | Varnelo Telecom | `sponsor_sector:telecom` | `country:es` |
 | 14 | `sponsor:cirrona` | Cirrona Net | `sponsor_sector:telecom` | `country:pt` |
 | 15 | `sponsor:fibrallis` | Fibrallis | `sponsor_sector:telecom` | `country:it` |
 | 16 | `sponsor:bancorvia` | Bancorvia | `sponsor_sector:finance` | `country:de` |
@@ -114,7 +116,7 @@ Os países foram distribuídos para cobrir o catálogo, com os nomes em portugu�
 
 ## 4. Verificação de identidade
 
-Nomes criados por FEM-CCH. **Busca na web pelo FEM-CCD (#147, 24/12/2026)** sobre a rev. 1.0: 4 coincidências (trocadas na rev. 1.1), 5 coincidências fracas, 12 só parecidos, 39 sem resultado; sem consulta a bases de marcas (INPI, EUIPO, USPTO, WIPO). **PEND-CONT001-01** continua aberta até a busca dos 15 nomes novos (rev. 1.1 e 1.2).
+Nomes criados por FEM-CCH. **Busca na web pelo FEM-CCD (#147, 24/12/2026)** sobre a rev. 1.0: 4 coincidências (trocadas na rev. 1.1), 5 coincidências fracas, 12 só parecidos, 39 sem resultado; sem consulta a bases de marcas (INPI, EUIPO, USPTO, WIPO). **PEND-CONT001-01** continua aberta Busca dos 15 nomes da rev. 1.2 (#147): 14 sem resultado e Zentrova com coincidência fraca, trocado na rev. 1.3. **PEND-CONT001-01 encerrada** com a busca de Varnelo Telecom.
 
 ## 5. Decisões do criador
 
