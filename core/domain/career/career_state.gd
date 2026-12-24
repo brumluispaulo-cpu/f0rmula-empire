@@ -179,13 +179,45 @@ static func validate_current(state: Variant, creation: Variant, index: Dictionar
 	var shape := _exact_keys(s, STATE_KEYS, "state")
 	if not shape.is_ok:
 		return shape
-	for check: Callable in [_check_scalars.bind(index), _check_identity_kept.bind(creation),
-			_check_evidence.bind(creation, evolvable), _check_current_scalars.bind(creation, index),
-			_check_current_finance.bind(creation, index), _check_current_facilities.bind(creation, index)]:
+	for check: Callable in _current_checks(creation, index, evolvable, _check_current_finance.bind(creation, index)):
 		var checked: Result = check.call(s)
 		if not checked.is_ok:
 			return checked
 	return Result.success(state)
+
+
+static func _current_checks(creation: Dictionary, index: Dictionary, evolvable: Array, finance_check: Callable) -> Array[Callable]:
+	return [_check_scalars.bind(index), _check_identity_kept.bind(creation), _check_evidence.bind(creation, evolvable),
+			_check_current_scalars.bind(creation, index), finance_check, _check_current_facilities.bind(creation, index)]
+
+
+## PERF-011: true só se `state` passaria em `validate_current`, dado que
+## `previous` já passou com a mesma prova. Tudo é conferido de novo, menos os
+## lançamentos do razão que são os mesmos objetos de `previous`. Os dois já
+## passaram por PlainData.seal.
+static func proves_current(state: Dictionary, previous: Dictionary, creation: Variant, index: Dictionary, evolvable: Array) -> bool:
+	if typeof(creation) != TYPE_DICTIONARY or previous["phase"] != PHASE_TEAM_CREATED \
+			or state.get("phase") != PHASE_TEAM_CREATED or not _exact_keys(state, STATE_KEYS, "state").is_ok:
+		return false
+	return _current_checks(creation, index, evolvable, _check_ledger_growth.bind(previous, index)).all(
+			func(check: Callable) -> bool: return check.call(state).is_ok)
+
+
+## O razão de `previous` seguido só de lançamentos novos.
+static func _check_ledger_growth(s: Dictionary, previous: Dictionary, index: Dictionary) -> Result:
+	var ledger: Variant = s["finance"]["ledger"]
+	var known: Array = previous["finance"]["ledger"]
+	if typeof(ledger) != TYPE_ARRAY or known.is_empty() or ledger.size() < known.size() \
+			or s["nextEntitySequence"] < previous["nextEntitySequence"]:
+		return _bad("ledger_not_grown", "state.finance.ledger")
+	if not is_same(ledger, known):
+		for i in known.size():
+			if not is_same(ledger[i], known[i]):
+				return _bad("ledger_not_grown", "state.finance.ledger")
+	var last: Dictionary = SimDate.of(known[-1]).value
+	if SimDate.is_before(SimDate.of(s).value, last):
+		return _bad("ledger_date_out_of_order", "state.finance.ledger")
+	return _check_ledger_from(known.size(), last, previous["finance"]["cashCents"], s, 0, index)
 
 
 ## Fatos da abertura: nunca mudam (§5.2.1).
@@ -248,10 +280,19 @@ static func _check_current_finance(s: Dictionary, creation: Dictionary, index: D
 	var opening: Array = creation["finance"]["ledger"]
 	if ledger.size() < opening.size() or not ExactCompare.equals(ledger.slice(0, opening.size()), opening):
 		return _bad("ledger_opening_changed", "state.finance.ledger")
-	var last: Dictionary = SimDate.of(creation).value
+	return _check_ledger_from(0, SimDate.of(creation).value, 0, s, opening.size(), index)
+
+
+## Lançamentos a partir de `first`; `last` e `cash` são a data e o saldo antes
+## dele. Os da abertura (antes de `opening_size`) têm referência já provada.
+static func _check_ledger_from(first: int, last: Dictionary, cash: int, s: Dictionary, opening_size: int,
+		index: Dictionary) -> Result:
+	var finance: Dictionary = s["finance"]
+	if typeof(finance["cashCents"]) != TYPE_INT:
+		return _bad("wrong_type", "state.finance")
+	var ledger: Array = finance["ledger"]
 	var now: Dictionary = SimDate.of(s).value
-	var cash := 0
-	for i in ledger.size():
+	for i in range(first, ledger.size()):
 		var path := "state.finance.ledger[%d]" % i
 		var entry := _check_ledger_entry(ledger[i], i + 1, path)
 		if not entry.is_ok:
@@ -260,7 +301,7 @@ static func _check_current_finance(s: Dictionary, creation: Dictionary, index: D
 		if SimDate.is_before(date, last) or SimDate.is_before(now, date):
 			return _bad("ledger_date_out_of_order", path)
 		last = date
-		if i >= opening.size() and not is_ledger_reference(ledger[i]["referenceId"], s, index):
+		if i >= opening_size and not is_ledger_reference(ledger[i]["referenceId"], s, index):
 			return _bad("unknown_reference", path + ".referenceId")
 		var sum := Int64.add(cash, ledger[i]["amountCents"])
 		if not sum.is_ok:

@@ -6,9 +6,8 @@ extends RefCounted
 ## equipes cobram, uma cobrança por módulo e fase; ao razão do estado-base, que é
 ## só do jogador, vai a parte da equipe dele.
 ##
-## O último teste guarda os mesmos 5.040 itens DENTRO das seções. Aí o tempo é o
-## de copiar e validar o estado inteiro a cada passo (núcleo da DEV-011) e passa
-## da meta: ele registra o tempo e confere só a entrega. Ver o relatório, §8.
+## O último teste guarda os mesmos 5.040 itens DENTRO das seções, com a mesma
+## meta desde a PERF-011: o núcleo só copia e valida o que cada passo altera.
 
 const Result := preload("res://core/contracts/result.gd")
 const SimInstant := preload("res://core/domain/time/sim_instant.gd")
@@ -74,6 +73,7 @@ func test_items_stored_in_the_sections(t) -> void:
 	var s := career(first_days(), true)
 	var got := run(s, 1)
 	t.eq([got["error"], got["items"], got["steps"]], [{}, ITEMS / 12, 7], "dia 1 de janeiro entregue")
+	t.is_true(got["worst"] <= TARGET_MS, "itens na seção: pior turno %.0f ms (meta %.0f)" % [got["worst"], TARGET_MS])
 	report("dia 1, itens na seção (primeiro turno)", got)
 
 

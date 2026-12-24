@@ -26,6 +26,10 @@ extends RefCounted
 ##    Continua uma transação só: o DrawScope fecha depois do último assinante e
 ##    qualquer falha desfaz tudo. O resultado traz `events` (cópia; vazio sem
 ##    transação de módulos) e `state` continua sendo só o estado-base.
+##  - PERF-011: com transação de módulos, `_state` fica travado contra escrita e
+##    o comando trabalha sobre as mesmas partes, copiando só as que altera. Na
+##    confirmação, ModuleTransaction.proves dispensa a validação do que não
+##    mudou; se não provar, vale a validação integral de sempre.
 ## Dependências injetadas (dispatcher, fonte aleatória, validador, transação);
 ## nenhuma é criada aqui.
 
@@ -79,6 +83,8 @@ static func create(initial_state: Variant, dispatcher: CommandDispatcher, random
 	s._transaction = transaction
 	s._last_sequence = confirmed_sequence
 	s._state = PlainData.deep_copy(initial_state)
+	if transaction != null:
+		PlainData.seal(s._state)
 	s._dispatcher = dispatcher
 	s._random = random
 	return Result.success(s)
@@ -138,7 +144,7 @@ func _execute_guarded(command: Command) -> Result:
 ## (retorna {state, events}, já com os assinantes executados).
 func _run_handler(handler: Callable, scope: DrawScope, command: Command) -> Variant:
 	if _transaction != null:
-		return _transaction.run_command(handler, _state.duplicate(true), scope, command)
+		return _transaction.run_command(handler, _state, scope, command)
 	var context := {"state": _state.duplicate(true), "random": scope}
 	var outcome: Variant = handler.call(context, command)
 	context.clear()
@@ -165,14 +171,19 @@ func _commit_or_rollback(outcome: Variant, random_before: Dictionary, expected: 
 		return _rollback(random_before, outcome)
 	var produced: Variant = outcome.value["state"] if _transaction != null else outcome.value
 	var events: Array = outcome.value["events"] if _transaction != null else []
-	if typeof(produced) != TYPE_DICTIONARY or not PlainData.validate(produced).is_ok:
-		return _rollback(random_before, Result.failure(Result.INTERNAL_ERROR, {"reason": "handler_state_not_plain", "type": type}))
-	var next_state: Dictionary = PlainData.deep_copy(produced)
-	if not _validator.is_null():
-		var checked := _run_validator(_validator, next_state.duplicate(true))
-		if not checked.is_ok:
-			return _rollback(random_before, checked)
-	_state = next_state
+	if _transaction != null and _transaction.proves(produced, _state):
+		_state = produced
+	else:
+		if typeof(produced) != TYPE_DICTIONARY or not PlainData.validate(produced).is_ok:
+			return _rollback(random_before, Result.failure(Result.INTERNAL_ERROR, {"reason": "handler_state_not_plain", "type": type}))
+		var next_state: Dictionary = PlainData.deep_copy(produced)
+		if not _validator.is_null():
+			var checked := _run_validator(_validator, next_state.duplicate(true))
+			if not checked.is_ok:
+				return _rollback(random_before, checked)
+		if _transaction != null:
+			PlainData.seal(next_state)
+		_state = next_state
 	_last_sequence = expected
 	var public := snapshot() if _transaction == null else _transaction.public_state(_state)
 	return Result.success({"sequence": expected, "state": public, "events": events.duplicate(true)})
@@ -249,7 +260,7 @@ func _query_guarded(q: Query) -> Result:
 
 func _run_query_handler(handler: Callable, q: Query) -> Variant:
 	if _transaction != null:
-		return _transaction.run_query(handler, _state.duplicate(true), q)
+		return _transaction.run_query(handler, _state, q)
 	return handler.call(_state.duplicate(true), q)
 
 
