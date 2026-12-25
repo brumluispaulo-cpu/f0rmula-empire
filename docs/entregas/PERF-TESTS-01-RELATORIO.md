@@ -1,7 +1,7 @@
 # PERF-TESTS-01 — Relatório de entrega: testes de desempenho que decidiam com uma medição só
 
-Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 25/12/2026
-Branch: `dev/perf-tests-01` | Base: `main` @ `f20d720` | Executor: FEM-CCD (Claude Code)
+Status: **parecer favorável (FEM-CCH) em `9506adf`; aguarda autorização do criador** | Alvo: v0.2.0 | Data: 25/12/2026
+Branch: `dev/perf-tests-01` | Base: `main` @ `7eac39c` | Executor: FEM-CCD (Claude Code)
 Autorização: criador, 25/12/2026 | Origem: conferência do PR nº 154 e PEND-DEV013-05 ([PEND-DEV013-02-RELATORIO](PEND-DEV013-02-RELATORIO.md) §7), encerrada aqui
 
 ## 1. Resultado
