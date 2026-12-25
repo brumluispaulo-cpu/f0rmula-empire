@@ -45,7 +45,9 @@ Sem a correção, a consulta falha com `unknown_reference`, a tela mostra o erro
 | Asserções | 21.115 | 21.174 |
 | Erros fora de testes / avisos | 0 / 0 | 0 / 0 |
 
-Entre os dois commits da base mudaram só o nome de um patrocinador, documentos e o teste da PEND-DEV013-02. A suíte completa rodou sobre `9314f39`; sobre `ccf4877`, os testes desta entrega e o que mudou na base, com a suíte completa no CI. Localmente, a suíte rodou em três partes paralelas; importação, smoke, catálogos, PCK e validador de arte também passaram. Os testes das ferramentas Android ficam para o CI. Nenhum teste existente foi alterado.
+Entre os dois commits da base mudaram só o nome de um patrocinador, documentos e o teste da PEND-DEV013-02. Localmente, a suíte rodou em três partes paralelas; importação, smoke, catálogos, PCK, validador de arte e ferramentas Android (357 verificações, sem `shellcheck`) também passaram. Nenhum teste existente foi alterado.
+
+**CI não executado:** em 25/12/2026 o GitHub recusou os jobs antes de começar, por cobrança da conta (pagamento ou limite de gastos). Precisa rodar antes da integração.
 
 ## 4. Documentação
 
