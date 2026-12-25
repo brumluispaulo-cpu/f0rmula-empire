@@ -150,5 +150,5 @@ shellcheck 0.11.0 sem avisos nos scripts alterados.
 | --- | --- | --- |
 | PEND-DEV012-01 | `README.md`, `core/README.md`, `data/README.md`, `tools/README.md` e um comentário de `catalog_reader_port.gd` ainda citam a v1 ou nove catálogos, assim como `docs/CONTRATOS-TECNICOS.md:127`. Fora da lista de arquivos da §9 | Ajuste documental |
 | PEND-DEV012-02 | `docs/ESTADO-DA-CARREIRA.md:422` diz que só a origem do catálogo ativo é aceita, e a linha 35 cita nove catálogos. Fora da lista da §9 | Junto com a 01 |
-| PEND-DEV012-03 | Revisar os nomes em inglês dos registros novos | Criador ou FEM-CCH, antes da primeira tela |
+| PEND-DEV012-03 | Revisar os nomes em inglês dos registros novos | **Resolvida** em [PEND-DEV012-03-RELATORIO](PEND-DEV012-03-RELATORIO.md) |
 | PEND-DEV012-04 | O slot incompatível por `catalog_rebind_mismatch` usa a mensagem genérica de versão incompatível | Avaliar texto próprio numa entrega de interface |

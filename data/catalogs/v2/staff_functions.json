@@ -107,7 +107,7 @@
         "id": "staff_function:administrative",
         "order": 5,
         "namePtBr": "Administrativo",
-        "nameEn": "Administrative",
+        "nameEn": "Administrative staff",
         "departmentId": "department:administration",
         "sources": [
           "016.16",
@@ -118,7 +118,7 @@
         "id": "staff_function:commercial",
         "order": 6,
         "namePtBr": "Comercial",
-        "nameEn": "Commercial",
+        "nameEn": "Commercial staff",
         "departmentId": "department:commercial",
         "sources": [
           "016.16",
@@ -129,7 +129,7 @@
         "id": "staff_function:driver_development",
         "order": 7,
         "namePtBr": "Desenvolvimento de pilotos",
-        "nameEn": "Driver development",
+        "nameEn": "Driver development staff",
         "departmentId": "department:driver_development",
         "sources": [
           "016.16",
