@@ -1,7 +1,7 @@
 # DEV-019+020 — Relatório de entrega: pessoas e mercado de profissionais
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 25/12/2026
-Branch: `dev/019-020-pessoas-mercado` | Base: `main` @ `62e759f` | Executor: FEM-CCD (Claude Code)
+Branch: `dev/019-020-pessoas-mercado` | Base: `main` @ `62e759f`, com a `4b5cc10` (PRs nº 162 e 163) mesclada | Executor: FEM-CCD (Claude Code)
 Especificação: [DEV-019+020](DEV-019-020.md) rev. 1.2, com os nomes da [CONT-002](CONT-002.md)
 
 > CI do GitHub suspenso por custo (OPS-CI-02). A suíte completa local é rodada no último commit; o SHA e a linha RESUMO ficam em comentário no PR.
@@ -10,13 +10,13 @@ Especificação: [DEV-019+020](DEV-019-020.md) rev. 1.2, com os nomes da [CONT-0
 
 A carreira passa a ter pessoas. Toda carreira nova começa com 105 profissionais livres (15 por função, 3 por faixa) e nenhum funcionário. O jogador envia proposta, recebe a resposta às 0h do dia seguinte e, se aceita, paga os dias que restam do mês e a folha até dezembro. Um save anterior ganha o mercado no dia seguinte ao da abertura. O catálogo sobe para a 2.4.0. O snapshot continua na v5, com duas seções novas, `people` e `market`. Não há tela nova.
 
-| Verificação | Início (`62e759f`) | Fim |
+| Verificação | `main` @ `4b5cc10` | Com a entrega |
 | --- | --- | --- |
-| Arquivos de teste | 154 | 163 |
-| Testes | 894, todos aprovados | 947 |
+| Arquivos de teste | 156 | 165 |
+| Testes | 900 | 953 |
 | Catálogos | 30, com 269 registros | 32, com 302 registros |
 
-O resultado da suíte no último commit fica no PR.
+Partiu da `62e759f`, com 894 testes. O resultado da suíte no último commit fica no PR. As ferramentas Android, na parte simulada, passam nas 357 verificações; o `shellcheck` não está instalado nesta sessão.
 
 ## 2. O que mudou
 
@@ -101,17 +101,34 @@ Mudanças que vão além de trocar um valor:
 | A11 | T08: 72 adulterações na tabela e mais três, cada uma pelo próprio motivo |
 | A12 | T07, T09 e §8 |
 
-@@MUT@@
+## 7. Mutações
+
+Em cópias descartáveis, sobre os testes novos sem o T09 (controle aprovado).
+
+**M1 a M14 detectadas**, com variantes: ponto médio sem conferir (M1); dois contratos e contratação de quem já tem um (M6); desempate por texto do ID (M9); sorteio comum também na resposta (M10); caixa, margem e vagas sem acumular (M11); pessoas recebidas de novo (M13); geração na temporada seguinte (M14). A M5 deslocada um mês é recusada pelo `economy`, por vencer no passado; por isso rodaram mais duas, folha sem dezembro e primeira folha em dobro.
+
+Mais 26, também detectadas:
+
+- **Sorteio e escore:** fluxo que não persiste; propósito fora do estado inicial; países fora da ordem de texto; faixa de idade; fator sem o extremo; sorteio sem disputa; divisão com resto aceita.
+- **Dinheiro:** tipo do salário; folha marcada como voluntária; parte imediata não cobrada; folha não registrada; margem do teto cobrada de quem fica fora dele.
+- **Propostas:** segunda colocada que não assume; resposta que para o turno; falha que para o turno; respostas que se acumulam; envio repetido; vaga sem conferir no envio; contratados na lista de livres; fim do contrato uma temporada depois; `market:quote` sem o motivo.
+- **Save:** funcionários acima das vagas; histórico, data da proposta e atributo sem conferir; ID não canônico.
+
+Nenhuma escapou.
 
 ## 8. Desempenho e tamanho do save
 
 Headless, contêiner da sessão. Cenário da DEV-018 §4.9 (razão de 5.000 lançamentos, 420 obrigações vencendo, 20 empréstimos, 14 obras) com 105 livres, 40 funcionários e as 440 folhas deles:
 
-@@PERF@@
+| Turno | Tempo | Meta |
+| --- | --- | --- |
+| 9 passos (§4.10) | **746 a 806 ms** isolado | 1.000 ms, conferida no T09 pela melhor de três medições |
+| 12 passos: 40 folhas em 1/2, uma resposta e as 420 obrigações | 1.086 a 1.143 ms | só registrado |
 
 - **As 40 pessoas entram pelo save.** O mercado inicial só tem 105 ao todo; 105 livres mais 40 contratados só existirão quando ele se repuser.
-- **O que custa:** as folhas, conferidas pelo `economy` a cada passo, cerca de 200 ms no turno. As pessoas custam cerca de 25 ms: a conferência da seção caiu de 6,7 para 2,5 ms por passo nesta entrega, com uma leitura mais curta dos IDs e dos tipos.
-- **O PR nº 163 (PERF-019) ajuda.** Mesclado numa cópia local, o mesmo turno ficou cerca de 12% mais rápido. Ele será trazido para esta branch quando for integrado.
+- **O que custa:** as folhas, conferidas pelo `economy` a cada passo, cerca de 170 a 220 ms no turno. As pessoas custam bem menos: a conferência da seção caiu de 6,7 para 2,5 ms por passo nesta entrega, com uma leitura mais curta dos IDs e dos tipos.
+- **O PR nº 163 (PERF-019) está mesclado e conta.** Antes dele, o mesmo turno levava de 858 a 901 ms isolado, já com a leitura mais curta. Com a máquina ocupada e sem os dois ganhos, chegou a passar da meta (1.153 ms).
+- **A folga** é de cerca de 20%. Cada entrega que registrar mais obrigações vai reduzi-la (PEND-PERF019-01).
 
 **Save:** a seção `people` ocupa 71 KB com 145 pessoas, cerca de 490 bytes por pessoa; a `market`, 0,3 KB. O save inteiro do cenário tem 1,31 MB, quase todo do razão de 5.000 lançamentos e das obrigações.
 

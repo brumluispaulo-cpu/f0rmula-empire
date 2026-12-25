@@ -10,8 +10,9 @@ extends RefCounted
 ## Qualquer falha encerra a transação inteira.
 ##
 ## `ctx` do módulo: {career, section, random, time, ask}, sempre cópias, menos os
-## lançamentos do razão, somente leitura (CareerSnapshot.career_view). O
-## módulo devolve {section, events, baseOps?}; o autor é inferido do registro.
+## lançamentos do razão, somente leitura (CareerSnapshot.career_view). A consulta
+## recebe também a seção somente leitura, sem cópia (_view). O módulo devolve
+## {section, events, baseOps?}; o autor é inferido do registro.
 ## Chave extra, pedido desconhecido ou de quem não responde pelo campo:
 ## INTERNAL_ERROR `module_outcome_invalid`, com a causa.
 
@@ -109,6 +110,7 @@ func _run_module(id: String, handler: Callable, tx: Dictionary, input: Variant) 
 	if not time.is_ok:
 		return time
 	var ctx := _view(id, tx)
+	ctx["section"] = (ctx["section"] as Dictionary).duplicate(true)  # só quem devolve a seção pode alterá-la
 	ctx["random"] = tx["random"]
 	ctx["time"] = time.value
 	var r: Variant = handler.call(ctx, input)
@@ -277,12 +279,13 @@ func run_query(handler: Callable, composite: Dictionary, query: Query) -> Varian
 	return r
 
 
-## Visão somente leitura do módulo: cópias do estado-base e da própria seção,
-## e o `ask` restrito a `dependsOn`.
+## Visão de uma consulta: cópia do estado-base, o `ask` restrito a `dependsOn` e a
+## própria seção, sem cópia e travada (PERF-019): escrever nela é erro do motor e
+## não altera nada. Quem recebe a resposta da consulta recebe uma cópia livre.
 func _view(id: String, tx: Dictionary) -> Dictionary:
-	return {"career": CareerSnapshot.career_view(tx["work"]["career"]),
-			"section": (tx["work"]["modules"][id]["data"] as Dictionary).duplicate(true),
-			"ask": _ask.bind(id, tx)}
+	var section: Dictionary = tx["work"]["modules"][id]["data"]
+	PlainData.seal(section)  # a confirmada já veio travada; a deste comando trava aqui, uma vez
+	return {"career": CareerSnapshot.career_view(tx["work"]["career"]), "section": section, "ask": _ask.bind(id, tx)}
 
 
 ## Consulta a outro módulo sobre a cópia de trabalho atual, sem reentrar na

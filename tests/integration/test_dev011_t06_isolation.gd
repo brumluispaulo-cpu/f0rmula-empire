@@ -56,7 +56,7 @@ func test_ask_only_declared_and_current(t) -> void:
 				ctx["ask"].call("beta:nope", {}).code, ctx["ask"].call("x y", {}).code, ctx["ask"].call("beta:broken", {}).context.get("reason")])
 		return M.outcome({"asked": true}, [M.event("alpha.asked")])
 	var count := func(view: Dictionary, q) -> Result:
-		view["section"]["n"] = 77
+		view["career"]["reputation"] = 77  # cópia; a seção chega travada (PERF-019 T01)
 		return Result.success({"n": view["section"].get("base", 10) + q.params().get("plus", 0), "keys": view.keys()})
 	var react := func(ctx: Dictionary, _e) -> Result:
 		return M.outcome({"base": 40})
@@ -80,8 +80,9 @@ func test_ask_only_declared_and_current(t) -> void:
 func test_public_queries_have_no_effect(t) -> void:
 	var peek := func(view: Dictionary, _q) -> Result:
 		view["career"]["reputation"] = 1
-		view["section"]["x"] = 1
-		return Result.success({"has_random": view.has("random"), "section": view["section"]})
+		var section: Dictionary = view["section"].duplicate(true)  # a recebida é travada (PERF-019 T01)
+		section["x"] = 1
+		return Result.success({"has_random": view.has("random"), "section": section})
 	var chained := func(view: Dictionary, _q) -> Result:
 		return view["ask"].call("alpha:peek", {})
 	var s := M.session(M.registry([M.descriptor("alpha", {"queries": {"alpha:peek": peek}}),
