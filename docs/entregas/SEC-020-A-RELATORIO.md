@@ -2,7 +2,7 @@
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 25/12/2026
 Branch: `dev/sec-020-a` | Base: `main` @ `553af24` | Executor: FEM-CCD (Claude Code)
-Autorização: criador, 25/12/2026 | Trata: PEND-SEC020-01 a 05 (relatório SEC-020, [PR nº 167](https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/pull/167))
+Autorização: criador, 25/12/2026 | Trata: PEND-SEC020-01 a 05 ([relatório SEC-020](../analises/SEC-020.md))
 Contratos: [CONTRATOS-TECNICOS.md §12.1](../CONTRATOS-TECNICOS.md), [SALVAMENTOS.md §6](../SALVAMENTOS.md)
 
 ## 1. Resultado
