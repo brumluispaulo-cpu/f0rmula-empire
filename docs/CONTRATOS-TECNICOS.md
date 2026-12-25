@@ -253,7 +253,7 @@ O estado lógico (v2 desde o DEV-006), o rascunho, a criação da equipe (`caree
 
 ## 12. Módulos de jogo (DEV-011)
 
-Contratos da [DEV-011 §5](entregas/DEV-011.md). Os módulos de produção são o `economy` (§14) e o `calendar` (§13), e a lista fica em `ui/composition/production_modules.gd`. Os módulos de exemplo ficam em `tests/fixtures/modules/`.
+Contratos da [DEV-011 §5](entregas/DEV-011.md). Os módulos de produção são `commercial` (§15), `economy` (§14), `facilities` (§17) e `calendar` (§13), e a lista fica em `ui/composition/production_modules.gd`. Os módulos de exemplo ficam em `tests/fixtures/modules/`.
 
 ### 12.1 Descritor e registro
 
@@ -384,7 +384,7 @@ Especificação: [DEV-014](entregas/DEV-014.md). Código: `modules/economy/econo
 
 ### 14.1 Pedidos
 
-Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega que o cria acrescenta o evento em `EconomyModule.REQUESTS` (só os que já têm publicador, porque o registro recusa assinatura sem ele). Hoje: `commercial.income_requested`.
+Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega que o cria acrescenta o evento em `EconomyModule.REQUESTS` (só os que já têm publicador, porque o registro recusa assinatura sem ele). Hoje: `commercial.income_requested` e os cinco do `facilities`.
 
 | Evento do módulo | Payload |
 | --- | --- |
@@ -501,15 +501,15 @@ Especificação: [DEV-016-017](entregas/DEV-016-017.md). Código: `core/domain/e
 
 ### 16.1 Vencimentos recorrentes
 
-`Recurring.monthly_schedule({amountCents, startAt, kind}) -> {immediateCents, installments}`. Quem é dono da folha ou da manutenção publica `immediateCents` como cobrança e `installments` como compromisso (§14.1).
+`Recurring.monthly_schedule({amountCents, startAt, kind, includeCurrentDay?}) -> {immediateCents, installments}`. Quem é dono da folha ou da manutenção publica `immediateCents` como cobrança e `installments` como compromisso (§14.1).
 
 - **Folha** (tipos da fase `payroll`): no ato, `valor × (dias do mês − dia + 1) ÷ dias do mês`, no centavo mais próximo; depois, o valor cheio no dia 1, às 0h, até 31/12.
-- **Manutenção:** nada no ato; o valor cheio a partir do dia 1 seguinte.
+- **Manutenção:** nada no ato; o valor cheio a partir do dia 1 seguinte. Com `includeCurrentDay: true`, só aqui, o início à 0h de um dia 1 inclui esse dia (DEV-018 §4.3); quem pede responde por a fase `maintenance` ainda não ter passado.
 - Outro tipo: INVALID_ARGUMENT `kind_not_recurring`.
 
 ### 16.2 Relatório e projeção
 
-- `economy:monthly_report {season, month}`, do mês da criação ao atual: caixa inicial e final, receitas e despesas por tipo, despesas por classe do teto, financiamento e teto com o gasto acumulado. **Receitas − despesas + financiamento = variação do caixa.** Os juros das parcelas pagas são a despesa `loan_interest`; principal recebido, principal pago e quitação ficam no financiamento. Pendente, vencida, dívida, reserva, margem e estágio só existem no mês atual; nos outros, `null`.
+- `economy:monthly_report {season, month}`, do mês da criação ao atual: caixa inicial e final, receitas e despesas por tipo, despesas por classe do teto, financiamento, patrimônio e teto com o gasto acumulado. **Receitas − despesas + financiamento + patrimônio = variação do caixa.** Patrimônio (`assets`) é a venda de instalação e a devolução de obra cancelada, que não são receita (DEV-018). Os juros das parcelas pagas são a despesa `loan_interest`; principal recebido, principal pago e quitação ficam no financiamento. Pendente, vencida, dívida, reserva, margem e estágio só existem no mês atual; nos outros, `null`.
 - `economy:projection {until}`: `{guaranteedOnly: true, days: [{date, balanceCents}]}`, de hoje até no máximo 31/12 desta temporada (`until_out_of_range`). Conta só `commercial:scheduled_income` e as obrigações registradas.
 
 ### 16.3 Empréstimos
@@ -548,3 +548,55 @@ A idade do atraso são os dias entre a data do vencimento mais antigo em aberto 
 - No dia 120, a insolvência só é declarada depois das fases do instante e da tentativa de quitação: `economy.insolvency_declared {at, oldestDueAt}`, `end_career` e reputação −10, na mesma transação.
 - `TurnService` devolve **sucesso** com `stoppedBy: "career_ended"`, sem o passo que concluiria o instante. O comando de módulo seguinte é recusado num único ponto, `ModuleTransaction`.
 - Silver e Gold ficam insolventes sem fim de carreira até a PEND-016-01.
+
+## 17. Instalações (DEV-018)
+
+Especificação: [DEV-018](entregas/DEV-018.md). Código: `modules/facilities/` e as regras puras de `core/domain/facilities/`, que recebem os dados de **uma** equipe e servem ao jogador e à IA. Seção: [ESTADO-DA-CARREIRA.md §14](ESTADO-DA-CARREIRA.md).
+
+### 17.1 Comandos
+
+| Comando | Efeito |
+| --- | --- |
+| `facilities:order_build {facilityId}` | constrói um tipo que a equipe não tem; paga tudo no pedido |
+| `facilities:order_upgrade {instanceId}` | obra para o nível seguinte; paga tudo no pedido |
+| `facilities:sell_level {instanceId}` | vende o nível mais alto por 60% do que ele custou; o nível 1 leva a instalação |
+| `facilities:cancel_work {workId}` | devolve 50% do custo, qualquer que seja o avanço |
+
+| Recusa | Código e motivo |
+| --- | --- |
+| Payload fora da forma; antes da equipe | INVALID_ARGUMENT `invalid_payload`; INVALID_STATE `career_not_created` |
+| Tipo, instalação ou obra inexistente | NOT_FOUND `unknown_facility`; `unknown_instance`; `unknown_work` |
+| Construir o que já tem; nível máximo; obra em andamento | INVALID_STATE `facility_owned`; `max_level`; `work_in_progress` |
+| Venda com obra; obrigatória no mínimo da categoria; vagas ocupadas | INVALID_STATE `activity_in_progress`; `below_category_minimum`; `capacity_occupied` |
+| Caixa ou crise, só em obra nova | as do `economy` (§14.1, §16.4) |
+
+### 17.2 Obras
+
+- **Prazo:** conclusão à 0h do dia do pedido mais os dias do nível, na fase `construction`, obrigatória: para o turno. Pode cair na temporada seguinte.
+- **Até lá** vale o nível anterior, em capacidade e em manutenção.
+- **Custo zero na conclusão:** `add_facility` e `set_facility_level` vão com `costCents: 0`, porque o débito foi no pedido, em `facility_purchase` com referência ao `workId`.
+
+### 17.3 Manutenção
+
+- Valor mensal = base do tipo × nível em operação. Um compromisso obrigatório por instalação, com `key` = `instanceId`.
+- **Mudança de nível ou remoção:** as parcelas futuras passam ao valor novo desde o dia 1 seguinte. A de hoje, se a fase `maintenance` ainda não passou, fica com o valor já registrado. Sem nenhuma parcela, o pedido é `obligation_cancelled`, porque substituir por lista vazia é recusado.
+
+### 17.4 Eventos
+
+| Evento | Payload |
+| --- | --- |
+| `facilities.work_completed` | `{workId, instanceId, level}` |
+| `facilities.capacity_reduced` | `{instanceId, facilityId, level}`; `level` 0 = removida |
+| `facilities.charge_requested`, `income_requested`, `obligation_*` | pedidos ao `economy` (§14.1) |
+
+**Vagas ocupadas:** o `facilities` não conhece quem ocupa as vagas. O módulo que as ocupa assina `facilities.capacity_reduced` e recusa com INVALID_STATE `capacity_occupied`; a venda inteira é desfeita. Ele pode depender do `facilities`, nunca o contrário.
+
+### 17.5 Consultas
+
+| Consulta | Saída |
+| --- | --- |
+| `facilities:list` | `[{instanceId, facilityId, level, maxLevel, monthlyMaintenanceCents, levelCostsCents, workId}]` |
+| `facilities:quote {facilityId}` ou `{instanceId}` | `{facilityId, instanceId, level, work, workReason, saleCents, saleReason}`. `work`: `{targetLevel, costCents, buildDays, completesAt, monthlyMaintenanceCents}` da próxima obra. Não informa `capacity_occupied` |
+| `facilities:works` | as obras da seção, cada uma com `cancelRefundCents` |
+| `facilities:capacity` | `[{instanceId, facilityId, level, staff, engineers, fundedYouths}]`. Os mecânicos do pit ficam fora da garagem |
+| `facilities:next_due` | §13.2 |

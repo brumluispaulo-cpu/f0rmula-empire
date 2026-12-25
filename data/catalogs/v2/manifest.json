@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "payload": {
-    "catalogVersion": "2.2.0",
+    "catalogVersion": "2.3.0",
     "entries": [
       {
         "catalogId": "catalog:categories",
@@ -96,7 +96,7 @@
       {
         "catalogId": "catalog:facility_policy",
         "file": "facility_policy.json",
-        "schemaVersion": 1
+        "schemaVersion": 2
       },
       {
         "catalogId": "catalog:facility_capacities",

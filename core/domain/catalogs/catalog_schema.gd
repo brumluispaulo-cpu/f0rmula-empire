@@ -84,7 +84,7 @@ const CATALOG_IDS: Array[String] = [
 ]
 
 ## Versão de esquema de cada catálogo que não está em DEFAULT_SCHEMA_VERSION.
-const SCHEMA_VERSIONS: Dictionary = {FACILITY_LEVELS: 2, COMMERCIAL_REFERENCES: 2, CREDIT: 2}
+const SCHEMA_VERSIONS: Dictionary = {FACILITY_LEVELS: 2, COMMERCIAL_REFERENCES: 2, CREDIT: 2, FACILITY_POLICY: 2}
 
 const COLOR_SLOTS: Array[String] = ["primary", "secondary"]
 const GEOMETRY_KEYS: Array[String] = ["chevron", "diamond", "hexagon", "orbit", "wing", "bolt", "shield", "apex"]
@@ -428,7 +428,8 @@ const SCHEMAS: Dictionary = {
 			"previousLevelOperatesDuringUpgrade": _BOOL,
 			"saleRecoveryBp": _GATED_BP,
 			"cancelRecoveryBp": _GATED_BP,
-			"saleForbiddenFor": {"type": "fixed_list", "values": ["mandatory", "activity_in_progress"]},
+			"saleInflationCorrection": {"type": "object", "fields": {"status": _STATUS, "blockedBy": _BLOCKED_BY}},
+			"saleForbiddenFor": {"type": "fixed_list", "values": ["below_category_minimum", "activity_in_progress", "capacity_occupied"]},
 			"status": _STATUS,
 			"blockedBy": _BLOCKED_BY,
 			"sources": _SOURCES,

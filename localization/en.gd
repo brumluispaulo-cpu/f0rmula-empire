@@ -149,6 +149,8 @@ const APP := {
 	"home.ledger_broadcast_income": "Broadcast income",
 	"home.ledger_facility_purchase": "Facility purchase",
 	"home.ledger_facility_maintenance": "Facility maintenance",
+	"home.ledger_facility_sale": "Facility sale",
+	"home.ledger_facility_cancel_refund": "Refund for cancelled construction",
 	"home.ledger_salary_capped": "Engineering, manufacturing and sporting operations salaries",
 	"home.ledger_salary_driver": "Driver salaries",
 	"home.ledger_salary_other": "Other department salaries",
@@ -295,6 +297,12 @@ const APP := {
 	"reason.insufficient_free_cash": "The free cash does not cover this amount.",
 	"reason.overdue_installments": "Pay the overdue installments before paying off the loan.",
 	"reason.loan_already_repaid": "This loan has already been paid off.",
+	"reason.facility_owned": "The team already owns this facility.",
+	"reason.max_level": "This facility is already at its maximum level.",
+	"reason.work_in_progress": "Construction is already under way at this facility.",
+	"reason.activity_in_progress": "Construction is under way. Finish or cancel it before selling.",
+	"reason.below_category_minimum": "The category requires this level. The facility cannot go below it.",
+	"reason.capacity_occupied": "The places at this level are occupied. Free them before selling.",
 }
 
 const CREATION := {

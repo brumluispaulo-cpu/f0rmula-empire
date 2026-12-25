@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "payload": {
     "catalogId": "catalog:facility_policy",
     "items": [
@@ -10,21 +10,24 @@
         "previousLevelOperatesDuringUpgrade": true,
         "saleRecoveryBp": {
           "value": 6000,
-          "status": "dormant",
-          "blockedBy": [
-            "V2-N03"
-          ]
+          "status": "active",
+          "blockedBy": []
         },
         "cancelRecoveryBp": {
           "value": 5000,
+          "status": "active",
+          "blockedBy": []
+        },
+        "saleInflationCorrection": {
           "status": "dormant",
           "blockedBy": [
-            "V2-N03"
+            "Q02"
           ]
         },
         "saleForbiddenFor": [
-          "mandatory",
-          "activity_in_progress"
+          "below_category_minimum",
+          "activity_in_progress",
+          "capacity_occupied"
         ],
         "status": "active",
         "blockedBy": [],

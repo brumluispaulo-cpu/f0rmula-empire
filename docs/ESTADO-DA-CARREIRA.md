@@ -1,6 +1,6 @@
 # Estado da carreira (DEV-005)
 
-Revisão 2.5 | 25/12/2026 (2.5: fim de carreira, snapshot v5 e seção `economy` versão 2, DEV-017; 2.4: reputação em décimos, snapshot v4 e seção `commercial`, DEV-015; 2.3: snapshot v3, prova da criação e estado corrente, DEV-011; 2.2: consulta de visão geral, DEV-007; 2.1: correções C01–C03 da auditoria do DEV-006; 2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md), [entregas/DEV-011.md](entregas/DEV-011.md)
+Revisão 2.6 | 25/12/2026 (2.6: seção `facilities`, DEV-018; 2.5: fim de carreira, snapshot v5 e seção `economy` versão 2, DEV-017; 2.4: reputação em décimos, snapshot v4 e seção `commercial`, DEV-015; 2.3: snapshot v3, prova da criação e estado corrente, DEV-011; 2.2: consulta de visão geral, DEV-007; 2.1: correções C01–C03 da auditoria do DEV-006; 2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md), [entregas/DEV-011.md](entregas/DEV-011.md)
 
 > As seções 1–7 descrevem a fundação do DEV-005. A §8 descreve o que o DEV-006 acrescentou (estado v2, fase `team_created`, cotação, confirmação e tela). A §10 descreve o que a DEV-011 mudou (prova da criação, estado corrente e snapshot v3). Onde houver diferença, prevalece a seção mais recente.
 
@@ -172,7 +172,7 @@ Sequência, conflito, rollback, overflow e adulteração seguem o DEV-002 (CONTR
 
 - **Formato.** `<namespace>:<decimal canônico>`, com um contador único por carreira (`nextEntitySequence`, int64 ≥ 1). Exemplo: `team:1`, depois `facility_instance:2`.
 - **Avanço.** O contador avança com `Int64.add` verificado. Em INT64_MAX, a alocação devolve OVERFLOW e não emite ID: não há wrap nem reaproveitamento.
-- **Namespaces.** Allowlist técnica: `team`, `facility_instance`, `obligation` (DEV-014), `sponsor_offer` e `sponsor_contract` (DEV-015) e `loan` (DEV-017). O nome do usuário nunca é concatenado.
+- **Namespaces.** Allowlist técnica: `team`, `facility_instance`, `obligation` (DEV-014), `sponsor_offer` e `sponsor_contract` (DEV-015), `loan` (DEV-017) e `facility_work` (DEV-018). O nome do usuário nunca é concatenado.
 - **Uso.** O alocador é puro (`allocate`, `allocate_many` tudo-ou-nada). Ele é aplicado só na **cópia de trabalho** de um comando: se o comando falha, o contador confirmado não muda.
 - **Situação atual.** Nesta entrega nenhum comando aloca IDs. O primeiro consumidor será a criação do DEV-006.
 
@@ -428,7 +428,7 @@ A **forma do estado não mudou**: continua a v2 da §8.1. O que mudou é a valid
 
 - A reconstrução estrita da §8.1 vale sobre a prova (`CareerState.validate_creation`), e não mais sobre o estado corrente.
 - Rascunho com prova é recusado (`setup_has_creation`); equipe criada sem prova também (`creation_missing`).
-- A versão de catálogo da prova é histórica. São aceitas as origens da lista `recognizedOrigins` do conjunto vigente (hoje `1.0.0`, `2.0.0`, `2.1.0` e `2.2.0`); qualquer outra gera `unknown_creation_origin`. A reassociação de catálogo muda só a versão do estado corrente, nunca a da prova (DEV-012, [CATALOGOS.md §1.1](CATALOGOS.md)).
+- A versão de catálogo da prova é histórica. São aceitas as origens da lista `recognizedOrigins` do conjunto vigente (hoje `1.0.0`, `2.0.0`, `2.1.0`, `2.2.0` e `2.3.0`); qualquer outra gera `unknown_creation_origin`. A reassociação de catálogo muda só a versão do estado corrente, nunca a da prova (DEV-012, [CATALOGOS.md §1.1](CATALOGOS.md)).
 
 ### 10.2 Estado corrente
 
@@ -551,4 +551,25 @@ Especificação: [entregas/DEV-015.md](entregas/DEV-015.md). Contratos: [CONTRAT
 - **Carreira nova:** duas ofertas por espaço, transmissão no próprio 1º de janeiro e a próxima geração em 1º de fevereiro.
 - **Save anterior com equipe:** transmissão e primeiras ofertas (uma por espaço) no dia seguinte à data da carreira. Em 31/12, nada é agendado.
 - **Limite conhecido:** como no `economy`, o validador só conhece a data, não a hora.
+- **Aplicativo anterior:** recusa o save novo como incompatível e preserva o arquivo.
+
+## 14. Instalações e seção `facilities` (DEV-018)
+
+Especificação: [entregas/DEV-018.md](entregas/DEV-018.md). Contratos: [CONTRATOS-TECNICOS.md §17](CONTRATOS-TECNICOS.md).
+
+Quais instalações a equipe tem, e em que nível, continua no estado-base (`facilities`), sem mudança de forma. A seção guarda o que falta:
+
+| Campo | Regra |
+| --- | --- |
+| `levelCosts` | `{instanceId: [{costCents, workId}, ...]}`, um item por nível, do 1 ao atual: quanto se pagou por cada um. `workId: null` só no nível 1 comprado na abertura |
+| `works` | obras em andamento `{id, kind, facilityId, instanceId, targetLevel, costCents, orderedAt, completesAt}`, em ordem do número do ID. `kind`: `build` (sem `instanceId`) ou `upgrade`. No máximo uma por tipo |
+| `maintenanceFrom` | 0h em que a manutenção de um save anterior ao módulo será registrada; ou `null` |
+
+- **`costCents` da base:** é o que a abertura pagou. Instalação construída depois tem 0 ali, porque a obra foi paga no pedido; o custo está em `levelCosts`.
+- **Custo conferido no razão:** cada `workId`, em `levelCosts` ou em `works`, aponta um `facility_purchase` do mesmo valor, usado uma vez e sem `facility_cancel_refund`.
+- **Obra conferida:** ID já alocado; construção só de tipo que a equipe não tem; melhoria só para o nível seguinte; pedida no dia do lançamento; conclusão no prazo do catálogo, de hoje em diante.
+- **Rascunho:** `{levelCosts: {}, works: [], maintenanceFrom: null}`.
+- **Carreira nova:** custos da abertura e manutenção registrada de janeiro a dezembro.
+- **Save anterior com equipe:** custos da abertura e `maintenanceFrom` no dia seguinte à data da carreira. Em 31/12, `null`. A primeira parcela é a do primeiro dia 1 ainda por processar.
+- **Limites conhecidos:** o validador só conhece a data, não a hora. E a seção não prova o que já saiu dela: `maintenanceFrom` apagado no próprio dia da abertura do save deixa a temporada sem manutenção, sem recusa.
 - **Aplicativo anterior:** recusa o save novo como incompatível e preserva o arquivo.

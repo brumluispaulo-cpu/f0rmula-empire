@@ -23,6 +23,8 @@ const EXPECTED := {
 	"salary_other": [-1, "payroll", false, true],
 	"development": [-1, "monthly_decision", true, false],
 	"marketing": [-1, "monthly_decision", false, false],
+	"facility_sale": [1, "income", false, false],  # DEV-018 §4.4
+	"facility_cancel_refund": [1, "income", false, false],
 	"loan_disbursement": [1, "", false, false],  # DEV-017 §4.4; "" = só imediato
 	"loan_installment": [-1, "installment", false, true],
 	"loan_prepayment": [-1, "", false, false],
