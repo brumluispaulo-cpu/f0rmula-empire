@@ -23,8 +23,9 @@ func _approved(t) -> Dictionary:
 	for i in 4:
 		t.ok(E.emit(s, [["obligation_requested", E.commitment("folha:%d" % i, range(2, 9).map(func(m: int) -> Dictionary:
 				return E.due(1000 + i, D.at(m, 1))))]]), "compromisso")
-	K.owe(s, "impagável", 1000000000000, D.at(2, 20))
+	t.ok(K.owe(s, "sem_caixa", 1000000000000, D.at(2, 20)), "uma que não se paga")
 	C.go_to(s, D.at(3, 1, 5))
+	t.eq(E.open(s, Obligations.OVERDUE), ["sem_caixa#0"], "vencida")
 	var snap: Dictionary = s.capture_snapshot().value["payload"]
 	return {"section": snap["modules"]["economy"]["data"], "career": snap["state"]}
 
@@ -120,6 +121,27 @@ func test_random_changes(t) -> void:
 	t.is_true(accepted.size() >= 5 and refused.size() >= 40, "aceitou %d e recusou %d combinações" % [accepted.size(), refused.size()])
 
 
+## Empréstimo de dezembro: na temporada seguinte, a conferência inteira passa a
+## exigir as parcelas dela, mesmo sem nada ter mudado na seção.
+func test_season_turn_checks_the_loans_again(t) -> void:
+	var s := K.opened(5000000)
+	C.go_to(s, D.at(12, 5))
+	t.ok(K.take(s, K.MIN, 12), "empréstimo")
+	var snap: Dictionary = s.capture_snapshot().value["payload"]
+	var approved := {"section": snap["modules"]["economy"]["data"].merged({"noticeAt": null}, true), "career": snap["state"]}
+	PlainData.seal(approved)
+	var d: Dictionary = EconomyModule.descriptor(E.slice(), [])
+	t.is_true(_verdict(d, approved["section"], approved["career"], approved)[0], "aprovado")
+	var later: Dictionary = approved["career"].merged({"season": 2, "month": 1, "day": 1}, true)
+	var full := _verdict(d, approved["section"], later, null)
+	t.eq(full[2].get("reason"), "loan_obligation_mismatch", "a inteira recusa")
+	t.eq(_verdict(d, approved["section"], later, approved), full, "e a do que mudou também")
+	var earlier: Dictionary = approved["career"].merged({"day": 1}, true)
+	full = _verdict(d, approved["section"], earlier, null)
+	t.eq(full[2].get("reason"), "loan_date_invalid", "nem a data pode voltar para antes do empréstimo")
+	t.eq(_verdict(d, approved["section"], earlier, approved), full, "nas duas")
+
+
 func test_removed_since(t) -> void:
 	var a := [{"i": 1}, {"i": 2}, {"i": 3}, {"i": 4}]
 	t.eq(Obligations.removed_since(a, a), [], "a mesma lista")
@@ -135,13 +157,15 @@ func test_sorted_matches_the_comparator(t) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for case_ in 120:
-		var season_max: int = 3 if case_ % 4 != 0 else 5000  # acima de 4.095, a chave inteira não cabe
+		var season_max: int = 3 if case_ % 4 != 0 else 1 << 20  # acima de 4.095, a chave inteira não vale
 		var number_max: int = 1 << (8 if case_ % 3 != 0 else 40)
 		var list: Array = []
 		for i in rng.randi_range(0, 60):
 			list.append({"id": "obligation:%d" % rng.randi_range(1, number_max) if number_max < 1000 else "obligation:%d" % (number_max - i),
 					"dueAt": {"season": rng.randi_range(1, season_max), "month": rng.randi_range(1, 12), "day": rng.randi_range(1, 28),
 					"hour": rng.randi_range(0, 23)}, "phase": SimInstant.PHASES[rng.randi_range(0, SimInstant.PHASES.size() - 1)]})
+		if case_ % 5 == 0 and not list.is_empty():
+			list.append(list[0].merged({"copy": true}))  # mesmo número e vencimento
 		var expected := list.duplicate()
 		expected.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			var order := SimInstant.compare_positions({"instant": a["dueAt"], "phase": a["phase"]}, {"instant": b["dueAt"], "phase": b["phase"]})

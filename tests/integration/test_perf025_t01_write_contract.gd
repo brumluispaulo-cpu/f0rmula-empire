@@ -105,7 +105,7 @@ func test_validator_reads_the_locked_section(t) -> void:
 	var views: Array = []
 	var s := _session(views)
 	var confirmed: Dictionary = s._app._state["modules"]["store"]["data"]
-	t.is_true(views.all(func(v: Array) -> bool: return v[1] == null), "na criação nada estava aprovado")
+	t.is_true(views.all(func(v: Array) -> bool: return v[1] == null and v[0].is_read_only()), "na criação nada estava aprovado, e a seção já vem travada")
 	views.clear()
 	t.ok(s.execute(F.cmd("store:write", {"how": "replace"})), "comando")
 	t.eq(views.size(), 1, "uma validação")

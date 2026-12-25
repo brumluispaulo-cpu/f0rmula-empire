@@ -460,7 +460,6 @@ func _approve(fingerprint: String, validated: Variant) -> void:
 
 func _classify(s: Dictionary) -> void:
 	var copies: Array = s["copies"]
-	s["load"] = {}
 	s["olderValid"] = false
 	if copies.is_empty():
 		return

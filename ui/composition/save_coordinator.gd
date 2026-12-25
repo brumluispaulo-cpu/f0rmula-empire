@@ -41,7 +41,7 @@ var _pending := {}
 var migrated := false
 var _saving := false
 ## Última prova de que a sessão é igual a `saved` (PERF-025): {session: WeakRef,
-## sequence, saved}. Vale enquanto nenhum comando for confirmado nela.
+## saved}. Vale enquanto nenhum comando for confirmado nela (is_dirty).
 var _proof := {}
 
 
@@ -137,12 +137,11 @@ func is_dirty(session) -> bool:
 ## basta entre sessões: duas cópias da mesma carreira podem ter seguido caminhos
 ## diferentes com o mesmo número de comandos.
 func _is_proven(session) -> bool:
-	return not _proof.is_empty() and _proof["session"].get_ref() == session and is_same(_proof["saved"], saved) \
-			and _proof["sequence"] == session.last_sequence()
+	return not _proof.is_empty() and _proof["session"].get_ref() == session and is_same(_proof["saved"], saved)
 
 
 func _prove(session) -> void:
-	_proof = {"session": weakref(session), "sequence": session.last_sequence(), "saved": saved}
+	_proof = {"session": weakref(session), "saved": saved}
 
 
 ## {visible, text, canSave} para as telas de criação e Início.

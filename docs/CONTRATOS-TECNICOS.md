@@ -275,7 +275,7 @@ A ordem canônica é a da lista. É ela que decide a entrega dos eventos.
 
 ### 12.2 Comando de módulo
 
-Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Result`. O `ctx` é `{career, section, random, time, ask}`, só com cópias; a exceção são os lançamentos do razão, somente leitura (§12.3). O retorno é `{section, events, baseOps?}`:
+Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Result`. O `ctx` é `{career, section, random, time, ask}`. São cópias, menos os lançamentos do razão, somente leitura (§12.3), e o conteúdo da seção, que se troca mas não se edita (abaixo). O retorno é `{section, events, baseOps?}`:
 
 - `section`: os dados da própria seção. A versão é carimbada pela sessão;
 - `events`: rascunhos `{type, payload}`. `source`, `ordinal` e `at` são impostos pela transação, e `at` é a data depois dos `baseOps` do emissor;
@@ -298,6 +298,16 @@ Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Res
 - O módulo prevê o ID com `EntityIdAllocator` sobre `ctx.career.nextEntitySequence` e pede `allocate_id` antes de usá-lo.
 - Chave extra, pedido desconhecido ou de quem não responde pelo campo: INTERNAL_ERROR `module_outcome_invalid`, com `cause`.
 
+**Escrita na seção (PERF-025).** O módulo devolve só o que altera. `ctx.section` é uma cópia do **primeiro nível**: atribuir, criar ou apagar um campo é livre. O que está dentro dos campos é o próprio estado da sessão, somente leitura:
+
+| Em vez de | Escrever |
+| --- | --- |
+| `section["items"].append(x)` | `section["items"] += [x]` |
+| `section["items"][0]["a"] = 1` | trocar o item numa lista nova: `duplicate()` da lista e `merged({"a": 1}, true)` do item |
+| `section["map"]["k"] = v` | `section["map"] = section["map"].merged({"k": v}, true)` |
+
+Escrever dentro de um campo é erro do motor e nunca altera o estado. A atribuição interrompe a função em que está (no próprio manipulador, o comando falha com INTERNAL_ERROR); um método (`append`, `erase`...) é ignorado e o comando **segue sem a mudança**. Quem acusa é o erro do motor, que reprova qualquer teste. Itens mantidos devem continuar os mesmos objetos: recriá-los é permitido, mas custa conferência e cópia.
+
 ### 12.3 Transação e eventos
 
 `core/application/module_transaction.gd`, chamado pela `ApplicationSession`, que continua dona das guardas, do RNG, da confirmação e do rollback:
@@ -309,9 +319,10 @@ Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Res
 
 **Cópia e validação só do que muda (PERF-011).** Regras, erros e resultados são os mesmos; muda o trabalho por comando:
 
-- O estado confirmado fica travado contra escrita (`PlainData.seal`). O comando trabalha sobre as mesmas partes e copia só as que altera: campos da seção devolvida que vieram diferentes, estado-base quando há `baseOps`, e no razão só a lista, nunca os lançamentos. Módulos, consultas e resultados continuam recebendo cópias livres, menos os lançamentos do razão e a seção entregue a uma consulta (§12.4).
+- O estado confirmado fica travado contra escrita (`PlainData.seal`). O comando trabalha sobre as mesmas partes e copia só as que altera: da seção devolvida, o que não é o mesmo objeto no mesmo lugar (`section_merge.gd`, PERF-025), estado-base quando há `baseOps`, e no razão só a lista, nunca os lançamentos. Módulos, consultas e resultados continuam recebendo cópias livres, menos os lançamentos do razão e a seção (§12.2 e §12.4).
 - **Razão compartilhado (PERF-014).** Em `career.finance.ledger` recebido por manipulador, assinante, consulta de módulo ou `validateSection`, e no `state` devolvido por `execute`, a **lista** é cópia livre, mas cada **lançamento** é o próprio objeto confirmado, somente leitura. Escrever nele é erro do motor e não altera nada; para mudar um, usar `duplicate()`. `career:get_state` e `capture_snapshot` continuam devolvendo tudo livre.
 - Na confirmação, `CareerSnapshot.proves_change` compara o estado novo com o confirmado. Só o que é o **mesmo objeto** dispensa conferência; nenhuma lista do que o comando "disse" ter alterado é usada. Estado-base alterado é conferido inteiro, menos os lançamentos já conferidos, e nesse caso toda `validateSection` roda de novo, porque recebe o estado-base.
+- **Validador (PERF-025).** `validateSection(data, view)` recebe a seção somente leitura em todos os níveis. `view.approved` é `{section, career}` do último estado confirmado, já aprovado por ele, ou null quando nada foi provado: carga, criação, captura e `validate_composite`. Serve só para não conferir de novo o que é o **mesmo objeto**; o resultado tem de ser o da conferência inteira. Usá-lo é opcional. O `economy` o usa em `Obligations.check_change`, `LedgerKinds.first_unexpected` e `Loans.is_unaffected`.
 - Se a prova falhar por qualquer motivo, vale `validate_composite`, integral, que decide e dá o erro. Carga, criação e `capture_snapshot` continuam validando tudo.
 
 O limite `MAX_EVENTS_PER_COMMAND` é técnico (INVALID_STATE `event_limit_exceeded`). O valor é proposta da DP-04.
@@ -327,7 +338,7 @@ O limite `MAX_EVENTS_PER_COMMAND` é técnico (INVALID_STATE `event_limit_exceed
 - atribuição (`section["x"] = 1`): erro do motor, a consulta é interrompida e devolve INTERNAL_ERROR `handler_returned_null`;
 - método que altera (`append`, `erase`, `sort_custom`...): erro do motor, a chamada é ignorada e a consulta segue.
 
-Para calcular com uma lista própria, usar `duplicate()`, `filter` ou `map`; `duplicate()` raso libera só o primeiro nível. `career` continua como na §12.3. Comando, assinante e `validateSection` continuam recebendo cópia livre da seção, e a resposta da consulta também sai livre, mesmo que contenha partes da seção.
+Para calcular com uma lista própria, usar `duplicate()`, `filter` ou `map`; `duplicate()` raso libera só o primeiro nível. `career` continua como na §12.3. Comando e assinante seguem a §12.2, `validateSection` só lê (§12.3), e a resposta da consulta sai livre, mesmo que contenha partes da seção.
 
 ### 12.5 Tempo
 
@@ -515,6 +526,8 @@ Especificação: [DEV-016-017](entregas/DEV-016-017.md). Código: `core/domain/e
 - **Folha** (tipos da fase `payroll`): no ato, `valor × (dias do mês − dia + 1) ÷ dias do mês`, no centavo mais próximo; depois, o valor cheio no dia 1, às 0h, até 31/12.
 - **Manutenção:** nada no ato; o valor cheio a partir do dia 1 seguinte. Com `includeCurrentDay: true`, só aqui, o início à 0h de um dia 1 inclui esse dia (DEV-018 §4.3); quem pede responde por a fase `maintenance` ainda não ter passado.
 - Outro tipo: INVALID_ARGUMENT `kind_not_recurring`.
+
+**Folha agregada das rivais (PERF-025, DP-01).** `PayrollAggregate.of(contracts, now, key) -> [{kind, immediateCents, commitment}]` soma os contratos `{kind, monthlyCents, startAt}` por classe salarial: um pedido de compromisso por classe, com uma parcela por mês. Os totais mensais são os mesmos dos contratos um a um, com o arredondamento de cada contrato no ato. É regra pura, **ainda não ligada a módulo**: quem a liga é a DEV-025. A folha do jogador continua por contrato.
 
 ### 16.2 Relatório e projeção
 

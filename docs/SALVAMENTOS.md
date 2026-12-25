@@ -124,9 +124,9 @@ Os IDs dos slots são enumerados (`slot:1`..`slot:5`); nenhum caminho vem do jog
    Qualquer cópia incompatível ou desconhecida bloqueia, não só a principal: antiga, recente, grande demais ou sem cabeçalho confiável (C01).
 
 3. Define a geração (máxima confiável do slot + 1) e o commit (máximo confiável de todos os slots + 1). Se um deles chegaria ao limite de int64, falha com `counter_overflow`.
-4. Remove um temporário antigo, escreve `write.tmp` (store_buffer, flush, close, erro conferido), relê, confere hashes, decodifica, compara exatamente e revalida.
+4. Remove um temporário antigo, escreve `write.tmp` (store_buffer, flush, close, erro conferido), relê, confere byte a byte com o que se quis gravar, decodifica e compara exatamente com o snapshot, já validado no passo 1.
 5. **Ponto de commit:** `rename(write.tmp → alvo)`, no mesmo diretório. No Linux e no Android é `rename(2)`, atômico e substituindo o destino; verificado no binário 4.7.2.
-6. Relê o alvo. Se essa releitura falha, o resultado é `commit_unverified` com `indeterminate: true` (C02): o rename já aconteceu e o novo save **pode** estar publicado. O coordenador reconcilia relendo o slot: se a cópia carregável tem a geração gravada e é exatamente igual ao snapshot, o salvamento conta como feito; senão o estado é "Não foi possível confirmar se o último salvamento foi gravado" e a sessão segue como não confirmada.
+6. Relê o alvo e confere byte a byte. Se essa releitura falha, o resultado é `commit_unverified` com `indeterminate: true` (C02): o rename já aconteceu e o novo save **pode** estar publicado. O coordenador reconcilia relendo o slot: se a cópia carregável tem a geração gravada e é exatamente igual ao snapshot, o salvamento conta como feito; senão o estado é "Não foi possível confirmar se o último salvamento foi gravado" e a sessão segue como não confirmada.
 
    **Persistência da incerteza (C06):** o coordenador guarda a gravação pendente (snapshot e geração). O estado indeterminado só termina com prova: a reconciliação tentada no início de cada nova tentativa de salvar, uma gravação confirmada ou um novo vínculo (carregar ou criar outra carreira, sempre com confirmação de descarte). Uma tentativa seguinte que falha **antes** do commit não apaga a incerteza. Enquanto durar, sair ou trocar de carreira pede confirmação.
 
@@ -136,9 +136,23 @@ Os IDs dos slots são enumerados (`slot:1`..`slot:5`); nenhum caminho vem do jog
 
 ### 4.2 Leitura e recuperação (não alteram arquivos)
 
-**Varredura só de metadados (C04/C05):** cada cópia retém arquivo, classe, motivo, geração, commit, confiança do cabeçalho e careerId. Para o cartão, a candidata é relida, validada e resumida num **DTO compacto** (nome, fase, categoria e data, só valores primitivos, função `summarize` injetada pela composição); a sessão restaurada é descartada logo depois. A listagem e os cartões não retêm sessão nem envelope. Na carga, só a candidata escolhida é relida e restaurada (se mudou desde a varredura: `changed_during_read`). O pico é limitado a um arquivo (16 MiB + 112) e sua sessão por vez. Medida no teste com cinco slots cheios: nenhum objeto retido após a listagem e menos de 8 KiB serializados para os cinco DTOs. A meta de memória em Android não é afirmada aqui.
+**Varredura só de metadados (C04/C05):** cada cópia retém arquivo, classe, motivo, geração, commit, confiança do cabeçalho e careerId. Para o cartão, a candidata é relida, validada e resumida num **DTO compacto** (nome, fase, categoria e data, só valores primitivos, função `summarize` injetada pela composição); a sessão restaurada é descartada logo depois. A listagem e os cartões não retêm sessão nem envelope. Na carga, só a candidata é relida e restaurada (se mudou desde a varredura: `changed_during_read`). O pico é limitado a um arquivo (16 MiB + 112) e sua sessão por vez. Medida no teste com cinco slots cheios: nenhum objeto retido após a listagem e menos de 8 KiB serializados para os cinco DTOs. A meta de memória em Android não é afirmada aqui.
 
-**Falha entre a varredura e a releitura (C05):** se a releitura ou a validação da candidata falha, o slot não aparece como válido: `ok` ou `recoverable` viram `io_error` com o motivo, sem geração oferecida e sem resumo. O menu explica que o último salvamento está com erro de leitura e não quebra; a leitura seguinte recupera.
+**Conferência proporcional ao uso (PERF-025):**
+
+| Operação | Conferido em todas as cópias | Decodificado e validado |
+| --- | --- | --- |
+| Listar, Continuar | Cabeçalho, tamanhos, SHA-256 e careerId | A candidata de cada slot |
+| Carregar | O mesmo, nos cinco slots | A candidata do slot |
+| Gravar | O mesmo, nos cinco slots | O snapshot novo e **todas** as cópias do próprio slot |
+| Identidades conhecidas | O mesmo | Nada |
+
+- Se a validação recusa a candidata, a cópia passa a corrompida ou incompatível, o slot é reclassificado e a seguinte vira candidata.
+- **Consequência aceita:** uma cópia mais antiga íntegra nos bytes, mas recusada pela validação, não aparece ao listar nem impede carregar a mais recente. Ela aparece quando chega a sua vez ou ao gravar, que a recusa com `slot_incompatible` sem tocar nela (C01).
+- Cópia já aprovada pelo mesmo serviço não é validada de novo para listar ou gravar enquanto o arquivo for o mesmo. Compara-se o cabeçalho, que leva o SHA-256 do conteúdo, depois de conferir o SHA-256 dos bytes lidos. Só o resumo do cartão fica na memória. Recusa nunca é lembrada. Carregar sempre restaura uma sessão nova.
+- O catálogo e os módulos são abertos uma vez por serviço (`CareerComposition.slot_validator`); falha ao abrir não é guardada.
+
+**Falha entre a varredura e a releitura (C05):** se a releitura da candidata falha ou o arquivo mudou, o slot não aparece como válido: `ok` ou `recoverable` viram `io_error` com o motivo, sem geração oferecida e sem resumo. O menu explica que o último salvamento está com erro de leitura e não quebra; a leitura seguinte recupera.
 
 O estado do slot é determinado assim:
 
@@ -184,7 +198,7 @@ Com o marcador presente, o slot está excluído: não ressuscita, não carrega e
 **Estado exibido:**
 
 - "Slot N · ainda não salvo";
-- "alterações não salvas", quando o snapshot lógico difere do último salvo ou carregado; navegar não suja a sessão;
+- "alterações não salvas", quando o snapshot lógico difere do último salvo ou carregado; navegar não suja a sessão. Sequência confirmada diferente da salva já responde; com a mesma sequência, a comparação completa é feita uma vez por sessão e vale até o próximo comando (PERF-025);
 - "salvo (cópia nº G)";
 - "Falha ao salvar (motivo). O último salvamento íntegro foi preservado.".
 

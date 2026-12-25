@@ -73,10 +73,14 @@ func test_refusals(t) -> void:
 			[_contract("salary_other", 10, D.at(3, 11)), "contract_not_started"], [_contract("nope", 10, now), "unknown_ledger_kind"]]:
 		var r := Aggregate.of([_contract("salary_other", 10, now), case_[0]], now, "rival:1")
 		t.eq([r.is_ok, r.context.get("reason")], [false, case_[1]], case_[1])
-	var huge := _contract("salary_other", Int64.MAX, D.at(1, 1))
-	t.fails(Aggregate.of([huge, _contract("salary_other", 1, D.at(1, 1))], now, "rival:1"), Result.OVERFLOW, "soma do mês não dá a volta")
+	var huge := _contract("salary_other", Int64.MAX / 40, D.at(1, 1))
+	var many: Array = []
+	many.resize(41)
+	many.fill(huge)
+	t.ok(Aggregate.of([huge], now, "rival:1"), "um cabe")
+	t.fails(Aggregate.of(many, now, "rival:1"), Result.OVERFLOW, "soma do mês não dá a volta")
 	huge["startAt"] = D.at(12, 1)
-	t.fails(Aggregate.of([huge, huge], D.at(12, 1), "rival:1"), Result.OVERFLOW, "nem a do ato")
+	t.fails(Aggregate.of(many, D.at(12, 1), "rival:1"), Result.OVERFLOW, "nem a do ato")
 
 
 func test_not_wired_yet(t) -> void:

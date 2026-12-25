@@ -8,7 +8,7 @@ extends RefCounted
 ## Callable() = nada a conferir).
 ##
 ## Assinaturas (`data` é o conteúdo da seção; a versão é da transação):
-##   validateSection(data, view) -> Result          view = {career}
+##   validateSection(data, view) -> Result          view = {career, approved}
 ##   validateRestored(view) -> Result               view = {career, section, ask}; só ao
 ##     abrir um save, com todas as seções já válidas: o que depende de outro módulo
 ##   initialSection(view) -> Result(data)           pura, sem RNG

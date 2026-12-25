@@ -85,7 +85,7 @@ func test_equal_sequence_is_not_enough(t) -> void:
 	var old := co.binding()
 	var other: Dictionary = b.capture_snapshot().value
 	co.bind_loaded("slot:2", other, 1, other)
-	t.eq([co.is_dirty(b), co.is_dirty(a)], [false, true], "e só para o salvo vigente")
+	t.eq([co.is_dirty(a), co.is_dirty(b)], [true, false], "e só para o salvo vigente")
 	co.restore_binding(old)
 	t.eq([co.is_dirty(a), co.is_dirty(b)], [false, true], "também ao voltar o vínculo")
 	SF.wipe(root)

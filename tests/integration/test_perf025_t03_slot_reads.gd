@@ -20,6 +20,11 @@ const PATH: Array[String] = ["payload", "state", "careerId"]
 ## Sistema de arquivos que entrega ou grava outra coisa.
 class LyingFs extends "res://tests/fixtures/saves/faulty_fs.gd":
 	var flip_on_write := -1
+	var swap := []  # [n, bytes]: a n-ésima leitura entrega estes bytes
+
+	func read(path: String, max_bytes: int):
+		var r = super(path, max_bytes)
+		return Result.success(swap[1]) if swap.size() == 2 and count("read") == swap[0] else r
 
 	func write(path: String, bytes: PackedByteArray) -> Error:
 		if flip_on_write >= 0:
@@ -56,6 +61,8 @@ func test_each_operation_validates_only_what_it_uses(t) -> void:
 	calls.clear()
 	var info: Dictionary = st.inspect("slot:1").value
 	t.eq([info["state"], info["summary"]["name"], calls], ["ok", "G3", []], "listar depois: nada a validar")
+	info["summary"]["name"] = "Estragado"
+	t.eq(st.inspect("slot:1").value["summary"]["name"], "G3", "mexer no cartão não altera a memória")
 	t.ok(st.write_snapshot("slot:1", SF.draft_snapshot(9001, "G4")), "gravar")
 	calls.sort()
 	t.eq(calls, ["G1", "G2", "G4"], "a nova e as cópias que ninguém tinha conferido")
@@ -92,8 +99,30 @@ func test_changed_bytes_are_never_trusted(t) -> void:
 		var info: Dictionary = st.inspect("slot:1").value
 		t.eq([info["state"], info["loadGeneration"], info["reason"]], ["recoverable", 3, "payload_corrupt"], "byte %d: aprovada antes, recusada agora" % at)
 	calls.clear()
-	SF.write_bytes(path, Format.encode(1, 4, 4, SF.draft_snapshot(9001, "Trocada")).value)
-	t.eq([st.inspect("slot:1").value["summary"]["name"], calls], ["Trocada", ["Trocada"]], "outro arquivo íntegro é validado")
+	SF.write_bytes(path, Format.encode(1, 4, 4, SF.draft_snapshot(9001, "GX")).value)
+	t.eq([st.inspect("slot:1").value["summary"]["name"], calls], ["GX", ["GX"]], "outro arquivo íntegro, do mesmo tamanho, é validado")
+	SF.wipe(root)
+
+
+## O arquivo muda entre a varredura e a releitura da candidata.
+func test_change_between_scan_and_reread(t) -> void:
+	var root := SF.new_root()
+	_three_copies(root)
+	var damaged := SF.read_bytes(SF.file(root, 1, "copy_c.f1s"))
+	damaged[damaged.size() - 1] ^= 1
+	for case_: Array in [["conteúdo", damaged], ["outra cópia", SF.read_bytes(SF.file(root, 1, "copy_b.f1s"))]]:
+		for approved: bool in [false, true]:
+			var fs := LyingFs.new()
+			var st = _store(root, [], {}, fs)
+			if approved:
+				st.inspect("slot:1")
+			fs.swap = [fs.count("read") + 4, case_[1]]  # três da varredura e a releitura
+			var info: Dictionary = st.inspect("slot:1").value
+			t.eq([info["state"], info["reason"], info["loadGeneration"], info["summary"]], ["io_error", "changed_during_read", 0, {}],
+					"%s, já aprovada %s: não aparece como válida" % [case_[0], approved])
+			fs.swap = [fs.count("read") + 4, case_[1]]
+			t.eq(st.load_slot("slot:1").context.get("reason"), "changed_during_read", "nem carrega")
+			t.ok(st.load_slot("slot:1"), "a leitura seguinte recupera")
 	SF.wipe(root)
 
 
@@ -120,7 +149,8 @@ func test_refused_older_copy_shows_up_when_needed(t) -> void:
 	info = st.inspect("slot:1").value
 	t.eq([info["state"], info["reason"], info["loadGeneration"]], ["incompatible", "snapshot_de_outra_versao", 1], "duas recusas seguidas")
 	st = _store(root, [], {"G1": invalid, "G2": invalid, "G3": invalid})
-	t.eq([st.inspect("slot:1").value["state"], st.load_slot("slot:1").context.get("reason")], ["corrupt", "slot_corrupt"], "todas recusadas")
+	info = st.inspect("slot:1").value
+	t.eq([info["state"], info["olderValid"], st.load_slot("slot:1").context.get("reason")], ["corrupt", false, "slot_corrupt"], "todas recusadas")
 	SF.wipe(root)
 
 
@@ -129,7 +159,8 @@ func test_refusal_is_not_remembered(t) -> void:
 	_three_copies(root)
 	var refuse := {"G3": Result.failure(Result.INTERNAL_ERROR, {"reason": "catalog_unavailable"})}
 	var st = _store(root, [], refuse)
-	t.eq(st.inspect("slot:1").value["state"], "incompatible", "falha do aplicativo preserva a cópia")
+	for n in 2:
+		t.eq(st.inspect("slot:1").value["state"], "incompatible", "falha do aplicativo preserva a cópia, leitura %d" % (n + 1))
 	refuse.clear()
 	t.eq(st.inspect("slot:1").value["state"], "ok", "passada a falha, a cópia vale")
 	SF.wipe(root)
@@ -175,9 +206,18 @@ func test_validator_opens_the_app_once(t) -> void:
 	var a: Result = validator.call(one)
 	var b: Result = validator.call(one)
 	t.is_true(a.is_ok and b.is_ok and a.value != b.value, "uma sessão nova por chamada")
-	t.is_true(is_same(a.value._modules, b.value._modules) or a.value._modules["descriptors"].size() == b.value._modules["descriptors"].size(), "mesmos módulos")
+	t.is_true(is_same(_catalog_slice(a.value), _catalog_slice(b.value)), "com o mesmo recorte do catálogo")
+	t.is_false(is_same(_catalog_slice(a.value), _catalog_slice(Composition.restore(one).value)), "a avulsa abre o seu")
 	SF.F.set_draft(a.value, {"name": "Outro"})
 	t.is_true(ExactCompare.equals(b.value.capture_snapshot().value, one), "mexer numa não altera a outra")
 	t.is_true(ExactCompare.equals(validator.call(one).value.capture_snapshot().value, Composition.restore(one).value.capture_snapshot().value),
 			"igual à restauração avulsa")
 	t.eq(validator.call({}).code, Composition.restore({}).code, "mesma recusa")
+
+
+## O recorte que o `economy` da sessão recebeu ao ser montado.
+func _catalog_slice(session: RefCounted) -> Dictionary:
+	for d: Dictionary in session._modules["descriptors"]:
+		if d["moduleId"] == "economy":
+			return d["validateSection"].get_bound_arguments()[0]
+	return {}
