@@ -35,6 +35,7 @@ const GARAGE := "facility:garage"
 
 static var _people: Dictionary = {}
 static var _market: Dictionary = {}
+static var _others: Dictionary = {}
 
 
 static func payload(catalog_id: String) -> Dictionary:
@@ -55,6 +56,13 @@ static func market_slice() -> Dictionary:
 	return _market
 
 
+## Recortes dos módulos anteriores, também lidos uma vez.
+static func _slices() -> Dictionary:
+	if _others.is_empty():
+		_others = {"commercial": C.slice(), "economy": E.slice(), "facilities": L.slice()}
+	return _others
+
+
 ## `with_people` false = o app da DEV-018.
 static func registry(others: Array = [], with_people: bool = true, random: Callable = Production.random_source) -> RefCounted:
 	if not with_people:
@@ -63,8 +71,9 @@ static func registry(others: Array = [], with_people: bool = true, random: Calla
 	staff["subscribes"] = {}  # sem o diário da fixture, que pesaria no desempenho
 	var requests := EconomyModule.REQUESTS.duplicate()
 	requests.assign(requests + staff["publishes"])
-	return D.registry([CommercialModule.descriptor(C.slice(), CommercialModule.REPUTATION_SOURCES), EconomyModule.descriptor(E.slice(), requests),
-			FacilitiesModule.descriptor(L.slice()), PeopleModule.descriptor(people_slice()), MarketModule.descriptor(market_slice(), random), staff] + others)
+	var slices := _slices()
+	return D.registry([CommercialModule.descriptor(slices["commercial"], CommercialModule.REPUTATION_SOURCES), EconomyModule.descriptor(slices["economy"], requests),
+			FacilitiesModule.descriptor(slices["facilities"]), PeopleModule.descriptor(people_slice()), MarketModule.descriptor(market_slice(), random), staff] + others)
 
 
 ## Equipe criada em 1/1, 0h, com os centros de pesquisa dados.
