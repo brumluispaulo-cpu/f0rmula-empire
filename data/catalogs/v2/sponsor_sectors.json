@@ -35,7 +35,7 @@
         "id": "sponsor_sector:beverages",
         "order": 5,
         "namePtBr": "Bebidas não alcoólicas",
-        "nameEn": "Soft drinks",
+        "nameEn": "Non-alcoholic beverages",
         "status": "active"
       },
       {
@@ -49,7 +49,7 @@
         "id": "sponsor_sector:logistics",
         "order": 7,
         "namePtBr": "Logística e transporte",
-        "nameEn": "Logistics and transport",
+        "nameEn": "Logistics and transportation",
         "status": "active"
       },
       {

@@ -27,7 +27,7 @@
         "id": "cost_cap_class:race_operation",
         "order": 2,
         "namePtBr": "Operação de corrida (logística, pneus)",
-        "nameEn": "Race operations (logistics, tyres)",
+        "nameEn": "Race operations (logistics, tires)",
         "insideCap": true,
         "sources": [
           "015.18",
