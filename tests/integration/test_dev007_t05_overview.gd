@@ -16,7 +16,7 @@ const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 const ALL_RESEARCH := ["facility:research_aero", "facility:research_body", "facility:research_power",
 		"facility:research_hybrid", "facility:research_transmission", "facility:research_chassis",
 		"facility:research_auxiliary"]
-const KEYS := ["catalogVersion", "category", "date", "facilities", "finance", "investor", "reputation", "team"]
+const KEYS := ["catalogVersion", "category", "date", "facilities", "finance", "investor", "reputation", "reputationBand", "team"]
 
 
 func _overview(s) -> Result:
@@ -116,7 +116,7 @@ func test_dashboard_shows_real_values_and_unavailable_sections(t) -> void:
 	for l in Fx.Harness.find_all(home, "Label"):
 		text_all += (l as Label).text + "\n"
 	for expected in [ov["team"]["name"], ov["team"]["country"]["namePtBr"], ov["category"]["namePtBr"], ov["investor"]["namePtBr"],
-			"Temporada 1 · dia 01/01", "Reputação: %d" % ov["reputation"],
+			"Temporada 1 · dia 01/01", "Reputação: 10,0 · Desconhecida",
 			"Caixa: " + home.Text.currency(ov["finance"]["cashCents"]),
 			home.Text.currency(ov["finance"]["capitalReceivedCents"]), home.Text.currency(ov["finance"]["infrastructureCostCents"]),
 			"%dº lugar" % ov["investor"]["targetConstructorsPosition"]]:

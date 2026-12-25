@@ -28,20 +28,20 @@ func _alpha_v2(overrides: Dictionary = {}) -> Dictionary:
 	return d
 
 
-func test_chain_from_v1_and_v2(t) -> void:
+func test_chain_from_every_version(t) -> void:
 	var draft := F.session()
 	F.set_draft(draft, {"name": "Legado", "countryId": "country:br"})
 	for s in [draft, F.created_session()]:
-		var v3: Dictionary = s.capture_snapshot().value
-		var versions := [Legacy.as_v2(v3)]
+		var v4: Dictionary = s.capture_snapshot().value
+		var versions := [Legacy.as_v3(v4), Legacy.as_v2(v4)]
 		if s == draft:
-			versions.append(Legacy.as_v1(v3))
+			versions.append(Legacy.as_v1(v4))
 		for old: Dictionary in versions:
 			var before := old.duplicate(true)
 			var r := M.restore(old)
-			var label := "v%d %s" % [old["schemaVersion"], v3["payload"]["state"]["phase"]]
+			var label := "v%d %s" % [old["schemaVersion"], v4["payload"]["state"]["phase"]]
 			t.ok(r, label)
-			t.is_true(ExactCompare.equals(r.value.capture_snapshot().value, v3), "%s: base, sequência e RNG idênticos em v3" % label)
+			t.is_true(ExactCompare.equals(r.value.capture_snapshot().value, v4), "%s: base, sequência e RNG idênticos em v4" % label)
 			t.is_true(ExactCompare.equals(old, before), "%s: entrada intacta" % label)
 	var created: Dictionary = F.created_session().capture_snapshot().value["payload"]
 	t.is_true(ExactCompare.equals(created["creation"], created["state"]), "prova = cópia integral da abertura")
@@ -60,7 +60,7 @@ func test_migration_steps_are_structural(t) -> void:
 			"passo ausente é defeito do código")
 
 
-func test_roundtrip_v3_is_byte_identical(t) -> void:
+func test_roundtrip_is_byte_identical(t) -> void:
 	var s := M.created(M.full_registry())
 	for r: Result in M.evolve(s):
 		t.ok(r, "evolução por comando")
@@ -68,7 +68,7 @@ func test_roundtrip_v3_is_byte_identical(t) -> void:
 	var bytes: PackedByteArray = Codec.encode(snap).value
 	var decoded: Dictionary = Codec.decode(bytes).value
 	var r := M.restore(decoded, M.full_registry())
-	t.ok(r, "v3 evoluído restaura")
+	t.ok(r, "estado evoluído restaura")
 	t.eq(Codec.encode(r.value.capture_snapshot().value).value, bytes, "ida e volta byte a byte")
 
 

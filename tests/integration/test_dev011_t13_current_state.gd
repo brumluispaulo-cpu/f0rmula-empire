@@ -27,11 +27,11 @@ func test_advance_reputation_category(t) -> void:
 	t.eq(clock, [[next, next]], "porta de tempo e evento já na data nova")
 	t.eq(s.query(F.qry("calendar:today")).value, next, "consulta lê a mesma data")
 	t.ok(s.execute(F.cmd("commercial:set_reputation", {"reputation": 0})), "reputação 0")
-	t.ok(s.execute(F.cmd("commercial:set_reputation", {"reputation": 100})), "reputação 100")
+	t.ok(s.execute(F.cmd("commercial:set_reputation", {"reputation": 1000})), "reputação 100,0")
 	var category := M.other_category(opening["categoryId"])
 	t.ok(s.execute(F.cmd(M.SEASON + ":move", {"categoryId": category})), "categoria válida")
 	var now := F.state(s)
-	t.eq([now["day"], now["reputation"], now["categoryId"]], [next["day"], 100, category], "valores correntes")
+	t.eq([now["day"], now["reputation"], now["categoryId"]], [next["day"], 1000, category], "valores correntes")
 	t.eq(now["team"], opening["team"], "categoria de fundação e termos não mudam")
 	var snap: Dictionary = s.capture_snapshot().value
 	t.eq(snap["payload"]["creation"], opening, "prova continua a abertura")
@@ -46,7 +46,7 @@ func test_refusals(t) -> void:
 	var today := F.state(draft)
 	var refused := {
 		"data": ["calendar:advance", {"date": {"season": today["season"], "month": today["month"], "day": today["day"] + 1}}],
-		"reputação": ["commercial:set_reputation", {"reputation": 20}],
+		"reputação": ["commercial:set_reputation", {"reputation": 200}],
 		"categoria": [M.SEASON + ":move", {"categoryId": "category:f2000"}],
 		"ID": ["facilities:reserve", {}],
 	}
@@ -61,9 +61,9 @@ func test_refusals(t) -> void:
 		["calendar:advance", {"date": {"season": 1, "month": 2, "day": 29}}, "invalid_date"],
 		["calendar:advance", {"date": {"season": 1, "month": 1}}, "invalid_date_shape"],
 		["calendar:advance", {"date": {"season": today["season"], "month": today["month"], "day": today["day"]}}, "date_regressed"],
-		["commercial:set_reputation", {"reputation": 101}, "reputation_out_of_range"],
+		["commercial:set_reputation", {"reputation": 1001}, "reputation_out_of_range"],
 		["commercial:set_reputation", {"reputation": -1}, "reputation_out_of_range"],
-		["commercial:set_reputation", {"reputation": 50.0}, "module_outcome_invalid"],
+		["commercial:set_reputation", {"reputation": 500.0}, "module_outcome_invalid"],
 		[M.SEASON + ":move", {"categoryId": "category:f9"}, "unknown_reference"],
 	]
 	for c in cases:
@@ -83,7 +83,7 @@ func test_every_op_refuses_other_authors(t) -> void:
 	var ops := {
 		"advance_date": {"op": "advance_date", "date": {"season": 2, "month": 1, "day": 1}},
 		"set_category": {"op": "set_category", "categoryId": "category:f2000"},
-		"set_reputation": {"op": "set_reputation", "reputation": 11},
+		"set_reputation": {"op": "set_reputation", "reputation": 110},
 		"post_ledger": {"op": "post_ledger", "kind": "synthetic", "referenceId": "team:1", "amountCents": 1},
 		"add_facility": {"op": "add_facility", "id": "facility_instance:6", "facilityId": "facility:research_power", "costCents": 0},
 		"remove_facility": {"op": "remove_facility", "id": "facility_instance:2"},
@@ -97,7 +97,7 @@ func test_every_op_refuses_other_authors(t) -> void:
 		var r: Result = s.execute(F.cmd("intruder:send", {"op": ops[name]}))
 		t.eq([r.code, r.context.get("reason"), r.context.get("cause")], [Result.INTERNAL_ERROR, "module_outcome_invalid", "op_not_authorized"], name)
 	var malformed: Array = [{"op": "replace_base", "career": {}}, {"op": 1}, {}, 7, {"op": "set_reputation"},
-			{"op": "set_reputation", "reputation": 11, "author": "commercial"}, {"op": "set_reputation", "reputation": "11"}]
+			{"op": "set_reputation", "reputation": 110, "author": "commercial"}, {"op": "set_reputation", "reputation": "110"}]
 	for op: Variant in malformed:
 		t.eq(s.execute(F.cmd("intruder:send", {"op": op})).context.get("reason"), "module_outcome_invalid", "malformado: %s" % [op])
 	t.eq(M.fingerprint(s), before, "nada mudou")

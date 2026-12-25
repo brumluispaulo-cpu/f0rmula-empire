@@ -63,6 +63,16 @@ static func catalog_name(item: Dictionary, base: String = "name") -> String:
 	return str(item.get(base + "PtBr", ""))
 
 
+## Décimos com uma casa no formato do idioma: 105 é "10,5" (pt-BR) ou "10.5" (en).
+static func tenths(value: int) -> String:
+	return "%d%s%d" % [value / 10, lookup("APP", "fmt.decimal"), value % 10]
+
+
+## Pontos inteiros na mesma forma: 30 é "30,0".
+static func points(value: int) -> String:
+	return tenths(value * 10)
+
+
 ## Centavos de USD no formato do idioma: "US$ 1.400.000,50" (pt-BR) ou
 ## "US$ 1,400,000.50" (en). Só apresentação: o valor não muda.
 static func currency(cents: int) -> String:

@@ -18,6 +18,14 @@ static func reason(code: String) -> String:
 
 
 ## Valor em centavos como "US$ 1.400.000" (pt-BR) ou "US$ 1,400,000" (en).
+static func tenths(value: int) -> String:
+	return Locale.tenths(value)
+
+
+static func points(value: int) -> String:
+	return Locale.points(value)
+
+
 static func currency(cents: int) -> String:
 	return Locale.currency(cents)
 

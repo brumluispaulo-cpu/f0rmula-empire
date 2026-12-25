@@ -26,12 +26,12 @@ func _probe(good: Dictionary, bad: Dictionary, reg: RefCounted = null, validator
 
 func test_future_schema_and_rng(t) -> void:
 	var good := SF.created_snapshot(11)
-	var future := func(x: Dictionary) -> void: x["schemaVersion"] = 4
+	var future := func(x: Dictionary) -> void: x["schemaVersion"] = 5
 	var cases := {
-		"v4": [future, "unsupported_schema_version"],
-		"v4 com chave na raiz": [func(x: Dictionary) -> void: future.call(x); x["metadata"] = {}, "unsupported_schema_version"],
-		"v4 sem rng": [func(x: Dictionary) -> void: future.call(x); x["payload"].erase("rng"), "unsupported_schema_version"],
-		"v4 com payload lista": [func(x: Dictionary) -> void: future.call(x); x["payload"] = [], "unsupported_schema_version"],
+		"v5": [future, "unsupported_schema_version"],
+		"v5 com chave na raiz": [func(x: Dictionary) -> void: future.call(x); x["metadata"] = {}, "unsupported_schema_version"],
+		"v5 sem rng": [func(x: Dictionary) -> void: future.call(x); x["payload"].erase("rng"), "unsupported_schema_version"],
+		"v5 com payload lista": [func(x: Dictionary) -> void: future.call(x); x["payload"] = [], "unsupported_schema_version"],
 		"RNG v2, state lista": [func(x: Dictionary) -> void:
 			x["payload"]["rng"] = {"schemaVersion": 2, "algorithm": "novo-v2", "state": [1, 2]}, "unsupported_rng_schema_version"],
 		"RNG v2, streams": [func(x: Dictionary) -> void:
@@ -71,19 +71,19 @@ func test_malformed_controls_stay_recoverable(t) -> void:
 func test_sections_before_base(t) -> void:
 	var good := SF.created_snapshot(13)
 	var evolved := good.duplicate(true)
-	evolved["payload"]["state"]["reputation"] = 60
-	t.eq(_probe(good, evolved), [REPLACEABLE, "snapshot_change_without_owner"], "controle: evolução sem seção")
+	evolved["payload"]["state"]["facilities"][0]["level"] = 2
+	t.eq(_probe(good, evolved), [REPLACEABLE, "snapshot_change_without_owner"], "controle: evolução sem seção (nenhum módulo de produção responde por instalações)")
 	var unknown := evolved.duplicate(true)
-	unknown["payload"]["modules"] = {"commercial": {"sectionVersion": 1, "data": {}}}
+	unknown["payload"]["modules"] = {"facilities": {"sectionVersion": 1, "data": {}}}
 	t.eq(_probe(good, unknown), [PRESERVED, "snapshot_unknown_module_section"], "seção desconhecida com base evoluída")
 	var reg := M.registry([M.descriptor("commercial", {"initialSection": Callable()})])
 	var base: Dictionary = M.created(reg).capture_snapshot().value
 	var missing := base.duplicate(true)
-	missing["payload"]["state"]["reputation"] = 60
+	missing["payload"]["state"]["reputation"] = 600
 	missing["payload"]["modules"] = {}
 	t.eq(_probe(base, missing, reg), [PRESERVED, "snapshot_module_section_missing"], "B2: ausente sem initialSection, base evoluída")
 	var newer := base.duplicate(true)
-	newer["payload"]["state"]["reputation"] = 60
+	newer["payload"]["state"]["reputation"] = 600
 	newer["payload"]["modules"]["commercial"] = {"sectionVersion": 999, "data": {"novo": [1]}}
 	t.eq(_probe(base, newer, reg), [PRESERVED, "snapshot_future_section_version"], "O2: versão futura de módulo conhecido")
 

@@ -93,8 +93,10 @@ replace() {
 	[ "$(grep -cF -- "$2" "$1")" = "$4" ] || return 1
 	sed -i "s|$(printf '%s' "$2" | sed 's/[][\\.*^$|]/\\&/g')|$3|" "$1"
 }
-# Remove um registro inteiro (que não seja o último) do catálogo de países.
+# Remove um registro inteiro (que não seja o último) do catálogo de países. As
+# sedes de patrocinadores nele mudam antes, para só a contagem ficar errada.
 drop_country() {
+	sed -i 's/"country:ar"/"country:br"/' "$V2/sponsors.json" && ! grep -q '"country:ar"' "$V2/sponsors.json" || return 1
 	sed -i '/^      {$/{N;/"country:ar"/{:a;N;/\n      },$/!ba;d}}' "$V2/countries.json" && ! grep -q '"country:ar"' "$V2/countries.json"
 }
 FILTER=', data/catalogs/v1/*'
@@ -123,7 +125,7 @@ launch filtro-v1-template "${PRESETS[1]}" "catálogo não aprovado no PCK: v1/ca
 launch arquivo-ausente "${PRESETS[1]}" "catálogo ausente no PCK: v2/credit.json" rm "$V2/credit.json"
 launch arquivo-extra "${PRESETS[1]}" "catálogo não aprovado no PCK: v2/extra.json" cp "$V2/credit.json" "$V2/extra.json"
 launch versao "${PRESETS[1]}" "$UNOPENED \"unsupported_catalog_version\"" \
-	replace "$V2/manifest.json" '"catalogVersion": "2.0.0"' '"catalogVersion": "2.0.1"' 1
+	replace "$V2/manifest.json" '"catalogVersion": "2.1.0"' '"catalogVersion": "2.1.1"' 1
 launch total "${PRESETS[1]}" "$UNOPENED \"content_count_mismatch\"" drop_country
 collect
 echo "[pck] verify_catalog_pck.sh: SUCESSO"

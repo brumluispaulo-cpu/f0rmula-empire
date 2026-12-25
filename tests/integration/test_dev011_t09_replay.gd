@@ -36,7 +36,7 @@ func _command(i: int, start: Dictionary) -> RefCounted:
 		1:
 			return F.cmd("economy:post", {"referenceId": start["team"]["id"], "amountCents": (i * 37) % 11 - 5})
 		2:
-			return F.cmd("commercial:set_reputation", {"reputation": i % 130})  # parte recusada
+			return F.cmd("commercial:set_reputation", {"reputation": i % 130 * 10})  # parte recusada
 	return F.cmd("dice:roll", {"k": i})
 
 

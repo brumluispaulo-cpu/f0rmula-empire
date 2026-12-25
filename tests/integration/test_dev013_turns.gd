@@ -203,7 +203,10 @@ func test_t12_previous_saves_and_notice(t) -> void:
 		var loaded: Result = lab.store.load_slot("slot:1")
 		t.ok(loaded, "%s abre em produção" % name)
 		var normalized: Dictionary = loaded.value["validated"].capture_snapshot().value
+		# DEV-015: com equipe, transmissão e ofertas ficam para o dia seguinte; no rascunho, nada.
+		var tomorrow: Variant = null if normalized["payload"]["creation"] == null else D.at(1, 2)
 		t.eq(normalized["payload"]["modules"], {"calendar": {"sectionVersion": 1, "data": {"hour": 0, "phase": ""}},
+				"commercial": {"sectionVersion": 1, "data": {"offers": [], "contracts": [], "nextBroadcastAt": tomorrow, "nextOffersAt": tomorrow}},
 				"economy": {"sectionVersion": 1, "data": {"obligations": [], "overdueSince": null, "noticeAt": null}}}, "seções iniciais")
 		t.is_true(Coordinator.was_converted(loaded.value["envelope"], normalized), "aviso de conversão")
 		t.eq(lab._files(), files, "nada gravado sem salvar")

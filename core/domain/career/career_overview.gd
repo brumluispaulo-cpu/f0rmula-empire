@@ -8,7 +8,8 @@ extends RefCounted
 ## (campeonato, eventos, notificações): eles simplesmente não existem no DTO.
 ##
 ## DTO (todas as chaves sempre presentes; dinheiro em centavos int, USD):
-##   catalogVersion, date {season, month, day}, reputation,
+##   catalogVersion, date {season, month, day}, reputation (décimos),
+##   reputationBand {id, namePtBr, nameEn},
 ##   category {id, namePtBr, nameEn},
 ##   team {id, name, primaryColor, secondaryColor,
 ##         country {id, namePtBr, nameEn},
@@ -27,6 +28,7 @@ extends RefCounted
 
 const Result := preload("res://core/contracts/result.gd")
 const CareerState := preload("res://core/domain/career/career_state.gd")
+const Reputation := preload("res://core/domain/commercial/reputation.gd")
 
 const CURRENCY := "USD"
 
@@ -58,6 +60,7 @@ static func build(state: Dictionary, index: Dictionary) -> Result:
 		"catalogVersion": state["catalogVersion"],
 		"date": {"season": state["season"], "month": state["month"], "day": state["day"]},
 		"reputation": state["reputation"],
+		"reputationBand": Reputation.band(state["reputation"], index["reputationBands"]),
 		"category": _named(category),
 		"team": _team(team, refs),
 		"investor": _investor(team["initialInvestor"], refs["investor"]),
