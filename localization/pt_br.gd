@@ -153,6 +153,17 @@ const APP := {
 	"home.notifications": "Notificações e pendências",
 	"home.unavailable": "Ainda indisponível.",
 
+	"ledger.investor_capital": "Capital do investidor",
+	"ledger.sponsor_income": "Patrocínio",
+	"ledger.broadcast_income": "Transmissão",
+	"ledger.facility_purchase": "Compra de instalação",
+	"ledger.facility_maintenance": "Manutenção de instalação",
+	"ledger.salary_capped": "Salários dentro do teto",
+	"ledger.salary_driver": "Salários de pilotos",
+	"ledger.salary_other": "Outros salários",
+	"ledger.development": "Desenvolvimento",
+	"ledger.marketing": "Marketing",
+
 	"reason.refresh_failed": "A tela não conseguiu ler os dados da carreira. Nada foi alterado; toque em Tentar novamente.",
 	"reason.compose_failed": "Não foi possível preparar a nova carreira. A carreira anterior foi mantida.",
 	"reason.identity_failed": "Não foi possível gerar a identidade da nova carreira. A carreira anterior foi mantida.",

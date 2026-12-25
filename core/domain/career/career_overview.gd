@@ -21,10 +21,13 @@ extends RefCounted
 ##   finance {currency: "USD", capitalReceivedCents, infrastructureCostCents,
 ##            cashCents, ledger [{entry, kind, amountCents, referenceId,
 ##            referenceNamePtBr, referenceNameEn, season, month, day}]},
+##            (nomes "" quando a referência não tem nome no catálogo: equipe,
+##            contrato, obrigação ou instalação que saiu; a tela usa `kind`)
 ##   facilities [{id, facilityId, namePtBr, nameEn, level, maxLevel,
 ##                mandatoryCore, costCents}] (ordem do estado)
 ## Falhas: INVALID_STATE `career_not_created` (outra fase) ou
-## `unknown_reference` (referência sem entrada no catálogo).
+## `unknown_reference` (sem entrada no catálogo; no razão, a que a carreira
+## também não aceita).
 
 const Result := preload("res://core/contracts/result.gd")
 const CareerState := preload("res://core/domain/career/career_state.gd")
@@ -53,7 +56,7 @@ static func build(state: Dictionary, index: Dictionary) -> Result:
 	var facilities := _facilities(state["facilities"], index["facilities"])
 	if facilities.is_empty() and not (state["facilities"] as Array).is_empty():
 		return _unknown("state.facilities")
-	var ledger := _ledger(state["finance"]["ledger"], refs["investor"], facilities)
+	var ledger := _ledger(state, index, facilities)
 	if ledger.is_empty():
 		return _unknown("state.finance.ledger")
 	return Result.success({
@@ -103,20 +106,20 @@ static func _facilities(owned: Array, catalog: Dictionary) -> Array:
 	return out
 
 
-## Livro-caixa com o nome da referência (investidor ou instalação comprada);
-## [] se alguma referência não for resolvida.
-static func _ledger(entries: Array, investor: Dictionary, facilities: Array) -> Array:
-	var names := {investor["id"]: investor}
+## Livro-caixa com o nome da referência (investidor ou instalação da equipe), ou
+## "" se ela não tem nome no catálogo; [] se a carreira não aceitaria alguma.
+static func _ledger(state: Dictionary, index: Dictionary, facilities: Array) -> Array:
+	var names: Dictionary = (index["offers"] as Dictionary).duplicate()
 	for f: Dictionary in facilities:
 		names[f["id"]] = f
 	var out: Array = []
-	for e: Dictionary in entries:
+	for e: Dictionary in state["finance"]["ledger"]:
 		var ref: Dictionary = names.get(e["referenceId"], {})
-		if ref.is_empty():
+		if ref.is_empty() and not CareerState.is_ledger_reference(e["referenceId"], state, index):
 			return []
 		var line: Dictionary = e.duplicate(true)
-		line["referenceNamePtBr"] = ref["namePtBr"]
-		line["referenceNameEn"] = ref["nameEn"]
+		line["referenceNamePtBr"] = ref.get("namePtBr", "")
+		line["referenceNameEn"] = ref.get("nameEn", "")
 		out.append(line)
 	return out
 

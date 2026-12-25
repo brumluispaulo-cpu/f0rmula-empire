@@ -211,7 +211,10 @@ func _render() -> void:
 	body.add_child(_card("", "FacilitiesCard", fac_lines, Text.t("home.facilities") % fac_lines.size()))
 	var ledger: Array = []
 	for e: Dictionary in fin["ledger"]:
-		ledger.append("%d. %s — %s" % [e["entry"], Text.catalog_name(e, "referenceName"), Text.currency(e["amountCents"])])
+		var source := Text.catalog_name(e, "referenceName")
+		if source.is_empty():
+			source = Text.t("ledger." + e["kind"])
+		ledger.append("%d. %s — %s" % [e["entry"], source, Text.currency(e["amountCents"])])
 	body.add_child(_card("home.ledger", "LedgerCard", ledger))
 	for key: String in FUTURE_SECTIONS:
 		var c := _card(key, "Future_" + key.get_slice(".", 1), [Text.t("home.unavailable")])

@@ -151,6 +151,17 @@ const APP := {
 	"home.notifications": "Notifications and pending items",
 	"home.unavailable": "Not available yet.",
 
+	"ledger.investor_capital": "Investor capital",
+	"ledger.sponsor_income": "Sponsorship",
+	"ledger.broadcast_income": "Broadcasting",
+	"ledger.facility_purchase": "Facility purchase",
+	"ledger.facility_maintenance": "Facility maintenance",
+	"ledger.salary_capped": "Salaries under the cost cap",
+	"ledger.salary_driver": "Driver salaries",
+	"ledger.salary_other": "Other salaries",
+	"ledger.development": "Development",
+	"ledger.marketing": "Marketing",
+
 	"reason.refresh_failed": "The screen could not read the career data. Nothing was changed; tap Try again.",
 	"reason.compose_failed": "Could not prepare the new career. The previous career was kept.",
 	"reason.identity_failed": "Could not generate the identity of the new career. The previous career was kept.",
