@@ -1,7 +1,7 @@
 # PEND-DEV012-03 — Relatório de entrega: nomes em inglês dos catálogos
 
-Status: **parecer favorável (FEM-CCH, 24/12/2026); aguarda autorização do criador** | Alvo: v0.2.0 | Data: 24/12/2026
-Branch: `dev/pend-dev012-03` | Base: `main` @ `245f485`, atualizada por merge até `85ddec3` | Executor: FEM-CCD (Claude Code)
+Status: **parecer favorável (FEM-CCH, 24/12/2026); aguarda autorização de merge do criador** | Alvo: v0.2.0 | Data: 24/12/2026
+Branch: `dev/pend-dev012-03` | Base: `main` @ `245f485`, atualizada por merge até `a5d452f` | Executor: FEM-CCD (Claude Code)
 Autorização: criador, 24/12/2026, nove itens da revisão publicada no PR #147 | Origem: [DEV-012-RELATORIO §11](DEV-012-RELATORIO.md)
 
 ## 1. Resultado
@@ -30,7 +30,7 @@ O ID `driver_attribute:tyre_management` mantém a grafia britânica de propósit
 2. **Não há registro de aplicativo distribuído com a 2.1.0 anterior.** Ela entrou na `main` com o PR #150, no mesmo dia; o repositório não tem release nem tag posterior, e a versão do app continua 0.1.2.
 3. **Subir teria custo sem benefício.** Uma 2.1.1 exigiria regra e listas de compatibilidade novas, e os saves de desenvolvimento 2.1.0 abririam com aviso de versão anterior sem que nada neles tivesse mudado.
 
-`schemaVersion` também não muda, porque a forma é a mesma. A regra de `CATALOGOS.md` §6 mandava subir a versão em toda mudança de conteúdo; acrescentei a exceção para este caso. **O parecer do #157 recomenda aprová-la; a decisão é do criador.** Depois de um APK com a 2.1.0, correção de texto volta a subir a versão.
+`schemaVersion` também não muda, porque a forma é a mesma. A regra de `CATALOGOS.md` §6 mandava subir a versão em toda mudança de conteúdo; acrescentei a exceção para este caso. **Exceção aprovada pelo criador em 24/12/2026 23:59.** Depois de um APK com a 2.1.0, correção de texto volta a subir a versão.
 
 ## 3. Arquivos
 
