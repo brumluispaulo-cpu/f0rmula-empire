@@ -7,6 +7,7 @@ const Codec := preload("res://persistence/saves/plain_codec.gd")
 const Coordinator := preload("res://ui/composition/save_coordinator.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 const Production := preload("res://ui/composition/production_modules.gd")
+const FacilitiesSection := preload("res://core/domain/facilities/facilities_section.gd")
 const Section := preload("res://core/domain/commercial/commercial_section.gd")
 const Legacy := preload("res://tests/fixtures/modules/legacy_snapshots.gd")
 const Lab := preload("res://tests/fixtures/modules/slot_lab.gd")
@@ -47,6 +48,8 @@ func test_save_of_dev014_opens_converted(t) -> void:
 		var expected := native.duplicate(true)
 		var tomorrow: Variant = null if native["payload"]["creation"] == null else D.at(3, 5)
 		expected["payload"]["modules"]["commercial"]["data"] = {"offers": [], "contracts": [], "nextBroadcastAt": tomorrow, "nextOffersAt": tomorrow}
+		var facilities := FacilitiesSection.empty() if tomorrow == null else FacilitiesSection.for_existing(native["payload"]["state"]["facilities"], D.at(3, 4))
+		expected["payload"]["modules"]["facilities"] = {"sectionVersion": 1, "data": facilities}  # DEV-018
 		if native["payload"]["creation"] != null:
 			expected["payload"]["creation"]["catalogVersion"] = "2.0.0"
 			t.eq([got["payload"]["state"]["reputation"], got["payload"]["creation"]["reputation"]], [100, 100], "estado e prova em décimos")

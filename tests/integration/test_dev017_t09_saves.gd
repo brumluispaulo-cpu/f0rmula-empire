@@ -62,7 +62,7 @@ func test_real_saves_open_converted(t) -> void:
 		var s: RefCounted = loaded.value["validated"]
 		var got: Dictionary = s.capture_snapshot().value["payload"]
 		t.eq([s.capture_snapshot().value["schemaVersion"], got["state"]["endedAt"], got["modules"]["economy"]["sectionVersion"], got["state"]["catalogVersion"]],
-				[5, null, 2, "2.2.0"], "%s: versões atuais" % name)
+				[5, null, 2, "2.3.0"], "%s: versões atuais" % name)
 		t.eq(got["modules"]["economy"]["data"], {"obligations": [], "overdueSince": null, "noticeAt": null, "loans": [], "nextMilestoneAt": null}, "%s: seção" % name)
 		var was: Dictionary = old["payload"]
 		if was["creation"] != null:

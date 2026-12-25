@@ -72,9 +72,10 @@ func test_sections_before_base(t) -> void:
 	var good := SF.created_snapshot(13)
 	var evolved := good.duplicate(true)
 	evolved["payload"]["state"]["facilities"][0]["level"] = 2
-	t.eq(_probe(good, evolved), [REPLACEABLE, "snapshot_change_without_owner"], "controle: evolução sem seção (nenhum módulo de produção responde por instalações)")
+	evolved["payload"]["modules"].erase("facilities")
+	t.eq(_probe(good, evolved), [REPLACEABLE, "snapshot_change_without_owner"], "controle: evolução sem a seção do responsável pelas instalações")
 	var unknown := evolved.duplicate(true)
-	unknown["payload"]["modules"] = {"facilities": {"sectionVersion": 1, "data": {}}}
+	unknown["payload"]["modules"] = {"staff": {"sectionVersion": 1, "data": {}}}
 	t.eq(_probe(good, unknown), [PRESERVED, "snapshot_unknown_module_section"], "seção desconhecida com base evoluída")
 	var reg := M.registry([M.descriptor("commercial", {"initialSection": Callable()})])
 	var base: Dictionary = M.created(reg).capture_snapshot().value

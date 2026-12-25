@@ -53,7 +53,7 @@ static func dormant_tokens() -> Array:
 
 func test_no_production_reference_to_dormant_data(t) -> void:
 	var tokens := dormant_tokens()
-	for expected in ["catalog:race_economy", "RACE_ECONOMY", "racePrizeByPositionCents", "saleRecoveryBp", "cancelRecoveryBp",
+	for expected in ["catalog:race_economy", "RACE_ECONOMY", "racePrizeByPositionCents", "saleInflationCorrection",
 			"retirementLikelyFromAge", "reputation_event:race_win", "poleBp", "requiresConstructorsTop"]:
 		t.is_true(tokens.has(expected), "verificação cobre %s" % expected)
 	var sources := _production()
@@ -77,7 +77,7 @@ func test_production_never_reads_v1(t) -> void:
 			hits.append(path)
 	t.eq(hits, [], "nenhum caminho da v1 em código de produção")
 	t.eq(Manifest.RELATIVE_ROOT, "data/catalogs/v2", "raiz do leitor")
-	t.eq(Reader.open_default().value.catalog_version(), "2.2.0", "o leitor de produção publica a v2")
+	t.eq(Reader.open_default().value.catalog_version(), "2.3.0", "o leitor de produção publica a v2")
 
 
 func test_pck_checker_lists(t) -> void:

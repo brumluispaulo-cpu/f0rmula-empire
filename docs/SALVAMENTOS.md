@@ -1,6 +1,6 @@
 # Salvamentos locais (DEV-008)
 
-Revisão 1.2 | 25/12/2026 (1.2: snapshot lógico v5, DEV-017; 1.1: snapshot lógico v4, DEV-015) | Contrato do formato físico, do protocolo transacional e da política de salvamento.
+Revisão 1.3 | 25/12/2026 (1.3: seção `facilities`, DEV-018; 1.2: snapshot lógico v5, DEV-017; 1.1: snapshot lógico v4, DEV-015) | Contrato do formato físico, do protocolo transacional e da política de salvamento.
 
 ## 1. Componentes
 
@@ -208,9 +208,9 @@ O formato físico (§2) não mudou. O envelope lógico passa a ser:
 ```
 
 - `creation`: cópia integral do estado no momento da criação da equipe, ou `null` no rascunho. É a prova da abertura: a reconstrução estrita do DEV-006 vale sobre ela, e o estado corrente é validado contra ela.
-- `modules`: `{<moduleId>: {sectionVersion, data}}`, gravado em ordem crescente de id. Em produção: `calendar` (DEV-013), `commercial` (DEV-015) e `economy` (DEV-014), descritas em [ESTADO-DA-CARREIRA.md §11 a §13](ESTADO-DA-CARREIRA.md).
+- `modules`: `{<moduleId>: {sectionVersion, data}}`, gravado em ordem crescente de id. Em produção: `calendar` (DEV-013), `commercial` (DEV-015), `economy` (DEV-014) e `facilities` (DEV-018), descritas em [ESTADO-DA-CARREIRA.md §11 a §14](ESTADO-DA-CARREIRA.md).
 
-**Migração:** v1 → v2 → v3 → v4 → v5 por passos puros em `core/domain/career/snapshot_migrations.gd`. O arquivo antigo não é alterado. A v4 só muda a escala da reputação, de pontos para décimos, no estado e na prova. A v5 só acrescenta `endedAt: null` aos dois. Seções têm versão própria: a do `economy` passou à 2 na DEV-017.
+**Migração:** v1 → v2 → v3 → v4 → v5 por passos puros em `core/domain/career/snapshot_migrations.gd`. O arquivo antigo não é alterado. A v4 só muda a escala da reputação, de pontos para décimos, no estado e na prova. A v5 só acrescenta `endedAt: null` aos dois. Seções têm versão própria: a do `economy` passou à 2 na DEV-017. A DEV-018 acrescenta a seção `facilities`, criada na abertura de um save anterior, e não muda o snapshot.
 
 **Ordem de restauração** (`career_snapshot.gd`): 1 dados simples; 2 `schemaVersion`; 3 raiz e payload; 4 RNG; 5 migração estrutural; 6 cabeçalho das seções; 7 versão do catálogo, origem da prova e reassociação; 8 prova; 9 estado corrente; 10 seções. O que é futuro ou desconhecido sai como `NOT_IMPLEMENTED` antes de qualquer exigência que o faria parecer corrompido.
 
