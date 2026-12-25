@@ -23,6 +23,7 @@ func test_minimal_and_defaults(t) -> void:
 	t.ok(r, "descritor mínimo")
 	t.eq(r.value["allocatesIds"], false, "allocatesIds ausente = false (R1)")
 	t.is_true((r.value["initialSection"] as Callable).is_null(), "initialSection ausente = vazio")
+	t.is_true((r.value["validateRestored"] as Callable).is_null(), "validateRestored ausente = vazio")
 	t.is_false(raw.has("allocatesIds"), "entrada não é alterada")
 	raw["publishes"].append("alpha.tarde")
 	t.eq(r.value["publishes"], [], "a cópia validada não segue a entrada")
@@ -54,6 +55,7 @@ func test_section_and_migrations(t) -> void:
 	_refused(t, {"sectionMigrations": []}, "wrong_type", "migrações não são dicionário")
 	_refused(t, {"validateSection": Callable()}, "invalid_callable", "validateSection vazio")
 	_refused(t, {"initialSection": 1}, "invalid_callable", "initialSection de outro tipo")
+	_refused(t, {"validateRestored": 1}, "invalid_callable", "validateRestored de outro tipo")
 	t.ok(Descriptor.validate(M.descriptor("alpha", {"sectionVersion": 3, "sectionMigrations": {1: _noop, 2: _noop}})),
 			"cadeia completa")
 
