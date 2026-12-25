@@ -1,6 +1,6 @@
 # DEV-015 — Relatório de entrega: investidores, patrocínios e reputação comercial
 
-Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 24/12/2026
+Status: **parecer favorável (FEM-CCH, 25/12/2026); aguarda CI e autorização do criador** | Alvo: v0.2.0 | Data: 24/12/2026
 Branch: `dev/015-comercial` | Base: `main` @ `948c895` | Executor: FEM-CCD (Claude Code)
 Especificação: [DEV-015](DEV-015.md) rev. 1.2 (PR #145) | Catálogo: [CONT-001](CONT-001.md) rev. 1.3 (PR #147, `2b12386`)
 
@@ -39,7 +39,7 @@ Contratos: [CONTRATOS-TECNICOS §15](../CONTRATOS-TECNICOS.md), [ESTADO-DA-CARRE
 
 | Ponto | O que foi feito | Motivo |
 | --- | --- | --- |
-| **`persistence/` é proibido na §3** | `catalog_manifest.gd`: duas linhas na lista de arquivos aceitos e a versão no comentário | Sem elas o leitor recusa os dois arquivos da CONT-001. Nenhuma lógica mudou. **Peço confirmação do FEM-CCH** |
+| **`persistence/` é proibido na §3** | `catalog_manifest.gd`: duas linhas na lista de arquivos aceitos e a versão no comentário | Sem elas o leitor recusa os dois arquivos da CONT-001. Nenhuma lógica mudou. **Exceção justificada à §3, aceita no parecer do #150** |
 | `catalog_set_validator.gd` fora da §3 | Conferência de setor, país e nome de investidor | Regras de conjunto da CONT-001 |
 | `ui_locale.gd`, `app_text.gd`, `team_creation_text.gd` fora da §3 | Formatação de uma casa decimal | A §3 pede a casa decimal, e a formatação por idioma fica nesses arquivos |
 | `data/README.md`, `README.md`, `tools/android/README.md` e o teste das ferramentas Android | Contagens e versão | Citavam a 2.0.0 |
@@ -47,7 +47,7 @@ Contratos: [CONTRATOS-TECNICOS §15](../CONTRATOS-TECNICOS.md), [ESTADO-DA-CARRE
 
 ## 4. Decisões de implementação
 
-A especificação não fixava estes pontos. Peço conferência:
+A especificação não fixava estes pontos. O parecer do #150 aceitou expressamente o patrocínio antes da transmissão:
 
 | Ponto | Escolha | Motivo |
 | --- | --- | --- |
