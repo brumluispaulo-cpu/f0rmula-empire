@@ -136,9 +136,9 @@ func test_queries(t) -> void:
 	var days: Result = s.query(F.qry("economy:projection", {"until": {"season": 1, "month": 1, "day": 5}}))
 	t.eq(days.value["days"].map(func(d: Dictionary) -> Array: return [d["date"]["day"], d["balanceCents"]]),
 			[[1, 100], [2, 100], [3, 30], [4, -40], [5, -40]], "saldo dia a dia, falta visível")
-	t.eq(s.query(F.qry("economy:projection", {"until": {"season": 2, "month": 12, "day": 31}})).value["days"][-1]["date"],
-			{"season": 2, "month": 12, "day": 31}, "atravessa a temporada")
-	for bad: Variant in [{"season": 3, "month": 1, "day": 1}, {"season": 1, "month": 2, "day": 30}, null]:
+	t.eq(s.query(F.qry("economy:projection", {"until": {"season": 1, "month": 12, "day": 31}})).value["days"][-1]["date"],
+			{"season": 1, "month": 12, "day": 31}, "até o fim da temporada (DEV-016 §4.3)")
+	for bad: Variant in [{"season": 2, "month": 1, "day": 1}, {"season": 1, "month": 2, "day": 30}, null]:
 		t.fails(s.query(F.qry("economy:projection", {"until": bad})), Result.INVALID_ARGUMENT, "até %s" % [bad])
 	for type: String in ["economy:balance", "economy:cap", "economy:obligations", "economy:projection"]:
 		t.fails(s.query(F.qry(type, {"outro": 1})), Result.INVALID_ARGUMENT, "%s com parâmetro estranho" % type)

@@ -66,6 +66,8 @@ const MODULES_ALLOWED: Array[String] = [
 	"res://modules/README.md",
 	"res://modules/calendar/calendar_module.gd",
 	"res://modules/commercial/commercial_module.gd",
+	"res://modules/economy/cashflow/cashflow_queries.gd",
+	"res://modules/economy/credit/credit_handlers.gd",
 	"res://modules/economy/economy_module.gd",
 ]
 

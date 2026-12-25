@@ -44,7 +44,7 @@ func test_save_of_the_previous_version(t) -> void:
 	var converted: Dictionary = now.value.capture_snapshot().value
 	t.is_true(Coordinator.was_converted(old, converted), "com aviso de conversão")
 	var expected := old.duplicate(true)
-	expected["payload"]["modules"]["economy"] = {"sectionVersion": 1, "data": Obligations.empty_section()}
+	expected["payload"]["modules"]["economy"] = {"sectionVersion": 2, "data": Obligations.empty_section()}
 	expected["payload"]["modules"]["commercial"] = {"sectionVersion": 1, "data": TeamCommercial.initial_section(F.state(before))}
 	t.eq(converted, expected, "o resto do save é idêntico")
 	var older_app := Lab.open(previous)

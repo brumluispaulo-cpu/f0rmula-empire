@@ -1,6 +1,6 @@
 # Catálogos de dados
 
-Revisão 2.1 | 24/12/2026 (2.1: patrocinadores da CONT-001 e divisão do pagamento ativa, DEV-015) | Origem: DEV-004 ([especificação](entregas/DEV-004.md)) e DEV-012 ([especificação](entregas/DEV-012.md)) | Conjunto `catalogVersion` 2.1.0
+Revisão 2.2 | 25/12/2026 (2.2: mínimo do empréstimo e marcos do atraso em `credit`, DEV-017; 2.1: patrocinadores da CONT-001 e divisão do pagamento ativa, DEV-015) | Origem: DEV-004 ([especificação](entregas/DEV-004.md)) e DEV-012 ([especificação](entregas/DEV-012.md)) | Conjunto `catalogVersion` 2.2.0
 
 Este documento descreve o formato e o conteúdo dos catálogos estáticos versionados. Ele não cria regra de jogo: os valores vêm do [`GDD-CONSOLIDADO.md`](GDD-CONSOLIDADO.md) e das especificações DEV-004 e DEV-012, e os nomes de exibição inéditos são conteúdo autoral delegado ao ChatGPT.
 
@@ -18,26 +18,27 @@ Este documento descreve o formato e o conteúdo dos catálogos estáticos versio
 
 ### Versões
 
-- **`catalogVersion`** (`"2.1.0"`, SemVer técnica, no manifest): versão do conteúdo do conjunto. É independente da versão do app, do GDD e do `schemaVersion`. Não substitui a identidade estável dos registros.
-- **Invariantes por versão de conteúdo** (`core/domain/catalogs/catalog_content_rules.gd`): só é publicada uma `catalogVersion` com invariantes registradas. Para a 2.1.0, elas são:
+- **`catalogVersion`** (`"2.2.0"`, SemVer técnica, no manifest): versão do conteúdo do conjunto. É independente da versão do app, do GDD e do `schemaVersion`. Não substitui a identidade estável dos registros.
+- **Invariantes por versão de conteúdo** (`core/domain/catalogs/catalog_content_rules.gd`): só é publicada uma `catalogVersion` com invariantes registradas. Para a 2.2.0, elas são:
   - contagens por catálogo da §4 (269 registros);
   - exatamente as quatro instalações obrigatórias (`headquarters`, `factory`, `garage`, `warehouse`), sem extras;
   - `maxLevel` 5 no almoxarifado e 10 nas demais;
   - entrada `category:f3000`;
   - cinco ofertas iniciais, uma por perfil;
-  - cinco patrocinadores por setor, nenhum com nome de investidor.
+  - cinco patrocinadores por setor, nenhum com nome de investidor;
+  - insolvência depois da crise em `credit`.
 
   Uma versão sem invariantes registradas gera `NOT_IMPLEMENTED` (`unsupported_catalog_version`), então trocar o texto do manifest não contorna a validação. O esquema genérico continua separado e reutilizável. Nomes e preços não são repetidos no código: eles ficam nos testes golden.
-- **`schemaVersion`** (inteiro, em cada arquivo e em cada entrada do manifest): versão do formato **de cada catálogo** (TD-13). As duas precisam coincidir. Hoje `catalog:facility_levels` e `catalog:commercial_references` estão na 2; os demais, na 1. Versão positiva desconhecida gera `NOT_IMPLEMENTED`. Ausente, zero, negativa, fracionária ou de tipo errado gera `INVALID_STATE`. Não há migração de catálogo: o dado incompatível é preservado e o erro é devolvido.
+- **`schemaVersion`** (inteiro, em cada arquivo e em cada entrada do manifest): versão do formato **de cada catálogo** (TD-13). As duas precisam coincidir. Hoje `catalog:facility_levels`, `catalog:commercial_references` e `catalog:credit` estão na 2; os demais, na 1. Versão positiva desconhecida gera `NOT_IMPLEMENTED`. Ausente, zero, negativa, fracionária ou de tipo errado gera `INVALID_STATE`. Não há migração de catálogo: o dado incompatível é preservado e o erro é devolvido.
 
 ### 1.1 Saves de outra versão de catálogo
 
 `catalog_content_rules.gd` guarda duas listas por versão, separadas porque respondem a perguntas diferentes:
 
-| Lista | 2.1.0 | Pergunta |
+| Lista | 2.2.0 | Pergunta |
 | --- | --- | --- |
-| `compatibleFrom` | `1.0.0`, `2.0.0` | De qual versão corrente do save dá para passar para esta? |
-| `recognizedOrigins` | `1.0.0`, `2.0.0`, `2.1.0` | Com qual catálogo a carreira pode ter sido criada? (prova `creation`) |
+| `compatibleFrom` | `1.0.0`, `2.0.0`, `2.1.0` | De qual versão corrente do save dá para passar para esta? |
+| `recognizedOrigins` | `1.0.0`, `2.0.0`, `2.1.0`, `2.2.0` | Com qual catálogo a carreira pode ter sido criada? (prova `creation`) |
 
 Ao carregar, depois da migração do snapshot e da conferência das seções desconhecidas (gancho R1):
 
@@ -46,11 +47,11 @@ Ao carregar, depois da migração do snapshot e da conferência das seções des
 3. numa cópia, só `state.catalogVersion` passa à vigente. A prova mantém a origem para sempre;
 4. prova, estado e seções são conferidos contra o conjunto vigente. Divergência depois da reassociação é `NOT_IMPLEMENTED` `catalog_rebind_mismatch`, com `field` e `cause`.
 
-As três recusas deixam o slot incompatível: os bytes ficam no disco e a escrita sobre eles é negada. A consequência do passo 4 é que um save 1.0.0 ou 2.0.0 com valor adulterado também fica incompatível, e não corrompido, porque não dá para distinguir adulteração de catálogo mudado. Num save já 2.1.0, o mesmo defeito continua sendo corrupção.
+As três recusas deixam o slot incompatível: os bytes ficam no disco e a escrita sobre eles é negada. A consequência do passo 4 é que um save de versão anterior com valor adulterado também fica incompatível, e não corrompido, porque não dá para distinguir adulteração de catálogo mudado. Num save já 2.2.0, o mesmo defeito continua sendo corrupção.
 
 **Os valores que incidem na abertura estão congelados** entre versões compatíveis: preço do nível 1, capital e meta da oferta, padrões da carreira, IDs e a regra de criação, que fica vinculada ao `catalogVersion` da prova (DEV-012 D2). Mudar qualquer um deles exige uma versão de catálogo nova, com regra própria por origem.
 
-O aviso de "versão anterior carregada" aparece quando o envelope no disco difere do restaurado, inclusive quando só o catálogo mudou. Carregar e listar não gravam; o arquivo passa à 2.1.0 no primeiro salvamento.
+O aviso de "versão anterior carregada" aparece quando o envelope no disco difere do restaurado, inclusive quando só o catálogo mudou. Carregar e listar não gravam; o arquivo passa à 2.2.0 no primeiro salvamento.
 
 ## 2. Formato físico e formato lógico
 
@@ -166,7 +167,7 @@ Um catálogo pode ter mais de um tipo de registro; o prefixo do ID escolhe o esq
 | `reputation` | `reputation_rule` (1), `reputation_band` (5), `reputation_event` (9) | faixas contíguas cobrindo 0–100 |
 | `investor_profile_eligibility` | `investor_profile_eligibility` (2) | perfil existente e único |
 | `inflation` | `inflation` (1) | — |
-| `credit` | `credit` (1) | — |
+| `credit` | `credit` (1) | `insolvencyDays` maior que `crisisDays` (schemaVersion 2: `minimumPrincipalCents`, `crisisDays`, `insolvencyDays`) |
 | `cost_cap_scope` | `cost_cap_policy` (1), `cost_cap_class` (7) | — |
 | `facility_policy` | `facility_policy` (1) | — |
 | `facility_capacities` | `facility_staffing_policy` (1), `facility_capacity` (10) | um registro por nível existente; departamentos existentes; jovens até o limite da academia |
@@ -194,7 +195,7 @@ Só patrocinador `active` recebe oferta. O nome é igual nos dois idiomas.
 
 **Formato x conteúdo.** Campos `*FormulaId`, `*Base` e `terminationRounding` são identificadores: dizem qual regra vale, e a fórmula fica no código da entrega que a usa.
 
-## 4. Conteúdo (catalogVersion 2.1.0)
+## 4. Conteúdo (catalogVersion 2.2.0)
 
 Origem: [DEV-004.md](entregas/DEV-004.md) §4 e [DEV-012.md](entregas/DEV-012.md) §4 e §5.1. Os testes golden (`test_dev004_t07_golden.gd` e `test_dev012_t04_golden.gd`) conferem cada valor.
 
@@ -245,7 +246,7 @@ Os valores de capital e meta são referências do perfil, não ofertas automáti
 | `reputation` | Escala 0–100, multiplicador 0,75 + 0,005 por ponto, cinco faixas e nove eventos | só a insolvência (−10) ativa; os demais dormentes (Q02, Q03, GP-06) |
 | `investor_profile_eligibility` | Ambicioso 30, Elite 50; os demais livres | ativo, só como dado: a regra em uso é `investor_access.gd` (TD-14) e um teste exige igualdade |
 | `inflation` | 3% ao ano sobre ofertas novas, preços, salários de referência e teto | ativo |
-| `credit` | 1% ao mês, 12/24/36 meses, limite de 30%, 90 dias de recuperação | ativo |
+| `credit` | 1% ao mês, 12/24/36 meses, limite de 30%, mínimo de US$ 10.000, crise aos 90 e insolvência aos 120 dias, 90 dias de recuperação | ativo; a recuperação ainda não tem código (PEND-016-01) |
 | `cost_cap_scope` | Sete classes. Dentro: desenvolvimento, operação de corrida (**com pneus**), salários de engenharia, fabricação e operação esportiva. Fora: instalações, pilotos, demais departamentos e Marketing | ativo |
 | `facility_policy` | Manutenção = base × nível operacional; obra paga à vista; nível anterior opera durante a melhoria | ativo; venda 60% e cancelamento 50% dormentes (V2-N03) |
 | `facility_capacities` | Vagas por nível e, por nível, engenheiros por centro (5 a 50) e jovens financiados (1, 2, 3, 4…) | ativo |

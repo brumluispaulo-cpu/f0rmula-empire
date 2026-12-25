@@ -1,6 +1,6 @@
 extends RefCounted
-## Cadeia de migração estrutural do snapshot lógico: v1 -> v2 -> v3 -> v4
-## (DEV-011 §5.8, DEV-015 §4.2). Cada passo n -> n+1 é puro: recebe uma cópia, não usa
+## Cadeia de migração estrutural do snapshot lógico: v1 -> v2 -> v3 -> v4 ->
+## v5 (DEV-011 §5.8, DEV-015 §4.2, DEV-017 §4.6). Cada passo n -> n+1 é puro: recebe uma cópia, não usa
 ## catálogo, RNG, relógio nem IO, e só muda a forma. Os valores do domínio são
 ## conferidos depois, por CareerSnapshot. A entrada nunca é alterada.
 ##
@@ -15,6 +15,8 @@ extends RefCounted
 ##             único passo que confere a faixa antes: multiplicar um valor
 ##             adulterado o disfarçaria ou estouraria int64.
 ##
+##   v4 -> v5  acrescenta `endedAt: null` ao estado e à prova.
+##
 ## Novo passo (ex.: DEV-026): acrescentar a `_step` e subir
 ## CURRENT_VERSION.
 
@@ -22,7 +24,7 @@ const Result := preload("res://core/contracts/result.gd")
 const CareerState := preload("res://core/domain/career/career_state.gd")
 const Reputation := preload("res://core/domain/commercial/reputation.gd")
 
-const CURRENT_VERSION := 4
+const CURRENT_VERSION := 5
 const MAX_REPUTATION_POINTS := 100
 
 
@@ -46,6 +48,8 @@ static func _step(version: int, payload: Dictionary) -> Result:
 			return _v2_to_v3(payload)
 		3:
 			return _v3_to_v4(payload)
+		4:
+			return _v4_to_v5(payload)
 	return Result.failure(Result.INTERNAL_ERROR, {"reason": "migration_step_missing", "field": "snapshot.schemaVersion"})
 
 
@@ -82,4 +86,16 @@ static func _v3_to_v4(payload: Dictionary) -> Result:
 		if typeof(points) != TYPE_INT or points < 0 or points > MAX_REPUTATION_POINTS:
 			return Result.failure(Result.INVALID_STATE, {"reason": "reputation_out_of_range", "field": key + ".reputation"})
 		part["reputation"] = points * Reputation.TENTHS_PER_POINT
+	return Result.success(payload)
+
+
+## Nenhuma versão anterior encerrava a carreira: o campo já presente é adulteração.
+static func _v4_to_v5(payload: Dictionary) -> Result:
+	for key: String in ["state", "creation"]:
+		var part: Variant = payload[key]
+		if typeof(part) != TYPE_DICTIONARY:
+			continue
+		if part.has("endedAt"):
+			return Result.failure(Result.INVALID_STATE, {"reason": "unexpected_field", "field": key})
+		part["endedAt"] = null
 	return Result.success(payload)

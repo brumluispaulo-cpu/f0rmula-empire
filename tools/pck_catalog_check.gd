@@ -4,7 +4,7 @@ extends SceneTree
 ## monta o PCK exportado e abre o leitor de produção a partir dele.
 ## Confere: em data/catalogs/, exatamente os arquivos do conjunto v2 aprovado
 ## (nenhum ausente, nenhum extra, nada da v1 — DEV-012 T16); leitor abre;
-## versão de conteúdo 2.1.0; 269 registros; category:f3000.annualCostCapCents chega como TYPE_INT com
+## versão de conteúdo 2.2.0; 269 registros; category:f3000.annualCostCapCents chega como TYPE_INT com
 ## valor exato 2500000000; cinco ofertas iniciais; testes, fixtures, tools e
 ## docs representativos ausentes do pacote (com controle positivo de que a
 ## mesma checagem enxerga scripts que devem estar presentes).
@@ -29,7 +29,7 @@ const MUST_BE_PRESENT := ["res://persistence/catalogs/catalog_file_reader.gd", "
 		# DEV-009: tabelas de texto e configurações exportadas com o aplicativo.
 		"res://localization/pt_br.gd", "res://localization/en.gd", "res://ui/screens/settings/settings_screen.gd",
 		"res://persistence/preferences/preferences_store.gd", "res://ui/composition/platform_effects.gd"]
-const EXPECTED_VERSION := "2.1.0"
+const EXPECTED_VERSION := "2.2.0"
 const EXPECTED_RECORDS := 269
 const EXPECTED_CAP_CENTS := 2500000000
 const EXPECTED_OFFERS := 5

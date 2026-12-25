@@ -37,7 +37,7 @@ func test_nineteen_new_catalogs_decode(t) -> void:
 	t.eq(S.CATALOG_IDS.slice(9), NEW_IDS + SPONSOR_IDS, "na ordem canônica, depois dos nove; os da CONT-001 no fim")
 	for id: String in NEW_IDS + SPONSOR_IDS:
 		t.ok(S.decode_payload(id, physical(id)), id)
-		t.eq(S.supported_versions(id), ([2] if id == S.COMMERCIAL_REFERENCES else [1]) as Array[int], "%s: schemaVersion 1, salvo commercial_references (DEV-015)" % id)
+		t.eq(S.supported_versions(id), ([2] if id in [S.COMMERCIAL_REFERENCES, S.CREDIT] else [1]) as Array[int], "%s: schemaVersion 1, salvo commercial_references (DEV-015) e credit (DEV-017)" % id)
 	t.eq(S.supported_versions(S.FACILITY_LEVELS), [2] as Array[int], "facility_levels: só a 2")
 
 

@@ -39,6 +39,7 @@ const TeamNamePolicy := preload("res://core/domain/career/team_name_policy.gd")
 const CareerCreation := preload("res://core/domain/career/career_creation.gd")
 const InvestorAccess := preload("res://core/domain/career/investor_access.gd")
 const SimDate := preload("res://core/domain/time/sim_date.gd")
+const SimInstant := preload("res://core/domain/time/sim_instant.gd")
 const Int64 := preload("res://core/domain/values/int64.gd")
 
 const STATE_VERSION := 2
@@ -51,7 +52,7 @@ const NAME_MAX_LENGTH := TeamNamePolicy.MAX_LENGTH
 const DAYS_IN_MONTH := SimDate.DAYS_IN_MONTH  # fonte única: SimDate (DEV-011)
 
 const STATE_KEYS: Array[String] = ["careerId", "catalogVersion", "phase", "season", "month", "day", "categoryId",
-		"reputation", "nextEntitySequence", "draft", "team", "finance", "facilities"]
+		"reputation", "nextEntitySequence", "draft", "team", "finance", "facilities", "endedAt"]
 const DRAFT_KEYS: Array[String] = ["name", "countryId", "primaryColor", "secondaryColor", "symbolId", "liveryId",
 		"investorId", "researchCenterIds"]
 const DRAFT_KEYS_V1: Array[String] = ["name", "countryId", "primaryColor", "secondaryColor", "symbolId", "liveryId",
@@ -75,8 +76,9 @@ const REPUTATION := "reputation"
 const FINANCE := "finance"
 const FACILITIES := "facilities"
 const ENTITY_SEQUENCE := "nextEntitySequence"
+const CAREER_END := "careerEnd"
 const BASE_OWNERS := {DATE: "calendar", CATEGORY: "", REPUTATION: "commercial", FINANCE: "economy",
-		FACILITIES: "facilities"}
+		FACILITIES: "facilities", CAREER_END: "economy"}
 
 static var _kind_pattern: RegEx = RegEx.create_from_string("\\A[a-z][a-z0-9_]*\\z")
 static var _color_pattern: RegEx = RegEx.create_from_string("\\A#[0-9A-F]{6}\\z")
@@ -107,6 +109,7 @@ static func initial_state(career_id: String, index: Dictionary) -> Dictionary:
 		"team": null,
 		"finance": null,
 		"facilities": [],
+		"endedAt": null,
 	}
 
 
@@ -211,7 +214,7 @@ static func _check_identity_kept(s: Dictionary, creation: Dictionary) -> Result:
 static func _check_evidence(s: Dictionary, creation: Dictionary, evolvable: Array) -> Result:
 	for group in changed_groups(s, creation):
 		if not evolvable.has(group):
-			return _bad("change_without_owner", "state." + ("day" if group == DATE else group))
+			return _bad("change_without_owner", "state." + {DATE: "day", CAREER_END: "endedAt"}.get(group, group))
 	return Result.success(null)
 
 
@@ -223,6 +226,8 @@ static func changed_groups(s: Dictionary, creation: Dictionary) -> Array[String]
 	for k in [CATEGORY, REPUTATION, FINANCE, FACILITIES, ENTITY_SEQUENCE]:
 		if not ExactCompare.equals(s[k], creation[k]):
 			out.append(k)
+	if not ExactCompare.equals(s["endedAt"], creation["endedAt"]):
+		out.append(CAREER_END)
 	return out
 
 
@@ -238,6 +243,9 @@ static func _check_current_scalars(s: Dictionary, creation: Dictionary, index: D
 		return _bad("reputation_out_of_range", "state.reputation")
 	if s["nextEntitySequence"] < creation["nextEntitySequence"]:
 		return _bad("entity_sequence_regressed", "state.nextEntitySequence")
+	var ended: Variant = s["endedAt"]
+	if ended != null and (not SimInstant.validate(ended).is_ok or not SimDate.equals(ended, now.value)):
+		return _bad("ended_at_invalid", "state.endedAt")
 	return Result.success(null)
 
 
@@ -404,7 +412,7 @@ static func _check_defaults(s: Dictionary, defaults: Dictionary) -> Result:
 	for k in ["season", "month", "day", "categoryId", "reputation"]:
 		if s[k] != defaults[k]:
 			return _bad("setup_defaults_mismatch", "state." + k)
-	return Result.success(null)
+	return Result.success(null) if s["endedAt"] == null else _bad("opening_already_ended", "state.endedAt")
 
 
 ## Na fase de rascunho: sem alocações de ID, sem equipe, finanças nem
@@ -584,7 +592,7 @@ static func _arg(reason: String) -> Result:
 static func upgrade_v1_state(state: Variant) -> Result:
 	if typeof(state) != TYPE_DICTIONARY or not PlainData.validate(state).is_ok:
 		return _bad("state_not_plain", "state")
-	var shape := _exact_keys(state, STATE_KEYS, "state")
+	var shape := _exact_keys(state, STATE_KEYS.filter(func(key: String) -> bool: return key != "endedAt"), "state")
 	if not shape.is_ok:
 		return shape
 	if state["phase"] != PHASE_SETUP_PENDING:

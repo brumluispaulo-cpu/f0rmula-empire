@@ -269,6 +269,19 @@ const APP := {
 	"io.session_blocked": "the career is at a stage that does not allow saving.",
 	"io.sporting_session_active": "a sporting session is in progress.",
 	"io.sporting_session_paused": "a sporting session is paused.",
+
+	"finance.stage.alert": "Overdue: there are unpaid bills. Pay the oldest one to avoid a crisis.",
+	"finance.stage.crisis": "Financial crisis: there are bills 90 or more days overdue. Voluntary development, marketing and construction are blocked.",
+	"finance.stage.insolvent": "Insolvency: there are bills 120 or more days overdue.",
+	"finance.career_ended": "The team did not pay its debts in time and the career has ended. You can still view and save the data.",
+	"reason.career_ended": "The career has ended. You can only view and save the data.",
+	"reason.financial_crisis": "The team is in a financial crisis. Pay the overdue bills before this expense.",
+	"reason.below_minimum_principal": "The amount is below the minimum loan.",
+	"reason.term_not_available": "This term is not available.",
+	"reason.debt_limit_exceeded": "The loan exceeds the team's debt limit.",
+	"reason.insufficient_free_cash": "The free cash does not cover this amount.",
+	"reason.overdue_installments": "Pay the overdue installments before paying off the loan.",
+	"reason.loan_already_repaid": "This loan has already been paid off.",
 }
 
 const CREATION := {

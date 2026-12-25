@@ -13,6 +13,7 @@ const Result := preload("res://core/contracts/result.gd")
 const CatalogReaderPort := preload("res://core/contracts/ports/catalog_reader_port.gd")
 const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
 const CostCap := preload("res://core/domain/economy/cost_cap.gd")
+const CreditRules := preload("res://core/domain/economy/credit_rules.gd")
 const CommercialSlice := preload("res://core/domain/commercial/commercial_slice.gd")
 const CommercialModule := preload("res://modules/commercial/commercial_module.gd")
 const EconomyModule := preload("res://modules/economy/economy_module.gd")
@@ -24,10 +25,10 @@ static func descriptors(reader: CatalogReaderPort) -> Result:
 	var commercial := _commercial_slice(reader)
 	if not commercial.is_ok:
 		return commercial
-	var cost_cap := _cost_cap_slice(reader)
-	if not cost_cap.is_ok:
-		return cost_cap
-	return Result.success([CommercialModule.descriptor(commercial.value), EconomyModule.descriptor(cost_cap.value),
+	var economy := _economy_slice(reader)
+	if not economy.is_ok:
+		return economy
+	return Result.success([CommercialModule.descriptor(commercial.value), EconomyModule.descriptor(economy.value),
 			CalendarModule.descriptor()])
 
 
@@ -42,11 +43,19 @@ static func _commercial_slice(reader: CatalogReaderPort) -> Result:
 	return CommercialSlice.build(payloads[0], payloads[1], payloads[2], payloads[3])
 
 
-static func _cost_cap_slice(reader: CatalogReaderPort) -> Result:
-	var categories := reader.read_catalog(CatalogSchema.CATEGORIES)
-	if not categories.is_ok:
-		return categories
-	var scope := reader.read_catalog(CatalogSchema.COST_CAP_SCOPE)
-	if not scope.is_ok:
-		return scope
-	return CostCap.slice_from(categories.value["payload"], scope.value["payload"])
+static func _economy_slice(reader: CatalogReaderPort) -> Result:
+	var payloads: Array[Dictionary] = []
+	for id: String in [CatalogSchema.CATEGORIES, CatalogSchema.COST_CAP_SCOPE, CatalogSchema.CREDIT]:
+		var catalog := reader.read_catalog(id)
+		if not catalog.is_ok:
+			return catalog
+		payloads.append(catalog.value["payload"])
+	var cost_cap := CostCap.slice_from(payloads[0], payloads[1])
+	if not cost_cap.is_ok:
+		return cost_cap
+	var credit := CreditRules.slice_from(payloads[2])
+	if not credit.is_ok:
+		return credit
+	var slice: Dictionary = cost_cap.value.merged({"credit": credit.value})
+	slice.make_read_only()
+	return Result.success(slice)
