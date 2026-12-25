@@ -2,7 +2,7 @@
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 24/12/2026
 Branch: `dev/015-comercial` | Base: `main` @ `6f31fbd` | Executor: FEM-CCD (Claude Code)
-Especificação: [DEV-015](DEV-015.md) rev. 1.2 (PR #145) | Catálogo: [CONT-001](CONT-001.md) rev. 1.2 (PR #147, `6ebff1d`)
+Especificação: [DEV-015](DEV-015.md) rev. 1.2 (PR #145) | Catálogo: [CONT-001](CONT-001.md) rev. 1.3 (PR #147, `2b12386`)
 
 > A CONT-001 ainda está em PR aberto (#147): o link dela só funciona depois da integração, que deve vir antes da deste PR.
 
@@ -139,6 +139,6 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 ## 10. Limites e pendências
 
 - **PEND-015-03 (nova): a tela Início falha depois do primeiro recebimento.** `career:get_overview` só entende lançamentos de investidor e de instalação. Depois do primeiro turno, a transmissão referencia a equipe, e a consulta devolve INVALID_STATE `unknown_reference` em `state.finance.ledger` (reproduzido com os módulos de produção). Hoje o jogador não chega lá, porque nenhuma tela avança o tempo nem aceita oferta. A correção fica fora da §3 e **precisa vir antes da primeira tela que avance o turno ou aceite patrocínio**.
-- **PEND-CONT001-01 (com o criador):** o catálogo segue a rev. 1.2, com 15 nomes e IDs trocados em relação à 1.0. A busca desses 15 (#147) não achou empresa conhecida; Zentrova Telecom teve coincidência fraca, no mesmo setor, e a decisão de trocá-la é do criador. Trocas posteriores mudam **só o nome**: o ID fica, para não afetar saves nem a ordem dos sorteios.
+- **PEND-CONT001-01:** o catálogo segue a rev. 1.3: 15 nomes e IDs trocados na rev. 1.2 e, depois, só o nome de `sponsor:zentrova`, que passou a Varnelo Telecom. A busca desse último nome na web foi pedida no #147. Trocas posteriores mudam **só o nome**: o ID fica, para não afetar saves nem a ordem dos sorteios.
 - **PEND-015-01** (temporadas 2 a 5) e **PEND-015-02** (suspensão da §12.2B no GDD) seguem como na especificação.
 - O validador da seção só conhece a data, não a hora: mesmo limite aceito na DEV-014.
