@@ -40,8 +40,8 @@ func test_production_composition(t) -> void:
 	var descriptors: Array = Production.descriptors(F.reader()).value
 	var built := ModuleRegistry.build(descriptors)
 	t.ok(built, "lista de produção válida")
-	t.eq(built.value.ids(), ["commercial", "economy", "calendar"] as Array[String], "o calendário por último")
-	t.eq(CalendarModule.DEPENDS_ON, ["commercial", "economy"] as Array[String], "módulos com vencimento")
+	t.eq(built.value.ids(), ["commercial", "economy", "facilities", "calendar"] as Array[String], "o calendário por último")
+	t.eq(CalendarModule.DEPENDS_ON, ["commercial", "economy", "facilities"] as Array[String], "módulos com vencimento")
 	# §9: módulo que expõe `next_due` e não está no `dependsOn` nunca seria consultado.
 	for d: Dictionary in descriptors:
 		if (d["queries"] as Dictionary).has(d["moduleId"] + ":next_due"):
@@ -50,5 +50,6 @@ func test_production_composition(t) -> void:
 	t.eq(s.capture_snapshot().value["payload"]["modules"], {"calendar": {"sectionVersion": 1, "data": {"hour": 0, "phase": ""}},
 			"commercial": {"sectionVersion": 1, "data": CommercialSection.empty()},
 			"economy": {"sectionVersion": 2, "data": {"obligations": [], "overdueSince": null, "noticeAt": null,
-					"loans": [], "nextMilestoneAt": null}}},
+					"loans": [], "nextMilestoneAt": null}},
+			"facilities": {"sectionVersion": 1, "data": {"levelCosts": {}, "works": [], "maintenanceFrom": null}}},
 			"carreira nova de produção")

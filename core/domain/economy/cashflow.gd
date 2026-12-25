@@ -14,7 +14,8 @@ const Delinquency := preload("res://core/domain/economy/delinquency.gd")
 const INTEREST := "loan_interest"  # linha do relatório, não tipo do razão
 
 
-## Fechamento: receitas − despesas + financiamento = caixa final − inicial. A
+## Fechamento: receitas − despesas + financiamento + patrimônio = caixa final −
+## inicial. Venda de instalação e devolução de obra são patrimônio (`assets`), não receita. A
 ## parcela de empréstimo é dividida: principal no financiamento, juros nas
 ## despesas. O que só existe hoje (dívida, reserva, atraso) é null nos meses
 ## anteriores (C4).
@@ -25,6 +26,7 @@ static func monthly_report(team: Dictionary, slice: Dictionary, today: Dictionar
 	var classes := {}
 	var installments := {}
 	var financing := {"disbursedCents": 0, "installmentPrincipalCents": 0, "prepaidCents": 0}
+	var assets := {"saleCents": 0, "cancelRefundCents": 0}
 	var until: Array = []  # razão até o fim do mês
 	for e: Dictionary in team["ledger"]:
 		var order := signi((e["season"] - season) * SimDate.MONTHS + e["month"] - month)
@@ -39,6 +41,10 @@ static func monthly_report(team: Dictionary, slice: Dictionary, today: Dictionar
 				financing["disbursedCents"] += e["amountCents"]
 			Loans.PREPAYMENT:
 				financing["prepaidCents"] -= e["amountCents"]
+			LedgerKinds.FACILITY_SALE:
+				assets["saleCents"] += e["amountCents"]
+			LedgerKinds.FACILITY_CANCEL_REFUND:
+				assets["cancelRefundCents"] += e["amountCents"]
 			Loans.INSTALLMENT:
 				installments[e["entry"]] = true
 			_:
@@ -47,15 +53,16 @@ static func monthly_report(team: Dictionary, slice: Dictionary, today: Dictionar
 		financing["installmentPrincipalCents"] += part["principalCents"]
 		expenses[INTEREST] = expenses.get(INTEREST, 0) + part["interestCents"]
 	financing["netCents"] = financing["disbursedCents"] - financing["installmentPrincipalCents"] - financing["prepaidCents"]
+	assets["netCents"] = assets["saleCents"] + assets["cancelRefundCents"]
 	var cap := CostCap.summary(slice, team["categoryId"], until, [], season, season)
 	if not cap.is_ok:
 		return cap
 	var income_total := _sum(income)
 	var expense_total := _sum(expenses)
 	var report := {"season": season, "month": month, "openingCashCents": opening,
-			"closingCashCents": opening + income_total - expense_total + financing["netCents"],
+			"closingCashCents": opening + income_total - expense_total + financing["netCents"] + assets["netCents"],
 			"income": _lines(income, "kind"), "incomeCents": income_total, "expenses": _lines(expenses, "kind"),
-			"expensesCents": expense_total, "capClasses": _lines(classes, "capClass"), "financing": financing,
+			"expensesCents": expense_total, "capClasses": _lines(classes, "capClass"), "financing": financing, "assets": assets,
 			"capCents": cap.value["capCents"], "capSpentCents": cap.value["spentCents"]}
 	return _with_today(report, team, slice, today)
 

@@ -94,7 +94,7 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 
 - Tempos só headless, no contêiner. Nada foi medido em aparelho, e nenhum APK foi gerado.
 - O erro do motor foi provado no executável do editor. No APK de release o motor pode não registrar a escrita recusada; o contêiner continua travado. A detecção vale nos testes.
-- `CONTRATOS-TECNICOS.md`, `modules/README.md` e `REFERENCIAS-EXTERNAS.md` também mudam no PR nº 161, em outros trechos.
+- A `main` com a DEV-018 (`7eac39c`, PR nº 161) foi trazida depois do parecer. O único conflito foi a linha de `REFERENCIAS-EXTERNAS.md`; ficaram as duas. As medições da §5 são anteriores a essa mesclagem.
 
 | ID | Achado | Proposta |
 | --- | --- | --- |

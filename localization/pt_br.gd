@@ -151,6 +151,8 @@ const APP := {
 	"home.ledger_broadcast_income": "Receita de transmissão",
 	"home.ledger_facility_purchase": "Compra de instalação",
 	"home.ledger_facility_maintenance": "Manutenção de instalações",
+	"home.ledger_facility_sale": "Venda de instalação",
+	"home.ledger_facility_cancel_refund": "Devolução por obra cancelada",
 	"home.ledger_salary_capped": "Salários de engenharia, fabricação e operação esportiva",
 	"home.ledger_salary_driver": "Salários de pilotos",
 	"home.ledger_salary_other": "Salários dos demais departamentos",
@@ -298,6 +300,12 @@ const APP := {
 	"reason.insufficient_free_cash": "O caixa livre não cobre este valor.",
 	"reason.overdue_installments": "Pague as parcelas vencidas antes de quitar o empréstimo.",
 	"reason.loan_already_repaid": "Este empréstimo já foi quitado.",
+	"reason.facility_owned": "A equipe já tem esta instalação.",
+	"reason.max_level": "Esta instalação já está no nível máximo.",
+	"reason.work_in_progress": "Já há uma obra em andamento nesta instalação.",
+	"reason.activity_in_progress": "Há uma obra em andamento. Conclua ou cancele a obra antes de vender.",
+	"reason.below_category_minimum": "A categoria exige este nível. A instalação não pode ficar abaixo dele.",
+	"reason.capacity_occupied": "As vagas deste nível estão ocupadas. Libere as vagas antes de vender.",
 }
 
 const CREATION := {

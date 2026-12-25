@@ -1,5 +1,5 @@
 extends RefCounted
-## DEV-012 T08, T09, T12 e T15 — reassociação 1.0.0 -> 2.2.0: regra pura,
+## DEV-012 T08, T09, T12 e T15 — reassociação 1.0.0 -> 2.3.0: regra pura,
 ## índice alterado, saves reais da 0.1.x nas duas fases, v3 com catálogo antigo,
 ## origem da prova, bytes preservados e aviso, pela API de slots.
 
@@ -17,7 +17,7 @@ const Saves := preload("res://tests/fixtures/modules/legacy_saves.gd")
 const Legacy := preload("res://tests/fixtures/modules/legacy_snapshots.gd")
 
 const OLD := "1.0.0"
-const NOW := "2.2.0"
+const NOW := "2.3.0"
 
 
 ## Captura v3 como a gravaria a versão entre a DEV-011 e esta: catálogo 1.0.0.
@@ -49,10 +49,10 @@ func test_pure_rule(t) -> void:
 	r.value["state"]["x"]["y"].append(2)
 	t.eq([state, proof], before, "entrada intacta e sem referência comum")
 	r = Rebind.resolve({"catalogVersion": NOW}, proof, NOW)
-	t.eq(r.value, {"state": {"catalogVersion": NOW}, "rebound": false}, "2.2.0 com origem 1.0.0: sem nova reassociação")
+	t.eq(r.value, {"state": {"catalogVersion": NOW}, "rebound": false}, "2.3.0 com origem 1.0.0: sem nova reassociação")
 	r = Rebind.resolve({"catalogVersion": "2.0.0"}, {"catalogVersion": "2.0.0"}, NOW)
 	t.eq(r.value, {"state": {"catalogVersion": NOW}, "rebound": true}, "2.0.0 admitida (DEV-015)")
-	for version in ["1.0.1", "0.9.0", "3.0.0", "2.0.1", "2.2.1", "", "1.0.0 "]:
+	for version in ["1.0.1", "0.9.0", "3.0.0", "2.0.1", "2.3.1", "", "1.0.0 "]:
 		t.eq(_why(Rebind.resolve({"catalogVersion": version}, null, NOW)),
 				[Result.INVALID_STATE, "catalog_version_mismatch", "state.catalogVersion"], "versão corrente %s" % version.c_escape())
 	for origin in ["9.9.9", "1.0.1", ""]:
@@ -130,7 +130,7 @@ func test_v3_with_old_catalog(t) -> void:
 		var expected := native.duplicate(true)
 		if expected["payload"]["creation"] != null:
 			expected["payload"]["creation"]["catalogVersion"] = OLD
-		t.is_true(ExactCompare.equals(got, expected), "%s: idêntico à 2.2.0, com a origem 1.0.0 na prova" % case[0])
+		t.is_true(ExactCompare.equals(got, expected), "%s: idêntico à 2.3.0, com a origem 1.0.0 na prova" % case[0])
 		t.is_true(ExactCompare.equals(M.restore(old, reg).value.capture_snapshot().value, got), "%s: repetível" % case[0])
 		var lab = Lab.open(reg)
 		lab.plant(1, "a", 1, old)

@@ -121,16 +121,54 @@ const V4_OVERDUE := "RjFLUwEAcAABAQAAAAAAAAEAAAAAAAAAAQAAAAAAAADdLwAAAAAAAJwGAAA
 		+ "cM2ptVkv1SNGgtHxuFlVieyRm/QC2ehFs4k3xkyvOLbdxwsAw51ia/J5CNoyej+s2OPX3/7xWdYjxiyZjnYldRnqHPS/mus/VVjMYE5kE0YNwajGZxVBznjP" \
 		+ "waZKQefIKBaRf33RrplP5qSyi5WutjJ2CgcEGPuLVHYiXkyjhwSL3mPSxxOx+FbOem48yV2jGaP38fO2hXiukEz3fXPxJvA3r7W2m5d3m+nd/MrFH+9jkfUP" \
 		+ "YNIftQ=="
+const V5_DRAFT := "RjFLUwEAcAABAQAAAAAAAAEAAAAAAAAAAQAAAAAAAABdBAAAAAAAACkCAAAAAAAASGteuYmq98iu87oeqqiqcJXF4YYEECCo3N588Rqj/g77oP" \
+		+ "VFR/SiPsjOSi+Dto7tIT1wWF8dmrnKkafxuk+XrHicjVRNb9QwEF2aZgOlbCkHzkicOFDtbkGg3NpVK3FAHCrBsZrGk8SSP1LbWTX/nhk7G7pU" \
+		+ "SESaKDMe+828N05xMJvNXpH5qkUNP9F5aU2Wz9JTkHUwKAui4BibDxCwWNDXc7IKHKL7JvLF5JS1fAi9wxQJoGwznpvz/vXZ+mzJH10LHvMIjq" \
+		+ "Hvbjs0QppmHgPgqYxnYxmcra0J7RTJyAQMk3+UsLCxbpiKSW5Zny+XS05w2PVUPDcoxn1vyAw+hCsTZBhu8L5HU+EesHBQh4J7PeRk0BiPv7rv" \
+		+ "ZYfvrlOvLxjQ9iZE+KM/XlnZY+7VSQ1u2FhlXc6svl9drC/PN4vYbGWN2F+9jg+D+kHfWTX2lJxSSCA6BC8rucWIeTI5vNxYA4rLkGaLPlhW6P" \
+		+ "Ujt9yi0tbBaaSF6HZVu0ETWEo/5/bzt/SqoZKKiCl3ObeAzjIPAUHH8ailAaIsKjCmS/Tz3fSQpiguQpoVh5H9uKCt6BX6IpsGSSGzUPBEjrRw" \
+		+ "8m4kd5IcRuUDxDx2Wtu7bPZIsDRX01RYrdFVEtR/n8wf3ICta0qJrSR9SVCoQoqcjJNz6ehyVOADNXk8xn7EjRSIDNA+q4d/oR/8jc6Vv2T0Oy" \
+		+ "WbyFcC5MMt6St6vJHMOLNmbJAVEhLvomtq9ov7LhXLbTjjNLVQS6dRPJl0ZtCZJsrx9H+wy2IaQNGtkqHVccw7/enr+svq43Y1/RuyXx8+xw2/" \
+		+ "AbrZ/vE="
+
+const V5_TEAM := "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"
+
 const ALL := {"V1_DRAFT": V1_DRAFT, "V2_DRAFT": V2_DRAFT, "V2_TEAM": V2_TEAM, "V2_TEAM_FULL": V2_TEAM_FULL}
 
 ## Gravados pelo código da DEV-014 (`main` 6f9b0a2): schema 3, catálogo 2.0.0,
 ## `economy` na versão 1. Pelo da DEV-015 (bb76855): schema 4, catálogo 2.1.0.
-## Fora de ALL, que é a 0.1.x.
+## Pelo da DEV-017 (316f28b): schema 5, catálogo 2.2.0. Fora de ALL, que é a 0.1.x.
 ##   V3_DRAFT, V4_DRAFT  rascunho completo
 ##   V3_TEAM             equipe criada, depois de um turno de 72 h (4/1 às 0h)
 ##   V4_TEAM             o mesmo, com um patrocínio assinado
 ##   V4_OVERDUE          em 9/1, com `staff` (economy_lab.gd): folha vencida em 3/1 e outra em 1/6
-const LATER := {"V3_DRAFT": V3_DRAFT, "V3_TEAM": V3_TEAM, "V4_DRAFT": V4_DRAFT, "V4_TEAM": V4_TEAM, "V4_OVERDUE": V4_OVERDUE}
+##   V5_DRAFT            rascunho completo
+##   V5_TEAM             em 31/1 às 20h, com um centro de pesquisa e um empréstimo
+const LATER := {"V3_DRAFT": V3_DRAFT, "V3_TEAM": V3_TEAM, "V4_DRAFT": V4_DRAFT, "V4_TEAM": V4_TEAM, "V4_OVERDUE": V4_OVERDUE,
+		"V5_DRAFT": V5_DRAFT, "V5_TEAM": V5_TEAM}
 
 
 static func bytes(name: String) -> PackedByteArray:

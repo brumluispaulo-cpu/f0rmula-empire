@@ -12,14 +12,14 @@ extends RefCounted
 ##   preços nem demais valores: isso é verificado pelos testes golden.
 ##
 ## Política de versão: só versões registradas em RULES são publicadas. Uma
-## versão desconhecida (ex.: "2.2.1") é rejeitada com NOT_IMPLEMENTED, de modo
+## versão desconhecida (ex.: "2.3.1") é rejeitada com NOT_IMPLEMENTED, de modo
 ## que trocar o texto de catalogVersion no manifest não contorna as
 ## invariantes. Uma nova versão de conteúdo aprovada entra acrescentando suas
 ## invariantes aqui, na mesma revisão que altera os dados.
 ## A 1.0.0 (DEV-004) saiu da lista com a 2.0.0 (DEV-012): o aplicativo lê um
 ## conjunto só, e os saves antigos entram pela reassociação (CatalogRebind). A
-## 2.0.0 saiu do mesmo modo com a 2.1.0 (DEV-015 e CONT-001), e esta com a 2.2.0
-## (DEV-017).
+## 2.0.0 saiu do mesmo modo com a 2.1.0 (DEV-015 e CONT-001), esta com a 2.2.0
+## (DEV-017) e esta com a 2.3.0 (DEV-018).
 ##
 ## Listas de versão, separadas de propósito (DEV-012 §7.2):
 ## - `compatibleFrom`: versões do ESTADO CORRENTE que são reassociadas a esta;
@@ -35,9 +35,9 @@ const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
 const S := CatalogSchema
 
 const RULES: Dictionary = {
-	"2.2.0": {
-		"compatibleFrom": ["1.0.0", "2.0.0", "2.1.0"],
-		"recognizedOrigins": ["1.0.0", "2.0.0", "2.1.0", "2.2.0"],
+	"2.3.0": {
+		"compatibleFrom": ["1.0.0", "2.0.0", "2.1.0", "2.2.0"],
+		"recognizedOrigins": ["1.0.0", "2.0.0", "2.1.0", "2.2.0", "2.3.0"],
 		"counts": {
 			"catalog:categories": 3,
 			"catalog:countries": 32,

@@ -4,6 +4,7 @@ extends RefCounted
 ## recusa e preserva; save adulterado é recusado (A13).
 
 const Result := preload("res://core/contracts/result.gd")
+const FacilitiesSection := preload("res://core/domain/facilities/facilities_section.gd")
 const Obligations := preload("res://core/domain/economy/obligations.gd")
 const TeamCommercial := preload("res://core/domain/commercial/team_commercial.gd")
 const CalendarModule := preload("res://modules/calendar/calendar_module.gd")
@@ -46,6 +47,7 @@ func test_save_of_the_previous_version(t) -> void:
 	var expected := old.duplicate(true)
 	expected["payload"]["modules"]["economy"] = {"sectionVersion": 2, "data": Obligations.empty_section()}
 	expected["payload"]["modules"]["commercial"] = {"sectionVersion": 1, "data": TeamCommercial.initial_section(F.state(before))}
+	expected["payload"]["modules"]["facilities"] = {"sectionVersion": 1, "data": FacilitiesSection.for_existing(F.state(before)["facilities"], F.state(before))}
 	t.eq(converted, expected, "o resto do save é idêntico")
 	var older_app := Lab.open(previous)
 	var got: Dictionary = older_app.probe(old, converted)
