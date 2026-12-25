@@ -285,6 +285,7 @@ Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Res
 | `set_category` | `categoryId` | `categoryId` (sem responsável em produção) |
 | `set_reputation` | `reputation` (0 a 1.000 décimos) | `reputation` |
 | `post_ledger` | `kind`, `referenceId`, `amountCents` | `finance` |
+| `end_career` | `at`: instante de hoje | `careerEnd`; uma vez só (§16.4) |
 | `add_facility` | `id`, `facilityId`, `costCents` | `facilities` |
 | `remove_facility` | `id` (só opcionais) | `facilities` |
 | `set_facility_level` | `id`, `level`, `costCents` | `facilities` |
@@ -372,7 +373,7 @@ Processa **um** par (instante, fase) por transação. Assim, a cascata de uma fa
 
 Sucesso: `{from, to, stoppedBy, steps}`.
 
-- `stoppedBy`: `limit`, `mandatory` ou `season_end`. `season_end` prevalece em 31/12 23h, mesmo com obrigatório; o obrigatório continua visível em `steps`.
+- `stoppedBy`: `limit`, `mandatory`, `season_end` ou `career_ended` (§16.4). `season_end` prevalece em 31/12 23h, mesmo com obrigatório; o obrigatório continua visível em `steps`.
 - `steps`: os `calendar.stepped` com fase, na ordem.
 
 Falha antes do primeiro passo (horas inválidas, carreira sem equipe, sessão bloqueada, chamada reentrante): o erro original. Falha num passo: os anteriores continuam valendo, e o contexto traz `turn`, com `stoppedBy: "error"`. Se um assinante recusou o vencimento, a falha vira INTERNAL_ERROR `due_processing_refused`, com `{code, context}` em `cause`: uma regra de negócio que recusa um vencimento prenderia a carreira naquele instante.
@@ -431,13 +432,13 @@ Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega q
 | `economy:balance` | caixa, caixa livre, somas pendente e vencida |
 | `economy:cap` | teto, gasto, reservado e margem livre da temporada atual |
 | `economy:obligations` | lista em ordem de pagamento |
-| `economy:projection {until}` | saldo dia a dia, sem receitas futuras; até 31/12 da temporada seguinte |
+| `economy:projection {until}` | §16.2 |
 | `economy:can_charge {kind, amountCents, totalUntilSeasonEndCents?}` | `{allowed, reason, freeCashCents, freeMarginCents}` |
 | `economy:next_due` | §13.2 |
 
 ### 14.4 Recorte do catálogo
 
-A composição abre o catálogo antes de montar o registro e entrega ao descritor um recorte somente leitura (`CostCap.slice_from`): teto por categoria e classes dentro do teto. Um módulo nunca abre o catálogo.
+A composição abre o catálogo antes de montar o registro e entrega ao descritor um recorte somente leitura: teto por categoria e classes dentro do teto (`CostCap.slice_from`) e, em `credit`, juros, prazos, limite, mínimo, máximo de ativos e marcos do atraso (`CreditRules.slice_from`). Um módulo nunca abre o catálogo.
 
 ## 15. Comercial (DEV-015)
 
@@ -466,7 +467,7 @@ O aceite retira todas as ofertas do espaço e as da mesma marca. Se o `economy` 
 | `commercial.installments_paid` | `{at, items: [{contractId, installment, amountCents}]}`; um por instante |
 | `commercial.reputation_changed` | `{eventId, fromTenths, toTenths}` |
 
-**Origens de reputação.** `CommercialModule.REPUTATION_SOURCES` liga o tipo de um evento de outro módulo a um registro de `catalog:reputation`. Está vazio em produção. A entrega que publicar o evento acrescenta a linha; evento dormente no catálogo é recusado (`reputation_event_dormant`) e desfaz a transação.
+**Origens de reputação.** `CommercialModule.REPUTATION_SOURCES` liga o tipo de um evento de outro módulo a um registro de `catalog:reputation`. Em produção liga só `economy.insolvency_declared` a `insolvency_not_settled` (−10). A entrega que publicar outro evento acrescenta a linha; evento dormente no catálogo é recusado (`reputation_event_dormant`) e desfaz a transação.
 
 ### 15.3 Contas
 
@@ -493,3 +494,58 @@ O aceite retira todas as ofertas do espaço e as da mesma marca. Se o `economy` 
 `CommercialSlice.build` entrega ao descritor os espaços, as referências por categoria, as regras de reputação e os IDs dos patrocinadores ativos (`null` sem `catalog:sponsors`: nenhuma oferta e `catalogMissing: true`). Recusa `multiplier_not_exact` se o multiplicador por ponto não for múltiplo de 10.
 
 Ordem dos módulos em produção: `commercial` → `economy` → `calendar`. O `economy` declara `dependsOn: ["commercial"]`; o `commercial` não depende de ninguém.
+
+## 16. Fluxo de caixa, empréstimos e insolvência (DEV-016, DEV-017)
+
+Especificação: [DEV-016-017](entregas/DEV-016-017.md). Código: `core/domain/economy/` (`recurring`, `cashflow`, `loan_schedule`, `loans`, `team_credit`, `delinquency`, `credit_rules`, `economy_effect`), aplicado pelo módulo `economy`. Seção e save: [ESTADO-DA-CARREIRA.md §12](ESTADO-DA-CARREIRA.md).
+
+### 16.1 Vencimentos recorrentes
+
+`Recurring.monthly_schedule({amountCents, startAt, kind}) -> {immediateCents, installments}`. Quem é dono da folha ou da manutenção publica `immediateCents` como cobrança e `installments` como compromisso (§14.1).
+
+- **Folha** (tipos da fase `payroll`): no ato, `valor × (dias do mês − dia + 1) ÷ dias do mês`, no centavo mais próximo; depois, o valor cheio no dia 1, às 0h, até 31/12.
+- **Manutenção:** nada no ato; o valor cheio a partir do dia 1 seguinte.
+- Outro tipo: INVALID_ARGUMENT `kind_not_recurring`.
+
+### 16.2 Relatório e projeção
+
+- `economy:monthly_report {season, month}`, do mês da criação ao atual: caixa inicial e final, receitas e despesas por tipo, despesas por classe do teto, financiamento e teto com o gasto acumulado. **Receitas − despesas + financiamento = variação do caixa.** Os juros das parcelas pagas são a despesa `loan_interest`; principal recebido, principal pago e quitação ficam no financiamento. Pendente, vencida, dívida, reserva, margem e estágio só existem no mês atual; nos outros, `null`.
+- `economy:projection {until}`: `{guaranteedOnly: true, days: [{date, balanceCents}]}`, de hoje até no máximo 31/12 desta temporada (`until_out_of_range`). Conta só `commercial:scheduled_income` e as obrigações registradas.
+
+### 16.3 Empréstimos
+
+| Comando ou consulta | Efeito ou saída |
+| --- | --- |
+| `economy:take_loan {amountCents, termMonths}` | principal no caixa, que antes de tudo quita vencidas; parcelas até 31/12 viram obrigações |
+| `economy:repay_loan {loanId}` | paga o saldo, sem juros do mês nem futuros, e cancela as parcelas pendentes |
+| `economy:loan_quote {amountCents, termMonths}` | parcela, juros totais, cronograma, disponível, `allowed` e `reason` |
+| `economy:debt_limit` | `{baseCents, limitCents, debtCents, availableCents}` |
+| `economy:loans` | por empréstimo: saldo, parcela, pagas, juros pagos e futuros, próximas parcelas |
+
+- **Parcela fixa:** `floor(P × i ÷ (1 − (1 + i)^−n) + 0,5)` em `float64`, com potência por multiplicação repetida, nunca `pow`. Juros de cada mês em inteiros, sobre o saldo; a última parcela fecha o saldo. A primeira vence no dia 1 do mês seguinte.
+- **Limite:** dívida (soma dos saldos) mais o principal novo até 30% de `commercial:guaranteed_revenue`; igual é aceito. Caixa livre negativo não impede: as parcelas são obrigatórias.
+- **Máximo:** 20 empréstimos ativos (`maxActiveLoans` no catálogo). Quitado ou pago até o fim, o empréstimo libera a vaga. O motivo vem antes do limite de dívida.
+- **Tipos `loan_*`:** só o `economy` lança; pedido de outro módulo é recusado (`internal_kind`).
+
+| Recusa | Código e motivo |
+| --- | --- |
+| Prazo fora do catálogo; valor abaixo do mínimo | INVALID_ARGUMENT `term_not_available`; `below_minimum_principal` |
+| Já há 20 ativos; acima do limite | INVALID_STATE `loan_limit_reached`; `debt_limit_exceeded` |
+| Quitação: inexistente; já quitado; parcela vencida; sem caixa | NOT_FOUND `unknown_loan`; INVALID_STATE `loan_already_repaid`, `overdue_installments`, `insufficient_free_cash` |
+
+Evento: `economy.loan_taken {loanId, principalCents, termMonths, installmentCents}`.
+
+### 16.4 Atraso, crise e fim de carreira
+
+A idade do atraso são os dias entre a data do vencimento mais antigo em aberto e hoje. `economy:delinquency` devolve estágio, dias, vencimento mais antigo, próximo marco, vencidas e `endedAt`.
+
+| Estágio | Dias | Efeito |
+| --- | --- | --- |
+| `alert` | até 89 | aviso |
+| `crisis` | 90 a 119 | `development`, `marketing` e `facility_purchase` voluntários recusados com `financial_crisis`; troca de compromisso sem acréscimo continua permitida |
+| `insolvent` | 120 ou mais | mesmos bloqueios; na Bronze, fim de carreira |
+
+- Às 0h dos dias 90 e 120, na fase `notice`, o marco (`milestone`) para o turno. No mesmo instante do aviso de vencida, os dois saem no mesmo passo.
+- No dia 120, a insolvência só é declarada depois das fases do instante e da tentativa de quitação: `economy.insolvency_declared {at, oldestDueAt}`, `end_career` e reputação −10, na mesma transação.
+- `TurnService` devolve **sucesso** com `stoppedBy: "career_ended"`, sem o passo que concluiria o instante. O comando de módulo seguinte é recusado num único ponto, `ModuleTransaction`.
+- Silver e Gold ficam insolventes sem fim de carreira até a PEND-016-01.

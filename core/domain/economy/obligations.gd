@@ -2,7 +2,8 @@ extends RefCounted
 ## Obrigações em aberto de uma equipe (DEV-014 §4.1, §4.3 e §4.5): forma, ordem,
 ## somas e o que vence. Puro; não altera o que recebe.
 ##
-## Seção: {obligations: [...], overdueSince: instante|null, noticeAt: instante|null}.
+## Seção: {obligations: [...], overdueSince: instante|null, noticeAt: instante|null,
+## loans: [...] (loans.gd), nextMilestoneAt: instante|null (delinquency.gd)}.
 ## A lista não tem ordem própria: quem precisa dela ordena por `sorted`.
 
 const Result := preload("res://core/contracts/result.gd")
@@ -12,6 +13,7 @@ const SimDate := preload("res://core/domain/time/sim_date.gd")
 const SimInstant := preload("res://core/domain/time/sim_instant.gd")
 const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
 const LedgerKinds := preload("res://core/domain/economy/ledger_kinds.gd")
+const Delinquency := preload("res://core/domain/economy/delinquency.gd")
 
 const NAMESPACE := "obligation"
 const PENDING := "pending"
@@ -19,14 +21,14 @@ const OVERDUE := "overdue"
 const NOTICE_PHASE := "notice"
 const NOTICE_KEY := "notice"
 const _SAFE_ID_LENGTH := len(NAMESPACE) + 1 + 18  # 18 dígitos sempre cabem em int64
-const SECTION_KEYS: Array[String] = ["obligations", "overdueSince", "noticeAt"]
+const SECTION_KEYS: Array[String] = ["obligations", "overdueSince", "noticeAt", "loans", "nextMilestoneAt"]
 const KEYS := {"id": TYPE_STRING, "key": TYPE_STRING, "installment": TYPE_INT, "requester": TYPE_STRING,
 		"kind": TYPE_STRING, "voluntary": TYPE_BOOL, "amountCents": TYPE_INT, "dueAt": TYPE_DICTIONARY,
 		"phase": TYPE_STRING, "stopsTurn": TYPE_BOOL, "status": TYPE_STRING}
 
 
 static func empty_section() -> Dictionary:
-	return {"obligations": [], "overdueSince": null, "noticeAt": null}
+	return {"obligations": [], "overdueSince": null, "noticeAt": null, "loans": [], "nextMilestoneAt": null}
 
 
 # --- Somas ----------------------------------------------------------------
@@ -53,6 +55,42 @@ static func due_until_season_end(obligations: Array, season: int) -> Array:
 
 static func with_status(obligations: Array, status: String) -> Array:
 	return obligations.filter(func(o: Dictionary) -> bool: return o["status"] == status)
+
+
+static func without(obligations: Array, removed: Array) -> Array:
+	var gone := {}
+	for o: Dictionary in removed:
+		gone[o["id"]] = true
+	return obligations.filter(func(o: Dictionary) -> bool: return not gone.has(o["id"]))
+
+
+static func of_commitment(obligations: Array, requester: String, key: String) -> Array:
+	return obligations.filter(func(o: Dictionary) -> bool: return o["requester"] == requester and o["key"] == key)
+
+
+static func ids(obligations: Array) -> Array:
+	return obligations.map(func(o: Dictionary) -> String: return o["id"])
+
+
+# --- Registro ---------------------------------------------------------------
+
+static func namespaces(count: int) -> Array:
+	var out := []
+	out.resize(count)
+	out.fill(NAMESPACE)
+	return out
+
+
+## Uma obrigação pendente por parcela do pedido, já conferido, numeradas de `first`.
+static func from_request(request: Dictionary, requester: String, new_ids: Array, first: int) -> Array:
+	var out: Array = []
+	for i in new_ids.size():
+		var installment: Dictionary = request["installments"][i]
+		out.append({"id": new_ids[i], "key": request["key"], "installment": first + i, "requester": requester,
+				"kind": request["kind"], "voluntary": request["voluntary"], "amountCents": installment["amountCents"],
+				"dueAt": installment["dueAt"].duplicate(), "phase": installment["phase"],
+				"stopsTurn": installment["stopsTurn"], "status": PENDING})
+	return out
 
 
 # --- Ordem e vencimento -----------------------------------------------------
@@ -89,18 +127,35 @@ static func pending_at(obligations: Array, instant: Dictionary) -> Array:
 
 
 ## Resposta de `next_due` (DEV-013 §4.3): null ou a menor posição entre as
-## pendentes e o aviso. Vencida nunca aparece: a posição dela já passou (B2).
+## pendentes, o aviso de vencida e o marco do atraso; os dois últimos podem cair
+## juntos (DEV-017 §4.6). Vencida nunca aparece: a posição dela já passou (B2).
 static func next_due(section: Dictionary) -> Variant:
 	var first := _first_pending(section["obligations"])
-	var notice: Variant = section["noticeAt"]
-	if notice != null and (first.is_empty() or SimInstant.compare_positions(SimInstant.position(notice, NOTICE_PHASE), first) < 0):
-		return {"at": notice.duplicate(), "phase": NOTICE_PHASE, "items": [{"key": NOTICE_KEY, "mandatory": true}]}
+	var notices := _first_notices(section)
+	if not notices.is_empty() and (first.is_empty()
+			or SimInstant.compare_positions(SimInstant.position(notices["at"], NOTICE_PHASE), first) < 0):
+		return {"at": notices["at"].duplicate(), "phase": NOTICE_PHASE, "items": notices["keys"].map(
+				func(key: String) -> Dictionary: return {"key": key, "mandatory": true})}
 	if first.is_empty():
 		return null
 	var items: Array = due_at(section["obligations"], first["instant"], first["phase"]).map(
 			func(o: Dictionary) -> Dictionary: return {"key": o["id"], "mandatory": o["stopsTurn"]})
 	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["key"] < b["key"])
 	return {"at": first["instant"], "phase": first["phase"], "items": items}
+
+
+## {at, keys em ordem} do marco e do aviso que vêm primeiro; {} sem nenhum.
+static func _first_notices(section: Dictionary) -> Dictionary:
+	var out := {}
+	for pair: Array in [[Delinquency.MILESTONE_KEY, section["nextMilestoneAt"]], [NOTICE_KEY, section["noticeAt"]]]:
+		if pair[1] == null:
+			continue
+		var order := -1 if out.is_empty() else SimInstant.compare(pair[1], out["at"])
+		if order < 0:
+			out = {"at": pair[1], "keys": [pair[0]]}
+		elif order == 0:
+			out["keys"].append(pair[0])
+	return out
 
 
 ## Menor posição pendente; {} se não há. Só monta posições no mesmo instante.
@@ -122,7 +177,7 @@ static func _position(obligation: Dictionary) -> Dictionary:
 
 # --- Validação do que foi guardado --------------------------------------------
 
-## A seção inteira. `today` é a data da carreira e `next_entity` o contador de
+## Obrigações e avisos; empréstimos e marco têm conferência própria. `today` é a data da carreira e `next_entity` o contador de
 ## IDs: o save não informa a hora aqui (W2).
 static func check_section(data: Dictionary, today: Dictionary, next_entity: int) -> Result:
 	if data.size() != SECTION_KEYS.size() or not data.has_all(SECTION_KEYS) or typeof(data["obligations"]) != TYPE_ARRAY:
@@ -158,7 +213,7 @@ static func _problem(o: Variant, today: Dictionary, next_entity: int, memo: Dict
 	var kind := LedgerKinds.resolve(o["kind"], LedgerKinds.EXPENSE)
 	if not kind.is_ok:
 		return "obligation_kind_invalid"
-	if o["phase"] != kind.value["phase"]:
+	if o["phase"] != kind.value["phase"] or o["phase"].is_empty():
 		return "obligation_phase_invalid"
 	if not o["voluntary"] and not kind.value["canBeMandatory"]:
 		return "obligation_cannot_be_mandatory"

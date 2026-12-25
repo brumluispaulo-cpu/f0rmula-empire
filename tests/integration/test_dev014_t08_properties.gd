@@ -135,7 +135,7 @@ func _request(team: Dictionary, now: Dictionary, action: Array) -> RefCounted:
 		"charge_requested":
 			return TeamEconomy.charge(team, E.slice(), now, action[1])
 		"income_requested":
-			return TeamEconomy.receive(team, now, action[1])
+			return TeamEconomy.receive(team, E.slice(), now, action[1])
 		"obligation_cancelled":
 			return TeamEconomy.cancel(team, "staff", action[1])
 	return TeamEconomy.commit(team, E.slice(), now, "staff", action[1], action[0] == "obligation_replaced")
@@ -149,7 +149,7 @@ func _apply(team: Dictionary, done: RefCounted) -> bool:
 		team["ledger"].append(p.merged({"season": 1}))
 		team["cashCents"] += p["amountCents"]
 	team["section"] = done.value["section"]
-	team["nextEntityId"] += done.value["newIds"]
+	team["nextEntityId"] += done.value["newIds"].size()
 	return true
 
 
@@ -158,4 +158,4 @@ func _run_until(team: Dictionary, limit: Dictionary) -> void:
 		var due: Variant = Obligations.next_due(team["section"])
 		if due == null or SimInstant.is_before(limit, due["at"]):
 			return
-		_apply(team, TeamEconomy.process_due(team, {"instant": due["at"], "phase": due["phase"]}))
+		_apply(team, TeamEconomy.process_due(team, E.slice(), {"instant": due["at"], "phase": due["phase"]}))

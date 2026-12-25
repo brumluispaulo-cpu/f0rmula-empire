@@ -1,6 +1,6 @@
 # Salvamentos locais (DEV-008)
 
-Revisão 1.1 | 24/12/2026 (1.1: snapshot lógico v4, DEV-015) | Contrato do formato físico, do protocolo transacional e da política de salvamento.
+Revisão 1.2 | 25/12/2026 (1.2: snapshot lógico v5, DEV-017; 1.1: snapshot lógico v4, DEV-015) | Contrato do formato físico, do protocolo transacional e da política de salvamento.
 
 ## 1. Componentes
 
@@ -37,7 +37,7 @@ offset  campo                     tipo
 112     payload: PlainCodec(snapshot lógico), comprimido com DEFLATE
 ```
 
-- **Versões independentes:** a versão física é independente da `schemaVersion` lógica (v4, aceitando v1 a v3), do `catalogVersion` e da versão do RNG, que viajam dentro do snapshot.
+- **Versões independentes:** a versão física é independente da `schemaVersion` lógica (v5, aceitando v1 a v4), do `catalogVersion` e da versão do RNG, que viajam dentro do snapshot.
 - **Hashes:** o hash do cabeçalho permite confiar em geração e ordem mesmo com o payload danificado. O hash do payload é conferido **antes** de descomprimir, e a descompressão usa o tamanho declarado como limite de saída real.
 - **Descompressão (auditoria C04):** usa `decompress(tamanho declarado)`. Saída maior que a declarada é recusada pelo motor; saída menor dá `size_mismatch`. `decompress_dynamic` **não** é usado: no 4.7.2 ele entra em laço infinito quando há bytes após o fim do fluxo DEFLATE (reproduzido). **Limitação:** bytes inertes depois do fim do fluxo DEFLATE, com os hashes recalculados, são ignorados pelo motor e o arquivo é aceito se o snapshot for válido. Isso exige adulteração deliberada com hash refeito (mesma classe de R-DEV006-02) e não muda o snapshot carregado.
 - **O que o SHA-256 cobre:** detecta corrupção acidental. Não é assinatura contra adulteração deliberada e coerente (R-DEV006-02 continua como limitação declarada).
@@ -199,18 +199,18 @@ Com o marcador presente, o slot está excluído: não ressuscita, não carrega e
 
 **Sem armazenamento acessível:** Carregar partida e Salvar ficam indisponíveis com motivo, e vale o comportamento do DEV-007 (carreira só em memória).
 
-## 6. Snapshot lógico v4 (DEV-011, DEV-015)
+## 6. Snapshot lógico v5 (DEV-011, DEV-015, DEV-017)
 
 O formato físico (§2) não mudou. O envelope lógico passa a ser:
 
 ```
-{schemaVersion: 4, payload: {state, creation, modules, confirmedSequence, rng}}
+{schemaVersion: 5, payload: {state, creation, modules, confirmedSequence, rng}}
 ```
 
 - `creation`: cópia integral do estado no momento da criação da equipe, ou `null` no rascunho. É a prova da abertura: a reconstrução estrita do DEV-006 vale sobre ela, e o estado corrente é validado contra ela.
 - `modules`: `{<moduleId>: {sectionVersion, data}}`, gravado em ordem crescente de id. Em produção: `calendar` (DEV-013), `commercial` (DEV-015) e `economy` (DEV-014), descritas em [ESTADO-DA-CARREIRA.md §11 a §13](ESTADO-DA-CARREIRA.md).
 
-**Migração:** v1 → v2 → v3 → v4 por passos puros em `core/domain/career/snapshot_migrations.gd`. O arquivo antigo não é alterado. A v4 só muda a escala da reputação, de pontos para décimos, no estado e na prova.
+**Migração:** v1 → v2 → v3 → v4 → v5 por passos puros em `core/domain/career/snapshot_migrations.gd`. O arquivo antigo não é alterado. A v4 só muda a escala da reputação, de pontos para décimos, no estado e na prova. A v5 só acrescenta `endedAt: null` aos dois. Seções têm versão própria: a do `economy` passou à 2 na DEV-017.
 
 **Ordem de restauração** (`career_snapshot.gd`): 1 dados simples; 2 `schemaVersion`; 3 raiz e payload; 4 RNG; 5 migração estrutural; 6 cabeçalho das seções; 7 versão do catálogo, origem da prova e reassociação; 8 prova; 9 estado corrente; 10 seções. O que é futuro ou desconhecido sai como `NOT_IMPLEMENTED` antes de qualquer exigência que o faria parecer corrompido.
 

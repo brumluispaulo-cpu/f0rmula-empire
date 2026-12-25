@@ -7,10 +7,15 @@ const PlainData := preload("res://core/domain/values/plain_data.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 const InvestorAccess := preload("res://core/domain/career/investor_access.gd")
 const SimDate := preload("res://core/domain/time/sim_date.gd")
+const SimInstant := preload("res://core/domain/time/sim_instant.gd")
 const Shape := preload("res://core/domain/career/career_state_shape.gd")
 const Opening := preload("res://core/domain/career/career_opening.gd")
 const Ledger := preload("res://core/domain/career/career_ledger.gd")
 const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
+
+
+## Campo citado no erro quando o grupo tem outro nome.
+const _FIELD_OF := {Shape.DATE: "day", Shape.CAREER_END: "endedAt"}
 
 
 ## Estado corrente contra a prova já validada. `evolvable` lista os grupos de
@@ -73,7 +78,7 @@ static func _check_identity_kept(s: Dictionary, creation: Dictionary) -> Result:
 static func _check_evidence(s: Dictionary, creation: Dictionary, evolvable: Array) -> Result:
 	for group in changed_groups(s, creation):
 		if not evolvable.has(group):
-			return Shape.bad("change_without_owner", "state." + ("day" if group == Shape.DATE else group))
+			return Shape.bad("change_without_owner", "state." + _FIELD_OF.get(group, group))
 	return Result.success(null)
 
 
@@ -85,6 +90,8 @@ static func changed_groups(s: Dictionary, creation: Dictionary) -> Array[String]
 	for k in [Shape.CATEGORY, Shape.REPUTATION, Shape.FINANCE, Shape.FACILITIES, Shape.ENTITY_SEQUENCE]:
 		if not ExactCompare.equals(s[k], creation[k]):
 			out.append(k)
+	if not ExactCompare.equals(s["endedAt"], creation["endedAt"]):
+		out.append(Shape.CAREER_END)
 	return out
 
 
@@ -100,6 +107,10 @@ static func _check_current_scalars(s: Dictionary, creation: Dictionary, index: D
 		return Shape.bad("reputation_out_of_range", "state.reputation")
 	if s["nextEntitySequence"] < creation["nextEntitySequence"]:
 		return Shape.bad("entity_sequence_regressed", "state.nextEntitySequence")
+	# O tempo para no fim da carreira: a data dele é sempre a atual.
+	var ended: Variant = s["endedAt"]
+	if ended != null and (not SimInstant.validate(ended).is_ok or not SimDate.equals(ended, now.value)):
+		return Shape.bad("ended_at_invalid", "state.endedAt")
 	return Result.success(null)
 
 

@@ -70,7 +70,7 @@ func test_subscriptions(t) -> void:
 func test_base_owners(t) -> void:
 	t.eq(Registry.empty().base_owner(CareerState.CATEGORY), "", "na produção a categoria não tem responsável (R2)")
 	t.eq(CareerState.BASE_OWNERS, {"date": "calendar", "categoryId": "", "reputation": "commercial", "finance": "economy",
-			"facilities": "facilities"}, "associação de produção")
+			"facilities": "facilities", "careerEnd": "economy"}, "associação de produção")
 	t.eq(M.registry([], M.owners()).base_owner(CareerState.CATEGORY), M.SEASON, "associação injetada")
 	t.eq(Registry.build([], {"saldo": "economy"}).context.get("reason"), "unknown_base_group", "grupo desconhecido")
 	t.eq(Registry.build([], {"date": "Calendar"}).context.get("reason"), "invalid_module_id", "responsável malformado")

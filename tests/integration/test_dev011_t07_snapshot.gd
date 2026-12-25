@@ -32,16 +32,16 @@ func test_chain_from_every_version(t) -> void:
 	var draft := F.session()
 	F.set_draft(draft, {"name": "Legado", "countryId": "country:br"})
 	for s in [draft, F.created_session()]:
-		var v4: Dictionary = s.capture_snapshot().value
-		var versions := [Legacy.as_v3(v4), Legacy.as_v2(v4)]
+		var v5: Dictionary = s.capture_snapshot().value
+		var versions := [Legacy.as_v4(v5), Legacy.as_v3(v5), Legacy.as_v2(v5)]
 		if s == draft:
-			versions.append(Legacy.as_v1(v4))
+			versions.append(Legacy.as_v1(v5))
 		for old: Dictionary in versions:
 			var before := old.duplicate(true)
 			var r := M.restore(old)
-			var label := "v%d %s" % [old["schemaVersion"], v4["payload"]["state"]["phase"]]
+			var label := "v%d %s" % [old["schemaVersion"], v5["payload"]["state"]["phase"]]
 			t.ok(r, label)
-			t.is_true(ExactCompare.equals(r.value.capture_snapshot().value, v4), "%s: base, sequência e RNG idênticos em v4" % label)
+			t.is_true(ExactCompare.equals(r.value.capture_snapshot().value, v5), "%s: base, sequência e RNG idênticos em v5" % label)
 			t.is_true(ExactCompare.equals(old, before), "%s: entrada intacta" % label)
 	var created: Dictionary = F.created_session().capture_snapshot().value["payload"]
 	t.is_true(ExactCompare.equals(created["creation"], created["state"]), "prova = cópia integral da abertura")

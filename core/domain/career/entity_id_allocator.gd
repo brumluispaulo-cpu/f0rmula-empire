@@ -17,10 +17,10 @@ const Result := preload("res://core/contracts/result.gd")
 const Int64 := preload("res://core/domain/values/int64.gd")
 const StableId := preload("res://core/domain/values/stable_id.gd")
 
-const NAMESPACES: Array[String] = ["team", "facility_instance", "obligation", "sponsor_offer", "sponsor_contract"]
+const NAMESPACES: Array[String] = ["team", "facility_instance", "obligation", "sponsor_offer", "sponsor_contract", "loan"]
 ## Os que um lançamento do razão pode citar (DEV-014 §4.2, A8). Lista fechada:
 ## cada entrega que criar um namespace citável o acrescenta aqui.
-const LEDGER_NAMESPACES: Array[String] = ["facility_instance", "obligation", "sponsor_contract"]
+const LEDGER_NAMESPACES: Array[String] = ["facility_instance", "obligation", "sponsor_contract", "loan"]
 
 
 ## Resultado: {"id": String, "next": int}.

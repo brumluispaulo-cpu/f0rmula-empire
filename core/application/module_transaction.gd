@@ -75,6 +75,10 @@ func _run_transaction(handler: Callable, tx: Dictionary, command: Command) -> Re
 	var first: Result
 	if owner.is_empty():
 		first = _run_career(handler, tx, command)
+	elif tx["work"]["career"].get("endedAt") != null:
+		# Único ponto da recusa (DEV-017 §4.6). Assinante não passa por aqui: o que
+		# a transação do fim ainda provoca, como a queda da reputação, acontece.
+		return Result.failure(Result.INVALID_STATE, {"reason": "career_ended", "field": "state.endedAt"})
 	else:
 		first = _run_module(owner, handler, tx, command)
 	if not first.is_ok:

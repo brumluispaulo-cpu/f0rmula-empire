@@ -597,7 +597,7 @@ fresh_assets "$A/falta"; rm "$A/falta/data/catalogs/v2/credit.json"; catalogs "$
 check "arquivo ausente recusado" eq "$(cat "$TMP/o")" "catálogo credit.json: ausente no APK ou diferente do repositório"
 fresh_assets "$A/valor"; sed -i 's/"2500000000"/"2500000001"/' "$A/valor/data/catalogs/v2/categories.json"; catalogs "$A/valor"
 check "valor alterado recusado" eq "$(cat "$TMP/o")" "catálogo categories.json: ausente no APK ou diferente do repositório"
-fresh_assets "$A/versao"; sed -i 's/"2.1.0"/"2.1.1"/' "$A/versao/data/catalogs/v2/manifest.json"; catalogs "$A/versao"
+fresh_assets "$A/versao"; sed -i 's/"2.2.0"/"2.2.1"/' "$A/versao/data/catalogs/v2/manifest.json"; catalogs "$A/versao"
 check "versão alterada recusada" has "$TMP/o" "catálogo manifest.json"
 fresh_assets "$A/extra"; echo '{}' >"$A/extra/data/catalogs/v2/extra.json"; catalogs "$A/extra"
 check "arquivo extra recusado" eq "$(cat "$TMP/o")" "catálogos: arquivo não aprovado no APK: data/catalogs/v2/extra.json"
@@ -956,7 +956,7 @@ EOF2
 		begin "integração: APK real conforme"
 		ireal "$TMP/o" "$V" "$F1000_TEST_APK" --expect-sha256 "$(sha256sum "$F1000_TEST_APK" | cut -d' ' -f1)"
 		check "saída 0" eq "$RC" 0
-		check "269 registros" has "$TMP/o" "catalogVersion 2.1.0, 269 registros"
+		check "269 registros" has "$TMP/o" "catalogVersion 2.2.0, 269 registros"
 		check "páginas 16 KB" has "$TMP/o" "OK       páginas 16 KB"
 		check "alinhamento zip" has "$TMP/o" "OK       alinhamento zip"
 		check "sem permissões" has "$TMP/o" "OK       permissões: nenhuma uses-permission"

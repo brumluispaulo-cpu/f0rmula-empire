@@ -14,7 +14,9 @@ extends RefCounted
 ## {careerId: String, catalogVersion: String, phase: "setup_pending",
 ##  season: int, month: int, day: int, categoryId: String, reputation: int,
 ##  nextEntitySequence: int, draft: Dictionary, team: null, finance: null,
-##  facilities: []}
+##  facilities: [], endedAt: null}
+## `endedAt` (DEV-017 §4.6): instante em que a insolvência encerrou a carreira;
+## null enquanto ela segue. Encerrada, só consultas e save funcionam.
 ## draft = {name, countryId, primaryColor, secondaryColor, symbolId, liveryId,
 ##          investorId}, cada um null (escolha ainda não feita) ou valor válido.
 ##
@@ -43,7 +45,7 @@ const NAME_MAX_LENGTH := TeamNamePolicy.MAX_LENGTH
 const DAYS_IN_MONTH := SimDate.DAYS_IN_MONTH  # fonte única: SimDate (DEV-011)
 
 const STATE_KEYS: Array[String] = ["careerId", "catalogVersion", "phase", "season", "month", "day", "categoryId",
-		"reputation", "nextEntitySequence", "draft", "team", "finance", "facilities"]
+		"reputation", "nextEntitySequence", "draft", "team", "finance", "facilities", "endedAt"]
 const DRAFT_KEYS: Array[String] = ["name", "countryId", "primaryColor", "secondaryColor", "symbolId", "liveryId",
 		"investorId", "researchCenterIds"]
 const DRAFT_KEYS_V1: Array[String] = ["name", "countryId", "primaryColor", "secondaryColor", "symbolId", "liveryId",
@@ -67,8 +69,9 @@ const REPUTATION := "reputation"
 const FINANCE := "finance"
 const FACILITIES := "facilities"
 const ENTITY_SEQUENCE := "nextEntitySequence"
+const CAREER_END := "careerEnd"
 const BASE_OWNERS := {DATE: "calendar", CATEGORY: "", REPUTATION: "commercial", FINANCE: "economy",
-		FACILITIES: "facilities"}
+		FACILITIES: "facilities", CAREER_END: "economy"}
 
 
 static func empty_draft() -> Dictionary:
@@ -96,6 +99,7 @@ static func initial_state(career_id: String, index: Dictionary) -> Dictionary:
 		"team": null,
 		"finance": null,
 		"facilities": [],
+		"endedAt": null,
 	}
 
 

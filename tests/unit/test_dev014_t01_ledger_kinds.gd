@@ -23,6 +23,9 @@ const EXPECTED := {
 	"salary_other": [-1, "payroll", false, true],
 	"development": [-1, "monthly_decision", true, false],
 	"marketing": [-1, "monthly_decision", false, false],
+	"loan_disbursement": [1, "", false, false],  # DEV-017 §4.4; "" = só imediato
+	"loan_installment": [-1, "installment", false, true],
+	"loan_prepayment": [-1, "", false, false],
 }
 
 
@@ -32,7 +35,7 @@ func test_table(t) -> void:
 	for kind: String in EXPECTED:
 		var row: Dictionary = Kinds.KINDS[kind]
 		t.eq([row["sign"], row["phase"], CostCap.is_inside(slice, kind), row["canBeMandatory"]], EXPECTED[kind], kind)
-		t.is_true(SimInstant.PHASES.has(row["phase"]), "%s: fase existente" % kind)
+		t.is_true(SimInstant.PHASES.has(row["phase"]) or (row["phase"] == "" and Kinds.INTERNAL.has(kind)), "%s: fase existente" % kind)
 		t.ok(Kinds.resolve(kind, row["sign"]), "%s no sentido certo" % kind)
 		var opposite := Kinds.resolve(kind, -row["sign"])
 		t.eq([opposite.code, opposite.context.get("reason")], [Result.INVALID_ARGUMENT, "ledger_kind_wrong_direction"], "%s ao contrário" % kind)

@@ -61,12 +61,12 @@ static func validate_creation(creation: Variant, index: Dictionary) -> Result:
 
 
 ## Na abertura (rascunho e instante da confirmação), data, categoria e
-## reputação são os defaults do catálogo.
+## reputação são os defaults do catálogo, e a carreira não terminou.
 static func _check_defaults(s: Dictionary, defaults: Dictionary) -> Result:
 	for k in ["season", "month", "day", "categoryId", "reputation"]:
 		if s[k] != defaults[k]:
 			return Shape.bad("setup_defaults_mismatch", "state." + k)
-	return Result.success(null)
+	return Result.success(null) if s["endedAt"] == null else Shape.bad("opening_already_ended", "state.endedAt")
 
 
 ## Na fase de rascunho: sem alocações de ID, sem equipe, finanças nem
