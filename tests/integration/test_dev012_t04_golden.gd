@@ -113,9 +113,9 @@ func test_inflation_credit_and_cost_cap(t) -> void:
 	_same(t, _items(t, S.INFLATION)[0], _merge(ACTIVE, {"id": "inflation:standard", "annualRateBp": 300,
 			"appliesTo": ["new_offers", "prices", "reference_salaries", "cost_cap"], "existingContracts": "fixed_until_expiry"}))
 	_same(t, _items(t, S.CREDIT)[0], _merge(ACTIVE, {"id": "credit:standard", "monthlyInterestBp": 100, "termsMonths": [12, 24, 36],
-			"installmentFormulaId": "fixed_installment_v1", "debtLimitBp": 3000, "debtLimitBase": "guaranteed_contract_revenue_season",
+			"installmentFormulaId": "fixed_installment_v1", "minimumPrincipalCents": 1000000, "maxActiveLoans": 20, "debtLimitBp": 3000, "debtLimitBase": "guaranteed_contract_revenue_season",
 			"debtMeasure": "aggregate_outstanding_principal", "multipleLoans": true, "earlyRepaymentReducesFutureInterest": true,
-			"collateral": "none", "insolvencyRecoveryDays": 90}))
+			"collateral": "none", "crisisDays": 90, "insolvencyDays": 120, "insolvencyRecoveryDays": 90}))
 	_same(t, _items(t, S.COST_CAP_SCOPE, "cost_cap_policy")[0], {"id": "cost_cap_policy:standard", "unusedMarginCarriesOver": false,
 			"cashCarriesOver": true, "nextSeasonDevelopmentCountsInSpendingYear": true})
 	t.eq(_items(t, S.COST_CAP_SCOPE, "cost_cap_class").map(func(c: Dictionary) -> Array: return [c["namePtBr"], c["insideCap"]]), [

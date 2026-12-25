@@ -156,6 +156,9 @@ const APP := {
 	"home.ledger_salary_other": "Salários dos demais departamentos",
 	"home.ledger_development": "Desenvolvimento",
 	"home.ledger_marketing": "Marketing",
+	"home.ledger_loan_disbursement": "Empréstimo recebido",
+	"home.ledger_loan_installment": "Parcela de empréstimo",
+	"home.ledger_loan_prepayment": "Quitação antecipada de empréstimo",
 	"home.facilities": "Instalações (%d)",
 	"home.level": "nível %d de %d",
 	"home.championship": "Campeonato",
@@ -281,6 +284,20 @@ const APP := {
 	"io.session_blocked": "a carreira está numa etapa que não permite salvar.",
 	"io.sporting_session_active": "há uma sessão esportiva em andamento.",
 	"io.sporting_session_paused": "há uma sessão esportiva pausada.",
+
+	"finance.stage.alert": "Em atraso: há contas vencidas. Pague a mais antiga para não entrar em crise.",
+	"finance.stage.crisis": "Crise financeira: há contas vencidas há 90 dias ou mais. Desenvolvimento, marketing e obras voluntários estão bloqueados.",
+	"finance.stage.insolvent": "Insolvência: há contas vencidas há 120 dias ou mais.",
+	"finance.career_ended": "A equipe não pagou as dívidas a tempo e a carreira terminou. Você ainda pode consultar e salvar os dados.",
+	"reason.career_ended": "A carreira terminou. Só é possível consultar e salvar os dados.",
+	"reason.financial_crisis": "A equipe está em crise financeira. Pague as contas vencidas antes deste gasto.",
+	"reason.below_minimum_principal": "O valor é menor que o empréstimo mínimo.",
+	"reason.term_not_available": "Este prazo não está disponível.",
+	"reason.loan_limit_reached": "A equipe já tem o máximo de empréstimos ativos.",
+	"reason.debt_limit_exceeded": "O empréstimo passa do limite de dívida da equipe.",
+	"reason.insufficient_free_cash": "O caixa livre não cobre este valor.",
+	"reason.overdue_installments": "Pague as parcelas vencidas antes de quitar o empréstimo.",
+	"reason.loan_already_repaid": "Este empréstimo já foi quitado.",
 }
 
 const CREATION := {

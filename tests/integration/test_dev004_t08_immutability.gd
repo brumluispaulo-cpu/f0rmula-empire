@@ -67,4 +67,4 @@ func test_failure_never_publishes_partial_set(t) -> void:
 	t.eq(r.value, null, "nenhum leitor (nem parcial) devolvido em falha")
 	t.eq(bad.requested.size(), 31, "todos os arquivos lidos antes de publicar")
 	t.ok(good.value.read_catalog("catalog:categories"), "leitor já publicado segue intacto após falha")
-	t.eq(good.value.catalog_version(), "2.1.0", "versão do leitor publicado preservada")
+	t.eq(good.value.catalog_version(), "2.2.0", "versão do leitor publicado preservada")

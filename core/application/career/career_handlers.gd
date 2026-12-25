@@ -35,6 +35,7 @@ const CareerOverview := preload("res://core/domain/career/career_overview.gd")
 const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
 const InvestorAccess := preload("res://core/domain/career/investor_access.gd")
 const SimDate := preload("res://core/domain/time/sim_date.gd")
+const SimInstant := preload("res://core/domain/time/sim_instant.gd")
 const Int64 := preload("res://core/domain/values/int64.gd")
 const PlainData := preload("res://core/domain/values/plain_data.gd")
 
@@ -65,6 +66,7 @@ const BASE_OPS := {
 	"remove_facility": {"keys": {"id": TYPE_STRING}, "group": CareerState.FACILITIES},
 	"set_facility_level": {"keys": {"id": TYPE_STRING, "level": TYPE_INT, "costCents": TYPE_INT},
 			"group": CareerState.FACILITIES},
+	"end_career": {"keys": {"at": TYPE_DICTIONARY}, "group": CareerState.CAREER_END},
 	"allocate_id": {"keys": {"namespace": TYPE_STRING}, "group": ""},
 }
 const FACILITY_NAMESPACE := "facility_instance"
@@ -207,6 +209,8 @@ static func apply_base_op(career: Dictionary, op: Dictionary, journal: Dictionar
 			return _remove_facility(career, op["id"], index)
 		"set_facility_level":
 			return _set_facility_level(career, op, journal, index)
+		"end_career":
+			return _end_career(career, op["at"])
 		"allocate_id":
 			return _allocate_id(career, op["namespace"], journal)
 	return Result.failure(Result.INTERNAL_ERROR, {"reason": "module_outcome_invalid", "cause": "unknown_op"})
@@ -245,6 +249,17 @@ static func _set_reputation(career: Dictionary, reputation: int) -> Result:
 	if reputation < 0 or reputation > InvestorAccess.MAX_REPUTATION:
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "reputation_out_of_range", "field": "state.reputation"})
 	career["reputation"] = reputation
+	return Result.success(null)
+
+
+## Uma vez só, e no dia atual: o tempo para ali (DEV-017 §4.6).
+static func _end_career(career: Dictionary, at: Dictionary) -> Result:
+	var instant := SimInstant.validate(at)
+	if not instant.is_ok:
+		return instant
+	if career["endedAt"] != null or not SimDate.equals(instant.value, career):
+		return Result.failure(Result.INVALID_STATE, {"reason": "ended_at_invalid", "field": "state.endedAt"})
+	career["endedAt"] = instant.value
 	return Result.success(null)
 
 

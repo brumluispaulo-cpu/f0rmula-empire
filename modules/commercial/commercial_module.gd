@@ -39,8 +39,8 @@ const QRY_NEXT_DUE := "commercial:next_due"
 const SETTLEMENT_DORMANT := "dormant"
 
 ## Eventos que mudam a reputação: {tipo do evento: ID em catalog:reputation}. O
-## registro exige que alguém os publique; a DEV-017 acrescenta a insolvência.
-const REPUTATION_SOURCES := {}
+## registro exige que alguém os publique.
+const REPUTATION_SOURCES := {"economy.insolvency_declared": "reputation_event:insolvency_not_settled"}
 
 
 ## `slice` é o recorte do catálogo (CommercialSlice.build). `reputation_sources`

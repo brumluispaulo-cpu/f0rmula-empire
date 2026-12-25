@@ -49,5 +49,6 @@ func test_production_composition(t) -> void:
 	var s = Composition.create_new("career:producao", F.SEED).value
 	t.eq(s.capture_snapshot().value["payload"]["modules"], {"calendar": {"sectionVersion": 1, "data": {"hour": 0, "phase": ""}},
 			"commercial": {"sectionVersion": 1, "data": CommercialSection.empty()},
-			"economy": {"sectionVersion": 1, "data": {"obligations": [], "overdueSince": null, "noticeAt": null}}},
+			"economy": {"sectionVersion": 2, "data": {"obligations": [], "overdueSince": null, "noticeAt": null,
+					"loans": [], "nextMilestoneAt": null}}},
 			"carreira nova de produção")

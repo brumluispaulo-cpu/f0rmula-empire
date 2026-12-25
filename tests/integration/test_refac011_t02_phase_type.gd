@@ -20,11 +20,11 @@ func test_restore_refuses(t) -> void:
 	var without_modules: Dictionary = F.created_session().capture_snapshot().value
 	var wrong_type := [Result.INVALID_STATE, "wrong_type", "state.phase"]
 	var cases := [
-		["v4 rascunho", draft, "state", wrong_type],
-		["v4 equipe", created, "state", wrong_type],
+		["v5 rascunho", draft, "state", wrong_type],
+		["v5 equipe", created, "state", wrong_type],
 		["v3 rascunho", Legacy.as_v3(draft), "state", wrong_type],
 		["v3 equipe", Legacy.as_v3(created), "state", wrong_type],
-		["v4 prova", created, "creation", [Result.INVALID_STATE, "creation_invalid", "creation"]],
+		["v5 prova", created, "creation", [Result.INVALID_STATE, "creation_invalid", "creation"]],
 		["v2 rascunho", Legacy.as_v2(draft), "state", wrong_type],
 		["v2 equipe", Legacy.as_v2(without_modules), "state", wrong_type],
 		["v1", Legacy.as_v1(draft), "state", [Result.INVALID_STATE, "unsupported_phase", "state.phase"]],

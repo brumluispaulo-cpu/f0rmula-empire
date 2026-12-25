@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "payload": {
-    "catalogVersion": "2.1.0",
+    "catalogVersion": "2.2.0",
     "entries": [
       {
         "catalogId": "catalog:categories",
@@ -86,7 +86,7 @@
       {
         "catalogId": "catalog:credit",
         "file": "credit.json",
-        "schemaVersion": 1
+        "schemaVersion": 2
       },
       {
         "catalogId": "catalog:cost_cap_scope",

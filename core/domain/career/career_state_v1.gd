@@ -7,6 +7,11 @@ const TeamNamePolicy := preload("res://core/domain/career/team_name_policy.gd")
 const Shape := preload("res://core/domain/career/career_state_shape.gd")
 
 
+## O campo `endedAt` só existe a partir da v5 do snapshot.
+static func _keys_v1() -> Array[String]:
+	return Shape.STATE_KEYS.filter(func(key: String) -> bool: return key != "endedAt")
+
+
 ## Conversão explícita v1 -> v2 (snapshot do DEV-005). Valida o FORMATO
 ## ANTIGO antes de converter: fase setup_pending e rascunho com exatamente as
 ## sete chaves v1. Só acrescenta `researchCenterIds: []` (nenhuma seleção);
@@ -22,7 +27,7 @@ const Shape := preload("res://core/domain/career/career_state_shape.gd")
 static func upgrade(state: Variant) -> Result:
 	if typeof(state) != TYPE_DICTIONARY or not PlainData.validate(state).is_ok:
 		return Shape.bad("state_not_plain", "state")
-	var shape := Shape.exact_keys(state, Shape.STATE_KEYS, "state")
+	var shape := Shape.exact_keys(state, _keys_v1(), "state")
 	if not shape.is_ok:
 		return shape
 	if not Shape.is_phase(state["phase"], Shape.PHASE_SETUP_PENDING):

@@ -1,9 +1,10 @@
 extends RefCounted
-## Snapshot lógico da carreira em memória (DEV-005 §5; v3 = DEV-011 §5.8; v4 = DEV-015 §4.2).
+## Snapshot lógico da carreira em memória (DEV-005 §5; v3 = DEV-011 §5.8; v4 = DEV-015 §4.2;
+## v5 = DEV-017 §4.6).
 ## NÃO é o formato físico de save (DEV-008): sem JSON, arquivo, slot, hash,
 ## data real ou estado gráfico.
 ##
-## {schemaVersion: 4, payload: {state: <estado corrente>,
+## {schemaVersion: 5, payload: {state: <estado corrente>,
 ##  creation: <prova da criação ou null>,
 ##  modules: {<moduleId>: {sectionVersion: int, data: Dictionary}},
 ##  confirmedSequence: int,
@@ -36,7 +37,7 @@ const CatalogRebind := preload("res://core/domain/catalogs/catalog_rebind.gd")
 const SnapshotMigrations := preload("res://core/domain/career/snapshot_migrations.gd")
 
 const SCHEMA_VERSION := SnapshotMigrations.CURRENT_VERSION
-const SUPPORTED_SCHEMA_VERSIONS: Array[int] = [1, 2, 3, 4]
+const SUPPORTED_SCHEMA_VERSIONS: Array[int] = [1, 2, 3, 4, 5]
 const RNG_SCHEMA_VERSION := 1
 const RNG_ALGORITHM := "pm48271-v1"
 ## Faixa do estado do pm48271-v1 (contrato; espelha simulation/rng_pm48271.gd,
