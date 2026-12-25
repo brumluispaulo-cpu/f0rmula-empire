@@ -1,7 +1,7 @@
 # PERF-TESTS-01 — Relatório de entrega: testes de desempenho que decidiam com uma medição só
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 25/12/2026
-Branch: `dev/perf-tests-01` | Base: `main` @ `90d4b62` | Executor: FEM-CCD (Claude Code)
+Branch: `dev/perf-tests-01` | Base: `main` @ `f20d720` | Executor: FEM-CCD (Claude Code)
 Autorização: criador, 25/12/2026 | Origem: conferência do PR nº 154 e PEND-DEV013-05 ([PEND-DEV013-02-RELATORIO](PEND-DEV013-02-RELATORIO.md) §7), encerrada aqui
 
 ## 1. Resultado
@@ -18,7 +18,7 @@ Quatro testes passam a valer pela **menor de até cinco medições**, com a meta
 - O teste para na primeira medição que couber na meta, então o caso normal continua com uma só.
 - O conteúdo do turno é conferido em toda medição, e todas saem no log.
 - O turno de 47 passos da DEV-014 continua só registrado, sem meta.
-- `test_dev015_t11` só registra tempos. `test_dev017_t11` já usa a regra no PR nº 154.
+- `test_dev015_t11` só registra tempos. `test_dev017_t11` já usa a regra desde o PR nº 154.
 
 ## 2. Mutações
 
