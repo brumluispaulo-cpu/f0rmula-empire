@@ -1,6 +1,6 @@
 # DEV-016 + DEV-017 — Relatório de entrega: fluxo de caixa, empréstimos e insolvência
 
-Status: **parecer favorável em `7a102ce` (FEM-CCH, 25/12/2026); aguarda conferência do que mudou depois (PEND-016-03 e textos) e autorização do criador** | Alvo: v0.2.0 | Data: 25/12/2026
+Status: **parecer favorável em `7a102ce` (FEM-CCH, 25/12/2026); PEND-016-03 e textos conferidos em `8c3cccc`; aguarda conferência da medição do T11 e autorização do criador** | Alvo: v0.2.0 | Data: 25/12/2026
 Branch: `dev/016-017-fluxo-emprestimos-insolvencia` | Base: `main` @ `33f2f08` | Executor: FEM-CCD (Claude Code)
 Especificação: [DEV-016-017](DEV-016-017.md) rev. 1.4
 
@@ -127,6 +127,16 @@ Headless, contêiner da sessão, turno de 9 passos com razão de 5.000:
 | 20 empréstimos de 36 meses, o máximo de ativos, e uma vencida antiga | 721 | 634 ms | 1.000 ms |
 
 Até `7a102ce` o T11 também media, sem meta, os 194 empréstimos que o limite de 30% permitia: 2.495 ms, com 2.635 obrigações. Foi o dado da PEND-016-03. Com o máximo de 20, esse cenário não existe mais, e o T11 confere que o 21º é recusado.
+
+**Medição do T11.** Na conferência de `8c3cccc` o turno deu 1.200 ms na suíte completa e 586 a 595 ms sozinho: a oscilação da máquina já diagnosticada na [PEND-DEV013-02](PEND-DEV013-02-RELATORIO.md). A pedido do parecer, o T11 mede do mesmo modo: vale a menor de até cinco medições, cada uma numa carreira nova, com a meta de 1.000 ms mantida. Mutações, em cópias rodadas ao mesmo tempo, o que deixa os tempos mais altos:
+
+| Atraso acrescentado | Medições (ms) | Resultado |
+| --- | --- | --- |
+| Nenhum (controle) | 868 | aprovado |
+| 600 ms em todo turno (`turn_service.gd`) | 1.434, 1.552, 1.532, 1.373, 1.452 | **reprovado** |
+| 700 ms só na primeira medição, como a oscilação | 1.405, 933 | aprovado; a medição única reprovaria |
+
+O que se perde, como na PEND-DEV013-02: um custo muito perto da meta, que antes reprovava às vezes, tende a passar.
 
 ## 9. Revisão complementar
 
