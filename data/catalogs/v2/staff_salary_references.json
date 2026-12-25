@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "payload": {
     "catalogId": "catalog:staff_salary_references",
     "items": [
@@ -7,10 +7,13 @@
         "id": "staff_salary_reference:engineer",
         "functionId": "staff_function:engineer",
         "initialMonthlyCents": "400000",
+        "band2MonthlyCents": "700000",
         "intermediateMonthlyCents": "1000000",
+        "band4MonthlyCents": "1750000",
         "specialistMonthlyCents": "2500000",
         "sources": [
           "029B.18",
+          "029B.19",
           "029B.20"
         ]
       },
@@ -18,10 +21,13 @@
         "id": "staff_salary_reference:manufacturing_technician",
         "functionId": "staff_function:manufacturing_technician",
         "initialMonthlyCents": "250000",
+        "band2MonthlyCents": "425000",
         "intermediateMonthlyCents": "600000",
+        "band4MonthlyCents": "900000",
         "specialistMonthlyCents": "1200000",
         "sources": [
           "029B.18",
+          "029B.19",
           "029B.20"
         ]
       },
@@ -29,10 +35,13 @@
         "id": "staff_salary_reference:mechanic",
         "functionId": "staff_function:mechanic",
         "initialMonthlyCents": "250000",
+        "band2MonthlyCents": "425000",
         "intermediateMonthlyCents": "600000",
+        "band4MonthlyCents": "900000",
         "specialistMonthlyCents": "1200000",
         "sources": [
           "029B.18",
+          "029B.19",
           "029B.20"
         ]
       },
@@ -40,10 +49,13 @@
         "id": "staff_salary_reference:race_engineer",
         "functionId": "staff_function:race_engineer",
         "initialMonthlyCents": "500000",
+        "band2MonthlyCents": "850000",
         "intermediateMonthlyCents": "1200000",
+        "band4MonthlyCents": "2100000",
         "specialistMonthlyCents": "3000000",
         "sources": [
           "029B.18",
+          "029B.19",
           "029B.20"
         ]
       },
@@ -51,10 +63,13 @@
         "id": "staff_salary_reference:administrative",
         "functionId": "staff_function:administrative",
         "initialMonthlyCents": "200000",
+        "band2MonthlyCents": "300000",
         "intermediateMonthlyCents": "400000",
+        "band4MonthlyCents": "600000",
         "specialistMonthlyCents": "800000",
         "sources": [
           "029B.18",
+          "029B.19",
           "029B.20"
         ]
       },
@@ -62,10 +77,13 @@
         "id": "staff_salary_reference:commercial",
         "functionId": "staff_function:commercial",
         "initialMonthlyCents": "300000",
+        "band2MonthlyCents": "500000",
         "intermediateMonthlyCents": "700000",
+        "band4MonthlyCents": "1100000",
         "specialistMonthlyCents": "1500000",
         "sources": [
           "029B.18",
+          "029B.19",
           "029B.20"
         ]
       },
@@ -73,10 +91,13 @@
         "id": "staff_salary_reference:driver_development",
         "functionId": "staff_function:driver_development",
         "initialMonthlyCents": "300000",
+        "band2MonthlyCents": "550000",
         "intermediateMonthlyCents": "800000",
+        "band4MonthlyCents": "1300000",
         "specialistMonthlyCents": "1800000",
         "sources": [
           "029B.18",
+          "029B.19",
           "029B.20"
         ]
       }

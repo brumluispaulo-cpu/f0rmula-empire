@@ -155,20 +155,61 @@ const V5_TEAM := "RjFLUwEAcAABAQAAAAAAAAEAAAAAAAAAAQAAAAAAAADuOwAAAAAAADYHAAAAAA
 		+ "pZgTY5aBsZoJmhnRJoZvnz5KBdzwDNDO2UQDOL6SYGbXkpAzQztFMCbW7i0KoZoJmhnRJo8xOHliUjMEM7JdAW/hVo2Aq+9QRR91ngUL1+JeCK" \
 		+ "OSBS3xo7KsvYur1ux+KIWVwo4GIWmuW85l9bEClA9PWyGtnrEl6syCMajDVtRuUh6WLPZdk0ZX5W73EXMmDWSVYAhoS5t3HdYC8dvss8XE8bIA" \
 		+ "J8BQDD32TCx5VDyTpxO7QRYHr4d/8/6NrpEvFaXDDV9vVS8NBf2aitV692qr1/1i1e+e5tbYJ/AwuM/Co="
+const D18_DRAFT := "RjFLUwEAcAABAQAAAAAAAAEAAAAAAAAAAQAAAAAAAADNBAAAAAAAAEkCAAAAAAAAXPjyu1wZhwZd4uspQ49X2sS/EXfy/sUtAJWIeAQmsoLwpY2r1m4h7f0L" \
+		+ "venvEGzdU4R1dfgI13U1B0AwlhQQpXicjVRLb9RADF66j0ApLeXAGYkTB6p9gEC5tauuxAFxqATHys04uyNmxunMZGn+PfYkm3apkBrJUeyx/dmfPckOBoPB" \
+		+ "K5ZQbNDCT/RBkxuOB+2TsVTQGAKViU0kRIiYHfPXc5YCPKL/psbHvZKX+i7WHltLBEPrLu9Y4udni7OpfFQbCDhO4Bjr6rpCp7RbT5IBApfxrCtDvC25uOkt" \
+		+ "QxYFTa8ftli4Jt/0xbRqXi6m06k4eKxqLl4aVF3cGxaHd/HSRR2bK7yt0RW4B6w8lDGTXkfiDBZT+svbWlf4btX2+kIAqXYxwR/ea3lBR9Kr1xZ8syRDfiys" \
+		+ "vp+dzy8Wy+PUbEFO7Z+u0iOgobE3ZLqeWiVXGpgOJcdGbzFhnvSKHK/JgZEytNtiiCQTev1AzbdoLHk4TbQw3b7YLNFFGWWYSPvjt/wqodCGicl3PteAnoSH" \
+		+ "iGDTepTaAVOWJtC5awyT3fbwTFGdx3ZXPCb204ElVRsM2ahfJIPCQiYb2dEizruV3I1klCYfIfmJsqHaDwcPBtbuVb8VZC36QoN5cmb5kAaoLNkltdLOlwcK" \
+		+ "RWwtJ93mXHi+HAWEyE0edbYfKZANiQGOI9v8D/3gX3Sp/KWg3xi9Tny1gJKceL6qxistjAtrjqIukJEkiq+p2y/uuzYybice+wN6MhnDjkeDvDJLCjFkO6L/" \
+		+ "kP99j2dB8/6kZVh5soPTlrJSe4vq0c2StN6tU/rH/5+dl9AOhm+xjhubrlVlP32df5l93M76f9Hw14fPKeAvNnwXYw=="
+const D18_TEAM := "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" \
+		+ "GgVe56DV379/tg8xoS7j+ic//6YYEPm/OJPBwg=="
 
 const ALL := {"V1_DRAFT": V1_DRAFT, "V2_DRAFT": V2_DRAFT, "V2_TEAM": V2_TEAM, "V2_TEAM_FULL": V2_TEAM_FULL}
 
 ## Gravados pelo código da DEV-014 (`main` 6f9b0a2): schema 3, catálogo 2.0.0,
 ## `economy` na versão 1. Pelo da DEV-015 (bb76855): schema 4, catálogo 2.1.0.
-## Pelo da DEV-017 (316f28b): schema 5, catálogo 2.2.0. Fora de ALL, que é a 0.1.x.
+## Pelo da DEV-017 (316f28b): schema 5, catálogo 2.2.0. Pelo da DEV-018 (62e759f):
+## schema 5, catálogo 2.3.0. Fora de ALL, que é a 0.1.x.
 ##   V3_DRAFT, V4_DRAFT  rascunho completo
 ##   V3_TEAM             equipe criada, depois de um turno de 72 h (4/1 às 0h)
 ##   V4_TEAM             o mesmo, com um patrocínio assinado
 ##   V4_OVERDUE          em 9/1, com `staff` (economy_lab.gd): folha vencida em 3/1 e outra em 1/6
 ##   V5_DRAFT            rascunho completo
 ##   V5_TEAM             em 31/1 às 20h, com um centro de pesquisa e um empréstimo
+##   D18_DRAFT           rascunho completo
+##   D18_TEAM            em 14/3 às 5h, com um centro de pesquisa e a garagem em obra
 const LATER := {"V3_DRAFT": V3_DRAFT, "V3_TEAM": V3_TEAM, "V4_DRAFT": V4_DRAFT, "V4_TEAM": V4_TEAM, "V4_OVERDUE": V4_OVERDUE,
-		"V5_DRAFT": V5_DRAFT, "V5_TEAM": V5_TEAM}
+		"V5_DRAFT": V5_DRAFT, "V5_TEAM": V5_TEAM, "D18_DRAFT": D18_DRAFT, "D18_TEAM": D18_TEAM}
 
 
 static func bytes(name: String) -> PackedByteArray:

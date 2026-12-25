@@ -7,7 +7,8 @@ extends RefCounted
 ## `calendar` consulta os vencimentos dos demais e por isso fica por último.
 ##
 ## Módulo que depende do catálogo recebe do descritor um recorte imutável, lido
-## aqui: um módulo nunca abre o catálogo (DEV-014 §4.3, B4).
+## aqui: um módulo nunca abre o catálogo (DEV-014 §4.3, B4). O `market` recebe
+## também a fábrica do próprio gerador: módulo não importa `simulation/` (O-01).
 
 const Result := preload("res://core/contracts/result.gd")
 const CatalogReaderPort := preload("res://core/contracts/ports/catalog_reader_port.gd")
@@ -16,9 +17,14 @@ const CostCap := preload("res://core/domain/economy/cost_cap.gd")
 const CreditRules := preload("res://core/domain/economy/credit_rules.gd")
 const CommercialSlice := preload("res://core/domain/commercial/commercial_slice.gd")
 const FacilitySlice := preload("res://core/domain/facilities/facility_slice.gd")
+const PeopleSlice := preload("res://core/domain/people/people_slice.gd")
+const MarketSlice := preload("res://core/domain/market/market_slice.gd")
+const Rng := preload("res://simulation/rng_pm48271.gd")
 const CommercialModule := preload("res://modules/commercial/commercial_module.gd")
 const EconomyModule := preload("res://modules/economy/economy_module.gd")
 const FacilitiesModule := preload("res://modules/facilities/facilities_module.gd")
+const PeopleModule := preload("res://modules/people/people_module.gd")
+const MarketModule := preload("res://modules/market/market_module.gd")
 const CalendarModule := preload("res://modules/calendar/calendar_module.gd")
 
 
@@ -33,8 +39,22 @@ static func descriptors(reader: CatalogReaderPort) -> Result:
 	var facilities := _facilities_slice(reader)
 	if not facilities.is_ok:
 		return facilities
+	var people := _people_slice(reader, facilities.value)
+	if not people.is_ok:
+		return people
+	var market := _market_slice(reader, people.value, economy.value)
+	if not market.is_ok:
+		return market
 	return Result.success([CommercialModule.descriptor(commercial.value), EconomyModule.descriptor(economy.value),
-			FacilitiesModule.descriptor(facilities.value), CalendarModule.descriptor()])
+			FacilitiesModule.descriptor(facilities.value), PeopleModule.descriptor(people.value),
+			MarketModule.descriptor(market.value, random_source), CalendarModule.descriptor()])
+
+
+## Gerador no estado dado, exclusivo de quem pede.
+static func random_source(state: Dictionary) -> Result:
+	var rng := Rng.new()
+	var restored := rng.restore_state(state)
+	return Result.success(rng) if restored.is_ok else restored
 
 
 static func _commercial_slice(reader: CatalogReaderPort) -> Result:
@@ -47,6 +67,18 @@ static func _facilities_slice(reader: CatalogReaderPort) -> Result:
 	var payloads := _payloads(reader, [CatalogSchema.FACILITIES, CatalogSchema.FACILITY_LEVELS, CatalogSchema.FACILITY_POLICY,
 			CatalogSchema.FACILITY_CAPACITIES, CatalogSchema.CATEGORIES])
 	return payloads if not payloads.is_ok else FacilitySlice.build.callv(payloads.value)
+
+
+static func _people_slice(reader: CatalogReaderPort, facilities: Dictionary) -> Result:
+	var payloads := _payloads(reader, [CatalogSchema.STAFF_FUNCTIONS, CatalogSchema.STAFF_SALARY_REFERENCES, CatalogSchema.CONTRACT_RULES,
+			CatalogSchema.FACILITY_CAPACITIES, CatalogSchema.COUNTRIES])
+	return payloads if not payloads.is_ok else PeopleSlice.build.callv(payloads.value + [facilities])
+
+
+## `economy` traz o recorte do teto: diz que tipos de salário contam nele.
+static func _market_slice(reader: CatalogReaderPort, people: Dictionary, economy: Dictionary) -> Result:
+	var payloads := _payloads(reader, [CatalogSchema.MARKET_RULES, CatalogSchema.PERSON_NAMES, CatalogSchema.REPUTATION])
+	return payloads if not payloads.is_ok else MarketSlice.build.callv(payloads.value + [people, economy])
 
 
 static func _economy_slice(reader: CatalogReaderPort) -> Result:

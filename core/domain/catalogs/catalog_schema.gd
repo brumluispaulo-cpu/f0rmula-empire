@@ -71,8 +71,11 @@ const ACADEMY := "catalog:academy"
 const PROMOTION_RULES := "catalog:promotion_rules"
 const SPONSOR_SECTORS := "catalog:sponsor_sectors"
 const SPONSORS := "catalog:sponsors"
+const MARKET_RULES := "catalog:market_rules"
+const PERSON_NAMES := "catalog:person_names"
 
-## Ordem canônica: os nove do DEV-004 §2, os do DEV-012 §4 e os da CONT-001.
+## Ordem canônica: os nove do DEV-004 §2, os do DEV-012 §4, os da CONT-001 e os da
+## DEV-019+020 (com a CONT-002).
 const CATALOG_IDS: Array[String] = [
 	CATEGORIES, COUNTRIES, INVESTOR_PROFILES, INVESTORS, FACILITIES,
 	FACILITY_LEVELS, IDENTITY_SYMBOLS, LIVERY_TEMPLATES, CAREER_DEFAULTS,
@@ -80,11 +83,12 @@ const CATALOG_IDS: Array[String] = [
 	INVESTOR_PROFILE_ELIGIBILITY, INFLATION, CREDIT, COST_CAP_SCOPE, FACILITY_POLICY,
 	FACILITY_CAPACITIES, STAFF_FUNCTIONS, STAFF_SALARY_REFERENCES, DRIVER_ATTRIBUTES,
 	DRIVER_SALARY_BANDS, DRIVER_DEVELOPMENT, CONTRACT_RULES, ACADEMY, PROMOTION_RULES,
-	SPONSOR_SECTORS, SPONSORS,
+	SPONSOR_SECTORS, SPONSORS, MARKET_RULES, PERSON_NAMES,
 ]
 
 ## Versão de esquema de cada catálogo que não está em DEFAULT_SCHEMA_VERSION.
-const SCHEMA_VERSIONS: Dictionary = {FACILITY_LEVELS: 2, COMMERCIAL_REFERENCES: 2, CREDIT: 2, FACILITY_POLICY: 2}
+const SCHEMA_VERSIONS: Dictionary = {FACILITY_LEVELS: 2, COMMERCIAL_REFERENCES: 2, CREDIT: 2, FACILITY_POLICY: 2,
+		STAFF_SALARY_REFERENCES: 2}
 
 const COLOR_SLOTS: Array[String] = ["primary", "secondary"]
 const GEOMETRY_KEYS: Array[String] = ["chevron", "diamond", "hexagon", "orbit", "wing", "bolt", "shield", "apex"]
@@ -106,6 +110,8 @@ const STATUS_DORMANT := "dormant"
 const _STATUS := {"type": "enum", "values": [STATUS_ACTIVE, STATUS_DORMANT]}
 const _BLOCKED_BY := {"type": "list", "of": {"type": "blocker"}, "min_items": 0, "max_items": 8, "distinct": true}
 const _SOURCES := {"type": "list", "of": {"type": "decision"}, "min_items": 1, "max_items": 16, "distinct": true}
+## Biblioteca de um país (CONT-002 §1).
+const _PERSON_NAMES := {"type": "list", "of": _NAME, "min_items": 12, "max_items": 12, "distinct": true}
 ## Valor com situação própria dentro de um registro (DEV-012 §4.8, §4.10).
 const _GATED_BP := {"type": "object", "fields": {"value": _BP, "status": _STATUS, "blockedBy": _BLOCKED_BY}}
 const _GATED_AGE := {"type": "object", "fields": {"value": _AGE, "status": _STATUS, "blockedBy": _BLOCKED_BY}}
@@ -501,7 +507,9 @@ const SCHEMAS: Dictionary = {
 			"id": {"type": "id"},
 			"functionId": {"type": "ref", "prefix": "staff_function", "nullable": false},
 			"initialMonthlyCents": _MONEY,
+			"band2MonthlyCents": _MONEY,
 			"intermediateMonthlyCents": _MONEY,
+			"band4MonthlyCents": _MONEY,
 			"specialistMonthlyCents": _MONEY,
 			"sources": _SOURCES,
 		},
@@ -682,6 +690,38 @@ const SCHEMAS: Dictionary = {
 			"status": _STATUS,
 		},
 	},
+	MARKET_RULES: {
+		"prefix": "market_rules",
+		"exact_items": 1,
+		"unique": [],
+		"fields": {
+			"id": {"type": "id"},
+			"salaryWeightBp": _BP,
+			"reputationWeightBp": _BP,
+			"durationWeightBp": _BP,
+			"offerRatioLimitBp": {"type": "int", "min": BP_BASE, "max": MAX_BP},
+			"factorMinBp": _BP,
+			"factorMaxBp": _BP,
+			"freePerFunction": _COUNT,
+			"freePerBand": _COUNT,
+			"minAge": _AGE,
+			"maxAge": _AGE,
+			"status": _STATUS,
+			"blockedBy": _BLOCKED_BY,
+			"sources": _SOURCES,
+		},
+	},
+	PERSON_NAMES: {
+		"prefix": "person_names",
+		"unique": ["countryId"],
+		"fields": {
+			"id": {"type": "id"},
+			"countryId": {"type": "ref", "prefix": "country", "nullable": false},
+			"givenNames": _PERSON_NAMES,
+			"familyNames": _PERSON_NAMES,
+			"status": _STATUS,
+		},
+	},
 }
 
 ## Dias por mês sem ano civil (DEV-004 §4.7 não define ano): fevereiro com 28.
@@ -825,6 +865,9 @@ static func _check_item(catalog_id: String, item: Dictionary, path: String) -> R
 		COUNTRIES:
 			if record_id != "country:" + (item["isoAlpha2"] as String).to_lower():
 				return _err("id_iso_mismatch", catalog_id, record_id, path + ".id")
+		PERSON_NAMES:
+			if record_id != "person_names:" + (item["countryId"] as String).get_slice(":", 1):
+				return _err("id_country_mismatch", catalog_id, record_id, path + ".id")
 		FACILITY_LEVELS, FACILITY_CAPACITIES:
 			if item.has("level") and record_id != "%s:%d" % [prefix_of(record_id), item["level"]]:
 				return _err("id_level_mismatch", catalog_id, record_id, path + ".id")
