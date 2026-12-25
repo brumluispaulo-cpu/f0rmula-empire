@@ -1,7 +1,7 @@
 # DEV-019+020 — Relatório de entrega: pessoas e mercado de profissionais
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 25/12/2026
-Branch: `dev/019-020-pessoas-mercado` | Base: `main` @ `62e759f`, com a `8b3b772` (PRs nº 162, 163, 164, 166 e 167) mesclada | Executor: FEM-CCD (Claude Code)
+Branch: `dev/019-020-pessoas-mercado` | Base: `main` @ `62e759f`, com a `c5c4af0` (PRs nº 162 a 164 e 166 a 169) mesclada | Executor: FEM-CCD (Claude Code)
 Especificação: [DEV-019+020](DEV-019-020.md) rev. 1.2, com os nomes da [CONT-002](CONT-002.md) rev. 2.0
 
 > CI do GitHub suspenso por custo (OPS-CI-02). A suíte completa local é rodada no último commit; o SHA e a linha RESUMO ficam em comentário no PR.
@@ -10,7 +10,7 @@ Especificação: [DEV-019+020](DEV-019-020.md) rev. 1.2, com os nomes da [CONT-0
 
 A carreira passa a ter pessoas. Toda carreira nova começa com 105 profissionais livres (15 por função, 3 por faixa) e nenhum funcionário. O jogador envia proposta, recebe a resposta às 0h do dia seguinte e, se aceita, paga os dias que restam do mês e a folha até dezembro. Um save anterior ganha o mercado no dia seguinte ao da abertura. O catálogo sobe para a 2.4.0. O snapshot continua na v5, com duas seções novas, `people` e `market`. Não há tela nova.
 
-| Verificação | `main` @ `8b3b772` | Com a entrega |
+| Verificação | `main` @ `c5c4af0` | Com a entrega |
 | --- | --- | --- |
 | Arquivos de teste | 156 | 165 |
 | Testes | 900 | 955 |
@@ -68,8 +68,6 @@ A especificação não fixava estes pontos. Peço conferência:
 | Coerência entre `people` e `market` no save | Cada seção é conferida só com o estado-base | É o que o núcleo entrega a `validateSection`. Proposta a pessoa que não existe é recusada na resposta |
 
 **Combinações proibidas (CONT-002 rev. 2.0).** O sobrenome é sorteado só entre os permitidos para o prenome, por decisão do criador e pela DEV-021+022 §4.2. São sempre quatro sorteios por pessoa. O validador também recusa um prenome sem nenhum sobrenome permitido, que não teria o que sortear; hoje nenhum está nesse caso.
-
-**Divergência a registrar:** a CONT-002 §2 ainda descreve outra regra (novo sorteio de prenome e sobrenome, até 20 tentativas) e a atribui à DEV-021+022 §4.2, que mudou depois. Vale a §4.2 (PEND-019-04).
 
 **Ordem dos recursos:** `insufficient_free_cash`, `cap_margin_exceeded`, `capacity_exceeded`, nesta ordem, quando mais de um falta.
 
@@ -160,8 +158,8 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 - **PEND-019-02:** geração anual e reposição do mercado, na virada (Q02). Até lá, um save anterior aberto em 31/12 fica com o mercado vazio, e proposta enviada em 31/12 fica pendente.
 - **PEND-019-03:** resolvida aqui. A suíte passou do limite de 1.200 s da etapa de testes, e depois de 2.400 s com a CONT-002 rev. 2.0, porque os testes reabriam o catálogo a cada carreira. O apoio aos testes passa a abri-lo uma vez (§5).
 - **PEND-019-05:** abrir o catálogo de produção passou de 99 para 205 ms nesta máquina, por causa dos 1.494 pares. O jogo o abre a cada carreira criada e a cada save conferido, inclusive na lista de slots. Guardar o leitor na composição eliminaria a repetição; fica para decisão, com medição em Android.
-- **PEND-019-04:** alinhar o texto da CONT-002 §2 à regra adotada, e o estado das decisões N3 a N5, que o documento ainda mostra como "a decidir".
-- **PEND-CONT002-01:** atendida pela rev. 2.0. A PEND-CONT002-02 (sobrenomes femininos em polonês e tcheco) continua: aparece nos nomes gerados.
+- **PEND-CONT002-01:** atendida pela rev. 2.0.
+- **CONT-002 rev. 2.1:** os sobrenomes femininos da Polônia e da República Tcheca foram aprovados para entrar depois desta entrega. Os dados daqui são os da rev. 2.0. Quando entrarem, mudam `person_names.gd`, o validador e o golden ("Tereza Beneš" passa a "Tereza Benešová").
 - **Sem rescisão, demissão ou renovação:** ficam para a entrega que as especificar. Quem vende uma instalação com gente demais só pode manter a instalação.
 - **SEC-020 (PR nº 167):** a análise não cobriu `people` e `market`. A hora já passada no mesmo dia (PEND-SEC020-05) vale também para as respostas do mercado. A correção proposta lá, uma conferência única ao abrir o save, atende os dois módulos; nada foi mudado aqui.
 - **Limites do validador:** só conhece a data, não a hora. Não confere se cada contrato tem a folha registrada no `economy`: apagar as parcelas do arquivo deixaria o funcionário sem folha. O caso exige editar o arquivo.
