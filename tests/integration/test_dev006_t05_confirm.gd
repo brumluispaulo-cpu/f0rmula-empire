@@ -51,7 +51,7 @@ func test_each_offer_creates_exact_team(t) -> void:
 			ledger_sum += e["amountCents"]
 		t.eq(ledger_sum, fin["cashCents"], "livro-caixa fecha com o caixa")
 		t.eq(fin["ledger"][0]["kind"], "investor_capital", "primeira entrada: capital do investidor")
-		t.eq([st["season"], st["month"], st["day"], st["reputation"]], [1, 1, 1, 50], "data e reputação inalteradas (50 da fixture, UX-INV-01)")
+		t.eq([st["season"], st["month"], st["day"], st["reputation"]], [1, 1, 1, 500], "data e reputação inalteradas (50,0 da fixture, UX-INV-01)")
 		t.eq(rng.capture_state()["state"], 77, "confirmação não consome RNG")
 		for absent in ["cars", "drivers", "staff", "calendar", "contracts", "sponsors", "loans"]:
 			t.is_false(st.has(absent) or team.has(absent) or fin.has(absent), "%d: sem %s" % [i, absent])

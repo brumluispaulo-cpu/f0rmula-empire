@@ -1,0 +1,488 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:sponsors",
+    "items": [
+      {
+        "id": "sponsor:thessiq",
+        "order": 1,
+        "name": "Thessiq Systems",
+        "sectorId": "sponsor_sector:technology",
+        "countryId": "country:br",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:vexalon",
+        "order": 2,
+        "name": "Vexalon Digital",
+        "sectorId": "sponsor_sector:technology",
+        "countryId": "country:ar",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:quirvel",
+        "order": 3,
+        "name": "Quirvel Labs",
+        "sectorId": "sponsor_sector:technology",
+        "countryId": "country:cl",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:orbitrex",
+        "order": 4,
+        "name": "Orbitrex Software",
+        "sectorId": "sponsor_sector:technology",
+        "countryId": "country:co",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:lumivane",
+        "order": 5,
+        "name": "Lumivane Tech",
+        "sectorId": "sponsor_sector:technology",
+        "countryId": "country:mx",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:solvarra",
+        "order": 6,
+        "name": "Solvarra Energia",
+        "sectorId": "sponsor_sector:energy",
+        "countryId": "country:br",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:helionex",
+        "order": 7,
+        "name": "Helionex Power",
+        "sectorId": "sponsor_sector:energy",
+        "countryId": "country:us",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:ventaris",
+        "order": 8,
+        "name": "Ventaris Renováveis",
+        "sectorId": "sponsor_sector:energy",
+        "countryId": "country:pt",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:kordelia",
+        "order": 9,
+        "name": "Kordelia Energy",
+        "sectorId": "sponsor_sector:energy",
+        "countryId": "country:ca",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:ampervale",
+        "order": 10,
+        "name": "Ampervale",
+        "sectorId": "sponsor_sector:energy",
+        "countryId": "country:gb",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:telvora",
+        "order": 11,
+        "name": "Telvora",
+        "sectorId": "sponsor_sector:telecom",
+        "countryId": "country:ie",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:ondrevo",
+        "order": 12,
+        "name": "Ondrevo Mobile",
+        "sectorId": "sponsor_sector:telecom",
+        "countryId": "country:fr",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:zentrova",
+        "order": 13,
+        "name": "Varnelo Telecom",
+        "sectorId": "sponsor_sector:telecom",
+        "countryId": "country:es",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:cirrona",
+        "order": 14,
+        "name": "Cirrona Net",
+        "sectorId": "sponsor_sector:telecom",
+        "countryId": "country:pt",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:fibrallis",
+        "order": 15,
+        "name": "Fibrallis",
+        "sectorId": "sponsor_sector:telecom",
+        "countryId": "country:it",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:bancorvia",
+        "order": 16,
+        "name": "Bancorvia",
+        "sectorId": "sponsor_sector:finance",
+        "countryId": "country:de",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:pagalis",
+        "order": 17,
+        "name": "Pagalis",
+        "sectorId": "sponsor_sector:finance",
+        "countryId": "country:nl",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:crestfold",
+        "order": 18,
+        "name": "Crestfold Bank",
+        "sectorId": "sponsor_sector:finance",
+        "countryId": "country:be",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:numerar",
+        "order": 19,
+        "name": "Numerar Pay",
+        "sectorId": "sponsor_sector:finance",
+        "countryId": "country:ch",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:valtessa",
+        "order": 20,
+        "name": "Valtessa Finance",
+        "sectorId": "sponsor_sector:finance",
+        "countryId": "country:at",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:aquavelle",
+        "order": 21,
+        "name": "Aquavelle",
+        "sectorId": "sponsor_sector:beverages",
+        "countryId": "country:se",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:zestorra",
+        "order": 22,
+        "name": "Zestorra",
+        "sectorId": "sponsor_sector:beverages",
+        "countryId": "country:fi",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:brisalto",
+        "order": 23,
+        "name": "Brisalto",
+        "sectorId": "sponsor_sector:beverages",
+        "countryId": "country:no",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:limbrisa",
+        "order": 24,
+        "name": "Limbrisa Fresh",
+        "sectorId": "sponsor_sector:beverages",
+        "countryId": "country:dk",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:voltaj",
+        "order": 25,
+        "name": "Voltaj Energy",
+        "sectorId": "sponsor_sector:beverages",
+        "countryId": "country:pl",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:torkane",
+        "order": 26,
+        "name": "Torkane Oil",
+        "sectorId": "sponsor_sector:lubricants",
+        "countryId": "country:cz",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:viscorra",
+        "order": 27,
+        "name": "Viscorra Lubrificantes",
+        "sectorId": "sponsor_sector:lubricants",
+        "countryId": "country:br",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:petravel",
+        "order": 28,
+        "name": "Petravel Fuels",
+        "sectorId": "sponsor_sector:lubricants",
+        "countryId": "country:jp",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:kinetol",
+        "order": 29,
+        "name": "Kinetol",
+        "sectorId": "sponsor_sector:lubricants",
+        "countryId": "country:kr",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:graxion",
+        "order": 30,
+        "name": "Graxion",
+        "sectorId": "sponsor_sector:lubricants",
+        "countryId": "country:cn",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:cargavia",
+        "order": 31,
+        "name": "Cargavia",
+        "sectorId": "sponsor_sector:logistics",
+        "countryId": "country:in",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:transvelo",
+        "order": 32,
+        "name": "Transvelo",
+        "sectorId": "sponsor_sector:logistics",
+        "countryId": "country:au",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:travessul",
+        "order": 33,
+        "name": "Travessul Logística",
+        "sectorId": "sponsor_sector:logistics",
+        "countryId": "country:pt",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:carvessa",
+        "order": 34,
+        "name": "Carvessa Freight",
+        "sectorId": "sponsor_sector:logistics",
+        "countryId": "country:nz",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:velantra",
+        "order": 35,
+        "name": "Velantra Freight",
+        "sectorId": "sponsor_sector:logistics",
+        "countryId": "country:za",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:valtinoir",
+        "order": 36,
+        "name": "Valtinoir",
+        "sectorId": "sponsor_sector:watches",
+        "countryId": "country:ch",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:chronesse",
+        "order": 37,
+        "name": "Chronesse",
+        "sectorId": "sponsor_sector:watches",
+        "countryId": "country:ch",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:tempivaro",
+        "order": 38,
+        "name": "Tempivaro",
+        "sectorId": "sponsor_sector:watches",
+        "countryId": "country:it",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:minuteria",
+        "order": 39,
+        "name": "Minuteria Lux",
+        "sectorId": "sponsor_sector:watches",
+        "countryId": "country:fr",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:orlevant",
+        "order": 40,
+        "name": "Orlevant",
+        "sectorId": "sponsor_sector:watches",
+        "countryId": "country:de",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:strivane",
+        "order": 41,
+        "name": "Strivane",
+        "sectorId": "sponsor_sector:sportswear",
+        "countryId": "country:ae",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:pacelyn",
+        "order": 42,
+        "name": "Pacelyn",
+        "sectorId": "sponsor_sector:sportswear",
+        "countryId": "country:br",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:drovanta",
+        "order": 43,
+        "name": "Drovanta Wear",
+        "sectorId": "sponsor_sector:sportswear",
+        "countryId": "country:ar",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:sprintelo",
+        "order": 44,
+        "name": "Sprintelo",
+        "sectorId": "sponsor_sector:sportswear",
+        "countryId": "country:cl",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:vortiva",
+        "order": 45,
+        "name": "Vortiva Sport",
+        "sectorId": "sponsor_sector:sportswear",
+        "countryId": "country:co",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:aerolis",
+        "order": 46,
+        "name": "Aerolis Airways",
+        "sectorId": "sponsor_sector:aviation",
+        "countryId": "country:mx",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:skyvara",
+        "order": 47,
+        "name": "Skyvara",
+        "sectorId": "sponsor_sector:aviation",
+        "countryId": "country:us",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:nubrelle",
+        "order": 48,
+        "name": "Nubrelle Air",
+        "sectorId": "sponsor_sector:aviation",
+        "countryId": "country:ca",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:jetmora",
+        "order": 49,
+        "name": "Jetmora Travel",
+        "sectorId": "sponsor_sector:aviation",
+        "countryId": "country:gb",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:ventorama",
+        "order": 50,
+        "name": "Ventorama Viagens",
+        "sectorId": "sponsor_sector:aviation",
+        "countryId": "country:br",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:doravita",
+        "order": 51,
+        "name": "Doravita Foods",
+        "sectorId": "sponsor_sector:food",
+        "countryId": "country:us",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:crocantti",
+        "order": 52,
+        "name": "Crocantti",
+        "sectorId": "sponsor_sector:food",
+        "countryId": "country:it",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:farelli",
+        "order": 53,
+        "name": "Farelli",
+        "sectorId": "sponsor_sector:food",
+        "countryId": "country:ie",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:pastavera",
+        "order": 54,
+        "name": "Pastavera",
+        "sectorId": "sponsor_sector:food",
+        "countryId": "country:it",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:granovia",
+        "order": 55,
+        "name": "Granovia",
+        "sectorId": "sponsor_sector:food",
+        "countryId": "country:fr",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:segurana",
+        "order": 56,
+        "name": "Segurana",
+        "sectorId": "sponsor_sector:insurance",
+        "countryId": "country:es",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:amparel",
+        "order": 57,
+        "name": "Amparel Seguros",
+        "sectorId": "sponsor_sector:insurance",
+        "countryId": "country:br",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:guardivo",
+        "order": 58,
+        "name": "Guardivo",
+        "sectorId": "sponsor_sector:insurance",
+        "countryId": "country:pt",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:custodra",
+        "order": 59,
+        "name": "Custodra",
+        "sectorId": "sponsor_sector:insurance",
+        "countryId": "country:it",
+        "status": "active"
+      },
+      {
+        "id": "sponsor:fianzia",
+        "order": 60,
+        "name": "Fianzia",
+        "sectorId": "sponsor_sector:insurance",
+        "countryId": "country:de",
+        "status": "active"
+      }
+    ]
+  }
+}

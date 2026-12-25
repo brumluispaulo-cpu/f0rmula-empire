@@ -1,6 +1,6 @@
 extends RefCounted
 ## DEV-011 T15 — saves de fato gravados pela 0.1.x, válidos e adulterados, nas
-## duas fases, pela API de slots; v3 evoluído; aviso de conversão por eixo
+## duas fases, pela API de slots; estado evoluído; aviso de conversão por eixo
 ## (schema, catálogo, seção) sem gravação automática (A02, A15).
 
 const Result := preload("res://core/contracts/result.gd")
@@ -26,31 +26,32 @@ func test_real_legacy_files(t) -> void:
 		var loaded: Result = lab.store.load_slot("slot:1")
 		t.ok(loaded, "%s carrega" % name)
 		var session: RefCounted = loaded.value["validated"]
-		var v3: Dictionary = session.capture_snapshot().value
+		var v4: Dictionary = session.capture_snapshot().value
 		var state: Dictionary = old["payload"]["state"]
 		if name == "V1_DRAFT":
 			state["draft"]["researchCenterIds"] = []
+		state["reputation"] *= 10  # DEV-015: décimos, no estado e na prova
 		var rebound := state.duplicate(true)
-		rebound["catalogVersion"] = "2.0.0"  # DEV-012: único campo do estado que muda
-		t.is_true(ExactCompare.equals(v3["payload"]["state"], rebound), "%s: estado-base idêntico" % name)
-		t.is_true(ExactCompare.equals([v3["payload"]["rng"], v3["payload"]["confirmedSequence"]],
+		rebound["catalogVersion"] = "2.1.0"  # DEV-012: a versão corrente
+		t.is_true(ExactCompare.equals(v4["payload"]["state"], rebound), "%s: estado-base idêntico" % name)
+		t.is_true(ExactCompare.equals([v4["payload"]["rng"], v4["payload"]["confirmedSequence"]],
 				[old["payload"]["rng"], old["payload"]["confirmedSequence"]]), "%s: RNG e sequência idênticos" % name)
-		t.is_true(ExactCompare.equals(v3["payload"]["creation"], state if state["team"] != null else null), "%s: prova" % name)
+		t.is_true(ExactCompare.equals(v4["payload"]["creation"], state if state["team"] != null else null), "%s: prova" % name)
 		var saves := Coordinator.new(lab.store)
-		saves.bind_loaded("slot:1", loaded.value["envelope"], 1, v3)
+		saves.bind_loaded("slot:1", loaded.value["envelope"], 1, v4)
 		t.eq([saves.migrated, saves.is_dirty(session)], [true, false], "%s: avisa, sem sujar" % name)
 		t.eq(SF.read_bytes(lab.path(1)), Saves.bytes(name), "%s: nada gravado" % name)
 		t.ok(saves.save(session), "%s: salvamento explícito" % name)
 		t.is_false(saves.migrated, "%s: aviso encerrado" % name)
 		var again: Result = lab.store.load_slot("slot:1")
 		saves.bind_loaded("slot:1", again.value["envelope"], 2, again.value["validated"].capture_snapshot().value)
-		t.eq([again.value["envelope"]["schemaVersion"], saves.migrated], [3, false], "%s: reabertura em v3 sem aviso" % name)
-		t.is_true(ExactCompare.equals(again.value["envelope"], v3), "%s: reabertura idêntica" % name)
+		t.eq([again.value["envelope"]["schemaVersion"], saves.migrated], [4, false], "%s: reabertura em v4 sem aviso" % name)
+		t.is_true(ExactCompare.equals(again.value["envelope"], v4), "%s: reabertura idêntica" % name)
 		lab.close()
 
 
 ## Sob a DEV-012 o save 1.0.0 passa pela reassociação: a divergência é
-## preservada como incompatível (§7.2, passo 4). Já convertido para a 2.0.0, o
+## preservada como incompatível (§7.2, passo 4). Já convertido para a 2.1.0, o
 ## mesmo defeito continua sendo corrupção, recuperável pela outra cópia.
 func test_tampered_legacy(t) -> void:
 	var cases := [
@@ -77,21 +78,21 @@ func test_tampered_legacy(t) -> void:
 		var current: Dictionary = M.restore(Saves.envelope(cases[i][0])).value.capture_snapshot().value
 		var bad_current := current.duplicate(true)
 		cases[i][1].call(bad_current["payload"]["state"])
-		t.eq(M.restore(bad_current).code, Result.INVALID_STATE, "adulteração %d na 2.0.0" % i)
+		t.eq(M.restore(bad_current).code, Result.INVALID_STATE, "adulteração %d na 2.1.0" % i)
 		lab = Lab.open()
 		got = lab.probe(current, bad_current)
-		t.eq([got["state"], got["older"]], ["recoverable", true], "adulteração %d na 2.0.0: recuperável pela outra cópia" % i)
+		t.eq([got["state"], got["older"]], ["recoverable", true], "adulteração %d na 2.1.0: recuperável pela outra cópia" % i)
 		lab.close()
 
 
-func test_evolved_v3_and_retry(t) -> void:
+func test_evolved_and_retry(t) -> void:
 	var reg := M.full_registry()
 	var s := M.created(reg)
 	M.evolve(s)
 	var snap: Dictionary = s.capture_snapshot().value
 	for i in 2:
 		var r := M.restore(snap, reg)
-		t.ok(r, "v3 evoluído, tentativa %d" % (i + 1))
+		t.ok(r, "estado evoluído, tentativa %d" % (i + 1))
 		t.eq(r.value.capture_snapshot().value, snap, "idêntico")
 	var bad := snap.duplicate(true)
 	bad["payload"]["state"]["finance"]["cashCents"] += 1

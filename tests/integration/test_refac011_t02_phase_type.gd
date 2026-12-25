@@ -17,13 +17,16 @@ const NOT_TEXT: Array = [1, 0, 1.0, true, [], ["team_created"], {}, {"x": 1}]
 func test_restore_refuses(t) -> void:
 	var draft: Dictionary = M.session(M.production()).capture_snapshot().value
 	var created: Dictionary = M.created(M.production()).capture_snapshot().value
+	var without_modules: Dictionary = F.created_session().capture_snapshot().value
 	var wrong_type := [Result.INVALID_STATE, "wrong_type", "state.phase"]
 	var cases := [
-		["v3 rascunho", draft, "state", wrong_type],
-		["v3 equipe", created, "state", wrong_type],
-		["v3 prova", created, "creation", [Result.INVALID_STATE, "creation_invalid", "creation"]],
+		["v4 rascunho", draft, "state", wrong_type],
+		["v4 equipe", created, "state", wrong_type],
+		["v3 rascunho", Legacy.as_v3(draft), "state", wrong_type],
+		["v3 equipe", Legacy.as_v3(created), "state", wrong_type],
+		["v4 prova", created, "creation", [Result.INVALID_STATE, "creation_invalid", "creation"]],
 		["v2 rascunho", Legacy.as_v2(draft), "state", wrong_type],
-		["v2 equipe", Legacy.as_v2(created), "state", wrong_type],
+		["v2 equipe", Legacy.as_v2(without_modules), "state", wrong_type],
 		["v1", Legacy.as_v1(draft), "state", [Result.INVALID_STATE, "unsupported_phase", "state.phase"]],
 		["1.0.0 v2 equipe", Saves.envelope("V2_TEAM"), "state", [Result.NOT_IMPLEMENTED, "catalog_rebind_mismatch", "state.phase"]],
 	]

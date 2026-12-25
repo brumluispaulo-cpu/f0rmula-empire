@@ -19,6 +19,10 @@ static func reason(code: Variant) -> String:
 	return Locale.lookup("APP", key) if Locale.has_key("APP", key) else Locale.lookup("APP", "io.unknown")
 
 
+static func tenths(value: int) -> String:
+	return Locale.tenths(value)
+
+
 static func currency(cents: int) -> String:
 	return Locale.currency(cents)
 

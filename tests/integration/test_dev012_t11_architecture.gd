@@ -54,7 +54,7 @@ static func dormant_tokens() -> Array:
 func test_no_production_reference_to_dormant_data(t) -> void:
 	var tokens := dormant_tokens()
 	for expected in ["catalog:race_economy", "RACE_ECONOMY", "racePrizeByPositionCents", "saleRecoveryBp", "cancelRecoveryBp",
-			"paymentSplitBp", "retirementLikelyFromAge", "reputation_event:race_win", "poleBp", "requiresConstructorsTop"]:
+			"retirementLikelyFromAge", "reputation_event:race_win", "poleBp", "requiresConstructorsTop"]:
 		t.is_true(tokens.has(expected), "verificação cobre %s" % expected)
 	var sources := _production()
 	t.is_true(sources.size() > 60, "arquivos de produção: %d" % sources.size())
@@ -77,7 +77,7 @@ func test_production_never_reads_v1(t) -> void:
 			hits.append(path)
 	t.eq(hits, [], "nenhum caminho da v1 em código de produção")
 	t.eq(Manifest.RELATIVE_ROOT, "data/catalogs/v2", "raiz do leitor")
-	t.eq(Reader.open_default().value.catalog_version(), "2.0.0", "o leitor de produção publica a v2")
+	t.eq(Reader.open_default().value.catalog_version(), "2.1.0", "o leitor de produção publica a v2")
 
 
 func test_pck_checker_lists(t) -> void:
@@ -93,4 +93,4 @@ func test_pck_checker_lists(t) -> void:
 		var found := good.duplicate()
 		found.append(extra)
 		t.eq(PckCheck.check_files(found), ["catálogo não aprovado no PCK: " + extra] as Array[String], "extra %s" % extra)
-	t.eq(PckCheck.check_files([] as Array[String]).size(), 29, "pacote sem catálogos")
+	t.eq(PckCheck.check_files([] as Array[String]).size(), 31, "pacote sem catálogos")

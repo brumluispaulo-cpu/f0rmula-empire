@@ -1,5 +1,5 @@
 extends RefCounted
-## DEV-012 T08, T09, T12 e T15 — reassociação 1.0.0 -> 2.0.0: regra pura,
+## DEV-012 T08, T09, T12 e T15 — reassociação 1.0.0 -> 2.1.0: regra pura,
 ## índice alterado, saves reais da 0.1.x nas duas fases, v3 com catálogo antigo,
 ## origem da prova, bytes preservados e aviso, pela API de slots.
 
@@ -14,14 +14,15 @@ const F := preload("res://tests/fixtures/career/career_fixtures.gd")
 const Lab := preload("res://tests/fixtures/modules/slot_lab.gd")
 const SF := preload("res://tests/fixtures/saves/save_fixture.gd")
 const Saves := preload("res://tests/fixtures/modules/legacy_saves.gd")
+const Legacy := preload("res://tests/fixtures/modules/legacy_snapshots.gd")
 
 const OLD := "1.0.0"
-const NOW := "2.0.0"
+const NOW := "2.1.0"
 
 
 ## Captura v3 como a gravaria a versão entre a DEV-011 e esta: catálogo 1.0.0.
 static func old_v3(snapshot: Dictionary) -> Dictionary:
-	var out := snapshot.duplicate(true)
+	var out := Legacy.as_v3(snapshot)
 	out["payload"]["state"]["catalogVersion"] = OLD
 	if out["payload"]["creation"] != null:
 		out["payload"]["creation"]["catalogVersion"] = OLD
@@ -48,8 +49,10 @@ func test_pure_rule(t) -> void:
 	r.value["state"]["x"]["y"].append(2)
 	t.eq([state, proof], before, "entrada intacta e sem referência comum")
 	r = Rebind.resolve({"catalogVersion": NOW}, proof, NOW)
-	t.eq(r.value, {"state": {"catalogVersion": NOW}, "rebound": false}, "2.0.0 com origem 1.0.0: sem nova reassociação")
-	for version in ["1.0.1", "0.9.0", "3.0.0", "2.0.1", "", "1.0.0 "]:
+	t.eq(r.value, {"state": {"catalogVersion": NOW}, "rebound": false}, "2.1.0 com origem 1.0.0: sem nova reassociação")
+	r = Rebind.resolve({"catalogVersion": "2.0.0"}, {"catalogVersion": "2.0.0"}, NOW)
+	t.eq(r.value, {"state": {"catalogVersion": NOW}, "rebound": true}, "2.0.0 admitida (DEV-015)")
+	for version in ["1.0.1", "0.9.0", "3.0.0", "2.0.1", "2.1.1", "", "1.0.0 "]:
 		t.eq(_why(Rebind.resolve({"catalogVersion": version}, null, NOW)),
 				[Result.INVALID_STATE, "catalog_version_mismatch", "state.catalogVersion"], "versão corrente %s" % version.c_escape())
 	for origin in ["9.9.9", "1.0.1", ""]:
@@ -111,8 +114,7 @@ func test_id_divergence(t) -> void:
 	t.eq(CareerSnapshot.validate(facility, index).context.get("reason"), "catalog_rebind_mismatch", "instalação divergente")
 
 
-## T12 — v3 com catálogo antigo: sem troca de schema, o único eixo é o
-## catálogo; estado evoluído, seções, sequência e RNG preservados.
+## T12 — v3 com catálogo antigo: estado evoluído, seções, sequência e RNG preservados.
 func test_v3_with_old_catalog(t) -> void:
 	var reg := M.full_registry()
 	var evolved := M.created(reg)
@@ -128,7 +130,7 @@ func test_v3_with_old_catalog(t) -> void:
 		var expected := native.duplicate(true)
 		if expected["payload"]["creation"] != null:
 			expected["payload"]["creation"]["catalogVersion"] = OLD
-		t.is_true(ExactCompare.equals(got, expected), "%s: idêntico à 2.0.0, com a origem 1.0.0 na prova" % case[0])
+		t.is_true(ExactCompare.equals(got, expected), "%s: idêntico à 2.1.0, com a origem 1.0.0 na prova" % case[0])
 		t.is_true(ExactCompare.equals(M.restore(old, reg).value.capture_snapshot().value, got), "%s: repetível" % case[0])
 		var lab = Lab.open(reg)
 		lab.plant(1, "a", 1, old)
@@ -136,7 +138,7 @@ func test_v3_with_old_catalog(t) -> void:
 		var loaded: Result = lab.store.load_slot("slot:1")
 		var saves := Coordinator.new(lab.store)
 		saves.bind_loaded("slot:1", loaded.value["envelope"], 1, got)
-		t.eq([saves.migrated, saves.is_dirty(loaded.value["validated"])], [true, false], "%s: aviso isolado de catálogo" % case[0])
+		t.eq([saves.migrated, saves.is_dirty(loaded.value["validated"])], [true, false], "%s: aviso de conversão" % case[0])
 		t.eq(SF.read_bytes(lab.path(1)), bytes, "%s: listar e carregar não gravam" % case[0])
 		t.ok(saves.save(loaded.value["validated"]), "%s: salva" % case[0])
 		loaded = lab.store.load_slot("slot:1")

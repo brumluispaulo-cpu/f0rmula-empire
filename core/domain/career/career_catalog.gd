@@ -30,6 +30,7 @@ const PlainData := preload("res://core/domain/values/plain_data.gd")
 const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
 const CatalogSetValidator := preload("res://core/domain/catalogs/catalog_set_validator.gd")
 const CatalogContentRules := preload("res://core/domain/catalogs/catalog_content_rules.gd")
+const Reputation := preload("res://core/domain/commercial/reputation.gd")
 
 const S := CatalogSchema
 const MONEY_SUFFIX := "Cents"
@@ -143,8 +144,9 @@ static func _index(catalog_version: String, payloads: Dictionary) -> Result:
 		"catalogVersion": catalog_version,
 		"defaults": {
 			"season": defaults["initialSeason"], "month": defaults["startMonth"], "day": defaults["startDay"],
-			"categoryId": entry_id, "reputation": defaults["initialReputation"],
+			"categoryId": entry_id, "reputation": defaults["initialReputation"] * Reputation.TENTHS_PER_POINT,
 		},
+		"reputationBands": Reputation.bands_from(payloads[S.REPUTATION]["items"]),
 		"categoryIds": _ids(_sorted(payloads[S.CATEGORIES]["items"])),  # DEV-011: todas, não só a de entrada
 		"countryIds": _ids(options["countries"]),
 		"symbolIds": _ids(options["symbols"]),

@@ -65,6 +65,7 @@ func test_no_network_or_secrets_in_sources(t) -> void:
 const MODULES_ALLOWED: Array[String] = [
 	"res://modules/README.md",
 	"res://modules/calendar/calendar_module.gd",
+	"res://modules/commercial/commercial_module.gd",
 	"res://modules/economy/economy_module.gd",
 ]
 
@@ -110,7 +111,9 @@ const DEV004_ALLOWED: Dictionary = {
 		"res://data/catalogs/v2/promotion_rules.json",
 		"res://data/catalogs/v2/race_economy.json",
 		"res://data/catalogs/v2/reputation.json",
+		"res://data/catalogs/v2/sponsor_sectors.json",
 		"res://data/catalogs/v2/sponsor_slots.json",
+		"res://data/catalogs/v2/sponsors.json",
 		"res://data/catalogs/v2/staff_functions.json",
 		"res://data/catalogs/v2/staff_salary_references.json",
 	],
