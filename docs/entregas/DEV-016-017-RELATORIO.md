@@ -1,7 +1,7 @@
 # DEV-016 + DEV-017 — Relatório de entrega: fluxo de caixa, empréstimos e insolvência
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 25/12/2026
-Branch: `dev/016-017-fluxo-emprestimos-insolvencia` | Base: `dev/015-comercial` @ `ccf4877` (PR nº 150, em auditoria) | Executor: FEM-CCD (Claude Code)
+Branch: `dev/016-017-fluxo-emprestimos-insolvencia` | Base: `dev/015-comercial` @ `d3e6a0c` (PR nº 150, parecer favorável, ainda não integrado) | Executor: FEM-CCD (Claude Code)
 Especificação: [DEV-016-017](DEV-016-017.md) rev. 1.4
 
 > Depende do PR nº 150. Quando ele for integrado, a base deste PR passa para a `main`.
@@ -12,13 +12,13 @@ O `economy` passa a emprestar, a contar a idade do atraso e a encerrar a carreir
 
 | Verificação | Início (`bb76855`, #150) | Fim |
 | --- | --- | --- |
-| Arquivos de teste | 131 | @FILES@ |
-| Testes | 775, todos aprovados | @TESTS@ |
-| Asserções | 21.115 | @ASSERTS@ |
-| Erros fora de testes / avisos | 0 / 0 | @ERR@ |
-| PCK (`verify_catalog_pck.sh`) | — | @PCK@ |
-| Ferramentas Android (parte simulada) | — | @ANDROID@ |
-| Ferramentas de arte | — | @ART@ |
+| Arquivos de teste | 131 | 142 |
+| Testes | 775, todos aprovados | 841, todos aprovados |
+| Asserções | 21.115 | 22.474 |
+| Erros fora de testes / avisos | 0 / 0 | 0 / 0 |
+| PCK (`verify_catalog_pck.sh`) | — | aprovado nos dois presets, com os controles negativos |
+| Ferramentas Android (parte simulada) | — | 358 de 358, com `shellcheck` |
+| Ferramentas de arte | — | 26 testes, aprovados (1 pulado) |
 
 ## 2. O que mudou
 
@@ -103,9 +103,13 @@ Mudanças que vão além de trocar um valor:
 
 ## 7. Mutações
 
-Em cópias descartáveis, sobre os testes novos sem o T11 (@CONTROL@).
+Em cópias descartáveis, sobre os testes novos sem o T11 (controle: 64 de 64).
 
-@MUT@
+**M1 a M24 detectadas**, com variantes da M9 (parcela barrada pelo caixa livre), M12 (crise barrando o crédito), M13 (insolvência na primeira fase do dia) e M14 (recusa retirada do turno).
+
+Mais dez, também detectadas: limite exclusivo em vez de inclusivo; crise só no dia 91; lançamento de empréstimo sem dono no save; baixa que não retira o lançamento da conferência; insolvência sem reputação; quitação com parcela vencida; fim de carreira fora da Bronze; `endedAt` sem insolvência no save; juros fora das despesas; conversão da seção sem o marco.
+
+Uma delas mostrou um defeito **nos testes**: quando todo turno é recusado, três testes novos ficavam em laço sem fim. Agora param e falham.
 
 ## 8. Desempenho
 
@@ -113,8 +117,8 @@ Headless, contêiner da sessão, turno de 9 passos com razão de 5.000:
 
 | Cenário | Obrigações abertas | Tempo | Meta |
 | --- | --- | --- | --- |
-| 20 empréstimos de 36 meses e uma vencida antiga | 721 | 583 ms | 1.000 ms |
-| 194 empréstimos de US$ 10.000 (máximo da Bronze) | 2.635 | 2.575 ms | só registrado (PEND-016-03) |
+| 20 empréstimos de 36 meses e uma vencida antiga | 721 | 607 ms | 1.000 ms |
+| 194 empréstimos de US$ 10.000 (máximo da Bronze) | 2.635 | 2.495 ms | só registrado (PEND-016-03) |
 
 O cenário máximo passa da meta e do que a especificação estimava (1.448 ms). A conta usa também as 500 obrigações de outros módulos do cenário da DEV-014. É o dado para a decisão da PEND-016-03.
 
