@@ -1,6 +1,6 @@
 # CONT-002 — Bibliotecas de nomes por nacionalidade
 
-**Revisão 2.1 · 25/12/2026 · Claude Code (FEM-CCD) · Motorsport Empire · Fórmula Empire (en: Formula Empire)** — acrescenta `familyNamesFeminine` à Polônia e à República Tcheca (PEND-CONT002-02) e atualiza a regra de sorteio para a da DEV-021+022 rev. 1.3.
+**Revisão 2.1 · 25/12/2026 · Claude Code (FEM-CCD) · Motorsport Empire · Fórmula Empire (en: Formula Empire)** — acrescenta `familyNamesFeminine` à Polônia e à República Tcheca (PEND-CONT002-02) e atualiza a regra de sorteio para a da DEV-021+022 rev. 1.3. Aprovada pelo criador em 25/12/2026 16:07; entra depois da DEV-019+020 (PR nº 165).
 
 **Revisão 2.0 · 25/12/2026 · Claude Code (FEM-CCD)** — amplia as bibliotecas para 30 prenomes e 30 sobrenomes por país (J7) e acrescenta as combinações proibidas (K3).
 
@@ -35,7 +35,7 @@
 
 Exemplo, em `person_names:es`: `"forbiddenCombinations": [{"given": "Sergio", "family": "Pérez"}, …]`.
 
-**Forma do sobrenome.** Sorteia-se a posição do sobrenome, como hoje. Se o prenome sorteado é um dos 15 últimos e o país tem `familyNamesFeminine`, o texto vem dessa lista, na mesma posição; senão, vem de `familyNames`. Nos outros 30 países o campo não existe. Exemplo: Ewa + 2º sobrenome → "Ewa Kowalska"; Piotr + 2º sobrenome → "Piotr Kowalski".
+**Forma do sobrenome.** Sorteia-se a posição do sobrenome, como hoje, sem sorteio a mais. Se o prenome sorteado é um dos 15 últimos e o país tem `familyNamesFeminine`, o texto vem dessa lista, na mesma posição; senão, vem de `familyNames`. Nos outros 30 países o campo não existe. Exemplo: Ewa + 2º sobrenome → "Ewa Kowalska"; Piotr + 2º sobrenome → "Piotr Kowalski".
 
 **Invariantes:** 32 registros, um por país do catálogo; 30 prenomes e 30 sobrenomes, sem repetição dentro do país; `familyNamesFeminine`, quando existe, tem 30 itens sem repetição; cada combinação proibida usa um prenome do país e um sobrenome da lista que vale para esse prenome, e aparece uma vez; todo país mantém combinações permitidas; texto UTF-8 com acentos preservados.
 
@@ -107,13 +107,14 @@ Mesma ordem da coluna "Sobrenomes" da tabela anterior.
 | N3 | 18 prenomes e 18 sobrenomes novos de cada país | Integrados à `main` pelo PR nº 166 em 25/12/2026 |
 | N4 | Combinações proibidas e critérios do anexo §1 | Integrados à `main` pelo PR nº 166 em 25/12/2026 |
 | N5 | Aplicar a proibição também aos funcionários da DEV-019+020 | Coberto pela DEV-021+022 rev. 1.3 (R3) |
-| N6 | Formas femininas da §3.1 | **A decidir.** Recomendação: aprovar |
+| N6 | Formas femininas da §3.1 e regra de uso da §1, sem sorteio a mais | Aprovada em 25/12/2026 16:07. Entra depois do PR nº 165 |
 
 ## 5. Pendências
 
 - **PEND-CONT002-01:** atendida pela rev. 2.0 (30 + 30, 900 combinações por país).
-- **PEND-CONT002-02:** atendida pela rev. 2.1 (§3.1), por pedido do criador.
+- **PEND-CONT002-02:** conteúdo atendido pela rev. 2.1 (§3.1).
 - **PEND-CONT002-03:** a lista reflete as fontes de 25/12/2026. Convém refazer a consulta antes de cada release com nomes novos, porque surgem pilotos e atletas todo ano.
+- **PEND-CONT002-04:** levar a rev. 2.1 ao catálogo. O PR nº 165 usa a rev. 2.0, sem as formas femininas. Depois dele, falta acrescentar `familyNamesFeminine` ao `person_names`, ao esquema e ao validador, trocar os 10 pares proibidos que mudam de grafia e aplicar a regra da §1 na geração. A entrega e a versão do catálogo ficam a definir pelo criador.
 
 ## 6. Revisão
 
