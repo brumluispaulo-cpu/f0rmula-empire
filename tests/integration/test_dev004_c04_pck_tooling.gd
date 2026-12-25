@@ -34,6 +34,6 @@ func test_c04_no_hidden_logs_and_no_false_success(t) -> void:
 func test_c04_checker_verifies_type_value_and_completion(t) -> void:
 	var gd := _text("res://tools/pck_catalog_check.gd")
 	t.is_true(gd.contains("TYPE_INT") and gd.contains("2500000000"), "tipo e valor do teto de category:f3000")
-	t.is_true(gd.contains('"2.1.0"') and gd.contains("EXPECTED_OFFERS := 5"), "versão de conteúdo e cinco ofertas")
+	t.is_true(gd.contains('"2.3.0"') and gd.contains("EXPECTED_OFFERS := 5"), "versão de conteúdo e cinco ofertas")
 	t.is_true(gd.contains("_completed"), "marcador de conclusão contra verificações puladas")
 	t.is_true(gd.contains("MUST_BE_PRESENT") and gd.contains("MUST_BE_ABSENT"), "ausências com controle positivo")

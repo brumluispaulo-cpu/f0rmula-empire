@@ -10,6 +10,7 @@ extends RefCounted
 const Result := preload("res://core/contracts/result.gd")
 const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
 const CostCap := preload("res://core/domain/economy/cost_cap.gd")
+const CreditRules := preload("res://core/domain/economy/credit_rules.gd")
 const TeamEconomy := preload("res://core/domain/economy/team_economy.gd")
 const EconomyModule := preload("res://modules/economy/economy_module.gd")
 const D := preload("res://tests/fixtures/modules/due_modules.gd")
@@ -22,8 +23,11 @@ const SUFFIXES: Array[String] = ["charge_requested", "income_requested", "obliga
 
 static func slice() -> Dictionary:
 	var reader: RefCounted = F.reader()
-	return CostCap.slice_from(reader.read_catalog(CatalogSchema.CATEGORIES).value["payload"],
-			reader.read_catalog(CatalogSchema.COST_CAP_SCOPE).value["payload"]).value
+	var out: Dictionary = CostCap.slice_from(reader.read_catalog(CatalogSchema.CATEGORIES).value["payload"],
+			reader.read_catalog(CatalogSchema.COST_CAP_SCOPE).value["payload"]).value.merged({
+			"credit": CreditRules.slice_from(reader.read_catalog(CatalogSchema.CREDIT).value["payload"]).value})
+	out.make_read_only()
+	return out
 
 
 static func client(id: String, items: Array = [], on_due: Callable = Callable()) -> Dictionary:
@@ -48,7 +52,7 @@ static func events(id: String, requests: Array) -> Array:
 
 
 ## O `commercial` de que o `economy` depende (DEV-015), o `economy`, depois os
-## clientes e o `calendar` real. Sem cliente `commercial`, entra um sem comportamento.
+## clientes e o `calendar` real. Sem cliente `commercial`, entra um sem contratos.
 static func registry(clients: Array) -> RefCounted:
 	var requests: Array[String] = []
 	for c: Dictionary in clients:
@@ -56,7 +60,10 @@ static func registry(clients: Array) -> RefCounted:
 	var commercial := clients.filter(func(c: Dictionary) -> bool: return c["moduleId"] == "commercial")
 	var others := clients.filter(func(c: Dictionary) -> bool: return c["moduleId"] != "commercial")
 	if commercial.is_empty():
-		commercial = [M.descriptor("commercial")]
+		commercial = [M.descriptor("commercial", {"queries": {
+				"commercial:scheduled_income": func(_view: Dictionary, _q) -> Result: return Result.success([]),
+				"commercial:guaranteed_revenue": func(_view: Dictionary, _q) -> Result:
+					return Result.success({"season": 1, "amountCents": 0})}})]
 	return D.registry(commercial + [EconomyModule.descriptor(slice(), requests)] + others)
 
 

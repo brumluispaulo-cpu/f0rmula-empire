@@ -108,7 +108,7 @@ func test_malformed_commands(t) -> void:
 
 ## O `economy` recusa o recebimento: nem contrato, nem ofertas removidas.
 func test_accept_is_atomic(t) -> void:
-	var refusing := M.descriptor("economy", {"subscribes": {"commercial.income_requested": func(_ctx: Dictionary, _e) -> Result:
+	var refusing := M.descriptor("economy", {"publishes": ["economy.insolvency_declared"], "subscribes": {"commercial.income_requested": func(_ctx: Dictionary, _e) -> Result:
 		return Result.failure(Result.OVERFLOW, {"reason": "synthetic"})}})
 	var s := D.career([CommercialModule.descriptor(C.slice()), refusing])
 	var before := M.fingerprint(s)
@@ -158,5 +158,6 @@ func test_query_refusals(t) -> void:
 func test_no_way_around_the_locks(t) -> void:
 	var d := CommercialModule.descriptor(C.slice())
 	t.eq(d["commands"].keys(), ["commercial:accept_offer", "commercial:decline_offer"], "dois comandos")
-	t.eq([CommercialModule.REPUTATION_SOURCES, d["subscribes"].keys()], [{}, ["career.team_created", "calendar.due"]], "nenhuma origem de reputação em produção")
+	t.eq([CommercialModule.REPUTATION_SOURCES, d["subscribes"].keys()], [{"economy.insolvency_declared": C.INSOLVENCY},
+			["career.team_created", "calendar.due", "economy.insolvency_declared"]], "só a insolvência mexe na reputação em produção (DEV-017)")
 	t.eq(d["dependsOn"], [], "não depende do economy")

@@ -205,9 +205,14 @@ func test_t12_previous_saves_and_notice(t) -> void:
 		var normalized: Dictionary = loaded.value["validated"].capture_snapshot().value
 		# DEV-015: com equipe, transmissão e ofertas ficam para o dia seguinte; no rascunho, nada.
 		var tomorrow: Variant = null if normalized["payload"]["creation"] == null else D.at(1, 2)
+		var level_costs := {}  # DEV-018: custos da abertura e manutenção desde o dia seguinte
+		for f: Dictionary in normalized["payload"]["state"]["facilities"]:
+			level_costs[f["id"]] = [{"costCents": f["costCents"], "workId": null}]
 		t.eq(normalized["payload"]["modules"], {"calendar": {"sectionVersion": 1, "data": {"hour": 0, "phase": ""}},
 				"commercial": {"sectionVersion": 1, "data": {"offers": [], "contracts": [], "nextBroadcastAt": tomorrow, "nextOffersAt": tomorrow}},
-				"economy": {"sectionVersion": 1, "data": {"obligations": [], "overdueSince": null, "noticeAt": null}}}, "seções iniciais")
+				"economy": {"sectionVersion": 2, "data": {"obligations": [], "overdueSince": null, "noticeAt": null,
+					"loans": [], "nextMilestoneAt": null}},
+				"facilities": {"sectionVersion": 1, "data": {"levelCosts": level_costs, "works": [], "maintenanceFrom": tomorrow}}}, "seções iniciais")
 		t.is_true(Coordinator.was_converted(loaded.value["envelope"], normalized), "aviso de conversão")
 		t.eq(lab._files(), files, "nada gravado sem salvar")
 		lab.close()

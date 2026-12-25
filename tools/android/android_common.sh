@@ -58,7 +58,7 @@ F1000_MIN_SDK="33"
 F1000_ABI="arm64-v8a"
 F1000_MAX_APK_BYTES=250000000   # meta de 250 MB do APK de teste
 F1000_CATALOG_DIR="data/catalogs/v2"   # único conjunto do pacote (DEV-012)
-F1000_CATALOG_VERSION="2.1.0"
+F1000_CATALOG_VERSION="2.3.0"
 F1000_CATALOG_FILES=(manifest.json
 	categories.json countries.json investor_profiles.json investors.json facilities.json facility_levels.json
 	identity_symbols.json livery_templates.json career_defaults.json sponsor_slots.json

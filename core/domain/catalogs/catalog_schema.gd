@@ -84,7 +84,7 @@ const CATALOG_IDS: Array[String] = [
 ]
 
 ## Versão de esquema de cada catálogo que não está em DEFAULT_SCHEMA_VERSION.
-const SCHEMA_VERSIONS: Dictionary = {FACILITY_LEVELS: 2, COMMERCIAL_REFERENCES: 2}
+const SCHEMA_VERSIONS: Dictionary = {FACILITY_LEVELS: 2, COMMERCIAL_REFERENCES: 2, CREDIT: 2, FACILITY_POLICY: 2}
 
 const COLOR_SLOTS: Array[String] = ["primary", "secondary"]
 const GEOMETRY_KEYS: Array[String] = ["chevron", "diamond", "hexagon", "orbit", "wing", "bolt", "shield", "apex"]
@@ -376,12 +376,16 @@ const SCHEMAS: Dictionary = {
 			"monthlyInterestBp": _BP,
 			"termsMonths": {"type": "list", "of": {"type": "int", "min": 1, "max": 1200}, "min_items": 3, "max_items": 3, "distinct": true},
 			"installmentFormulaId": {"type": "enum", "values": ["fixed_installment_v1"]},
+			"minimumPrincipalCents": _MONEY,
+			"maxActiveLoans": _COUNT,
 			"debtLimitBp": _BP,
 			"debtLimitBase": {"type": "enum", "values": ["guaranteed_contract_revenue_season"]},
 			"debtMeasure": {"type": "enum", "values": ["aggregate_outstanding_principal"]},
 			"multipleLoans": _BOOL,
 			"earlyRepaymentReducesFutureInterest": _BOOL,
 			"collateral": {"type": "enum", "values": ["none"]},
+			"crisisDays": {"type": "int", "min": 1, "max": 100000},
+			"insolvencyDays": {"type": "int", "min": 1, "max": 100000},
 			"insolvencyRecoveryDays": {"type": "int", "min": 1, "max": 100000},
 			"status": _STATUS,
 			"blockedBy": _BLOCKED_BY,
@@ -425,7 +429,8 @@ const SCHEMAS: Dictionary = {
 			"previousLevelOperatesDuringUpgrade": _BOOL,
 			"saleRecoveryBp": _GATED_BP,
 			"cancelRecoveryBp": _GATED_BP,
-			"saleForbiddenFor": {"type": "fixed_list", "values": ["mandatory", "activity_in_progress"]},
+			"saleInflationCorrection": {"type": "object", "fields": {"status": _STATUS, "blockedBy": _BLOCKED_BY}},
+			"saleForbiddenFor": {"type": "fixed_list", "values": ["below_category_minimum", "activity_in_progress", "capacity_occupied"]},
 			"status": _STATUS,
 			"blockedBy": _BLOCKED_BY,
 			"sources": _SOURCES,

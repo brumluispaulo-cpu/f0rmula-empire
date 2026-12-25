@@ -24,7 +24,7 @@ func _late(number: int, amount: int, when: Dictionary, extra: Dictionary = {}) -
 
 func _team(cash: int, obligations: Array, since: Variant = null) -> Dictionary:
 	return {"cashCents": cash, "ledger": [], "categoryId": "category:f3000", "nextEntityId": 1000,
-			"section": {"obligations": obligations, "overdueSince": since, "noticeAt": null}}
+			"section": Obligations.empty_section().merged({"obligations": obligations, "overdueSince": since}, true)}
 
 
 func _income(amount: int) -> Dictionary:
@@ -53,31 +53,31 @@ func test_settlement(t) -> void:
 	var since := D.at(1, 5)
 	var now := {"instant": D.at(3, 1), "phase": "income"}
 	var owed := [_late(5, 60, D.at(2, 5)), _late(4, 100, D.at(1, 5)), _late(6, 30, D.at(2, 9)), _owed(7, 1, D.at(9, 1))]
-	var got: Dictionary = TeamEconomy.receive(_team(0, owed, since), now, _income(135)).value
+	var got: Dictionary = TeamEconomy.receive(_team(0, owed, since), E.slice(), now, _income(135)).value
 	t.eq(got["postings"].map(func(p: Dictionary) -> Array: return [p["referenceId"], p["amountCents"]]),
 			[["team:1", 135], ["obligation:4", -100], ["obligation:6", -30]], "da mais antiga, integral; pula a que não cabe")
 	t.eq([_names(got), got["section"]["overdueSince"]], [["received", "overdue_settled"], since], "resta vencida: o início do atraso não avança")
-	got = TeamEconomy.receive(_team(0, owed, since), now, _income(190)).value
+	got = TeamEconomy.receive(_team(0, owed, since), E.slice(), now, _income(190)).value
 	t.eq([_names(got), got["section"]["overdueSince"], got["section"]["obligations"].size()],
 			[["received", "overdue_settled", "recovered"], null, 1], "todas quitadas")
-	got = TeamEconomy.receive(_team(0, owed, since), now, _income(29)).value
+	got = TeamEconomy.receive(_team(0, owed, since), E.slice(), now, _income(29)).value
 	t.eq([_names(got), got["section"]["obligations"]], [["received"], owed], "nenhuma cabe: nada parcial")
 	# As que ainda vencem neste instante são garantidas antes; as de outra hora, não.
 	var same := owed + [_owed(8, 90, D.at(3, 1)), _owed(9, 500, D.at(3, 1, 1))]
-	got = TeamEconomy.receive(_team(0, same, since), now, _income(190)).value
+	got = TeamEconomy.receive(_team(0, same, since), E.slice(), now, _income(190)).value
 	t.eq(got["postings"].size() - 1, 1, "190 − 90 da folha de hoje = 100: só a mais antiga")
 
 
 func test_overdue_across_seasons(t) -> void:
 	var since := D.at(12, 20)
-	var section := {"obligations": [_late(1, 40, since, {"kind": "salary_capped"})], "overdueSince": since, "noticeAt": null}
+	var section := Obligations.empty_section().merged({"obligations": [_late(1, 40, since, {"kind": "salary_capped"})], "overdueSince": since}, true)
 	var today := {"season": 2, "month": 1, "day": 1}
 	t.ok(Obligations.check_section(section, today, 1000), "válida na temporada seguinte")
 	var team := _team(0, section["obligations"], since)
 	t.eq([TeamEconomy.cap_summary(team, E.slice(), 1, 2).value["reservedCents"], TeamEconomy.cap_summary(team, E.slice(), 2, 2).value["reservedCents"]],
 			[0, 40], "reserva a margem da nova temporada")
 	t.ok_value(Obligations.free_cash(50, section["obligations"], 2), 10, "e continua no caixa livre")
-	var got: Dictionary = TeamEconomy.receive(team, {"instant": D.at(1, 2, 0, 2), "phase": ""}, _income(40)).value
+	var got: Dictionary = TeamEconomy.receive(team, E.slice(), {"instant": D.at(1, 2, 0, 2), "phase": ""}, _income(40)).value
 	t.eq([_names(got), got["section"]["overdueSince"]], [["received", "overdue_settled", "recovered"], null], "quitada na virada")
 
 
@@ -96,7 +96,7 @@ func test_next_due(t) -> void:
 
 func test_section_check(t) -> void:
 	var ok := {"obligations": [_late(1, 5, D.at(2, 1)), _owed(2, 5, D.at(3, 1)), _owed(3, 5, D.at(4, 1), {"key": "k2", "installment": 1})],
-			"overdueSince": D.at(1, 1), "noticeAt": D.at(3, 1)}
+			"overdueSince": D.at(1, 1), "noticeAt": D.at(3, 1), "loans": [], "nextMilestoneAt": null}
 	t.ok(Obligations.check_section(ok, TODAY, 4), "íntegra")
 	t.ok(Obligations.check_section(Obligations.empty_section(), TODAY, 1), "vazia")
 	var cases := {

@@ -40,7 +40,7 @@ static func slice(count: int = 40) -> Dictionary:
 
 ## Os três módulos reais com os clientes dados entre o `economy` e o `calendar`.
 static func registry(count: int = 40, clients: Array = [], sources: Dictionary = {}) -> RefCounted:
-	var requests: Array[String] = EconomyModule.REQUESTS.duplicate()
+	var requests: Array[String] = ["commercial.income_requested"]
 	for c: Dictionary in clients:
 		if c["publishes"].has(c["moduleId"] + ".income_requested"):
 			requests.assign(requests + c["publishes"])

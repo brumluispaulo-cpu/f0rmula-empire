@@ -5,7 +5,7 @@ extends RefCounted
 ## da temporada. Não guarda estado nem grava em disco: o turno seguinte é novo.
 ##
 ##   advance(hours) -> Result({from, to, stoppedBy, steps})
-##     stoppedBy   "limit" | "mandatory" | "season_end"
+##     stoppedBy   "limit" | "mandatory" | "season_end" | "career_ended"
 ##     steps       payloads de `calendar.stepped` com fase, na ordem
 ##
 ## Falha antes do primeiro passo (horas inválidas, sessão bloqueada, carreira
@@ -13,6 +13,10 @@ extends RefCounted
 ## valendo e o contexto traz `turn` = {from, to, stoppedBy: "error", steps}.
 ## Assinante que recusa um vencimento travaria a carreira naquele instante: vira
 ## INTERNAL_ERROR `due_processing_refused`, com o erro original em `cause`.
+##
+## Se a carreira termina no turno (DEV-017 §4.6), ele para ali com sucesso, sem o
+## passo que concluiria o instante; daí em diante todo turno é recusado com
+## INVALID_STATE `career_ended`.
 
 const Result := preload("res://core/contracts/result.gd")
 const Command := preload("res://core/contracts/command.gd")
@@ -29,6 +33,7 @@ const EVT_STEPPED := "calendar.stepped"
 const BY_LIMIT := "limit"
 const BY_MANDATORY := "mandatory"
 const BY_SEASON_END := "season_end"
+const BY_CAREER_ENDED := "career_ended"
 const BY_ERROR := "error"
 ## Recusa da própria sessão, não de quem processa o vencimento.
 const SEQUENCE_OVERFLOW := "sequence_overflow"
@@ -61,6 +66,9 @@ func advance(hours: Variant = MAX_HOURS) -> Result:
 		if step["phase"] == null:
 			break
 		(turn["steps"] as Array).append(step)
+		if done.value["state"]["endedAt"] != null:
+			turn["stoppedBy"] = BY_CAREER_ENDED
+			return Result.success(turn)
 		if step["mandatoryHit"]:
 			# Conclui as fases que faltam neste instante; a próxima parada é aqui.
 			limit = step["reached"]
@@ -77,6 +85,8 @@ func _start() -> Result:
 		return state
 	if state.value["phase"] != CareerState.PHASE_TEAM_CREATED:
 		return Result.failure(Result.INVALID_STATE, {"reason": "career_not_created", "field": "state.phase"})
+	if state.value["endedAt"] != null:
+		return Result.failure(Result.INVALID_STATE, {"reason": "career_ended", "field": "state.endedAt"})
 	var now := _session.query(Query.create(QRY_NOW).value)
 	return Result.success(now.value["instant"]) if now.is_ok else now
 

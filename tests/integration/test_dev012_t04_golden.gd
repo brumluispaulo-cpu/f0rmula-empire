@@ -113,9 +113,9 @@ func test_inflation_credit_and_cost_cap(t) -> void:
 	_same(t, _items(t, S.INFLATION)[0], _merge(ACTIVE, {"id": "inflation:standard", "annualRateBp": 300,
 			"appliesTo": ["new_offers", "prices", "reference_salaries", "cost_cap"], "existingContracts": "fixed_until_expiry"}))
 	_same(t, _items(t, S.CREDIT)[0], _merge(ACTIVE, {"id": "credit:standard", "monthlyInterestBp": 100, "termsMonths": [12, 24, 36],
-			"installmentFormulaId": "fixed_installment_v1", "debtLimitBp": 3000, "debtLimitBase": "guaranteed_contract_revenue_season",
+			"installmentFormulaId": "fixed_installment_v1", "minimumPrincipalCents": 1000000, "maxActiveLoans": 20, "debtLimitBp": 3000, "debtLimitBase": "guaranteed_contract_revenue_season",
 			"debtMeasure": "aggregate_outstanding_principal", "multipleLoans": true, "earlyRepaymentReducesFutureInterest": true,
-			"collateral": "none", "insolvencyRecoveryDays": 90}))
+			"collateral": "none", "crisisDays": 90, "insolvencyDays": 120, "insolvencyRecoveryDays": 90}))
 	_same(t, _items(t, S.COST_CAP_SCOPE, "cost_cap_policy")[0], {"id": "cost_cap_policy:standard", "unusedMarginCarriesOver": false,
 			"cashCarriesOver": true, "nextSeasonDevelopmentCountsInSpendingYear": true})
 	t.eq(_items(t, S.COST_CAP_SCOPE, "cost_cap_class").map(func(c: Dictionary) -> Array: return [c["namePtBr"], c["insideCap"]]), [
@@ -127,11 +127,12 @@ func test_inflation_credit_and_cost_cap(t) -> void:
 
 
 func test_facility_policy_and_capacities(t) -> void:
-	var blocked := {"status": "dormant", "blockedBy": ["V2-N03"]}
+	var active := {"status": "active", "blockedBy": []}  # DEV-018 F4, F5
 	_same(t, _items(t, S.FACILITY_POLICY)[0], _merge(ACTIVE, {"id": "facility_policy:standard",
 			"maintenanceFormulaId": "base_times_operational_level_v1", "buildPaidUpfront": true, "previousLevelOperatesDuringUpgrade": true,
-			"saleRecoveryBp": _merge(blocked, {"value": 6000}), "cancelRecoveryBp": _merge(blocked, {"value": 5000}),
-			"saleForbiddenFor": ["mandatory", "activity_in_progress"]}))
+			"saleRecoveryBp": _merge(active, {"value": 6000}), "cancelRecoveryBp": _merge(active, {"value": 5000}),
+			"saleInflationCorrection": {"status": "dormant", "blockedBy": ["Q02"]},
+			"saleForbiddenFor": ["below_category_minimum", "activity_in_progress", "capacity_occupied"]}))
 	_same(t, _items(t, S.FACILITY_CAPACITIES, "facility_staffing_policy")[0], _merge(ACTIVE, {"id": "facility_staffing_policy:standard",
 			"headquartersStaffPerLevel": 4, "headquartersSharedBy": ["department:administration", "department:commercial"],
 			"factoryStaffPerLevel": 3, "garageStaffPerLevel": 6, "garageDepartmentId": "department:sporting_operations",

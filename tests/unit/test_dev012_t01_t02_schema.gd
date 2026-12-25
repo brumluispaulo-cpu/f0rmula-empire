@@ -37,7 +37,7 @@ func test_nineteen_new_catalogs_decode(t) -> void:
 	t.eq(S.CATALOG_IDS.slice(9), NEW_IDS + SPONSOR_IDS, "na ordem canônica, depois dos nove; os da CONT-001 no fim")
 	for id: String in NEW_IDS + SPONSOR_IDS:
 		t.ok(S.decode_payload(id, physical(id)), id)
-		t.eq(S.supported_versions(id), ([2] if id == S.COMMERCIAL_REFERENCES else [1]) as Array[int], "%s: schemaVersion 1, salvo commercial_references (DEV-015)" % id)
+		t.eq(S.supported_versions(id), ([2] if id in [S.COMMERCIAL_REFERENCES, S.CREDIT, S.FACILITY_POLICY] else [1]) as Array[int], "%s: schemaVersion 1, salvo commercial_references (DEV-015), credit (DEV-017) e facility_policy (DEV-018)" % id)
 	t.eq(S.supported_versions(S.FACILITY_LEVELS), [2] as Array[int], "facility_levels: só a 2")
 
 
@@ -112,7 +112,7 @@ func test_status_and_blockers(t) -> void:
 	_refused(t, S.REPUTATION, last, func(r: Dictionary) -> void: r["status"] = "dormant", "dormant sem motivo", ["status_blockers_mismatch"])
 	_refused(t, S.REPUTATION, last, func(r: Dictionary) -> void: r["blockedBy"] = ["Q02"], "active com motivo", ["status_blockers_mismatch"])
 	_refused(t, S.RACE_ECONOMY, 0, func(r: Dictionary) -> void: r["status"] = "active", "dormant virando active", ["status_blockers_mismatch"])
-	_refused(t, S.FACILITY_POLICY, 0, func(r: Dictionary) -> void: r["saleRecoveryBp"]["status"] = "active", "situação aninhada", ["status_blockers_mismatch"])
+	_refused(t, S.FACILITY_POLICY, 0, func(r: Dictionary) -> void: r["saleInflationCorrection"]["status"] = "active", "situação aninhada", ["status_blockers_mismatch"])
 	_refused(t, S.RACE_ECONOMY, 0, func(r: Dictionary) -> void: r["status"] = "paused", "situação fora do enum", ["invalid_enum"])
 	var many := range(1, 10).map(func(n: int) -> String: return "Q%02d" % n)
 	_refused(t, S.RACE_ECONOMY, 0, func(r: Dictionary) -> void: r["blockedBy"] = many, "nove bloqueios", ["wrong_item_count"])

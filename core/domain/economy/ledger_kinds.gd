@@ -1,15 +1,17 @@
 extends RefCounted
 ## Tipos de lançamento do razão (DEV-014 §4.2): tabela fechada, com sinal,
 ## classe do teto, fase em que vence e se o compromisso pode ser obrigatório.
-## Tipo novo só entra por uma entrega que revise a tabela da especificação.
+## Os de crédito são da DEV-017 §4.4 e os de patrimônio, da DEV-018 §4.4. Tipo novo só entra por uma entrega que revise a tabela da especificação.
 ##
-## `capClass` é o ID em `catalog:cost_cap_scope`; "" = entrada, sem classe. Se a
-## classe está dentro do teto quem diz é o catálogo (cost_cap.gd), nunca aqui.
+## `capClass` é o ID em `catalog:cost_cap_scope`; "" = entrada ou crédito, sem
+## classe. `phase` "" = só imediato, nunca vira obrigação. Se a classe está dentro do teto quem diz é o catálogo (cost_cap.gd), nunca aqui.
 
 const Result := preload("res://core/contracts/result.gd")
 
 const INCOME := 1
 const EXPENSE := -1
+const FACILITY_SALE := "facility_sale"
+const FACILITY_CANCEL_REFUND := "facility_cancel_refund"
 const _CLASS := "cost_cap_class:"
 
 const KINDS := {
@@ -30,7 +32,14 @@ const KINDS := {
 			"phase": "monthly_decision", "canBeMandatory": false},  # 015.18
 	"marketing": {"sign": EXPENSE, "capClass": _CLASS + "marketing", "phase": "monthly_decision",
 			"canBeMandatory": false},  # ECO-003-D29
+	FACILITY_SALE: {"sign": INCOME, "capClass": "", "phase": "income", "canBeMandatory": false},
+	FACILITY_CANCEL_REFUND: {"sign": INCOME, "capClass": "", "phase": "income", "canBeMandatory": false},
+	"loan_disbursement": {"sign": INCOME, "capClass": "", "phase": "", "canBeMandatory": false},
+	"loan_installment": {"sign": EXPENSE, "capClass": "", "phase": "installment", "canBeMandatory": true},
+	"loan_prepayment": {"sign": EXPENSE, "capClass": "", "phase": "", "canBeMandatory": false},
 }
+## Só o próprio `economy` lança (DEV-017 §4.4): pedido de outro módulo é recusado.
+const INTERNAL: Array[String] = ["loan_disbursement", "loan_installment", "loan_prepayment"]
 ## Dependem de resultado oficial de corrida (GP-06): conhecidos, ainda sem regra.
 const BLOCKED: Array[String] = ["race_prize", "investor_settlement"]
 
@@ -44,6 +53,13 @@ static func resolve(kind: Variant, sign_wanted: int) -> Result:
 	if KINDS[kind]["sign"] != sign_wanted:
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "ledger_kind_wrong_direction", "field": "kind"})
 	return Result.success(KINDS[kind])
+
+
+## Como `resolve`, para o tipo que veio num pedido de outro módulo.
+static func resolve_request(kind: Variant, sign_wanted: int) -> Result:
+	if typeof(kind) == TYPE_STRING and INTERNAL.has(kind):
+		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "internal_kind", "field": "kind"})
+	return resolve(kind, sign_wanted)
 
 
 ## Índice do primeiro lançamento com tipo fora da tabela ou sinal contrário; -1 se

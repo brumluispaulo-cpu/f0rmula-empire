@@ -4,7 +4,7 @@ Catálogos e configurações JSON versionados (schemaVersion, IDs permanentes, v
 
 Reservado pela arquitetura aprovada (ARQUITETURA-TECNICA.md). Contém somente:
 
-- `catalogs/v2/manifest.json` — versão do conjunto (`catalogVersion` 2.1.0) e as 30 entradas `{catalogId, file, schemaVersion}`;
+- `catalogs/v2/manifest.json` — versão do conjunto (`catalogVersion` 2.3.0) e as 30 entradas `{catalogId, file, schemaVersion}`;
 - `catalogs/v2/*.json` — 30 catálogos (269 registros): os nove do DEV-004 (categorias, países, perfis de investidor, investidores, instalações, níveis, símbolos, pinturas e padrões de carreira), os dezenove do DEV-012 (economia, instalações e pessoas) e os dois da CONT-001 (setores e patrocinadores);
 - `catalogs/v1/` — conjunto 1.0.0 do DEV-004, só como histórico: nenhum código de produção o lê e ele fica fora do pacote exportado.
 

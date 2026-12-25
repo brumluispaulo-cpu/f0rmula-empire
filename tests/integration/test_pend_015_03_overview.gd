@@ -20,6 +20,9 @@ const E := preload("res://tests/fixtures/modules/economy_lab.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
 const Fx := preload("res://tests/fixtures/app/app_fixture.gd")
 
+## Manutenção de janeiro das quatro obrigatórias, no mesmo turno (DEV-018).
+const UPKEEP := [["facility_maintenance", "", ""], ["facility_maintenance", "", ""], ["facility_maintenance", "", ""], ["facility_maintenance", "", ""]]
+
 
 ## Equipe criada com os módulos de produção.
 static func _created() -> RefCounted:
@@ -61,7 +64,7 @@ func test_overview_after_the_first_receipts(t) -> void:
 	t.eq(shown.slice(0, opening.size()), opening, "abertura com os mesmos nomes")
 	var added := shown.slice(opening.size())
 	t.eq(added.map(func(e: Dictionary) -> Array: return [e["kind"], e["referenceNamePtBr"], e["referenceNameEn"]]),
-			[["sponsor_income", "", ""], ["broadcast_income", "", ""]], "lançamentos novos sem nome de catálogo")
+			[["sponsor_income", "", ""], ["broadcast_income", "", ""]] + UPKEEP, "lançamentos novos sem nome de catálogo")
 	for i in ledger.size():
 		t.eq((shown[i] as Dictionary).size(), (ledger[i] as Dictionary).size() + 2, "mesma forma em todo lançamento")
 		t.is_true((shown[i] as Dictionary).merged(ledger[i], true) == shown[i], "lançamento %d igual ao do estado" % (i + 1))
@@ -109,17 +112,17 @@ func test_home_screen_and_slot_summary(t) -> void:
 	await h.settle(2)
 	t.eq([home.refresh_failed, home.error_badge.visible, home.retry_button.visible], [false, false, false], "sem erro na tela")
 	var n := opening.size()
-	t.eq(n, F.state(fx.app.session)["finance"]["ledger"].size() - 2, "uma linha por lançamento da abertura")
+	t.eq(n, F.state(fx.app.session)["finance"]["ledger"].size() - 2 - UPKEEP.size(), "uma linha por lançamento da abertura")
 	for language: Array in [["pt_BR", "Patrocínio", "Receita de transmissão"], ["en", "Sponsorship", "Broadcast income"]]:
 		Locale.set_language(language[0])
-		var amounts: Array = F.state(fx.app.session)["finance"]["ledger"].slice(-2).map(
+		var amounts: Array = F.state(fx.app.session)["finance"]["ledger"].slice(n, n + 2).map(
 				func(e: Dictionary) -> String: return Text.currency(e["amountCents"]))
 		home.reload()
 		await h.settle(2)
 		var lines := _card_lines(home)
-		t.eq(lines.slice(-2), ["%d. %s — %s" % [n + 1, language[1], amounts[0]], "%d. %s — %s" % [n + 2, language[2], amounts[1]]],
+		t.eq(lines.slice(n, n + 2), ["%d. %s — %s" % [n + 1, language[1], amounts[0]], "%d. %s — %s" % [n + 2, language[2], amounts[1]]],
 				"%s: tipo no lugar do nome" % language[0])
-		t.eq(lines.size(), n + 2, "%s: abertura mais dois" % language[0])
+		t.eq(lines.size(), n + 2 + UPKEEP.size(), "%s: abertura, os dois e a manutenção" % language[0])
 		if language[0] == "pt_BR":
 			t.eq(lines.slice(0, n), opening, "linhas da abertura iguais")
 	Locale.set_language("pt_BR")

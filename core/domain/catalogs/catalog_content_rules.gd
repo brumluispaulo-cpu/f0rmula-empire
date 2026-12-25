@@ -12,13 +12,14 @@ extends RefCounted
 ##   preços nem demais valores: isso é verificado pelos testes golden.
 ##
 ## Política de versão: só versões registradas em RULES são publicadas. Uma
-## versão desconhecida (ex.: "2.1.1") é rejeitada com NOT_IMPLEMENTED, de modo
+## versão desconhecida (ex.: "2.3.1") é rejeitada com NOT_IMPLEMENTED, de modo
 ## que trocar o texto de catalogVersion no manifest não contorna as
 ## invariantes. Uma nova versão de conteúdo aprovada entra acrescentando suas
 ## invariantes aqui, na mesma revisão que altera os dados.
 ## A 1.0.0 (DEV-004) saiu da lista com a 2.0.0 (DEV-012): o aplicativo lê um
 ## conjunto só, e os saves antigos entram pela reassociação (CatalogRebind). A
-## 2.0.0 saiu do mesmo modo com a 2.1.0 (DEV-015 e CONT-001).
+## 2.0.0 saiu do mesmo modo com a 2.1.0 (DEV-015 e CONT-001), esta com a 2.2.0
+## (DEV-017) e esta com a 2.3.0 (DEV-018).
 ##
 ## Listas de versão, separadas de propósito (DEV-012 §7.2):
 ## - `compatibleFrom`: versões do ESTADO CORRENTE que são reassociadas a esta;
@@ -34,9 +35,9 @@ const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
 const S := CatalogSchema
 
 const RULES: Dictionary = {
-	"2.1.0": {
-		"compatibleFrom": ["1.0.0", "2.0.0"],
-		"recognizedOrigins": ["1.0.0", "2.0.0", "2.1.0"],
+	"2.3.0": {
+		"compatibleFrom": ["1.0.0", "2.0.0", "2.1.0", "2.2.0"],
+		"recognizedOrigins": ["1.0.0", "2.0.0", "2.1.0", "2.2.0", "2.3.0"],
 		"counts": {
 			"catalog:categories": 3,
 			"catalog:countries": 32,
@@ -107,7 +108,7 @@ static func validate(catalog_version: Variant, payloads: Dictionary) -> Result:
 	for catalog_id: String in CatalogSchema.CATALOG_IDS:
 		if (payloads[catalog_id]["items"] as Array).size() != int(counts[catalog_id]):
 			return _err("content_count_mismatch", catalog_id, "", "payload.items")
-	for check: Callable in [_check_facilities, _check_entry_category, _check_initial_offers, _check_sponsors]:
+	for check: Callable in [_check_facilities, _check_entry_category, _check_initial_offers, _check_sponsors, _check_credit]:
 		var r: Result = check.call(rules, payloads)
 		if not r.is_ok:
 			return r
@@ -164,6 +165,14 @@ static func _check_sponsors(rules: Dictionary, payloads: Dictionary) -> Result:
 	for sector: Dictionary in payloads[S.SPONSOR_SECTORS]["items"]:
 		if by_sector.get(sector["id"], 0) != rules["sponsors_per_sector"]:
 			return _err("sponsors_per_sector_mismatch", S.SPONSOR_SECTORS, sector["id"], "id")
+	return Result.success(null)
+
+
+## A insolvência vem depois da crise (DEV-017 §4.6).
+static func _check_credit(_rules: Dictionary, payloads: Dictionary) -> Result:
+	for c: Dictionary in payloads[S.CREDIT]["items"]:
+		if c["insolvencyDays"] <= c["crisisDays"]:
+			return _err("insolvency_not_after_crisis", S.CREDIT, c["id"], "insolvencyDays")
 	return Result.success(null)
 
 

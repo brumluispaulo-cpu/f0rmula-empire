@@ -70,7 +70,7 @@ func test_subscriptions(t) -> void:
 func test_base_owners(t) -> void:
 	t.eq(Registry.empty().base_owner(CareerState.CATEGORY), "", "na produção a categoria não tem responsável (R2)")
 	t.eq(CareerState.BASE_OWNERS, {"date": "calendar", "categoryId": "", "reputation": "commercial", "finance": "economy",
-			"facilities": "facilities"}, "associação de produção")
+			"facilities": "facilities", "careerEnd": "economy"}, "associação de produção")
 	t.eq(M.registry([], M.owners()).base_owner(CareerState.CATEGORY), M.SEASON, "associação injetada")
 	t.eq(Registry.build([], {"saldo": "economy"}).context.get("reason"), "unknown_base_group", "grupo desconhecido")
 	t.eq(Registry.build([], {"date": "Calendar"}).context.get("reason"), "invalid_module_id", "responsável malformado")
@@ -99,6 +99,6 @@ func test_immutable_and_independent(t) -> void:
 
 ## A lista cresce uma linha por entrega: `calendar` (DEV-013), `economy` (DEV-014) e `commercial` (DEV-015).
 func test_production_list(t) -> void:
-	t.eq(Production.descriptors(F.reader()).value.map(func(d: Dictionary) -> String: return d["moduleId"]), ["commercial", "economy", "calendar"], "lista de produção")
-	t.eq(DirAccess.get_directories_at("res://modules"), PackedStringArray(["calendar", "commercial", "economy"]), "pastas de módulos de produção")
+	t.eq(Production.descriptors(F.reader()).value.map(func(d: Dictionary) -> String: return d["moduleId"]), ["commercial", "economy", "facilities", "calendar"], "lista de produção")
+	t.eq(DirAccess.get_directories_at("res://modules"), PackedStringArray(["calendar", "commercial", "economy", "facilities"]), "pastas de módulos de produção")
 	t.eq(F.session().capture_snapshot().value["payload"]["modules"], {}, "sessão sem registro grava modules = {}")

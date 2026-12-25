@@ -1,12 +1,13 @@
 extends RefCounted
-## DEV-015 T07 — migração v1, v2 e v3 -> v4 (estado e prova), catálogo 2.0.0 ->
-## 2.1.0, reputação adulterada, slots, app anterior e seção adulterada (A09, A13).
+## DEV-015 T07 — migração v1, v2 e v3 -> atual (estado e prova), catálogo 2.0.0 ->
+## atual, reputação adulterada, slots, app anterior e seção adulterada (A09, A13).
 
 const Result := preload("res://core/contracts/result.gd")
 const Codec := preload("res://persistence/saves/plain_codec.gd")
 const Coordinator := preload("res://ui/composition/save_coordinator.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 const Production := preload("res://ui/composition/production_modules.gd")
+const FacilitiesSection := preload("res://core/domain/facilities/facilities_section.gd")
 const Section := preload("res://core/domain/commercial/commercial_section.gd")
 const Legacy := preload("res://tests/fixtures/modules/legacy_snapshots.gd")
 const Lab := preload("res://tests/fixtures/modules/slot_lab.gd")
@@ -20,6 +21,9 @@ const M := preload("res://tests/fixtures/modules/sample_modules.gd")
 static func _from_dev014(snapshot: Dictionary) -> Dictionary:
 	var out := Legacy.as_v3(snapshot)
 	out["payload"]["modules"].erase("commercial")
+	out["payload"]["modules"]["economy"]["sectionVersion"] = 1
+	for key: String in ["loans", "nextMilestoneAt"]:  # DEV-017
+		out["payload"]["modules"]["economy"]["data"].erase(key)
 	for part: String in ["state", "creation"]:
 		if out["payload"][part] != null:
 			out["payload"][part]["catalogVersion"] = "2.0.0"
@@ -44,22 +48,24 @@ func test_save_of_dev014_opens_converted(t) -> void:
 		var expected := native.duplicate(true)
 		var tomorrow: Variant = null if native["payload"]["creation"] == null else D.at(3, 5)
 		expected["payload"]["modules"]["commercial"]["data"] = {"offers": [], "contracts": [], "nextBroadcastAt": tomorrow, "nextOffersAt": tomorrow}
+		var facilities := FacilitiesSection.empty() if tomorrow == null else FacilitiesSection.for_existing(native["payload"]["state"]["facilities"], D.at(3, 4))
+		expected["payload"]["modules"]["facilities"] = {"sectionVersion": 1, "data": facilities}  # DEV-018
 		if native["payload"]["creation"] != null:
 			expected["payload"]["creation"]["catalogVersion"] = "2.0.0"
 			t.eq([got["payload"]["state"]["reputation"], got["payload"]["creation"]["reputation"]], [100, 100], "estado e prova em décimos")
 		t.is_true(ExactCompare.equals(got, expected), "o resto é idêntico, inclusive a origem na prova")
 		t.is_true(ExactCompare.equals(old, copy) and lab._files() == files, "envelope e arquivos intactos")
 		t.is_true(Coordinator.was_converted(old, got), "aviso de conversão")
-		t.ok(lab.store.write_snapshot("slot:1", got), "salva na v4")
+		t.ok(lab.store.write_snapshot("slot:1", got), "salva na versão atual")
 		var again: Dictionary = lab.store.load_slot("slot:1").value["validated"].capture_snapshot().value
-		t.eq([again["schemaVersion"], ExactCompare.equals(again, got), Coordinator.was_converted(got, again)], [4, true, false], "reabre igual, sem aviso")
+		t.eq([again["schemaVersion"], ExactCompare.equals(again, got), Coordinator.was_converted(got, again)], [5, true, false], "reabre igual, sem aviso")
 		lab.close()
 
 
 static func _economy() -> Array:
 	return Production.descriptors(F.reader()).value.filter(func(d: Dictionary) -> bool: return d["moduleId"] == "economy").map(
 			func(d: Dictionary) -> Dictionary: return M.descriptor("economy", {"sectionVersion": d["sectionVersion"], "allocatesIds": true,
-					"validateSection": d["validateSection"], "initialSection": d["initialSection"]}))
+					"sectionMigrations": d["sectionMigrations"], "validateSection": d["validateSection"], "initialSection": d["initialSection"]}))
 
 
 ## Conferida em pontos ANTES da conta: multiplicar esconderia ou estouraria.
