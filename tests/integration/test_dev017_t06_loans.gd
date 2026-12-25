@@ -61,6 +61,23 @@ func test_installments_on_day_one(t) -> void:
 	t.eq(K.ask(s, "debt_limit").value["debtCents"], items[1]["balanceCents"], "dívida pelo saldo")
 
 
+## O 21.º é recusado sem mudar nada, também depois de reabrir; quitar um libera a vaga.
+func test_active_loan_limit(t) -> void:
+	var s := K.opened(1000)
+	for n in 20:
+		t.ok(K.take(s, K.MIN, 36), "%d.º" % (n + 1))
+	var before: Dictionary = M.fingerprint(s)
+	t.eq(K.why(K.take(s, K.MIN, 36)), [Result.INVALID_STATE, "loan_limit_reached"], "21.º")
+	t.eq(M.fingerprint(s), before, "nada muda")
+	t.eq(K.ask(s, "loan_quote", {"amountCents": K.MIN, "termMonths": 36}).value["reason"], "loan_limit_reached", "a cotação avisa")
+	var again: Result = M.restore(s.capture_snapshot().value, K.registry())
+	t.ok(again, "reabre com 20")
+	t.eq(K.why(K.take(again.value, K.MIN)), [Result.INVALID_STATE, "loan_limit_reached"], "e continua recusando")
+	t.ok(K.repay(s, K.loans(s)[3]["id"]), "quita um")
+	t.ok(K.take(s, K.MIN), "a vaga volta")
+	t.eq([K.loans(s).size(), K.why(K.take(s, K.MIN))[1]], [21, "loan_limit_reached"], "20 ativos de novo, 21 na lista")
+
+
 ## O Início lê a visão geral: os lançamentos de empréstimo não a derrubam e têm
 ## texto próprio nos dois idiomas (PEND-015-03).
 func test_overview_shows_the_loan_entries(t) -> void:

@@ -1,7 +1,7 @@
 # DEV-016 + DEV-017 — Relatório de entrega: fluxo de caixa, empréstimos e insolvência
 
-Status: **parecer favorável em `7a102ce` (FEM-CCH, 25/12/2026); aguarda conferência do commit seguinte e autorização do criador** | Alvo: v0.2.0 | Data: 25/12/2026
-Branch: `dev/016-017-fluxo-emprestimos-insolvencia` | Base: `main` @ `85ddec3` | Executor: FEM-CCD (Claude Code)
+Status: **parecer favorável em `7a102ce` (FEM-CCH, 25/12/2026); aguarda conferência do que mudou depois (PEND-016-03 e textos) e autorização do criador** | Alvo: v0.2.0 | Data: 25/12/2026
+Branch: `dev/016-017-fluxo-emprestimos-insolvencia` | Base: `main` @ `33f2f08` | Executor: FEM-CCD (Claude Code)
 Especificação: [DEV-016-017](DEV-016-017.md) rev. 1.4
 
 > CI do GitHub suspenso por custo (OPS-CI-02). A suíte local é rodada no último commit, e o SHA e o resumo ficam no PR nº 154. A tabela da §1 é a de `7a102ce`, o SHA auditado.
@@ -35,7 +35,7 @@ O `economy` passa a emprestar, a contar a idade do atraso e a encerrar a carreir
 | `core/application/` | `end_career`; recusa única `career_ended`; `TurnService` para com sucesso |
 | `modules/commercial/commercial_module.gd` | Só a origem `economy.insolvency_declared` → reputação −10 |
 | `data/catalogs/v2/`, `catalog_schema.gd`, `catalog_content_rules.gd`, `tools/` | Catálogo 2.2.0 |
-| `localization/` | 12 textos de estágio e recusa, em pt-BR e en |
+| `localization/` | 13 textos de estágio e recusa e três do livro-caixa, em pt-BR e en |
 
 Contratos: [CONTRATOS-TECNICOS §16](../CONTRATOS-TECNICOS.md), [ESTADO-DA-CARREIRA §12](../ESTADO-DA-CARREIRA.md), [CATALOGOS](../CATALOGOS.md) e [SALVAMENTOS §6](../SALVAMENTOS.md).
 
@@ -46,6 +46,7 @@ Contratos: [CONTRATOS-TECNICOS §16](../CONTRATOS-TECNICOS.md), [ESTADO-DA-CARRE
 | Arquivos além dos quatro nomeados na §3 em `core/domain/economy/` | `loans.gd`, `team_credit.gd`, `credit_rules.gd`, `cashflow.gd`, `economy_effect.gd` | A pasta está autorizada; juntar tudo passaria dos limites de tamanho e misturaria as regras |
 | `data/README.md` e o teste das ferramentas Android fora da §3 | Versão 2.2.0 | Citavam a 2.1.0 |
 | `persistence/` proibido | Comentário de `catalog_manifest.gd` ainda cita `"2.1.0"` | Não mexi. É só um exemplo no comentário; o código não depende dele |
+| Máximo de 20 empréstimos ativos | `catalog:credit` ganha `maxActiveLoans`; o 21º é recusado com INVALID_STATE `loan_limit_reached` | Decisão do criador de 24/12/2026 23:59 (PEND-016-03), posterior à rev. 1.4, que ainda diz "nenhum outro filtro" (§4.5) e trata o limite como pendência (§4.9, §8). **A especificação precisa ser atualizada pelo FEM-CCH** |
 
 ## 4. Decisões de implementação
 
@@ -59,6 +60,10 @@ A especificação não fixava estes pontos. Peço conferência:
 | Parcela de empréstimo | `stopsTurn: false` | Pagar em dia não é decisão; a vencida já para o turno pelo aviso |
 | Recusas da quitação | NOT_FOUND `unknown_loan`, INVALID_STATE `loan_already_repaid` | A §4.5 só nomeia as outras duas |
 | Principal muito grande | OVERFLOW `principal_too_large` acima de 2^53 centavos | Acima disso o `float64` não guarda o valor exato |
+| Onde fica o número 20 | No catálogo, na 2.2.0, que esta entrega cria e ainda não saiu | É parâmetro de crédito, como o mínimo e o limite de 30% |
+| Máximo de ativos e limite de dívida juntos | O motivo é `loan_limit_reached`, também na cotação | Nenhum valor menor resolveria |
+| O que libera a vaga | Quitação antecipada ou última parcela paga | "Ativo" é o `status` guardado |
+| Save com mais de 20 ativos | Aceito; só não toma outro | Como no limite de 30%: a regra vale na contratação, e baixar o número no catálogo não pode invalidar saves |
 | Linha de juros do relatório | `loan_interest`, que não é tipo do razão | O lançamento é um só; o relatório o divide |
 | Meses do relatório | Do mês da criação ao atual; outro: INVALID_ARGUMENT `month_not_available` | — |
 | Dívida | Soma do principal das parcelas não pagas, vencidas inclusive | É o saldo devedor da 029A.24 |
@@ -111,16 +116,17 @@ Mais dez, também detectadas: limite exclusivo em vez de inclusivo; crise só no
 
 Uma delas mostrou um defeito **nos testes**: quando todo turno é recusado, três testes novos ficavam em laço sem fim. Agora param e falham.
 
+Depois do parecer, sobre o máximo de 20 ativos, mais quatro, todas detectadas pelo T03, e as três primeiras também pelo T06: 21 aceitos; sem máximo; quitados contados como ativos; limite de dívida como primeiro motivo.
+
 ## 8. Desempenho
 
 Headless, contêiner da sessão, turno de 9 passos com razão de 5.000:
 
 | Cenário | Obrigações abertas | Tempo | Meta |
 | --- | --- | --- | --- |
-| 20 empréstimos de 36 meses e uma vencida antiga | 721 | 607 ms | 1.000 ms |
-| 194 empréstimos de US$ 10.000 (máximo da Bronze) | 2.635 | 2.495 ms | só registrado (PEND-016-03) |
+| 20 empréstimos de 36 meses, o máximo de ativos, e uma vencida antiga | 721 | 634 ms | 1.000 ms |
 
-O cenário máximo passa da meta e do que a especificação estimava (1.448 ms). A conta usa também as 500 obrigações de outros módulos do cenário da DEV-014. É o dado para a decisão da PEND-016-03.
+Até `7a102ce` o T11 também media, sem meta, os 194 empréstimos que o limite de 30% permitia: 2.495 ms, com 2.635 obrigações. Foi o dado da PEND-016-03. Com o máximo de 20, esse cenário não existe mais, e o T11 confere que o 21º é recusado.
 
 ## 9. Revisão complementar
 
@@ -131,7 +137,7 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 | `code-review` | Diff completo relido contra a especificação, sem defeito funcional encontrado; um comentário corrigido. `team_economy.gd` ficou menor: as partes comuns foram para `economy_effect.gd` |
 | `security-audit` | Save adulterado: empréstimos conferidos com o razão e as obrigações nos dois sentidos, marco e `endedAt` conferidos contra a idade do atraso, `endedAt` recusado em versão que não o tinha |
 | `perf-profile` | §8. A validação só percorre o saldo mês a mês para a última parcela e a quitação |
-| `localize` | 12 textos em pt-BR e en, sem tela que os use ainda |
+| `localize` | 13 textos de estágio e recusa em pt-BR e en, sem tela que os use ainda; três do livro-caixa, já usados no Início |
 | `godot-gdscript-specialist` | Regras estáticas e puras; recorte do catálogo somente leitura |
 | `engine-reference/godot` | Nenhuma API nova do motor |
 
@@ -140,7 +146,7 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 - **PEND-014-01:** encerrada pela E1.
 - **PEND-016-01:** liquidação e recuperação de Silver e Gold. Até lá, a insolvência fora da Bronze só mostra o estágio.
 - **PEND-016-02:** parcelas e folha das temporadas seguintes, na virada (Q02).
-- **PEND-016-03 (decisão do criador):** limitar ou não os empréstimos ativos, com a medição da §8.
+- **PEND-016-03:** encerrada. O criador aprovou no máximo 20 empréstimos ativos em 24/12/2026 23:59 (§3).
 - **PEND-015-03:** resolvida pelo PR nº 153, já na `main`. Faltavam os textos `home.ledger_loan_*` dos três tipos novos; entraram aqui, em pt-BR e en, a pedido do parecer, com um teste no T06.
 - **Save antigo com vencida:** o conversor não conhece a data e supõe o marco dos 90 dias; um atraso maior é recusado na abertura. Nenhum save real chega a esse caso (N3).
 - O validador da seção só conhece a data, não a hora: mesmo limite aceito na DEV-014.

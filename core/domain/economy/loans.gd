@@ -58,6 +58,11 @@ static func _unpaid_principal(loan: Dictionary, rules: Dictionary) -> int:
 		return sum + (i["principalCents"] if loan["payments"][i["installment"]] == null else 0), 0)
 
 
+## Quantos ainda não foram quitados: o quitado devolve a vaga (PEND-016-03).
+static func active_count(loans: Array) -> int:
+	return loans.filter(func(loan: Dictionary) -> bool: return loan["status"] == ACTIVE).size()
+
+
 ## Dívida total: soma dos saldos (029A.24).
 static func debt(loans: Array, rules: Dictionary) -> int:
 	return loans.reduce(func(sum: int, loan: Dictionary) -> int: return sum + balance(loan, rules), 0)

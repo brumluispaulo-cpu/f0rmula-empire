@@ -293,6 +293,7 @@ const APP := {
 	"reason.financial_crisis": "The team is in a financial crisis. Pay the overdue bills before this expense.",
 	"reason.below_minimum_principal": "The amount is below the minimum loan.",
 	"reason.term_not_available": "This term is not available.",
+	"reason.loan_limit_reached": "The team already has the maximum number of active loans.",
 	"reason.debt_limit_exceeded": "The loan exceeds the team's debt limit.",
 	"reason.insufficient_free_cash": "The free cash does not cover this amount.",
 	"reason.overdue_installments": "Pay the overdue installments before paying off the loan.",

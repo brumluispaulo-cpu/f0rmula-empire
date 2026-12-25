@@ -15,6 +15,7 @@ const Schedule := preload("res://core/domain/economy/loan_schedule.gd")
 
 const LOAN_TAKEN := "loan_taken"
 const OVER_LIMIT := "debt_limit_exceeded"
+const TOO_MANY := "loan_limit_reached"
 const _LIMIT_BASE_BP := 10000
 
 
@@ -31,7 +32,8 @@ static func limit(team: Dictionary, slice: Dictionary, base: int) -> Result:
 
 ## Condições de um empréstimo tomado em `now`, sem o contratar: {principalCents,
 ## termMonths, installmentCents, totalInterestCents, schedule, availableCents,
-## allowed, reason}. Só o limite é motivo de `allowed` falso.
+## allowed, reason}. `allowed` é falso com o máximo de empréstimos ativos
+## (PEND-016-03), qualquer que seja o valor, ou acima do limite de dívida.
 static func quote(team: Dictionary, slice: Dictionary, now: Dictionary, base: int, amount: int, term: int) -> Result:
 	var rules: Dictionary = slice["credit"]
 	if not rules["termsMonths"].has(term):
@@ -44,11 +46,15 @@ static func quote(team: Dictionary, slice: Dictionary, now: Dictionary, base: in
 	var available := limit(team, slice, base)
 	if not available.is_ok:
 		return available
-	var allowed: bool = amount <= available.value["availableCents"]
+	var reason: Variant = null
+	if Loans.active_count(team["section"]["loans"]) >= rules["maxActiveLoans"]:
+		reason = TOO_MANY
+	elif amount > available.value["availableCents"]:
+		reason = OVER_LIMIT
 	return Result.success({"principalCents": amount, "termMonths": term, "installmentCents": plan.value["installmentCents"],
 			"totalInterestCents": plan.value["items"].reduce(func(sum: int, i: Dictionary) -> int: return sum + i["interestCents"], 0),
-			"schedule": plan.value["items"], "availableCents": available.value["availableCents"], "allowed": allowed,
-			"reason": null if allowed else OVER_LIMIT})
+			"schedule": plan.value["items"], "availableCents": available.value["availableCents"], "allowed": reason == null,
+			"reason": reason})
 
 
 ## Contrata: o principal entra já e quita vencidas, como toda entrada (C3). As
@@ -58,7 +64,8 @@ static func take(team: Dictionary, slice: Dictionary, now: Dictionary, base: int
 	if not terms.is_ok:
 		return terms
 	if not terms.value["allowed"]:
-		return _refused(Result.INVALID_STATE, OVER_LIMIT, "amountCents")
+		var reason: String = terms.value["reason"]
+		return _refused(Result.INVALID_STATE, reason, "amountCents" if reason == OVER_LIMIT else "loans")
 	var cash := Int64.add(team["cashCents"], amount)
 	if not cash.is_ok:
 		return cash

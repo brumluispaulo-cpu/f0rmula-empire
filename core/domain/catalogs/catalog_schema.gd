@@ -377,6 +377,7 @@ const SCHEMAS: Dictionary = {
 			"termsMonths": {"type": "list", "of": {"type": "int", "min": 1, "max": 1200}, "min_items": 3, "max_items": 3, "distinct": true},
 			"installmentFormulaId": {"type": "enum", "values": ["fixed_installment_v1"]},
 			"minimumPrincipalCents": _MONEY,
+			"maxActiveLoans": _COUNT,
 			"debtLimitBp": _BP,
 			"debtLimitBase": {"type": "enum", "values": ["guaranteed_contract_revenue_season"]},
 			"debtMeasure": {"type": "enum", "values": ["aggregate_outstanding_principal"]},
