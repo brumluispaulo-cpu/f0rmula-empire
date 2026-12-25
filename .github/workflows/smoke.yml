@@ -1,10 +1,20 @@
 name: tests
 
+# OPS-CI-01: uma execução por commit. Branch com PR aberto roda só no
+# `pull_request` (que testa o merge com a base); `push` fica para a main.
+# Branch sem PR: rodar pelo `workflow_dispatch`.
 on:
   pull_request:
   push:
-    branches: [main, "dev/**"]
+    branches: [main]
   workflow_dispatch:
+
+# Um envio novo cancela a execução anterior da mesma branch. Na main o grupo é o
+# próprio commit: merges seguidos não se cancelam, porque o CI de cada merge é
+# conferido (docs/PROCEDIMENTO-PROTECAO-MAIN.md, regra 5).
+concurrency:
+  group: tests-${{ github.ref == 'refs/heads/main' && github.sha || github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

@@ -36,7 +36,7 @@ godot --headless --path . --script res://tests/smoke/bootstrap_test.gd   # exit 
 godot --headless --path . --script res://tests/run_tests.gd              # exit 0 = sucesso
 ```
 
-O workflow `.github/workflows/smoke.yml` (job `smoke`) executa no GitHub Actions o `tools/run_tests.sh`, os testes das ferramentas Android (parte simulada, com shellcheck) e os testes do validador de arte. Os dois últimos não precisam do Godot nem do SDK:
+O workflow `.github/workflows/smoke.yml` (job `smoke`) executa no GitHub Actions o `tools/run_tests.sh`, os testes das ferramentas Android (parte simulada, com shellcheck) e os testes do validador de arte. Ele roda uma vez por commit: no PR aberto e na `main`; em branch sem PR, só pelo disparo manual (`workflow_dispatch`). Os testes das ferramentas Android e os de arte não precisam do Godot nem do SDK:
 
 ```bash
 tools/android/tests/test_android_tools.sh
