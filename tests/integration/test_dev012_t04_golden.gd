@@ -61,8 +61,9 @@ func test_sponsorship_and_broadcast(t) -> void:
 		var c: Dictionary = items[i]
 		_same(t, c, _merge(ACTIVE, {"id": "commercial_reference:" + CATEGORIES[i], "categoryId": "category:" + CATEGORIES[i],
 				"principalAnnualCents": e[0] * USD, "secondaryAnnualCents": e[1] * USD, "broadcastAnnualCents": e[2] * USD,
-				"broadcastTiming": "season_start", "paymentModes": ["annual", "monthly"],
-				"paymentSplitBp": _merge(DORMANT_GP, {"signature": e[3], "perRace": e[4], "final": e[5]})}))
+				"broadcastTiming": "season_start",
+				"paymentSplitBp": _merge(ACTIVE, {"signature": e[3], "perRace": e[4], "final": e[5],
+						"finalStatus": "dormant", "finalBlockedBy": ["GP-06"]})}))  # DEV-015: só a parte final segue dormente
 		var spaces: int = c["principalAnnualCents"] + 6 * int(c["secondaryAnnualCents"])
 		t.eq([spaces, spaces + int(c["broadcastAnnualCents"])], [e[6] * USD, e[7] * USD], "derivados: sete espaços e total com transmissão")
 
@@ -283,7 +284,7 @@ func test_sources_exist_and_nothing_undefined(t) -> void:
 ## A09 — a criação com a v2 dá os mesmos valores de abertura da v1.
 func test_opening_values_frozen(t) -> void:
 	var index: Dictionary = Loader.load_index(F.reader()).value
-	t.eq(index["defaults"], {"season": 1, "month": 1, "day": 1, "categoryId": "category:f3000", "reputation": 10}, "padrões (D2)")
+	t.eq(index["defaults"], {"season": 1, "month": 1, "day": 1, "categoryId": "category:f3000", "reputation": 100}, "padrões (D2), reputação em décimos (DEV-015)")
 	var v1 := _file("v1", "facilities")["payload"]["items"] as Array
 	for f: Dictionary in v1:
 		t.eq(str(index["facilities"][f["id"]]["level1CostCents"]), f["baseBuildCents"], "%s: preço do nível 1" % f["id"])

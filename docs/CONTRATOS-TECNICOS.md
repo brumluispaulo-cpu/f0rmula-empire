@@ -124,7 +124,7 @@ As implementações de produção são o leitor de catálogo (DEV-004, abaixo) e
 
 **Leitor de catálogo de produção (DEV-004)**: `persistence/catalogs/catalog_file_reader.gd`, que estende `CatalogReaderPort` sem alterar a assinatura da porta, de `Result`, de `SchemaEnvelope`, de `StableId` nem de `Money`.
 
-- **Abertura:** `open_default() -> Result` lê o manifest e os 28 catálogos da allowlist em `res://data/catalogs/v2/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
+- **Abertura:** `open_default() -> Result` lê o manifest e os 30 catálogos da allowlist em `res://data/catalogs/v2/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
 - **Falhas na abertura:** `INVALID_STATE` (arquivo ausente, corrompido ou grande demais, tipo, faixa, referência ou manifest incoerente) ou `NOT_IMPLEMENTED` (versão de esquema positiva desconhecida). Nunca há leitor parcial, e um leitor já publicado é imutável.
 - **Fonte de teste:** `open_with_source(source)` aceita uma fonte com `read_bytes(file_name, max_bytes) -> Result`. Fontes alternativas existem só em `tests/fixtures/catalogs/`, e a UI não recebe caminhos.
 - **`read_catalog(catalog_id)`:** contrato da porta, com cópia profunda própria. `INVALID_ARGUMENT` para ID inválido e `NOT_FOUND` para catálogo inexistente.
@@ -283,7 +283,7 @@ Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Res
 | --- | --- | --- |
 | `advance_date` | `date` (igual ou posterior à atual) | `date` |
 | `set_category` | `categoryId` | `categoryId` (sem responsável em produção) |
-| `set_reputation` | `reputation` (0 a 100) | `reputation` |
+| `set_reputation` | `reputation` (0 a 1.000 décimos) | `reputation` |
 | `post_ledger` | `kind`, `referenceId`, `amountCents` | `finance` |
 | `add_facility` | `id`, `facilityId`, `costCents` | `facilities` |
 | `remove_facility` | `id` (só opcionais) | `facilities` |
@@ -383,7 +383,7 @@ Especificação: [DEV-014](entregas/DEV-014.md). Código: `modules/economy/econo
 
 ### 14.1 Pedidos
 
-Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega que o cria acrescenta o evento em `EconomyModule.REQUESTS` (vazio até existir um publicador, porque o registro recusa assinatura sem publicador).
+Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega que o cria acrescenta o evento em `EconomyModule.REQUESTS` (só os que já têm publicador, porque o registro recusa assinatura sem ele). Hoje: `commercial.income_requested`.
 
 | Evento do módulo | Payload |
 | --- | --- |
@@ -438,3 +438,58 @@ Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega q
 ### 14.4 Recorte do catálogo
 
 A composição abre o catálogo antes de montar o registro e entrega ao descritor um recorte somente leitura (`CostCap.slice_from`): teto por categoria e classes dentro do teto. Um módulo nunca abre o catálogo.
+
+## 15. Comercial (DEV-015)
+
+Especificação: [DEV-015](entregas/DEV-015.md). Código: `modules/commercial/commercial_module.gd` e as regras puras de `core/domain/commercial/`, que recebem os dados de **uma** equipe e servem ao jogador e à IA. Seção: [ESTADO-DA-CARREIRA.md §13](ESTADO-DA-CARREIRA.md).
+
+### 15.1 Comandos
+
+`commercial:accept_offer {offerId}` e `commercial:decline_offer {offerId}`. Não há contraproposta, nem comando de reputação ou de investidor.
+
+| Recusa | Código e motivo |
+| --- | --- |
+| Payload fora da forma | INVALID_ARGUMENT `invalid_payload` |
+| Oferta inexistente, já usada ou retirada | NOT_FOUND `unknown_offer` |
+| Antes da equipe | INVALID_STATE `career_not_created` |
+| Vencida; espaço ocupado; marca já contratada | INVALID_STATE `offer_expired`; `slot_occupied`; `sponsor_already_contracted` |
+
+O aceite retira todas as ofertas do espaço e as da mesma marca. Se o `economy` recusar o recebimento, nada muda.
+
+### 15.2 Eventos
+
+| Evento | Payload |
+| --- | --- |
+| `commercial.income_requested` | `{kind, amountCents, referenceId, key}` (§14.1); um por contrato |
+| `commercial.offers_generated` | `{at, offerIds}` |
+| `commercial.sponsor_signed` | `{contractId, slotId, sponsorId, season1ValueCents}` |
+| `commercial.installments_paid` | `{at, items: [{contractId, installment, amountCents}]}`; um por instante |
+| `commercial.reputation_changed` | `{eventId, fromTenths, toTenths}` |
+
+**Origens de reputação.** `CommercialModule.REPUTATION_SOURCES` liga o tipo de um evento de outro módulo a um registro de `catalog:reputation`. Está vazio em produção. A entrega que publicar o evento acrescenta a linha; evento dormente no catálogo é recusado (`reputation_event_dormant`) e desfaz a transação.
+
+### 15.3 Contas
+
+- **Multiplicador** em pontos-base = 7.500 + 5 × décimos de reputação.
+- **Oferta** = referência do espaço na categoria × multiplicador. Valor da temporada 1 = anual × meses restantes ÷ 12, contando o mês da oferta.
+- **Pagamento** = assinatura + parcela do mês no aceite; as demais no dia 1, fase `income`; a parte final de 15% fica no contrato, dormente (GP-06).
+- **Arredondamento:** centavo mais próximo. O resto das parcelas vai para a última; o da divisão, para a parte final.
+- **Sorteio:** por oferta, o patrocinador e depois a duração, na ordem dos espaços, entre candidatos em ordem do texto do ID. Sem candidato, não há sorteio.
+
+### 15.4 Consultas
+
+| Consulta | Saída |
+| --- | --- |
+| `commercial:reputation` | `{tenths, points, band, multiplierBp, activeEventIds}` |
+| `commercial:offers` | `{catalogMissing, slots: [{slotId, offers}]}` |
+| `commercial:contracts` | contratos da seção |
+| `commercial:investor` | investidor da criação, com `settlement: "dormant"` |
+| `commercial:scheduled_income {until}` | `[{at, kind, referenceId, amountCents}]` a receber até a data, inclusive |
+| `commercial:guaranteed_revenue {season}` | `{season, amountCents}`: transmissão + contratos, sem a parte final. Só a temporada atual (`season_not_available`) |
+| `commercial:next_due` | §13.2 |
+
+### 15.5 Recorte do catálogo
+
+`CommercialSlice.build` entrega ao descritor os espaços, as referências por categoria, as regras de reputação e os IDs dos patrocinadores ativos (`null` sem `catalog:sponsors`: nenhuma oferta e `catalogMissing: true`). Recusa `multiplier_not_exact` se o multiplicador por ponto não for múltiplo de 10.
+
+Ordem dos módulos em produção: `commercial` → `economy` → `calendar`. O `economy` declara `dependsOn: ["commercial"]`; o `commercial` não depende de ninguém.

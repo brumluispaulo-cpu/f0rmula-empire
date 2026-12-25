@@ -31,7 +31,7 @@ func test_nt_p3_tampering(t) -> void:
 	var cases := {
 		"data antes da criação": func(s, _c) -> void: s["season"] = 0,
 		"data inválida": func(s, _c) -> void: s["day"] = 31,
-		"reputação 101": func(s, _c) -> void: s["reputation"] = 101,
+		"reputação 100,1": func(s, _c) -> void: s["reputation"] = 1001,
 		"categoria inexistente": func(s, _c) -> void: s["categoryId"] = "category:f9",
 		"caixa sem lançamento": func(s, _c) -> void: s["finance"]["cashCents"] += 1,
 		"lançamento da abertura": func(s, _c) -> void: s["finance"]["ledger"][0]["amountCents"] += 1,
@@ -74,7 +74,7 @@ func test_more_tampering(t) -> void:
 		"aquisição futura": func(s: Dictionary) -> void: s["facilities"][-1]["acquiredSeason"] += 1,
 		"nome da equipe": func(s: Dictionary) -> void: s["team"]["name"] = "Outra",
 		"rascunho junto": func(s: Dictionary) -> void: s["draft"] = {},
-		"reputação float": func(s: Dictionary) -> void: s["reputation"] = 35.0,
+		"reputação float": func(s: Dictionary) -> void: s["reputation"] = 350.0,
 	}
 	t.is_true(today["finance"]["ledger"][-1]["day"] > 1, "o último lançamento permite recuar o dia")
 	for name: String in cases:
@@ -148,7 +148,7 @@ func test_category_change_without_responsible(t) -> void:
 	t.ok(M.restore(snap, M.full_registry()), "controle: associação com responsável fictício")
 
 
-## B4: origem fora da lista reconhecida (DEV-012: 1.0.0 e 2.0.0) é preservada.
+## B4: origem fora da lista reconhecida (DEV-012: 1.0.0 e as seguintes) é preservada.
 func test_unknown_origin_through_slots(t) -> void:
 	var good := SF.created_snapshot(9)
 	var version: String = good["payload"]["state"]["catalogVersion"]

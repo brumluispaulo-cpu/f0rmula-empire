@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "payload": {
-    "catalogVersion": "2.0.0",
+    "catalogVersion": "2.1.0",
     "entries": [
       {
         "catalogId": "catalog:categories",
@@ -56,7 +56,7 @@
       {
         "catalogId": "catalog:commercial_references",
         "file": "commercial_references.json",
-        "schemaVersion": 1
+        "schemaVersion": 2
       },
       {
         "catalogId": "catalog:race_economy",
@@ -141,6 +141,16 @@
       {
         "catalogId": "catalog:promotion_rules",
         "file": "promotion_rules.json",
+        "schemaVersion": 1
+      },
+      {
+        "catalogId": "catalog:sponsor_sectors",
+        "file": "sponsor_sectors.json",
+        "schemaVersion": 1
+      },
+      {
+        "catalogId": "catalog:sponsors",
+        "file": "sponsors.json",
         "schemaVersion": 1
       }
     ]

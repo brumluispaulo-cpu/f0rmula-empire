@@ -173,7 +173,7 @@ static func evolve(s: RefCounted) -> Array:
 	var out: Array = []
 	for step in [
 		["calendar:advance", {"date": {"season": today["season"], "month": today["month"], "day": today["day"] + 1}}],
-		["commercial:set_reputation", {"reputation": 35}],
+		["commercial:set_reputation", {"reputation": 350}],
 		[SEASON + ":move", {"categoryId": other_category(today["categoryId"])}],
 		["economy:post", {"referenceId": today["team"]["id"], "amountCents": -1}],
 		["facilities:build", {"facilityId": "facility:research_power", "costCents": 700}],

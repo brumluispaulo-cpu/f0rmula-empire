@@ -21,7 +21,7 @@ func test_creation_options_dto(t) -> void:
 	var o := F.options(F.session())
 	t.eq(o.keys(), ["catalogVersion", "entryCategory", "countries", "symbols", "liveries", "initialInvestors", "facilities"],
 			"chaves do DTO")
-	t.eq(o["catalogVersion"], "2.0.0", "versão")
+	t.eq(o["catalogVersion"], "2.1.0", "versão")
 	t.eq([o["countries"].size(), o["symbols"].size(), o["liveries"].size(), o["initialInvestors"].size(), o["facilities"].size()],
 			[32, 8, 4, 5, 14], "32 países, 8 símbolos, 4 pinturas, 5 investidores, 14 instalações")
 	var entry: Dictionary = o["entryCategory"]
