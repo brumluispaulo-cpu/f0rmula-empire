@@ -169,7 +169,7 @@ Um catálogo pode ter mais de um tipo de registro; o prefixo do ID escolhe o esq
 | `inflation` | `inflation` (1) | — |
 | `credit` | `credit` (1) | `insolvencyDays` maior que `crisisDays` (schemaVersion 2: `minimumPrincipalCents`, `maxActiveLoans`, `crisisDays`, `insolvencyDays`) |
 | `cost_cap_scope` | `cost_cap_policy` (1), `cost_cap_class` (7) | — |
-| `facility_policy` | `facility_policy` (1) | — |
+| `facility_policy` | `facility_policy` (1) | — (schemaVersion 2: venda e cancelamento simples, `saleForbiddenFor`, `saleInflationCorrection`) |
 | `facility_capacities` | `facility_staffing_policy` (1), `facility_capacity` (10) | um registro por nível existente; departamentos existentes; jovens até o limite da academia |
 | `staff_functions` | `department` (6), `staff_function` (7) | departamento existente |
 | `staff_salary_references` | `staff_salary_reference` (7) | uma por função; inicial < intermediário < especialista |

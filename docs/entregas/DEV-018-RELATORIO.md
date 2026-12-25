@@ -10,16 +10,16 @@ Especificação: [DEV-018](DEV-018.md) rev. 1.2
 
 A equipe constrói, melhora e vende instalações, e cancela obras. A obra é paga no pedido e termina no dia marcado, parando o turno. As instalações passam a cobrar manutenção mensal pelo nível em operação, inclusive as da abertura: **toda carreira passa a pagar manutenção desde janeiro, ou desde o primeiro dia 1 depois de abrir um save anterior**. O catálogo sobe para a 2.3.0. O snapshot continua na v5, com uma seção nova, `facilities`. Não há tela nova.
 
-| Verificação | Início (`092b148`) | Fim |
+| Verificação | Início (`9ba1ce9`, #154) | Fim |
 | --- | --- | --- |
 | Arquivos de teste | 143 | 152 |
-| Testes | 847, todos aprovados | @TESTES@ |
-| Asserções | 22.544 | @ASSERCOES@ |
+| Testes | 848, todos aprovados | @TESTES@ |
+| Asserções | 22.636 | @ASSERCOES@ |
 | Erros fora de testes / avisos | 0 / 0 | @ERROS@ |
 | PCK (`verify_catalog_pck.sh`) | aprovado | @PCK@ |
-| Ferramentas Android (parte simulada) | — | @ANDROID@ |
+| Ferramentas Android (parte simulada) | 358 de 358, com `shellcheck` | 357 de 357; o `shellcheck` não está instalado nesta sessão |
 
-`092b148` é a branch do #154 (`316f28b`) com a `main` em `a5d452f`.
+O início é o publicado no PR nº 154. A branch inclui o `9ba1ce9`, com o limite de 20 empréstimos (PEND-016-03) e a `main` em `33f2f08`.
 
 ## 2. O que mudou
 
@@ -110,7 +110,17 @@ O cancelamento em crise (T06) usa um prazo sintético de 200 dias: pelos prazos 
 
 ## 7. Mutações
 
-@MUT@
+Em cópias descartáveis, sobre os testes novos sem o T09 (controle: 40 de 40).
+
+**M1 a M16 detectadas**, com variantes da M12 (construção e melhoria), M14 (registro que se repete) e M16 (custo de nível e de obra).
+
+Mais dez, também detectadas: venda sem o aviso de vagas; `facility_work` fora do razão; obra cancelada servindo de comprovante; parcela de hoje pelo nível atual; data do pedido livre no save; registro na abertura sem o próprio dia; venda contada como receita; conclusão que não para o turno; comprovante usado duas vezes; vencimentos em ordem de número.
+
+A primeira rodada mostrou três falhas **nos testes**, corrigidas:
+
+- **M14** passava. Nos saves possíveis, a venda antes do registro só alcança o nível 1, e o pedido a mais não tem efeito. O T03 agora confere na regra pura que a venda não mexe em obrigações.
+- **Ordem dos vencimentos** passava, porque nenhum caso cruzava do ID 99 para o 100.
+- **M2 e a variante da M12** prendiam dois testes em laço sem fim. Agora param e falham.
 
 ## 8. Desempenho
 

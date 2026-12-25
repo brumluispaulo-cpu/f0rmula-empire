@@ -6,6 +6,7 @@ extends RefCounted
 const Result := preload("res://core/contracts/result.gd")
 const CareerHandlers := preload("res://core/application/career/career_handlers.gd")
 const Overview := CareerHandlers.QRY_GET_OVERVIEW
+const Section := preload("res://core/domain/facilities/facilities_section.gd")
 const PtBr := preload("res://localization/pt_br.gd")
 const En := preload("res://localization/en.gd")
 const C := preload("res://tests/fixtures/modules/commercial_lab.gd")
@@ -147,8 +148,9 @@ func test_work_across_the_season(t) -> void:
 	t.ok(L.upgrade(s, "facility:garage"), "20 dias: 9/1")
 	t.eq(L.ask(s, "next_due").value, {"at": D.at(1, 4, 0, 2), "phase": "construction", "items": [{"key": L.section(s)["works"][0]["id"], "mandatory": true}]}, "vencimento na temporada seguinte")
 	var turn := D.turn(s)
-	while turn.value["stoppedBy"] != "season_end":
-		turn = D.turn(s)
+	for _turn in 5:
+		if turn.is_ok and turn.value["stoppedBy"] != "season_end":
+			turn = D.turn(s)
 	t.eq([D.now(s), L.section(s)["works"].size(), L.of(s, L.TRAINING)], [turn.value["to"], 2, {}], "a trava de 31/12 para antes; as obras seguem")
 	t.ok(M.restore(s.capture_snapshot().value, L.registry()), "o save reabre com elas")
 	t.ok(L.cancel(s, L.section(s)["works"][0]["id"]), "e ainda se cancela")
@@ -199,6 +201,9 @@ func test_next_due_order(t) -> void:
 	var sorted := keys.duplicate()
 	sorted.sort()
 	t.eq([keys, keys.size()], [sorted, 7], "ordem de texto")
+	var works: Array = ["facility_work:99", "facility_work:100"].map(func(id: String) -> Dictionary: return {"id": id, "completesAt": D.at(1, 16)})
+	t.eq(Section.next_due({"maintenanceFrom": null, "works": works})["items"].map(func(i: Dictionary) -> String: return i["key"]),
+			["facility_work:100", "facility_work:99"], "texto, não número")
 	C.go_to(s, D.at(1, 16))
 	t.eq(F.state(s)["facilities"].slice(4).map(func(f: Dictionary) -> String: return f["facilityId"]), L.RESEARCH, "construídas na ordem dos pedidos")
 
@@ -207,6 +212,7 @@ func test_production_registry(t) -> void:
 	var s := M.created(M.production())
 	t.eq(M.production().ids(), ["commercial", "economy", "facilities", "calendar"], "ordem canônica")
 	t.ok(L.build(s, L.TRAINING), "obra na composição de produção")
-	while D.now(s) != D.at(1, 16):
-		D.turn(s)
-	t.eq(L.of(s, L.TRAINING)["level"], 1, "concluída")
+	for _turn in 9:
+		if D.now(s) != D.at(1, 16):
+			D.turn(s)
+	t.eq([D.now(s), L.of(s, L.TRAINING).get("level")], [D.at(1, 16), 1], "concluída")

@@ -82,6 +82,11 @@ func test_sale(t) -> void:
 	t.eq([done.value["ops"], done.value["section"]["levelCosts"].has("facility_instance:2"), L.requests(done, "capacity_reduced")[0]["level"],
 			L.requests(done, "obligation_cancelled")], [[{"op": "remove_facility", "id": "facility_instance:2"}], false, 0, [{"key": "facility_instance:2"}]],
 			"nível 1 não obrigatório sai inteiro")
+	team["section"]["maintenanceFrom"] = D.at(4, 11)
+	for id: String in ["facility_instance:1", "facility_instance:2"]:
+		done = Rules.sell_level(team, slice, now, id, 0)
+		t.eq(done.value["events"].map(func(e: Dictionary) -> String: return e.get("name", e.get("type", ""))).filter(func(n: String) -> bool: return n.contains("obligation")), [],
+				"registro pendente: a venda não mexe em obrigações (M14)")
 
 
 func test_category_minimum(t) -> void:

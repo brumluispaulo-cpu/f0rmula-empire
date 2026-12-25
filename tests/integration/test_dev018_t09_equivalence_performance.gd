@@ -87,6 +87,8 @@ func _advance(s: RefCounted, team: Dictionary, until: Dictionary) -> Dictionary:
 		if due == null or SimInstant.is_before(until, due["at"]):
 			break
 		C.go_to(s, due["at"])
+		if D.now(s) != due["at"]:
+			break
 		var known: Array = team["facilities"].map(func(f: Dictionary) -> String: return f["id"])
 		var born: Array = F.state(s)["facilities"].filter(func(f: Dictionary) -> bool: return not known.has(f["id"]))
 		if not born.is_empty():
