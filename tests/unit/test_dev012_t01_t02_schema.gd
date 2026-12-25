@@ -13,6 +13,8 @@ const NEW_IDS := [S.SPONSOR_SLOTS, S.COMMERCIAL_REFERENCES, S.RACE_ECONOMY, S.IN
 		S.INVESTOR_PROFILE_ELIGIBILITY, S.INFLATION, S.CREDIT, S.COST_CAP_SCOPE, S.FACILITY_POLICY, S.FACILITY_CAPACITIES,
 		S.STAFF_FUNCTIONS, S.STAFF_SALARY_REFERENCES, S.DRIVER_ATTRIBUTES, S.DRIVER_SALARY_BANDS, S.DRIVER_DEVELOPMENT,
 		S.CONTRACT_RULES, S.ACADEMY, S.PROMOTION_RULES]
+## CONT-001 (DEV-015).
+const SPONSOR_IDS := [S.SPONSOR_SECTORS, S.SPONSORS]
 
 
 ## Payload físico (dinheiro ainda em string), como sai do arquivo.
@@ -32,17 +34,17 @@ func _refused(t, catalog_id: String, i: int, edit: Callable, label: String, reas
 
 func test_nineteen_new_catalogs_decode(t) -> void:
 	t.eq(NEW_IDS.size(), 19, "dezenove catálogos novos")
-	t.eq(S.CATALOG_IDS.slice(9), NEW_IDS, "na ordem canônica, depois dos nove")
-	for id: String in NEW_IDS:
+	t.eq(S.CATALOG_IDS.slice(9), NEW_IDS + SPONSOR_IDS, "na ordem canônica, depois dos nove; os da CONT-001 no fim")
+	for id: String in NEW_IDS + SPONSOR_IDS:
 		t.ok(S.decode_payload(id, physical(id)), id)
-		t.eq(S.supported_versions(id), [1] as Array[int], "%s nasce com schemaVersion 1" % id)
+		t.eq(S.supported_versions(id), ([2] if id in [S.COMMERCIAL_REFERENCES, S.CREDIT, S.FACILITY_POLICY] else [1]) as Array[int], "%s: schemaVersion 1, salvo commercial_references (DEV-015), credit (DEV-017) e facility_policy (DEV-018)" % id)
 	t.eq(S.supported_versions(S.FACILITY_LEVELS), [2] as Array[int], "facility_levels: só a 2")
 
 
 ## Um registro de cada tipo de cada catálogo; todo campo, um a um.
 func test_every_field_has_negative_control(t) -> void:
 	var fields := 0
-	for id: String in NEW_IDS:
+	for id: String in NEW_IDS + SPONSOR_IDS:
 		var seen := {}
 		var items: Array = physical(id)["items"]
 		for i in items.size():
@@ -110,7 +112,7 @@ func test_status_and_blockers(t) -> void:
 	_refused(t, S.REPUTATION, last, func(r: Dictionary) -> void: r["status"] = "dormant", "dormant sem motivo", ["status_blockers_mismatch"])
 	_refused(t, S.REPUTATION, last, func(r: Dictionary) -> void: r["blockedBy"] = ["Q02"], "active com motivo", ["status_blockers_mismatch"])
 	_refused(t, S.RACE_ECONOMY, 0, func(r: Dictionary) -> void: r["status"] = "active", "dormant virando active", ["status_blockers_mismatch"])
-	_refused(t, S.FACILITY_POLICY, 0, func(r: Dictionary) -> void: r["saleRecoveryBp"]["status"] = "active", "situação aninhada", ["status_blockers_mismatch"])
+	_refused(t, S.FACILITY_POLICY, 0, func(r: Dictionary) -> void: r["saleInflationCorrection"]["status"] = "active", "situação aninhada", ["status_blockers_mismatch"])
 	_refused(t, S.RACE_ECONOMY, 0, func(r: Dictionary) -> void: r["status"] = "paused", "situação fora do enum", ["invalid_enum"])
 	var many := range(1, 10).map(func(n: int) -> String: return "Q%02d" % n)
 	_refused(t, S.RACE_ECONOMY, 0, func(r: Dictionary) -> void: r["blockedBy"] = many, "nove bloqueios", ["wrong_item_count"])

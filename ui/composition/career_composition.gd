@@ -25,9 +25,6 @@ const ProductionModules := preload("res://ui/composition/production_modules.gd")
 
 
 static func create_new(career_id: Variant, rng_seed: Variant, registry: ModuleRegistry = null) -> Result:
-	var modules := _registry(registry)
-	if not modules.is_ok:
-		return modules
 	var rng := Rng.create(rng_seed)
 	if not rng.is_ok:
 		return Result.failure(rng.code, {"reason": "invalid_seed", "field": "seed",
@@ -35,6 +32,9 @@ static func create_new(career_id: Variant, rng_seed: Variant, registry: ModuleRe
 	var reader := CatalogFileReader.open_default()
 	if not reader.is_ok:
 		return reader
+	var modules := _registry(registry, reader.value)
+	if not modules.is_ok:
+		return modules
 	return CareerSession.create(reader.value, rng.value, career_id, modules.value)
 
 
@@ -51,20 +51,24 @@ static func restore(snapshot: Variant, registry: ModuleRegistry = null) -> Resul
 	var header := CareerSnapshot.check_header(snapshot)
 	if not header.is_ok:
 		return header
-	var modules := _registry(registry)
-	if not modules.is_ok:
-		return _app_fault("module_registry_invalid", modules)
 	var rng := Rng.create(snapshot["payload"]["rng"]["state"])
 	if not rng.is_ok:
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "invalid_rng_snapshot", "field": "snapshot.payload.rng.state"})
 	var reader := CatalogFileReader.open_default()
 	if not reader.is_ok:
 		return _app_fault("catalog_unavailable", reader)
+	var modules := _registry(registry, reader.value)
+	if not modules.is_ok:
+		return _app_fault("module_registry_invalid", modules)
 	return CareerSession.restore(snapshot, reader.value, rng.value, modules.value)
 
 
-static func _registry(injected: ModuleRegistry) -> Result:
-	return Result.success(injected) if injected != null else ModuleRegistry.build(ProductionModules.descriptors())
+## O catálogo é aberto antes: o registro de produção usa um recorte dele (DEV-014).
+static func _registry(injected: ModuleRegistry, reader: CatalogFileReader) -> Result:
+	if injected != null:
+		return Result.success(injected)
+	var descriptors := ProductionModules.descriptors(reader)
+	return ModuleRegistry.build(descriptors.value) if descriptors.is_ok else descriptors
 
 
 static func _app_fault(reason: String, cause: Result) -> Result:

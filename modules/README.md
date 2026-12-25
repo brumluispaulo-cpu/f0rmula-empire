@@ -4,6 +4,9 @@ Módulos de jogo (empresa, pessoas, engenharia, garagem, mercado, competição, 
 
 | Módulo | Conteúdo |
 | --- | --- |
+| `commercial/` (DEV-015) | dono da reputação, das ofertas e contratos de patrocínio e da transmissão |
+| `economy/` (DEV-014) | dono do caixa e do razão; cobranças, receitas, obrigações e teto de gastos |
+| `facilities/` (DEV-018) | dono das instalações: obras, venda, cancelamento, manutenção e vagas por nível |
 | `calendar/` (DEV-013) | hora e fase atuais; avanço de vencimento em vencimento |
 
 Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV-011 §3](../docs/entregas/DEV-011.md); os contratos, em [CONTRATOS-TECNICOS.md §12](../docs/CONTRATOS-TECNICOS.md).
@@ -15,16 +18,31 @@ Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV
 - O módulo escreve só a própria seção. Mudança no estado-base é um pedido em `baseOps`, aceito só do responsável pelo campo; efeito em outro módulo passa por evento.
 - Leitura de outro módulo só por `ask`, com o módulo declarado em `dependsOn`.
 - `validateSection` é pura: o resultado depende só da seção e do estado-base recebidos. O núcleo não a chama de novo enquanto os dois não mudarem (PERF-011).
+- Os lançamentos de `career.finance.ledger` chegam somente leitura (PERF-014). A lista é cópia; para alterar um lançamento em cálculo próprio, `duplicate()` antes.
+- Na consulta, `view.section` é a própria seção, somente leitura (PERF-019): escrever nela é erro. Para ordenar ou montar uma lista, `duplicate()` antes. Em comando, assinante e `validateSection` ela continua sendo cópia livre.
 - Sorteio só por `ctx.random`; data e hora só por `ctx.time` (a data também por `ctx.career`).
 
 ## Agendamento (DEV-013)
 
 - Vencimentos são expostos em `<id>:next_due` e tratados em `calendar.due`; o módulo entra em `DEPENDS_ON` do `calendar`. Contrato completo em [CONTRATOS-TECNICOS.md §13.2](../docs/CONTRATOS-TECNICOS.md).
 - Um item só pode ser agendado em posição posterior à atual. Conferir com `SimInstant.check_schedule` antes de guardar, em comando, assinante ou cascata.
-- Guardar na seção pouco e em ordem de posição. Desde a PERF-011 o núcleo só copia e valida os campos da seção que mudam, mas o módulo recebe uma cópia da seção inteira a cada chamada, e `validateSection` roda também quando o estado-base muda. Lista grande e contador que muda sempre ficam melhor em campos separados do primeiro nível. Preferir derivar o vencimento de uma regra a guardar uma lista de itens futuros, e não acumular os já processados.
+- Guardar na seção pouco e em ordem de posição. Desde a PERF-011 o núcleo só copia e valida os campos da seção que mudam, mas comando, assinante e validação recebem uma cópia da seção inteira a cada chamada, e `validateSection` roda também quando o estado-base muda. Lista grande e contador que muda sempre ficam melhor em campos separados do primeiro nível. Preferir derivar o vencimento de uma regra a guardar uma lista de itens futuros, e não acumular os já processados.
+
+## Dinheiro (DEV-014)
+
+- Módulo que cobra, recebe ou assume compromisso publica um pedido ao `economy` e acrescenta o evento em `EconomyModule.REQUESTS`, com teste. Contrato em [CONTRATOS-TECNICOS.md §14](../docs/CONTRATOS-TECNICOS.md).
+- Dentro de `calendar.due`, pedido opcional leva `ifAffordable: true`.
+
+## Instalações (DEV-018)
+
+- Só o `facilities` as altera. Módulo que ocupa vagas lê `facilities:capacity`, assina `facilities.capacity_reduced` e recusa a venda com `capacity_occupied`, com teste.
+
+## Reputação (DEV-015)
+
+- Só o `commercial` a altera. Módulo cujo evento deva mudá-la publica o evento e acrescenta a ligação em `CommercialModule.REPUTATION_SOURCES`, com teste.
 
 ## Para acrescentar um módulo
 
 1. Criar `modules/<id>/` com uma função que devolve o descritor.
-2. Acrescentar uma linha em `ui/composition/production_modules.gd`, depois dos módulos de que ele depende e antes do `calendar`.
+2. Acrescentar uma linha em `ui/composition/production_modules.gd`, depois dos módulos de que ele depende e antes do `calendar`. Se o módulo usa o catálogo, ler ali o recorte e passá-lo ao descritor.
 3. Definir `initialSection` se saves anteriores ao módulo devem continuar abrindo. Sem ela, um save sem a seção é incompatível.

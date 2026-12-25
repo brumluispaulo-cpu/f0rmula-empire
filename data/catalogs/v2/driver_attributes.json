@@ -93,7 +93,7 @@
         "id": "driver_attribute:tyre_management",
         "order": 8,
         "namePtBr": "Controle de pneus",
-        "nameEn": "Tyre management",
+        "nameEn": "Tire management",
         "minimum": 0,
         "maximum": 100,
         "physicalDecline": false,

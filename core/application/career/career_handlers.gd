@@ -35,6 +35,7 @@ const CareerOverview := preload("res://core/domain/career/career_overview.gd")
 const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
 const InvestorAccess := preload("res://core/domain/career/investor_access.gd")
 const SimDate := preload("res://core/domain/time/sim_date.gd")
+const SimInstant := preload("res://core/domain/time/sim_instant.gd")
 const Int64 := preload("res://core/domain/values/int64.gd")
 const PlainData := preload("res://core/domain/values/plain_data.gd")
 
@@ -65,6 +66,7 @@ const BASE_OPS := {
 	"remove_facility": {"keys": {"id": TYPE_STRING}, "group": CareerState.FACILITIES},
 	"set_facility_level": {"keys": {"id": TYPE_STRING, "level": TYPE_INT, "costCents": TYPE_INT},
 			"group": CareerState.FACILITIES},
+	"end_career": {"keys": {"at": TYPE_DICTIONARY}, "group": CareerState.CAREER_END},
 	"allocate_id": {"keys": {"namespace": TYPE_STRING}, "group": ""},
 }
 const FACILITY_NAMESPACE := "facility_instance"
@@ -188,7 +190,7 @@ static func run_command(handler: Callable, work: Dictionary, random: RefCounted,
 
 ## Aplica um pedido já conferido em `career` (cópia de trabalho). `journal` é
 ## da transação: {allocated: IDs ainda sem uso, posted: lançamentos novos,
-## due: custos que exigem débito}. Recusa de negócio aborta a transação.
+## due: custos que exigem débito, ledgerOpen: lista do razão aberta para lançar}. Recusa de negócio aborta a transação.
 static func apply_base_op(career: Dictionary, op: Dictionary, journal: Dictionary, index: Dictionary) -> Result:
 	if career["phase"] != CareerState.PHASE_TEAM_CREATED:
 		return Result.failure(Result.INVALID_STATE, {"reason": "career_not_created", "field": "state.phase"})
@@ -207,6 +209,8 @@ static func apply_base_op(career: Dictionary, op: Dictionary, journal: Dictionar
 			return _remove_facility(career, op["id"], index)
 		"set_facility_level":
 			return _set_facility_level(career, op, journal, index)
+		"end_career":
+			return _end_career(career, op["at"])
 		"allocate_id":
 			return _allocate_id(career, op["namespace"], journal)
 	return Result.failure(Result.INTERNAL_ERROR, {"reason": "module_outcome_invalid", "cause": "unknown_op"})
@@ -248,6 +252,17 @@ static func _set_reputation(career: Dictionary, reputation: int) -> Result:
 	return Result.success(null)
 
 
+## Uma vez só, e no dia atual: o tempo para ali (DEV-017 §4.6).
+static func _end_career(career: Dictionary, at: Dictionary) -> Result:
+	var instant := SimInstant.validate(at)
+	if not instant.is_ok:
+		return instant
+	if career["endedAt"] != null or not SimDate.equals(instant.value, career):
+		return Result.failure(Result.INVALID_STATE, {"reason": "ended_at_invalid", "field": "state.endedAt"})
+	career["endedAt"] = instant.value
+	return Result.success(null)
+
+
 ## O módulo informa só tipo, referência e valor: ordem, data e saldo são da sessão.
 static func _post_ledger(career: Dictionary, op: Dictionary, journal: Dictionary, index: Dictionary) -> Result:
 	if not CareerState.is_ledger_kind(op["kind"]):
@@ -259,11 +274,25 @@ static func _post_ledger(career: Dictionary, op: Dictionary, journal: Dictionary
 	if not cash.is_ok:
 		return Result.failure(Result.OVERFLOW, {"reason": "cash_overflow", "field": "state.finance.cashCents"})
 	var ledger: Array = finance["ledger"]
-	ledger.append({"entry": ledger.size() + 1, "kind": op["kind"], "referenceId": op["referenceId"],
-			"amountCents": op["amountCents"], "season": career["season"], "month": career["month"], "day": career["day"]})
+	if ledger.is_read_only():
+		ledger = ledger.duplicate()
+		finance["ledger"] = ledger
+		journal["ledgerOpen"] = true
+	var entry := {"entry": ledger.size() + 1, "kind": op["kind"], "referenceId": op["referenceId"],
+			"amountCents": op["amountCents"], "season": career["season"], "month": career["month"], "day": career["day"]}
+	entry.make_read_only()  # não muda mais: daqui em diante é compartilhado, nunca copiado (PERF-014)
+	ledger.append(entry)
 	finance["cashCents"] = cash.value
 	(journal["posted"] as Array).append({"referenceId": op["referenceId"], "amountCents": op["amountCents"]})
 	return Result.success(null)
+
+
+## Trava de novo a lista que `_post_ledger` abriu, com todos os lançamentos já
+## travados: até o próximo lançamento ela é compartilhada como está (PERF-014).
+static func lock_ledger(career: Dictionary, journal: Dictionary) -> void:
+	if journal["ledgerOpen"]:
+		(career["finance"]["ledger"] as Array).make_read_only()
+		journal["ledgerOpen"] = false
 
 
 ## O ID tem de ter sido alocado nesta transação e ainda não ter sido usado.

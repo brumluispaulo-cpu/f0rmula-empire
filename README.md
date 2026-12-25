@@ -6,7 +6,7 @@ Estado atual: **DEV-004 — catálogos mínimos e validação** (sem gameplay), 
 
 ## Camadas
 
-`core/` (contratos, valores, aplicação) ← `simulation/` (RNG determinístico, relógio lógico de 500 ms). `ui/` (tema, componentes e layout responsivo) usa apenas contratos e aplicação. `data/catalogs/v1/` guarda os catálogos JSON do DEV-004, lidos por `persistence/catalogs/` (adaptador somente leitura, sem saves). `modules/`, `localization/`, `assets/` e o restante de `persistence/` estão reservados para entregas futuras. As dependências são verificadas automaticamente (`tools/dependency_checker.gd`).
+`core/` (contratos, valores, aplicação) ← `simulation/` (RNG determinístico, relógio lógico de 500 ms). `ui/` (tema, componentes e layout responsivo) usa apenas contratos e aplicação. `data/catalogs/v2/` guarda os 30 catálogos JSON vigentes (DEV-004, DEV-012 e CONT-001), lidos por `persistence/catalogs/` (adaptador somente leitura, sem saves); `data/catalogs/v1/` é só histórico, fora do pacote. `modules/`, `localization/`, `assets/` e o restante de `persistence/` estão reservados para entregas futuras. As dependências são verificadas automaticamente (`tools/dependency_checker.gd`).
 
 ## Toolchain
 
@@ -36,7 +36,7 @@ godot --headless --path . --script res://tests/smoke/bootstrap_test.gd   # exit 
 godot --headless --path . --script res://tests/run_tests.gd              # exit 0 = sucesso
 ```
 
-O workflow `.github/workflows/smoke.yml` (job `smoke`) executa no GitHub Actions o `tools/run_tests.sh`, os testes das ferramentas Android (parte simulada, com shellcheck) e os testes do validador de arte. Os dois últimos não precisam do Godot nem do SDK:
+O workflow `.github/workflows/smoke.yml` (job `smoke`) executa no GitHub Actions o `tools/run_tests.sh`, os testes das ferramentas Android (parte simulada, com shellcheck) e os testes do validador de arte. Por custo, ele só roda por disparo manual (`workflow_dispatch`); envios e PRs não o iniciam. Os testes das ferramentas Android e os de arte não precisam do Godot nem do SDK:
 
 ```bash
 tools/android/tests/test_android_tools.sh

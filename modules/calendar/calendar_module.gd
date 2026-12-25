@@ -36,7 +36,7 @@ const DUE_KEYS: Array[String] = ["at", "phase", "items"]
 const ITEM_KEYS: Array[String] = ["key", "mandatory"]
 
 ## Módulos que têm vencimentos. Cada entrega que agendar algo acrescenta o seu.
-const DEPENDS_ON: Array[String] = []
+const DEPENDS_ON: Array[String] = ["commercial", "economy", "facilities"]
 
 
 ## `depends_on` só é informado por testes.
@@ -46,6 +46,7 @@ static func descriptor(depends_on: Array[String] = DEPENDS_ON) -> Dictionary:
 		"sectionVersion": SECTION_VERSION,
 		"sectionMigrations": {},
 		"validateSection": _validate_section,
+		"validateRestored": _validate_restored.bind(depends_on),
 		"initialSection": _initial_section,
 		"commands": {CMD_STEP: _step.bind(depends_on)},
 		"queries": {QRY_NOW: _query_now},
@@ -68,6 +69,17 @@ static func _validate_section(data: Dictionary, _view: Dictionary) -> Result:
 	if not SimInstant.is_processed_phase(data["phase"]):
 		return _state_error("calendar_phase_invalid")
 	return Result.success(null)
+
+
+## Um vencimento que já passou da hora atual recusaria todo turno (`due_in_past`).
+## Só aqui se sabe a hora e os vencimentos de todos os módulos (PEND-SEC020-05).
+## Outro defeito de `next_due` é do módulo, não do save: fica para o turno.
+static func _validate_restored(view: Dictionary, depends_on: Array[String]) -> Result:
+	var career: Dictionary = view["career"]
+	if career["phase"] != CareerState.PHASE_TEAM_CREATED or career["endedAt"] != null:
+		return Result.success(null)  # o tempo não anda
+	var found := _first_due(view["ask"], _position(view), depends_on)
+	return _state_error("due_in_past") if not found.is_ok and found.context["reason"] == "due_in_past" else Result.success(null)
 
 
 static func _query_now(view: Dictionary, query: RefCounted) -> Result:

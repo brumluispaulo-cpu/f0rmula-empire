@@ -10,7 +10,7 @@ extends RefCounted
 ## 1..N cobrindo o maxLevel de toda instalação; mínimo por categoria dentro do
 ## maxLevel das instalações obrigatórias; padrão de carreira apontando para a
 ## categoria de entrada; e, dos catálogos do DEV-012, um registro por categoria,
-## por nível ou por função, faixas contíguas e tabelas crescentes ou
+## por nível ou por função, setor e país de cada patrocinador, faixas contíguas e tabelas crescentes ou
 ## decrescentes. Os valores aprovados em si são verificados pelos
 ## testes golden, não aqui.
 ## Erros: Result INVALID_STATE com {"reason", "catalogId", "recordId", "field"}.
@@ -41,7 +41,7 @@ static func validate(payloads: Dictionary) -> Result:
 			_check_facility_levels, _check_facilities, _check_career_defaults,
 			_check_sponsor_slots, _check_per_category, _check_race_economy, _check_reputation, _check_eligibility,
 			_check_facility_capacities, _check_staff, _check_driver_attributes, _check_salary_bands,
-			_check_driver_development, _check_ranges, _check_promotion]:
+			_check_driver_development, _check_ranges, _check_promotion, _check_sponsors]:
 		var r: Result = check.call(payloads, owner)
 		if not r.is_ok:
 			return r
@@ -308,6 +308,15 @@ static func _check_promotion(payloads: Dictionary, owner: Dictionary) -> Result:
 			return _err("duplicate_reference", S.PROMOTION_RULES, rules["id"], "reserves")
 	if not pending.is_empty():
 		return _err("references_incomplete", S.PROMOTION_RULES, rules["id"], "reserves")
+	return Result.success(null)
+
+
+static func _check_sponsors(payloads: Dictionary, owner: Dictionary) -> Result:
+	for s: Dictionary in _items(payloads, S.SPONSORS):
+		for pair: Array in [["sectorId", S.SPONSOR_SECTORS], ["countryId", S.COUNTRIES]]:
+			var r := _check_ref(owner, s[pair[0]], pair[1], S.SPONSORS, s["id"], pair[0])
+			if not r.is_ok:
+				return r
 	return Result.success(null)
 
 

@@ -17,7 +17,11 @@ const Result := preload("res://core/contracts/result.gd")
 const Int64 := preload("res://core/domain/values/int64.gd")
 const StableId := preload("res://core/domain/values/stable_id.gd")
 
-const NAMESPACES: Array[String] = ["team", "facility_instance"]
+const NAMESPACES: Array[String] = ["team", "facility_instance", "obligation", "sponsor_offer", "sponsor_contract", "loan",
+		"facility_work"]
+## Os que um lançamento do razão pode citar (DEV-014 §4.2, A8). Lista fechada:
+## cada entrega que criar um namespace citável o acrescenta aqui.
+const LEDGER_NAMESPACES: Array[String] = ["facility_instance", "obligation", "sponsor_contract", "loan", "facility_work"]
 
 
 ## Resultado: {"id": String, "next": int}.
@@ -46,3 +50,11 @@ static func allocate_many(counter: Variant, namespaces: Array) -> Result:
 		ids.append(r.value["id"])
 		current = r.value["next"]
 	return Result.success({"ids": ids, "next": current})
+
+
+## Número alocado em "<namespace>:<decimal canônico>"; 0 se não for esse formato.
+static func entity_number(id: Variant, id_namespace: String) -> int:
+	if typeof(id) != TYPE_STRING or not (id as String).begins_with(id_namespace + ":"):
+		return 0
+	var number := Int64.parse_canonical_string((id as String).trim_prefix(id_namespace + ":"))
+	return number.value if number.is_ok and number.value > 0 else 0

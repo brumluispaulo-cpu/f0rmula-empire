@@ -124,7 +124,7 @@ As implementações de produção são o leitor de catálogo (DEV-004, abaixo) e
 
 **Leitor de catálogo de produção (DEV-004)**: `persistence/catalogs/catalog_file_reader.gd`, que estende `CatalogReaderPort` sem alterar a assinatura da porta, de `Result`, de `SchemaEnvelope`, de `StableId` nem de `Money`.
 
-- **Abertura:** `open_default() -> Result` lê o manifest e os nove arquivos da allowlist em `res://data/catalogs/v1/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
+- **Abertura:** `open_default() -> Result` lê o manifest e os 30 catálogos da allowlist em `res://data/catalogs/v2/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
 - **Falhas na abertura:** `INVALID_STATE` (arquivo ausente, corrompido ou grande demais, tipo, faixa, referência ou manifest incoerente) ou `NOT_IMPLEMENTED` (versão de esquema positiva desconhecida). Nunca há leitor parcial, e um leitor já publicado é imutável.
 - **Fonte de teste:** `open_with_source(source)` aceita uma fonte com `read_bytes(file_name, max_bytes) -> Result`. Fontes alternativas existem só em `tests/fixtures/catalogs/`, e a UI não recebe caminhos.
 - **`read_catalog(catalog_id)`:** contrato da porta, com cópia profunda própria. `INVALID_ARGUMENT` para ID inválido e `NOT_FOUND` para catálogo inexistente.
@@ -253,11 +253,11 @@ O estado lógico (v2 desde o DEV-006), o rascunho, a criação da equipe (`caree
 
 ## 12. Módulos de jogo (DEV-011)
 
-Contratos da [DEV-011 §5](entregas/DEV-011.md). O primeiro módulo de produção é o `calendar` (§13), e a lista fica em `ui/composition/production_modules.gd`. Os módulos de exemplo ficam em `tests/fixtures/modules/`.
+Contratos da [DEV-011 §5](entregas/DEV-011.md). Os módulos de produção são `commercial` (§15), `economy` (§14), `facilities` (§17) e `calendar` (§13), e a lista fica em `ui/composition/production_modules.gd`. Os módulos de exemplo ficam em `tests/fixtures/modules/`.
 
 ### 12.1 Descritor e registro
 
-`core/contracts/module_descriptor.gd` valida e normaliza o descritor. Só `initialSection` e `allocatesIds` podem faltar (vazio e `false`). `core/application/module_registry.gd` monta o registro inteiro ou nada, e ele não muda depois.
+`core/contracts/module_descriptor.gd` valida e normaliza o descritor. Só `initialSection`, `allocatesIds` e `validateRestored` podem faltar (vazio, `false` e vazio). `core/application/module_registry.gd` monta o registro inteiro ou nada, e ele não muda depois.
 
 | Situação | Código e motivo |
 | --- | --- |
@@ -269,11 +269,13 @@ Contratos da [DEV-011 §5](entregas/DEV-011.md). O primeiro módulo de produçã
 
 A ordem canônica é a da lista. É ela que decide a entrega dos eventos.
 
+`validateRestored(view)` (SEC-020-A) confere, só ao abrir um save, o que uma seção não consegue provar sozinha. Recebe a mesma visão de uma consulta (`career`, `section`, `ask`), depois que todas as seções passaram em `validateSection`, e não roda a cada comando. Recusa por INVALID_STATE deixa a cópia corrompida; se alguma seção foi gerada ou convertida por este build, sai INTERNAL_ERROR `section_conversion_invalid` e a cópia é preservada.
+
 `ModuleRegistry.build(descriptors, base_owners)`: o segundo argumento diz qual módulo responde por cada grupo de campos do estado-base. O padrão é `CareerState.BASE_OWNERS`: `date` → `calendar`, `reputation` → `commercial`, `finance` → `economy`, `facilities` → `facilities` e `categoryId` → ninguém. Só testes informam outro valor.
 
 ### 12.2 Comando de módulo
 
-Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Result`. O `ctx` é `{career, section, random, time, ask}`, só com cópias. O retorno é `{section, events, baseOps?}`:
+Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Result`. O `ctx` é `{career, section, random, time, ask}`, só com cópias; a exceção são os lançamentos do razão, somente leitura (§12.3). O retorno é `{section, events, baseOps?}`:
 
 - `section`: os dados da própria seção. A versão é carimbada pela sessão;
 - `events`: rascunhos `{type, payload}`. `source`, `ordinal` e `at` são impostos pela transação, e `at` é a data depois dos `baseOps` do emissor;
@@ -283,8 +285,9 @@ Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Res
 | --- | --- | --- |
 | `advance_date` | `date` (igual ou posterior à atual) | `date` |
 | `set_category` | `categoryId` | `categoryId` (sem responsável em produção) |
-| `set_reputation` | `reputation` (0 a 100) | `reputation` |
+| `set_reputation` | `reputation` (0 a 1.000 décimos) | `reputation` |
 | `post_ledger` | `kind`, `referenceId`, `amountCents` | `finance` |
+| `end_career` | `at`: instante de hoje | `careerEnd`; uma vez só (§16.4) |
 | `add_facility` | `id`, `facilityId`, `costCents` | `facilities` |
 | `remove_facility` | `id` (só opcionais) | `facilities` |
 | `set_facility_level` | `id`, `level`, `costCents` | `facilities` |
@@ -306,7 +309,8 @@ Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Res
 
 **Cópia e validação só do que muda (PERF-011).** Regras, erros e resultados são os mesmos; muda o trabalho por comando:
 
-- O estado confirmado fica travado contra escrita (`PlainData.seal`). O comando trabalha sobre as mesmas partes e copia só as que altera: campos da seção devolvida que vieram diferentes, estado-base quando há `baseOps`, e no razão só a lista, nunca os lançamentos. Módulos, consultas e resultados continuam recebendo cópias livres.
+- O estado confirmado fica travado contra escrita (`PlainData.seal`). O comando trabalha sobre as mesmas partes e copia só as que altera: campos da seção devolvida que vieram diferentes, estado-base quando há `baseOps`, e no razão só a lista, nunca os lançamentos. Módulos, consultas e resultados continuam recebendo cópias livres, menos os lançamentos do razão e a seção entregue a uma consulta (§12.4).
+- **Razão compartilhado (PERF-014).** Em `career.finance.ledger` recebido por manipulador, assinante, consulta de módulo ou `validateSection`, e no `state` devolvido por `execute`, a **lista** é cópia livre, mas cada **lançamento** é o próprio objeto confirmado, somente leitura. Escrever nele é erro do motor e não altera nada; para mudar um, usar `duplicate()`. `career:get_state` e `capture_snapshot` continuam devolvendo tudo livre.
 - Na confirmação, `CareerSnapshot.proves_change` compara o estado novo com o confirmado. Só o que é o **mesmo objeto** dispensa conferência; nenhuma lista do que o comando "disse" ter alterado é usada. Estado-base alterado é conferido inteiro, menos os lançamentos já conferidos, e nesse caso toda `validateSection` roda de novo, porque recebe o estado-base.
 - Se a prova falhar por qualquer motivo, vale `validate_composite`, integral, que decide e dá o erro. Carga, criação e `capture_snapshot` continuam validando tudo.
 
@@ -317,6 +321,13 @@ O limite `MAX_EVENTS_PER_COMMAND` é técnico (INVALID_STATE `event_limit_exceed
 ### 12.4 Consultas
 
 `func(view, query) -> Result`, com `view = {career, section, ask}`. `ask.call(tipo, params)` só alcança módulos declarados em `dependsOn` (senão INVALID_STATE `undeclared_dependency`), responde sobre a cópia de trabalho atual e deixa de responder quando a transação termina (`ask_closed`).
+
+**Seção por referência (PERF-019).** Em toda consulta de módulo, pública, por `ask` ou `calendar:now`, `view.section` é a própria seção da sessão, somente leitura em todos os níveis, e não uma cópia. Escrever nela é erro e nunca altera o estado:
+
+- atribuição (`section["x"] = 1`): erro do motor, a consulta é interrompida e devolve INTERNAL_ERROR `handler_returned_null`;
+- método que altera (`append`, `erase`, `sort_custom`...): erro do motor, a chamada é ignorada e a consulta segue.
+
+Para calcular com uma lista própria, usar `duplicate()`, `filter` ou `map`; `duplicate()` raso libera só o primeiro nível. `career` continua como na §12.3. Comando, assinante e `validateSection` continuam recebendo cópia livre da seção, e a resposta da consulta também sai livre, mesmo que contenha partes da seção.
 
 ### 12.5 Tempo
 
@@ -371,7 +382,231 @@ Processa **um** par (instante, fase) por transação. Assim, a cascata de uma fa
 
 Sucesso: `{from, to, stoppedBy, steps}`.
 
-- `stoppedBy`: `limit`, `mandatory` ou `season_end`. `season_end` prevalece em 31/12 23h, mesmo com obrigatório; o obrigatório continua visível em `steps`.
+- `stoppedBy`: `limit`, `mandatory`, `season_end` ou `career_ended` (§16.4). `season_end` prevalece em 31/12 23h, mesmo com obrigatório; o obrigatório continua visível em `steps`.
 - `steps`: os `calendar.stepped` com fase, na ordem.
 
 Falha antes do primeiro passo (horas inválidas, carreira sem equipe, sessão bloqueada, chamada reentrante): o erro original. Falha num passo: os anteriores continuam valendo, e o contexto traz `turn`, com `stoppedBy: "error"`. Se um assinante recusou o vencimento, a falha vira INTERNAL_ERROR `due_processing_refused`, com `{code, context}` em `cause`: uma regra de negócio que recusa um vencimento prenderia a carreira naquele instante.
+
+## 14. Economia (DEV-014)
+
+Especificação: [DEV-014](entregas/DEV-014.md). Código: `modules/economy/economy_module.gd` e as regras puras de `core/domain/economy/`, que recebem os dados de **uma** equipe e servem ao jogador e à IA.
+
+### 14.1 Pedidos
+
+Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega que o cria acrescenta o evento em `EconomyModule.REQUESTS` (só os que já têm publicador, porque o registro recusa assinatura sem ele). Hoje: `commercial.income_requested` e os cinco do `facilities`.
+
+| Evento do módulo | Payload |
+| --- | --- |
+| `<m>.charge_requested` | `{kind, amountCents, referenceId, key, ifAffordable?}` |
+| `<m>.income_requested` | `{kind, amountCents, referenceId, key}` |
+| `<m>.obligation_requested` | `{kind, key, voluntary, ifAffordable?, installments: [{amountCents, dueAt, phase, stopsTurn}]}` |
+| `<m>.obligation_replaced` | o mesmo do registro; cancela as pendentes e registra as novas |
+| `<m>.obligation_cancelled` | `{key}` |
+
+- Valores positivos em centavos; o sinal vem do tipo. `key` de compromisso é um ID estável (§5).
+- A recusa do `economy` desfaz a transação inteira, inclusive o que o módulo pedinte já fez.
+- **Dentro de `calendar.due` nada pode ser recusado por regra de negócio.** Compromisso assumido vira obrigação antes; opcional leva `ifAffordable: true`, e quem pediu só aplica o efeito ao receber a confirmação com a mesma `key`.
+- Compromisso recorrente registra todos os vencimentos até 31/12 num só evento.
+- Substituir confere só o acréscimo; reduzir nunca é recusado. Cancelar sem parcela pendente não tem efeito; substituir sem compromisso anterior vale como registro.
+
+| Resposta | Payload |
+| --- | --- |
+| `economy.charged`, `economy.received` | `{key, entry, amountCents}` |
+| `economy.charge_declined` | `{key, reason}` |
+| `economy.obligation_registered` | `{key, ids}` |
+| `economy.due_processed` | `{at, phase, paid, overdue}`, listas de IDs; um por fase |
+| `economy.overdue_settled` | `{paid}` |
+| `economy.recovered` | `{at}`: não resta vencida |
+
+| Recusa | Código e motivo |
+| --- | --- |
+| Acima do caixa livre; acima da margem do teto | INVALID_STATE `insufficient_free_cash`; `cap_margin_exceeded` |
+| Tipo que depende de resultado oficial | NOT_IMPLEMENTED `official_result_required` |
+| Vencimento em posição já passada | INVALID_STATE `schedule_in_past` |
+| Compromisso já registrado | INVALID_STATE `duplicate_commitment` |
+
+### 14.2 Contas
+
+- **Caixa livre** = caixa − obrigações em aberto (pendentes e vencidas) até 31/12 da temporada atual. Pode ficar negativo por compromisso obrigatório; o caixa, nunca.
+- **Margem livre** = teto da categoria − gasto − reserva, por temporada. Vencida conta na temporada corrente.
+- **Tipos:** tabela fechada em `ledger_kinds.gd`: sinal, classe do teto, fase e se pode ser obrigatório. Tipo novo entra com a entrega que o usa.
+- **No vencimento:** paga na ordem vencimento, fase e número do ID; a que não cabe vira vencida, grava o aviso que para o turno e não impede as menores.
+- **Quitação das vencidas:** depois de entrada de dinheiro e depois de cada fase, da mais antiga, integral, guardando antes o dinheiro das que vencem no mesmo instante.
+- **Referência no razão:** investidor, equipe ou ID já alocado de `EntityIdAllocator.LEDGER_NAMESPACES`.
+
+### 14.3 Consultas
+
+| Consulta | Saída |
+| --- | --- |
+| `economy:balance` | caixa, caixa livre, somas pendente e vencida |
+| `economy:cap` | teto, gasto, reservado e margem livre da temporada atual |
+| `economy:obligations` | lista em ordem de pagamento |
+| `economy:projection {until}` | §16.2 |
+| `economy:can_charge {kind, amountCents, totalUntilSeasonEndCents?}` | `{allowed, reason, freeCashCents, freeMarginCents}` |
+| `economy:next_due` | §13.2 |
+
+### 14.4 Recorte do catálogo
+
+A composição abre o catálogo antes de montar o registro e entrega ao descritor um recorte somente leitura: teto por categoria e classes dentro do teto (`CostCap.slice_from`) e, em `credit`, juros, prazos, limite, mínimo, máximo de ativos e marcos do atraso (`CreditRules.slice_from`). Um módulo nunca abre o catálogo.
+
+## 15. Comercial (DEV-015)
+
+Especificação: [DEV-015](entregas/DEV-015.md). Código: `modules/commercial/commercial_module.gd` e as regras puras de `core/domain/commercial/`, que recebem os dados de **uma** equipe e servem ao jogador e à IA. Seção: [ESTADO-DA-CARREIRA.md §13](ESTADO-DA-CARREIRA.md).
+
+### 15.1 Comandos
+
+`commercial:accept_offer {offerId}` e `commercial:decline_offer {offerId}`. Não há contraproposta, nem comando de reputação ou de investidor.
+
+| Recusa | Código e motivo |
+| --- | --- |
+| Payload fora da forma | INVALID_ARGUMENT `invalid_payload` |
+| Oferta inexistente, já usada ou retirada | NOT_FOUND `unknown_offer` |
+| Antes da equipe | INVALID_STATE `career_not_created` |
+| Vencida; espaço ocupado; marca já contratada | INVALID_STATE `offer_expired`; `slot_occupied`; `sponsor_already_contracted` |
+
+O aceite retira todas as ofertas do espaço e as da mesma marca. Se o `economy` recusar o recebimento, nada muda.
+
+### 15.2 Eventos
+
+| Evento | Payload |
+| --- | --- |
+| `commercial.income_requested` | `{kind, amountCents, referenceId, key}` (§14.1); um por contrato |
+| `commercial.offers_generated` | `{at, offerIds}` |
+| `commercial.sponsor_signed` | `{contractId, slotId, sponsorId, season1ValueCents}` |
+| `commercial.installments_paid` | `{at, items: [{contractId, installment, amountCents}]}`; um por instante |
+| `commercial.reputation_changed` | `{eventId, fromTenths, toTenths}` |
+
+**Origens de reputação.** `CommercialModule.REPUTATION_SOURCES` liga o tipo de um evento de outro módulo a um registro de `catalog:reputation`. Em produção liga só `economy.insolvency_declared` a `insolvency_not_settled` (−10). A entrega que publicar outro evento acrescenta a linha; evento dormente no catálogo é recusado (`reputation_event_dormant`) e desfaz a transação.
+
+### 15.3 Contas
+
+- **Multiplicador** em pontos-base = 7.500 + 5 × décimos de reputação.
+- **Oferta** = referência do espaço na categoria × multiplicador. Valor da temporada 1 = anual × meses restantes ÷ 12, contando o mês da oferta.
+- **Pagamento** = assinatura + parcela do mês no aceite; as demais no dia 1, fase `income`; a parte final de 15% fica no contrato, dormente (GP-06).
+- **Arredondamento:** centavo mais próximo. O resto das parcelas vai para a última; o da divisão, para a parte final.
+- **Sorteio:** por oferta, o patrocinador e depois a duração, na ordem dos espaços, entre candidatos em ordem do texto do ID. Sem candidato, não há sorteio.
+
+### 15.4 Consultas
+
+| Consulta | Saída |
+| --- | --- |
+| `commercial:reputation` | `{tenths, points, band, multiplierBp, activeEventIds}` |
+| `commercial:offers` | `{catalogMissing, slots: [{slotId, offers}]}` |
+| `commercial:contracts` | contratos da seção |
+| `commercial:investor` | investidor da criação, com `settlement: "dormant"` |
+| `commercial:scheduled_income {until}` | `[{at, kind, referenceId, amountCents}]` a receber até a data, inclusive |
+| `commercial:guaranteed_revenue {season}` | `{season, amountCents}`: transmissão + contratos, sem a parte final. Só a temporada atual (`season_not_available`) |
+| `commercial:next_due` | §13.2 |
+
+### 15.5 Recorte do catálogo
+
+`CommercialSlice.build` entrega ao descritor os espaços, as referências por categoria, as regras de reputação e os IDs dos patrocinadores ativos (`null` sem `catalog:sponsors`: nenhuma oferta e `catalogMissing: true`). Recusa `multiplier_not_exact` se o multiplicador por ponto não for múltiplo de 10.
+
+Ordem dos módulos em produção: `commercial` → `economy` → `calendar`. O `economy` declara `dependsOn: ["commercial"]`; o `commercial` não depende de ninguém.
+
+## 16. Fluxo de caixa, empréstimos e insolvência (DEV-016, DEV-017)
+
+Especificação: [DEV-016-017](entregas/DEV-016-017.md). Código: `core/domain/economy/` (`recurring`, `cashflow`, `loan_schedule`, `loans`, `team_credit`, `delinquency`, `credit_rules`, `economy_effect`), aplicado pelo módulo `economy`. Seção e save: [ESTADO-DA-CARREIRA.md §12](ESTADO-DA-CARREIRA.md).
+
+### 16.1 Vencimentos recorrentes
+
+`Recurring.monthly_schedule({amountCents, startAt, kind, includeCurrentDay?}) -> {immediateCents, installments}`. Quem é dono da folha ou da manutenção publica `immediateCents` como cobrança e `installments` como compromisso (§14.1).
+
+- **Folha** (tipos da fase `payroll`): no ato, `valor × (dias do mês − dia + 1) ÷ dias do mês`, no centavo mais próximo; depois, o valor cheio no dia 1, às 0h, até 31/12.
+- **Manutenção:** nada no ato; o valor cheio a partir do dia 1 seguinte. Com `includeCurrentDay: true`, só aqui, o início à 0h de um dia 1 inclui esse dia (DEV-018 §4.3); quem pede responde por a fase `maintenance` ainda não ter passado.
+- Outro tipo: INVALID_ARGUMENT `kind_not_recurring`.
+
+### 16.2 Relatório e projeção
+
+- `economy:monthly_report {season, month}`, do mês da criação ao atual: caixa inicial e final, receitas e despesas por tipo, despesas por classe do teto, financiamento, patrimônio e teto com o gasto acumulado. **Receitas − despesas + financiamento + patrimônio = variação do caixa.** Patrimônio (`assets`) é a venda de instalação e a devolução de obra cancelada, que não são receita (DEV-018). Os juros das parcelas pagas são a despesa `loan_interest`; principal recebido, principal pago e quitação ficam no financiamento. Pendente, vencida, dívida, reserva, margem e estágio só existem no mês atual; nos outros, `null`.
+- `economy:projection {until}`: `{guaranteedOnly: true, days: [{date, balanceCents}]}`, de hoje até no máximo 31/12 desta temporada (`until_out_of_range`). Conta só `commercial:scheduled_income` e as obrigações registradas.
+
+### 16.3 Empréstimos
+
+| Comando ou consulta | Efeito ou saída |
+| --- | --- |
+| `economy:take_loan {amountCents, termMonths}` | principal no caixa, que antes de tudo quita vencidas; parcelas até 31/12 viram obrigações |
+| `economy:repay_loan {loanId}` | paga o saldo, sem juros do mês nem futuros, e cancela as parcelas pendentes |
+| `economy:loan_quote {amountCents, termMonths}` | parcela, juros totais, cronograma, disponível, `allowed` e `reason` |
+| `economy:debt_limit` | `{baseCents, limitCents, debtCents, availableCents}` |
+| `economy:loans` | por empréstimo: saldo, parcela, pagas, juros pagos e futuros, próximas parcelas |
+
+- **Parcela fixa:** `floor(P × i ÷ (1 − (1 + i)^−n) + 0,5)` em `float64`, com potência por multiplicação repetida, nunca `pow`. Juros de cada mês em inteiros, sobre o saldo; a última parcela fecha o saldo. A primeira vence no dia 1 do mês seguinte.
+- **Limite:** dívida (soma dos saldos) mais o principal novo até 30% de `commercial:guaranteed_revenue`; igual é aceito. Caixa livre negativo não impede: as parcelas são obrigatórias.
+- **Máximo:** 20 empréstimos ativos (`maxActiveLoans` no catálogo). Quitado ou pago até o fim, o empréstimo libera a vaga. O motivo vem antes do limite de dívida.
+- **Tipos `loan_*`:** só o `economy` lança; pedido de outro módulo é recusado (`internal_kind`).
+
+| Recusa | Código e motivo |
+| --- | --- |
+| Prazo fora do catálogo; valor abaixo do mínimo | INVALID_ARGUMENT `term_not_available`; `below_minimum_principal` |
+| Já há 20 ativos; acima do limite | INVALID_STATE `loan_limit_reached`; `debt_limit_exceeded` |
+| Quitação: inexistente; já quitado; parcela vencida; sem caixa | NOT_FOUND `unknown_loan`; INVALID_STATE `loan_already_repaid`, `overdue_installments`, `insufficient_free_cash` |
+
+Evento: `economy.loan_taken {loanId, principalCents, termMonths, installmentCents}`.
+
+### 16.4 Atraso, crise e fim de carreira
+
+A idade do atraso são os dias entre a data do vencimento mais antigo em aberto e hoje. `economy:delinquency` devolve estágio, dias, vencimento mais antigo, próximo marco, vencidas e `endedAt`.
+
+| Estágio | Dias | Efeito |
+| --- | --- | --- |
+| `alert` | até 89 | aviso |
+| `crisis` | 90 a 119 | `development`, `marketing` e `facility_purchase` voluntários recusados com `financial_crisis`; troca de compromisso sem acréscimo continua permitida |
+| `insolvent` | 120 ou mais | mesmos bloqueios; na Bronze, fim de carreira |
+
+- Às 0h dos dias 90 e 120, na fase `notice`, o marco (`milestone`) para o turno. No mesmo instante do aviso de vencida, os dois saem no mesmo passo.
+- No dia 120, a insolvência só é declarada depois das fases do instante e da tentativa de quitação: `economy.insolvency_declared {at, oldestDueAt}`, `end_career` e reputação −10, na mesma transação.
+- `TurnService` devolve **sucesso** com `stoppedBy: "career_ended"`, sem o passo que concluiria o instante. O comando de módulo seguinte é recusado num único ponto, `ModuleTransaction`.
+- Silver e Gold ficam insolventes sem fim de carreira até a PEND-016-01.
+
+## 17. Instalações (DEV-018)
+
+Especificação: [DEV-018](entregas/DEV-018.md). Código: `modules/facilities/` e as regras puras de `core/domain/facilities/`, que recebem os dados de **uma** equipe e servem ao jogador e à IA. Seção: [ESTADO-DA-CARREIRA.md §14](ESTADO-DA-CARREIRA.md).
+
+### 17.1 Comandos
+
+| Comando | Efeito |
+| --- | --- |
+| `facilities:order_build {facilityId}` | constrói um tipo que a equipe não tem; paga tudo no pedido |
+| `facilities:order_upgrade {instanceId}` | obra para o nível seguinte; paga tudo no pedido |
+| `facilities:sell_level {instanceId}` | vende o nível mais alto por 60% do que ele custou; o nível 1 leva a instalação |
+| `facilities:cancel_work {workId}` | devolve 50% do custo, qualquer que seja o avanço |
+
+| Recusa | Código e motivo |
+| --- | --- |
+| Payload fora da forma; antes da equipe | INVALID_ARGUMENT `invalid_payload`; INVALID_STATE `career_not_created` |
+| Tipo, instalação ou obra inexistente | NOT_FOUND `unknown_facility`; `unknown_instance`; `unknown_work` |
+| Construir o que já tem; nível máximo; obra em andamento | INVALID_STATE `facility_owned`; `max_level`; `work_in_progress` |
+| Venda com obra; obrigatória no mínimo da categoria; vagas ocupadas | INVALID_STATE `activity_in_progress`; `below_category_minimum`; `capacity_occupied` |
+| Caixa ou crise, só em obra nova | as do `economy` (§14.1, §16.4) |
+
+### 17.2 Obras
+
+- **Prazo:** conclusão à 0h do dia do pedido mais os dias do nível, na fase `construction`, obrigatória: para o turno. Pode cair na temporada seguinte.
+- **Até lá** vale o nível anterior, em capacidade e em manutenção.
+- **Custo zero na conclusão:** `add_facility` e `set_facility_level` vão com `costCents: 0`, porque o débito foi no pedido, em `facility_purchase` com referência ao `workId`.
+
+### 17.3 Manutenção
+
+- Valor mensal = base do tipo × nível em operação. Um compromisso obrigatório por instalação, com `key` = `instanceId`.
+- **Mudança de nível ou remoção:** as parcelas futuras passam ao valor novo desde o dia 1 seguinte. A de hoje, se a fase `maintenance` ainda não passou, fica com o valor já registrado. Sem nenhuma parcela, o pedido é `obligation_cancelled`, porque substituir por lista vazia é recusado.
+
+### 17.4 Eventos
+
+| Evento | Payload |
+| --- | --- |
+| `facilities.work_completed` | `{workId, instanceId, level}` |
+| `facilities.capacity_reduced` | `{instanceId, facilityId, level}`; `level` 0 = removida |
+| `facilities.charge_requested`, `income_requested`, `obligation_*` | pedidos ao `economy` (§14.1) |
+
+**Vagas ocupadas:** o `facilities` não conhece quem ocupa as vagas. O módulo que as ocupa assina `facilities.capacity_reduced` e recusa com INVALID_STATE `capacity_occupied`; a venda inteira é desfeita. Ele pode depender do `facilities`, nunca o contrário.
+
+### 17.5 Consultas
+
+| Consulta | Saída |
+| --- | --- |
+| `facilities:list` | `[{instanceId, facilityId, level, maxLevel, monthlyMaintenanceCents, levelCostsCents, workId}]` |
+| `facilities:quote {facilityId}` ou `{instanceId}` | `{facilityId, instanceId, level, work, workReason, saleCents, saleReason}`. `work`: `{targetLevel, costCents, buildDays, completesAt, monthlyMaintenanceCents}` da próxima obra. Não informa `capacity_occupied` |
+| `facilities:works` | as obras da seção, cada uma com `cancelRefundCents` |
+| `facilities:capacity` | `[{instanceId, facilityId, level, staff, engineers, fundedYouths}]`. Os mecânicos do pit ficam fora da garagem |
+| `facilities:next_due` | §13.2 |

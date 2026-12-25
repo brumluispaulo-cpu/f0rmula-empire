@@ -187,10 +187,9 @@ func test_t12_preconditions_keep_original_error(t) -> void:
 
 	var without := M.created(M.registry([]))
 	t.eq(D.turn(without).code, Result.NOT_IMPLEMENTED, "sem calendar registrado")
-	var s := M.created(D.registry([]))
-	var snap: Dictionary = s.capture_snapshot().value
-	snap["payload"]["confirmedSequence"] = 9223372036854775807
-	var last: RefCounted = M.restore(snap, D.registry([])).value
+	# Nenhum save abre com a sequência no fim (SEC-020-A): só a sessão viva chega lá.
+	var last := M.created(D.registry([]))
+	last._app._last_sequence = 9223372036854775807
 	var r := D.turn(last)
 	t.eq([r.code, r.context.get("reason"), r.context["turn"]["steps"]], [Result.OVERFLOW, "sequence_overflow", []], "sequência esgotada")
 
@@ -203,7 +202,16 @@ func test_t12_previous_saves_and_notice(t) -> void:
 		var loaded: Result = lab.store.load_slot("slot:1")
 		t.ok(loaded, "%s abre em produção" % name)
 		var normalized: Dictionary = loaded.value["validated"].capture_snapshot().value
-		t.eq(normalized["payload"]["modules"], {"calendar": {"sectionVersion": 1, "data": {"hour": 0, "phase": ""}}}, "seção inicial")
+		# DEV-015: com equipe, transmissão e ofertas ficam para o dia seguinte; no rascunho, nada.
+		var tomorrow: Variant = null if normalized["payload"]["creation"] == null else D.at(1, 2)
+		var level_costs := {}  # DEV-018: custos da abertura e manutenção desde o dia seguinte
+		for f: Dictionary in normalized["payload"]["state"]["facilities"]:
+			level_costs[f["id"]] = [{"costCents": f["costCents"], "workId": null}]
+		t.eq(normalized["payload"]["modules"], {"calendar": {"sectionVersion": 1, "data": {"hour": 0, "phase": ""}},
+				"commercial": {"sectionVersion": 1, "data": {"offers": [], "contracts": [], "nextBroadcastAt": tomorrow, "nextOffersAt": tomorrow}},
+				"economy": {"sectionVersion": 2, "data": {"obligations": [], "overdueSince": null, "noticeAt": null,
+					"loans": [], "nextMilestoneAt": null}},
+				"facilities": {"sectionVersion": 1, "data": {"levelCosts": level_costs, "works": [], "maintenanceFrom": tomorrow}}}, "seções iniciais")
 		t.is_true(Coordinator.was_converted(loaded.value["envelope"], normalized), "aviso de conversão")
 		t.eq(lab._files(), files, "nada gravado sem salvar")
 		lab.close()

@@ -1,6 +1,6 @@
 extends RefCounted
 ## DEV-004 T02 — leitura real: manifest e arquivos reais de
-## res://data/catalogs/v2 pelo adaptador de produção (open_default), 197
+## res://data/catalogs/v2 pelo adaptador de produção (open_default), 269
 ## registros, versão, porta existente, cópias e códigos de erro.
 
 const Result := preload("res://core/contracts/result.gd")
@@ -19,6 +19,8 @@ const EXPECTED_COUNTS: Dictionary = {
 	"catalog:facility_capacities": 11, "catalog:staff_functions": 13, "catalog:staff_salary_references": 7,
 	"catalog:driver_attributes": 16, "catalog:driver_salary_bands": 7, "catalog:driver_development": 6,
 	"catalog:contract_rules": 1, "catalog:academy": 1, "catalog:promotion_rules": 1,
+	# CONT-001
+	"catalog:sponsor_sectors": 12, "catalog:sponsors": 60,
 }
 
 
@@ -28,24 +30,25 @@ func _reader(t):
 	return r.value
 
 
-func test_reads_real_catalogs_and_197_records(t) -> void:
+func test_reads_real_catalogs_and_269_records(t) -> void:
 	var reader = _reader(t)
 	t.is_true(reader is Port, "implementa CatalogReaderPort (porta existente)")
-	t.eq(reader.catalog_version(), "2.0.0", "catalogVersion do manifest")
+	t.eq(reader.catalog_version(), "2.3.0", "catalogVersion do manifest")
 	t.eq(reader.catalog_ids(), Schema.CATALOG_IDS, "ordem canônica")
-	t.eq(reader.catalog_ids(), EXPECTED_COUNTS.keys(), "28 catálogos: os nove e os dezenove do DEV-012")
+	t.eq(reader.catalog_ids(), EXPECTED_COUNTS.keys(), "30 catálogos: os nove, os dezenove do DEV-012 e os dois da CONT-001")
 	var total := 0
 	for id: String in EXPECTED_COUNTS:
 		var r: Result = reader.read_catalog(id)
 		t.ok(r, "read_catalog(%s)" % id)
 		var env: Dictionary = r.value
 		t.eq(env.keys(), ["schemaVersion", "payload"], "%s: envelope lógico" % id)
-		t.eq(env["schemaVersion"], 2 if id == "catalog:facility_levels" else 1, "%s: schemaVersion por catálogo (TD-13)" % id)
+		t.eq(env["schemaVersion"], 2 if id in ["catalog:facility_levels", "catalog:commercial_references", "catalog:credit",
+				"catalog:facility_policy"] else 1, "%s: schemaVersion por catálogo (TD-13)" % id)
 		t.eq(env["payload"]["catalogId"], id, "%s: catalogId" % id)
 		var n: int = (env["payload"]["items"] as Array).size()
 		t.eq(n, EXPECTED_COUNTS[id], "%s: contagem" % id)
 		total += n
-	t.eq(total, 197, "197 registros (92 dos nove migrados + 105 novos)")
+	t.eq(total, 269, "269 registros (92 dos nove migrados + 105 do DEV-012 + 72 da CONT-001)")
 
 
 func test_through_port_type(t) -> void:

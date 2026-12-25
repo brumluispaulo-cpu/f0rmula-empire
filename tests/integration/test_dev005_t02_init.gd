@@ -17,13 +17,13 @@ func test_real_composition_defaults_with_exact_types(t) -> void:
 	t.ok(r, "composição real cria a sessão")
 	var s = r.value
 	var st := F.state(s)
-	var expected := {"careerId": "career:alpha", "catalogVersion": "2.0.0", "phase": "setup_pending", "season": 1,
-			"month": 1, "day": 1, "categoryId": "category:f3000", "reputation": 10, "nextEntitySequence": 1}
+	var expected := {"careerId": "career:alpha", "catalogVersion": "2.3.0", "phase": "setup_pending", "season": 1,
+			"month": 1, "day": 1, "categoryId": "category:f3000", "reputation": 100, "nextEntitySequence": 1}
 	for k: String in expected:
 		t.eq(st[k], expected[k], "default %s" % k)
 		t.eq(typeof(st[k]), typeof(expected[k]), "tipo exato de %s" % k)
 	t.eq(s.last_sequence(), 0, "sequência inicial 0")
-	t.eq(s.catalog_version(), "2.0.0", "versão de conteúdo vinda do leitor")
+	t.eq(s.catalog_version(), "2.3.0", "versão de conteúdo vinda do leitor")
 
 
 func test_setup_has_no_resources(t) -> void:
@@ -31,10 +31,11 @@ func test_setup_has_no_resources(t) -> void:
 	t.eq(st["team"], null, "sem equipe")
 	t.eq(st["finance"], null, "sem finanças/capital/saldo")
 	t.eq(st["facilities"], [], "sem instalações")
+	t.eq(st["endedAt"], null, "carreira em curso (DEV-017)")
 	for k in st["draft"]:
 		# DEV-006: researchCenterIds é array canônico; [] = nenhuma escolha.
 		t.eq(st["draft"][k], [] if k == "researchCenterIds" else null, "rascunho %s não escolhido (sem dado fictício)" % k)
-	t.eq(st.keys().size(), 13, "nenhum campo de calendário, resultado esportivo ou ativo")
+	t.eq(st.keys().size(), 14, "nenhum campo de calendário, resultado esportivo ou ativo")
 	for absent in ["calendar", "results", "cash", "balance", "contracts", "drivers", "cars"]:
 		t.is_false(st.has(absent), "sem %s" % absent)
 

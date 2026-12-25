@@ -1,6 +1,6 @@
 extends RefCounted
-## Esquemas dos catálogos do conjunto v2 (nove do DEV-004 e dezenove do
-## DEV-012) e decodificação estrutural de um payload já decodificado do JSON.
+## Esquemas dos catálogos do conjunto v2 (nove do DEV-004, dezenove do DEV-012
+## e dois da CONT-001) e decodificação estrutural de um payload já decodificado do JSON.
 ## Puro: sem IO, JSON, Node, relógio ou aleatoriedade.
 ##
 ## Cada catálogo tem a própria versão de esquema (SCHEMA_VERSIONS; TD-13).
@@ -69,8 +69,10 @@ const DRIVER_DEVELOPMENT := "catalog:driver_development"
 const CONTRACT_RULES := "catalog:contract_rules"
 const ACADEMY := "catalog:academy"
 const PROMOTION_RULES := "catalog:promotion_rules"
+const SPONSOR_SECTORS := "catalog:sponsor_sectors"
+const SPONSORS := "catalog:sponsors"
 
-## Ordem canônica: os nove do DEV-004 §2 e os do DEV-012 §4.
+## Ordem canônica: os nove do DEV-004 §2, os do DEV-012 §4 e os da CONT-001.
 const CATALOG_IDS: Array[String] = [
 	CATEGORIES, COUNTRIES, INVESTOR_PROFILES, INVESTORS, FACILITIES,
 	FACILITY_LEVELS, IDENTITY_SYMBOLS, LIVERY_TEMPLATES, CAREER_DEFAULTS,
@@ -78,10 +80,11 @@ const CATALOG_IDS: Array[String] = [
 	INVESTOR_PROFILE_ELIGIBILITY, INFLATION, CREDIT, COST_CAP_SCOPE, FACILITY_POLICY,
 	FACILITY_CAPACITIES, STAFF_FUNCTIONS, STAFF_SALARY_REFERENCES, DRIVER_ATTRIBUTES,
 	DRIVER_SALARY_BANDS, DRIVER_DEVELOPMENT, CONTRACT_RULES, ACADEMY, PROMOTION_RULES,
+	SPONSOR_SECTORS, SPONSORS,
 ]
 
 ## Versão de esquema de cada catálogo que não está em DEFAULT_SCHEMA_VERSION.
-const SCHEMA_VERSIONS: Dictionary = {FACILITY_LEVELS: 2}
+const SCHEMA_VERSIONS: Dictionary = {FACILITY_LEVELS: 2, COMMERCIAL_REFERENCES: 2, CREDIT: 2, FACILITY_POLICY: 2}
 
 const COLOR_SLOTS: Array[String] = ["primary", "secondary"]
 const GEOMETRY_KEYS: Array[String] = ["chevron", "diamond", "hexagon", "orbit", "wing", "bolt", "shield", "apex"]
@@ -254,9 +257,9 @@ const SCHEMAS: Dictionary = {
 			"secondaryAnnualCents": _MONEY,
 			"broadcastAnnualCents": _MONEY,
 			"broadcastTiming": {"type": "enum", "values": ["season_start"]},
-			"paymentModes": {"type": "fixed_list", "values": ["annual", "monthly"]},
 			"paymentSplitBp": {"type": "object", "fields": {
 				"signature": _BP, "perRace": _BP, "final": _BP, "status": _STATUS, "blockedBy": _BLOCKED_BY,
+				"finalStatus": _STATUS, "finalBlockedBy": _BLOCKED_BY,
 			}},
 			"status": _STATUS,
 			"blockedBy": _BLOCKED_BY,
@@ -373,12 +376,16 @@ const SCHEMAS: Dictionary = {
 			"monthlyInterestBp": _BP,
 			"termsMonths": {"type": "list", "of": {"type": "int", "min": 1, "max": 1200}, "min_items": 3, "max_items": 3, "distinct": true},
 			"installmentFormulaId": {"type": "enum", "values": ["fixed_installment_v1"]},
+			"minimumPrincipalCents": _MONEY,
+			"maxActiveLoans": _COUNT,
 			"debtLimitBp": _BP,
 			"debtLimitBase": {"type": "enum", "values": ["guaranteed_contract_revenue_season"]},
 			"debtMeasure": {"type": "enum", "values": ["aggregate_outstanding_principal"]},
 			"multipleLoans": _BOOL,
 			"earlyRepaymentReducesFutureInterest": _BOOL,
 			"collateral": {"type": "enum", "values": ["none"]},
+			"crisisDays": {"type": "int", "min": 1, "max": 100000},
+			"insolvencyDays": {"type": "int", "min": 1, "max": 100000},
 			"insolvencyRecoveryDays": {"type": "int", "min": 1, "max": 100000},
 			"status": _STATUS,
 			"blockedBy": _BLOCKED_BY,
@@ -422,7 +429,8 @@ const SCHEMAS: Dictionary = {
 			"previousLevelOperatesDuringUpgrade": _BOOL,
 			"saleRecoveryBp": _GATED_BP,
 			"cancelRecoveryBp": _GATED_BP,
-			"saleForbiddenFor": {"type": "fixed_list", "values": ["mandatory", "activity_in_progress"]},
+			"saleInflationCorrection": {"type": "object", "fields": {"status": _STATUS, "blockedBy": _BLOCKED_BY}},
+			"saleForbiddenFor": {"type": "fixed_list", "values": ["below_category_minimum", "activity_in_progress", "capacity_occupied"]},
 			"status": _STATUS,
 			"blockedBy": _BLOCKED_BY,
 			"sources": _SOURCES,
@@ -651,6 +659,29 @@ const SCHEMAS: Dictionary = {
 			"sources": _SOURCES,
 		},
 	},
+	SPONSOR_SECTORS: {
+		"prefix": "sponsor_sector",
+		"unique": ["order", "namePtBr", "nameEn"],
+		"fields": {
+			"id": {"type": "id"},
+			"order": _ORDER,
+			"namePtBr": _NAME,
+			"nameEn": _NAME,
+			"status": _STATUS,
+		},
+	},
+	SPONSORS: {
+		"prefix": "sponsor",
+		"unique": ["order", "name"],
+		"fields": {
+			"id": {"type": "id"},
+			"order": _ORDER,
+			"name": _NAME,
+			"sectorId": {"type": "ref", "prefix": "sponsor_sector", "nullable": false},
+			"countryId": {"type": "ref", "prefix": "country", "nullable": false},
+			"status": _STATUS,
+		},
+	},
 }
 
 ## Dias por mês sem ano civil (DEV-004 §4.7 não define ano): fevereiro com 28.
@@ -834,8 +865,10 @@ static func _decode_object(catalog_id: String, record_id: String, value: Variant
 		if not decoded.is_ok:
 			return decoded
 		out[field] = decoded.value
-	if out.has("status") and (out["status"] == STATUS_DORMANT) == (out["blockedBy"] as Array).is_empty():
-		return _err("status_blockers_mismatch", catalog_id, rid, path + ".blockedBy")
+	# Registro sem campo de motivo só pode ser active.
+	for pair: Array in [["status", "blockedBy"], ["finalStatus", "finalBlockedBy"]]:
+		if out.has(pair[0]) and (out[pair[0]] == STATUS_DORMANT) == (out.get(pair[1], []) as Array).is_empty():
+			return _err("status_blockers_mismatch", catalog_id, rid, "%s.%s" % [path, pair[1]])
 	return Result.success(out)
 
 

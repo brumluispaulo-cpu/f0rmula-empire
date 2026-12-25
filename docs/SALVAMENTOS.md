@@ -1,6 +1,6 @@
 # Salvamentos locais (DEV-008)
 
-Revisão 1.0 | 08/12/2026 | Contrato do formato físico, do protocolo transacional e da política de salvamento.
+Revisão 1.3 | 25/12/2026 (1.3: seção `facilities`, DEV-018; 1.2: snapshot lógico v5, DEV-017; 1.1: snapshot lógico v4, DEV-015) | Contrato do formato físico, do protocolo transacional e da política de salvamento.
 
 ## 1. Componentes
 
@@ -37,7 +37,7 @@ offset  campo                     tipo
 112     payload: PlainCodec(snapshot lógico), comprimido com DEFLATE
 ```
 
-- **Versões independentes:** a versão física é independente da `schemaVersion` lógica (v3, aceitando v1 e v2), do `catalogVersion` e da versão do RNG, que viajam dentro do snapshot.
+- **Versões independentes:** a versão física é independente da `schemaVersion` lógica (v5, aceitando v1 a v4), do `catalogVersion` e da versão do RNG, que viajam dentro do snapshot.
 - **Hashes:** o hash do cabeçalho permite confiar em geração e ordem mesmo com o payload danificado. O hash do payload é conferido **antes** de descomprimir, e a descompressão usa o tamanho declarado como limite de saída real.
 - **Descompressão (auditoria C04):** usa `decompress(tamanho declarado)`. Saída maior que a declarada é recusada pelo motor; saída menor dá `size_mismatch`. `decompress_dynamic` **não** é usado: no 4.7.2 ele entra em laço infinito quando há bytes após o fim do fluxo DEFLATE (reproduzido). **Limitação:** bytes inertes depois do fim do fluxo DEFLATE, com os hashes recalculados, são ignorados pelo motor e o arquivo é aceito se o snapshot for válido. Isso exige adulteração deliberada com hash refeito (mesma classe de R-DEV006-02) e não muda o snapshot carregado.
 - **O que o SHA-256 cobre:** detecta corrupção acidental. Não é assinatura contra adulteração deliberada e coerente (R-DEV006-02 continua como limitação declarada).
@@ -199,20 +199,20 @@ Com o marcador presente, o slot está excluído: não ressuscita, não carrega e
 
 **Sem armazenamento acessível:** Carregar partida e Salvar ficam indisponíveis com motivo, e vale o comportamento do DEV-007 (carreira só em memória).
 
-## 6. Snapshot lógico v3 (DEV-011)
+## 6. Snapshot lógico v5 (DEV-011, DEV-015, DEV-017)
 
 O formato físico (§2) não mudou. O envelope lógico passa a ser:
 
 ```
-{schemaVersion: 3, payload: {state, creation, modules, confirmedSequence, rng}}
+{schemaVersion: 5, payload: {state, creation, modules, confirmedSequence, rng}}
 ```
 
 - `creation`: cópia integral do estado no momento da criação da equipe, ou `null` no rascunho. É a prova da abertura: a reconstrução estrita do DEV-006 vale sobre ela, e o estado corrente é validado contra ela.
-- `modules`: `{<moduleId>: {sectionVersion, data}}`, gravado em ordem crescente de id. Vazio em produção.
+- `modules`: `{<moduleId>: {sectionVersion, data}}`, gravado em ordem crescente de id. Em produção: `calendar` (DEV-013), `commercial` (DEV-015), `economy` (DEV-014) e `facilities` (DEV-018), descritas em [ESTADO-DA-CARREIRA.md §11 a §14](ESTADO-DA-CARREIRA.md).
 
-**Migração:** v1 → v2 → v3 por passos puros em `core/domain/career/snapshot_migrations.gd`. O arquivo antigo não é alterado.
+**Migração:** v1 → v2 → v3 → v4 → v5 por passos puros em `core/domain/career/snapshot_migrations.gd`. O arquivo antigo não é alterado. A v4 só muda a escala da reputação, de pontos para décimos, no estado e na prova. A v5 só acrescenta `endedAt: null` aos dois. Seções têm versão própria: a do `economy` passou à 2 na DEV-017. A DEV-018 acrescenta a seção `facilities`, criada na abertura de um save anterior, e não muda o snapshot.
 
-**Ordem de restauração** (`career_snapshot.gd`): 1 dados simples; 2 `schemaVersion`; 3 raiz e payload; 4 RNG; 5 migração estrutural; 6 cabeçalho das seções; 7 versão do catálogo, origem da prova e reassociação; 8 prova; 9 estado corrente; 10 seções. O que é futuro ou desconhecido sai como `NOT_IMPLEMENTED` antes de qualquer exigência que o faria parecer corrompido.
+**Ordem de restauração** (`career_snapshot.gd`): 1 dados simples; 2 `schemaVersion`; 3 raiz e payload; 4 RNG; 5 migração estrutural; 6 cabeçalho das seções; 7 versão do catálogo, origem da prova e reassociação; 8 prova; 9 estado corrente; 10 seções; 11 conferência entre seções. O que é futuro ou desconhecido sai como `NOT_IMPLEMENTED` antes de qualquer exigência que o faria parecer corrompido.
 
 | Caso | Motivo | Slot |
 | --- | --- | --- |
@@ -226,6 +226,18 @@ O formato físico (§2) não mudou. O envelope lógico passa a ser:
 | Migrador, seção inicial ou validador de módulo com defeito; catálogo do aplicativo indisponível | `INTERNAL_ERROR` | incompatível |
 | Campo que mudou sem módulo responsável com seção presente | `change_without_owner` | corrompida |
 | Prova, saldo, lançamento, instalação ou contador incoerente | vários | corrompida |
+| Inteiro ou quantidade de valores acima do teto | `integer_out_of_range`, `too_many_values` | corrompida |
+| Vencimento em hora já passada; manutenção que seria registrada de novo | `due_in_past`, `maintenance_already_registered` | corrompida |
+
+**Tetos do save (SEC-020-A):** `core/domain/career/snapshot_limits.gd` os confere entre os passos 6 e 7, antes de percorrer o conteúdo. Valem ao abrir e ao capturar, nunca na sessão viva. Um valor é cada item de lista ou de dicionário.
+
+| Teto | Valor | Motivo |
+| --- | ---: | --- |
+| Inteiros do estado, da prova, das seções e `confirmedSequence` | ±10^13 (US$ 100 bilhões em centavos) | `integer_out_of_range` |
+| Valores no estado, e o mesmo na prova | 1.000.000 (cerca de 125 mil lançamentos) | `too_many_values` |
+| Valores em cada seção | 100.000 (cerca de 6 mil obrigações) | `too_many_values` |
+
+Um módulo novo que precise de mais de 100.000 valores numa seção tem de rever o teto na própria entrega.
 
 **Versão de catálogo (DEV-012):** o save de uma versão em `compatibleFrom` é reassociado à vigente no passo 7, em `core/domain/catalogs/catalog_rebind.gd`; a prova mantém a origem, que precisa estar em `recognizedOrigins`. Regras e listas em [CATALOGOS.md §1.1](CATALOGOS.md). Divergência depois da reassociação não vira corrupção: o slot fica incompatível, com os bytes preservados.
 

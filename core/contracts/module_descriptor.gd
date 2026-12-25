@@ -4,10 +4,13 @@ extends RefCounted
 ## Chaves obrigatórias: moduleId, sectionVersion, sectionMigrations,
 ## validateSection, commands, queries, publishes, subscribes, dependsOn.
 ## Opcionais: initialSection (ausente ou Callable() = seção ausente é
-## incompatível) e allocatesIds (ausente = false).
+## incompatível), allocatesIds (ausente = false) e validateRestored (ausente ou
+## Callable() = nada a conferir).
 ##
 ## Assinaturas (`data` é o conteúdo da seção; a versão é da transação):
 ##   validateSection(data, view) -> Result          view = {career}
+##   validateRestored(view) -> Result               view = {career, section, ask}; só ao
+##     abrir um save, com todas as seções já válidas: o que depende de outro módulo
 ##   initialSection(view) -> Result(data)           pura, sem RNG
 ##   sectionMigrations[k](data) -> Result(data)     passo k -> k+1
 ##   commands[tipo](ctx, command) -> Result({section, events, baseOps?})
@@ -24,7 +27,7 @@ const DomainEvent := preload("res://core/contracts/domain_event.gd")
 const CAREER := "career"
 const REQUIRED_KEYS: Array[String] = ["moduleId", "sectionVersion", "sectionMigrations", "validateSection",
 		"commands", "queries", "publishes", "subscribes", "dependsOn"]
-const OPTIONAL_KEYS: Array[String] = ["initialSection", "allocatesIds"]
+const OPTIONAL_KEYS: Array[String] = ["initialSection", "allocatesIds", "validateRestored"]
 
 static var _id_pattern: RegEx = RegEx.create_from_string("\\A[a-z0-9][a-z0-9_]*\\z")
 
@@ -36,6 +39,7 @@ static func validate(descriptor: Variant) -> Result:
 	var d: Dictionary = (descriptor as Dictionary).duplicate(true)
 	d["initialSection"] = d.get("initialSection", Callable())
 	d["allocatesIds"] = d.get("allocatesIds", false)
+	d["validateRestored"] = d.get("validateRestored", Callable())
 	for check: Result in [_check_identity(d), _check_section(d), _check_table(d, "commands"), _check_table(d, "queries"),
 			_check_publishes(d), _check_subscribes(d), _check_depends(d)]:
 		if not check.is_ok:
@@ -74,9 +78,10 @@ static func _check_section(d: Dictionary) -> Result:
 		return _bad("invalid_section_version", "descriptor.sectionVersion")
 	if not _is_callable(d["validateSection"]):
 		return _bad("invalid_callable", "descriptor.validateSection")
-	var initial: Variant = d["initialSection"]
-	if typeof(initial) != TYPE_CALLABLE or not ((initial as Callable).is_null() or (initial as Callable).is_valid()):
-		return _bad("invalid_callable", "descriptor.initialSection")
+	for key: String in ["initialSection", "validateRestored"]:
+		var optional: Variant = d[key]
+		if typeof(optional) != TYPE_CALLABLE or not ((optional as Callable).is_null() or (optional as Callable).is_valid()):
+			return _bad("invalid_callable", "descriptor." + key)
 	if typeof(d["sectionMigrations"]) != TYPE_DICTIONARY:
 		return _bad("wrong_type", "descriptor.sectionMigrations")
 	var steps: Dictionary = d["sectionMigrations"]

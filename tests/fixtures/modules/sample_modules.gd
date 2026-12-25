@@ -61,7 +61,7 @@ static func registry(descriptors: Array, base_owners: Dictionary = CareerState.B
 
 ## O registro que o aplicativo usa: é o que os slots de produção restauram.
 static func production() -> RefCounted:
-	return registry(ProductionModules.descriptors())
+	return registry(ProductionModules.descriptors(F.reader()).value)
 
 
 static func session(reg: RefCounted, seed_value: int = F.SEED) -> RefCounted:
@@ -173,7 +173,7 @@ static func evolve(s: RefCounted) -> Array:
 	var out: Array = []
 	for step in [
 		["calendar:advance", {"date": {"season": today["season"], "month": today["month"], "day": today["day"] + 1}}],
-		["commercial:set_reputation", {"reputation": 35}],
+		["commercial:set_reputation", {"reputation": 350}],
 		[SEASON + ":move", {"categoryId": other_category(today["categoryId"])}],
 		["economy:post", {"referenceId": today["team"]["id"], "amountCents": -1}],
 		["facilities:build", {"facilityId": "facility:research_power", "costCents": 700}],

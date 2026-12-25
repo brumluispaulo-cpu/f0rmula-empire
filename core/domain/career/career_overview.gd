@@ -8,7 +8,8 @@ extends RefCounted
 ## (campeonato, eventos, notificações): eles simplesmente não existem no DTO.
 ##
 ## DTO (todas as chaves sempre presentes; dinheiro em centavos int, USD):
-##   catalogVersion, date {season, month, day}, reputation,
+##   catalogVersion, date {season, month, day}, reputation (décimos),
+##   reputationBand {id, namePtBr, nameEn},
 ##   category {id, namePtBr, nameEn},
 ##   team {id, name, primaryColor, secondaryColor,
 ##         country {id, namePtBr, nameEn},
@@ -23,10 +24,16 @@ extends RefCounted
 ##   facilities [{id, facilityId, namePtBr, nameEn, level, maxLevel,
 ##                mandatoryCore, costCents}] (ordem do estado)
 ## Falhas: INVALID_STATE `career_not_created` (outra fase) ou
-## `unknown_reference` (referência sem entrada no catálogo).
+## `unknown_reference` (referência sem entrada no catálogo ou, no livro-caixa,
+## que o estado também não aceita: CareerState.is_ledger_reference).
+##
+## `referenceNamePtBr` e `referenceNameEn` vêm "" quando o lançamento cita algo
+## sem nome no catálogo: a equipe (transmissão), um contrato de patrocínio, uma
+## obrigação ou uma instalação que não existe mais. Quem mostra usa `kind`.
 
 const Result := preload("res://core/contracts/result.gd")
 const CareerState := preload("res://core/domain/career/career_state.gd")
+const Reputation := preload("res://core/domain/commercial/reputation.gd")
 
 const CURRENCY := "USD"
 
@@ -51,13 +58,14 @@ static func build(state: Dictionary, index: Dictionary) -> Result:
 	var facilities := _facilities(state["facilities"], index["facilities"])
 	if facilities.is_empty() and not (state["facilities"] as Array).is_empty():
 		return _unknown("state.facilities")
-	var ledger := _ledger(state["finance"]["ledger"], refs["investor"], facilities)
+	var ledger := _ledger(state, refs["investor"], facilities, index)
 	if ledger.is_empty():
 		return _unknown("state.finance.ledger")
 	return Result.success({
 		"catalogVersion": state["catalogVersion"],
 		"date": {"season": state["season"], "month": state["month"], "day": state["day"]},
 		"reputation": state["reputation"],
+		"reputationBand": Reputation.band(state["reputation"], index["reputationBands"]),
 		"category": _named(category),
 		"team": _team(team, refs),
 		"investor": _investor(team["initialInvestor"], refs["investor"]),
@@ -100,20 +108,20 @@ static func _facilities(owned: Array, catalog: Dictionary) -> Array:
 	return out
 
 
-## Livro-caixa com o nome da referência (investidor ou instalação comprada);
-## [] se alguma referência não for resolvida.
-static func _ledger(entries: Array, investor: Dictionary, facilities: Array) -> Array:
+## Livro-caixa com o nome da referência (investidor ou instalação), "" se ela não
+## tem nome no catálogo; [] se alguma referência for inválida.
+static func _ledger(state: Dictionary, investor: Dictionary, facilities: Array, index: Dictionary) -> Array:
 	var names := {investor["id"]: investor}
 	for f: Dictionary in facilities:
 		names[f["id"]] = f
 	var out: Array = []
-	for e: Dictionary in entries:
+	for e: Dictionary in state["finance"]["ledger"]:
 		var ref: Dictionary = names.get(e["referenceId"], {})
-		if ref.is_empty():
+		if ref.is_empty() and not CareerState.is_ledger_reference(e["referenceId"], state, index):
 			return []
 		var line: Dictionary = e.duplicate(true)
-		line["referenceNamePtBr"] = ref["namePtBr"]
-		line["referenceNameEn"] = ref["nameEn"]
+		line["referenceNamePtBr"] = ref.get("namePtBr", "")
+		line["referenceNameEn"] = ref.get("nameEn", "")
 		out.append(line)
 	return out
 

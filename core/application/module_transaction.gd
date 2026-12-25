@@ -9,8 +9,10 @@ extends RefCounted
 ## fila FIFO -> assinantes na ordem canônica, cada um com o mesmo tratamento.
 ## Qualquer falha encerra a transação inteira.
 ##
-## `ctx` do módulo: {career, section, random, time, ask}, sempre cópias. O
-## módulo devolve {section, events, baseOps?}; o autor é inferido do registro.
+## `ctx` do módulo: {career, section, random, time, ask}, sempre cópias, menos os
+## lançamentos do razão, somente leitura (CareerSnapshot.career_view). A consulta
+## recebe também a seção somente leitura, sem cópia (_view). O módulo devolve
+## {section, events, baseOps?}; o autor é inferido do registro.
 ## Chave extra, pedido desconhecido ou de quem não responde pelo campo:
 ## INTERNAL_ERROR `module_outcome_invalid`, com a causa.
 
@@ -48,14 +50,14 @@ func _init(registry: ModuleRegistry, index: Dictionary) -> void:
 
 ## Parte do estado composto que o resultado público mostra (contrato da 0.1.0).
 func public_state(composite: Dictionary) -> Dictionary:
-	return (composite["career"] as Dictionary).duplicate(true)
+	return CareerSnapshot.career_view(composite["career"])
 
 
 ## Sucesso: {state, events: Array}. O que não mudou em `state` é a mesma
 ## referência de `confirmed`, que nunca é alterado.
 func run_command(handler: Callable, confirmed: Dictionary, random: RefCounted, command: Command) -> Result:
 	var tx := {"open": true, "confirmed": confirmed, "work": confirmed.duplicate(), "random": random, "events": [],
-			"journal": {"allocated": [], "posted": [], "due": []}}
+			"journal": {"allocated": [], "posted": [], "due": [], "ledgerOpen": false}}
 	var done := _run_transaction(handler, tx, command)
 	tx["open"] = false  # um `ask` guardado pelo módulo deixa de responder
 	if not done.is_ok:
@@ -74,6 +76,10 @@ func _run_transaction(handler: Callable, tx: Dictionary, command: Command) -> Re
 	var first: Result
 	if owner.is_empty():
 		first = _run_career(handler, tx, command)
+	elif tx["work"]["career"].get("endedAt") != null:
+		# Único ponto da recusa (DEV-017 §4.6). Assinante não passa por aqui: o que
+		# a transação do fim ainda provoca, como a queda da reputação, acontece.
+		return Result.failure(Result.INVALID_STATE, {"reason": "career_ended", "field": "state.endedAt"})
 	else:
 		first = _run_module(owner, handler, tx, command)
 	if not first.is_ok:
@@ -104,6 +110,7 @@ func _run_module(id: String, handler: Callable, tx: Dictionary, input: Variant) 
 	if not time.is_ok:
 		return time
 	var ctx := _view(id, tx)
+	ctx["section"] = (ctx["section"] as Dictionary).duplicate(true)  # só quem devolve a seção pode alterá-la
 	ctx["random"] = tx["random"]
 	ctx["time"] = time.value
 	var r: Variant = handler.call(ctx, input)
@@ -125,6 +132,7 @@ func _run_module(id: String, handler: Callable, tx: Dictionary, input: Variant) 
 		var applied := _apply_op(id, op, tx)
 		if not applied.is_ok:
 			return applied
+	CareerHandlers.lock_ledger(tx["work"]["career"], tx["journal"])
 	return _enqueue(id, r.value["events"], _registry.publishes(id), tx)
 
 
@@ -165,14 +173,14 @@ static func _same_content(a: Variant, b: Variant) -> bool:
 
 
 ## Estado-base que os pedidos podem alterar. Na primeira vez copia o que eles
-## mudam; equipe, rascunho e lançamentos existentes continuam compartilhados.
+## mudam; equipe, rascunho e razão continuam compartilhados. A lista do razão só
+## é copiada para receber um lançamento (CareerHandlers).
 static func _own_career(tx: Dictionary) -> Dictionary:
 	var work: Dictionary = tx["work"]
 	if is_same(work["career"], tx["confirmed"]["career"]):
 		var career: Dictionary = (work["career"] as Dictionary).duplicate()
 		if career["finance"] != null:
 			career["finance"] = (career["finance"] as Dictionary).duplicate()
-			career["finance"]["ledger"] = (career["finance"]["ledger"] as Array).duplicate()
 		career["facilities"] = (career["facilities"] as Array).duplicate(true)
 		work["career"] = career
 	return work["career"]
@@ -271,12 +279,28 @@ func run_query(handler: Callable, composite: Dictionary, query: Query) -> Varian
 	return r
 
 
-## Visão somente leitura do módulo: cópias do estado-base e da própria seção,
-## e o `ask` restrito a `dependsOn`.
+## Conferência entre seções de um save aberto, na ordem canônica (SEC-020-A).
+## {descriptor, result} da primeira recusa, ou {}.
+func first_restore_problem(composite: Dictionary) -> Dictionary:
+	var tx := {"open": true, "work": composite}
+	for d: Dictionary in _modules["descriptors"]:
+		if (d["validateRestored"] as Callable).is_null():
+			continue
+		var r: Variant = (d["validateRestored"] as Callable).call(_view(d["moduleId"], tx))
+		if not Result.is_wellformed(r) or not r.is_ok:
+			tx["open"] = false
+			return {"descriptor": d, "result": r}
+	tx["open"] = false
+	return {}
+
+
+## Visão de uma consulta: cópia do estado-base, o `ask` restrito a `dependsOn` e a
+## própria seção, sem cópia e travada (PERF-019): escrever nela é erro do motor e
+## não altera nada. Quem recebe a resposta da consulta recebe uma cópia livre.
 func _view(id: String, tx: Dictionary) -> Dictionary:
-	return {"career": (tx["work"]["career"] as Dictionary).duplicate(true),
-			"section": (tx["work"]["modules"][id]["data"] as Dictionary).duplicate(true),
-			"ask": _ask.bind(id, tx)}
+	var section: Dictionary = tx["work"]["modules"][id]["data"]
+	PlainData.seal(section)  # a confirmada já veio travada; a deste comando trava aqui, uma vez
+	return {"career": CareerSnapshot.career_view(tx["work"]["career"]), "section": section, "ask": _ask.bind(id, tx)}
 
 
 ## Consulta a outro módulo sobre a cópia de trabalho atual, sem reentrar na

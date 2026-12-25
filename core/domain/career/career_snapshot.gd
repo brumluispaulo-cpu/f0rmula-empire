@@ -1,9 +1,10 @@
 extends RefCounted
-## Snapshot lógico da carreira em memória (DEV-005 §5; v3 = DEV-011 §5.8).
+## Snapshot lógico da carreira em memória (DEV-005 §5; v3 = DEV-011 §5.8; v4 = DEV-015 §4.2;
+## v5 = DEV-017 §4.6).
 ## NÃO é o formato físico de save (DEV-008): sem JSON, arquivo, slot, hash,
 ## data real ou estado gráfico.
 ##
-## {schemaVersion: 3, payload: {state: <estado corrente>,
+## {schemaVersion: 5, payload: {state: <estado corrente>,
 ##  creation: <prova da criação ou null>,
 ##  modules: {<moduleId>: {sectionVersion: int, data: Dictionary}},
 ##  confirmedSequence: int,
@@ -34,9 +35,10 @@ const PlainData := preload("res://core/domain/values/plain_data.gd")
 const CareerState := preload("res://core/domain/career/career_state.gd")
 const CatalogRebind := preload("res://core/domain/catalogs/catalog_rebind.gd")
 const SnapshotMigrations := preload("res://core/domain/career/snapshot_migrations.gd")
+const SnapshotLimits := preload("res://core/domain/career/snapshot_limits.gd")
 
 const SCHEMA_VERSION := SnapshotMigrations.CURRENT_VERSION
-const SUPPORTED_SCHEMA_VERSIONS: Array[int] = [1, 2, 3]
+const SUPPORTED_SCHEMA_VERSIONS: Array[int] = [1, 2, 3, 4, 5]
 const RNG_SCHEMA_VERSION := 1
 const RNG_ALGORITHM := "pm48271-v1"
 ## Faixa do estado do pm48271-v1 (contrato; espelha simulation/rng_pm48271.gd,
@@ -112,6 +114,10 @@ static func validate(snapshot: Variant, index: Dictionary, modules: Dictionary =
 	var missing := _check_section_headers(payload["modules"], modules["descriptors"])
 	if not missing.is_ok:
 		return missing
+	# Depois do que é futuro ou desconhecido, antes de percorrer o conteúdo (SEC-020-A).
+	var limits := SnapshotLimits.check(payload)
+	if not limits.is_ok:
+		return limits
 	# Passo 7 (R1): reassociação de catálogo, também para um save que já é v3.
 	var catalog := CatalogRebind.resolve(payload["state"], payload["creation"], index["catalogVersion"])
 	if not catalog.is_ok:
@@ -178,9 +184,31 @@ static func proves_change(composite: Dictionary, confirmed: Dictionary, index: D
 	return true
 
 
+## Estado-base que um módulo ou o resultado público recebe (PERF-014): cópia
+## livre, menos os lançamentos do razão, que são os mesmos objetos, somente
+## leitura. A lista do razão é cópia. Lista travada só tem lançamento travado
+## (PlainData.seal, CareerHandlers.lock_ledger); aberta, tudo é copiado.
+static func career_view(career: Dictionary) -> Dictionary:
+	var finance: Variant = career.get("finance")
+	if typeof(finance) != TYPE_DICTIONARY or typeof(finance.get("ledger")) != TYPE_ARRAY \
+			or not (finance["ledger"] as Array).is_read_only():
+		return career.duplicate(true)
+	var out := career.duplicate()
+	for key: Variant in out:
+		if key != "finance":
+			out[key] = PlainData.deep_copy(out[key])
+	var own_finance: Dictionary = finance.duplicate()
+	for key: Variant in own_finance:
+		if key != "ledger":
+			own_finance[key] = PlainData.deep_copy(own_finance[key])
+	own_finance["ledger"] = (finance["ledger"] as Array).duplicate()
+	out["finance"] = own_finance
+	return out
+
+
 ## Passos 8 e 9: prova e, contra ela, o estado corrente.
 static func _check_base(state: Variant, creation: Variant, sections: Dictionary, index: Dictionary, modules: Dictionary) -> Result:
-	if typeof(state) == TYPE_DICTIONARY and state.get("phase") == CareerState.PHASE_TEAM_CREATED:
+	if typeof(state) == TYPE_DICTIONARY and CareerState.is_phase(state.get("phase"), CareerState.PHASE_TEAM_CREATED):
 		var proof := CareerState.validate_creation(creation, index)
 		if not proof.is_ok:
 			return proof
@@ -299,13 +327,28 @@ static func check_section(d: Dictionary, data: Dictionary, career: Dictionary) -
 
 
 static func _run_section_validator(d: Dictionary, data: Dictionary, career: Dictionary) -> Result:
+	return section_answer(d, (d["validateSection"] as Callable).call(data.duplicate(true), {"career": career_view(career)}))
+
+
+## Resposta de um validador de módulo, no código que os slots entendem.
+static func section_answer(d: Dictionary, r: Variant) -> Result:
 	var path := "%s.%s.data" % [MODULES_PATH, d["moduleId"]]
-	var r: Variant = (d["validateSection"] as Callable).call(data.duplicate(true), {"career": career.duplicate(true)})
 	if Result.is_wellformed(r) and r.is_ok:
 		return Result.success(null)
 	if Result.is_wellformed(r) and r.code in [Result.INVALID_ARGUMENT, Result.INVALID_STATE, Result.NOT_FOUND]:
 		return _state(str(r.context.get("reason", "section_invalid")), path)
 	return _module_fault("section_validator_failed", d, r)
+
+
+## Recusa da conferência entre seções (`validateRestored`). `original` é o save
+## como veio: se alguma seção foi gerada ou convertida por este build, não há
+## prova de que o save esteja errado, como em `_load_sections`.
+static func restored_answer(d: Dictionary, r: Variant, original: Dictionary, descriptors: Array) -> Result:
+	var answer := section_answer(d, r)
+	var saved: Dictionary = original["payload"].get("modules", {})
+	var converted := descriptors.any(func(other: Dictionary) -> bool:
+		return not saved.has(other["moduleId"]) or saved[other["moduleId"]]["sectionVersion"] < other["sectionVersion"])
+	return _module_fault("section_conversion_invalid", d, answer) if converted and answer.code == Result.INVALID_STATE else answer
 
 
 ## O que o PlainCodec sabe gravar: dados simples, só chaves e textos String.

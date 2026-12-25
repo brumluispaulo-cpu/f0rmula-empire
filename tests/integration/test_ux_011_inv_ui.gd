@@ -2,7 +2,7 @@ extends RefCounted
 ## 0.1.1 — UX-INV-01, UX-UI-01 e UX-UI-02 (teste físico do APK 0.1.0, #117).
 ## UX-INV-01: investidores por reputação (GDD 1.4.0 §12.1, PR nº 118;
 ## DESIGN-001 #44; DECISOES-VIGENTES #78): Ambicioso exige 30 e Elite 50; a
-## reputação inicial é 10. Regra no domínio (decisão do criador de 21/12/2026,
+## reputação inicial é 10 (100 décimos, DEV-015). Regra no domínio (decisão do criador de 21/12/2026,
 ## sem alterar o catálogo): cotação bloqueia, confirmação recusa; a tela mostra
 ## o requisito e desabilita o card. Carreiras criadas na 0.1.0 com Ambicioso ou
 ## Elite continuam válidas (a exigência vale no momento da criação).
@@ -50,21 +50,21 @@ func _patch(s, investor_id: String) -> Dictionary:
 
 func test_quote_thresholds_and_boundaries(t) -> void:
 	var index := _index()
-	var q := Creation.quote(_draft(null), index, 10)
+	var q := Creation.quote(_draft(null), index, 100)
 	t.eq(q["investorRequirements"], {AMBITIOUS: 30, ELITE: 50}, "requisitos: Ambicioso 30, Elite 50; demais sem requisito")
 	t.eq(q["lockedInvestorIds"], [AMBITIOUS, ELITE], "reputação inicial 10: Ambicioso e Elite bloqueados")
-	t.eq(q["reputation"], 10, "reputação informada na cotação")
-	for case in [[29, [AMBITIOUS, ELITE]], [30, [ELITE]], [49, [ELITE]], [50, []], [Access.MAX_REPUTATION, []], [0, [AMBITIOUS, ELITE]]]:
+	t.eq(q["reputation"], 100, "reputação informada na cotação")
+	for case in [[299, [AMBITIOUS, ELITE]], [300, [ELITE]], [499, [ELITE]], [500, []], [Access.MAX_REPUTATION, []], [0, [AMBITIOUS, ELITE]]]:
 		t.eq(Creation.quote(_draft(null), index, case[0])["lockedInvestorIds"], case[1], "limites com reputação %d" % case[0])
 	for id in ALL:
-		var qi := Creation.quote(_draft(id), index, 10)
+		var qi := Creation.quote(_draft(id), index, 100)
 		var locked: bool = id == AMBITIOUS or id == ELITE
 		t.eq(qi["canConfirm"], not locked, "%s com reputação 10: confirmar %s" % [id, "bloqueado" if locked else "liberado"])
 		if locked:
 			t.eq([qi["problems"][0]["reason"], qi["problems"][0]["field"], qi["problems"][0]["requiredReputation"]],
 					["investor_reputation_required", "draft.investorId", 30 if id == AMBITIOUS else 50], "%s: problema explícito" % id)
-	t.is_true(Creation.quote(_draft(ELITE), index, 50)["canConfirm"], "Elite com reputação 50 confirma")
-	t.is_true(Creation.quote(_draft(AMBITIOUS), index, 30)["canConfirm"], "Ambicioso com reputação 30 confirma")
+	t.is_true(Creation.quote(_draft(ELITE), index, 500)["canConfirm"], "Elite com reputação 50 confirma")
+	t.is_true(Creation.quote(_draft(AMBITIOUS), index, 300)["canConfirm"], "Ambicioso com reputação 30 confirma")
 
 
 func test_session_confirm_refused_and_rolled_back(t) -> void:
@@ -125,8 +125,8 @@ func test_investor_cards_show_requirement_and_lock(t) -> void:
 			var need: int = {AMBITIOUS: 30, ELITE: 50}.get(id, 0)
 			if need > 0:
 				t.is_true(button.disabled and button.is_reason_visible(), "%s/%s: bloqueado com motivo visível" % [lang, id])
-				t.eq(button.reason_text(), Text.t("team_creation.investor_locked") % [need, 10], "%s/%s: requisito e reputação atual" % [lang, id])
-				t.eq(badge.text if badge != null else "", Text.t("team_creation.investor_requirement") % need, "%s/%s: selo de requisito" % [lang, id])
+				t.eq(button.reason_text(), Text.t("team_creation.investor_locked") % ["%d,0" % need if lang == "pt_BR" else "%d.0" % need, "10,0" if lang == "pt_BR" else "10.0"], "%s/%s: requisito e reputação atual" % [lang, id])
+				t.eq(badge.text if badge != null else "", Text.t("team_creation.investor_requirement") % ("%d,0" if lang == "pt_BR" else "%d.0") % need, "%s/%s: selo de requisito" % [lang, id])
 				button.button.pressed.emit()  # toque real: o UiButton ignora quando desabilitado
 				await h.settle(2)
 				t.eq(F.state(s)["draft"]["investorId"], null, "%s/%s: toque no card bloqueado não escolhe" % [lang, id])

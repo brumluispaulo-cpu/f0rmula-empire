@@ -91,11 +91,11 @@ func test_incomplete_or_unknown_set(t) -> void:
 
 
 func test_version_lists(t) -> void:
-	t.eq(Rules.supported_versions(), ["2.0.0"] as Array[String], "um conjunto publicado")
-	t.eq(Rules.compatible_from("2.0.0"), ["1.0.0"], "compatibleFrom")
-	t.eq(Rules.recognized_origins("2.0.0"), ["1.0.0", "2.0.0"], "origens reconhecidas")
-	Rules.compatible_from("2.0.0").append("9.9.9")
-	t.eq(Rules.compatible_from("2.0.0"), ["1.0.0"], "a lista devolvida é cópia")
+	t.eq(Rules.supported_versions(), ["2.3.0"] as Array[String], "um conjunto publicado")
+	t.eq(Rules.compatible_from("2.3.0"), ["1.0.0", "2.0.0", "2.1.0", "2.2.0"], "compatibleFrom")
+	t.eq(Rules.recognized_origins("2.3.0"), ["1.0.0", "2.0.0", "2.1.0", "2.2.0", "2.3.0"], "origens reconhecidas")
+	Rules.compatible_from("2.3.0").append("9.9.9")
+	t.eq(Rules.compatible_from("2.3.0"), ["1.0.0", "2.0.0", "2.1.0", "2.2.0"], "a lista devolvida é cópia")
 	t.eq([Rules.compatible_from("9.9.9"), Rules.recognized_origins("9.9.9")], [[], []], "versão sem regra: listas vazias")
 
 

@@ -292,7 +292,7 @@ func test_c03_continue_target_changed_and_v1_loaded(t) -> void:
 	app.screen.save_button.activated.emit()
 	await h.settle(2)
 	t.is_false(app.saves.migrated, "salvar grava no formato atual")
-	t.eq(st.load_slot("slot:2").value["envelope"]["schemaVersion"], 3, "nova cópia v3; a v1 segue como backup")
+	t.eq(st.load_slot("slot:2").value["envelope"]["schemaVersion"], 5, "nova cópia v5; a v1 segue como backup")
 	h.dispose()
 	SF.wipe(root)
 
