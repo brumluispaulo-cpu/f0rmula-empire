@@ -1,10 +1,8 @@
 # PEND-015-03 — Relatório de entrega: Início depois do primeiro recebimento
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 25/12/2026
-Branch: `dev/pend-015-03` | Base: `dev/015-comercial` @ `ccf4877` (PR nº 150) | Executor: FEM-CCD (Claude Code)
+Branch: `dev/pend-015-03` | Base: `main` @ `245f485` (iniciada sobre o PR nº 150, já integrado) | Executor: FEM-CCD (Claude Code)
 Autorização: criador, 25/12/2026 | Origem: [DEV-015-RELATORIO §10](DEV-015-RELATORIO.md); trata a parte do livro-caixa do TD-04
-
-**Ordem de integração:** depois do PR nº 150.
 
 ## 1. Resultado
 
@@ -47,7 +45,7 @@ Sem a correção, a consulta falha com `unknown_reference`, a tela mostra o erro
 
 Entre os dois commits da base mudaram só o nome de um patrocinador, documentos e o teste da PEND-DEV013-02. Localmente, a suíte rodou em três partes paralelas; importação, smoke, catálogos, PCK, validador de arte e ferramentas Android (357 verificações, sem `shellcheck`) também passaram. Nenhum teste existente foi alterado.
 
-**CI não executado:** em 25/12/2026 o GitHub recusou os jobs antes de começar, por cobrança da conta (pagamento ou limite de gastos). Precisa rodar antes da integração.
+**CI suspenso por custo (OPS-CI-02, criador, 24/12/2026 22:51).** No lugar dele, a suíte completa roda localmente no último commit, com o Godot 4.7.2 oficial. O SHA e a linha RESUMO estão no PR nº 153.
 
 ## 4. Documentação
 
