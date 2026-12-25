@@ -13,6 +13,7 @@
         ],
         "installmentFormulaId": "fixed_installment_v1",
         "minimumPrincipalCents": "1000000",
+        "maxActiveLoans": 20,
         "debtLimitBp": 3000,
         "debtLimitBase": "guaranteed_contract_revenue_season",
         "debtMeasure": "aggregate_outstanding_principal",

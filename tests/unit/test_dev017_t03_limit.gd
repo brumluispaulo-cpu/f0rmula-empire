@@ -72,6 +72,33 @@ func test_minimum_principal(t) -> void:
 		t.eq(terms.call(K.MIN, term), [Result.INVALID_ARGUMENT, "term_not_available"], "%d meses" % term)
 
 
+## No máximo 20 ativos (PEND-016-03). Contam os ativos, não os da lista; o motivo
+## vem antes do limite de dívida, porque nenhum valor resolveria.
+func test_active_loans(t) -> void:
+	var slice := E.slice()
+	var team := K.team()
+	for n in range(1, 21):
+		var done := TeamCredit.take(team, slice, NOW, K.BROADCAST, K.MIN, 12)
+		t.ok(done, "%d.º" % n)
+		if not done.is_ok:
+			return
+		team = K.apply(team, done)
+	var next := func(base: int, amount: int) -> Result: return TeamCredit.take(team, slice, NOW, base, amount, 12)
+	t.fails(next.call(K.BROADCAST, K.MIN), Result.INVALID_STATE, "21.º")
+	t.eq(next.call(K.BROADCAST, K.MIN).context, {"reason": "loan_limit_reached", "field": "loans"}, "motivo")
+	t.eq(K.why(next.call(100, K.MIN))[1], "loan_limit_reached", "antes do limite de dívida")
+	t.eq(K.why(next.call(K.BROADCAST, K.MIN - 1)), [Result.INVALID_ARGUMENT, "below_minimum_principal"], "pedido inválido continua sendo o primeiro motivo")
+	var quote: Dictionary = TeamCredit.quote(team, slice, NOW, K.BROADCAST, K.MIN, 12).value
+	t.eq([quote["allowed"], quote["reason"], quote["availableCents"]], [false, "loan_limit_reached", 40000000], "a cotação avisa, com limite de dívida sobrando")
+	# Pago até a última parcela, sai da conta e continua na lista.
+	var id: String = team["section"]["loans"][0]["id"]
+	for i in 12:
+		t.eq(K.why(next.call(K.BROADCAST, K.MIN))[1], "loan_limit_reached", "faltam %d parcelas" % (12 - i))
+		team["section"]["loans"] = Loans.mark_paid(team["section"]["loans"], id, i, 50 + i)
+	t.eq([team["section"]["loans"].size(), Loans.active_count(team["section"]["loans"])], [20, 19], "uma vaga")
+	t.ok(next.call(K.BROADCAST, K.MIN), "outro no lugar")
+
+
 ## Caixa livre negativo não impede: as parcelas são obrigatórias (E7, A09).
 func test_free_cash_is_no_barrier(t) -> void:
 	var s := K.opened(100)
@@ -125,7 +152,7 @@ func test_quote(t) -> void:
 
 func test_slice(t) -> void:
 	var credit: Dictionary = E.slice()["credit"]
-	t.eq(credit, {"monthlyInterestBp": 100, "termsMonths": [12, 24, 36], "debtLimitBp": 3000, "minimumPrincipalCents": K.MIN,
+	t.eq(credit, {"monthlyInterestBp": 100, "termsMonths": [12, 24, 36], "debtLimitBp": 3000, "minimumPrincipalCents": K.MIN, "maxActiveLoans": 20,
 			"crisisDays": 90, "insolvencyDays": 120}, "valores do catálogo")
 	t.is_true(credit.is_read_only() and credit["termsMonths"].is_read_only(), "imutável")
 	var payload := func() -> Dictionary: return F.reader().read_catalog(CatalogSchema.CREDIT).value["payload"].duplicate(true)
@@ -142,6 +169,7 @@ func test_catalog_rules(t) -> void:
 		Cases.expect_reject(t, Cases.mutated(t, "credit.json", '"insolvencyDays": 120', '"insolvencyDays": ' + value), Result.INVALID_STATE,
 				"insolvency_not_after_crisis", "insolvência %s" % value)
 	Cases.expect_reject(t, Cases.mutated(t, "credit.json", '"crisisDays": 90', '"crisisDays": 0'), Result.INVALID_STATE, "out_of_range", "crise 0")
+	Cases.expect_reject(t, Cases.mutated(t, "credit.json", '"maxActiveLoans": 20', '"maxActiveLoans": 0'), Result.INVALID_STATE, "out_of_range", "nenhum empréstimo")
 	Cases.expect_reject(t, Cases.mutated(t, "credit.json", '"minimumPrincipalCents": "1000000"', '"minimumPrincipalCents": 1000000'), Result.INVALID_STATE,
 			"money_not_string", "mínimo sem aspas")
 	Cases.expect_reject(t, Cases.mutated(t, "credit.json", '"schemaVersion": 2', '"schemaVersion": 1'), Result.NOT_IMPLEMENTED, "unknown_schema_version", "schemaVersion 1")

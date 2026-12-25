@@ -167,7 +167,7 @@ Um catálogo pode ter mais de um tipo de registro; o prefixo do ID escolhe o esq
 | `reputation` | `reputation_rule` (1), `reputation_band` (5), `reputation_event` (9) | faixas contíguas cobrindo 0–100 |
 | `investor_profile_eligibility` | `investor_profile_eligibility` (2) | perfil existente e único |
 | `inflation` | `inflation` (1) | — |
-| `credit` | `credit` (1) | `insolvencyDays` maior que `crisisDays` (schemaVersion 2: `minimumPrincipalCents`, `crisisDays`, `insolvencyDays`) |
+| `credit` | `credit` (1) | `insolvencyDays` maior que `crisisDays` (schemaVersion 2: `minimumPrincipalCents`, `maxActiveLoans`, `crisisDays`, `insolvencyDays`) |
 | `cost_cap_scope` | `cost_cap_policy` (1), `cost_cap_class` (7) | — |
 | `facility_policy` | `facility_policy` (1) | — |
 | `facility_capacities` | `facility_staffing_policy` (1), `facility_capacity` (10) | um registro por nível existente; departamentos existentes; jovens até o limite da academia |
@@ -246,7 +246,7 @@ Os valores de capital e meta são referências do perfil, não ofertas automáti
 | `reputation` | Escala 0–100, multiplicador 0,75 + 0,005 por ponto, cinco faixas e nove eventos | só a insolvência (−10) ativa; os demais dormentes (Q02, Q03, GP-06) |
 | `investor_profile_eligibility` | Ambicioso 30, Elite 50; os demais livres | ativo, só como dado: a regra em uso é `investor_access.gd` (TD-14) e um teste exige igualdade |
 | `inflation` | 3% ao ano sobre ofertas novas, preços, salários de referência e teto | ativo |
-| `credit` | 1% ao mês, 12/24/36 meses, limite de 30%, mínimo de US$ 10.000, crise aos 90 e insolvência aos 120 dias, 90 dias de recuperação | ativo; a recuperação ainda não tem código (PEND-016-01) |
+| `credit` | 1% ao mês, 12/24/36 meses, limite de 30%, mínimo de US$ 10.000, no máximo 20 ativos, crise aos 90 e insolvência aos 120 dias, 90 dias de recuperação | ativo; a recuperação ainda não tem código (PEND-016-01) |
 | `cost_cap_scope` | Sete classes. Dentro: desenvolvimento, operação de corrida (**com pneus**), salários de engenharia, fabricação e operação esportiva. Fora: instalações, pilotos, demais departamentos e Marketing | ativo |
 | `facility_policy` | Manutenção = base × nível operacional; obra paga à vista; nível anterior opera durante a melhoria | ativo; venda 60% e cancelamento 50% dormentes (V2-N03) |
 | `facility_capacities` | Vagas por nível e, por nível, engenheiros por centro (5 a 50) e jovens financiados (1, 2, 3, 4…) | ativo |

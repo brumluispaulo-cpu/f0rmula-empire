@@ -1,12 +1,13 @@
 extends RefCounted
 ## Recorte de `catalog:credit` que o módulo `economy` recebe (DEV-017 §4.5 e
-## §4.6): juros, prazos, limite, principal mínimo e marcos do atraso. Puro.
+## §4.6): juros, prazos, limite, principal mínimo, máximo de
+## empréstimos ativos e marcos do atraso. Puro.
 
 const Result := preload("res://core/contracts/result.gd")
 const PlainData := preload("res://core/domain/values/plain_data.gd")
 
-const KEYS: Array[String] = ["monthlyInterestBp", "termsMonths", "debtLimitBp", "minimumPrincipalCents", "crisisDays",
-		"insolvencyDays"]
+const KEYS: Array[String] = ["monthlyInterestBp", "termsMonths", "debtLimitBp", "minimumPrincipalCents", "maxActiveLoans",
+		"crisisDays", "insolvencyDays"]
 ## Única política implementada (029A.20 a 029A.24).
 const SUPPORTED_POLICY := {"multipleLoans": true, "earlyRepaymentReducesFutureInterest": true, "status": "active"}
 

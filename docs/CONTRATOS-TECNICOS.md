@@ -438,7 +438,7 @@ Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega q
 
 ### 14.4 Recorte do catálogo
 
-A composição abre o catálogo antes de montar o registro e entrega ao descritor um recorte somente leitura: teto por categoria e classes dentro do teto (`CostCap.slice_from`) e, em `credit`, juros, prazos, limite, mínimo e marcos do atraso (`CreditRules.slice_from`). Um módulo nunca abre o catálogo.
+A composição abre o catálogo antes de montar o registro e entrega ao descritor um recorte somente leitura: teto por categoria e classes dentro do teto (`CostCap.slice_from`) e, em `credit`, juros, prazos, limite, mínimo, máximo de ativos e marcos do atraso (`CreditRules.slice_from`). Um módulo nunca abre o catálogo.
 
 ## 15. Comercial (DEV-015)
 
@@ -524,12 +524,13 @@ Especificação: [DEV-016-017](entregas/DEV-016-017.md). Código: `core/domain/e
 
 - **Parcela fixa:** `floor(P × i ÷ (1 − (1 + i)^−n) + 0,5)` em `float64`, com potência por multiplicação repetida, nunca `pow`. Juros de cada mês em inteiros, sobre o saldo; a última parcela fecha o saldo. A primeira vence no dia 1 do mês seguinte.
 - **Limite:** dívida (soma dos saldos) mais o principal novo até 30% de `commercial:guaranteed_revenue`; igual é aceito. Caixa livre negativo não impede: as parcelas são obrigatórias.
+- **Máximo:** 20 empréstimos ativos (`maxActiveLoans` no catálogo). Quitado ou pago até o fim, o empréstimo libera a vaga. O motivo vem antes do limite de dívida.
 - **Tipos `loan_*`:** só o `economy` lança; pedido de outro módulo é recusado (`internal_kind`).
 
 | Recusa | Código e motivo |
 | --- | --- |
 | Prazo fora do catálogo; valor abaixo do mínimo | INVALID_ARGUMENT `term_not_available`; `below_minimum_principal` |
-| Acima do limite | INVALID_STATE `debt_limit_exceeded` |
+| Já há 20 ativos; acima do limite | INVALID_STATE `loan_limit_reached`; `debt_limit_exceeded` |
 | Quitação: inexistente; já quitado; parcela vencida; sem caixa | NOT_FOUND `unknown_loan`; INVALID_STATE `loan_already_repaid`, `overdue_installments`, `insufficient_free_cash` |
 
 Evento: `economy.loan_taken {loanId, principalCents, termMonths, installmentCents}`.
