@@ -20,11 +20,11 @@ const PENDING := "pending"
 const OVERDUE := "overdue"
 const NOTICE_PHASE := "notice"
 const NOTICE_KEY := "notice"
-const _SAFE_ID_LENGTH := len(NAMESPACE) + 1 + 18  # 18 dígitos sempre cabem em int64
+const _ID_PREFIX := NAMESPACE + ":"
+const _SAFE_ID_LENGTH := len(_ID_PREFIX) + 18  # 18 dígitos sempre cabem em int64
 const SECTION_KEYS: Array[String] = ["obligations", "overdueSince", "noticeAt", "loans", "nextMilestoneAt"]
-const KEYS := {"id": TYPE_STRING, "key": TYPE_STRING, "installment": TYPE_INT, "requester": TYPE_STRING,
-		"kind": TYPE_STRING, "voluntary": TYPE_BOOL, "amountCents": TYPE_INT, "dueAt": TYPE_DICTIONARY,
-		"phase": TYPE_STRING, "stopsTurn": TYPE_BOOL, "status": TYPE_STRING}
+const KEYS: Array[String] = ["id", "key", "installment", "requester", "kind", "voluntary", "amountCents", "dueAt", "phase",
+		"stopsTurn", "status"]
 
 
 static func empty_section() -> Dictionary:
@@ -34,12 +34,15 @@ static func empty_section() -> Dictionary:
 # --- Somas ----------------------------------------------------------------
 
 static func total(obligations: Array) -> Result:
-	var sum := Result.success(0)
+	var sum := 0
 	for o: Dictionary in obligations:
-		sum = Int64.add(sum.value, o["amountCents"])
-		if not sum.is_ok:
-			return sum
-	return sum
+		var amount: int = o["amountCents"]
+		if amount < 0 or sum > Int64.MAX - amount:  # o caso raro fica com a soma conferida
+			var checked := Int64.add(sum, amount)
+			if not checked.is_ok:
+				return checked
+		sum += amount
+	return Result.success(sum)
 
 
 ## Caixa menos o que está em aberto com vencimento até 31/12 de `season`; as
@@ -109,8 +112,8 @@ static func sorted(obligations: Array) -> Array:
 static func number(obligation: Dictionary) -> int:
 	var id: String = obligation["id"]
 	if id.length() <= _SAFE_ID_LENGTH:
-		var value := id.substr(NAMESPACE.length() + 1).to_int()
-		if value > 0 and id == NAMESPACE + ":" + str(value):
+		var value := id.substr(len(_ID_PREFIX)).to_int()
+		if value > 0 and id == _ID_PREFIX + str(value):
 			return value
 	return Allocator.entity_number(id, NAMESPACE)
 
@@ -182,16 +185,15 @@ static func _position(obligation: Dictionary) -> Dictionary:
 static func check_section(data: Dictionary, today: Dictionary, next_entity: int) -> Result:
 	if data.size() != SECTION_KEYS.size() or not data.has_all(SECTION_KEYS) or typeof(data["obligations"]) != TYPE_ARRAY:
 		return _bad("economy_section_shape", "economy")
-	var seen := {}
-	var memo := {"keys": {}, "dates": {}}  # chaves e datas se repetem muito: cada uma é conferida uma vez
+	# O que se repete é conferido uma vez (PERF-019): chaves, datas e tipos.
+	var memo := {"keys": {}, "dates": {}, "kinds": _due_kinds()}
+	var seen_ids := {}
+	var seen_slots := {}  # requester -> key -> installment
 	for i in (data["obligations"] as Array).size():
 		var o: Variant = data["obligations"][i]
 		var reason := _problem(o, today, next_entity, memo)
-		if reason.is_empty():
-			for unique: String in [o["id"], "%s|%s|%d" % [o["requester"], o["key"], o["installment"]]]:  # "|" não existe em StableId
-				if seen.has(unique):
-					reason = "obligation_duplicated"
-				seen[unique] = true
+		if reason.is_empty() and _is_repeated(o, seen_ids, seen_slots):
+			reason = "obligation_duplicated"
 		if not reason.is_empty():
 			return _bad(reason, "economy.obligations[%d]" % i)
 	if not total(data["obligations"]).is_ok:
@@ -199,23 +201,41 @@ static func check_section(data: Dictionary, today: Dictionary, next_entity: int)
 	return _check_marks(data, today)
 
 
+## Tipos de despesa da tabela do razão, os que `LedgerKinds.resolve` aceita.
+static func _due_kinds() -> Dictionary:
+	var out := {}
+	for kind: String in LedgerKinds.KINDS:
+		if LedgerKinds.resolve(kind, LedgerKinds.EXPENSE).is_ok:
+			out[kind] = LedgerKinds.KINDS[kind]
+	return out
+
+
+## ID já visto, ou a mesma parcela do mesmo compromisso. Anota `o` nos dois.
+static func _is_repeated(o: Dictionary, ids_seen: Dictionary, slots_seen: Dictionary) -> bool:
+	var by_key: Dictionary = slots_seen.get_or_add(o["requester"], {})
+	var installments: Dictionary = by_key.get_or_add(o["key"], {})
+	if ids_seen.has(o["id"]) or installments.has(o["installment"]):
+		return true
+	ids_seen[o["id"]] = true
+	installments[o["installment"]] = true
+	return false
+
+
 static func _problem(o: Variant, today: Dictionary, next_entity: int, memo: Dictionary) -> String:
-	if typeof(o) != TYPE_DICTIONARY or o.size() != KEYS.size():
+	if typeof(o) != TYPE_DICTIONARY or not _has_shape(o):
 		return "obligation_shape"
-	for key: String in KEYS:
-		if not o.has(key) or typeof(o[key]) != KEYS[key]:
-			return "obligation_shape"
 	var id_number := number(o)
 	if id_number < 1 or id_number >= next_entity:
 		return "obligation_id_invalid"
-	if not _is_key(o["key"], memo["keys"]) or not _is_key(o["requester"], memo["keys"]) or o["installment"] < 0:
+	var keys: Dictionary = memo["keys"]
+	if not _is_key(o["key"], keys) or not _is_key(o["requester"], keys) or o["installment"] < 0:
 		return "obligation_identity_invalid"
-	var kind := LedgerKinds.resolve(o["kind"], LedgerKinds.EXPENSE)
-	if not kind.is_ok:
+	var kind: Variant = memo["kinds"].get(o["kind"])
+	if kind == null:
 		return "obligation_kind_invalid"
-	if o["phase"] != kind.value["phase"] or o["phase"].is_empty():
+	if o["phase"] != kind["phase"] or o["phase"].is_empty():
 		return "obligation_phase_invalid"
-	if not o["voluntary"] and not kind.value["canBeMandatory"]:
+	if not o["voluntary"] and not kind["canBeMandatory"]:
 		return "obligation_cannot_be_mandatory"
 	if o["amountCents"] <= 0:
 		return "obligation_amount_invalid"
@@ -226,6 +246,15 @@ static func _problem(o: Variant, today: Dictionary, next_entity: int, memo: Dict
 	if not (o["status"] == PENDING and order >= 0) and not (o["status"] == OVERDUE and order <= 0):
 		return "obligation_status_invalid"
 	return ""
+
+
+## Escrito campo a campo: um laço sobre uma tabela de tipos custa o dobro, e era o
+## maior custo da conferência (PERF-019).
+static func _has_shape(o: Dictionary) -> bool:
+	return o.size() == KEYS.size() and o.has_all(KEYS) and o["id"] is String and o["key"] is String \
+			and o["installment"] is int and o["requester"] is String and o["kind"] is String and o["voluntary"] is bool \
+			and o["amountCents"] is int and o["dueAt"] is Dictionary and o["phase"] is String and o["stopsTurn"] is bool \
+			and o["status"] is String
 
 
 static func _check_marks(data: Dictionary, today: Dictionary) -> Result:
@@ -249,14 +278,14 @@ static func _is_key(v: String, known: Dictionary) -> bool:
 
 
 ## Ordem da data do instante em relação a hoje; null se o instante é inválido.
-## Só instante de inteiros vira chave: `1` e `1.0` são a mesma chave.
+## `known` só guarda instante válido, de inteiros: na 4.7.2 `1` e `1.0` são chaves
+## diferentes, e a data com decimal nunca encontra a outra (PERF-019 T02).
 static func _order_of(due: Dictionary, today: Dictionary, known: Dictionary) -> Variant:
-	for value: Variant in due.values():
-		if typeof(value) != TYPE_INT:
-			return null
-	if not known.has(due):
-		known[due] = SimDate.compare(due, today) if SimInstant.validate(due).is_ok else null
-	return known[due]
+	var order: Variant = known.get(due)
+	if order == null and SimInstant.validate(due).is_ok:
+		order = SimDate.compare(due, today)
+		known[due] = order
+	return order
 
 
 static func _bad(reason: String, field: String) -> Result:

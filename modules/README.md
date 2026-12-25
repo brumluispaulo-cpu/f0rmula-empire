@@ -19,13 +19,14 @@ Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV
 - Leitura de outro módulo só por `ask`, com o módulo declarado em `dependsOn`.
 - `validateSection` é pura: o resultado depende só da seção e do estado-base recebidos. O núcleo não a chama de novo enquanto os dois não mudarem (PERF-011).
 - Os lançamentos de `career.finance.ledger` chegam somente leitura (PERF-014). A lista é cópia; para alterar um lançamento em cálculo próprio, `duplicate()` antes.
+- Na consulta, `view.section` é a própria seção, somente leitura (PERF-019): escrever nela é erro. Para ordenar ou montar uma lista, `duplicate()` antes. Em comando, assinante e `validateSection` ela continua sendo cópia livre.
 - Sorteio só por `ctx.random`; data e hora só por `ctx.time` (a data também por `ctx.career`).
 
 ## Agendamento (DEV-013)
 
 - Vencimentos são expostos em `<id>:next_due` e tratados em `calendar.due`; o módulo entra em `DEPENDS_ON` do `calendar`. Contrato completo em [CONTRATOS-TECNICOS.md §13.2](../docs/CONTRATOS-TECNICOS.md).
 - Um item só pode ser agendado em posição posterior à atual. Conferir com `SimInstant.check_schedule` antes de guardar, em comando, assinante ou cascata.
-- Guardar na seção pouco e em ordem de posição. Desde a PERF-011 o núcleo só copia e valida os campos da seção que mudam, mas o módulo recebe uma cópia da seção inteira a cada chamada, e `validateSection` roda também quando o estado-base muda. Lista grande e contador que muda sempre ficam melhor em campos separados do primeiro nível. Preferir derivar o vencimento de uma regra a guardar uma lista de itens futuros, e não acumular os já processados.
+- Guardar na seção pouco e em ordem de posição. Desde a PERF-011 o núcleo só copia e valida os campos da seção que mudam, mas comando, assinante e validação recebem uma cópia da seção inteira a cada chamada, e `validateSection` roda também quando o estado-base muda. Lista grande e contador que muda sempre ficam melhor em campos separados do primeiro nível. Preferir derivar o vencimento de uma regra a guardar uma lista de itens futuros, e não acumular os já processados.
 
 ## Dinheiro (DEV-014)
 

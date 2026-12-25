@@ -210,7 +210,6 @@ func test_nothing_locked_or_shared_leaves_the_session(t) -> void:
 		kept["career"]["finance"]["ledger"].clear()
 		return M.outcome({})
 	var view_query := func(view: Dictionary, _q) -> Result:
-		view["section"]["list"].clear()
 		view["career"]["finance"]["ledger"].clear()
 		return Result.success(view["section"])
 	var s := M.created(M.registry([
@@ -220,7 +219,7 @@ func test_nothing_locked_or_shared_leaves_the_session(t) -> void:
 	t.eq(r.value["events"][0]["payload"], {"list": [1]}, "evento guardado pelo módulo não altera o publicado")
 	var before := M.fingerprint(s)
 	t.eq(before["snapshot"]["payload"]["modules"]["gamma"]["data"], {"list": [{"a": [1]}]}, "seção guardada não altera a confirmada")
-	t.ok(s.query(F.qry("gamma:view")), "consulta que altera a própria visão")
+	t.ok(s.query(F.qry("gamma:view")), "consulta que altera o estado-base recebido; a seção é travada (PERF-019 T01)")
 	r.value["state"]["finance"]["ledger"].clear()
 	r.value["events"].clear()
 	F.state(s)["facilities"].clear()

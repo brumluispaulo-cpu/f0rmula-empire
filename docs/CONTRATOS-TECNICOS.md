@@ -307,7 +307,7 @@ Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Res
 
 **Cópia e validação só do que muda (PERF-011).** Regras, erros e resultados são os mesmos; muda o trabalho por comando:
 
-- O estado confirmado fica travado contra escrita (`PlainData.seal`). O comando trabalha sobre as mesmas partes e copia só as que altera: campos da seção devolvida que vieram diferentes, estado-base quando há `baseOps`, e no razão só a lista, nunca os lançamentos. Módulos, consultas e resultados continuam recebendo cópias livres, menos os lançamentos do razão.
+- O estado confirmado fica travado contra escrita (`PlainData.seal`). O comando trabalha sobre as mesmas partes e copia só as que altera: campos da seção devolvida que vieram diferentes, estado-base quando há `baseOps`, e no razão só a lista, nunca os lançamentos. Módulos, consultas e resultados continuam recebendo cópias livres, menos os lançamentos do razão e a seção entregue a uma consulta (§12.4).
 - **Razão compartilhado (PERF-014).** Em `career.finance.ledger` recebido por manipulador, assinante, consulta de módulo ou `validateSection`, e no `state` devolvido por `execute`, a **lista** é cópia livre, mas cada **lançamento** é o próprio objeto confirmado, somente leitura. Escrever nele é erro do motor e não altera nada; para mudar um, usar `duplicate()`. `career:get_state` e `capture_snapshot` continuam devolvendo tudo livre.
 - Na confirmação, `CareerSnapshot.proves_change` compara o estado novo com o confirmado. Só o que é o **mesmo objeto** dispensa conferência; nenhuma lista do que o comando "disse" ter alterado é usada. Estado-base alterado é conferido inteiro, menos os lançamentos já conferidos, e nesse caso toda `validateSection` roda de novo, porque recebe o estado-base.
 - Se a prova falhar por qualquer motivo, vale `validate_composite`, integral, que decide e dá o erro. Carga, criação e `capture_snapshot` continuam validando tudo.
@@ -319,6 +319,13 @@ O limite `MAX_EVENTS_PER_COMMAND` é técnico (INVALID_STATE `event_limit_exceed
 ### 12.4 Consultas
 
 `func(view, query) -> Result`, com `view = {career, section, ask}`. `ask.call(tipo, params)` só alcança módulos declarados em `dependsOn` (senão INVALID_STATE `undeclared_dependency`), responde sobre a cópia de trabalho atual e deixa de responder quando a transação termina (`ask_closed`).
+
+**Seção por referência (PERF-019).** Em toda consulta de módulo, pública, por `ask` ou `calendar:now`, `view.section` é a própria seção da sessão, somente leitura em todos os níveis, e não uma cópia. Escrever nela é erro e nunca altera o estado:
+
+- atribuição (`section["x"] = 1`): erro do motor, a consulta é interrompida e devolve INTERNAL_ERROR `handler_returned_null`;
+- método que altera (`append`, `erase`, `sort_custom`...): erro do motor, a chamada é ignorada e a consulta segue.
+
+Para calcular com uma lista própria, usar `duplicate()`, `filter` ou `map`; `duplicate()` raso libera só o primeiro nível. `career` continua como na §12.3. Comando, assinante e `validateSection` continuam recebendo cópia livre da seção, e a resposta da consulta também sai livre, mesmo que contenha partes da seção.
 
 ### 12.5 Tempo
 
