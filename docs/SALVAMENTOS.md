@@ -212,7 +212,7 @@ O formato físico (§2) não mudou. O envelope lógico passa a ser:
 
 **Migração:** v1 → v2 → v3 → v4 → v5 por passos puros em `core/domain/career/snapshot_migrations.gd`. O arquivo antigo não é alterado. A v4 só muda a escala da reputação, de pontos para décimos, no estado e na prova. A v5 só acrescenta `endedAt: null` aos dois. Seções têm versão própria: a do `economy` passou à 2 na DEV-017. A DEV-018 acrescenta a seção `facilities`, criada na abertura de um save anterior, e não muda o snapshot. A DEV-019+020 faz o mesmo com `people` e `market`.
 
-**Ordem de restauração** (`career_snapshot.gd`): 1 dados simples; 2 `schemaVersion`; 3 raiz e payload; 4 RNG; 5 migração estrutural; 6 cabeçalho das seções; 7 versão do catálogo, origem da prova e reassociação; 8 prova; 9 estado corrente; 10 seções. O que é futuro ou desconhecido sai como `NOT_IMPLEMENTED` antes de qualquer exigência que o faria parecer corrompido.
+**Ordem de restauração** (`career_snapshot.gd`): 1 dados simples; 2 `schemaVersion`; 3 raiz e payload; 4 RNG; 5 migração estrutural; 6 cabeçalho das seções; 7 versão do catálogo, origem da prova e reassociação; 8 prova; 9 estado corrente; 10 seções; 11 conferência entre seções. O que é futuro ou desconhecido sai como `NOT_IMPLEMENTED` antes de qualquer exigência que o faria parecer corrompido.
 
 | Caso | Motivo | Slot |
 | --- | --- | --- |
@@ -226,6 +226,18 @@ O formato físico (§2) não mudou. O envelope lógico passa a ser:
 | Migrador, seção inicial ou validador de módulo com defeito; catálogo do aplicativo indisponível | `INTERNAL_ERROR` | incompatível |
 | Campo que mudou sem módulo responsável com seção presente | `change_without_owner` | corrompida |
 | Prova, saldo, lançamento, instalação ou contador incoerente | vários | corrompida |
+| Inteiro ou quantidade de valores acima do teto | `integer_out_of_range`, `too_many_values` | corrompida |
+| Vencimento em hora já passada; manutenção que seria registrada de novo | `due_in_past`, `maintenance_already_registered` | corrompida |
+
+**Tetos do save (SEC-020-A):** `core/domain/career/snapshot_limits.gd` os confere entre os passos 6 e 7, antes de percorrer o conteúdo. Valem ao abrir e ao capturar, nunca na sessão viva. Um valor é cada item de lista ou de dicionário.
+
+| Teto | Valor | Motivo |
+| --- | ---: | --- |
+| Inteiros do estado, da prova, das seções e `confirmedSequence` | ±10^13 (US$ 100 bilhões em centavos) | `integer_out_of_range` |
+| Valores no estado, e o mesmo na prova | 1.000.000 (cerca de 125 mil lançamentos) | `too_many_values` |
+| Valores em cada seção | 100.000 (cerca de 6 mil obrigações) | `too_many_values` |
+
+Um módulo novo que precise de mais de 100.000 valores numa seção tem de rever o teto na própria entrega.
 
 **Versão de catálogo (DEV-012):** o save de uma versão em `compatibleFrom` é reassociado à vigente no passo 7, em `core/domain/catalogs/catalog_rebind.gd`; a prova mantém a origem, que precisa estar em `recognizedOrigins`. Regras e listas em [CATALOGOS.md §1.1](CATALOGOS.md). Divergência depois da reassociação não vira corrupção: o slot fica incompatível, com os bytes preservados.
 

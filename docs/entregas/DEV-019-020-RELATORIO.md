@@ -1,7 +1,7 @@
 # DEV-019+020 — Relatório de entrega: pessoas e mercado de profissionais
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 25/12/2026
-Branch: `dev/019-020-pessoas-mercado` | Base: `main` @ `62e759f`, com a `c5c4af0` (PRs nº 162 a 164 e 166 a 169) mesclada | Executor: FEM-CCD (Claude Code)
+Branch: `dev/019-020-pessoas-mercado` | Base: `main` @ `62e759f`, com a `002ed1b` (PRs nº 162 a 164 e 166 a 171) mesclada | Executor: FEM-CCD (Claude Code)
 Especificação: [DEV-019+020](DEV-019-020.md) rev. 1.2, com os nomes da [CONT-002](CONT-002.md) rev. 2.0
 
 > CI do GitHub suspenso por custo (OPS-CI-02). A suíte completa local é rodada no último commit; o SHA e a linha RESUMO ficam em comentário no PR.
@@ -10,10 +10,10 @@ Especificação: [DEV-019+020](DEV-019-020.md) rev. 1.2, com os nomes da [CONT-0
 
 A carreira passa a ter pessoas. Toda carreira nova começa com 105 profissionais livres (15 por função, 3 por faixa) e nenhum funcionário. O jogador envia proposta, recebe a resposta às 0h do dia seguinte e, se aceita, paga os dias que restam do mês e a folha até dezembro. Um save anterior ganha o mercado no dia seguinte ao da abertura. O catálogo sobe para a 2.4.0. O snapshot continua na v5, com duas seções novas, `people` e `market`. Não há tela nova.
 
-| Verificação | `main` @ `c5c4af0` | Com a entrega |
+| Verificação | `main` @ `002ed1b` | Com a entrega |
 | --- | --- | --- |
 | Arquivos de teste | 156 | 165 |
-| Testes | 900 | 955 |
+| Testes | 914 | 969 |
 | Catálogos | 30, com 269 registros | 32, com 302 registros |
 
 Partiu da `62e759f`, com 894 testes. O resultado da suíte no último commit fica no PR. As ferramentas Android, na parte simulada, passam nas 357 verificações; o `shellcheck` não está instalado nesta sessão.
@@ -104,7 +104,7 @@ Mudanças que vão além de trocar um valor:
 | A08 | T03, T07 |
 | A09 | T04, T05, T08 |
 | A10 | T08: sete datas, inclusive 30/12 e 31/12, e saves reais |
-| A11 | T08: 72 adulterações na tabela e mais três, cada uma pelo próprio motivo |
+| A11 | T08: 73 adulterações na tabela e mais três, cada uma pelo próprio motivo |
 | A12 | T07, T09 e §8 |
 
 ## 7. Mutações
@@ -166,9 +166,9 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 - **PEND-019-01:** mecânicos do pit como grupo próprio, na 0.4.0.
 - **PEND-019-02:** geração anual e reposição do mercado, na virada (Q02). Até lá, um save anterior aberto em 31/12 fica com o mercado vazio, e proposta enviada em 31/12 fica pendente.
 - **PEND-019-03:** a suíte passou do limite de 1.200 s da etapa de testes, porque o catálogo era reaberto a cada carreira. A causa foi corrigida nos testes (§5) e na composição (§3). O tempo da rodada final fica no PR.
-- **PEND-019-05:** medir em Android a primeira abertura do catálogo, que cresceu com os 1.494 pares (§8).
+- **PEND-019-05:** medir em Android a primeira abertura do catálogo, que cresceu com os 1.494 pares (§8). A abertura única é a S1 da [PERF-025-PRE](../analises/PERF-025-PRE.md), parte da DP-03, ainda em decisão: entrou aqui para não deixar o jogo mais lento. A S2 não foi tocada.
 - **PEND-CONT002-01:** atendida pela rev. 2.0.
 - **CONT-002 rev. 2.1:** os sobrenomes femininos da Polônia e da República Tcheca foram aprovados para entrar depois desta entrega. Os dados daqui são os da rev. 2.0. Quando entrarem, mudam `person_names.gd`, o validador e o golden ("Tereza Beneš" passa a "Tereza Benešová").
 - **Sem rescisão, demissão ou renovação:** ficam para a entrega que as especificar. Quem vende uma instalação com gente demais só pode manter a instalação.
-- **SEC-020 (PR nº 167):** a análise não cobriu `people` e `market`. A hora já passada no mesmo dia (PEND-SEC020-05) vale também para as respostas do mercado. A correção proposta lá, uma conferência única ao abrir o save, atende os dois módulos; nada foi mudado aqui.
-- **Limites do validador:** só conhece a data, não a hora. Não confere se cada contrato tem a folha registrada no `economy`: apagar as parcelas do arquivo deixaria o funcionário sem folha. O caso exige editar o arquivo.
+- **SEC-020-A (PR nº 170):** a conferência única ao abrir o save cobre o mercado. Antes dela, uma resposta com hora já passada no mesmo dia abria e travava o turno; agora o save é recusado com `due_in_past`, e o caso entrou no T08.
+- **Limites do validador:** não confere se cada contrato tem a folha registrada no `economy`: apagar as parcelas do arquivo deixaria o funcionário sem folha. O caso exige editar o arquivo.

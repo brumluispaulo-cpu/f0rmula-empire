@@ -219,6 +219,8 @@ func test_tampered(t) -> void:
 		["market_offer_id_invalid", func(_p, m: Dictionary) -> void: m["answers"][0]["offerId"] = answers[0]["personId"]],
 		["market_terms_invalid", func(_p, m: Dictionary) -> void: m["answers"][0]["durationSeasons"] = 0],
 		["market_answer_date_invalid", func(_p, m: Dictionary) -> void: m["answers"][0]["answeredAt"] = D.at(3, 6)],
+		# SEC-020-A: resposta de hoje às 0h, com o relógio às 7h, travaria o turno.
+		["due_in_past", func(_p, m: Dictionary) -> void: m["offers"][0].merge({"sentAt": D.at(3, 4), "respondsAt": D.at(3, 5)}, true)],
 		["market_answer_reason_unknown", func(_p, m: Dictionary) -> void: m["answers"][0]["reason"] = "x"],
 	]
 	for i in cases.size():

@@ -157,7 +157,7 @@ func test_tampered_section(t) -> void:
 		["sponsor_schedule_not_reconciled", c.call(func(x: Dictionary) -> void: x["schedule"][0]["amountCents"] += 1)],
 		["sponsor_schedule_not_reconciled", c.call(func(x: Dictionary) -> void: x["season1ValueCents"] -= 1)],
 		["sponsor_schedule_not_reconciled", c.call(func(x: Dictionary) -> void: x["schedule"].remove_at(0))],
-		["sponsor_schedule_not_reconciled", c.call(func(x: Dictionary) -> void: x["schedule"][0]["amountCents"] = 9223372036854775807)],
+		["integer_out_of_range", c.call(func(x: Dictionary) -> void: x["schedule"][0]["amountCents"] = 9223372036854775807)],
 		["sponsor_installment_invalid", c.call(func(x: Dictionary) -> void: x["schedule"].pop_back())],
 		["sponsor_installment_invalid", c.call(func(x: Dictionary) -> void: x["schedule"].reverse())],
 		["sponsor_installment_invalid", c.call(func(x: Dictionary) -> void: x["schedule"][0]["dueAt"] = D.at(4, 1, 5))],
