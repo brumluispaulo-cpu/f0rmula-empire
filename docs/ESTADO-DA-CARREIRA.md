@@ -463,7 +463,10 @@ O módulo não devolve o estado-base: ele faz pedidos (`baseOps`), e a sessão o
 7. versão do catálogo e origem da prova;
 8. prova da criação;
 9. estado corrente e, depois, as seções iniciais dos módulos ausentes;
-10. migração e conteúdo das seções.
+10. migração e conteúdo das seções;
+11. conferência entre seções (`validateRestored`): vencimento já passado e manutenção que seria registrada de novo.
+
+Os tetos do save ([SALVAMENTOS.md §6](SALVAMENTOS.md)) são conferidos entre os passos 6 e 7.
 
 A ordem protege os saves: o que é futuro ou desconhecido sai como NOT_IMPLEMENTED antes de qualquer exigência de forma que o faria parecer corrompido.
 
@@ -516,7 +519,7 @@ Caixa e razão continuam no estado-base (`finance`). A seção guarda só o que 
 - **Empréstimos conferidos nos dois sentidos:** cada baixa aponta um `loan_installment` do valor da parcela, usado uma vez; cada `loan_*` da temporada pertence a um empréstimo; cada parcela em aberto até 31/12 tem a obrigação dela.
 - **Marco conferido:** sem vencida, `null`; com atraso de até 119 dias, o dia 90 ou o 120, ainda não passado; no dia 120, hoje, se ainda não processado; processado, `null`, e na Bronze só com a carreira encerrada.
 - **Recusas do save:** além de forma e tipos, a validação recusa pendente com data passada (travaria o calendário), vencida com data futura, caixa negativo e lançamento com tipo ou sinal fora da tabela.
-- **Limite conhecido:** o validador só conhece a data. Um `noticeAt` ou uma pendente adulterados para uma hora já passada do mesmo dia abrem, e o turno recusa com `due_in_past`, sem mudar a carreira.
+- **Hora:** o validador da seção só conhece a data. Um `noticeAt` ou uma pendente adulterados para uma hora já passada do mesmo dia são recusados ao abrir pelo `calendar` (`due_in_past`, SEC-020-A).
 - **Aplicativo anterior:** recusa o save novo como incompatível (`unknown_module_section`) e preserva o arquivo.
 
 ### 12.2 Fim da carreira e snapshot v5
@@ -550,7 +553,7 @@ Especificação: [entregas/DEV-015.md](entregas/DEV-015.md). Contratos: [CONTRAT
 - **Rascunho:** listas vazias e datas nulas.
 - **Carreira nova:** duas ofertas por espaço, transmissão no próprio 1º de janeiro e a próxima geração em 1º de fevereiro.
 - **Save anterior com equipe:** transmissão e primeiras ofertas (uma por espaço) no dia seguinte à data da carreira. Em 31/12, nada é agendado.
-- **Limite conhecido:** como no `economy`, o validador só conhece a data, não a hora.
+- **Hora:** como no `economy`, quem confere a hora é o `calendar`, ao abrir o save.
 - **Aplicativo anterior:** recusa o save novo como incompatível e preserva o arquivo.
 
 ## 14. Instalações e seção `facilities` (DEV-018)
@@ -571,5 +574,6 @@ Quais instalações a equipe tem, e em que nível, continua no estado-base (`fac
 - **Rascunho:** `{levelCosts: {}, works: [], maintenanceFrom: null}`.
 - **Carreira nova:** custos da abertura e manutenção registrada de janeiro a dezembro.
 - **Save anterior com equipe:** custos da abertura e `maintenanceFrom` no dia seguinte à data da carreira. Em 31/12, `null`. A primeira parcela é a do primeiro dia 1 ainda por processar.
-- **Limites conhecidos:** o validador só conhece a data, não a hora. E a seção não prova o que já saiu dela: `maintenanceFrom` apagado no próprio dia da abertura do save deixa a temporada sem manutenção, sem recusa.
+- **Ao abrir:** a hora é conferida pelo `calendar`. O próprio módulo recusa manutenção que seria registrada de novo: `maintenanceFrom` com parcelas já registradas, ou parcela de uma instalação que ainda não existe (`maintenance_already_registered`, SEC-020-A).
+- **Limite conhecido:** a seção não prova o que já saiu dela: `maintenanceFrom` apagado no próprio dia da abertura do save deixa a temporada sem manutenção, sem recusa.
 - **Aplicativo anterior:** recusa o save novo como incompatível e preserva o arquivo.

@@ -187,10 +187,9 @@ func test_t12_preconditions_keep_original_error(t) -> void:
 
 	var without := M.created(M.registry([]))
 	t.eq(D.turn(without).code, Result.NOT_IMPLEMENTED, "sem calendar registrado")
-	var s := M.created(D.registry([]))
-	var snap: Dictionary = s.capture_snapshot().value
-	snap["payload"]["confirmedSequence"] = 9223372036854775807
-	var last: RefCounted = M.restore(snap, D.registry([])).value
+	# Nenhum save abre com a sequência no fim (SEC-020-A): só a sessão viva chega lá.
+	var last := M.created(D.registry([]))
+	last._app._last_sequence = 9223372036854775807
 	var r := D.turn(last)
 	t.eq([r.code, r.context.get("reason"), r.context["turn"]["steps"]], [Result.OVERFLOW, "sequence_overflow", []], "sequência esgotada")
 
