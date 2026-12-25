@@ -48,7 +48,7 @@ Contratos: [CONTRATOS-TECNICOS §18](../CONTRATOS-TECNICOS.md), [ESTADO-DA-CARRE
 | `README.md`, `data/README.md`, `tools/android/` fora da §3 | Versão e contagens do catálogo | Citavam a 2.3.0 |
 | `market` também com `allocatesIds: true` | A §4.8 só o declara para o `people` | As propostas têm ID próprio, `market_offer` (§4.5) |
 | `entity_number`, em arquivo autorizado | Leitura mais curta do número, com o mesmo resultado | A conferência das pessoas lê centenas de IDs por passo (§8) |
-| `career_composition.gd`, autorizado | Não alterado | A ordem é montada em `production_modules.gd` |
+| `career_composition.gd`, autorizado só para a ordem dos módulos | O leitor do catálogo é aberto uma vez e compartilhado entre as carreiras | A ordem é montada em `production_modules.gd`. O catálogo maior dobrou o tempo de abertura, repetido a cada carreira criada e a cada save conferido (§8). O leitor não muda depois de aberto e só devolve cópias; o RNG continua próprio de cada sessão |
 
 `LEDGER_KEYS`, `simulation/`, `core/application/`, `modules/commercial/`, `modules/facilities/` e a forma da base não mudaram.
 
@@ -137,6 +137,14 @@ Headless, contêiner da sessão. Cenário da DEV-018 §4.9 (razão de 5.000 lan�
 - **O PR nº 163 (PERF-019) está mesclado e conta.** Antes dele, o mesmo turno levava de 858 a 901 ms isolado, já com a leitura mais curta. Com a máquina ocupada e sem os dois ganhos, chegou a passar da meta (1.153 ms).
 - **A folga** é de cerca de 20%. Cada entrega que registrar mais obrigações vai reduzi-la (PEND-PERF019-01).
 
+**Abertura do catálogo.** Os 1.494 pares dobraram o tempo de abrir o catálogo, de 99 para 205 ms. Com o leitor aberto uma vez só, o custo fica na primeira carreira:
+
+| Composição do jogo | `main` | Com a entrega |
+| --- | --- | --- |
+| Primeira carreira criada | 122 ms | 400 ms |
+| Criar outra | 127 ms | 130 ms |
+| Restaurar um save | 160 ms | 153 ms |
+
 **Save:** a seção `people` ocupa 71 KB com 145 pessoas, cerca de 490 bytes por pessoa; a `market`, 0,3 KB. O save inteiro do cenário tem 1,31 MB, quase todo do razão de 5.000 lançamentos e das obrigações.
 
 ## 9. Revisão complementar
@@ -156,8 +164,8 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 
 - **PEND-019-01:** mecânicos do pit como grupo próprio, na 0.4.0.
 - **PEND-019-02:** geração anual e reposição do mercado, na virada (Q02). Até lá, um save anterior aberto em 31/12 fica com o mercado vazio, e proposta enviada em 31/12 fica pendente.
-- **PEND-019-03:** resolvida aqui. A suíte passou do limite de 1.200 s da etapa de testes, e depois de 2.400 s com a CONT-002 rev. 2.0, porque os testes reabriam o catálogo a cada carreira. O apoio aos testes passa a abri-lo uma vez (§5).
-- **PEND-019-05:** abrir o catálogo de produção passou de 99 para 205 ms nesta máquina, por causa dos 1.494 pares. O jogo o abre a cada carreira criada e a cada save conferido, inclusive na lista de slots. Guardar o leitor na composição eliminaria a repetição; fica para decisão, com medição em Android.
+- **PEND-019-03:** a suíte passou do limite de 1.200 s da etapa de testes, porque o catálogo era reaberto a cada carreira. A causa foi corrigida nos testes (§5) e na composição (§3). O tempo da rodada final fica no PR.
+- **PEND-019-05:** medir em Android a primeira abertura do catálogo, que cresceu com os 1.494 pares (§8).
 - **PEND-CONT002-01:** atendida pela rev. 2.0.
 - **CONT-002 rev. 2.1:** os sobrenomes femininos da Polônia e da República Tcheca foram aprovados para entrar depois desta entrega. Os dados daqui são os da rev. 2.0. Quando entrarem, mudam `person_names.gd`, o validador e o golden ("Tereza Beneš" passa a "Tereza Benešová").
 - **Sem rescisão, demissão ou renovação:** ficam para a entrega que as especificar. Quem vende uma instalação com gente demais só pode manter a instalação.
