@@ -94,9 +94,11 @@ replace() {
 	sed -i "s|$(printf '%s' "$2" | sed 's/[][\\.*^$|]/\\&/g')|$3|" "$1"
 }
 # Remove um registro inteiro (que não seja o último) do catálogo de países. As
-# sedes de patrocinadores nele mudam antes, para só a contagem ficar errada.
+# sedes de patrocinadores nele mudam antes, e a biblioteca de nomes dele sai junto,
+# para só a contagem ficar errada.
 drop_country() {
 	sed -i 's/"country:ar"/"country:br"/' "$V2/sponsors.json" && ! grep -q '"country:ar"' "$V2/sponsors.json" || return 1
+	sed -i '/^      {$/{N;/"person_names:ar"/{:a;N;/\n      },$/!ba;d}}' "$V2/person_names.json" && ! grep -q '"country:ar"' "$V2/person_names.json" || return 1
 	sed -i '/^      {$/{N;/"country:ar"/{:a;N;/\n      },$/!ba;d}}' "$V2/countries.json" && ! grep -q '"country:ar"' "$V2/countries.json"
 }
 FILTER=', data/catalogs/v1/*'

@@ -86,6 +86,7 @@ Mudanças que vão além de trocar um valor:
 - **`dev012_t04`:** a lista de termos proibidos no catálogo inclui `weight`. Os três pesos do escore entram como exceção pelo nome exato; qualquer outro peso continua reprovado. Os salários das faixas 2 e 4 são conferidos pelo ponto médio.
 - **`dev004_c03`:** tirar um país agora esbarra primeiro na biblioteca de nomes. O teste confere essa recusa e depois a da contagem.
 - **`facilities_lab.gd`:** monta o `economy` sem os pedidos do `people`, que ali não existe.
+- **`tools/verify_catalog_pck.sh`:** o controle da contagem tira um país do pacote; agora tira também a biblioteca de nomes dele, para só a contagem ficar errada.
 - **`career_fixtures.gd`:** o leitor do catálogo é aberto uma vez por execução. Ele não muda depois de aberto e só devolve cópias; criar uma carreira num teste caiu de cerca de 1,3 s para 0,14 s. Nenhuma verificação mudou, e a abertura continua testada em DEV-004 e DEV-012.
 - **`legacy_saves.gd`:** ganha dois saves reais gravados com o código da DEV-018 (`62e759f`), um deles com obra em andamento.
 
