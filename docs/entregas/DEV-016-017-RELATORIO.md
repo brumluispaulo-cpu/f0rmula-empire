@@ -1,10 +1,10 @@
 # DEV-016 + DEV-017 — Relatório de entrega: fluxo de caixa, empréstimos e insolvência
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 25/12/2026
-Branch: `dev/016-017-fluxo-emprestimos-insolvencia` | Base: `dev/015-comercial` @ `d3e6a0c` (PR nº 150, parecer favorável, ainda não integrado) | Executor: FEM-CCD (Claude Code)
+Branch: `dev/016-017-fluxo-emprestimos-insolvencia` | Base: `main` @ `245f485` (com o PR nº 150 integrado) | Executor: FEM-CCD (Claude Code)
 Especificação: [DEV-016-017](DEV-016-017.md) rev. 1.4
 
-> Depende do PR nº 150. Quando ele for integrado, a base deste PR passa para a `main`.
+> CI do GitHub suspenso por custo (OPS-CI-02). A suíte local é rodada no último commit, e o SHA e o resumo ficam no PR nº 154.
 
 ## 1. Resultado
 
@@ -141,6 +141,6 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 - **PEND-016-01:** liquidação e recuperação de Silver e Gold. Até lá, a insolvência fora da Bronze só mostra o estágio.
 - **PEND-016-02:** parcelas e folha das temporadas seguintes, na virada (Q02).
 - **PEND-016-03 (decisão do criador):** limitar ou não os empréstimos ativos, com a medição da §8.
-- **PEND-015-03:** a tela Início falhava com lançamento que não conhecia, e os empréstimos acrescentam mais um. A correção está no PR nº 153, também sobre o nº 150; os textos dos três tipos `loan_*` precisam entrar lá ou logo depois.
+- **PEND-015-03:** a tela Início falhava com lançamento que não conhecia, e os empréstimos acrescentam mais um. A correção está no PR nº 153, ainda não integrado; os textos dos três tipos `loan_*` precisam entrar lá ou logo depois.
 - **Save antigo com vencida:** o conversor não conhece a data e supõe o marco dos 90 dias; um atraso maior é recusado na abertura. Nenhum save real chega a esse caso (N3).
 - O validador da seção só conhece a data, não a hora: mesmo limite aceito na DEV-014.
