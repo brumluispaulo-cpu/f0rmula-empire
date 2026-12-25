@@ -257,7 +257,7 @@ Contratos da [DEV-011 §5](entregas/DEV-011.md). Os módulos de produção são 
 
 ### 12.1 Descritor e registro
 
-`core/contracts/module_descriptor.gd` valida e normaliza o descritor. Só `initialSection` e `allocatesIds` podem faltar (vazio e `false`). `core/application/module_registry.gd` monta o registro inteiro ou nada, e ele não muda depois.
+`core/contracts/module_descriptor.gd` valida e normaliza o descritor. Só `initialSection`, `allocatesIds` e `validateRestored` podem faltar (vazio, `false` e vazio). `core/application/module_registry.gd` monta o registro inteiro ou nada, e ele não muda depois.
 
 | Situação | Código e motivo |
 | --- | --- |
@@ -268,6 +268,8 @@ Contratos da [DEV-011 §5](entregas/DEV-011.md). Os módulos de produção são 
 | Ciclo; lista fora da ordem topológica | INVALID_ARGUMENT `dependency_cycle`; `order_not_topological` |
 
 A ordem canônica é a da lista. É ela que decide a entrega dos eventos.
+
+`validateRestored(view)` (SEC-020-A) confere, só ao abrir um save, o que uma seção não consegue provar sozinha. Recebe a mesma visão de uma consulta (`career`, `section`, `ask`), depois que todas as seções passaram em `validateSection`, e não roda a cada comando. Recusa por INVALID_STATE deixa a cópia corrompida; se alguma seção foi gerada ou convertida por este build, sai INTERNAL_ERROR `section_conversion_invalid` e a cópia é preservada.
 
 `ModuleRegistry.build(descriptors, base_owners)`: o segundo argumento diz qual módulo responde por cada grupo de campos do estado-base. O padrão é `CareerState.BASE_OWNERS`: `date` → `calendar`, `reputation` → `commercial`, `finance` → `economy`, `facilities` → `facilities` e `categoryId` → ninguém. Só testes informam outro valor.
 

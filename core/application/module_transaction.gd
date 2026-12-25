@@ -255,6 +255,21 @@ func run_query(handler: Callable, composite: Dictionary, query: Query) -> Varian
 	return r
 
 
+## Conferência entre seções de um save aberto, na ordem canônica (SEC-020-A).
+## {descriptor, result} da primeira recusa, ou {}.
+func first_restore_problem(composite: Dictionary) -> Dictionary:
+	var tx := {"open": true, "work": composite}
+	for d: Dictionary in _modules["descriptors"]:
+		if (d["validateRestored"] as Callable).is_null():
+			continue
+		var r: Variant = (d["validateRestored"] as Callable).call(_view(d["moduleId"], tx))
+		if not Result.is_wellformed(r) or not r.is_ok:
+			tx["open"] = false
+			return {"descriptor": d, "result": r}
+	tx["open"] = false
+	return {}
+
+
 ## Visão de uma consulta: cópia do estado-base, o `ask` restrito a `dependsOn` e a
 ## própria seção, sem cópia e travada (PERF-019): escrever nela é erro do motor e
 ## não altera nada. Quem recebe a resposta da consulta recebe uma cópia livre.

@@ -35,6 +35,7 @@ const PlainData := preload("res://core/domain/values/plain_data.gd")
 const CareerState := preload("res://core/domain/career/career_state.gd")
 const CatalogRebind := preload("res://core/domain/catalogs/catalog_rebind.gd")
 const SnapshotMigrations := preload("res://core/domain/career/snapshot_migrations.gd")
+const SnapshotLimits := preload("res://core/domain/career/snapshot_limits.gd")
 
 const SCHEMA_VERSION := SnapshotMigrations.CURRENT_VERSION
 const SUPPORTED_SCHEMA_VERSIONS: Array[int] = [1, 2, 3, 4, 5]
@@ -113,6 +114,10 @@ static func validate(snapshot: Variant, index: Dictionary, modules: Dictionary =
 	var missing := _check_section_headers(payload["modules"], modules["descriptors"])
 	if not missing.is_ok:
 		return missing
+	# Depois do que é futuro ou desconhecido, antes de percorrer o conteúdo (SEC-020-A).
+	var limits := SnapshotLimits.check(payload)
+	if not limits.is_ok:
+		return limits
 	# Passo 7 (R1): reassociação de catálogo, também para um save que já é v3.
 	var catalog := CatalogRebind.resolve(payload["state"], payload["creation"], index["catalogVersion"])
 	if not catalog.is_ok:
@@ -332,13 +337,28 @@ static func _run_section_validator(d: Dictionary, data: Dictionary, career: Dict
 	if not data.is_read_only():
 		data = data.duplicate(true)
 		PlainData.seal(data)
+	return section_answer(d, (d["validateSection"] as Callable).call(data, {"career": career_view(career), "approved": approved}))
+
+
+## Resposta de um validador de módulo, no código que os slots entendem.
+static func section_answer(d: Dictionary, r: Variant) -> Result:
 	var path := "%s.%s.data" % [MODULES_PATH, d["moduleId"]]
-	var r: Variant = (d["validateSection"] as Callable).call(data, {"career": career_view(career), "approved": approved})
 	if Result.is_wellformed(r) and r.is_ok:
 		return Result.success(null)
 	if Result.is_wellformed(r) and r.code in [Result.INVALID_ARGUMENT, Result.INVALID_STATE, Result.NOT_FOUND]:
 		return _state(str(r.context.get("reason", "section_invalid")), path)
 	return _module_fault("section_validator_failed", d, r)
+
+
+## Recusa da conferência entre seções (`validateRestored`). `original` é o save
+## como veio: se alguma seção foi gerada ou convertida por este build, não há
+## prova de que o save esteja errado, como em `_load_sections`.
+static func restored_answer(d: Dictionary, r: Variant, original: Dictionary, descriptors: Array) -> Result:
+	var answer := section_answer(d, r)
+	var saved: Dictionary = original["payload"].get("modules", {})
+	var converted := descriptors.any(func(other: Dictionary) -> bool:
+		return not saved.has(other["moduleId"]) or saved[other["moduleId"]]["sectionVersion"] < other["sectionVersion"])
+	return _module_fault("section_conversion_invalid", d, answer) if converted and answer.code == Result.INVALID_STATE else answer
 
 
 ## O que o PlainCodec sabe gravar: dados simples, só chaves e textos String.
