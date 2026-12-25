@@ -1,5 +1,7 @@
 # CONT-002 — Bibliotecas de nomes por nacionalidade
 
+**Revisão 1.1 · 25/12/2026 · Claude Chat (FEM-CCH) — corrige a conta de combinações (144 por país, não ≈ 4.600) e registra a PEND-CONT002-01.**
+
 **Revisão 1.0 · 25/12/2026 · Claude Chat (FEM-CCH) · Motorsport Empire · Fórmula Empire (en: Formula Empire)**
 
 **Conteúdo proposto, para aprovação do criador.** Entrega própria pela decisão H8 da DEV-019+020 (criador, 25/12/2026 00:03). Incorporação ao catálogo pelo FEM-CCD na implementação da DEV-019+020.
@@ -63,8 +65,12 @@ Invariantes: 32 registros, um por país do catálogo; 12 prenomes e 12 sobrenome
 | ID | Ponto | Recomendação |
 | --- | --- | --- |
 | N1 | Aprovar as 32 bibliotecas | Aprovar |
-| N2 | 12 + 12 por país na 0.2.0 (≈ 4.600 combinações por país, suficiente para o mercado de 105 e as 41 equipes); ampliar na 0.4.0 se o mundo crescer | Aprovar |
+| N2 | 12 + 12 por país na 0.2.0: **144 combinações por país** (≈ 4.600 no total dos 32; a rev. 1.0 dizia por engano ≈ 4.600 por país, apontado pelo FEM-CCD no #158). Suficiente para o mercado de 105; **insuficiente para as 41 equipes rivais** (DEV-025), que exigem ampliar antes (PEND-CONT002-01) | Aprovada em 25/12/2026 00:12 para a 0.2.0 |
 
-## 4. Revisão
+## 4. Pendências
+
+- **PEND-CONT002-01:** ampliar as bibliotecas (por exemplo, 30 prenomes e 30 sobrenomes por país, 900 combinações) antes da DEV-025, que gera os funcionários e pilotos das 41 equipes. Decisão do criador.
+
+## 5. Revisão
 
 Revisão documental por FEM-CCH. Sem alteração de código. Pacote CCGS 1.3.0 não lido (documental, indisponível nesta sessão).
