@@ -1,7 +1,7 @@
 # DEV-016 + DEV-017 — Relatório de entrega: fluxo de caixa, empréstimos e insolvência
 
 Status: **parecer favorável em `7a102ce` (FEM-CCH, 25/12/2026); aguarda conferência do que mudou depois (PEND-016-03 e textos) e autorização do criador** | Alvo: v0.2.0 | Data: 25/12/2026
-Branch: `dev/016-017-fluxo-emprestimos-insolvencia` | Base: `main` @ `a5d452f` | Executor: FEM-CCD (Claude Code)
+Branch: `dev/016-017-fluxo-emprestimos-insolvencia` | Base: `main` @ `33f2f08` | Executor: FEM-CCD (Claude Code)
 Especificação: [DEV-016-017](DEV-016-017.md) rev. 1.4
 
 > CI do GitHub suspenso por custo (OPS-CI-02). A suíte local é rodada no último commit, e o SHA e o resumo ficam no PR nº 154. A tabela da §1 é a de `7a102ce`, o SHA auditado.
