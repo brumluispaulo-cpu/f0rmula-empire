@@ -125,7 +125,7 @@ func test_queries(t) -> void:
 			[false, C.SLOTS.map(func(id: String) -> Array: return [id, 0 if id == C.SLOTS[0] else 2])], "ofertas por espaço")
 	t.eq(C.ask(s, "contracts").value, [contract], "contratos")
 	t.eq(C.ask(s, "reputation").value, {"tenths": 100, "points": 10.0, "multiplierBp": 8000, "activeEventIds": [C.INSOLVENCY],
-			"band": {"id": "reputation_band:unknown", "namePtBr": "Desconhecida", "nameEn": "Unknown"}}, "reputação")
+			"band": {"id": "reputation_band:unknown", "namePtBr": "Desconhecida", "nameEn": "Little-known"}}, "reputação")
 	var investor: Dictionary = F.state(s)["team"]["initialInvestor"]
 	t.eq(C.ask(s, "investor").value, investor.merged({"settlement": "dormant"}), "investidor da criação, sem acerto (GP-06)")
 	var scheduled: Array = C.ask(s, "scheduled_income", {"until": {"season": 1, "month": 3, "day": 1}}).value

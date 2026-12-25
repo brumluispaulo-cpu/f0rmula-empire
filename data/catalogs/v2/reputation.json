@@ -20,7 +20,7 @@
         "id": "reputation_band:unknown",
         "order": 1,
         "namePtBr": "Desconhecida",
-        "nameEn": "Unknown",
+        "nameEn": "Little-known",
         "minimum": 0,
         "maximum": 19,
         "sources": [
@@ -64,7 +64,7 @@
         "id": "reputation_band:world_reference",
         "order": 5,
         "namePtBr": "Referência mundial",
-        "nameEn": "World reference",
+        "nameEn": "World-renowned",
         "minimum": 80,
         "maximum": 100,
         "sources": [
