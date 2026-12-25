@@ -33,7 +33,8 @@ func _month(s: RefCounted, month: int) -> Dictionary:
 
 func _until(s: RefCounted, month: int, day: int) -> void:
 	while SimDate.is_before(D.now(s), {"season": 1, "month": month, "day": day}):
-		D.turn(s, 24)
+		if not D.turn(s, 24).is_ok:
+			return
 
 
 ## Refaz o mês direto do razão, por outra conta.

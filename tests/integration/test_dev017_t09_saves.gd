@@ -75,12 +75,18 @@ func test_real_saves_open_converted(t) -> void:
 		lab.close()
 
 
+## Turnos até o fim da carreira; para também se um for recusado ou em 31/12.
+func _to_the_end(s: RefCounted) -> void:
+	var turn := D.turn(s)
+	while turn.is_ok and not turn.value["stoppedBy"] in ["career_ended", "season_end"]:
+		turn = D.turn(s)
+
+
 ## Vencida na versão 1: o marco da crise é refeito pelo vencimento dela.
 func test_real_save_with_overdue(t) -> void:
 	var s: RefCounted = M.restore(Legacy.envelope("V4_OVERDUE"), K.registry()).value
 	t.eq([E.open(s, "overdue"), E.section(s)["nextMilestoneAt"], E.section(s)["loans"]], [["folha#0"], D.at(4, 3), []], "3/1 + 90 dias")
-	while D.turn(s).value["stoppedBy"] != "career_ended":
-		pass
+	_to_the_end(s)
 	t.eq(F.state(s)["endedAt"], D.at(5, 3), "e segue até a insolvência")
 
 
@@ -187,8 +193,7 @@ func test_tampered_after_the_end(t) -> void:
 	var reg := K.registry()
 	var s := K.opened(100)
 	K.owe(s, "folha", 500, D.at(1, 5))
-	while D.turn(s).value["stoppedBy"] != "career_ended":
-		pass
+	_to_the_end(s)
 	var good: Dictionary = s.capture_snapshot().value
 	t.ok(M.restore(good, reg), "encerrada")
 	var erased: Dictionary = good.duplicate(true)

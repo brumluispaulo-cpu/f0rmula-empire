@@ -130,7 +130,7 @@ func _at(action: Array, now: Dictionary) -> Array:
 
 ## [equipe, a carreira terminou].
 func _run_until(team: Dictionary, limit: Dictionary) -> Array:
-	while true:
+	for _step in 1000:  # muito além de uma temporada: um marco repetido não trava o teste
 		var due: Variant = Obligations.next_due(team["section"])
 		if due == null or SimInstant.is_before(limit, due["at"]):
 			break
