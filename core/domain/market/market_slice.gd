@@ -8,6 +8,7 @@ extends RefCounted
 
 const Result := preload("res://core/contracts/result.gd")
 const PlainData := preload("res://core/domain/values/plain_data.gd")
+const PersonNames := preload("res://core/domain/people/person_names.gd")
 const CostCap := preload("res://core/domain/economy/cost_cap.gd")
 
 const ACTIVE := "active"
@@ -29,14 +30,10 @@ static func build(rules: Dictionary, names: Dictionary, reputation: Dictionary, 
 		if r[part[1]] * SCALE % int(part[2]) != 0:
 			return Result.failure(Result.INVALID_STATE, {"reason": "score_not_exact", "field": part[1]})
 		scoring[part[0]] = r[part[1]] * SCALE / int(part[2])
-	var countries := (names["items"] as Array).filter(func(n: Dictionary) -> bool: return n["status"] == ACTIVE).map(
-			func(n: Dictionary) -> Dictionary:
-				return {"countryId": n["countryId"], "given": n["givenNames"].duplicate(), "family": n["familyNames"].duplicate()})
-	countries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["countryId"] < b["countryId"])
 	var inside := {}
 	for row: Dictionary in people["functions"].values():
 		inside[row["kind"]] = CostCap.is_inside(cost_cap, row["kind"])
-	var slice := {"functionIds": people["functionIds"].duplicate(), "countries": countries, "freePerBand": r["freePerBand"],
+	var slice := {"functionIds": people["functionIds"].duplicate(), "countries": PersonNames.libraries(names), "freePerBand": r["freePerBand"],
 			"minAge": r["minAge"], "maxAge": r["maxAge"], "minSeasons": people["minSeasons"], "maxSeasons": people["maxSeasons"],
 			"insideCap": inside, "scoring": scoring}
 	PlainData.seal(slice)

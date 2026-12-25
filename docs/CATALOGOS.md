@@ -268,7 +268,7 @@ Os valores de capital e meta são referências do perfil, não ofertas automáti
 | Catálogo | Registros | Conteúdo |
 | --- | ---: | --- |
 | `market_rules` | 1 | Pesos do escore 60/25/15 (029F.24), limite de 1,5 vez o pedido, fator de 0,9 a 1,1 (031B.17), 15 livres por função (3 por faixa) e idade de 22 a 60 anos. Os pesos têm de somar 100%, e as três divisões do escore, dar exatas: um valor que deixe resto é recusado com `score_not_exact` |
-| `person_names` | 32 | Um por país (`person_names:<país>`): 12 prenomes e 12 sobrenomes, sem repetição na lista. Conteúdo autoral do FEM-CCH ([CONT-002](entregas/CONT-002.md)) |
+| `person_names` | 32 | Um por país (`person_names:<país>`): 30 prenomes e 30 sobrenomes, sem repetição na lista, e as combinações proibidas em `forbiddenCombinations`, como pares `{given, family}` (1.494 ao todo). São recusados: lista vazia (`wrong_item_count`), par com nome fora das listas (`name_not_in_library`), par repetido (`duplicate_value`) e prenome sem nenhum sobrenome permitido (`given_name_without_family`). Conteúdo da [CONT-002](entregas/CONT-002.md) rev. 2.0 |
 
 **Total: 302 registros.**
 

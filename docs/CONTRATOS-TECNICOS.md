@@ -660,3 +660,5 @@ A recusa não tem evento: fica em `market:offers`. O `people` assina `facilities
 ### 18.5 Sorteio próprio
 
 O `market` não usa `ctx.random`. O estado inicial é uma conta inteira sobre os bytes de `<careerId>|market` (`market_stream.gd`), e o gerador vem de uma fábrica injetada na composição. Consequências: o mercado depende da carreira, não da semente comum, e usá-lo não muda nenhum outro sorteio. Separa o consumo, sem prometer independência estatística entre os fluxos.
+
+**Nome de pessoa gerada.** Toda pessoa gerada usa `core/domain/people/person_names.gd`: `libraries` monta as bibliotecas a partir do catálogo e `draw` devolve país e nome com exatamente três sorteios, nesta ordem: país, prenome e sobrenome. O sobrenome é sorteado só entre os permitidos para aquele prenome (CONT-002 rev. 2.0; DEV-021+022 §4.2), então não há repetição de sorteio. A idade é o quarto sorteio, de quem chama.

@@ -1,8 +1,8 @@
 # DEV-019+020 — Relatório de entrega: pessoas e mercado de profissionais
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 25/12/2026
-Branch: `dev/019-020-pessoas-mercado` | Base: `main` @ `62e759f`, com a `4b5cc10` (PRs nº 162 e 163) mesclada | Executor: FEM-CCD (Claude Code)
-Especificação: [DEV-019+020](DEV-019-020.md) rev. 1.2, com os nomes da [CONT-002](CONT-002.md)
+Branch: `dev/019-020-pessoas-mercado` | Base: `main` @ `62e759f`, com a `553af24` (PRs nº 162, 163, 164 e 166) mesclada | Executor: FEM-CCD (Claude Code)
+Especificação: [DEV-019+020](DEV-019-020.md) rev. 1.2, com os nomes da [CONT-002](CONT-002.md) rev. 2.0
 
 > CI do GitHub suspenso por custo (OPS-CI-02). A suíte completa local é rodada no último commit; o SHA e a linha RESUMO ficam em comentário no PR.
 
@@ -10,10 +10,10 @@ Especificação: [DEV-019+020](DEV-019-020.md) rev. 1.2, com os nomes da [CONT-0
 
 A carreira passa a ter pessoas. Toda carreira nova começa com 105 profissionais livres (15 por função, 3 por faixa) e nenhum funcionário. O jogador envia proposta, recebe a resposta às 0h do dia seguinte e, se aceita, paga os dias que restam do mês e a folha até dezembro. Um save anterior ganha o mercado no dia seguinte ao da abertura. O catálogo sobe para a 2.4.0. O snapshot continua na v5, com duas seções novas, `people` e `market`. Não há tela nova.
 
-| Verificação | `main` @ `4b5cc10` | Com a entrega |
+| Verificação | `main` @ `553af24` | Com a entrega |
 | --- | --- | --- |
 | Arquivos de teste | 156 | 165 |
-| Testes | 900 | 953 |
+| Testes | 900 | 955 |
 | Catálogos | 30, com 269 registros | 32, com 302 registros |
 
 Partiu da `62e759f`, com 894 testes. O resultado da suíte no último commit fica no PR. As ferramentas Android, na parte simulada, passam nas 357 verificações; o `shellcheck` não está instalado nesta sessão.
@@ -25,6 +25,7 @@ Partiu da `62e759f`, com 894 testes. O resultado da suíte no último commit fic
 | `core/domain/people/people_slice.gd` | Recorte do catálogo: funções, faixas, tipo do salário e grupo de vagas |
 | `core/domain/people/staff_vacancies.gd` | Vagas por grupo, pela função de capacidade da DEV-018 (R3) |
 | `core/domain/people/payroll_schedule.gd` | Parte imediata e folhas até 31/12 |
+| `core/domain/people/person_names.gd` | País e nome de toda pessoa gerada, com as combinações proibidas; a DEV-021+022 usa a mesma |
 | `core/domain/people/people_section.gd`, `team_people.gd` | Seção do save; receber pessoas, contratar, conferir vagas |
 | `core/domain/market/market_slice.gd`, `market_stream.gd`, `market_generation.gd` | Recorte, fluxo de sorteio próprio e geração dos 105 |
 | `core/domain/market/offer_scoring.gd`, `offer_resolution.gd` | Razão, escore, fator, desempate e conferência acumulada |
@@ -43,6 +44,7 @@ Contratos: [CONTRATOS-TECNICOS §18](../CONTRATOS-TECNICOS.md), [ESTADO-DA-CARRE
 | Ponto | O que foi feito | Motivo |
 | --- | --- | --- |
 | `catalog_set_validator.gd` fora da §3 | Confere ponto médio, soma dos pesos, divisões exatas e um conjunto de nomes por país | R5 e H2 pedem a recusa, e as regras entre registros ficam nesse arquivo desde a DEV-012 |
+| `person_names.gd`, arquivo novo fora da §3 | Sorteio de país e nome numa função só | A CONT-002 rev. 2.0 vale para toda pessoa gerada |
 | `README.md`, `data/README.md`, `tools/android/` fora da §3 | Versão e contagens do catálogo | Citavam a 2.3.0 |
 | `market` também com `allocatesIds: true` | A §4.8 só o declara para o `people` | As propostas têm ID próprio, `market_offer` (§4.5) |
 | `entity_number`, em arquivo autorizado | Leitura mais curta do número, com o mesmo resultado | A conferência das pessoas lê centenas de IDs por passo (§8) |
@@ -64,6 +66,10 @@ A especificação não fixava estes pontos. Peço conferência:
 | Recusa sem evento | Fica em `market:offers` | A §4.5 só lista `offer_sent`, `person_hired` e `people_generated` |
 | `market:quote` | Devolve também `blockedBy`, o motivo que recusaria hoje | A tela evita uma proposta sem chance |
 | Coerência entre `people` e `market` no save | Cada seção é conferida só com o estado-base | É o que o núcleo entrega a `validateSection`. Proposta a pessoa que não existe é recusada na resposta |
+
+**Combinações proibidas (CONT-002 rev. 2.0).** O sobrenome é sorteado só entre os permitidos para o prenome, por decisão do criador e pela DEV-021+022 §4.2. São sempre quatro sorteios por pessoa. O validador também recusa um prenome sem nenhum sobrenome permitido, que não teria o que sortear; hoje nenhum está nesse caso.
+
+**Divergência a registrar:** a CONT-002 §2 ainda descreve outra regra (novo sorteio de prenome e sobrenome, até 20 tentativas) e a atribui à DEV-021+022 §4.2, que mudou depois. Vale a §4.2 (PEND-019-04).
 
 **Ordem dos recursos:** `insufficient_free_cash`, `cap_margin_exceeded`, `capacity_exceeded`, nesta ordem, quando mais de um falta.
 
@@ -94,7 +100,7 @@ Mudanças que vão além de trocar um valor:
 | A04 | T01: as sete funções contra a tabela do GDD; T05 |
 | A05 | T05: um centavo abaixo é recusado; T03 |
 | A06 | T05: seis datas, com o total do ano; crise |
-| A07 | T04. Os primeiros nomes, idades e estados do sorteio foram conferidos por uma conta separada, em Python |
+| A07 | T04. Os três primeiros nomes, as idades e o estado do sorteio foram conferidos por uma conta separada, em Python, com a CONT-002 rev. 2.0. T01: as 27.306 combinações permitidas saem e as 1.494 proibidas não; T04: 2.100 pessoas de 20 carreiras, nenhuma proibida |
 | A08 | T03, T07 |
 | A09 | T04, T05, T08 |
 | A10 | T08: sete datas, inclusive 30/12 e 31/12, e saves reais |
@@ -113,6 +119,8 @@ Mais 26, também detectadas:
 - **Dinheiro:** tipo do salário; folha marcada como voluntária; parte imediata não cobrada; folha não registrada; margem do teto cobrada de quem fica fora dele.
 - **Propostas:** segunda colocada que não assume; resposta que para o turno; falha que para o turno; respostas que se acumulam; envio repetido; vaga sem conferir no envio; contratados na lista de livres; fim do contrato uma temporada depois; `market:quote` sem o motivo.
 - **Save:** funcionários acima das vagas; histórico, data da proposta e atributo sem conferir; ID não canônico.
+
+Mais 7 da CONT-002 rev. 2.0, detectadas: combinação proibida aceita; só a última proibida de cada prenome; um sorteio a mais; e, no validador, par fora das listas, par repetido, prenome sem sobrenome e proibidas não conferidas. As que tocam o sorteio foram repetidas depois da mudança.
 
 Nenhuma escapou.
 
@@ -149,6 +157,8 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 
 - **PEND-019-01:** mecânicos do pit como grupo próprio, na 0.4.0.
 - **PEND-019-02:** geração anual e reposição do mercado, na virada (Q02). Até lá, um save anterior aberto em 31/12 fica com o mercado vazio, e proposta enviada em 31/12 fica pendente.
-- **PEND-CONT002-01:** ampliar as bibliotecas de nomes antes das 41 equipes (DEV-025).
+- **PEND-019-03:** a suíte completa passou do limite padrão de 1.200 s da etapa de testes nesta sessão. Os testes que montam a carreira relendo o catálogo custam cerca de 0,4 s cada vez. Aumentar o padrão de `RUN_TIMEOUT_TESTS` ou guardar os recortes também nos testes antigos: decisão do criador.
+- **PEND-019-04:** alinhar o texto da CONT-002 §2 à regra adotada, e o estado das decisões N3 a N5, que o documento ainda mostra como "a decidir".
+- **PEND-CONT002-01:** atendida pela rev. 2.0. A PEND-CONT002-02 (sobrenomes femininos em polonês e tcheco) continua: aparece nos nomes gerados.
 - **Sem rescisão, demissão ou renovação:** ficam para a entrega que as especificar. Quem vende uma instalação com gente demais só pode manter a instalação.
 - **Limites do validador:** só conhece a data, não a hora. Não confere se cada contrato tem a folha registrada no `economy`: apagar as parcelas do arquivo deixaria o funcionário sem folha. O caso exige editar o arquivo.

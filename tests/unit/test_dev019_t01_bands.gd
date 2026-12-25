@@ -7,6 +7,8 @@ const S := preload("res://core/domain/catalogs/catalog_schema.gd")
 const SetValidator := preload("res://core/domain/catalogs/catalog_set_validator.gd")
 const PeopleSlice := preload("res://core/domain/people/people_slice.gd")
 const MarketSlice := preload("res://core/domain/market/market_slice.gd")
+const PersonNames := preload("res://core/domain/people/person_names.gd")
+const C := preload("res://tests/fixtures/modules/commercial_lab.gd")
 const P := preload("res://tests/fixtures/modules/people_lab.gd")
 
 ## Em unidades monetárias por mês: 029B.18 e o ponto médio (alvo da M1).
@@ -59,7 +61,7 @@ func test_market_rules_are_checked(t) -> void:
 			"perSeason": 3000}, "coeficientes calculados do catálogo (O-02)")
 
 
-## CONT-002: uma biblioteca por país, 12 e 12 nomes sem repetição, com acentos.
+## CONT-002: uma biblioteca por país, 30 e 30 nomes sem repetição, com acentos.
 func test_person_names(t) -> void:
 	var items: Array = P.payload(S.PERSON_NAMES)["items"]
 	t.eq(items.size(), 32, "32 países")
@@ -68,7 +70,7 @@ func test_person_names(t) -> void:
 			var unique := {}
 			for name: String in i[field]:
 				unique[name] = true
-			t.eq(unique.size(), 12, "%s %s" % [i["id"], field])
+			t.eq(unique.size(), 30, "%s %s" % [i["id"], field])
 	t.eq(_library(items, "country:br"), ["Lucas", "Silva"], "Brasil")
 	var all: String = items.reduce(func(text: String, i: Dictionary) -> String: return text + "".join(i["givenNames"]) + "".join(i["familyNames"]), "")
 	for letter: String in ["é", "ã", "ø", "ü", "ł"]:
@@ -78,10 +80,42 @@ func test_person_names(t) -> void:
 	t.eq(SetValidator.validate(missing).context.get("reason"), "references_incomplete", "país sem biblioteca")
 	for case: Array in [["duplicate_value", func(r: Dictionary) -> void: r["givenNames"][1] = r["givenNames"][0]],
 			["wrong_item_count", func(r: Dictionary) -> void: r["familyNames"].pop_back()],
-			["id_country_mismatch", func(r: Dictionary) -> void: r["id"] = "person_names:zz"]]:
+			["id_country_mismatch", func(r: Dictionary) -> void: r["id"] = "person_names:zz"],
+			["missing_field", func(r: Dictionary) -> void: r.erase("forbiddenCombinations")],
+			["name_not_in_library", func(r: Dictionary) -> void: r["forbiddenCombinations"][0]["given"] = "Zzz"],
+			["name_not_in_library", func(r: Dictionary) -> void: r["forbiddenCombinations"][0]["family"] = "Zzz"],
+			["duplicate_value", func(r: Dictionary) -> void: r["forbiddenCombinations"].append(r["forbiddenCombinations"][0].duplicate())],
+			["given_name_without_family", func(r: Dictionary) -> void: r["forbiddenCombinations"] = r["familyNames"].map(
+					func(f: String) -> Dictionary: return {"given": r["givenNames"][3], "family": f})]]:
 		var payload := P.payload(S.PERSON_NAMES).duplicate(true)
 		case[1].call(payload["items"][0])
 		t.eq(S.decode_payload(S.PERSON_NAMES, payload).context.get("reason"), case[0], case[0])
+
+
+## CONT-002 §2 e DEV-021+022 §4.2: o sobrenome sai só entre os permitidos para o
+## prenome. Percorre as 28.800 combinações: restam todas menos as 1.494 proibidas.
+func test_forbidden_combinations(t) -> void:
+	var items: Array = P.payload(S.PERSON_NAMES)["items"]
+	var forbidden := {}
+	var by_country := {}
+	for i: Dictionary in items:
+		by_country[i["countryId"]] = i["forbiddenCombinations"].size()
+		for pair: Dictionary in i["forbiddenCombinations"]:
+			forbidden["%s|%s|%s" % [i["countryId"], pair["given"], pair["family"]]] = true
+	t.eq([forbidden.size(), by_country["country:gb"], by_country["country:br"], by_country["country:za"]], [1494, 133, 106, 4], "proibidas do anexo")
+	var libraries := PersonNames.libraries(P.payload(S.PERSON_NAMES))
+	var drawn := {}
+	var bad := 0
+	for c in libraries.size():
+		for g: int in 30:
+			var size := PersonNames.allowed_families(libraries[c], libraries[c]["given"][g]).size()
+			for f in size:
+				var draws := C.ScriptedDraws.new([c, g, f])
+				var person: Dictionary = PersonNames.draw(libraries, draws).value
+				var key := "%s|%s|%s" % [person["countryId"], person["name"]["given"], person["name"]["family"]]
+				drawn[key] = true
+				bad += 1 if forbidden.has(key) or draws.bounds != [32, 30, size] else 0
+	t.eq([drawn.size(), bad], [28800 - 1494, 0], "todas as permitidas, nenhuma proibida, três sorteios")
 
 
 func _library(items: Array, country: String) -> Array:

@@ -4,6 +4,7 @@ extends RefCounted
 const Result := preload("res://core/contracts/result.gd")
 const SimDate := preload("res://core/domain/time/sim_date.gd")
 const PeopleSlice := preload("res://core/domain/people/people_slice.gd")
+const PersonNames := preload("res://core/domain/people/person_names.gd")
 const PeopleSection := preload("res://core/domain/people/people_section.gd")
 
 
@@ -17,16 +18,12 @@ static func generate(slice: Dictionary, today: Dictionary, draws: RefCounted) ->
 	for function_id: String in slice["functionIds"]:
 		for band in range(1, PeopleSlice.BANDS + 1):
 			for i: int in slice["freePerBand"]:
-				var country: Result = draws.next_int(slice["countries"].size())
-				if not country.is_ok:
-					return country
-				var library: Dictionary = slice["countries"][country.value]
-				var drawn: Array[int] = []
-				for bound: int in [library["given"].size(), library["family"].size(), span]:
-					var draw: Result = draws.next_int(bound)
-					if not draw.is_ok:
-						return draw
-					drawn.append(draw.value)
-				out.append({"name": {"given": library["given"][drawn[0]], "family": library["family"][drawn[1]]},
-						"bornDay": now - youngest - drawn[2], "countryId": library["countryId"], "functionId": function_id, "band": band})
+				var identity := PersonNames.draw(slice["countries"], draws)
+				if not identity.is_ok:
+					return identity
+				var days: Result = draws.next_int(span)
+				if not days.is_ok:
+					return days
+				out.append({"name": identity.value["name"], "bornDay": now - youngest - int(days.value), "countryId": identity.value["countryId"],
+						"functionId": function_id, "band": band})
 	return Result.success(out)

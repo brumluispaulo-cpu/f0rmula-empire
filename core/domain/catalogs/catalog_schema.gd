@@ -111,7 +111,7 @@ const _STATUS := {"type": "enum", "values": [STATUS_ACTIVE, STATUS_DORMANT]}
 const _BLOCKED_BY := {"type": "list", "of": {"type": "blocker"}, "min_items": 0, "max_items": 8, "distinct": true}
 const _SOURCES := {"type": "list", "of": {"type": "decision"}, "min_items": 1, "max_items": 16, "distinct": true}
 ## Biblioteca de um país (CONT-002 §1).
-const _PERSON_NAMES := {"type": "list", "of": _NAME, "min_items": 12, "max_items": 12, "distinct": true}
+const _PERSON_NAMES := {"type": "list", "of": _NAME, "min_items": 30, "max_items": 30, "distinct": true}
 ## Valor com situação própria dentro de um registro (DEV-012 §4.8, §4.10).
 const _GATED_BP := {"type": "object", "fields": {"value": _BP, "status": _STATUS, "blockedBy": _BLOCKED_BY}}
 const _GATED_AGE := {"type": "object", "fields": {"value": _AGE, "status": _STATUS, "blockedBy": _BLOCKED_BY}}
@@ -719,6 +719,8 @@ const SCHEMAS: Dictionary = {
 			"countryId": {"type": "ref", "prefix": "country", "nullable": false},
 			"givenNames": _PERSON_NAMES,
 			"familyNames": _PERSON_NAMES,
+			"forbiddenCombinations": {"type": "list", "of": {"type": "object", "fields": {"given": _NAME, "family": _NAME}},
+					"min_items": 1, "max_items": 900},
 			"status": _STATUS,
 		},
 	},
@@ -868,6 +870,7 @@ static func _check_item(catalog_id: String, item: Dictionary, path: String) -> R
 		PERSON_NAMES:
 			if record_id != "person_names:" + (item["countryId"] as String).get_slice(":", 1):
 				return _err("id_country_mismatch", catalog_id, record_id, path + ".id")
+			return _check_forbidden_names(catalog_id, record_id, item, path + ".forbiddenCombinations")
 		FACILITY_LEVELS, FACILITY_CAPACITIES:
 			if item.has("level") and record_id != "%s:%d" % [prefix_of(record_id), item["level"]]:
 				return _err("id_level_mismatch", catalog_id, record_id, path + ".id")
@@ -1024,6 +1027,27 @@ static func _decode_list(catalog_id: String, record_id: String, v: Variant, spec
 			return _err("duplicate_value", catalog_id, record_id, "%s[%d]" % [path, i])
 		out.append(decoded.value)
 	return Result.success(out)
+
+
+## Combinações proibidas de um país (CONT-002 §1): cada par usa nomes das listas
+## e aparece uma vez, e todo prenome mantém algum sobrenome para o sorteio.
+static func _check_forbidden_names(catalog_id: String, record_id: String, item: Dictionary, path: String) -> Result:
+	var forbidden := {}
+	for given: String in item["givenNames"]:
+		forbidden[given] = {}
+	var families: Array = item["familyNames"]
+	var pairs: Array = item["forbiddenCombinations"]
+	for i in pairs.size():
+		var given: String = pairs[i]["given"]
+		var family: String = pairs[i]["family"]
+		if not forbidden.has(given) or not families.has(family):
+			return _err("name_not_in_library", catalog_id, record_id, "%s[%d]" % [path, i])
+		if forbidden[given].has(family):
+			return _err("duplicate_value", catalog_id, record_id, "%s[%d]" % [path, i])
+		forbidden[given][family] = true
+		if forbidden[given].size() == families.size():
+			return _err("given_name_without_family", catalog_id, record_id, "%s[%d]" % [path, i])
+	return Result.success(null)
 
 
 ## Dinheiro físico: string decimal canônica de int64 em centavos (DEV-004 §3).

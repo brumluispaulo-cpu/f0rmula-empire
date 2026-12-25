@@ -2,6 +2,8 @@ extends RefCounted
 ## DEV-020 T04 — mercado inicial (H6 a H8, B1 a B3, O-01). Alvos das M10 e M13.
 
 const Result := preload("res://core/contracts/result.gd")
+const Schema := preload("res://core/domain/catalogs/catalog_schema.gd")
+const PersonNames := preload("res://core/domain/people/person_names.gd")
 const Generation := preload("res://core/domain/market/market_generation.gd")
 const Stream := preload("res://core/domain/market/market_stream.gd")
 const PeopleSection := preload("res://core/domain/people/people_section.gd")
@@ -43,7 +45,7 @@ func test_golden(t) -> void:
 			[{"schemaVersion": 1, "algorithm": "pm48271-v1", "state": 785254918}, 1505858895, 636580422], "estado inicial")
 	var s := P.career()
 	t.eq(P.people(s)["persons"].slice(0, 3).map(func(p: Dictionary) -> Array: return [p["name"]["given"], p["name"]["family"], p["countryId"], p["bornDay"]]),
-			[["Matěj", "Procházka", "country:cz", -13855], ["Julia", "Becker", "country:de", -14721], ["Anouk", "Vos", "country:nl", -8591]], "três primeiros")
+			[["Tereza", "Beneš", "country:cz", -13855], ["Florian", "Hofmann", "country:de", -14721], ["Thijs", "Bakker", "country:nl", -8591]], "três primeiros")
 	t.eq(P.market(s)["rng"]["state"], 220159663, "estado depois da geração")
 
 
@@ -74,20 +76,43 @@ func test_common_stream_untouched(t) -> void:
 	t.eq(P.staff_count(after), 1, "com o mercado em uso")
 
 
+## CONT-002 §2: nenhuma combinação proibida, em 20 carreiras (2.100 pessoas).
+func test_no_forbidden_name(t) -> void:
+	var forbidden := {}
+	var restricted := {}
+	for i: Dictionary in P.payload(Schema.PERSON_NAMES)["items"]:
+		for pair: Dictionary in i["forbiddenCombinations"]:
+			forbidden["%s|%s|%s" % [i["countryId"], pair["given"], pair["family"]]] = true
+			restricted["%s|%s" % [i["countryId"], pair["given"]]] = true
+	var bad: Array = []
+	var exposed := 0
+	for n in 20:
+		var draws: RefCounted = P.stream("career:%d" % n)
+		for p: Dictionary in Generation.generate(P.market_slice(), D.at(1, 1), draws).value:
+			var given := "%s|%s" % [p["countryId"], p["name"]["given"]]
+			exposed += 1 if restricted.has(given) else 0
+			if forbidden.has("%s|%s" % [given, p["name"]["family"]]):
+				bad.append(p["name"])
+	t.eq(bad, [], "nenhuma proibida")
+	t.is_true(exposed > 1000, "controle: %d pessoas com prenome que tem proibição" % exposed)
+
+
 ## Ordem dos sorteios e extremos da idade (C-01), com valores roteirizados.
 func test_draw_order_and_age_limits(t) -> void:
 	var slice := P.market_slice()
 	var values: Array = []
 	for i in 105:
-		values.append_array([31, 11, 0, 39 * 365 - 1] if i % 2 == 0 else [0, 0, 11, 0])
+		values.append_array([31, 29, 0, 39 * 365 - 1] if i % 2 == 0 else [0, 0, 11, 0])
 	var draws := C.ScriptedDraws.new(values)
 	var people: Array = Generation.generate(slice, D.at(3, 1, 0, 2), draws).value
-	t.eq(draws.bounds.slice(0, 4), [32, 12, 12, 39 * 365], "país, prenome, sobrenome, idade")
+	var first: Array = PersonNames.allowed_families(slice["countries"][0], slice["countries"][0]["given"][0])
+	var last: Array = PersonNames.allowed_families(slice["countries"][31], slice["countries"][31]["given"][29])
+	t.eq(draws.bounds.slice(0, 8), [32, 30, last.size(), 39 * 365, 32, 30, first.size(), 39 * 365], "país, prenome, sobrenome, idade")
 	t.eq(draws.bounds.size(), 420, "quatro sorteios por pessoa")
 	var today := {"season": 2, "month": 3, "day": 1}
 	t.eq([PeopleSection.age(people[0], today), PeopleSection.age(people[1], today)], [60, 22], "os extremos")
 	t.eq([PeopleSection.age(people[0], {"season": 2, "month": 3, "day": 2}), people[0]["countryId"], people[1]["countryId"]], [61, "country:za", "country:ae"], "véspera do aniversário de 61")
-	t.eq([people[1]["bornDay"], people[1]["name"]], [365 + 59 - 22 * 365, {"given": slice["countries"][0]["given"][0], "family": slice["countries"][0]["family"][11]}], "bornDay em dias desde 1/1 da temporada 1")
+	t.eq([people[1]["bornDay"], people[1]["name"]], [365 + 59 - 22 * 365, {"given": slice["countries"][0]["given"][0], "family": first[11]}], "bornDay em dias desde 1/1 da temporada 1")
 
 
 ## M13: uma vez por carreira, nos dois lados do evento.
