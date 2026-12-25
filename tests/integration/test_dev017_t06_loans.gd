@@ -10,8 +10,11 @@ const C := preload("res://tests/fixtures/modules/commercial_lab.gd")
 const D := preload("res://tests/fixtures/modules/due_modules.gd")
 const E := preload("res://tests/fixtures/modules/economy_lab.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
+const H := preload("res://core/application/career/career_handlers.gd")
 const K := preload("res://tests/fixtures/modules/credit_lab.gd")
 const M := preload("res://tests/fixtures/modules/sample_modules.gd")
+const Locale := preload("res://ui/screens/ui_locale.gd")
+const Text := preload("res://ui/screens/app_text.gd")
 
 const P := 60000000  # 30% da transmissão da Bronze
 const FIXED := 5330927  # 12 meses
@@ -56,6 +59,28 @@ func test_installments_on_day_one(t) -> void:
 			[items[1]["balanceCents"], 2, FIXED, items[0]["interestCents"] + items[1]["interestCents"], 3971127 - items[0]["interestCents"] - items[1]["interestCents"], items.slice(2)],
 			"consulta: saldo, pagas, juros pagos e futuros")
 	t.eq(K.ask(s, "debt_limit").value["debtCents"], items[1]["balanceCents"], "dívida pelo saldo")
+
+
+## O Início lê a visão geral: os lançamentos de empréstimo não a derrubam e têm
+## texto próprio nos dois idiomas (PEND-015-03).
+func test_overview_shows_the_loan_entries(t) -> void:
+	var s := K.opened(1000)
+	K.take(s, P)
+	C.go_to(s, D.at(2, 2))
+	E.emit(s, [["income_requested", E.charge("sponsor_income", P, "cota")]])
+	t.ok(K.repay(s, K.loans(s)[0]["id"]), "quitação antecipada")
+	var r: Result = s.query(F.qry(H.QRY_GET_OVERVIEW))
+	t.ok(r, "visão geral")
+	if not r.is_ok:
+		return
+	var shown: Array = r.value["finance"]["ledger"].filter(func(e: Dictionary) -> bool: return e["kind"].begins_with("loan_"))
+	t.eq(shown.map(func(e: Dictionary) -> Array: return [e["kind"], e["referenceNamePtBr"], e["referenceNameEn"]]),
+			[["loan_disbursement", "", ""], ["loan_installment", "", ""], ["loan_prepayment", "", ""]], "sem nome de catálogo: a tela usa o tipo")
+	for language: Array in [["pt_BR", "Empréstimo recebido", "Parcela de empréstimo", "Quitação antecipada de empréstimo"],
+			["en", "Loan received", "Loan installment", "Early loan repayment"]]:
+		Locale.set_language(language[0])
+		t.eq(shown.map(func(e: Dictionary) -> String: return Text.t("home.ledger_" + e["kind"])), language.slice(1), language[0])
+	Locale.set_language("pt_BR")
 
 
 ## Sem caixa, a parcela fica vencida e a baixa vem quando a receita a quita (B5).
