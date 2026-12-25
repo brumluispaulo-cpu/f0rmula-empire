@@ -1,7 +1,7 @@
 # DEV-019+020 — Relatório de entrega: pessoas e mercado de profissionais
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 25/12/2026
-Branch: `dev/019-020-pessoas-mercado` | Base: `main` @ `62e759f`, com a `553af24` (PRs nº 162, 163, 164 e 166) mesclada | Executor: FEM-CCD (Claude Code)
+Branch: `dev/019-020-pessoas-mercado` | Base: `main` @ `62e759f`, com a `8b3b772` (PRs nº 162, 163, 164, 166 e 167) mesclada | Executor: FEM-CCD (Claude Code)
 Especificação: [DEV-019+020](DEV-019-020.md) rev. 1.2, com os nomes da [CONT-002](CONT-002.md) rev. 2.0
 
 > CI do GitHub suspenso por custo (OPS-CI-02). A suíte completa local é rodada no último commit; o SHA e a linha RESUMO ficam em comentário no PR.
@@ -10,7 +10,7 @@ Especificação: [DEV-019+020](DEV-019-020.md) rev. 1.2, com os nomes da [CONT-0
 
 A carreira passa a ter pessoas. Toda carreira nova começa com 105 profissionais livres (15 por função, 3 por faixa) e nenhum funcionário. O jogador envia proposta, recebe a resposta às 0h do dia seguinte e, se aceita, paga os dias que restam do mês e a folha até dezembro. Um save anterior ganha o mercado no dia seguinte ao da abertura. O catálogo sobe para a 2.4.0. O snapshot continua na v5, com duas seções novas, `people` e `market`. Não há tela nova.
 
-| Verificação | `main` @ `553af24` | Com a entrega |
+| Verificação | `main` @ `8b3b772` | Com a entrega |
 | --- | --- | --- |
 | Arquivos de teste | 156 | 165 |
 | Testes | 900 | 955 |
@@ -161,4 +161,5 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 - **PEND-019-04:** alinhar o texto da CONT-002 §2 à regra adotada, e o estado das decisões N3 a N5, que o documento ainda mostra como "a decidir".
 - **PEND-CONT002-01:** atendida pela rev. 2.0. A PEND-CONT002-02 (sobrenomes femininos em polonês e tcheco) continua: aparece nos nomes gerados.
 - **Sem rescisão, demissão ou renovação:** ficam para a entrega que as especificar. Quem vende uma instalação com gente demais só pode manter a instalação.
+- **SEC-020 (PR nº 167):** a análise não cobriu `people` e `market`. A hora já passada no mesmo dia (PEND-SEC020-05) vale também para as respostas do mercado. A correção proposta lá, uma conferência única ao abrir o save, atende os dois módulos; nada foi mudado aqui.
 - **Limites do validador:** só conhece a data, não a hora. Não confere se cada contrato tem a folha registrada no `economy`: apagar as parcelas do arquivo deixaria o funcionário sem folha. O caso exige editar o arquivo.
