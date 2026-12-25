@@ -41,7 +41,7 @@ static func validate(payloads: Dictionary) -> Result:
 			_check_facility_levels, _check_facilities, _check_career_defaults,
 			_check_sponsor_slots, _check_per_category, _check_race_economy, _check_reputation, _check_eligibility,
 			_check_facility_capacities, _check_staff, _check_driver_attributes, _check_salary_bands,
-			_check_driver_development, _check_ranges, _check_promotion]:
+			_check_driver_development, _check_ranges, _check_promotion, _check_sponsors]:
 		var r: Result = check.call(payloads, owner)
 		if not r.is_ok:
 			return r
@@ -308,6 +308,16 @@ static func _check_promotion(payloads: Dictionary, owner: Dictionary) -> Result:
 			return _err("duplicate_reference", S.PROMOTION_RULES, rules["id"], "reserves")
 	if not pending.is_empty():
 		return _err("references_incomplete", S.PROMOTION_RULES, rules["id"], "reserves")
+	return Result.success(null)
+
+
+## CONT-001: setor e país de cada marca existem.
+static func _check_sponsors(payloads: Dictionary, owner: Dictionary) -> Result:
+	for sponsor: Dictionary in _items(payloads, S.SPONSORS):
+		for ref: Array in [["sectorId", S.SPONSOR_SECTORS], ["countryId", S.COUNTRIES]]:
+			var r := _check_ref(owner, sponsor[ref[0]], ref[1], S.SPONSORS, sponsor["id"], ref[0])
+			if not r.is_ok:
+				return r
 	return Result.success(null)
 
 

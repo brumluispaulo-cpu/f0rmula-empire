@@ -80,3 +80,8 @@ static func currency(cents: int) -> String:
 		grouped += lookup("APP", "fmt.decimal") + "%02d" % rest
 	var text := lookup("APP", "fmt.currency") % grouped
 	return lookup("APP", "fmt.minus") + text if negative else text
+
+
+## Reputação em décimos com uma casa no idioma atual: 100 -> "10,0" ou "10.0".
+static func reputation(tenths: int) -> String:
+	return "%d%s%d" % [tenths / 10, lookup("APP", "fmt.decimal"), tenths % 10]

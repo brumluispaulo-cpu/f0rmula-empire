@@ -11,7 +11,7 @@ extends RefCounted
 ##     esquema não suportada ou porta sem implementação).
 ##
 ## catalog_version() -> String  (DEV-005 §3)
-##   - Versão de conteúdo do conjunto publicado (ex.: "2.0.0").
+##   - Versão de conteúdo do conjunto publicado (ex.: "2.1.0").
 ##   - Default explícito da base: "" — NÃO é versão válida; o consumidor
 ##     (carreira) recusa abrir com versão vazia ou não suportada.
 ## Esta classe base não acessa arquivos: responde NOT_IMPLEMENTED.

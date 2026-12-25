@@ -27,11 +27,11 @@ func test_advance_reputation_category(t) -> void:
 	t.eq(clock, [[next, next]], "porta de tempo e evento já na data nova")
 	t.eq(s.query(F.qry("calendar:today")).value, next, "consulta lê a mesma data")
 	t.ok(s.execute(F.cmd("commercial:set_reputation", {"reputation": 0})), "reputação 0")
-	t.ok(s.execute(F.cmd("commercial:set_reputation", {"reputation": 100})), "reputação 100")
+	t.ok(s.execute(F.cmd("commercial:set_reputation", {"reputation": 1000})), "reputação 100,0")
 	var category := M.other_category(opening["categoryId"])
 	t.ok(s.execute(F.cmd(M.SEASON + ":move", {"categoryId": category})), "categoria válida")
 	var now := F.state(s)
-	t.eq([now["day"], now["reputation"], now["categoryId"]], [next["day"], 100, category], "valores correntes")
+	t.eq([now["day"], now["reputation"], now["categoryId"]], [next["day"], 1000, category], "valores correntes")
 	t.eq(now["team"], opening["team"], "categoria de fundação e termos não mudam")
 	var snap: Dictionary = s.capture_snapshot().value
 	t.eq(snap["payload"]["creation"], opening, "prova continua a abertura")
@@ -61,7 +61,7 @@ func test_refusals(t) -> void:
 		["calendar:advance", {"date": {"season": 1, "month": 2, "day": 29}}, "invalid_date"],
 		["calendar:advance", {"date": {"season": 1, "month": 1}}, "invalid_date_shape"],
 		["calendar:advance", {"date": {"season": today["season"], "month": today["month"], "day": today["day"]}}, "date_regressed"],
-		["commercial:set_reputation", {"reputation": 101}, "reputation_out_of_range"],
+		["commercial:set_reputation", {"reputation": 1001}, "reputation_out_of_range"],
 		["commercial:set_reputation", {"reputation": -1}, "reputation_out_of_range"],
 		["commercial:set_reputation", {"reputation": 50.0}, "module_outcome_invalid"],
 		[M.SEASON + ":move", {"categoryId": "category:f9"}, "unknown_reference"],

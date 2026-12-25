@@ -1,6 +1,6 @@
 # Catálogos de dados
 
-Revisão 2.0 | 23/12/2026 | Origem: DEV-004 ([especificação](entregas/DEV-004.md)) e DEV-012 ([especificação](entregas/DEV-012.md)) | Conjunto `catalogVersion` 2.0.0
+Revisão 2.1 | 24/12/2026 | Origem: DEV-004 ([especificação](entregas/DEV-004.md)), DEV-012 ([especificação](entregas/DEV-012.md)), DEV-015 ([especificação](entregas/DEV-015.md)) e CONT-001 rev. 1.3 (PR #147) | Conjunto `catalogVersion` 2.1.0
 
 Este documento descreve o formato e o conteúdo dos catálogos estáticos versionados. Ele não cria regra de jogo: os valores vêm do [`GDD-CONSOLIDADO.md`](GDD-CONSOLIDADO.md) e das especificações DEV-004 e DEV-012, e os nomes de exibição inéditos são conteúdo autoral delegado ao ChatGPT.
 
@@ -8,8 +8,8 @@ Este documento descreve o formato e o conteúdo dos catálogos estáticos versio
 
 | Item | Valor |
 | --- | --- |
-| Pasta | `data/catalogs/v2/`: manifesto e 28 catálogos (allowlist verificada pelo teste DEV-002 T11). `data/catalogs/v1/` fica só como histórico no repositório: nenhum código de produção a lê e ela está fora do pacote exportado (DEV-012 D4) |
-| Manifest | `manifest.json`: versão do conjunto e as 28 entradas `{catalogId, file, schemaVersion}`. Não se registra a si mesmo |
+| Pasta | `data/catalogs/v2/`: manifesto e 30 catálogos (allowlist verificada pelo teste DEV-002 T11). `data/catalogs/v1/` fica só como histórico no repositório: nenhum código de produção a lê e ela está fora do pacote exportado (DEV-012 D4) |
+| Manifest | `manifest.json`: versão do conjunto e as 30 entradas `{catalogId, file, schemaVersion}`. Não se registra a si mesmo |
 | Leitor | `persistence/catalogs/catalog_file_reader.gd` (`open_default()`), implementa `CatalogReaderPort` |
 | Validação pura | `core/domain/catalogs/catalog_schema.gd` (esquemas e decodificação) e `catalog_set_validator.gd` (referências e regras do conjunto) |
 | Reassociação de saves | `core/domain/catalogs/catalog_rebind.gd` (§1.1) |
@@ -18,25 +18,26 @@ Este documento descreve o formato e o conteúdo dos catálogos estáticos versio
 
 ### Versões
 
-- **`catalogVersion`** (`"2.0.0"`, SemVer técnica, no manifest): versão do conteúdo do conjunto. É independente da versão do app, do GDD e do `schemaVersion`. Não substitui a identidade estável dos registros.
-- **Invariantes por versão de conteúdo** (`core/domain/catalogs/catalog_content_rules.gd`): só é publicada uma `catalogVersion` com invariantes registradas. Para a 2.0.0, elas são:
-  - contagens por catálogo da §4 (197 registros);
+- **`catalogVersion`** (`"2.1.0"`, SemVer técnica, no manifest): versão do conteúdo do conjunto. É independente da versão do app, do GDD e do `schemaVersion`. Não substitui a identidade estável dos registros.
+- **Invariantes por versão de conteúdo** (`core/domain/catalogs/catalog_content_rules.gd`): só é publicada uma `catalogVersion` com invariantes registradas. Para a 2.1.0, elas são:
+  - contagens por catálogo da §4 (269 registros);
   - exatamente as quatro instalações obrigatórias (`headquarters`, `factory`, `garage`, `warehouse`), sem extras;
   - `maxLevel` 5 no almoxarifado e 10 nas demais;
   - entrada `category:f3000`;
-  - cinco ofertas iniciais, uma por perfil.
+  - cinco ofertas iniciais, uma por perfil;
+  - cinco patrocinadores por setor, nenhum com o nome de um investidor.
 
   Uma versão sem invariantes registradas gera `NOT_IMPLEMENTED` (`unsupported_catalog_version`), então trocar o texto do manifest não contorna a validação. O esquema genérico continua separado e reutilizável. Nomes e preços não são repetidos no código: eles ficam nos testes golden.
-- **`schemaVersion`** (inteiro, em cada arquivo e em cada entrada do manifest): versão do formato **de cada catálogo** (TD-13). As duas precisam coincidir. Hoje só `catalog:facility_levels` está na 2; os demais, na 1. Versão positiva desconhecida gera `NOT_IMPLEMENTED`. Ausente, zero, negativa, fracionária ou de tipo errado gera `INVALID_STATE`. Não há migração de catálogo: o dado incompatível é preservado e o erro é devolvido.
+- **`schemaVersion`** (inteiro, em cada arquivo e em cada entrada do manifest): versão do formato **de cada catálogo** (TD-13). As duas precisam coincidir. Hoje `catalog:facility_levels` e `catalog:commercial_references` estão na 2; os demais, na 1. Versão positiva desconhecida gera `NOT_IMPLEMENTED`. Ausente, zero, negativa, fracionária ou de tipo errado gera `INVALID_STATE`. Não há migração de catálogo: o dado incompatível é preservado e o erro é devolvido.
 
 ### 1.1 Saves de outra versão de catálogo
 
 `catalog_content_rules.gd` guarda duas listas por versão, separadas porque respondem a perguntas diferentes:
 
-| Lista | 2.0.0 | Pergunta |
+| Lista | 2.1.0 | Pergunta |
 | --- | --- | --- |
-| `compatibleFrom` | `1.0.0` | De qual versão corrente do save dá para passar para esta? |
-| `recognizedOrigins` | `1.0.0`, `2.0.0` | Com qual catálogo a carreira pode ter sido criada? (prova `creation`) |
+| `compatibleFrom` | `1.0.0`, `2.0.0` | De qual versão corrente do save dá para passar para esta? |
+| `recognizedOrigins` | `1.0.0`, `2.0.0`, `2.1.0` | Com qual catálogo a carreira pode ter sido criada? (prova `creation`) |
 
 Ao carregar, depois da migração do snapshot e da conferência das seções desconhecidas (gancho R1):
 
@@ -45,11 +46,11 @@ Ao carregar, depois da migração do snapshot e da conferência das seções des
 3. numa cópia, só `state.catalogVersion` passa à vigente. A prova mantém a origem para sempre;
 4. prova, estado e seções são conferidos contra o conjunto vigente. Divergência depois da reassociação é `NOT_IMPLEMENTED` `catalog_rebind_mismatch`, com `field` e `cause`.
 
-As três recusas deixam o slot incompatível: os bytes ficam no disco e a escrita sobre eles é negada. A consequência do passo 4 é que um save 1.0.0 com valor adulterado também fica incompatível, e não corrompido, porque não dá para distinguir adulteração de catálogo mudado. Num save já 2.0.0, o mesmo defeito continua sendo corrupção.
+As três recusas deixam o slot incompatível: os bytes ficam no disco e a escrita sobre eles é negada. A consequência do passo 4 é que um save de versão anterior com valor adulterado também fica incompatível, e não corrompido, porque não dá para distinguir adulteração de catálogo mudado. Num save já na versão vigente, o mesmo defeito continua sendo corrupção.
 
 **Os valores que incidem na abertura estão congelados** entre versões compatíveis: preço do nível 1, capital e meta da oferta, padrões da carreira, IDs e a regra de criação, que fica vinculada ao `catalogVersion` da prova (DEV-012 D2). Mudar qualquer um deles exige uma versão de catálogo nova, com regra própria por origem.
 
-O aviso de "versão anterior carregada" aparece quando o envelope no disco difere do restaurado, inclusive quando só o catálogo mudou. Carregar e listar não gravam; o arquivo passa à 2.0.0 no primeiro salvamento.
+O aviso de "versão anterior carregada" aparece quando o envelope no disco difere do restaurado, inclusive quando só o catálogo mudou. Carregar e listar não gravam; o arquivo passa à versão vigente no primeiro salvamento.
 
 ## 2. Formato físico e formato lógico
 
@@ -120,7 +121,7 @@ O diagnóstico tem a forma `{"reason", "catalogId", "recordId", "field", "file"}
 
 ### Segurança de IO
 
-- Lê somente a allowlist fixa (manifest + 28 arquivos) em `res://data/catalogs/v2/`, com raiz constante.
+- Lê somente a allowlist fixa (manifest + 30 arquivos) em `res://data/catalogs/v2/`, com raiz constante.
 - O manifest precisa coincidir exatamente com a tabela. São rejeitados: caminho absoluto, `..`, barra invertida, esquema (`res://`, `user://`, URL), subpasta, extensão errada, arquivo não autorizado, duplicata, entrada faltante ou extra, e referência ao próprio manifest.
 - Nenhum `FileAccess` usa caminho derivado de ID recebido de fora. Sem escrita, sem `user://`, sem rede, sem `JSON`/`Expression`/carga dinâmica.
 
@@ -159,7 +160,7 @@ Um catálogo pode ter mais de um tipo de registro; o prefixo do ID escolhe o esq
 | Catálogo | Prefixos (registros) | Regras de conjunto |
 | --- | --- | --- |
 | `sponsor_slots` | `sponsor_slot` (7) | um principal e seis secundários |
-| `commercial_references` | `commercial_reference` (3) | uma por categoria; `paymentSplitBp` soma 10.000 |
+| `commercial_references` (schemaVersion 2) | `commercial_reference` (3) | uma por categoria; `paymentSplitBp` soma 10.000 |
 | `race_economy` | `race_economy` (3) | uma por categoria; prêmios da 1ª à 10ª estritamente decrescentes; mínimo menor que máximo |
 | `investor_settlement` | `investor_settlement` (1) | seis penalidades crescentes |
 | `reputation` | `reputation_rule` (1), `reputation_band` (5), `reputation_event` (9) | faixas contíguas cobrindo 0–100 |
@@ -178,13 +179,13 @@ Um catálogo pode ter mais de um tipo de registro; o prefixo do ID escolhe o esq
 | `academy` | `academy` (1) | idade mínima até a máxima |
 | `promotion_rules` | `promotion_rules` (1) | uma reserva por categoria acima da entrada, sem repetição |
 
-**`status` e `blockedBy`.** `active` exige `blockedBy` vazio. `dormant` exige ao menos um motivo e significa valor aprovado para consulta, **sem efeito** até a decisão ou versão indicada: nenhum código de produção pode ler um dado dormente (teste T11). Quando só um valor do registro está dormente, ele é um objeto próprio com `value`, `status` e `blockedBy` (`saleRecoveryBp`, `cancelRecoveryBp`, `retirementLikelyFromAge`) ou, no parcelamento comercial, `paymentSplitBp`.
+**`status` e `blockedBy`.** `active` exige `blockedBy` vazio. `dormant` exige ao menos um motivo e significa valor aprovado para consulta, **sem efeito** até a decisão ou versão indicada: nenhum código de produção pode ler um dado dormente (teste T11). Quando só um valor do registro está dormente, ele é um objeto próprio com `value`, `status` e `blockedBy` (`saleRecoveryBp`, `cancelRecoveryBp`, `retirementLikelyFromAge`). No parcelamento comercial, `paymentSplitBp` está ativo (assinatura e parte por GP) e só a parte final continua dormente, com `finalStatus` e `finalBlockedBy` (DEV-015 §4.5).
 
 **`sources`.** IDs do [registro de decisões](REGISTRO-DE-DECISOES.md) ou das decisões consolidadas no GDD e na DEV-012. O esquema confere só o formato; o teste golden confere a existência. O motivo de bloqueio é um ID de questão ou decisão, ou a versão que ativa (`0.4.0`).
 
 **Formato x conteúdo.** Campos `*FormulaId`, `*Base` e `terminationRounding` são identificadores: dizem qual regra vale, e a fórmula fica no código da entrega que a usa.
 
-## 4. Conteúdo (catalogVersion 2.0.0)
+## 4. Conteúdo (catalogVersion 2.1.0)
 
 Origem: [DEV-004.md](entregas/DEV-004.md) §4 e [DEV-012.md](entregas/DEV-012.md) §4 e §5.1. Os testes golden (`test_dev004_t07_golden.gd` e `test_dev012_t04_golden.gd`) conferem cada valor.
 
@@ -229,7 +230,7 @@ Os valores de capital e meta são referências do perfil, não ofertas automáti
 | Catálogo | Conteúdo | Situação |
 | --- | --- | --- |
 | `sponsor_slots` | Principal; asa dianteira, asa traseira, sidepods, cobertura do motor, uniformes e capacetes | ativo |
-| `commercial_references` | Principal, secundário e transmissão por categoria (US$ 3 mi, 600 mil e 2 mi; 9, 1,8 e 6 mi; 25, 5 e 16 mi) | ativo; divisão por GP dormente (GP-06, 0.4.0) |
+| `commercial_references` | Principal, secundário e transmissão por categoria (US$ 3 mi, 600 mil e 2 mi; 9, 1,8 e 6 mi; 25, 5 e 16 mi) | ativo; parte final de 15% dormente (GP-06). `paymentModes` retirado na 2.1.0 (DEV-015 D4) |
 | `race_economy` | Prêmio por corrida (1ª à 10ª) e extremos do prêmio de construtores | dormente (GP-06, 0.4.0) |
 | `investor_settlement` | Bônus de 5% por posição até 25%; multa de 5/10/20/30/40/50% | dormente (GP-06, Q02) |
 | `reputation` | Escala 0–100, multiplicador 0,75 + 0,005 por ponto, cinco faixas e nove eventos | só a insolvência (−10) ativa; os demais dormentes (Q02, Q03, GP-06) |
@@ -248,7 +249,18 @@ Os valores de capital e meta são referências do perfil, não ofertas automáti
 | `academy` | 16 a 23 anos, US$ 15 mil por mês por jovem, até 4, compensação de 150% | ativo |
 | `promotion_rules` | Pontos de acesso 25/15/5, corte de 50, reservas de US$ 5 e 15 mi | dormente (Q02, 0.4.0) |
 
-**Total: 197 registros.**
+### 4.3 Patrocinadores (CONT-001)
+
+72 registros, da CONT-001 rev. 1.3 (PR #147). Os dois catálogos têm um tipo de registro, sem `sources`, como `investors`.
+
+| Catálogo | Campos | Conteúdo | Situação |
+| --- | --- | --- | --- |
+| `sponsor_sectors` | `id`, `order`, `namePtBr`, `nameEn`, `status` | 12 setores; sem bebida alcoólica, aposta nem tabaco (C2) | ativo |
+| `sponsors` | `id`, `order`, `name` (igual nos dois idiomas), `sectorId`, `countryId`, `status` | 60 marcas fictícias, cinco por setor | ativo |
+
+O ID de `sponsor:zentrova` difere do nome (Varnelo Telecom) de propósito: a rev. 1.3 trocou só o nome. A DEV-015 usa apenas `id` e `status` da marca.
+
+**Total: 269 registros.**
 
 **Fora do conjunto de propósito** (nem como zero, nulo ou provisório): os itens da DEV-012 §6 e os retirados da §5.1, entre eles operação por GP, juros de mora, preço de pneu, quadro iniciante, pesos de atributos e os arredondamentos de inflação, juros e parcelas. Entram na versão de catálogo que a decisão indicar.
 

@@ -562,13 +562,14 @@ func _render_investor() -> void:
 			var req := UiBadge.new()
 			req.name = "Requirement"
 			req.status = UiBadge.Status.UNAVAILABLE if locked.has(id) else UiBadge.Status.POSITIVE
-			req.text = Text.t("team_creation.investor_requirement") % needs[id]
+			req.text = Text.t("team_creation.investor_requirement") % Text.reputation(needs[id])
 			card.content.add_child(req)
 		var b := _choice(Text.t("team_creation.chosen") if chosen == id else Text.t("team_creation.choose"),
 				chosen == id, func() -> void: _apply({"investorId": id}))
 		if locked.has(id):
 			b.disabled = true
-			b.disabled_reason = Text.t("team_creation.investor_locked") % [needs[id], int(quote.get("reputation", 0))]
+			b.disabled_reason = Text.t("team_creation.investor_locked") % [Text.reputation(needs[id]),
+					Text.reputation(quote.get("reputation", 0))]
 		card.content.add_child(b)
 		grid.add_child(card)
 	s.add_child(grid)

@@ -32,7 +32,7 @@ func test_previous_saves(t) -> void:
 		lab.close()
 
 
-## Save da DEV-013: tem `calendar` e não tem `economy`. O caminho inverso é incompatível.
+## Save da DEV-013: tem `calendar` e não tem `economy` (nem `commercial`, DEV-015). O caminho inverso é incompatível.
 func test_save_of_the_previous_version(t) -> void:
 	var previous := M.registry([CalendarModule.descriptor([] as Array[String])])
 	var before := M.created(previous)
@@ -44,6 +44,9 @@ func test_save_of_the_previous_version(t) -> void:
 	t.is_true(Coordinator.was_converted(old, converted), "com aviso de conversão")
 	var expected := old.duplicate(true)
 	expected["payload"]["modules"]["economy"] = {"sectionVersion": 1, "data": Obligations.empty_section()}
+	var tomorrow := D.at(1, 5)  # o turno de 72 h parou em 4/1
+	expected["payload"]["modules"]["commercial"] = {"sectionVersion": 1, "data": {"offers": [], "contracts": [],
+			"nextBroadcastAt": tomorrow, "nextOffersAt": tomorrow}}
 	t.eq(converted, expected, "o resto do save é idêntico")
 	var older_app := Lab.open(previous)
 	var got: Dictionary = older_app.probe(old, converted)

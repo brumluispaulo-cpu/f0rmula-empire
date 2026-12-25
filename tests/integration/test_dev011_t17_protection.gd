@@ -26,12 +26,12 @@ func _probe(good: Dictionary, bad: Dictionary, reg: RefCounted = null, validator
 
 func test_future_schema_and_rng(t) -> void:
 	var good := SF.created_snapshot(11)
-	var future := func(x: Dictionary) -> void: x["schemaVersion"] = 4
+	var future := func(x: Dictionary) -> void: x["schemaVersion"] = 5
 	var cases := {
-		"v4": [future, "unsupported_schema_version"],
-		"v4 com chave na raiz": [func(x: Dictionary) -> void: future.call(x); x["metadata"] = {}, "unsupported_schema_version"],
-		"v4 sem rng": [func(x: Dictionary) -> void: future.call(x); x["payload"].erase("rng"), "unsupported_schema_version"],
-		"v4 com payload lista": [func(x: Dictionary) -> void: future.call(x); x["payload"] = [], "unsupported_schema_version"],
+		"v5": [future, "unsupported_schema_version"],
+		"v5 com chave na raiz": [func(x: Dictionary) -> void: future.call(x); x["metadata"] = {}, "unsupported_schema_version"],
+		"v5 sem rng": [func(x: Dictionary) -> void: future.call(x); x["payload"].erase("rng"), "unsupported_schema_version"],
+		"v5 com payload lista": [func(x: Dictionary) -> void: future.call(x); x["payload"] = [], "unsupported_schema_version"],
 		"RNG v2, state lista": [func(x: Dictionary) -> void:
 			x["payload"]["rng"] = {"schemaVersion": 2, "algorithm": "novo-v2", "state": [1, 2]}, "unsupported_rng_schema_version"],
 		"RNG v2, streams": [func(x: Dictionary) -> void:
@@ -71,10 +71,10 @@ func test_malformed_controls_stay_recoverable(t) -> void:
 func test_sections_before_base(t) -> void:
 	var good := SF.created_snapshot(13)
 	var evolved := good.duplicate(true)
-	evolved["payload"]["state"]["reputation"] = 60
+	evolved["payload"]["state"]["facilities"][0]["level"] = 2  # a produção ainda não tem o módulo `facilities`
 	t.eq(_probe(good, evolved), [REPLACEABLE, "snapshot_change_without_owner"], "controle: evolução sem seção")
 	var unknown := evolved.duplicate(true)
-	unknown["payload"]["modules"] = {"commercial": {"sectionVersion": 1, "data": {}}}
+	unknown["payload"]["modules"] = {"facilities": {"sectionVersion": 1, "data": {}}}
 	t.eq(_probe(good, unknown), [PRESERVED, "snapshot_unknown_module_section"], "seção desconhecida com base evoluída")
 	var reg := M.registry([M.descriptor("commercial", {"initialSection": Callable()})])
 	var base: Dictionary = M.created(reg).capture_snapshot().value
@@ -126,5 +126,5 @@ func test_composition_checks_header_before_rng(t) -> void:
 	var good := SF.created_snapshot(15)
 	good["payload"]["rng"] = {"schemaVersion": 2, "algorithm": "novo-v2", "state": [1]}
 	t.fails(Composition.restore(good), Result.NOT_IMPLEMENTED, "RNG futuro sai como não suportado pela composição")
-	for bad: Variant in [null, [], {}, {"payload": 1}, {"schemaVersion": 3}, {"schemaVersion": 3, "payload": {}}]:
+	for bad: Variant in [null, [], {}, {"payload": 1}, {"schemaVersion": 4}, {"schemaVersion": 4, "payload": {}}]:
 		t.fails(Composition.restore(bad), Result.INVALID_ARGUMENT, "malformado: %s" % [bad])

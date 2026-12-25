@@ -13,16 +13,33 @@ const Result := preload("res://core/contracts/result.gd")
 const CatalogReaderPort := preload("res://core/contracts/ports/catalog_reader_port.gd")
 const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
 const CostCap := preload("res://core/domain/economy/cost_cap.gd")
+const CommercialSlice := preload("res://core/domain/commercial/commercial_slice.gd")
+const CommercialModule := preload("res://modules/commercial/commercial_module.gd")
 const EconomyModule := preload("res://modules/economy/economy_module.gd")
 const CalendarModule := preload("res://modules/calendar/calendar_module.gd")
 
 
 ## Sucesso: Array de descritores.
 static func descriptors(reader: CatalogReaderPort) -> Result:
-	var slice := _cost_cap_slice(reader)
-	if not slice.is_ok:
-		return slice
-	return Result.success([EconomyModule.descriptor(slice.value), CalendarModule.descriptor()])
+	var commercial := _commercial_slice(reader)
+	if not commercial.is_ok:
+		return commercial
+	var cost_cap := _cost_cap_slice(reader)
+	if not cost_cap.is_ok:
+		return cost_cap
+	return Result.success([CommercialModule.descriptor(commercial.value), EconomyModule.descriptor(cost_cap.value),
+			CalendarModule.descriptor()])
+
+
+static func _commercial_slice(reader: CatalogReaderPort) -> Result:
+	var payloads: Array = []
+	for id: String in [CatalogSchema.SPONSOR_SLOTS, CatalogSchema.COMMERCIAL_REFERENCES, CatalogSchema.REPUTATION,
+			CatalogSchema.SPONSORS]:
+		var read := reader.read_catalog(id)
+		if not read.is_ok:
+			return read
+		payloads.append(read.value["payload"])
+	return CommercialSlice.from_catalogs.callv(payloads)
 
 
 static func _cost_cap_slice(reader: CatalogReaderPort) -> Result:

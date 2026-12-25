@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:sponsor_sectors",
+    "items": [
+      {
+        "id": "sponsor_sector:technology",
+        "order": 1,
+        "namePtBr": "Tecnologia",
+        "nameEn": "Technology",
+        "status": "active"
+      },
+      {
+        "id": "sponsor_sector:energy",
+        "order": 2,
+        "namePtBr": "Energia",
+        "nameEn": "Energy",
+        "status": "active"
+      },
+      {
+        "id": "sponsor_sector:telecom",
+        "order": 3,
+        "namePtBr": "Telecomunicações",
+        "nameEn": "Telecommunications",
+        "status": "active"
+      },
+      {
+        "id": "sponsor_sector:finance",
+        "order": 4,
+        "namePtBr": "Finanças e pagamentos",
+        "nameEn": "Finance and payments",
+        "status": "active"
+      },
+      {
+        "id": "sponsor_sector:beverages",
+        "order": 5,
+        "namePtBr": "Bebidas não alcoólicas",
+        "nameEn": "Soft drinks",
+        "status": "active"
+      },
+      {
+        "id": "sponsor_sector:lubricants",
+        "order": 6,
+        "namePtBr": "Lubrificantes e combustíveis",
+        "nameEn": "Lubricants and fuels",
+        "status": "active"
+      },
+      {
+        "id": "sponsor_sector:logistics",
+        "order": 7,
+        "namePtBr": "Logística e transporte",
+        "nameEn": "Logistics and transport",
+        "status": "active"
+      },
+      {
+        "id": "sponsor_sector:watches",
+        "order": 8,
+        "namePtBr": "Relógios e acessórios",
+        "nameEn": "Watches and accessories",
+        "status": "active"
+      },
+      {
+        "id": "sponsor_sector:sportswear",
+        "order": 9,
+        "namePtBr": "Moda esportiva",
+        "nameEn": "Sportswear",
+        "status": "active"
+      },
+      {
+        "id": "sponsor_sector:aviation",
+        "order": 10,
+        "namePtBr": "Aviação e viagens",
+        "nameEn": "Aviation and travel",
+        "status": "active"
+      },
+      {
+        "id": "sponsor_sector:food",
+        "order": 11,
+        "namePtBr": "Alimentos",
+        "nameEn": "Food",
+        "status": "active"
+      },
+      {
+        "id": "sponsor_sector:insurance",
+        "order": 12,
+        "namePtBr": "Seguros",
+        "nameEn": "Insurance",
+        "status": "active"
+      }
+    ]
+  }
+}

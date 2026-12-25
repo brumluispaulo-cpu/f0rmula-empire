@@ -31,7 +31,7 @@ func test_nt_p3_tampering(t) -> void:
 	var cases := {
 		"data antes da criação": func(s, _c) -> void: s["season"] = 0,
 		"data inválida": func(s, _c) -> void: s["day"] = 31,
-		"reputação 101": func(s, _c) -> void: s["reputation"] = 101,
+		"reputação 100,1": func(s, _c) -> void: s["reputation"] = 1001,
 		"categoria inexistente": func(s, _c) -> void: s["categoryId"] = "category:f9",
 		"caixa sem lançamento": func(s, _c) -> void: s["finance"]["cashCents"] += 1,
 		"lançamento da abertura": func(s, _c) -> void: s["finance"]["ledger"][0]["amountCents"] += 1,
@@ -152,7 +152,7 @@ func test_category_change_without_responsible(t) -> void:
 func test_unknown_origin_through_slots(t) -> void:
 	var good := SF.created_snapshot(9)
 	var version: String = good["payload"]["state"]["catalogVersion"]
-	for origin in ["9.9.9", "0.9.0", "2.0.1"]:
+	for origin in ["9.9.9", "0.9.0", "2.1.1"]:
 		var bad := good.duplicate(true)
 		bad["payload"]["creation"]["catalogVersion"] = origin
 		var lab = Lab.open()

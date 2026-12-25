@@ -75,7 +75,7 @@ draft = {name, countryId, primaryColor, secondaryColor, symbolId, liveryId, inve
 
 - temporada 1, em 1º de janeiro;
 - categoria `category:f3000`;
-- reputação 10;
+- reputação 100 (10,0: décimos desde a DEV-015, §13);
 - `nextEntitySequence` 1;
 - fase `setup_pending`.
 
@@ -257,7 +257,7 @@ nextEntitySequence: 2 + quantidade de instalações
   - a soma das entradas é igual a `cashCents`.
 - **O que não existe:** transmissão, patrocínio, folha, empréstimo, juros ou manutenção cobrada.
 - **Instalações:** fora do teto de custos; não simulam teto consumido nem manutenção.
-- **Datas, categoria e reputação:** na criação são iguais aos defaults (1/1, temporada 1, Empire Bronze, reputação 10). Não há avanço automático. Depois, só o módulo responsável pode alterá-las (§10.2).
+- **Datas, categoria e reputação:** na criação são iguais aos defaults (1/1, temporada 1, Empire Bronze, reputação 10,0). Não há avanço automático. Depois, só o módulo responsável pode alterá-las (§10.2).
 - **Revalidação do estado criado, por reconstrução** (desde a DEV-011, aplicada à prova da criação, §10.1):
   1. a seleção (identidade, investidor e centros) é extraída do próprio estado e validada como rascunho;
   2. ela passa pelo mesmo construtor da confirmação;
@@ -389,7 +389,8 @@ Em qualquer falha, nada muda (rollback da `ApplicationSession`).
 
 | Chave | Conteúdo |
 | --- | --- |
-| `catalogVersion`, `reputation` | do estado |
+| `catalogVersion`, `reputation` | do estado (reputação em décimos) |
+| `reputationBand` | faixa da reputação: `{id, namePtBr, nameEn}` (DEV-015) |
 | `date` | `{season, month, day}` |
 | `category` | `{id, namePtBr, nameEn}` |
 | `team` | `{id, name, primaryColor, secondaryColor, country {id, namePtBr, nameEn}, symbol {…, geometryKey}, livery {…, patternKey}}` |
@@ -409,15 +410,15 @@ Em qualquer falha, nada muda (rollback da `ApplicationSession`).
 
 - cada chamada devolve uma cópia nova (cópia defensiva);
 - estado, sequência e RNG não mudam;
-- a consulta não mudou o esquema do estado nem o do snapshot. O estado segue na v2; o snapshot passou à v3 na DEV-011 (§10).
+- a consulta não mudou o esquema do estado nem o do snapshot. O estado segue na v2; o snapshot passou à v3 na DEV-011 (§10) e à v4 na DEV-015 (§13).
 
-**Limite conhecido (TD-04):** a visão geral ainda só entende a categoria de entrada e os lançamentos da criação. Outra categoria, ou um lançamento com outra referência, devolve `unknown_reference`.
+**Limite conhecido (TD-04):** a visão geral ainda só entende a categoria de entrada e os lançamentos da criação. Outra categoria, ou um lançamento com outra referência, devolve `unknown_reference`. Desde a DEV-015 isso ocorre de fato depois da transmissão de 1/1 (referência `team:`) ou de um patrocínio (`sponsor_contract:`): PEND-015-03. Nenhuma tela avança o tempo ainda.
 
 ## 10. Prova da criação, estado corrente e snapshot v3 (DEV-011)
 
 Especificação: [entregas/DEV-011.md](entregas/DEV-011.md). Contratos dos módulos: [CONTRATOS-TECNICOS.md §12](CONTRATOS-TECNICOS.md). Efeito nos slots: [SALVAMENTOS.md §6](SALVAMENTOS.md).
 
-A **forma do estado não mudou**: continua a v2 da §8.1. O que mudou é a validação depois da criação, porque a abertura e o estado corrente passaram a ser coisas separadas. Em produção estão registrados o `economy` (§12) e o `calendar` (§11): podem evoluir a data, o caixa com o razão e o contador de IDs.
+A **forma do estado não mudou**: continua a v2 da §8.1. O que mudou é a validação depois da criação, porque a abertura e o estado corrente passaram a ser coisas separadas. Em produção estão registrados o `commercial` (§13), o `economy` (§12) e o `calendar` (§11): podem evoluir a data, a reputação, o caixa com o razão e o contador de IDs.
 
 ### 10.1 Prova da criação
 
@@ -425,7 +426,7 @@ A **forma do estado não mudou**: continua a v2 da §8.1. O que mudou é a valid
 
 - A reconstrução estrita da §8.1 vale sobre a prova (`CareerState.validate_creation`), e não mais sobre o estado corrente.
 - Rascunho com prova é recusado (`setup_has_creation`); equipe criada sem prova também (`creation_missing`).
-- A versão de catálogo da prova é histórica. São aceitas as origens da lista `recognizedOrigins` do conjunto vigente (hoje `1.0.0` e `2.0.0`); qualquer outra gera `unknown_creation_origin`. A reassociação de catálogo muda só a versão do estado corrente, nunca a da prova (DEV-012, [CATALOGOS.md §1.1](CATALOGOS.md)).
+- A versão de catálogo da prova é histórica. São aceitas as origens da lista `recognizedOrigins` do conjunto vigente (hoje `1.0.0`, `2.0.0` e `2.1.0`); qualquer outra gera `unknown_creation_origin`. A reassociação de catálogo muda só a versão do estado corrente, nunca a da prova (DEV-012, [CATALOGOS.md §1.1](CATALOGOS.md)).
 
 ### 10.2 Estado corrente
 
@@ -435,7 +436,7 @@ A **forma do estado não mudou**: continua a v2 da §8.1. O que mudou é a valid
 | --- | --- | --- |
 | `season`, `month`, `day` | `calendar` | data válida, nunca anterior à criação |
 | `categoryId` | ninguém, por ora | existe no catálogo |
-| `reputation` | `commercial` | 0 a 100 |
+| `reputation` | `commercial` | 0 a 1.000 décimos |
 | `finance` | `economy` | lançamentos da abertura intactos; `entry` sequencial; datas em ordem e nunca futuras; referência válida; soma igual a `cashCents` |
 | `facilities` | `facilities` | IDs já alocados e tipos sem repetição; nível de 1 ao máximo do catálogo; obrigatórias presentes. Numa instalação da abertura, só o nível pode mudar |
 | `nextEntitySequence` | módulo com `allocatesIds: true` | nunca menor que o da prova |
@@ -507,3 +508,33 @@ Caixa e razão continuam no estado-base (`finance`). A seção guarda só o que 
 - **Recusas do save:** além de forma e tipos, a validação recusa pendente com data passada (travaria o calendário), vencida com data futura, caixa negativo e lançamento com tipo ou sinal fora da tabela.
 - **Limite conhecido:** o validador só conhece a data. Um `noticeAt` ou uma pendente adulterados para uma hora já passada do mesmo dia abrem, e o turno recusa com `due_in_past`, sem mudar a carreira.
 - **Aplicativo anterior:** recusa o save novo como incompatível (`unknown_module_section`) e preserva o arquivo.
+
+## 13. Patrocínio, reputação em décimos e snapshot v4 (DEV-015)
+
+Especificação: [entregas/DEV-015.md](entregas/DEV-015.md). Contratos: [CONTRATOS-TECNICOS.md §15](CONTRATOS-TECNICOS.md).
+
+### 13.1 Reputação
+
+`state.reputation` passa a guardar **décimos de ponto**, inteiro de 0 a 1.000 (100 = 10,0), para caber o +0,5 aprovado sem ponto flutuante. A prova da criação usa a mesma escala. O catálogo continua em pontos inteiros; quem lê multiplica por dez. A tela mostra uma casa decimal e o nome da faixa.
+
+### 13.2 Migração v3 → v4
+
+- Multiplica por dez a reputação do estado **e** a da prova. Rascunho não tem prova.
+- Antes da conta, o valor antigo precisa ser inteiro de 0 a 100 (`wrong_type`, `reputation_out_of_range`, `missing_field`). Sem isso, um valor adulterado daria a volta no `int64` e viraria um valor válido.
+- A forma do envelope não muda. A v4 existe porque a escala mudou: o aplicativo anterior recusa o save e o preserva.
+
+### 13.3 Seção `commercial`
+
+| Campo | Regra |
+| --- | --- |
+| `offers` | `{id, slotId, sponsorId, durationSeasons, annualValueCents, season1ValueCents, createdAt, expiresAt}`, por número do ID. `expiresAt` é sempre a última hora do mês de `createdAt` |
+| `contracts` | `{id, slotId, sponsorId, startSeason, durationSeasons, annualValueCents, season1ValueCents, signedAt, schedule, finalShareCents, finalShareStatus}`, por número do ID; no máximo um por espaço e um por marca |
+| `contracts[].schedule` | parcelas **pendentes**: `{installment, dueAt, amountCents}`. A paga sai da lista: o histórico é o razão. A de número 0 é a do mês da assinatura e nunca aparece |
+| `nextBroadcastAt`, `nextOffersAt` | 0h do dia, nunca antes da data da carreira; `null` quando não há mais na temporada |
+
+- **Conferência com o razão:** parcelas pendentes + recebido na temporada (`sponsor_income` com a referência do contrato) + parte final = `season1ValueCents`.
+- **`finalShareStatus`** é sempre `dormant`: os 15% finais dependem de resultado oficial (GP-06) e nunca são pagos nesta versão.
+- **Rascunho:** seção vazia. As ofertas nascem com `career.team_created`.
+- **Save anterior com equipe:** transmissão e ofertas às 0h do dia seguinte à data do save, uma oferta por espaço; `null` se a data passar da temporada. Nada fica no passado.
+- **`sponsorId` é conferido só na forma:** a marca pode sair do catálogo sem invalidar o contrato.
+- **Limite conhecido:** como no `economy`, o validador só conhece a data. Uma agenda de hoje com a hora já passada abre, e o turno recusa com `due_in_past`, sem mudar a carreira.

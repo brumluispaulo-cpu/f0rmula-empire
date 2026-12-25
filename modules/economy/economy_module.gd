@@ -32,7 +32,7 @@ const QRY_NEXT_DUE := "economy:next_due"
 
 ## Pedidos assinados em produção: o registro exige que alguém os publique, então
 ## cada entrega que cobrar, receber ou se comprometer acrescenta os seus (§4.4).
-const REQUESTS: Array[String] = []
+const REQUESTS: Array[String] = ["commercial.income_requested"]
 
 
 ## `slice` é o recorte do catálogo (CostCap.slice_from). `requests` só é
@@ -52,7 +52,7 @@ static func descriptor(slice: Dictionary, requests: Array[String] = REQUESTS) ->
 				QRY_PROJECTION: _projection, QRY_CAN_CHARGE: _can_charge.bind(slice), QRY_NEXT_DUE: _next_due},
 		"publishes": TeamEconomy.EVENTS.map(func(name: String) -> String: return PREFIX + name),
 		"subscribes": subscribes,
-		"dependsOn": [],
+		"dependsOn": ["commercial"],
 		"allocatesIds": true,
 	}
 

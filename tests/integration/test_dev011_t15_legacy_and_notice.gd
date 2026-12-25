@@ -30,8 +30,9 @@ func test_real_legacy_files(t) -> void:
 		var state: Dictionary = old["payload"]["state"]
 		if name == "V1_DRAFT":
 			state["draft"]["researchCenterIds"] = []
+		state["reputation"] *= 10  # DEV-015 §4.2: décimos, também na prova
 		var rebound := state.duplicate(true)
-		rebound["catalogVersion"] = "2.0.0"  # DEV-012: único campo do estado que muda
+		rebound["catalogVersion"] = "2.1.0"  # DEV-012: o outro campo do estado que muda
 		t.is_true(ExactCompare.equals(v3["payload"]["state"], rebound), "%s: estado-base idêntico" % name)
 		t.is_true(ExactCompare.equals([v3["payload"]["rng"], v3["payload"]["confirmedSequence"]],
 				[old["payload"]["rng"], old["payload"]["confirmedSequence"]]), "%s: RNG e sequência idênticos" % name)
@@ -44,7 +45,7 @@ func test_real_legacy_files(t) -> void:
 		t.is_false(saves.migrated, "%s: aviso encerrado" % name)
 		var again: Result = lab.store.load_slot("slot:1")
 		saves.bind_loaded("slot:1", again.value["envelope"], 2, again.value["validated"].capture_snapshot().value)
-		t.eq([again.value["envelope"]["schemaVersion"], saves.migrated], [3, false], "%s: reabertura em v3 sem aviso" % name)
+		t.eq([again.value["envelope"]["schemaVersion"], saves.migrated], [4, false], "%s: reabertura em v4 sem aviso" % name)
 		t.is_true(ExactCompare.equals(again.value["envelope"], v3), "%s: reabertura idêntica" % name)
 		lab.close()
 

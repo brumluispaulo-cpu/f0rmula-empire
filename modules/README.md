@@ -4,6 +4,7 @@ Módulos de jogo (empresa, pessoas, engenharia, garagem, mercado, competição, 
 
 | Módulo | Conteúdo |
 | --- | --- |
+| `commercial/` (DEV-015) | reputação, ofertas e contratos de patrocínio, transmissão e investidor da criação |
 | `economy/` (DEV-014) | dono do caixa e do razão; cobranças, receitas, obrigações e teto de gastos |
 | `calendar/` (DEV-013) | hora e fase atuais; avanço de vencimento em vencimento |
 
@@ -28,6 +29,7 @@ Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV
 ## Dinheiro (DEV-014)
 
 - Módulo que cobra, recebe ou assume compromisso publica um pedido ao `economy` e acrescenta o evento em `EconomyModule.REQUESTS`, com teste. Contrato em [CONTRATOS-TECNICOS.md §14](../docs/CONTRATOS-TECNICOS.md).
+- Módulo com regra de reputação publica `{eventId}` e acrescenta o evento em `CommercialModule.REPUTATION_SOURCES` (§15).
 - Dentro de `calendar.due`, pedido opcional leva `ifAffordable: true`.
 
 ## Para acrescentar um módulo

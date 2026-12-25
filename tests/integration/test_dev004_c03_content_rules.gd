@@ -80,6 +80,11 @@ func test_c03_counts_per_catalog(t) -> void:
 	for c in cases:
 		var s = Cases.real_source()
 		_edit(s, c[0], func(p: Dictionary) -> void: _remove(p, c[1]))
+		# CONT-001: as marcas do país removido mudam de país, para chegar à contagem.
+		_edit(s, "sponsors.json", func(p: Dictionary) -> void:
+			for sponsor: Dictionary in p["items"]:
+				if sponsor["countryId"] == c[1]:
+					sponsor["countryId"] = "country:pt")
 		_reject(t, s, "content_count_mismatch", c[2], c[0])
 
 
@@ -94,8 +99,8 @@ func test_c03_entry_category_moved_coherently(t) -> void:
 
 
 func test_c03_unvalidated_content_version_rejected(t) -> void:
-	for version in ["2.0.1", "1.0.0", "0.9.0"]:
-		var s = Cases.mutated(t, "manifest.json", '"catalogVersion": "2.0.0"', '"catalogVersion": "%s"' % version)
+	for version in ["2.1.1", "2.0.0", "1.0.0", "0.9.0"]:
+		var s = Cases.mutated(t, "manifest.json", '"catalogVersion": "2.1.0"', '"catalogVersion": "%s"' % version)
 		var r := Cases.open(s)
 		t.fails(r, Result.NOT_IMPLEMENTED, "versão de conteúdo %s sem invariantes registradas" % version)
 		if not r.is_ok:
@@ -105,7 +110,7 @@ func test_c03_unvalidated_content_version_rejected(t) -> void:
 	# mutação incoerente continua a única aceita, e a mutação é reprovada.
 	var s2 = Cases.real_source()
 	_edit(s2, "facilities.json", func(p: Dictionary) -> void: _item(p, "facility:warehouse")["maxLevel"] = 6)
-	t.is_true(s2.replace_once("manifest.json", '"catalogVersion": "2.0.0"', '"catalogVersion": "2.0.1"'), "fixture versão")
+	t.is_true(s2.replace_once("manifest.json", '"catalogVersion": "2.1.0"', '"catalogVersion": "2.1.1"'), "fixture versão")
 	t.fails(Cases.open(s2), Result.NOT_IMPLEMENTED, "trocar a versão não publica conjunto incoerente")
 
 

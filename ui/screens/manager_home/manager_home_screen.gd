@@ -195,7 +195,7 @@ func _render() -> void:
 	body.add_child(_identity_card(o["team"]))
 	body.add_child(_card("home.category", "CategoryCard", [Text.catalog_name(o["category"]),
 			Text.t("home.date") % [o["date"]["season"], o["date"]["day"], o["date"]["month"]],
-			Text.t("home.reputation") % o["reputation"]]))
+			Text.t("home.reputation") % [Text.reputation(o["reputation"]), Text.catalog_name(o["reputationBand"])]]))
 	var inv: Dictionary = o["investor"]
 	body.add_child(_card("home.investor", "InvestorCard", [Text.catalog_name(inv), Text.t("home.profile") % Text.catalog_name(inv, "profileName"),
 			Text.t("home.capital") % Text.currency(inv["capitalCents"]),

@@ -22,5 +22,9 @@ static func currency(cents: int) -> String:
 	return Locale.currency(cents)
 
 
+static func reputation(tenths: int) -> String:
+	return Locale.reputation(tenths)
+
+
 static func catalog_name(item: Dictionary, base: String = "name") -> String:
 	return Locale.catalog_name(item, base)

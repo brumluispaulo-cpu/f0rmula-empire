@@ -30,7 +30,7 @@ static func reader_with_reputation(reputation: int):
 	return CatalogFileReader.open_with_source(src).value
 
 
-## Sessão nova com reputação inicial `reputation` (UX-INV-01).
+## Sessão nova com reputação inicial `reputation`, em pontos do catálogo (UX-INV-01).
 static func session_with_reputation(reputation: int, seed_value: int = SEED) -> RefCounted:
 	return CareerSession.create(reader_with_reputation(reputation), rng(seed_value), CAREER_ID).value
 

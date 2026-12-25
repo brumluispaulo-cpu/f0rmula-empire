@@ -124,7 +124,7 @@ As implementações de produção são o leitor de catálogo (DEV-004, abaixo) e
 
 **Leitor de catálogo de produção (DEV-004)**: `persistence/catalogs/catalog_file_reader.gd`, que estende `CatalogReaderPort` sem alterar a assinatura da porta, de `Result`, de `SchemaEnvelope`, de `StableId` nem de `Money`.
 
-- **Abertura:** `open_default() -> Result` lê o manifest e os 28 catálogos da allowlist em `res://data/catalogs/v2/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
+- **Abertura:** `open_default() -> Result` lê o manifest e os 30 catálogos da allowlist em `res://data/catalogs/v2/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
 - **Falhas na abertura:** `INVALID_STATE` (arquivo ausente, corrompido ou grande demais, tipo, faixa, referência ou manifest incoerente) ou `NOT_IMPLEMENTED` (versão de esquema positiva desconhecida). Nunca há leitor parcial, e um leitor já publicado é imutável.
 - **Fonte de teste:** `open_with_source(source)` aceita uma fonte com `read_bytes(file_name, max_bytes) -> Result`. Fontes alternativas existem só em `tests/fixtures/catalogs/`, e a UI não recebe caminhos.
 - **`read_catalog(catalog_id)`:** contrato da porta, com cópia profunda própria. `INVALID_ARGUMENT` para ID inválido e `NOT_FOUND` para catálogo inexistente.
@@ -283,7 +283,7 @@ Manipulador: `func(ctx, command) -> Result`. Assinante: `func(ctx, event) -> Res
 | --- | --- | --- |
 | `advance_date` | `date` (igual ou posterior à atual) | `date` |
 | `set_category` | `categoryId` | `categoryId` (sem responsável em produção) |
-| `set_reputation` | `reputation` (0 a 100) | `reputation` |
+| `set_reputation` | `reputation` (décimos, 0 a 1.000) | `reputation` |
 | `post_ledger` | `kind`, `referenceId`, `amountCents` | `finance` |
 | `add_facility` | `id`, `facilityId`, `costCents` | `facilities` |
 | `remove_facility` | `id` (só opcionais) | `facilities` |
@@ -383,7 +383,7 @@ Especificação: [DEV-014](entregas/DEV-014.md). Código: `modules/economy/econo
 
 ### 14.1 Pedidos
 
-Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega que o cria acrescenta o evento em `EconomyModule.REQUESTS` (vazio até existir um publicador, porque o registro recusa assinatura sem publicador).
+Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega que o cria acrescenta o evento em `EconomyModule.REQUESTS` (hoje `commercial.income_requested`; o registro recusa assinatura sem publicador).
 
 | Evento do módulo | Payload |
 | --- | --- |
@@ -438,3 +438,60 @@ Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega q
 ### 14.4 Recorte do catálogo
 
 A composição abre o catálogo antes de montar o registro e entrega ao descritor um recorte somente leitura (`CostCap.slice_from`): teto por categoria e classes dentro do teto. Um módulo nunca abre o catálogo.
+
+## 15. Patrocínio, transmissão e reputação (DEV-015)
+
+Especificação: [DEV-015](entregas/DEV-015.md). Código: `modules/commercial/commercial_module.gd` e as regras puras de `core/domain/commercial/`, que recebem os dados de **uma** equipe e servem ao jogador e à IA. Seção: [ESTADO-DA-CARREIRA §13](ESTADO-DA-CARREIRA.md).
+
+**Ordem do registro:** `commercial` → `economy` → `calendar`. O `economy` declara `dependsOn: ["commercial"]`; o `commercial` não depende de ninguém e só fala com o `economy` por evento.
+
+### 15.1 Comandos
+
+| Comando | Efeito | Recusas |
+| --- | --- | --- |
+| `commercial:accept_offer {offerId}` | assina, pede a assinatura com a parcela do mês e tira as outras ofertas do espaço e as da marca | INVALID_STATE `offer_not_found`, `offer_expired`, `slot_occupied`, `sponsor_already_contracted`, `career_not_created` |
+| `commercial:decline_offer {offerId}` | tira a oferta | `offer_not_found`, `career_not_created` |
+
+Não há comando de reputação.
+
+### 15.2 Eventos
+
+| Evento | Payload |
+| --- | --- |
+| `commercial.offers_generated` | `{at, offerIds}` |
+| `commercial.income_requested` | `{kind, amountCents, referenceId, key}`. `sponsor_income` com `sponsor_contract:<n>` e chave `<contrato>:<parcela>`; `broadcast_income` com a equipe e chave `broadcast:<temporada>` |
+| `commercial.sponsor_signed` | `{contractId, slotId, sponsorId, season1ValueCents}` |
+| `commercial.installments_paid` | `{at, items: [{contractId, installment, amountCents}]}` |
+| `commercial.reputation_changed` | `{eventId, fromTenths, toTenths}` |
+
+**Reputação:** a entrega que tiver uma regra de reputação publica um evento `{eventId}` e acrescenta o tipo dele em `CommercialModule.REPUTATION_SOURCES` (vazio hoje). O valor da mudança vem do catálogo. Evento dormente: NOT_IMPLEMENTED `reputation_event_dormant`; fora do catálogo: INVALID_ARGUMENT `reputation_event_unknown`. As duas recusas desfazem a transação.
+
+### 15.3 Vencimentos
+
+| Quando | Fase | O quê |
+| --- | --- | --- |
+| 1/1, 0h | `income` | transmissão integral, uma vez por temporada |
+| dia 1 de cada mês, 0h | `income` | parcelas, um pedido por contrato |
+| dia 1 de cada mês, 0h | `notice` | tira as vencidas e gera uma oferta por espaço vago |
+
+Nenhum para o turno (`mandatory: false`).
+
+**Sorteio:** por espaço vago, na ordem do catálogo, e por oferta: `next_int(n)` entre os patrocinadores ativos ainda sem contrato nem oferta viva, em ordem de ID, e `next_int(5) + 1` para a duração. Sem candidato não há sorteio. Mudar essa ordem muda o replay.
+
+### 15.4 Consultas
+
+Todas exigem a equipe criada, menos `next_due`.
+
+| Consulta | Saída |
+| --- | --- |
+| `commercial:reputation` | `{tenths, value, band, multiplierBp, activeEvents}` |
+| `commercial:offers` | `{catalogMissing, slots: [{slotId, occupied, offers}]}`, sem as vencidas |
+| `commercial:contracts` | lista de contratos |
+| `commercial:investor` | o investidor da criação, com `settlement: "dormant"` e `settlementBlockedBy` |
+| `commercial:scheduled_income {until}` | `{items: [{at, kind, amountCents, referenceId}]}` até a data, em ordem |
+| `commercial:guaranteed_revenue {season}` | `{season, broadcastCents, sponsorsCents, totalCents}`: transmissão e patrocínio assinado, pago ou não, sem a parte final. Só temporada já iniciada (`season_out_of_range`) |
+| `commercial:next_due` | §13.2 |
+
+### 15.5 Recorte do catálogo
+
+`CommercialSlice.from_catalogs(slots, references, reputation, sponsors)`, montado na composição e somente leitura. `sponsors` pode ser `null`: não há ofertas e `catalogMissing` é `true`. Recusas: INVALID_STATE `multiplier_not_exact` (multiplicador por ponto que não divide por dez) e NOT_IMPLEMENTED `payment_split_unsupported` (parte final ativa sem regra no código).

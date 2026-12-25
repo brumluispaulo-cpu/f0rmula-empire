@@ -5,7 +5,7 @@ extends RefCounted
 ## coincidir exatamente com ela.
 ##
 ## Formato lógico do payload do manifest (envelope schemaVersion 1):
-##   {"catalogVersion": "2.0.0", "entries": [{"catalogId", "file", "schemaVersion"}]}
+##   {"catalogVersion": "2.1.0", "entries": [{"catalogId", "file", "schemaVersion"}]}
 ## O manifest não se registra a si mesmo.
 
 const Result := preload("res://core/contracts/result.gd")
@@ -44,6 +44,8 @@ const CATALOG_FILES: Dictionary = {
 	"catalog:contract_rules": "contract_rules.json",
 	"catalog:academy": "academy.json",
 	"catalog:promotion_rules": "promotion_rules.json",
+	"catalog:sponsor_sectors": "sponsor_sectors.json",
+	"catalog:sponsors": "sponsors.json",
 }
 
 const MAX_SCHEMA_VERSION := 1000000

@@ -102,8 +102,8 @@ func test_scheduling_rule(t) -> void:
 ## T06: a receita da fase `income` paga a folha do mesmo instante.
 func test_income_before_payroll(t) -> void:
 	var sponsor := func(ctx: Dictionary, _keys: Array, _e) -> Result:
-		return M.outcome(ctx["section"], E.events("commercial", [["income_requested", E.charge("sponsor_income", 100, "cota")]]))
-	var s := E.career([E.client("staff"), E.client("commercial", [D.item(D.at(1, 2), "income", "cota")], sponsor)], 0)
+		return M.outcome(ctx["section"], E.events("sponsor", [["income_requested", E.charge("sponsor_income", 100, "cota")]]))
+	var s := E.career([E.client("staff"), E.client("sponsor", [D.item(D.at(1, 2), "income", "cota")], sponsor)], 0)
 	E.emit(s, [["obligation_requested", E.commitment("folha", [E.due(100, D.at(1, 2))])]])
 	var turn := D.turn(s)
 	t.eq([turn.value["stoppedBy"], E.open(s), E.balance(s)["cashCents"], E.section(s)["overdueSince"]], ["limit", [], 0, null], "sem vencida")

@@ -84,7 +84,7 @@ func test_change_outside_the_command_is_refused(t) -> void:
 		"rascunho de volta": [["career", "draft"], {}],
 		"fase de volta": [["career", "phase"], "setup_pending"],
 		"chave a mais no estado-base": [["career", "x"], 1],
-		"reputação fora da faixa": [["career", "reputation"], 101],
+		"reputação fora da faixa": [["career", "reputation"], 1001],
 		"reputação de outro tipo": [["career", "reputation"], 35.0],
 		"categoria desconhecida": [["career", "categoryId"], "category:x"],
 		"data inválida": [["career", "day"], 32],

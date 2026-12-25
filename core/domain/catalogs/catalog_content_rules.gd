@@ -12,11 +12,11 @@ extends RefCounted
 ##   preços nem demais valores: isso é verificado pelos testes golden.
 ##
 ## Política de versão: só versões registradas em RULES são publicadas. Uma
-## versão desconhecida (ex.: "2.0.1") é rejeitada com NOT_IMPLEMENTED, de modo
+## versão desconhecida (ex.: "2.1.1") é rejeitada com NOT_IMPLEMENTED, de modo
 ## que trocar o texto de catalogVersion no manifest não contorna as
 ## invariantes. Uma nova versão de conteúdo aprovada entra acrescentando suas
 ## invariantes aqui, na mesma revisão que altera os dados.
-## A 1.0.0 (DEV-004) saiu da lista com a 2.0.0 (DEV-012): o aplicativo lê um
+## A 1.0.0 (DEV-004) e a 2.0.0 (DEV-012) saíram da lista: o aplicativo lê um
 ## conjunto só, e os saves antigos entram pela reassociação (CatalogRebind).
 ##
 ## Listas de versão, separadas de propósito (DEV-012 §7.2):
@@ -33,9 +33,9 @@ const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
 const S := CatalogSchema
 
 const RULES: Dictionary = {
-	"2.0.0": {
-		"compatibleFrom": ["1.0.0"],
-		"recognizedOrigins": ["1.0.0", "2.0.0"],
+	"2.1.0": {
+		"compatibleFrom": ["1.0.0", "2.0.0"],
+		"recognizedOrigins": ["1.0.0", "2.0.0", "2.1.0"],
 		"counts": {
 			"catalog:categories": 3,
 			"catalog:countries": 32,
@@ -65,7 +65,10 @@ const RULES: Dictionary = {
 			"catalog:contract_rules": 1,
 			"catalog:academy": 1,
 			"catalog:promotion_rules": 1,
+			"catalog:sponsor_sectors": 12,
+			"catalog:sponsors": 60,
 		},
+		"sponsors_per_sector": 5,
 		"mandatory_core": ["facility:headquarters", "facility:factory", "facility:garage", "facility:warehouse"],
 		"max_level_overrides": {"facility:warehouse": 5},
 		"default_max_level": 10,
@@ -103,7 +106,7 @@ static func validate(catalog_version: Variant, payloads: Dictionary) -> Result:
 	for catalog_id: String in CatalogSchema.CATALOG_IDS:
 		if (payloads[catalog_id]["items"] as Array).size() != int(counts[catalog_id]):
 			return _err("content_count_mismatch", catalog_id, "", "payload.items")
-	for check: Callable in [_check_facilities, _check_entry_category, _check_initial_offers]:
+	for check: Callable in [_check_facilities, _check_entry_category, _check_initial_offers, _check_sponsors]:
 		var r: Result = check.call(rules, payloads)
 		if not r.is_ok:
 			return r
@@ -143,6 +146,24 @@ static func _check_initial_offers(rules: Dictionary, payloads: Dictionary) -> Re
 			offers += 1
 	if offers != int(rules["initial_offers"]):
 		return _err("initial_offer_count_mismatch", S.INVESTORS, "", "initialOfferProfileId")
+	return Result.success(null)
+
+
+## CONT-001 §1: a mesma quantidade de marcas em cada setor e nenhuma com o nome
+## de um investidor. Equipes e fabricantes ainda não têm catálogo.
+static func _check_sponsors(rules: Dictionary, payloads: Dictionary) -> Result:
+	var investors: Dictionary = {}
+	for inv: Dictionary in payloads[S.INVESTORS]["items"]:
+		investors[(inv["namePtBr"] as String).to_lower()] = true
+		investors[(inv["nameEn"] as String).to_lower()] = true
+	var per_sector: Dictionary = {}
+	for sponsor: Dictionary in payloads[S.SPONSORS]["items"]:
+		if investors.has((sponsor["name"] as String).to_lower()):
+			return _err("sponsor_name_is_investor", S.SPONSORS, sponsor["id"], "name")
+		per_sector[sponsor["sectorId"]] = int(per_sector.get(sponsor["sectorId"], 0)) + 1
+	for sector: Dictionary in payloads[S.SPONSOR_SECTORS]["items"]:
+		if int(per_sector.get(sector["id"], 0)) != int(rules["sponsors_per_sector"]):
+			return _err("sponsors_per_sector_mismatch", S.SPONSORS, sector["id"], "sectorId")
 	return Result.success(null)
 
 

@@ -47,12 +47,22 @@ static func events(id: String, requests: Array) -> Array:
 	return requests.map(func(r: Array) -> Dictionary: return M.event("%s.%s" % [id, r[0]], r[1]))
 
 
-## `economy` primeiro, depois os clientes e o `calendar` real.
-static func registry(clients: Array) -> RefCounted:
-	var requests: Array[String] = []
+## Dublê do `commercial`, de quem o `economy` depende desde a DEV-015: declara o
+## pedido que o módulo real publica e não tem vencimento, para que o caixa dos
+## testes do `economy` continue só com o que eles põem.
+static func quiet_commercial() -> Dictionary:
+	return M.descriptor("commercial", {
+		"publishes": ["commercial.income_requested"],
+		"queries": {"commercial:next_due": func(_view: Dictionary, _q) -> Result: return Result.success(null)},
+	})
+
+
+## `commercial` (dublê, ou `commercial`), `economy`, os clientes e o `calendar` real.
+static func registry(clients: Array, commercial: Dictionary = quiet_commercial()) -> RefCounted:
+	var requests: Array[String] = EconomyModule.REQUESTS.duplicate()
 	for c: Dictionary in clients:
-		requests.assign(requests + c["publishes"])
-	return D.registry([EconomyModule.descriptor(slice(), requests)] + clients)
+		requests.assign(requests + c["publishes"].filter(func(e: String) -> bool: return SUFFIXES.has(e.get_slice(".", 1))))
+	return D.registry([commercial, EconomyModule.descriptor(slice(), requests)] + clients)
 
 
 ## Equipe criada, com os módulos dados e `cash` em caixa: o resto da abertura sai

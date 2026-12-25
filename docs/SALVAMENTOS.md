@@ -37,7 +37,7 @@ offset  campo                     tipo
 112     payload: PlainCodec(snapshot lógico), comprimido com DEFLATE
 ```
 
-- **Versões independentes:** a versão física é independente da `schemaVersion` lógica (v3, aceitando v1 e v2), do `catalogVersion` e da versão do RNG, que viajam dentro do snapshot.
+- **Versões independentes:** a versão física é independente da `schemaVersion` lógica (v4, aceitando v1 a v3), do `catalogVersion` e da versão do RNG, que viajam dentro do snapshot.
 - **Hashes:** o hash do cabeçalho permite confiar em geração e ordem mesmo com o payload danificado. O hash do payload é conferido **antes** de descomprimir, e a descompressão usa o tamanho declarado como limite de saída real.
 - **Descompressão (auditoria C04):** usa `decompress(tamanho declarado)`. Saída maior que a declarada é recusada pelo motor; saída menor dá `size_mismatch`. `decompress_dynamic` **não** é usado: no 4.7.2 ele entra em laço infinito quando há bytes após o fim do fluxo DEFLATE (reproduzido). **Limitação:** bytes inertes depois do fim do fluxo DEFLATE, com os hashes recalculados, são ignorados pelo motor e o arquivo é aceito se o snapshot for válido. Isso exige adulteração deliberada com hash refeito (mesma classe de R-DEV006-02) e não muda o snapshot carregado.
 - **O que o SHA-256 cobre:** detecta corrupção acidental. Não é assinatura contra adulteração deliberada e coerente (R-DEV006-02 continua como limitação declarada).
@@ -156,7 +156,7 @@ O estado do slot é determinado assim:
 
 **Colisão de carreira entre slots (C01):** carregar um slot cuja carreira também está em outro slot é recusado (`career_in_other_slot`), assim como gravar.
 
-**Snapshot convertido (C03; ampliado na DEV-011):** vale para qualquer conversão na carga — `schemaVersion`, versão do catálogo ou seção de módulo. O snapshot é normalizado em memória. A referência de "alterações não salvas" é o snapshot normalizado, então a migração não suja a sessão; o estado diz "versão anterior carregada — salve para gravar no formato atual". Nada é gravado automaticamente; o primeiro salvamento grava a versão atual (v3) e a cópia antiga fica como backup rotativo.
+**Snapshot convertido (C03; ampliado na DEV-011):** vale para qualquer conversão na carga — `schemaVersion`, versão do catálogo ou seção de módulo. O snapshot é normalizado em memória. A referência de "alterações não salvas" é o snapshot normalizado, então a migração não suja a sessão; o estado diz "versão anterior carregada — salve para gravar no formato atual". Nada é gravado automaticamente; o primeiro salvamento grava a versão atual (v4) e a cópia antiga fica como backup rotativo.
 
 ### 4.3 Exclusão
 
@@ -199,18 +199,18 @@ Com o marcador presente, o slot está excluído: não ressuscita, não carrega e
 
 **Sem armazenamento acessível:** Carregar partida e Salvar ficam indisponíveis com motivo, e vale o comportamento do DEV-007 (carreira só em memória).
 
-## 6. Snapshot lógico v3 (DEV-011)
+## 6. Snapshot lógico v4 (DEV-011 e DEV-015)
 
 O formato físico (§2) não mudou. O envelope lógico passa a ser:
 
 ```
-{schemaVersion: 3, payload: {state, creation, modules, confirmedSequence, rng}}
+{schemaVersion: 4, payload: {state, creation, modules, confirmedSequence, rng}}
 ```
 
 - `creation`: cópia integral do estado no momento da criação da equipe, ou `null` no rascunho. É a prova da abertura: a reconstrução estrita do DEV-006 vale sobre ela, e o estado corrente é validado contra ela.
-- `modules`: `{<moduleId>: {sectionVersion, data}}`, gravado em ordem crescente de id. Em produção: `calendar` (DEV-013) e `economy` (DEV-014), descritas em [ESTADO-DA-CARREIRA.md §11 e §12](ESTADO-DA-CARREIRA.md).
+- `modules`: `{<moduleId>: {sectionVersion, data}}`, gravado em ordem crescente de id. Em produção: `calendar` (DEV-013), `economy` (DEV-014) e `commercial` (DEV-015), descritas em [ESTADO-DA-CARREIRA.md §11 a §13](ESTADO-DA-CARREIRA.md).
 
-**Migração:** v1 → v2 → v3 por passos puros em `core/domain/career/snapshot_migrations.gd`. O arquivo antigo não é alterado.
+**Migração:** v1 → v2 → v3 → v4 por passos puros em `core/domain/career/snapshot_migrations.gd`. A v4 tem a forma da v3 e guarda a reputação em décimos, no estado e na prova. O arquivo antigo não é alterado.
 
 **Ordem de restauração** (`career_snapshot.gd`): 1 dados simples; 2 `schemaVersion`; 3 raiz e payload; 4 RNG; 5 migração estrutural; 6 cabeçalho das seções; 7 versão do catálogo, origem da prova e reassociação; 8 prova; 9 estado corrente; 10 seções. O que é futuro ou desconhecido sai como `NOT_IMPLEMENTED` antes de qualquer exigência que o faria parecer corrompido.
 

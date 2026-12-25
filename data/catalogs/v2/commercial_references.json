@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "payload": {
     "catalogId": "catalog:commercial_references",
     "items": [
@@ -10,18 +10,15 @@
         "secondaryAnnualCents": "60000000",
         "broadcastAnnualCents": "200000000",
         "broadcastTiming": "season_start",
-        "paymentModes": [
-          "annual",
-          "monthly"
-        ],
         "paymentSplitBp": {
           "signature": 4500,
           "perRace": 4000,
           "final": 1500,
-          "status": "dormant",
-          "blockedBy": [
-            "GP-06",
-            "0.4.0"
+          "status": "active",
+          "blockedBy": [],
+          "finalStatus": "dormant",
+          "finalBlockedBy": [
+            "GP-06"
           ]
         },
         "status": "active",
@@ -41,18 +38,15 @@
         "secondaryAnnualCents": "180000000",
         "broadcastAnnualCents": "600000000",
         "broadcastTiming": "season_start",
-        "paymentModes": [
-          "annual",
-          "monthly"
-        ],
         "paymentSplitBp": {
           "signature": 3500,
           "perRace": 5000,
           "final": 1500,
-          "status": "dormant",
-          "blockedBy": [
-            "GP-06",
-            "0.4.0"
+          "status": "active",
+          "blockedBy": [],
+          "finalStatus": "dormant",
+          "finalBlockedBy": [
+            "GP-06"
           ]
         },
         "status": "active",
@@ -72,18 +66,15 @@
         "secondaryAnnualCents": "500000000",
         "broadcastAnnualCents": "1600000000",
         "broadcastTiming": "season_start",
-        "paymentModes": [
-          "annual",
-          "monthly"
-        ],
         "paymentSplitBp": {
           "signature": 2500,
           "perRace": 6000,
           "final": 1500,
-          "status": "dormant",
-          "blockedBy": [
-            "GP-06",
-            "0.4.0"
+          "status": "active",
+          "blockedBy": [],
+          "finalStatus": "dormant",
+          "finalBlockedBy": [
+            "GP-06"
           ]
         },
         "status": "active",

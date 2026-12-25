@@ -1,6 +1,6 @@
 extends RefCounted
-## Esquemas dos catálogos do conjunto v2 (nove do DEV-004 e dezenove do
-## DEV-012) e decodificação estrutural de um payload já decodificado do JSON.
+## Esquemas dos catálogos do conjunto v2 (nove do DEV-004, dezenove do
+## DEV-012 e dois da CONT-001) e decodificação estrutural de um payload já decodificado do JSON.
 ## Puro: sem IO, JSON, Node, relógio ou aleatoriedade.
 ##
 ## Cada catálogo tem a própria versão de esquema (SCHEMA_VERSIONS; TD-13).
@@ -9,6 +9,7 @@ extends RefCounted
 ## Unidades (DEV-012 §3.2): `*Cents` dinheiro, `*Bp` ponto-base (1/10.000),
 ## `*Tenths` décimo de ponto de reputação. `status` dormant = dado aprovado cuja
 ## execução está bloqueada: exige `blockedBy`; active exige `blockedBy` vazio.
+## Catálogo sem o campo `blockedBy` (CONT-001) usa `status` só como ativo ou não.
 ##
 ## Entrada: payload {"catalogId": String, "items": Array} vindo do decodificador
 ## estrito (valores Dictionary/Array/String/int/bool/null).
@@ -69,8 +70,10 @@ const DRIVER_DEVELOPMENT := "catalog:driver_development"
 const CONTRACT_RULES := "catalog:contract_rules"
 const ACADEMY := "catalog:academy"
 const PROMOTION_RULES := "catalog:promotion_rules"
+const SPONSOR_SECTORS := "catalog:sponsor_sectors"
+const SPONSORS := "catalog:sponsors"
 
-## Ordem canônica: os nove do DEV-004 §2 e os do DEV-012 §4.
+## Ordem canônica: os nove do DEV-004 §2, os do DEV-012 §4 e os da CONT-001.
 const CATALOG_IDS: Array[String] = [
 	CATEGORIES, COUNTRIES, INVESTOR_PROFILES, INVESTORS, FACILITIES,
 	FACILITY_LEVELS, IDENTITY_SYMBOLS, LIVERY_TEMPLATES, CAREER_DEFAULTS,
@@ -78,10 +81,11 @@ const CATALOG_IDS: Array[String] = [
 	INVESTOR_PROFILE_ELIGIBILITY, INFLATION, CREDIT, COST_CAP_SCOPE, FACILITY_POLICY,
 	FACILITY_CAPACITIES, STAFF_FUNCTIONS, STAFF_SALARY_REFERENCES, DRIVER_ATTRIBUTES,
 	DRIVER_SALARY_BANDS, DRIVER_DEVELOPMENT, CONTRACT_RULES, ACADEMY, PROMOTION_RULES,
+	SPONSOR_SECTORS, SPONSORS,
 ]
 
 ## Versão de esquema de cada catálogo que não está em DEFAULT_SCHEMA_VERSION.
-const SCHEMA_VERSIONS: Dictionary = {FACILITY_LEVELS: 2}
+const SCHEMA_VERSIONS: Dictionary = {FACILITY_LEVELS: 2, COMMERCIAL_REFERENCES: 2}
 
 const COLOR_SLOTS: Array[String] = ["primary", "secondary"]
 const GEOMETRY_KEYS: Array[String] = ["chevron", "diamond", "hexagon", "orbit", "wing", "bolt", "shield", "apex"]
@@ -254,9 +258,11 @@ const SCHEMAS: Dictionary = {
 			"secondaryAnnualCents": _MONEY,
 			"broadcastAnnualCents": _MONEY,
 			"broadcastTiming": {"type": "enum", "values": ["season_start"]},
-			"paymentModes": {"type": "fixed_list", "values": ["annual", "monthly"]},
+			# `status` vale para `signature` e `perRace`; o final tem situação
+			# própria (DEV-015 §4.5).
 			"paymentSplitBp": {"type": "object", "fields": {
 				"signature": _BP, "perRace": _BP, "final": _BP, "status": _STATUS, "blockedBy": _BLOCKED_BY,
+				"finalStatus": _STATUS, "finalBlockedBy": _BLOCKED_BY,
 			}},
 			"status": _STATUS,
 			"blockedBy": _BLOCKED_BY,
@@ -651,6 +657,29 @@ const SCHEMAS: Dictionary = {
 			"sources": _SOURCES,
 		},
 	},
+	SPONSOR_SECTORS: {
+		"prefix": "sponsor_sector",
+		"unique": ["order"],
+		"fields": {
+			"id": {"type": "id"},
+			"order": _ORDER,
+			"namePtBr": _NAME,
+			"nameEn": _NAME,
+			"status": _STATUS,
+		},
+	},
+	SPONSORS: {
+		"prefix": "sponsor",
+		"unique": ["order", "name"],
+		"fields": {
+			"id": {"type": "id"},
+			"order": _ORDER,
+			"name": _NAME,
+			"sectorId": {"type": "ref", "prefix": "sponsor_sector", "nullable": false},
+			"countryId": {"type": "ref", "prefix": "country", "nullable": false},
+			"status": _STATUS,
+		},
+	},
 }
 
 ## Dias por mês sem ano civil (DEV-004 §4.7 não define ano): fevereiro com 28.
@@ -808,6 +837,10 @@ static func _check_item(catalog_id: String, item: Dictionary, path: String) -> R
 				if seen.has(cat):
 					return _err("duplicate_category_reference", catalog_id, record_id, "%s.categoryReferences[%d].categoryId" % [path, i])
 				seen[cat] = true
+		COMMERCIAL_REFERENCES:
+			var split: Dictionary = item["paymentSplitBp"]
+			if (split["finalStatus"] == STATUS_DORMANT) == (split["finalBlockedBy"] as Array).is_empty():
+				return _err("status_blockers_mismatch", catalog_id, record_id, path + ".paymentSplitBp.finalBlockedBy")
 	return Result.success(null)
 
 
@@ -834,7 +867,7 @@ static func _decode_object(catalog_id: String, record_id: String, value: Variant
 		if not decoded.is_ok:
 			return decoded
 		out[field] = decoded.value
-	if out.has("status") and (out["status"] == STATUS_DORMANT) == (out["blockedBy"] as Array).is_empty():
+	if out.has("status") and out.has("blockedBy") and (out["status"] == STATUS_DORMANT) == (out["blockedBy"] as Array).is_empty():
 		return _err("status_blockers_mismatch", catalog_id, rid, path + ".blockedBy")
 	return Result.success(out)
 

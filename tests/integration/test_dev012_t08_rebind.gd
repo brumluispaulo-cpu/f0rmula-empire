@@ -16,7 +16,7 @@ const SF := preload("res://tests/fixtures/saves/save_fixture.gd")
 const Saves := preload("res://tests/fixtures/modules/legacy_saves.gd")
 
 const OLD := "1.0.0"
-const NOW := "2.0.0"
+const NOW := "2.1.0"
 
 
 ## Captura v3 como a gravaria a versão entre a DEV-011 e esta: catálogo 1.0.0.
@@ -49,7 +49,7 @@ func test_pure_rule(t) -> void:
 	t.eq([state, proof], before, "entrada intacta e sem referência comum")
 	r = Rebind.resolve({"catalogVersion": NOW}, proof, NOW)
 	t.eq(r.value, {"state": {"catalogVersion": NOW}, "rebound": false}, "2.0.0 com origem 1.0.0: sem nova reassociação")
-	for version in ["1.0.1", "0.9.0", "3.0.0", "2.0.1", "", "1.0.0 "]:
+	for version in ["1.0.1", "0.9.0", "3.0.0", "2.0.1", "2.1.1", "", "1.0.0 "]:
 		t.eq(_why(Rebind.resolve({"catalogVersion": version}, null, NOW)),
 				[Result.INVALID_STATE, "catalog_version_mismatch", "state.catalogVersion"], "versão corrente %s" % version.c_escape())
 	for origin in ["9.9.9", "1.0.1", ""]:

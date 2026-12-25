@@ -32,10 +32,11 @@ func _refused(t, catalog_id: String, i: int, edit: Callable, label: String, reas
 
 func test_nineteen_new_catalogs_decode(t) -> void:
 	t.eq(NEW_IDS.size(), 19, "dezenove catálogos novos")
-	t.eq(S.CATALOG_IDS.slice(9), NEW_IDS, "na ordem canônica, depois dos nove")
+	t.eq(S.CATALOG_IDS.slice(9, 28), NEW_IDS, "na ordem canônica, depois dos nove")
 	for id: String in NEW_IDS:
 		t.ok(S.decode_payload(id, physical(id)), id)
-		t.eq(S.supported_versions(id), [1] as Array[int], "%s nasce com schemaVersion 1" % id)
+		var version := 2 if id == S.COMMERCIAL_REFERENCES else 1  # 2: DEV-015 §4.5
+		t.eq(S.supported_versions(id), [version] as Array[int], "%s: só a schemaVersion %d" % [id, version])
 	t.eq(S.supported_versions(S.FACILITY_LEVELS), [2] as Array[int], "facility_levels: só a 2")
 
 

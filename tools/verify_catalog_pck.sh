@@ -93,9 +93,10 @@ replace() {
 	[ "$(grep -cF -- "$2" "$1")" = "$4" ] || return 1
 	sed -i "s|$(printf '%s' "$2" | sed 's/[][\\.*^$|]/\\&/g')|$3|" "$1"
 }
-# Remove um registro inteiro (que não seja o último) do catálogo de países.
-drop_country() {
-	sed -i '/^      {$/{N;/"country:ar"/{:a;N;/\n      },$/!ba;d}}' "$V2/countries.json" && ! grep -q '"country:ar"' "$V2/countries.json"
+# Remove um registro inteiro (que não seja o último) do catálogo de patrocinadores:
+# nenhum outro catálogo o referencia, então a contagem é a primeira a falhar.
+drop_sponsor() {
+	sed -i '/^      {$/{N;/"sponsor:vexalon"/{:a;N;/\n      },$/!ba;d}}' "$V2/sponsors.json" && ! grep -q '"sponsor:vexalon"' "$V2/sponsors.json"
 }
 FILTER=', data/catalogs/v1/*'
 UNOPENED='leitor não abre a partir do PCK: { "reason":'
@@ -123,7 +124,7 @@ launch filtro-v1-template "${PRESETS[1]}" "catálogo não aprovado no PCK: v1/ca
 launch arquivo-ausente "${PRESETS[1]}" "catálogo ausente no PCK: v2/credit.json" rm "$V2/credit.json"
 launch arquivo-extra "${PRESETS[1]}" "catálogo não aprovado no PCK: v2/extra.json" cp "$V2/credit.json" "$V2/extra.json"
 launch versao "${PRESETS[1]}" "$UNOPENED \"unsupported_catalog_version\"" \
-	replace "$V2/manifest.json" '"catalogVersion": "2.0.0"' '"catalogVersion": "2.0.1"' 1
-launch total "${PRESETS[1]}" "$UNOPENED \"content_count_mismatch\"" drop_country
+	replace "$V2/manifest.json" '"catalogVersion": "2.1.0"' '"catalogVersion": "2.1.1"' 1
+launch total "${PRESETS[1]}" "$UNOPENED \"content_count_mismatch\"" drop_sponsor
 collect
 echo "[pck] verify_catalog_pck.sh: SUCESSO"

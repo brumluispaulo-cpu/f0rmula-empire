@@ -21,7 +21,7 @@ func test_roundtrip_pending_and_created(t) -> void:
 	F.set_draft(pending, F.ready_patch(F.options(pending), 2, ["facility:research_power"]))
 	for s in [pending, F.created_session(2, ["facility:research_body", "facility:research_auxiliary"])]:
 		var snap: Dictionary = s.capture_snapshot().value
-		t.eq(snap["schemaVersion"], 3, "snapshot v3 (DEV-011)")
+		t.eq(snap["schemaVersion"], 4, "snapshot v4 (DEV-015)")
 		var r := _restore(snap)
 		t.ok(r, "restaura (%s)" % snap["payload"]["state"]["phase"])
 		t.eq(r.value.capture_snapshot().value, snap, "ida e volta exata (%s)" % snap["payload"]["state"]["phase"])
@@ -41,7 +41,7 @@ func test_v1_snapshot_upgraded_explicitly(t) -> void:
 	var st := F.state(r.value)
 	t.eq(st["draft"]["researchCenterIds"], [], "conversão acrescenta seleção vazia (sem inventar escolhas)")
 	t.eq(st["draft"]["name"], "Legado", "dados v1 preservados")
-	t.eq(r.value.capture_snapshot().value["schemaVersion"], 3, "nova captura já sai na versão atual (v3)")
+	t.eq(r.value.capture_snapshot().value["schemaVersion"], 4, "nova captura já sai na versão atual (v4)")
 	var bad_v1 := v1.duplicate(true)
 	bad_v1["payload"]["state"]["draft"]["researchCenterIds"] = []
 	t.fails(_restore(bad_v1), Result.INVALID_STATE, "v1 com campo v2: formato antigo inválido")
@@ -51,9 +51,9 @@ func test_v1_snapshot_upgraded_explicitly(t) -> void:
 		var missing := current.duplicate(true)
 		missing["payload"]["state"]["draft"].erase("researchCenterIds")
 		t.fails(_restore(missing), Result.INVALID_STATE, "v%d sem o campo novo: rejeitado" % missing["schemaVersion"])
-	var v4: Dictionary = s.capture_snapshot().value.duplicate(true)
-	v4["schemaVersion"] = 4
-	t.fails(_restore(v4), Result.NOT_IMPLEMENTED, "versão desconhecida")
+	var future: Dictionary = s.capture_snapshot().value.duplicate(true)
+	future["schemaVersion"] = 5
+	t.fails(_restore(future), Result.NOT_IMPLEMENTED, "versão desconhecida")
 
 
 ## C02: rascunho v1 que a regra do DEV-005 aceitava e a política atual recusa

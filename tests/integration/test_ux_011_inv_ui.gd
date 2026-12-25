@@ -50,21 +50,21 @@ func _patch(s, investor_id: String) -> Dictionary:
 
 func test_quote_thresholds_and_boundaries(t) -> void:
 	var index := _index()
-	var q := Creation.quote(_draft(null), index, 10)
-	t.eq(q["investorRequirements"], {AMBITIOUS: 30, ELITE: 50}, "requisitos: Ambicioso 30, Elite 50; demais sem requisito")
+	var q := Creation.quote(_draft(null), index, 100)
+	t.eq(q["investorRequirements"], {AMBITIOUS: 300, ELITE: 500}, "requisitos: Ambicioso 30, Elite 50; demais sem requisito")
 	t.eq(q["lockedInvestorIds"], [AMBITIOUS, ELITE], "reputação inicial 10: Ambicioso e Elite bloqueados")
-	t.eq(q["reputation"], 10, "reputação informada na cotação")
-	for case in [[29, [AMBITIOUS, ELITE]], [30, [ELITE]], [49, [ELITE]], [50, []], [Access.MAX_REPUTATION, []], [0, [AMBITIOUS, ELITE]]]:
+	t.eq(q["reputation"], 100, "reputação informada na cotação")
+	for case in [[299, [AMBITIOUS, ELITE]], [300, [ELITE]], [499, [ELITE]], [500, []], [Access.MAX_REPUTATION, []], [0, [AMBITIOUS, ELITE]]]:
 		t.eq(Creation.quote(_draft(null), index, case[0])["lockedInvestorIds"], case[1], "limites com reputação %d" % case[0])
 	for id in ALL:
-		var qi := Creation.quote(_draft(id), index, 10)
+		var qi := Creation.quote(_draft(id), index, 100)
 		var locked: bool = id == AMBITIOUS or id == ELITE
 		t.eq(qi["canConfirm"], not locked, "%s com reputação 10: confirmar %s" % [id, "bloqueado" if locked else "liberado"])
 		if locked:
 			t.eq([qi["problems"][0]["reason"], qi["problems"][0]["field"], qi["problems"][0]["requiredReputation"]],
-					["investor_reputation_required", "draft.investorId", 30 if id == AMBITIOUS else 50], "%s: problema explícito" % id)
-	t.is_true(Creation.quote(_draft(ELITE), index, 50)["canConfirm"], "Elite com reputação 50 confirma")
-	t.is_true(Creation.quote(_draft(AMBITIOUS), index, 30)["canConfirm"], "Ambicioso com reputação 30 confirma")
+					["investor_reputation_required", "draft.investorId", 300 if id == AMBITIOUS else 500], "%s: problema explícito" % id)
+	t.is_true(Creation.quote(_draft(ELITE), index, 500)["canConfirm"], "Elite com reputação 50 confirma")
+	t.is_true(Creation.quote(_draft(AMBITIOUS), index, 300)["canConfirm"], "Ambicioso com reputação 30 confirma")
 
 
 func test_session_confirm_refused_and_rolled_back(t) -> void:
@@ -122,10 +122,10 @@ func test_investor_cards_show_requirement_and_lock(t) -> void:
 			t.is_true(card != null, "%s/%s: card presente" % [lang, id])
 			var button = card.content.get_children().filter(func(c): return c is UiButton)[0]
 			var badge = card.content.get_node_or_null("Requirement")
-			var need: int = {AMBITIOUS: 30, ELITE: 50}.get(id, 0)
-			if need > 0:
+			var need: String = {AMBITIOUS: "30,0", ELITE: "50,0"}.get(id, "") if lang == "pt_BR" else {AMBITIOUS: "30.0", ELITE: "50.0"}.get(id, "")
+			if not need.is_empty():
 				t.is_true(button.disabled and button.is_reason_visible(), "%s/%s: bloqueado com motivo visível" % [lang, id])
-				t.eq(button.reason_text(), Text.t("team_creation.investor_locked") % [need, 10], "%s/%s: requisito e reputação atual" % [lang, id])
+				t.eq(button.reason_text(), Text.t("team_creation.investor_locked") % [need, "10,0" if lang == "pt_BR" else "10.0"], "%s/%s: requisito e reputação atual" % [lang, id])
 				t.eq(badge.text if badge != null else "", Text.t("team_creation.investor_requirement") % need, "%s/%s: selo de requisito" % [lang, id])
 				button.button.pressed.emit()  # toque real: o UiButton ignora quando desabilitado
 				await h.settle(2)
