@@ -13,10 +13,10 @@ A equipe constrói, melhora e vende instalações, e cancela obras. A obra é pa
 | Verificação | Início (`9ba1ce9`, #154) | Fim |
 | --- | --- | --- |
 | Arquivos de teste | 143 | 152 |
-| Testes | 848, todos aprovados | @TESTES@ |
-| Asserções | 22.636 | @ASSERCOES@ |
-| Erros fora de testes / avisos | 0 / 0 | @ERROS@ |
-| PCK (`verify_catalog_pck.sh`) | aprovado | @PCK@ |
+| Testes | 848, todos aprovados | 891, todos aprovados |
+| Asserções | 22.636 | 23.609 |
+| Erros fora de testes / avisos | 0 / 0 | 0 / 0 |
+| PCK (`verify_catalog_pck.sh`) | aprovado | aprovado nos dois presets, com os controles negativos |
 | Ferramentas Android (parte simulada) | 358 de 358, com `shellcheck` | 357 de 357; o `shellcheck` não está instalado nesta sessão |
 
 O início é o publicado no PR nº 154. A branch inclui o `9ba1ce9`, com o limite de 20 empréstimos (PEND-016-03) e a `main` em `33f2f08`.
@@ -129,9 +129,9 @@ Headless, contêiner da sessão, razão de 5.000 lançamentos, 420 obrigações 
 | Turno | Tempo | Meta |
 | --- | --- | --- |
 | 9 passos, com as 14 obras em andamento (§4.9) | 730 a 779 ms | 1.000 ms, conferida no T09 |
-| 10 passos, com as 14 obras terminando no mesmo instante | 943 a 953 ms | só registrado |
+| 10 passos, com as 14 obras terminando no mesmo instante | 943 a 953 ms isolado; **1.233 ms** na suíte completa | só registrado |
 
-O segundo é um caso extremo que a §4.9 não pede. Fica abaixo da meta, mas com folga pequena; por isso o teste o registra sem exigir. O custo é uma troca de compromisso por instalação, cada uma copiando a lista de obrigações.
+O segundo é um caso extremo que a §4.9 não pede. **Passa da meta na suíte completa**; por isso o teste o registra sem exigir, e a decisão fica na PEND-018-02. O custo é uma troca de compromisso por instalação, cada uma copiando a lista de obrigações.
 
 ## 9. Revisão complementar
 
@@ -150,6 +150,7 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 
 - **PEND-012-01:** encerrada pela F6; os mecânicos do pit não aparecem nas vagas da garagem.
 - **PEND-018-01:** correção da venda pela inflação, na virada (Q02).
+- **PEND-018-02 (decisão do criador):** aceitar ou otimizar o turno em que as 14 obras terminam juntas (§8). Exige 14 obras com o mesmo prazo pedidas no mesmo dia, além de 420 vencimentos no turno.
 - **PEND-015-03:** resolvida na `main`. O T05 abre a visão geral com obras no razão e uma instalação da abertura já vendida.
 - **Virada de temporada:** a manutenção é registrada só até 31/12. Obra que termina na temporada seguinte fica guardada; a virada (Q02) terá de registrar as parcelas novas, como na PEND-016-02.
 - **Vagas ocupadas:** nenhum módulo de produção as ocupa ainda. A recusa `capacity_occupied` só foi exercitada com um assinante sintético (T08); a DEV-019 precisa assinar `facilities.capacity_reduced`.
