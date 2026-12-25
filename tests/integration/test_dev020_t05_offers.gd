@@ -4,6 +4,9 @@ extends RefCounted
 
 const Result := preload("res://core/contracts/result.gd")
 const Int64 := preload("res://core/domain/values/int64.gd")
+const PtBr := preload("res://localization/pt_br.gd")
+const En := preload("res://localization/en.gd")
+const Resolution := preload("res://core/domain/market/offer_resolution.gd")
 const Production := preload("res://ui/composition/production_modules.gd")
 const C := preload("res://tests/fixtures/modules/commercial_lab.gd")
 const D := preload("res://tests/fixtures/modules/due_modules.gd")
@@ -224,3 +227,13 @@ func test_quote_and_queries(t) -> void:
 	for type: String in ["market:list", "market:offers", "people:staff", "people:capacity", "people:payroll"]:
 		t.eq(L.why(P.ask(draft, type)), [Result.INVALID_STATE, "career_not_created"], type)
 	t.eq(P.ask(draft, "market:next_due").value, null, "rascunho sem vencimento (R4)")
+
+
+## Toda recusa e todo rótulo novo têm texto nos dois idiomas.
+func test_texts(t) -> void:
+	var keys: Array = (Resolution.REASONS + ["person_not_found", "offer_already_pending", "invalid_duration", "amount_not_positive", "salary_out_of_range"]).map(
+			func(r: String) -> String: return "reason." + r)
+	keys += range(1, 6).map(func(b: int) -> String: return "staff.band_%d" % b) + ["staff.attributes_blocked", "staff.history_hired"]
+	for table: Dictionary in [PtBr.APP, En.APP]:
+		for key: String in keys:
+			t.is_true(not (table.get(key, "") as String).is_empty(), key)

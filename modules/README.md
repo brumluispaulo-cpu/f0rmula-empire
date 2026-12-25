@@ -7,6 +7,8 @@ Módulos de jogo (empresa, pessoas, engenharia, garagem, mercado, competição, 
 | `commercial/` (DEV-015) | dono da reputação, das ofertas e contratos de patrocínio e da transmissão |
 | `economy/` (DEV-014) | dono do caixa e do razão; cobranças, receitas, obrigações e teto de gastos |
 | `facilities/` (DEV-018) | dono das instalações: obras, venda, cancelamento, manutenção e vagas por nível |
+| `people/` (DEV-019) | dono das pessoas, livres e contratadas, dos funcionários, contratos, folha e vagas ocupadas |
+| `market/` (DEV-020) | mercado de profissionais livres, propostas e respostas |
 | `calendar/` (DEV-013) | hora e fase atuais; avanço de vencimento em vencimento |
 
 Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV-011 §3](../docs/entregas/DEV-011.md); os contratos, em [CONTRATOS-TECNICOS.md §12](../docs/CONTRATOS-TECNICOS.md).
@@ -19,7 +21,7 @@ Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV
 - Leitura de outro módulo só por `ask`, com o módulo declarado em `dependsOn`.
 - `validateSection` é pura: o resultado depende só da seção e do estado-base recebidos. O núcleo não a chama de novo enquanto os dois não mudarem (PERF-011).
 - Os lançamentos de `career.finance.ledger` chegam somente leitura (PERF-014). A lista é cópia; para alterar um lançamento em cálculo próprio, `duplicate()` antes.
-- Sorteio só por `ctx.random`; data e hora só por `ctx.time` (a data também por `ctx.career`).
+- Sorteio só por `ctx.random`, salvo o fluxo próprio do `market` (abaixo); data e hora só por `ctx.time` (a data também por `ctx.career`).
 
 ## Agendamento (DEV-013)
 
@@ -35,6 +37,11 @@ Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV
 ## Instalações (DEV-018)
 
 - Só o `facilities` as altera. Módulo que ocupa vagas lê `facilities:capacity`, assina `facilities.capacity_reduced` e recusa a venda com `capacity_occupied`, com teste.
+
+## Pessoas e mercado (DEV-019+020)
+
+- Só o `people` guarda pessoas. Quem cria ou contrata alguém publica um evento que ele assina.
+- O `market` sorteia num fluxo próprio, guardado na seção dele e criado pela fábrica de `production_modules.gd`. Assim, ver o mercado nunca muda as ofertas comerciais. Outro módulo que precise disso usa `market_stream.gd` com outro propósito.
 
 ## Reputação (DEV-015)
 

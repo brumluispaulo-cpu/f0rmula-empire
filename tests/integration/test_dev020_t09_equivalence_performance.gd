@@ -35,6 +35,8 @@ const STAFF := 40
 const MEASURES := 3
 const TARGET_MS := 1000.0
 
+static var _snapshot: Dictionary = {}  # o cenário pronto, montado uma vez
+
 
 func test_player_and_synthetic_team(t) -> void:
 	var seen := {}
@@ -162,6 +164,12 @@ func _measure(t, s: RefCounted, stopped_by: String, steps: int) -> float:
 ## geração só cria 105 pessoas: as 40 entram pelo save, como nas próximas
 ## entregas em que o mercado se repõe.
 func _loaded() -> RefCounted:
+	if _snapshot.is_empty():
+		_snapshot = _build()
+	return M.restore(_snapshot, P.registry()).value
+
+
+func _build() -> Dictionary:
 	var s := P.career(L.RESEARCH)
 	C.go_to(s, D.at(1, 1, 1))
 	E.emit(s, [["income_requested", E.charge("sponsor_income", 100000000000, "x")]])
@@ -180,7 +188,7 @@ func _loaded() -> RefCounted:
 		E.emit(s, [["obligation_requested", E.commitment("folha:%d" % i, _months(), {"kind": "salary_capped" if i < 38 else "salary_other"})]])
 	var full: Dictionary = s.capture_snapshot().value.duplicate(true)
 	_add_staff(full["payload"]["state"], full["payload"]["modules"]["people"]["data"])
-	return M.restore(full, P.registry()).value
+	return full
 
 
 func _months() -> Array:

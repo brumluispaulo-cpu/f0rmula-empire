@@ -604,9 +604,9 @@ check "arquivo extra recusado" eq "$(cat "$TMP/o")" "catálogos: arquivo não ap
 fresh_assets "$A/v1"; cp -r "$REPO/data/catalogs/v1" "$A/v1/data/catalogs/"; catalogs "$A/v1"
 check "pacote misto: os dez arquivos da v1 recusados" eq "$(grep -c 'não aprovado no APK: data/catalogs/v1/' "$TMP/o")" 10
 mkdir -p "$A/so1/data/catalogs"; cp -r "$REPO/data/catalogs/v1" "$A/so1/data/catalogs/"; catalogs "$A/so1"
-check "pacote só com a v1: todo o conjunto v2 ausente" eq "$(grep -c 'ausente no APK' "$TMP/o")" 31
+check "pacote só com a v1: todo o conjunto v2 ausente" eq "$(grep -c 'ausente no APK' "$TMP/o")" 33
 mkdir -p "$A/vazio"; catalogs "$A/vazio"
-check "pacote sem catálogos recusado" eq "$(grep -c 'ausente no APK' "$TMP/o")" 31
+check "pacote sem catálogos recusado" eq "$(grep -c 'ausente no APK' "$TMP/o")" 33
 # shellcheck disable=SC2016  # expandido pelo bash filho
 check "total e versão iguais aos do verificador do PCK" eq \
 	"$(grep -oE 'EXPECTED_(VERSION|RECORDS) := .*' "$REPO/tools/pck_catalog_check.gd" | sed 's/.*:= //; s/"//g' | paste -sd, -)" \

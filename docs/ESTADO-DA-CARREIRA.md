@@ -1,6 +1,6 @@
 # Estado da carreira (DEV-005)
 
-Revisão 2.6 | 25/12/2026 (2.6: seção `facilities`, DEV-018; 2.5: fim de carreira, snapshot v5 e seção `economy` versão 2, DEV-017; 2.4: reputação em décimos, snapshot v4 e seção `commercial`, DEV-015; 2.3: snapshot v3, prova da criação e estado corrente, DEV-011; 2.2: consulta de visão geral, DEV-007; 2.1: correções C01–C03 da auditoria do DEV-006; 2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md), [entregas/DEV-011.md](entregas/DEV-011.md)
+Revisão 2.7 | 25/12/2026 (2.7: seções `people` e `market`, DEV-019+020; 2.6: seção `facilities`, DEV-018; 2.5: fim de carreira, snapshot v5 e seção `economy` versão 2, DEV-017; 2.4: reputação em décimos, snapshot v4 e seção `commercial`, DEV-015; 2.3: snapshot v3, prova da criação e estado corrente, DEV-011; 2.2: consulta de visão geral, DEV-007; 2.1: correções C01–C03 da auditoria do DEV-006; 2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md), [entregas/DEV-011.md](entregas/DEV-011.md)
 
 > As seções 1–7 descrevem a fundação do DEV-005. A §8 descreve o que o DEV-006 acrescentou (estado v2, fase `team_created`, cotação, confirmação e tela). A §10 descreve o que a DEV-011 mudou (prova da criação, estado corrente e snapshot v3). Onde houver diferença, prevalece a seção mais recente.
 
@@ -428,7 +428,7 @@ A **forma do estado não mudou**: continua a v2 da §8.1. O que mudou é a valid
 
 - A reconstrução estrita da §8.1 vale sobre a prova (`CareerState.validate_creation`), e não mais sobre o estado corrente.
 - Rascunho com prova é recusado (`setup_has_creation`); equipe criada sem prova também (`creation_missing`).
-- A versão de catálogo da prova é histórica. São aceitas as origens da lista `recognizedOrigins` do conjunto vigente (hoje `1.0.0`, `2.0.0`, `2.1.0`, `2.2.0` e `2.3.0`); qualquer outra gera `unknown_creation_origin`. A reassociação de catálogo muda só a versão do estado corrente, nunca a da prova (DEV-012, [CATALOGOS.md §1.1](CATALOGOS.md)).
+- A versão de catálogo da prova é histórica. São aceitas as origens da lista `recognizedOrigins` do conjunto vigente (hoje `1.0.0`, `2.0.0`, `2.1.0`, `2.2.0`, `2.3.0` e `2.4.0`); qualquer outra gera `unknown_creation_origin`. A reassociação de catálogo muda só a versão do estado corrente, nunca a da prova (DEV-012, [CATALOGOS.md §1.1](CATALOGOS.md)).
 
 ### 10.2 Estado corrente
 
@@ -572,4 +572,34 @@ Quais instalações a equipe tem, e em que nível, continua no estado-base (`fac
 - **Carreira nova:** custos da abertura e manutenção registrada de janeiro a dezembro.
 - **Save anterior com equipe:** custos da abertura e `maintenanceFrom` no dia seguinte à data da carreira. Em 31/12, `null`. A primeira parcela é a do primeiro dia 1 ainda por processar.
 - **Limites conhecidos:** o validador só conhece a data, não a hora. E a seção não prova o que já saiu dela: `maintenanceFrom` apagado no próprio dia da abertura do save deixa a temporada sem manutenção, sem recusa.
+- **Aplicativo anterior:** recusa o save novo como incompatível e preserva o arquivo.
+
+## 15. Pessoas, mercado e seções `people` e `market` (DEV-019+020)
+
+Especificação: [entregas/DEV-019-020.md](entregas/DEV-019-020.md). Contratos: [CONTRATOS-TECNICOS.md §18](CONTRATOS-TECNICOS.md).
+
+**`people`** guarda toda pessoa uma vez só, livre ou contratada. Livre é quem não tem contrato.
+
+| Campo | Regra |
+| --- | --- |
+| `persons` | `{id, name: {given, family}, bornDay, countryId, history}`. `bornDay` são dias desde 1/1 da temporada 1, negativo para quem nasceu antes |
+| `staff` | um por pessoa, na mesma ordem: `{personId, functionId, departmentId, band, attributes}`. `band` de 1 a 5. `attributes` é sempre `{status: "blocked", blockedBy: ["V2-B09"]}` |
+| `contracts` | `{id, personId, functionId, monthlyCents, startDate, endSeason}`, no máximo um por pessoa |
+
+**`market`** guarda só o que é do mercado:
+
+| Campo | Regra |
+| --- | --- |
+| `offers` | propostas pendentes `{id, teamId, personId, monthlyCents, durationSeasons, sentAt, respondsAt}`, no máximo uma por pessoa. `respondsAt` é a 0h do dia seguinte ao envio |
+| `answers` | a última resposta por pessoa `{personId, offerId, monthlyCents, durationSeasons, answeredAt, reason}`; `reason` vazio = aceita |
+| `rng` | estado do fluxo de sorteio próprio `{schemaVersion, algorithm, state}` |
+| `generatedAt`, `generatesAt` | quando o mercado foi gerado; quando será, num save anterior ao módulo |
+
+- **Ordem:** as listas seguem o número do ID; `answers`, o da pessoa.
+- **Conferido no `people`:** IDs já alocados e sem repetição, país e função do catálogo, duração de 1 a 5 temporadas, histórico igual ao contrato e funcionários dentro das vagas das instalações.
+- **Conferido no `market`:** nenhuma proposta antes da geração, datas coerentes e motivo de recusa conhecido.
+- **Rascunho:** `people` vazia; `market` só com o estado inicial do sorteio.
+- **Carreira nova:** 105 pessoas livres em 1/1. A equipe começa sem funcionários.
+- **Save anterior com equipe:** `people` vazia e `generatesAt` no dia seguinte. Em 31/12, `null`: o mercado fica vazio até a virada de temporada (PEND-019-02).
+- **Limites conhecidos:** cada seção é conferida só com o estado-base. Uma proposta para pessoa que não existe em `people`, ou um contrato sem a folha no `economy`, só apareceria num arquivo editado, e não é recusado na abertura. A proposta é recusada na resposta, com `person_unavailable`.
 - **Aplicativo anterior:** recusa o save novo como incompatível e preserva o arquivo.
