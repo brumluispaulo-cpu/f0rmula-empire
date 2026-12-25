@@ -1,8 +1,10 @@
 # CONT-002 — Combinações proibidas de prenome e sobrenome
 
-**Revisão 2.0 · 25/12/2026 · Claude Code (FEM-CCD) · Motorsport Empire · Fórmula Empire (en: Formula Empire)**
+**Revisão 2.1 · 25/12/2026 · Claude Code (FEM-CCD) · Motorsport Empire · Fórmula Empire (en: Formula Empire)** — nas 12 combinações com prenome feminino da Polônia e da República Tcheca, o sobrenome passa à forma feminina quando ela existe. O total não muda.
 
-**Conteúdo proposto, para aprovação do criador.** Anexo da [`CONT-002.md`](CONT-002.md) rev. 2.0, pela decisão K3 (25/12/2026 15:30). São **1.494 combinações** nos 32 países, de 28.800 possíveis (5,2%).
+**Revisão 2.0 · 25/12/2026 · Claude Code (FEM-CCD)**
+
+**Conteúdo proposto, para aprovação do criador.** Anexo da [`CONT-002.md`](CONT-002.md) rev. 2.1, pela decisão K3 (25/12/2026 15:30). São **1.494 combinações** nos 32 países, de 28.800 possíveis (5,2%).
 
 ## 1. Como a lista foi montada
 
@@ -17,6 +19,8 @@ As 28.800 combinações foram cruzadas em 25/12/2026 com o Wikidata (nomes e, no
 | **M** | Brasileiro conhecido abaixo dos cortes, escolhido à mão | 4 |
 
 A coluna "Quem é" mostra o homônimo mais relevante para o critério, e (+n) indica outros. As descrições vêm do Wikidata, às vezes em português europeu ou no masculino genérico. O homônimo pode ser de outro país: o que importa é o nome que o jogador lê.
+
+**Formas femininas (rev. 2.1).** As 900 combinações dos 15 prenomes femininos com `familyNamesFeminine` (450 na Polônia e 450 na República Tcheca) foram consultadas de novo, com os mesmos critérios. O resultado são as mesmas 12 pessoas da rev. 2.0, que já buscava a forma feminina, mas gravava a masculina.
 
 **Limites.** A lista não prova que as demais combinações não tenham homônimo: são nomes comuns, e sempre haverá pessoas pouco conhecidas com eles. Ficam de fora personagens de ficção e quem só aparece em fontes não consultadas. Critério A: 28 nomes de batismo ou pseudônimos pouco reconhecíveis foram descartados à mão.
 
@@ -1216,12 +1220,12 @@ A coluna "Quem é" mostra o homônimo mais relevante para o critério, e (+n) in
 | Adam | Wójcik | Adam Wójcik: jogador de basquetebol polaco (n. 1970) | L | [Wikipedia](https://en.wikipedia.org/wiki/Adam_W%C3%B3jcik) |
 | Adam | Stępień | Adam Stępień: piloto de mota, Polónia | P | [Wikidata](https://www.wikidata.org/wiki/Q107086444) |
 | Wojciech | Kowalczyk | Wojciech Kowalczyk: futebolista polaco (n. 1972) | L | [Wikipedia](https://en.wikipedia.org/wiki/Wojciech_Kowalczyk) |
-| Magdalena | Kozłowski | Magdalena Kozłowska: remadora polaca (n. 1986) | L | [Wikipedia](https://en.wikipedia.org/wiki/Magdalena_Fularczyk) |
+| Magdalena | Kozłowska | Magdalena Kozłowska: remadora polaca (n. 1986) | L | [Wikipedia](https://en.wikipedia.org/wiki/Magdalena_Fularczyk) |
 | Magdalena | Zając | Magdalena Zając: piloto de rali, Polónia (n. 1968) | P | [Wikidata](https://www.wikidata.org/wiki/Q137971043) |
-| Anna | Lewandowski | Anna Lewandowska: carateca polaca (n. 1988) | L | [Wikipedia](https://en.wikipedia.org/wiki/Anna_Lewandowska) |
-| Anna | Dąbrowski | Anna Dąbrowska: cantora polaca (n. 1981) | L | [Wikipedia](https://en.wikipedia.org/wiki/Ania_%28singer%29) |
+| Anna | Lewandowska | Anna Lewandowska: carateca polaca (n. 1988) | L | [Wikipedia](https://en.wikipedia.org/wiki/Anna_Lewandowska) |
+| Anna | Dąbrowska | Anna Dąbrowska: cantora polaca (n. 1981) | L | [Wikipedia](https://en.wikipedia.org/wiki/Ania_%28singer%29) |
 | Aleksandra | Woźniak | Aleksandra Wozniak: tenista canadiana (n. 1987) | N | [Wikipedia](https://en.wikipedia.org/wiki/Aleksandra_Wozniak) |
-| Natalia | Kowalski | Natalia Kowalska: automobilista, Polónia (n. 1989) | P | [Wikipedia](https://en.wikipedia.org/wiki/Natalia_Kowalska) |
+| Natalia | Kowalska | Natalia Kowalska: automobilista, Polónia (n. 1989) | P | [Wikipedia](https://en.wikipedia.org/wiki/Natalia_Kowalska) |
 | Natalia | Kaczmarek | Natalia Kaczmarek: atleta polaca (n. 1998) | N | [Wikipedia](https://en.wikipedia.org/wiki/Natalia_Bukowiecka) |
 
 ### `country:cz` — República Tcheca (33)
@@ -1256,11 +1260,11 @@ A coluna "Quem é" mostra o homônimo mais relevante para o critério, e (+n) in
 | David | Krejčí | David Krejčí: jogador do hoquei de gelo checo (n. 1986) | N | [Wikipedia](https://en.wikipedia.org/wiki/David_Krej%C4%8D%C3%AD) |
 | David | Jelínek | David Jelínek: jogador de basquetebol checo (n. 1990) | L | [Wikipedia](https://en.wikipedia.org/wiki/David_Jel%C3%ADnek) |
 | Daniel | Kolář | Daniel Kolář: futebolista checo (n. 1985) | N | [Wikipedia](https://en.wikipedia.org/wiki/Daniel_Kol%C3%A1%C5%99) |
-| Barbora | Němec | Božena Němcová: romancista, Império Austríaco (n. 1820) | A | [Wikipedia](https://en.wikipedia.org/wiki/Bo%C5%BEena_N%C4%9Bmcov%C3%A1) |
-| Veronika | Zeman | Veronika Zemanová: modelo de fotografia erótica, Chéquia (n. 1975) | L | [Wikidata](https://www.wikidata.org/wiki/Q203810) |
-| Petra | Němec | Petra Němcová: modelo, Chéquia (n. 1979) | N | [Wikipedia](https://en.wikipedia.org/wiki/Petra_N%C4%9Bmcov%C3%A1) |
-| Hana | Horák | Hana Horáková: jogadora de basquetebol checa (n. 1979) | L | [Wikipedia](https://en.wikipedia.org/wiki/Hana_Hor%C3%A1kov%C3%A1) |
-| Zuzana | Růžička | Zuzana Růžičková: professor de música, Chéquia (n. 1927) | L | [Wikipedia](https://en.wikipedia.org/wiki/Zuzana_R%C5%AF%C5%BEi%C4%8Dkov%C3%A1) |
+| Barbora | Němcová | Božena Němcová: romancista, Império Austríaco (n. 1820) | A | [Wikipedia](https://en.wikipedia.org/wiki/Bo%C5%BEena_N%C4%9Bmcov%C3%A1) |
+| Veronika | Zemanová | Veronika Zemanová: modelo de fotografia erótica, Chéquia (n. 1975) | L | [Wikidata](https://www.wikidata.org/wiki/Q203810) |
+| Petra | Němcová | Petra Němcová: modelo, Chéquia (n. 1979) | N | [Wikipedia](https://en.wikipedia.org/wiki/Petra_N%C4%9Bmcov%C3%A1) |
+| Hana | Horáková | Hana Horáková: jogadora de basquetebol checa (n. 1979) | L | [Wikipedia](https://en.wikipedia.org/wiki/Hana_Hor%C3%A1kov%C3%A1) |
+| Zuzana | Růžičková | Zuzana Růžičková: professor de música, Chéquia (n. 1927) | L | [Wikipedia](https://en.wikipedia.org/wiki/Zuzana_R%C5%AF%C5%BEi%C4%8Dkov%C3%A1) |
 
 ### `country:jp` — Japão (95)
 

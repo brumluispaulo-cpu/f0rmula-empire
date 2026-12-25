@@ -1,6 +1,8 @@
 # CONT-002 — Bibliotecas de nomes por nacionalidade
 
-**Revisão 2.0 · 25/12/2026 · Claude Code (FEM-CCD) · Motorsport Empire · Fórmula Empire (en: Formula Empire)** — amplia as bibliotecas para 30 prenomes e 30 sobrenomes por país (J7) e acrescenta as combinações proibidas (K3).
+**Revisão 2.1 · 25/12/2026 · Claude Code (FEM-CCD) · Motorsport Empire · Fórmula Empire (en: Formula Empire)** — acrescenta `familyNamesFeminine` à Polônia e à República Tcheca (PEND-CONT002-02) e atualiza a regra de sorteio para a da DEV-021+022 rev. 1.3. Aprovada pelo criador em 25/12/2026 16:07; entra depois da DEV-019+020 (PR nº 165).
+
+**Revisão 2.0 · 25/12/2026 · Claude Code (FEM-CCD)** — amplia as bibliotecas para 30 prenomes e 30 sobrenomes por país (J7) e acrescenta as combinações proibidas (K3).
 
 **Revisão 1.1 · 25/12/2026 · Claude Chat (FEM-CCH)** — corrige a conta de combinações (144 por país, não ≈ 4.600) e registra a PEND-CONT002-01.
 
@@ -15,7 +17,7 @@
 | GDD-MESTRE 030.07 e 030.09 | Pilotos sem reproduzir identidade real; bibliotecas de nomes por nacionalidade |
 | GDD-CONSOLIDADO §1 (identidade autoral) | Pessoas fictícias, sem reproduzir pessoas reais |
 | [`DEV-019-020.md`](DEV-019-020.md) §4.4 | Nome sorteado da biblioteca do país da pessoa |
-| DEV-021+022 rev. 1.1 (PR nº 164) §4.2 e §10 | J4, J7, K3 e a regra de novo sorteio |
+| [`DEV-021-022.md`](DEV-021-022.md) rev. 1.3 §4.2 e §10 | J4, J7, K3 e a regra de sorteio |
 | `data/catalogs/v2/countries.json` | 32 países |
 | Wikidata e Wikipedia, consultados em 25/12/2026 | Homônimos ([lista e fontes](CONT-002-COMBINACOES-PROIBIDAS.md)) |
 
@@ -26,15 +28,18 @@
 | Campo | Conteúdo |
 | --- | --- |
 | `id`, `countryId`, `status` | Como na rev. 1.1: `person_names:<país>`, o país e `"active"` |
-| `givenNames` | 30 prenomes: 15 masculinos e depois 15 femininos, sem marcar gênero no dado |
+| `givenNames` | 30 prenomes: 15 masculinos e depois 15 femininos. A posição define a forma do sobrenome |
 | `familyNames` | 30 sobrenomes |
-| `forbiddenCombinations` | **Novo.** Lista de `{"given", "family"}`, na ordem do anexo, com o texto idêntico ao das listas do país |
+| `familyNamesFeminine` | **Novo na 2.1, só em `country:pl` e `country:cz`.** 30 sobrenomes, alinhados um a um com `familyNames`; o que não varia se repete igual |
+| `forbiddenCombinations` | Lista de `{"given", "family"}`, na ordem do anexo, com o texto idêntico ao das listas do país. Com prenome feminino em `pl` e `cz`, `family` é a forma de `familyNamesFeminine` |
 
 Exemplo, em `person_names:es`: `"forbiddenCombinations": [{"given": "Sergio", "family": "Pérez"}, …]`.
 
-**Invariantes:** 32 registros, um por país do catálogo; 30 prenomes e 30 sobrenomes, sem repetição dentro do país; cada combinação proibida usa um prenome e um sobrenome das listas do mesmo país e aparece uma vez; todo país mantém combinações permitidas; texto UTF-8 com acentos preservados.
+**Forma do sobrenome.** Sorteia-se a posição do sobrenome, como hoje, sem sorteio a mais. Se o prenome sorteado é um dos 15 últimos e o país tem `familyNamesFeminine`, o texto vem dessa lista, na mesma posição; senão, vem de `familyNames`. Nos outros 30 países o campo não existe. Exemplo: Ewa + 2º sobrenome → "Ewa Kowalska"; Piotr + 2º sobrenome → "Piotr Kowalski".
 
-**Ordem.** Os 6 + 6 prenomes e os 12 sobrenomes da rev. 1.1 continuam, no começo de cada grupo. Como os prenomes femininos passam para depois dos 15 masculinos, a posição deles muda. O tamanho das listas também muda, e com ele os sorteios e os testes golden.
+**Invariantes:** 32 registros, um por país do catálogo; 30 prenomes e 30 sobrenomes, sem repetição dentro do país; `familyNamesFeminine`, quando existe, tem 30 itens sem repetição; cada combinação proibida usa um prenome do país e um sobrenome da lista que vale para esse prenome, e aparece uma vez; todo país mantém combinações permitidas; texto UTF-8 com acentos preservados.
+
+**Ordem (rev. 2.0).** Os 6 + 6 prenomes e os 12 sobrenomes da rev. 1.1 continuam, no começo de cada grupo. Como os prenomes femininos passam para depois dos 15 masculinos, a posição deles muda. O tamanho das listas também muda, e com ele os sorteios e os testes golden. A rev. 2.1 não muda posições nem quantidades: com a mesma carreira, saem as mesmas pessoas, só com o sobrenome na forma feminina.
 
 **Pessoas fictícias.** Os nomes são prenomes e sobrenomes comuns de cada país; a pessoa resulta da combinação sorteada, sem intenção de reproduzir alguém real.
 
@@ -42,9 +47,7 @@ Exemplo, em `person_names:es`: `"forbiddenCombinations": [{"given": "Sergio", "f
 
 São **1.494 combinações** de 28.800 possíveis (5,2%), em [`CONT-002-COMBINACOES-PROIBIDAS.md`](CONT-002-COMBINACOES-PROIBIDAS.md), com quem é o homônimo, o critério e a fonte de cada uma. O país com mais proibições é `country:gb`, com 133, e ainda tem 767 permitidas.
 
-A regra de novo sorteio é a da DEV-021+022 §4.2 e não muda aqui: combinação proibida → novo sorteio de prenome e sobrenome no mesmo fluxo, até 20 tentativas; depois, o primeiro par permitido em ordem de lista.
-
-**Funcionários.** A §4.2 trata dos pilotos. A mesma lista serve aos funcionários da DEV-019+020 (§4.4), que saem das mesmas bibliotecas; ver N5.
+A regra de sorteio é a da DEV-021+022 rev. 1.3 §4.2: o sobrenome é sorteado só entre os permitidos para o prenome sorteado, sem sorteio adicional. Vale para toda pessoa gerada, funcionários e pilotos. Em `pl` e `cz`, os permitidos para um prenome feminino se conferem com a forma feminina.
 
 ## 3. Bibliotecas
 
@@ -83,22 +86,36 @@ A regra de novo sorteio é a da DEV-021+022 §4.2 e não muda aqui: combinação
 | `country:za` | Thabo, Sipho, Ruan, Johan, Kagiso, Lwazi, Pieter, Hendrik, Bongani, Themba, Tshepo, Jaco, Mandla, Lungelo, Dylan | Naledi, Lerato, Anika, Zanele, Thandi, Lindiwe, Nomvula, Palesa, Annelie, Chantelle, Nokuthula, Refilwe, Elmarie, Ayanda, Megan | van der Merwe, Nkosi, Dlamini, Mokoena, Botha, Naidoo, Khumalo, Ndlovu, Pretorius, Mahlangu, Steyn, Molefe, Mthembu, Mabena, Mahlaba, Sithole, Zulu, Maseko, Motaung, Radebe, Coetzee, Fourie, Venter, du Plessis, Jacobs, Smith, Govender, Pillay, Zwane, van Wyk | 4 |
 | `country:ae` | Mohammed, Ahmed, Khalid, Saeed, Omar, Rashid, Hamad, Sultan, Majid, Abdullah, Faisal, Salem, Yousef, Mansour, Hassan | Fatima, Mariam, Aisha, Noura, Shamma, Hessa, Maryam, Alia, Latifa, Salama, Moza, Amna, Reem, Hind, Sheikha | Al Mansoori, Al Nuaimi, Al Hammadi, Al Ketbi, Al Suwaidi, Al Mazrouei, Al Shamsi, Al Dhaheri, Al Mheiri, Al Falasi, Al Kaabi, Al Marzooqi, Al Blooshi, Al Zaabi, Al Ali, Al Muhairi, Al Qubaisi, Al Romaithi, Al Ameri, Al Junaibi, Al Tunaiji, Al Shehhi, Al Naqbi, Al Hajri, Al Nahdi, Al Hosani, Al Darmaki, Al Kendi, Al Awadhi, Al Qemzi | 8 |
 
+### 3.1 Sobrenomes na forma feminina (`familyNamesFeminine`)
+
+Mesma ordem da coluna "Sobrenomes" da tabela anterior.
+
+| País | Sobrenomes femininos |
+| --- | --- |
+| `country:pl` | Nowak, Kowalska, Wiśniewska, Wójcik, Kowalczyk, Kamińska, Lewandowska, Zielińska, Szymańska, Woźniak, Dąbrowska, Kozłowska, Mazur, Krawczyk, Kaczmarek, Zając, Król, Wieczorek, Wróbel, Stępień, Pawlak, Dudek, Walczak, Sikora, Baran, Duda, Szewczyk, Pietrzak, Marciniak, Bąk |
+| `country:cz` | Nováková, Svobodová, Novotná, Dvořáková, Černá, Procházková, Kučerová, Veselá, Horáková, Němcová, Marková, Pospíšilová, Krejčí, Hájková, Králová, Jelínková, Růžičková, Benešová, Fialová, Sedláčková, Doležalová, Zemanová, Kolářová, Navrátilová, Čermáková, Vaňková, Urbanová, Blažková, Křížová, Kovářová |
+
+- **Polonês:** só variam os terminados em *-ski*, que passam a *-ska* (8 dos 30). Os demais, como Nowak e Wójcik, servem aos dois gêneros.
+- **Tcheco:** varia tudo, menos Krejčí. Os adjetivos em *-ý* passam a *-á* (Novotná, Černá, Veselá); os demais recebem *-ová*, com as mudanças usuais do radical (Marek → Marková, Němec → Němcová, Vaněk → Vaňková).
+
 ## 4. Decisões do criador
 
 | ID | Ponto | Situação |
 | --- | --- | --- |
 | N1 | 32 bibliotecas da rev. 1.0 | Mantidas nesta revisão |
 | N2 | 12 + 12 por país na 0.2.0 | Aprovada em 25/12/2026 00:12; substituída pela J7 (30 + 30) |
-| N3 | Aprovar os 18 prenomes e 18 sobrenomes novos de cada país | **A decidir.** Recomendação: aprovar |
-| N4 | Aprovar as combinações proibidas e os critérios do anexo §1 | **A decidir.** Recomendação: aprovar |
-| N5 | Aplicar a proibição também aos funcionários da DEV-019+020 | **A decidir.** Recomendação: sim, com a mesma regra |
+| N3 | 18 prenomes e 18 sobrenomes novos de cada país | Integrados à `main` pelo PR nº 166 em 25/12/2026 |
+| N4 | Combinações proibidas e critérios do anexo §1 | Integrados à `main` pelo PR nº 166 em 25/12/2026 |
+| N5 | Aplicar a proibição também aos funcionários da DEV-019+020 | Coberto pela DEV-021+022 rev. 1.3 (R3) |
+| N6 | Formas femininas da §3.1 e regra de uso da §1, sem sorteio a mais | Aprovada em 25/12/2026 16:07. Entra depois do PR nº 165 |
 
 ## 5. Pendências
 
-- **PEND-CONT002-01:** atendida por esta revisão (30 + 30, 900 combinações por país).
-- **PEND-CONT002-02:** sobrenomes com forma feminina. Em polonês e tcheco, "Kowalski" e "Novák" seriam "Kowalska" e "Nováková" para uma mulher. O dado não marca gênero, então o jogo escreve a forma masculina. Já ocorria na rev. 1.1. Decisão do criador.
+- **PEND-CONT002-01:** atendida pela rev. 2.0 (30 + 30, 900 combinações por país).
+- **PEND-CONT002-02:** conteúdo atendido pela rev. 2.1 (§3.1).
 - **PEND-CONT002-03:** a lista reflete as fontes de 25/12/2026. Convém refazer a consulta antes de cada release com nomes novos, porque surgem pilotos e atletas todo ano.
+- **PEND-CONT002-04:** levar a rev. 2.1 ao catálogo. O PR nº 165 usa a rev. 2.0, sem as formas femininas. Depois dele, falta acrescentar `familyNamesFeminine` ao `person_names`, ao esquema e ao validador, trocar os 9 pares proibidos que mudam de grafia e aplicar a regra da §1 na geração. A entrega e a versão do catálogo ficam a definir pelo criador.
 
 ## 6. Revisão
 
-Revisão documental por FEM-CCD. Conferidos por script: 32 países, 15 + 15 + 30 nomes sem repetição (inclusive sem acento), nomes da rev. 1.1 preservados, cada combinação proibida formada por nomes das listas do país e sem repetição. Sem alteração de código: `code-review` não aplicado. Pacote CCGS 1.3.0 não lido (indisponível nesta sessão).
+Revisão documental por FEM-CCD. Conferidos por script: 32 países, 15 + 15 + 30 nomes sem repetição (inclusive sem acento), nomes da rev. 1.1 preservados, cada combinação proibida formada por nomes das listas do país e sem repetição. Na rev. 2.1: 30 formas femininas por país, alinhadas; combinações proibidas nas mesmas posições da rev. 2.0; os outros 30 países sem mudança. Sem alteração de código: `code-review` não aplicado. Pacote CCGS 1.3.0 não lido (indisponível nesta sessão).
