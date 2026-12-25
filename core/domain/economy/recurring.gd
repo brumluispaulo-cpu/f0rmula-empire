@@ -13,11 +13,16 @@ const PAYROLL := "payroll"
 const MAINTENANCE := "maintenance"
 
 
-## `request`: {amountCents: valor mensal, startAt: instante do início, kind}.
+## `request`: {amountCents: valor mensal, startAt: instante do início, kind,
+## includeCurrentDay?}.
 ## Sucesso: {immediateCents, installments: [{amountCents, dueAt, phase,
 ## stopsTurn}]}. A folha cobra no ato os dias que restam do mês, contando o do
 ## início; a manutenção começa no dia 1 seguinte, sem proporcional. As parcelas
 ## vêm vazias em dezembro.
+##
+## `includeCurrentDay` (DEV-018 §4.3), só para a manutenção: se o início é a 0h de
+## um dia 1 cuja fase ainda não passou, a parcela desse dia entra também. Quem
+## pede responde por a fase não ter passado.
 static func monthly_schedule(request: Dictionary) -> Result:
 	var amount: Variant = request.get("amountCents")
 	if typeof(amount) != TYPE_INT or amount <= 0:
@@ -31,13 +36,19 @@ static func monthly_schedule(request: Dictionary) -> Result:
 	var phase: String = kind.value["phase"]
 	if not phase in [PAYROLL, MAINTENANCE]:
 		return _bad("kind_not_recurring", "kind")
+	var include_today: Variant = request.get("includeCurrentDay", false)
+	if typeof(include_today) != TYPE_BOOL or (include_today and phase != MAINTENANCE):
+		return _bad("include_current_day_invalid", "includeCurrentDay")
+	var days := first_days_after(start.value)
+	if include_today and start.value["day"] == 1 and start.value["hour"] == 0:
+		days.push_front(start.value)
 	var immediate := Result.success(0)
 	if phase == PAYROLL:
 		var length: int = SimDate.DAYS_IN_MONTH[start.value["month"] - 1]
 		immediate = Money.apply_ratio(amount, length - start.value["day"] + 1, length, Money.ROUND_HALF_AWAY_FROM_ZERO)
 	if not immediate.is_ok:
 		return immediate
-	return Result.success({"immediateCents": immediate.value, "installments": first_days_after(start.value).map(
+	return Result.success({"immediateCents": immediate.value, "installments": days.map(
 			func(due: Dictionary) -> Dictionary: return {"amountCents": amount, "dueAt": due, "phase": phase, "stopsTurn": false})})
 
 

@@ -127,11 +127,12 @@ func test_inflation_credit_and_cost_cap(t) -> void:
 
 
 func test_facility_policy_and_capacities(t) -> void:
-	var blocked := {"status": "dormant", "blockedBy": ["V2-N03"]}
+	var active := {"status": "active", "blockedBy": []}  # DEV-018 F4, F5
 	_same(t, _items(t, S.FACILITY_POLICY)[0], _merge(ACTIVE, {"id": "facility_policy:standard",
 			"maintenanceFormulaId": "base_times_operational_level_v1", "buildPaidUpfront": true, "previousLevelOperatesDuringUpgrade": true,
-			"saleRecoveryBp": _merge(blocked, {"value": 6000}), "cancelRecoveryBp": _merge(blocked, {"value": 5000}),
-			"saleForbiddenFor": ["mandatory", "activity_in_progress"]}))
+			"saleRecoveryBp": _merge(active, {"value": 6000}), "cancelRecoveryBp": _merge(active, {"value": 5000}),
+			"saleInflationCorrection": {"status": "dormant", "blockedBy": ["Q02"]},
+			"saleForbiddenFor": ["below_category_minimum", "activity_in_progress", "capacity_occupied"]}))
 	_same(t, _items(t, S.FACILITY_CAPACITIES, "facility_staffing_policy")[0], _merge(ACTIVE, {"id": "facility_staffing_policy:standard",
 			"headquartersStaffPerLevel": 4, "headquartersSharedBy": ["department:administration", "department:commercial"],
 			"factoryStaffPerLevel": 3, "garageStaffPerLevel": 6, "garageDepartmentId": "department:sporting_operations",

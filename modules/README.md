@@ -6,6 +6,7 @@ Módulos de jogo (empresa, pessoas, engenharia, garagem, mercado, competição, 
 | --- | --- |
 | `commercial/` (DEV-015) | dono da reputação, das ofertas e contratos de patrocínio e da transmissão |
 | `economy/` (DEV-014) | dono do caixa e do razão; cobranças, receitas, obrigações e teto de gastos |
+| `facilities/` (DEV-018) | dono das instalações: obras, venda, cancelamento, manutenção e vagas por nível |
 | `calendar/` (DEV-013) | hora e fase atuais; avanço de vencimento em vencimento |
 
 Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV-011 §3](../docs/entregas/DEV-011.md); os contratos, em [CONTRATOS-TECNICOS.md §12](../docs/CONTRATOS-TECNICOS.md).
@@ -30,6 +31,10 @@ Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV
 
 - Módulo que cobra, recebe ou assume compromisso publica um pedido ao `economy` e acrescenta o evento em `EconomyModule.REQUESTS`, com teste. Contrato em [CONTRATOS-TECNICOS.md §14](../docs/CONTRATOS-TECNICOS.md).
 - Dentro de `calendar.due`, pedido opcional leva `ifAffordable: true`.
+
+## Instalações (DEV-018)
+
+- Só o `facilities` as altera. Módulo que ocupa vagas lê `facilities:capacity`, assina `facilities.capacity_reduced` e recusa a venda com `capacity_occupied`, com teste.
 
 ## Reputação (DEV-015)
 

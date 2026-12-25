@@ -48,7 +48,9 @@ const CMD_REPAY_LOAN := "economy:repay_loan"
 
 ## Pedidos assinados em produção: o registro exige que alguém os publique, então
 ## cada entrega que cobrar, receber ou se comprometer acrescenta os seus (§4.4).
-const REQUESTS: Array[String] = ["commercial.income_requested"]
+const REQUESTS: Array[String] = ["commercial.income_requested", "facilities.charge_requested",
+		"facilities.income_requested", "facilities.obligation_requested", "facilities.obligation_replaced",
+		"facilities.obligation_cancelled"]
 ## Consultado pela projeção e pelo limite de crédito (DEV-015 §4.11).
 const DEPENDS_ON: Array[String] = ["commercial"]
 
