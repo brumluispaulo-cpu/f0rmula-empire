@@ -15,6 +15,7 @@ extends RefCounted
 
 const Result := preload("res://core/contracts/result.gd")
 const SimDate := preload("res://core/domain/time/sim_date.gd")
+const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
 const Section := preload("res://core/domain/facilities/facilities_section.gd")
 const TeamFacilities := preload("res://core/domain/facilities/team_facilities.gd")
 const Upkeep := preload("res://core/domain/facilities/upkeep.gd")
@@ -45,6 +46,7 @@ static func descriptor(slice: Dictionary) -> Dictionary:
 		"sectionVersion": SECTION_VERSION,
 		"sectionMigrations": {},
 		"validateSection": _validate_section.bind(slice),
+		"validateRestored": _validate_restored,
 		"initialSection": _initial_section,
 		"commands": {CMD_BUILD: _order_build.bind(slice), CMD_UPGRADE: _order_upgrade.bind(slice), CMD_SELL: _sell_level.bind(slice),
 				CMD_CANCEL: _cancel_work.bind(slice)},
@@ -71,6 +73,23 @@ static func _validate_section(data: Dictionary, view: Dictionary, slice: Diction
 		return Result.success(null) if data == Section.empty() \
 				else Result.failure(Result.INVALID_STATE, {"reason": "facilities_before_team", "field": "facilities"})
 	return Section.check(data, career, slice)
+
+
+## Manutenção já registrada que seria registrada de novo, o que o `economy`
+## recusa e trava o turno (PEND-SEC020-02): com o registro inicial ainda por
+## fazer, ou para uma instalação que ainda não existe.
+static func _validate_restored(view: Dictionary) -> Result:
+	var career: Dictionary = view["career"]
+	if career["team"] == null:
+		return Result.success(null)
+	var asked: Result = view["ask"].call(QRY_OBLIGATIONS, {})
+	if not asked.is_ok:
+		return asked
+	var pending: bool = view["section"]["maintenanceFrom"] != null
+	for o: Dictionary in asked.value:
+		if o["requester"] == ID and (pending or Allocator.entity_number(o["key"], Section.INSTANCE) >= career["nextEntitySequence"]):
+			return Result.failure(Result.INVALID_STATE, {"reason": "maintenance_already_registered", "field": "economy.obligations"})
+	return Result.success(null)
 
 
 # --- Eventos e comandos -----------------------------------------------------
