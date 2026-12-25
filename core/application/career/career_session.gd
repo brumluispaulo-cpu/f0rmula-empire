@@ -102,8 +102,11 @@ static func restore(snapshot: Variant, reader: CatalogReaderPort, random: Random
 				"cause": restored.code})
 	if not ExactCompare.equals(random.capture_state(), payload["rng"]):  # R-DEV005-03
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "random_restore_mismatch", "field": "random"})
-	return _assemble(index.value, {"career": payload["state"], "creation": payload["creation"],
-			"modules": payload["modules"]}, payload["confirmedSequence"], random, modules)
+	var composite := {"career": payload["state"], "creation": payload["creation"], "modules": payload["modules"]}
+	var problem := ModuleTransaction.new(modules, index.value).first_restore_problem(composite)
+	if not problem.is_empty():
+		return CareerSnapshot.restored_answer(problem["descriptor"], problem["result"], snapshot, modules.restore_context()["descriptors"])
+	return _assemble(index.value, composite, payload["confirmedSequence"], random, modules)
 
 
 static func _assemble(index: Dictionary, composite: Dictionary, sequence: int, random: RandomSourcePort,
