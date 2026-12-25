@@ -1,5 +1,7 @@
 # CONT-001 — Catálogo dos 60 patrocinadores
 
+> **Revisão 1.4 · 24/12/2026 · FEM-CCD — PEND-DEV012-03, aprovada pelo criador: nome em inglês de dois setores. Soft drinks → Non-alcoholic beverages; Logistics and transport → Logistics and transportation. IDs e nomes em português não mudam.**
+>
 **Revisão 1.3 · 24/12/2026 · Claude Chat (FEM-CCH) — Zentrova Telecom → Varnelo Telecom (coincidência fraca no mesmo setor, busca do FEM-CCD; criador 24/12/2026 20:49). Só o nome muda; o ID continua `sponsor:zentrova`.**
 
 **Revisão 1.2 · 24/12/2026 · Claude Chat (FEM-CCH) — decisão C3 do criador (24/12/2026 20:38): troca de 11 nomes: Novacite Labs → Quirvel Labs; Nexoria Telecom → Zentrova Telecom; Citrino Fresh → Limbrisa Fresh; Freightora → Carvessa Freight; Horavell → Valtinoir; Kinetra Wear → Drovanta Wear; Atleza → Sprintelo; Cumulo Viagens → Ventorama Viagens; Nutrillo → Farelli; Protessa Seguros → Amparel Seguros; Assurel → Custodra.**
@@ -38,9 +40,9 @@ Fora deste catálogo: logotipos (entrega visual autorizada à parte), valor por 
 | `sponsor_sector:energy` | 2 | Energia | Energy |
 | `sponsor_sector:telecom` | 3 | Telecomunicações | Telecommunications |
 | `sponsor_sector:finance` | 4 | Finanças e pagamentos | Finance and payments |
-| `sponsor_sector:beverages` | 5 | Bebidas não alcoólicas | Soft drinks |
+| `sponsor_sector:beverages` | 5 | Bebidas não alcoólicas | Non-alcoholic beverages |
 | `sponsor_sector:lubricants` | 6 | Lubrificantes e combustíveis | Lubricants and fuels |
-| `sponsor_sector:logistics` | 7 | Logística e transporte | Logistics and transport |
+| `sponsor_sector:logistics` | 7 | Logística e transporte | Logistics and transportation |
 | `sponsor_sector:watches` | 8 | Relógios e acessórios | Watches and accessories |
 | `sponsor_sector:sportswear` | 9 | Moda esportiva | Sportswear |
 | `sponsor_sector:aviation` | 10 | Aviação e viagens | Aviation and travel |

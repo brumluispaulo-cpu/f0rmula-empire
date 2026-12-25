@@ -296,7 +296,7 @@ Os catálogos pendentes não existem como arquivos vazios nem como placeholders 
 ## 6. Como alterar o conteúdo
 
 1. A mudança de valor ou nome precisa de revisão aprovada (o executor não decide).
-2. Alterar o JSON e, se mudou conteúdo, subir `catalogVersion` (SemVer). IDs existentes não mudam sem migração explícita.
+2. Alterar o JSON e, se mudou conteúdo, subir `catalogVersion` (SemVer). Exceção: correção só de texto de exibição numa versão que ainda não saiu em APK mantém a versão, porque o texto não entra no save e nenhum aplicativo distribuído tem o conjunto antigo (PEND-DEV012-03). IDs existentes não mudam sem migração explícita.
    Registrar a nova versão e suas invariantes em `catalog_content_rules.gd` na mesma revisão. Sem isso, o leitor recusa o conjunto com `unsupported_catalog_version`. Definir também `compatibleFrom` e `recognizedOrigins` e conferir que nenhum valor de abertura mudou (§1.1).
 3. Atualizar os testes golden e este documento.
 4. Rodar `tools/run_tests.sh`: as etapas 4 e 5 validam os catálogos reais e o pacote exportado.
