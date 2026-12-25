@@ -103,9 +103,10 @@ static func check(data: Dictionary, career: Dictionary, slice: Dictionary) -> Re
 static func _paid_works(ledger: Array) -> Dictionary:
 	var paid := {}
 	for entry: Dictionary in ledger:
-		if entry["kind"] == PURCHASE:
+		var kind: String = entry["kind"]
+		if kind == PURCHASE:
 			paid[entry["referenceId"]] = {"costCents": -entry["amountCents"], "date": entry}
-		elif entry["kind"] == LedgerKinds.FACILITY_CANCEL_REFUND:
+		elif kind == LedgerKinds.FACILITY_CANCEL_REFUND:
 			paid.erase(entry["referenceId"])
 	return paid
 

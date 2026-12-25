@@ -14,7 +14,7 @@ A equipe constrói, melhora e vende instalações, e cancela obras. A obra é pa
 | --- | --- | --- |
 | Arquivos de teste | 143 | 152 |
 | Testes | 848, todos aprovados | 891, todos aprovados |
-| Asserções | 22.636 | 23.609 |
+| Asserções | 22.636 | 23.615 |
 | Erros fora de testes / avisos | 0 / 0 | 0 / 0 |
 | PCK (`verify_catalog_pck.sh`) | aprovado | aprovado nos dois presets, com os controles negativos |
 | Ferramentas Android (parte simulada) | 358 de 358, com `shellcheck` | 357 de 357; o `shellcheck` não está instalado nesta sessão |
@@ -128,10 +128,17 @@ Headless, contêiner da sessão, razão de 5.000 lançamentos, 420 obrigações 
 
 | Turno | Tempo | Meta |
 | --- | --- | --- |
-| 9 passos, com as 14 obras em andamento (§4.9) | 730 a 779 ms | 1.000 ms, conferida no T09 |
-| 10 passos, com as 14 obras terminando no mesmo instante | 943 a 953 ms isolado; **1.233 ms** na suíte completa | só registrado |
+| 9 passos, com as 14 obras em andamento (§4.9) | 687 a 835 ms isolado; uma rodada da suíte deu 1.073 ms | 1.000 ms, conferida no T09 pela melhor de três medições |
+| 10 passos, com as 14 obras terminando no mesmo instante | 943 a 993 ms isolado, em geral; até **1.360 ms** em medições com a máquina mais lenta | só registrado |
 
-O segundo é um caso extremo que a §4.9 não pede. **Passa da meta na suíte completa**; por isso o teste o registra sem exigir, e a decisão fica na PEND-018-02. O custo é uma troca de compromisso por instalação, cada uma copiando a lista de obrigações.
+O segundo é um caso extremo que a §4.9 não pede. **Passa da meta em algumas rodadas**; por isso o teste o registra sem exigir, e a decisão fica na PEND-018-02. O custo é uma troca de compromisso por instalação, cada uma copiando a lista de obrigações.
+
+**A suíte falhou uma vez por desempenho.** Em `e09185f`, com medição única, o turno de 9 passos deu 1.073 ms. Na mesma rodada, o teste da DEV-017, que não mudou, foi de 609 a 965 ms: a máquina estava cerca de 1,5 vez mais lenta. O que foi feito:
+
+- **Perfil do turno:** o `facilities` custa cerca de 45 ms, quase tudo na leitura do razão pela validação, que ficou um pouco mais leve. O restante é o `economy` conferindo as 154 parcelas de manutenção a mais.
+- **Teste:** passou a julgar a melhor de três medições do mesmo save, como o da DEV-013, e imprime todas. A meta não mudou.
+
+A folga real é pequena, e cada entrega que registrar mais obrigações, como a folha da DEV-019, vai reduzi-la. Entra na PEND-018-02.
 
 ## 9. Revisão complementar
 
@@ -150,7 +157,7 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 
 - **PEND-012-01:** encerrada pela F6; os mecânicos do pit não aparecem nas vagas da garagem.
 - **PEND-018-01:** correção da venda pela inflação, na virada (Q02).
-- **PEND-018-02 (decisão do criador):** aceitar ou otimizar o turno em que as 14 obras terminam juntas (§8). Exige 14 obras com o mesmo prazo pedidas no mesmo dia, além de 420 vencimentos no turno.
+- **PEND-018-02 (decisão do criador):** otimizar ou não a conferência das obrigações no `economy`, fora do escopo desta entrega. Afeta a folga do turno da meta e o caso em que as 14 obras terminam juntas (§8). Convém decidir antes da DEV-019.
 - **PEND-015-03:** resolvida na `main`. O T05 abre a visão geral com obras no razão e uma instalação da abertura já vendida.
 - **Virada de temporada:** a manutenção é registrada só até 31/12. Obra que termina na temporada seguinte fica guardada; a virada (Q02) terá de registrar as parcelas novas, como na PEND-016-02.
 - **Vagas ocupadas:** nenhum módulo de produção as ocupa ainda. A recusa `capacity_occupied` só foi exercitada com um assinante sintético (T08); a DEV-019 precisa assinar `facilities.capacity_reduced`.
