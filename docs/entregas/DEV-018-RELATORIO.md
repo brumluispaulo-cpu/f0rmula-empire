@@ -1,7 +1,7 @@
 # DEV-018 — Relatório de entrega: instalações
 
-Status: **aguarda auditoria independente e autorização do criador** | Alvo: v0.2.0 | Data: 25/12/2026
-Branch: `dev/018-instalacoes` | Base: `dev/016-017-fluxo-emprestimos-insolvencia` (PR nº 154, ainda sem merge); passa à `main` quando ele for integrado | Executor: FEM-CCD (Claude Code)
+Status: **parecer favorável em `b96279e` (25/12/2026); aguarda autorização do criador** | Alvo: v0.2.0 | Data: 25/12/2026
+Branch: `dev/018-instalacoes` | Base: `main` @ `f20d720`, com o PR nº 154 integrado | Executor: FEM-CCD (Claude Code)
 Especificação: [DEV-018](DEV-018.md) rev. 1.2
 
 > CI do GitHub suspenso por custo (OPS-CI-02). A suíte completa local é rodada no último commit; o SHA e a linha RESUMO ficam em comentário no PR.
@@ -19,7 +19,7 @@ A equipe constrói, melhora e vende instalações, e cancela obras. A obra é pa
 | PCK (`verify_catalog_pck.sh`) | aprovado | aprovado nos dois presets, com os controles negativos |
 | Ferramentas Android (parte simulada) | 358 de 358, com `shellcheck` | 357 de 357; o `shellcheck` não está instalado nesta sessão |
 
-O início é o publicado no PR nº 154. A branch inclui o `9ba1ce9`, com o limite de 20 empréstimos (PEND-016-03) e a `main` em `33f2f08`.
+O início é o publicado no PR nº 154. Os números do fim são os de `b96279e`, o SHA auditado; os do último commit, com a `main` mesclada, ficam no PR nº 161.
 
 ## 2. O que mudou
 
