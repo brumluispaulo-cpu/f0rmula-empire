@@ -1,10 +1,14 @@
 name: tests
 
+# OPS-CI-01: só disparo manual, por custo (criador, 24/12/2026). A suíte
+# completa roda localmente (tools/run_tests.sh) e é registrada no PR.
 on:
-  pull_request:
-  push:
-    branches: [main, "dev/**"]
   workflow_dispatch:
+
+# Um disparo novo cancela o anterior da mesma branch.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

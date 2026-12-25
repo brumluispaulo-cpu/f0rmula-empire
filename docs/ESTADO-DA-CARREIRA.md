@@ -404,7 +404,7 @@ Em qualquer falha, nada muda (rollback da `ApplicationSession`).
 
 - `INVALID_ARGUMENT` `params_not_empty`;
 - `INVALID_STATE` `career_not_created`;
-- `INVALID_STATE` `unknown_reference`, quando uma referência do estado não está no catálogo.
+- `INVALID_STATE` `unknown_reference`, quando uma referência do estado não está no catálogo ou, no livro-caixa, não é válida para o estado.
 
 **Garantias:**
 
@@ -412,7 +412,9 @@ Em qualquer falha, nada muda (rollback da `ApplicationSession`).
 - estado, sequência e RNG não mudam;
 - a consulta não mudou o esquema do estado nem o do snapshot. O estado segue na v2; o snapshot passou à v3 na DEV-011 (§10), à v4 na DEV-015 (§13) e à v5 na DEV-017 (§12.2).
 
-**Limite conhecido (TD-04):** a visão geral ainda só entende a categoria de entrada e os lançamentos da criação. Outra categoria, ou um lançamento com outra referência, devolve `unknown_reference`. Desde a DEV-015 isso ocorre depois do primeiro turno, porque a transmissão entra no razão com a referência da equipe (PEND-015-03). Nenhuma tela avança o turno ainda.
+**Livro-caixa (PEND-015-03):** todo lançamento que o estado aceita aparece. `referenceNamePtBr` e `referenceNameEn` trazem o nome do investidor ou da instalação. Vêm `""` quando a referência não tem nome no catálogo: a equipe (transmissão), um contrato de patrocínio, uma obrigação ou uma instalação que não existe mais. Nesse caso a tela mostra o tipo do lançamento (`home.ledger_<kind>`), e cada tipo novo de `ledger_kinds.gd` precisa do seu texto.
+
+**Limite conhecido (TD-04):** a visão geral ainda só entende a categoria de entrada. Outra categoria devolve `unknown_reference`.
 
 ## 10. Prova da criação, estado corrente e snapshot v3 (DEV-011)
 
