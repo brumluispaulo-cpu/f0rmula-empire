@@ -154,6 +154,7 @@ static func validate_composite(composite: Dictionary, index: Dictionary, modules
 ## novo; não há lista declarada do que mudou em que confiar. Seções são
 ## conferidas de novo também quando muda o estado-base, que o validador recebe.
 ## false não é recusa: quem chama roda a validação integral, que dá o erro.
+## `validateSection` recebe então também o estado confirmado (`approved`).
 ## Trava `composite`.
 static func proves_change(composite: Dictionary, confirmed: Dictionary, index: Dictionary, modules: Dictionary) -> bool:
 	if not PlainData.seal(composite) or not is_same(composite["creation"], confirmed["creation"]):
@@ -174,7 +175,8 @@ static func proves_change(composite: Dictionary, confirmed: Dictionary, index: D
 			return false
 		if same_career and is_same(sections[id]["data"], confirmed["modules"][id]["data"]):
 			continue
-		if not _run_section_validator(d, sections[id]["data"], career).is_ok:
+		if not _run_section_validator(d, sections[id]["data"], career,
+				{"section": confirmed["modules"][id]["data"], "career": confirmed["career"]}).is_ok:
 			return false
 	return true
 
@@ -282,6 +284,7 @@ static func _load_sections(payload: Dictionary, missing: Array, descriptors: Arr
 		var data := initial_section(d, payload["state"]) if missing.has(id) else migrate_section(d, payload["modules"][id])
 		if not data.is_ok:
 			return data
+		PlainData.seal(data.value)  # cópia daqui: o validador a lê sem outra cópia; se não der para travar, check_section recusa
 		var checked := check_section(d, data.value, payload["state"])
 		if not checked.is_ok:
 			# Seção gerada ou convertida por código deste build: não há prova de que o save esteja errado.
@@ -321,9 +324,16 @@ static func check_section(d: Dictionary, data: Dictionary, career: Dictionary) -
 	return _run_section_validator(d, data, career)
 
 
-static func _run_section_validator(d: Dictionary, data: Dictionary, career: Dictionary) -> Result:
+## O validador lê a seção travada (PERF-025): a da sessão já é; a que chega solta
+## é copiada. `approved` = {section, career} do estado confirmado, já aprovados por
+## este validador, ou null quando nada foi provado (carga, criação, captura): ele
+## só serve para não conferir de novo o que é o mesmo objeto.
+static func _run_section_validator(d: Dictionary, data: Dictionary, career: Dictionary, approved: Variant = null) -> Result:
+	if not data.is_read_only():
+		data = data.duplicate(true)
+		PlainData.seal(data)
 	var path := "%s.%s.data" % [MODULES_PATH, d["moduleId"]]
-	var r: Variant = (d["validateSection"] as Callable).call(data.duplicate(true), {"career": career_view(career)})
+	var r: Variant = (d["validateSection"] as Callable).call(data, {"career": career_view(career), "approved": approved})
 	if Result.is_wellformed(r) and r.is_ok:
 		return Result.success(null)
 	if Result.is_wellformed(r) and r.code in [Result.INVALID_ARGUMENT, Result.INVALID_STATE, Result.NOT_FOUND]:

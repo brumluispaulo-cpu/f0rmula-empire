@@ -9,10 +9,11 @@ extends RefCounted
 ## fila FIFO -> assinantes na ordem canônica, cada um com o mesmo tratamento.
 ## Qualquer falha encerra a transação inteira.
 ##
-## `ctx` do módulo: {career, section, random, time, ask}, sempre cópias, menos os
-## lançamentos do razão, somente leitura (CareerSnapshot.career_view). A consulta
-## recebe também a seção somente leitura, sem cópia (_view). O módulo devolve
-## {section, events, baseOps?}; o autor é inferido do registro.
+## `ctx` do módulo: {career, section, random, time, ask}. `career` é cópia, menos
+## os lançamentos do razão, somente leitura (CareerSnapshot.career_view). `section`
+## é a própria seção na consulta (_view) e uma cópia rasa no manipulador: trocar
+## um campo é livre, escrever dentro dele é erro do motor (PERF-025). O módulo
+## devolve {section, events, baseOps?}; o autor é inferido do registro.
 ## Chave extra, pedido desconhecido ou de quem não responde pelo campo:
 ## INTERNAL_ERROR `module_outcome_invalid`, com a causa.
 
@@ -23,6 +24,7 @@ const DomainEvent := preload("res://core/contracts/domain_event.gd")
 const StableId := preload("res://core/domain/values/stable_id.gd")
 const PlainData := preload("res://core/domain/values/plain_data.gd")
 const CareerSnapshot := preload("res://core/domain/career/career_snapshot.gd")
+const SectionMerge := preload("res://core/application/section_merge.gd")
 const ModuleRegistry := preload("res://core/application/module_registry.gd")
 const CareerHandlers := preload("res://core/application/career/career_handlers.gd")
 const TimeSource := preload("res://core/application/career/career_state_time_source.gd")
@@ -110,7 +112,7 @@ func _run_module(id: String, handler: Callable, tx: Dictionary, input: Variant) 
 	if not time.is_ok:
 		return time
 	var ctx := _view(id, tx)
-	ctx["section"] = (ctx["section"] as Dictionary).duplicate(true)  # só quem devolve a seção pode alterá-la
+	ctx["section"] = (ctx["section"] as Dictionary).duplicate()  # o primeiro nível é de quem devolve a seção; o resto é travado
 	ctx["random"] = tx["random"]
 	ctx["time"] = time.value
 	var r: Variant = handler.call(ctx, input)
@@ -136,25 +138,6 @@ func _run_module(id: String, handler: Callable, tx: Dictionary, input: Variant) 
 	return _enqueue(id, r.value["events"], _registry.publishes(id), tx)
 
 
-## A seção a guardar no lugar de `known`: cada campo que voltou igual continua
-## sendo o atual, já conferido, e só o resto é conferido e copiado. Nada mudou:
-## a própria `known`. null: o save não gravaria (CareerSnapshot.is_storable_section).
-static func _merge_section(section: Dictionary, known: Dictionary) -> Variant:
-	var data := {}
-	var changed := section.keys() != known.keys()
-	for key: Variant in section:
-		if typeof(key) != TYPE_STRING:
-			return null
-		if known.has(key) and _same_content(section[key], known[key]):
-			data[key] = known[key]
-		elif CareerSnapshot.is_storable_section({key: section[key]}):  # na profundidade que o campo tem na seção
-			data[key] = PlainData.deep_copy(section[key])
-			changed = true
-		else:
-			return null
-	return data if changed else known
-
-
 func _store_section(id: String, data: Dictionary, tx: Dictionary) -> void:
 	var work: Dictionary = tx["work"]
 	var current: Dictionary = work["modules"][id]
@@ -163,13 +146,6 @@ func _store_section(id: String, data: Dictionary, tx: Dictionary) -> void:
 	if is_same(work["modules"], tx["confirmed"]["modules"]):
 		work["modules"] = (work["modules"] as Dictionary).duplicate()
 	work["modules"][id] = {"sectionVersion": current["sectionVersion"], "data": data}
-
-
-## Mesmos tipos, valores e ordem das chaves, em todos os níveis. São os bytes que
-## decidem: o `==` ignora a ordem das chaves e o sinal do zero, e registra erro
-## no motor antes da profundidade máxima de PlainData.
-static func _same_content(a: Variant, b: Variant) -> bool:
-	return typeof(a) == typeof(b) and var_to_bytes(a) == var_to_bytes(b)
 
 
 ## Estado-base que os pedidos podem alterar. Na primeira vez copia o que eles
@@ -210,7 +186,7 @@ func _time_source(tx: Dictionary) -> Result:
 	return Result.success(tx["time"])
 
 
-## Confere o retorno de um manipulador. Sucesso: a seção a guardar (_merge_section).
+## Confere o retorno de um manipulador. Sucesso: a seção a guardar (SectionMerge).
 func _check_outcome(id: String, value: Variant, known: Dictionary) -> Result:
 	if typeof(value) != TYPE_DICTIONARY:
 		return _invalid(id, "outcome_not_dictionary")
@@ -219,7 +195,7 @@ func _check_outcome(id: String, value: Variant, known: Dictionary) -> Result:
 			return _invalid(id, "unexpected_key")
 	if not value.has("section") or not value.has("events"):
 		return _invalid(id, "missing_key")
-	var section: Variant = _merge_section(value["section"], known) if typeof(value["section"]) == TYPE_DICTIONARY else null
+	var section: Variant = SectionMerge.merge(value["section"], known) if typeof(value["section"]) == TYPE_DICTIONARY else null
 	if section == null:
 		return _invalid(id, "section_not_storable")
 	if typeof(value["events"]) != TYPE_ARRAY or typeof(value.get("baseOps", [])) != TYPE_ARRAY:

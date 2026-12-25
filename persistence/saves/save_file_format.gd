@@ -71,6 +71,42 @@ static func encode(slot: int, generation: int, commit: int, envelope: Dictionary
 
 
 static func decode(bytes: PackedByteArray, expected_slot: int) -> Dictionary:
+	var out := _open(bytes, expected_slot)
+	if not out.has("plain"):
+		return out
+	var decoded := PlainCodec.decode(out["plain"])
+	out.erase("plain")
+	if not decoded.is_ok:
+		return _with(out, "corrupt", "payload_" + str(decoded.context.get("reason")))
+	if typeof(decoded.value) != TYPE_DICTIONARY:
+		return _with(out, "corrupt", "payload_not_envelope")
+	out["envelope"] = decoded.value
+	return _with(out, "ok", "")
+
+
+## Como `decode`, mas "ok" só garante cabeçalho, tamanhos e SHA-256 (PERF-025): do
+## conteúdo lê o valor em `path`, em `found`, e nada além dele.
+static func peek(bytes: PackedByteArray, expected_slot: int, path: Array[String]) -> Dictionary:
+	var out := _open(bytes, expected_slot)
+	if not out.has("plain"):
+		return out
+	var found := PlainCodec.find(out["plain"], path)
+	out.erase("plain")
+	if not found.is_ok:
+		return _with(out, "corrupt", "payload_" + str(found.context.get("reason")))
+	out["found"] = found.value
+	return _with(out, "ok", "")
+
+
+## Os bytes do cabeçalho, que levam o SHA-256 do conteúdo: iguais em dois arquivos
+## que `peek` ou `decode` aceitou, os arquivos são iguais.
+static func fingerprint(bytes: PackedByteArray) -> String:
+	return bytes.slice(0, HEADER_SIZE).hex_encode()
+
+
+## Cabeçalho, tamanhos, SHA-256 e descompressão. Se tudo confere, `plain` tem os
+## bytes do snapshot; senão, kind e reason dizem o motivo.
+static func _open(bytes: PackedByteArray, expected_slot: int) -> Dictionary:
 	var out := {"kind": "corrupt", "reason": "", "headerTrusted": false, "generation": 0, "commit": 0, "slot": 0}
 	if bytes.size() < HEADER_SIZE:
 		return _with(out, "corrupt", "truncated_header")
@@ -106,13 +142,8 @@ static func decode(bytes: PackedByteArray, expected_slot: int) -> Dictionary:
 	var plain := packed.decompress(plain_size, FileAccess.COMPRESSION_DEFLATE)
 	if plain.size() != plain_size:
 		return _with(out, "corrupt", "decompress_failed")
-	var decoded := PlainCodec.decode(plain)
-	if not decoded.is_ok:
-		return _with(out, "corrupt", "payload_" + str(decoded.context.get("reason")))
-	if typeof(decoded.value) != TYPE_DICTIONARY:
-		return _with(out, "corrupt", "payload_not_envelope")
-	out["envelope"] = decoded.value
-	return _with(out, "ok", "")
+	out["plain"] = plain
+	return out
 
 
 static func _header_error(b: PackedByteArray, expected_slot: int) -> String:
