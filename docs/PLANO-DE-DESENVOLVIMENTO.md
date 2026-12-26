@@ -25,6 +25,11 @@ Agrupamento de cinco releases escolhido pelo ChatGPT para atender à redução s
 | DEV-010 | Integração/APK | 001–009 | testes da fundação, APK de teste e relatório; aprovação criador |
 Detalhar cada entrega em arquivo próprio antes de encaminhar. Dados mínimos DEV-004 precisam de especificação específica; não gerar todos os 48 circuitos antes de DEV-001. Protótipo antecipado do motor autorizado em branch/ambiente interno, sem expor como corrida final nem divergir das regras.
 
+## Entregas operacionais da 0.2.0
+| ID | Escopo | Dependência | Aceite mínimo |
+| --- | --- | --- | --- |
+| OPS-APK-01 | Build de release sem assinatura: preset, roteiro e conferências ([PROC-APK-01 §9](PROC-APK-01.md)). Registrada em 26/12/2026, a pedido do criador; não especificada nem autorizada para código | TEC-001; PROC-APK-01 | APK de release não depurável, compilado sem chave nem senha; conferência da impressão do APK assinado. **Bloqueia o APK da 0.2.0** |
+
 ## Portões de qualidade
 1. Especificação registrada; listar regras, dependências, casos normais/erro/extremos, arquivos e critérios.
 2. Branch por entrega, sem alterar main diretamente na programação; verificar proteção/configuração real. Commit/PR com diff, testes, limitações.
