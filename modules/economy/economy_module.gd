@@ -118,20 +118,32 @@ static func _migrate_v1(data: Dictionary, slice: Dictionary) -> Result:
 
 ## Lê também o razão: tipo e sinal de cada lançamento (A5, R7), e os empréstimos
 ## nos dois sentidos (DEV-017 C2). O fim da carreira precisa da insolvência.
+## Com `view.approved`, o que é o mesmo objeto não é conferido de novo (PERF-025);
+## o resultado é o mesmo da conferência inteira.
 static func _validate_section(data: Dictionary, view: Dictionary, slice: Dictionary) -> Result:
 	var career: Dictionary = view["career"]
-	var checked := Obligations.check_section(data, SimDate.of(career).value, career["nextEntitySequence"])
+	var today: Dictionary = SimDate.of(career).value
+	var before: Variant = view.get("approved")
+	if before != null and before["career"]["finance"] == null:
+		before = null  # equipe criada agora: nada do razão foi aprovado
+	var before_today: Dictionary = SimDate.of(before["career"]).value if before != null else {}
+	var checked := Obligations.check_section(data, today, career["nextEntitySequence"]) if before == null else \
+			Obligations.check_change(data, today, career["nextEntitySequence"], before["section"], before_today,
+					before["career"]["nextEntitySequence"])
 	if not checked.is_ok:
 		return checked
 	if career["finance"] == null:
 		return checked if data == Obligations.empty_section() else _invalid("economy_before_team", "economy")
 	if career["finance"]["cashCents"] < 0:
 		return _invalid("cash_negative", "state.finance.cashCents")
-	var unexpected := LedgerKinds.first_unexpected(career["finance"]["ledger"])
+	var ledger: Array = career["finance"]["ledger"]
+	var known := LedgerKinds.known_entries(ledger, before["career"]["finance"]["ledger"]) if before != null else 0
+	var unexpected := LedgerKinds.first_unexpected(ledger, known)
 	if unexpected >= 0:
 		return _invalid("ledger_kind_or_sign_invalid", "state.finance.ledger[%d]" % unexpected)
-	checked = Loans.check(data, career, slice["credit"])
-	return checked if not checked.is_ok else Delinquency.check(data, SimDate.of(career).value, career["categoryId"],
+	if before == null or not Loans.is_unaffected(data, before["section"], ledger, known, today, before_today):
+		checked = Loans.check(data, career, slice["credit"])
+	return checked if not checked.is_ok else Delinquency.check(data, today, career["categoryId"],
 			career["endedAt"], slice["credit"])
 
 

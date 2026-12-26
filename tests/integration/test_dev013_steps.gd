@@ -141,7 +141,7 @@ func test_t07_past_phase_while_processing(t) -> void:
 
 	var careless := func(ctx: Dictionary, keys: Array, _e) -> Result:
 		if keys == ["salaries"]:
-			ctx["section"]["items"].append(D.item(ctx["time"].now_instant().value, "income", "late"))
+			ctx["section"]["items"] += [D.item(ctx["time"].now_instant().value, "income", "late")]
 		return M.outcome(ctx["section"])
 	s = D.career([D.owner("people", [D.item(D.at(1, 2), "payroll", "salaries")], careless)])
 	r = D.turn(s)
