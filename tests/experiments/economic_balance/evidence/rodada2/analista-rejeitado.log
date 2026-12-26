@@ -1,0 +1,13 @@
+Validação do LAB-003 exige Python sem -O / PYTHONOPTIMIZE.
+Python -O, saída 1.
+Traceback (most recent call last):
+  File "/workspace/formula1000-lab003/tests/experiments/economic_balance/summarize.py", line 290, in <module>
+    summarize(args.csv_dir, args.output_dir)
+  File "/workspace/formula1000-lab003/tests/experiments/economic_balance/summarize.py", line 248, in summarize
+    base, variants = verify_checkpoints(folder, annual)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/formula1000-lab003/tests/experiments/economic_balance/summarize.py", line 194, in verify_checkpoints
+    assert horizon in EXPECTED.get(case, set()) and (key, horizon) not in keys, row
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'scenario': 'base', 'category': 'category:f3000', 'investor_profile': 'investor_profile:conservative', 'initial_investor': 'investor:arvenor', 'strategy': 'inexperiente', 'seed': '31003', 'horizon': '1', 'year_reached': '1', 'month_reached': '12', 'status': 'regular', 'cash': '533000000', 'debt': '0', 'overdue': '0', 'facility_assets': '175000000', 'cash_capacity': '504500000', 'project_capacity': '504500000', 'goals_evaluated': '1', 'goals_met': '0', 'expired_day': '-1', 'price_index': '1000000', 'real_cash': '533000000', 'cap': '2500000000', 'cap_used': '669400000', 'peak_cap_bp': '2677', 'cumulative_blocked': '0'}
+Checkpoint duplicado, saída 1. Nenhum gráfico ou resumo publicado.

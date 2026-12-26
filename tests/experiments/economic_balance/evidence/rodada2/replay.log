@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LAB-003 | Godot 4.7.2-stable (official)
+base: 150 trajetórias, horizonte máximo 100
+sem_patrocinio: 150 trajetórias, horizonte máximo 10
+renovacao_baixa: 150 trajetórias, horizonte máximo 10
+aporte_menor: 150 trajetórias, horizonte máximo 10
+projetos_caros: 150 trajetórias, horizonte máximo 10
+receitas_publicas_indexadas: 150 trajetórias, horizonte máximo 10
+demanda_60: 150 trajetórias, horizonte máximo 10
+demanda_80: 150 trajetórias, horizonte máximo 10
+demanda_95: 150 trajetórias, horizonte máximo 10
+cesta_adicional: 150 trajetórias, horizonte máximo 10
+sem_renovacao_aporte: 150 trajetórias, horizonte máximo 10
+custos_e_choque: 150 trajetórias, horizonte máximo 10
+choque_comercial: 150 trajetórias, horizonte máximo 30
+Trajetórias: 1950 | tempo de processamento e saída: 157005 ms
+monthly idêntico byte a byte, SHA-256 1e5bf130c5e867b99bf9470619dc2d8e4770bed39cd9d38c35cf30f66857c8e2
+annual idêntico byte a byte, SHA-256 dd30076f97610030524e64490e471c8a12dd45d648c0df4fb8fdb1b87ed1db62
+checkpoints idêntico byte a byte, SHA-256 cdf9259a23b3044b5e664b5a949a5bcad375b353be6e0376fb32758507b0e3d4

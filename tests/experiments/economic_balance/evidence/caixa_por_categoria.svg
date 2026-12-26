@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="490" viewBox="0 0 920 490" role="img">
+<title>Caixa nominal mediano por categoria</title>
+<desc>Base experimental · US$ milhões · escalas logarítmicas · 50 trajetórias por categoria</desc>
+<rect width="920" height="490" fill="#f8fafc"/>
+<g font-family="sans-serif" fill="#1c2b40">
+<text x="32" y="42" font-size="24" text-anchor="start" fill="#1c2b40">Caixa nominal mediano por categoria</text>
+<text x="32" y="66" font-size="13" text-anchor="start" fill="#46576c">Base experimental · US$ milhões · escalas logarítmicas · 50 trajetórias por categoria</text>
+<line x1="94" y1="400.0" x2="845" y2="400.0" stroke="#c8d2de"/>
+<text x="83" y="404.0" font-size="12" text-anchor="end" fill="#1c2b40">10</text>
+<line x1="94" y1="327.0" x2="845" y2="327.0" stroke="#c8d2de"/>
+<text x="83" y="331.0" font-size="12" text-anchor="end" fill="#1c2b40">100</text>
+<line x1="94" y1="254.0" x2="845" y2="254.0" stroke="#c8d2de"/>
+<text x="83" y="258.0" font-size="12" text-anchor="end" fill="#1c2b40">1.000</text>
+<line x1="94" y1="181.0" x2="845" y2="181.0" stroke="#c8d2de"/>
+<text x="83" y="185.0" font-size="12" text-anchor="end" fill="#1c2b40">10.000</text>
+<line x1="94" y1="108.0" x2="845" y2="108.0" stroke="#c8d2de"/>
+<text x="83" y="112.0" font-size="12" text-anchor="end" fill="#1c2b40">100.000</text>
+<text x="110.0" y="427" font-size="14" text-anchor="middle" fill="#1c2b40">1</text>
+<text x="354.6395015176066" y="427" font-size="14" text-anchor="middle" fill="#1c2b40">5</text>
+<text x="460.0" y="427" font-size="14" text-anchor="middle" fill="#1c2b40">10</text>
+<text x="626.9924391518819" y="427" font-size="14" text-anchor="middle" fill="#1c2b40">30</text>
+<text x="810.0" y="427" font-size="14" text-anchor="middle" fill="#1c2b40">100</text>
+<text x="466" y="459" font-size="13" text-anchor="middle" fill="#1c2b40">Temporadas simuladas</text>
+<polyline points="110.0,391.94 354.6395015176066,335.84 460.0,313.88 626.9924391518819,270.91 810.0,197.32" fill="none" stroke="#176c63" stroke-width="3"/>
+<circle cx="110.0" cy="391.94" r="5" fill="#176c63"/>
+<circle cx="354.6395015176066" cy="335.84" r="5" fill="#176c63"/>
+<circle cx="460.0" cy="313.88" r="5" fill="#176c63"/>
+<circle cx="626.9924391518819" cy="270.91" r="5" fill="#176c63"/>
+<circle cx="810.0" cy="197.32" r="5" fill="#176c63"/>
+<text x="560" y="89" font-size="14" text-anchor="start" fill="#176c63">F3000</text>
+<polyline points="110.0,352.21 354.6395015176066,299.78 460.0,276.28 626.9924391518819,232.60 810.0,157.01" fill="none" stroke="#3468ad" stroke-width="3"/>
+<circle cx="110.0" cy="352.21" r="5" fill="#3468ad"/>
+<circle cx="354.6395015176066" cy="299.78" r="5" fill="#3468ad"/>
+<circle cx="460.0" cy="276.28" r="5" fill="#3468ad"/>
+<circle cx="626.9924391518819" cy="232.60" r="5" fill="#3468ad"/>
+<circle cx="810.0" cy="157.01" r="5" fill="#3468ad"/>
+<text x="655" y="89" font-size="14" text-anchor="start" fill="#3468ad">F2000</text>
+<polyline points="110.0,316.65 354.6395015176066,263.64 460.0,242.32 626.9924391518819,199.33 810.0,124.96" fill="none" stroke="#8b4582" stroke-width="3"/>
+<circle cx="110.0" cy="316.65" r="5" fill="#8b4582"/>
+<circle cx="354.6395015176066" cy="263.64" r="5" fill="#8b4582"/>
+<circle cx="460.0" cy="242.32" r="5" fill="#8b4582"/>
+<circle cx="626.9924391518819" cy="199.33" r="5" fill="#8b4582"/>
+<circle cx="810.0" cy="124.96" r="5" fill="#8b4582"/>
+<text x="750" y="89" font-size="14" text-anchor="start" fill="#8b4582">F1000</text>
+</g>
+</svg>

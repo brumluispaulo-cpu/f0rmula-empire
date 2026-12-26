@@ -1,0 +1,32 @@
+CSV verificado: 180000 meses, 31655 anos, 2700 checkpoints
+Maior consumo efetivo do teto (base): 35.72%
+Trajetórias base com crédito: 0
+Base 1 {'regular': 150} category:f3000=12.89, category:f2000=45.15, category:f1000=138.60
+Base 5 {'regular': 150} category:f3000=75.67, category:f2000=236.00, category:f1000=737.89
+Base 10 {'regular': 150} category:f3000=151.25, category:f2000=495.16, category:f1000=1,445.52
+Base 30 {'regular': 150} category:f3000=586.65, category:f2000=1,963.75, category:f1000=5,608.61
+Base 100 {'regular': 150} category:f3000=5,976.42, category:f2000=21,314.56, category:f1000=58,560.62
+Ano 10, caixa mediano F3000/F2000/F1000 (US$ mi), metas cumpridas/avaliadas até o ano 10
+investor_profile:ambitious 153.60/505.95/1,467.61 27/284
+investor_profile:competitive 161.99/502.62/1,616.98 87/283
+investor_profile:conservative 121.03/441.81/1,296.76 255/289
+investor_profile:elite 151.25/590.24/1,545.25 5/283
+investor_profile:moderate 167.16/534.68/1,514.61 189/288
+Totais base por categoria até ano 100 (centavos)
+category:f3000 {'revenue': 65171230047040, 'expense': 33085055023265, 'interest': 0, 'interest_paid': 0, 'loan_in': 0}
+category:f2000 {'revenue': 200021791908253, 'expense': 89027422944617, 'interest': 0, 'interest_paid': 0, 'loan_in': 0}
+category:f1000 {'revenue': 536540473990475, 'expense': 220550708104113, 'interest': 0, 'interest_paid': 0, 'loan_in': 0}
+Sensibilidade pareada, mediana delta caixa por categoria (US$ mi) e status
+sem_patrocinio 10 -40.38/-123.66/-350.67 {('category:f3000', 'regular'): 50, ('category:f2000', 'regular'): 50, ('category:f1000', 'regular'): 50}
+renovacao_baixa 10 -23.29/-76.99/-171.97 {('category:f3000', 'regular'): 50, ('category:f2000', 'regular'): 50, ('category:f1000', 'regular'): 50}
+aporte_menor 10 -60.84/-179.60/-485.13 {('category:f3000', 'regular'): 50, ('category:f2000', 'regular'): 50, ('category:f1000', 'regular'): 50}
+projetos_caros 10 -34.39/-103.17/-275.13 {('category:f3000', 'regular'): 50, ('category:f2000', 'regular'): 50, ('category:f1000', 'regular'): 50}
+receitas_publicas_indexadas 10 6.85/21.86/66.90 {('category:f3000', 'regular'): 50, ('category:f2000', 'regular'): 50, ('category:f1000', 'regular'): 50}
+demanda_60 10 -96.07/-301.31/-822.96 {('category:f3000', 'insolvente_90d'): 13, ('category:f3000', 'recuperacao'): 2, ('category:f3000', 'regular'): 35, ('category:f2000', 'insolvente_90d'): 5, ('category:f2000', 'regular'): 45, ('category:f1000', 'insolvente_90d'): 4, ('category:f1000', 'regular'): 46}
+demanda_80 10 -143.11/-446.81/-1,280.19 {('category:f3000', 'insolvente_90d'): 33, ('category:f3000', 'regular'): 16, ('category:f3000', 'recuperacao'): 1, ('category:f2000', 'insolvente_90d'): 27, ('category:f2000', 'regular'): 21, ('category:f2000', 'recuperacao'): 2, ('category:f1000', 'insolvente_90d'): 20, ('category:f1000', 'regular'): 26, ('category:f1000', 'recuperacao'): 4}
+demanda_95 10 -151.25/-492.60/-1,426.28 {('category:f3000', 'insolvente_90d'): 43, ('category:f3000', 'regular'): 6, ('category:f3000', 'recuperacao'): 1, ('category:f2000', 'insolvente_90d'): 37, ('category:f2000', 'regular'): 12, ('category:f2000', 'recuperacao'): 1, ('category:f1000', 'insolvente_90d'): 30, ('category:f1000', 'regular'): 19, ('category:f1000', 'recuperacao'): 1}
+cesta_adicional 10 -57.32/-171.96/-458.56 {('category:f3000', 'regular'): 50, ('category:f2000', 'regular'): 50, ('category:f1000', 'regular'): 50}
+sem_renovacao_aporte 10 -93.64/-278.86/-749.50 {('category:f3000', 'regular'): 50, ('category:f2000', 'regular'): 50, ('category:f1000', 'regular'): 50}
+custos_e_choque 10 -151.25/-495.16/-1,445.52 {('category:f3000', 'insolvente_90d'): 50, ('category:f2000', 'insolvente_90d'): 50, ('category:f1000', 'insolvente_90d'): 48, ('category:f1000', 'regular'): 2}
+choque_comercial 10 -131.79/-398.13/-1,085.26 {('category:f3000', 'insolvente_90d'): 13, ('category:f3000', 'regular'): 37, ('category:f2000', 'insolvente_90d'): 10, ('category:f2000', 'regular'): 40, ('category:f1000', 'insolvente_90d'): 6, ('category:f1000', 'regular'): 44}
+choque_comercial 30 -586.65/-1,963.75/-5,586.80 {('category:f3000', 'insolvente_90d'): 50, ('category:f2000', 'insolvente_90d'): 50, ('category:f1000', 'insolvente_90d'): 41, ('category:f1000', 'regular'): 9}
