@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "payload": {
-    "catalogVersion": "2.4.0",
+    "catalogVersion": "2.5.0",
     "entries": [
       {
         "catalogId": "catalog:categories",
@@ -156,12 +156,12 @@
       {
         "catalogId": "catalog:market_rules",
         "file": "market_rules.json",
-        "schemaVersion": 1
+        "schemaVersion": 2
       },
       {
         "catalogId": "catalog:person_names",
         "file": "person_names.json",
-        "schemaVersion": 1
+        "schemaVersion": 2
       }
     ]
   }

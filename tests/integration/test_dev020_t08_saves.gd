@@ -33,14 +33,14 @@ func test_older_save_at_any_date(t) -> void:
 		t.eq(P.ask(s, "market:next_due").value, {"at": case[1], "phase": "notice", "items": [{"key": "market_generation", "mandatory": false}]}, "vencimento que não para o turno")
 		t.eq(P.ask(s, "market:list").value, [], "ninguém ainda")
 		t.ok(D.turn(s), "o turno anda")
-		t.eq([P.people(s)["persons"].size(), P.market(s)["generatedAt"], P.market(s)["generatesAt"]], [105, case[1], null], "%s: 105 no dia seguinte" % case[0])
+		t.eq([P.people(s)["persons"].size(), P.market(s)["generatedAt"], P.market(s)["generatesAt"]], [135, case[1], null], "%s: 105 e os 30 pilotos no dia seguinte" % case[0])
 		t.is_true(P.ask(s, "market:list").value.all(func(p: Dictionary) -> bool: return p["age"] >= 22 and p["age"] <= 60), "idades contadas do dia da geração")
 	var s := _opened(D.at(3, 14, 5))
 	C.go_to(s, D.at(3, 15, 1))
 	P.hire(s, P.MECHANIC)
 	t.eq(P.staff_count(s), 1, "e contrata")
 	C.go_to(s, D.at(12, 31))
-	t.eq(P.people(s)["persons"].size(), 105, "uma vez só (M13)")
+	t.eq(P.people(s)["persons"].size(), 135, "uma vez só (M13)")
 
 
 func test_older_save_on_the_last_day(t) -> void:
@@ -61,7 +61,7 @@ func test_real_saves(t) -> void:
 		var s: RefCounted = loaded.value["validated"]
 		var got: Dictionary = s.capture_snapshot().value
 		t.eq([got["payload"]["state"]["catalogVersion"], got["payload"]["modules"]["people"]["sectionVersion"], got["payload"]["modules"]["market"]["sectionVersion"],
-				Coordinator.was_converted(old, got)], ["2.4.0", 1, 1, true], "%s: convertido" % name)
+				Coordinator.was_converted(old, got)], ["2.5.0", 2, 2, true], "%s: convertido" % name)
 		if name == "D18_DRAFT":
 			t.eq([P.people(s), P.market(s)], [PeopleSection.empty(), MarketSection.empty(got["payload"]["state"]["careerId"])], "rascunho: vazias")
 			t.ok(F.confirm(s), "e a equipe é criada")
@@ -71,7 +71,7 @@ func test_real_saves(t) -> void:
 				if name == "D18_TEAM":
 					t.eq(got["payload"]["state"][key], old["payload"]["state"][key], "%s intacto" % key)
 			t.ok(D.turn(s), "%s: joga" % name)
-			t.eq(P.people(s)["persons"].size(), 105, "%s: mercado gerado" % name)
+			t.eq(P.people(s)["persons"].size(), 135, "%s: mercado gerado" % name)
 			t.ok(P.offer(s, P.available(s, P.ENGINEER)[0]["personId"], 400000) if name == "D18_TEAM" else P.offer(s, P.available(s, P.MECHANIC)[0]["personId"], 250000), "%s: propõe" % name)
 		if name == "D18_TEAM":
 			t.eq([got["payload"]["modules"]["facilities"]["data"], P.market(s)["generatedAt"]], [old["payload"]["modules"]["facilities"]["data"], D.at(3, 15)], "obra intacta; geração em 15/3")
@@ -157,7 +157,7 @@ func test_tampered(t) -> void:
 		["person_shape", func(p: Dictionary, _m) -> void: p["persons"][3] = null],
 		["person_id_invalid", func(p: Dictionary, _m) -> void: p["persons"][4] = p["persons"][3].duplicate(true)],
 		["person_id_invalid", func(p: Dictionary, _m) -> void: p["persons"].reverse()],
-		["person_id_invalid", func(p: Dictionary, _m) -> void: p["persons"][104]["id"] = "person:%d" % next],
+		["person_id_invalid", func(p: Dictionary, _m) -> void: p["persons"][134]["id"] = "person:%d" % next],
 		["person_id_invalid", func(p: Dictionary, _m) -> void: p["persons"][0]["id"] = "driver:5"],
 		["person_name_invalid", func(p: Dictionary, _m) -> void: p["persons"][0]["name"]["family"] = ""],
 		["person_birth_invalid", func(p: Dictionary, _m) -> void: p["persons"][0]["bornDay"] = 500],
@@ -239,7 +239,7 @@ func test_tampered_capacity_and_draft(t) -> void:
 	var extra: Dictionary = P.available(s, P.TECHNICIAN, 2)[0]
 	var number: int = F.state(s)["nextEntitySequence"]
 	crowded["payload"]["state"]["nextEntitySequence"] = number + 1
-	var contract := {"id": "staff_contract:%d" % number, "personId": extra["personId"], "functionId": P.TECHNICIAN, "monthlyCents": 425000,
+	var contract := {"id": "staff_contract:%d" % number, "personId": extra["personId"], "functionId": P.TECHNICIAN, "role": "", "monthlyCents": 425000,
 			"startDate": {"season": 1, "month": 1, "day": 2}, "endSeason": 1}
 	people["contracts"].append(contract)
 	PeopleSection.find(people["persons"], "id", extra["personId"])["history"].append(PeopleSection.hired_entry(D.at(1, 2), F.state(s)["team"]["id"], contract))

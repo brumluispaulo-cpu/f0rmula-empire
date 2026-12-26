@@ -7,8 +7,8 @@ Módulos de jogo (empresa, pessoas, engenharia, garagem, mercado, competição, 
 | `commercial/` (DEV-015) | dono da reputação, das ofertas e contratos de patrocínio e da transmissão |
 | `economy/` (DEV-014) | dono do caixa e do razão; cobranças, receitas, obrigações e teto de gastos |
 | `facilities/` (DEV-018) | dono das instalações: obras, venda, cancelamento, manutenção e vagas por nível |
-| `people/` (DEV-019) | dono das pessoas, livres e contratadas, dos funcionários, contratos, folha e vagas ocupadas |
-| `market/` (DEV-020) | mercado de profissionais livres, propostas e respostas |
+| `people/` (DEV-019, DEV-021 e DEV-022) | dono das pessoas, livres e contratadas, dos funcionários, pilotos, contratos, folha, rescisões e vagas ocupadas |
+| `market/` (DEV-020 e DEV-022) | mercado de profissionais e pilotos livres, propostas e respostas |
 | `calendar/` (DEV-013) | hora e fase atuais; avanço de vencimento em vencimento |
 
 Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV-011 §3](../docs/entregas/DEV-011.md); os contratos, em [CONTRATOS-TECNICOS.md §12](../docs/CONTRATOS-TECNICOS.md).
@@ -39,10 +39,11 @@ Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV
 
 - Só o `facilities` as altera. Módulo que ocupa vagas lê `facilities:capacity`, assina `facilities.capacity_reduced` e recusa a venda com `capacity_occupied`, com teste.
 
-## Pessoas e mercado (DEV-019+020)
+## Pessoas e mercado (DEV-019+020 e DEV-021+022)
 
 - Só o `people` guarda pessoas. Quem cria ou contrata alguém publica um evento que ele assina.
 - O `market` sorteia num fluxo próprio, guardado na seção dele e criado pela fábrica de `production_modules.gd`. Assim, ver o mercado nunca muda as ofertas comerciais. Outro módulo que precise disso usa `market_stream.gd` com outro propósito.
+- Valor, potencial e desvios de piloto nunca saem em consulta nem em evento que chegue à interface: só a estimativa de `driver_estimate.gd`. Evento que os leve entra em `CareerSession.INTERNAL_EVENTS`, com teste.
 
 ## Reputação (DEV-015)
 

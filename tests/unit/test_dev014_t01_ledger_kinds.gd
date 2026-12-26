@@ -28,7 +28,14 @@ const EXPECTED := {
 	"loan_disbursement": [1, "", false, false],  # DEV-017 §4.4; "" = só imediato
 	"loan_installment": [-1, "installment", false, true],
 	"loan_prepayment": [-1, "", false, false],
+	"contract_termination": [-1, "", false, false],  # DEV-021 §4.5
+	"transfer_fee": [-1, "", false, false],
+	"transfer_income": [1, "", false, false],
 }
+
+
+## Fora da INTERNAL: os módulos os pedem, mas só como lançamento imediato (C2).
+const IMMEDIATE: Array[String] = ["contract_termination", "transfer_fee", "transfer_income"]
 
 
 func test_table(t) -> void:
@@ -37,7 +44,7 @@ func test_table(t) -> void:
 	for kind: String in EXPECTED:
 		var row: Dictionary = Kinds.KINDS[kind]
 		t.eq([row["sign"], row["phase"], CostCap.is_inside(slice, kind), row["canBeMandatory"]], EXPECTED[kind], kind)
-		t.is_true(SimInstant.PHASES.has(row["phase"]) or (row["phase"] == "" and Kinds.INTERNAL.has(kind)), "%s: fase existente" % kind)
+		t.is_true(SimInstant.PHASES.has(row["phase"]) or (row["phase"] == "" and (Kinds.INTERNAL.has(kind) or IMMEDIATE.has(kind))), "%s: fase existente" % kind)
 		t.ok(Kinds.resolve(kind, row["sign"]), "%s no sentido certo" % kind)
 		var opposite := Kinds.resolve(kind, -row["sign"])
 		t.eq([opposite.code, opposite.context.get("reason")], [Result.INVALID_ARGUMENT, "ledger_kind_wrong_direction"], "%s ao contrário" % kind)
@@ -59,7 +66,7 @@ func test_blocked_and_unknown(t) -> void:
 func test_slice(t) -> void:
 	var slice := E.slice()
 	t.eq(slice["capByCategory"], {"category:f3000": 2500000000, "category:f2000": 7500000000, "category:f1000": 20000000000}, "três tetos")
-	t.eq(slice["insideCap"].size(), 7, "sete classes")
+	t.eq(slice["insideCap"].size(), 8, "oito classes")
 	t.is_true(slice.is_read_only() and slice["capByCategory"].is_read_only() and slice["insideCap"].is_read_only(), "imutável")
 	var reader: RefCounted = F.reader()
 	var categories: Dictionary = reader.read_catalog(CatalogSchema.CATEGORIES).value["payload"]

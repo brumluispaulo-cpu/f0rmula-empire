@@ -217,7 +217,7 @@ func test_quote_and_queries(t) -> void:
 	t.eq(P.ask(s, "market:quote", {"personId": engineer["personId"]}).value["blockedBy"], "capacity_exceeded", "sem centro de pesquisa")
 	t.eq(P.ask(s, "market:quote", {"personId": P.people(s)["contracts"][0]["personId"]}).value["blockedBy"], "person_unavailable", "já contratado")
 	var payroll: Dictionary = P.ask(s, "people:payroll").value
-	t.eq([payroll["monthlyCents"], payroll["byKind"], payroll["departments"][4]], [300000, {"salary_capped": 0, "salary_other": 300000},
+	t.eq([payroll["monthlyCents"], payroll["byKind"], payroll["departments"][4]], [300000, {"salary_capped": 0, "salary_other": 300000, "salary_driver": 0},
 			{"departmentId": "department:commercial", "kind": "salary_other", "monthlyCents": 300000}], "folha por departamento e classe")
 	for bad: Array in [["market:list", {"x": 1}], ["market:list", {"functionId": "staff_function:x"}], ["market:list", {"functionId": 3}], ["market:offers", {"x": 1}],
 			["market:quote", {}], ["market:quote", {"personId": 3}], ["market:quote", {"personId": "person:1"}], ["people:staff", {"x": 1}],
