@@ -1,0 +1,24 @@
+Base atual do PR: f5d7b13352fa63e5e2623bd9a77bd230f449146e
+Correção na branch do PR: 5bb71dae34bf632226ce0a3be4e7a2f9163c8a3a
+Checkout de validação local: f3948378747c3042ea0ef0f7d4e84378f7be65e4
+Linux 6.18.64 x86_64 GNU/Linux
+
+Comando: godot --headless --path . --script tests/experiments/circuit_designer/run_lab.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LAB-002 | Godot 4.7.2-stable (official)
+PASS test_circuit::test_32_poses_and_density_accuracy (1503 asserções)
+PASS test_circuit::test_distance_position_and_orientation (5 asserções)
+PASS test_circuit::test_five_sector_crossings_and_lap_seam (60 asserções)
+PASS test_circuit::test_import_export_and_generation (22 asserções)
+PASS test_circuit::test_json_syntax_and_decimal_geometry (20 asserções)
+PASS test_circuit::test_rejects_invalid_loops_and_coordinates (9 asserções)
+PASS test_circuit::test_rejects_invalid_sectors_pits_and_files (19 asserções)
+7 testes, 0 falhas, 1638 asserções
+Código de saída: 0
+
+Comando: godot --headless --path . --script tests/experiments/circuit_designer/test_designer_import.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS importação do designer (50 asserções, 0 erros de execução)
+Código de saída: 0

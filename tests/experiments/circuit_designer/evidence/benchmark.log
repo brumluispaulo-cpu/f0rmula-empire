@@ -1,0 +1,15 @@
+Comando: godot --headless --path . --script tests/experiments/circuit_designer/run_lab.gd -- --benchmark tests/experiments/circuit_designer/evidence
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LAB-002 | Godot 4.7.2-stable (official) | 10800 ticks por cenário
+velocidade / 8 | construção 7693 µs | consultas 373856 µs
+velocidade / 32 | construção 7865 µs | consultas 407371 µs
+velocidade / 128 | construção 7864 µs | consultas 466227 µs
+tecnico / 8 | construção 15036 µs | consultas 374782 µs
+tecnico / 32 | construção 15158 µs | consultas 415300 µs
+tecnico / 128 | construção 14856 µs | consultas 478262 µs
+misto / 8 | construção 13878 µs | consultas 377306 µs
+misto / 32 | construção 12517 µs | consultas 421117 µs
+misto / 128 | construção 12844 µs | consultas 463236 µs
+wall_seconds=4.347158
+max_child_rss_kib=67236
