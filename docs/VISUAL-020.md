@@ -231,7 +231,7 @@ Toda área que lê dados tem estes estados. Os textos são exemplos; os finais f
 | Item do PR nº 44 | Quando |
 | --- | --- |
 | Engenharia, Garagem, almoxarifado, fornecedores, materiais, componentes, montagem, peças e cotas | 0.3.0 |
-| Modelos 3D do carro e dos componentes | 0.3.0, conforme o plano |
+| Carro e componentes em 2D com vistas fixas (D05 do LEV-030X) | 0.3.0 |
 | Sessões, corrida, classificação, mapas, estratégia, acerto e telemetria | 0.4.0 |
 | Cores dos pneus, combustível, energia e fadiga | 0.4.0 |
 | Campeonato, circuitos, regulamento, progressão, pontos de acesso e calendário de GPs | 0.4.0 |
