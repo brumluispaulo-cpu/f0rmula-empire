@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="490" role="img">
+<title>Evolução do caixa na F3000</title>
+<rect width="980" height="490" fill="#f8fafc"/>
+<g font-family="sans-serif">
+<text x="32" y="42" font-size="24" fill="#22344a" text-anchor="start">Evolução do caixa na F3000</text>
+<text x="32" y="67" font-size="14" fill="#54677e" text-anchor="start">Mediana em US$ milhões nominais no fim de cada horizonte · cinco mundos até ano 10, um no ano 30</text>
+<line x1="90" x2="900" y1="385" y2="385" stroke="#d5dfe9"/>
+<text x="78" y="389" font-size="14" fill="#22344a" text-anchor="end">0</text>
+<line x1="90" x2="900" y1="336" y2="336" stroke="#d5dfe9"/>
+<text x="78" y="340" font-size="14" fill="#22344a" text-anchor="end">68</text>
+<line x1="90" x2="900" y1="287" y2="287" stroke="#d5dfe9"/>
+<text x="78" y="291" font-size="14" fill="#22344a" text-anchor="end">135</text>
+<line x1="90" x2="900" y1="238" y2="238" stroke="#d5dfe9"/>
+<text x="78" y="242" font-size="14" fill="#22344a" text-anchor="end">203</text>
+<line x1="90" x2="900" y1="189" y2="189" stroke="#d5dfe9"/>
+<text x="78" y="193" font-size="14" fill="#22344a" text-anchor="end">271</text>
+<line x1="90" x2="900" y1="140" y2="140" stroke="#d5dfe9"/>
+<text x="78" y="144" font-size="14" fill="#22344a" text-anchor="end">338</text>
+<text x="115" y="416" font-size="14" fill="#22344a" text-anchor="middle">1 temporada(s)</text>
+<text x="330" y="416" font-size="14" fill="#22344a" text-anchor="middle">5 temporada(s)</text>
+<text x="565" y="416" font-size="14" fill="#22344a" text-anchor="middle">10 temporada(s)</text>
+<text x="855" y="416" font-size="14" fill="#22344a" text-anchor="middle">30 temporada(s)</text>
+<polyline points="115,373.83 330,348.66 565,317.62 855,162.27" fill="none" stroke="#20726a" stroke-width="3"/>
+<circle cx="115" cy="373.83" r="5" fill="#20726a"/>
+<circle cx="330" cy="348.66" r="5" fill="#20726a"/>
+<circle cx="565" cy="317.62" r="5" fill="#20726a"/>
+<circle cx="855" cy="162.27" r="5" fill="#20726a"/>
+<text x="32" y="460" font-size="14" fill="#20726a" text-anchor="start">semelhantes</text>
+<polyline points="115,375.34 330,348.49 565,318.83 855,165.99" fill="none" stroke="#375c9f" stroke-width="3"/>
+<circle cx="115" cy="375.34" r="5" fill="#375c9f"/>
+<circle cx="330" cy="348.49" r="5" fill="#375c9f"/>
+<circle cx="565" cy="318.83" r="5" fill="#375c9f"/>
+<circle cx="855" cy="165.99" r="5" fill="#375c9f"/>
+<text x="188" y="460" font-size="14" fill="#375c9f" text-anchor="start">desiguais</text>
+<polyline points="115,373.83 330,351.67 565,320.95 855,186.10" fill="none" stroke="#b4564c" stroke-width="3"/>
+<circle cx="115" cy="373.83" r="5" fill="#b4564c"/>
+<circle cx="330" cy="351.67" r="5" fill="#b4564c"/>
+<circle cx="565" cy="320.95" r="5" fill="#b4564c"/>
+<circle cx="855" cy="186.10" r="5" fill="#b4564c"/>
+<text x="344" y="460" font-size="14" fill="#b4564c" text-anchor="start">perda patrocinio</text>
+<polyline points="115,378.93 330,379.00 565,363.95 855,211.34" fill="none" stroke="#78528f" stroke-width="3"/>
+<circle cx="115" cy="378.93" r="5" fill="#78528f"/>
+<circle cx="330" cy="379.00" r="5" fill="#78528f"/>
+<circle cx="565" cy="363.95" r="5" fill="#78528f"/>
+<circle cx="855" cy="211.34" r="5" fill="#78528f"/>
+<text x="500" y="460" font-size="14" fill="#78528f" text-anchor="start">crise</text>
+<polyline points="115,373.78 330,349.27 565,315.41 855,163.49" fill="none" stroke="#98741e" stroke-width="3"/>
+<circle cx="115" cy="373.78" r="5" fill="#98741e"/>
+<circle cx="330" cy="349.27" r="5" fill="#98741e"/>
+<circle cx="565" cy="315.41" r="5" fill="#98741e"/>
+<circle cx="855" cy="163.49" r="5" fill="#98741e"/>
+<text x="656" y="460" font-size="14" fill="#98741e" text-anchor="start">resultado fraco</text>
+<polyline points="115,374.01 330,349.43 565,320.78 855,181.42" fill="none" stroke="#56667a" stroke-width="3"/>
+<circle cx="115" cy="374.01" r="5" fill="#56667a"/>
+<circle cx="330" cy="349.43" r="5" fill="#56667a"/>
+<circle cx="565" cy="320.78" r="5" fill="#56667a"/>
+<circle cx="855" cy="181.42" r="5" fill="#56667a"/>
+<text x="812" y="460" font-size="14" fill="#56667a" text-anchor="start">conservadora fixa</text>
+</g></svg>

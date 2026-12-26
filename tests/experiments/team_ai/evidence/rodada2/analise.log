@@ -1,0 +1,21 @@
+Ano 10, F3000, mediana delta de caixa US$ mi / tecnologia / dívida US$ mi
+conservadora_fixa -6.025 0.0 0.0
+crise -67.67 0.0 0.0
+desiguais -3.783 0.0 0.0
+perda_patrocinio -14.043 0.0 0.0
+resultado_fraco 0.264 0.0 0.0
+Mudanças de perfil: 4230 | reincidentes: 2
+30 mundos, 5040 ciclos, 206640 equipes-mês
+17220 registros de histórico e 1310056 decisões/eventos
+30 temporadas | n=2160 | p50=22675 µs | p95=54615 µs | p99=65622 µs | máx=100578 µs
+10 temporadas | n=2880 | p50=22156 µs | p95=48641 µs | p99=64806 µs | máx=74718 µs
+Equipes-mundo supervisionadas: {'crise': 6}
+Equipes-mundo com regularização: {'crise': 6}
+Contratações: 14856
+Perfil, exposição, projetos, jovens, patrocínios, contratações, investimento em centavos
+Inovadora 38688 1893 1831 4880 2122 246937414050
+Conservadora 41356 1058 2706 5598 2273 220135044666
+Agressiva 28512 6219 1361 2860 4310 443931067132
+Formadora 7427 96 728 723 180 72133199865
+Comercial 50001 3404 2684 5671 4170 459794464079
+Equilibrada 40656 1234 2082 5315 1801 165126498412

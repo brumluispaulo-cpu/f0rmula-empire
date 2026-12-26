@@ -1,0 +1,13 @@
+409c82796ddea0643a30f2da609c22ea7f64e2e1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LAB-004 | Godot 4.7.2-stable (official)
+PASS test_team_ai::test_admin_profiles_preserve_distinct_priorities (2 asserções)
+PASS test_team_ai::test_commitments_budget_and_individual_production (18 asserções)
+PASS test_team_ai::test_evidence_abort_and_collision (11 asserções)
+PASS test_team_ai::test_grid_determinism_and_restricted_information (15487 asserções)
+PASS test_team_ai::test_recovery_and_credit_without_free_cash (12 asserções)
+PASS test_team_ai::test_recurrence_and_earliest_unpaid_clock (12 asserções)
+PASS test_team_ai::test_rejected_credit_sale_and_obligation_are_atomic (13 asserções)
+PASS test_team_ai::test_shared_market_exclusivity_and_team_isolation (1831 asserções)
+8 testes, 0 falhas, 17386 asserções

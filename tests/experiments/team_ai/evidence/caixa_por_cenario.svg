@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="490" role="img">
+<title>Evolução do caixa na F3000</title>
+<rect width="980" height="490" fill="#f8fafc"/>
+<g font-family="sans-serif">
+<text x="32" y="42" font-size="24" fill="#22344a" text-anchor="start">Evolução do caixa na F3000</text>
+<text x="32" y="67" font-size="14" fill="#54677e" text-anchor="start">Mediana em US$ milhões nominais no fim de cada horizonte · cinco mundos por ponto</text>
+<line x1="90" x2="900" y1="385" y2="385" stroke="#d5dfe9"/>
+<text x="78" y="389" font-size="14" fill="#22344a" text-anchor="end">0</text>
+<line x1="90" x2="900" y1="336" y2="336" stroke="#d5dfe9"/>
+<text x="78" y="340" font-size="14" fill="#22344a" text-anchor="end">82</text>
+<line x1="90" x2="900" y1="287" y2="287" stroke="#d5dfe9"/>
+<text x="78" y="291" font-size="14" fill="#22344a" text-anchor="end">163</text>
+<line x1="90" x2="900" y1="238" y2="238" stroke="#d5dfe9"/>
+<text x="78" y="242" font-size="14" fill="#22344a" text-anchor="end">245</text>
+<line x1="90" x2="900" y1="189" y2="189" stroke="#d5dfe9"/>
+<text x="78" y="193" font-size="14" fill="#22344a" text-anchor="end">326</text>
+<line x1="90" x2="900" y1="140" y2="140" stroke="#d5dfe9"/>
+<text x="78" y="144" font-size="14" fill="#22344a" text-anchor="end">408</text>
+<text x="115" y="416" font-size="14" fill="#22344a" text-anchor="middle">1 temporada(s)</text>
+<text x="330" y="416" font-size="14" fill="#22344a" text-anchor="middle">5 temporada(s)</text>
+<text x="565" y="416" font-size="14" fill="#22344a" text-anchor="middle">10 temporada(s)</text>
+<text x="855" y="416" font-size="14" fill="#22344a" text-anchor="middle">30 temporada(s)</text>
+<polyline points="115,375.52 330,355.60 565,324.98 855,185.12" fill="none" stroke="#20726a" stroke-width="3"/>
+<circle cx="115" cy="375.52" r="5" fill="#20726a"/>
+<circle cx="330" cy="355.60" r="5" fill="#20726a"/>
+<circle cx="565" cy="324.98" r="5" fill="#20726a"/>
+<circle cx="855" cy="185.12" r="5" fill="#20726a"/>
+<text x="32" y="460" font-size="14" fill="#20726a" text-anchor="start">semelhantes</text>
+<polyline points="115,377.17 330,352.45 565,328.66 855,179.71" fill="none" stroke="#375c9f" stroke-width="3"/>
+<circle cx="115" cy="377.17" r="5" fill="#375c9f"/>
+<circle cx="330" cy="352.45" r="5" fill="#375c9f"/>
+<circle cx="565" cy="328.66" r="5" fill="#375c9f"/>
+<circle cx="855" cy="179.71" r="5" fill="#375c9f"/>
+<text x="217" y="460" font-size="14" fill="#375c9f" text-anchor="start">desiguais</text>
+<polyline points="115,375.05 330,354.75 565,327.25 855,189.06" fill="none" stroke="#b4564c" stroke-width="3"/>
+<circle cx="115" cy="375.05" r="5" fill="#b4564c"/>
+<circle cx="330" cy="354.75" r="5" fill="#b4564c"/>
+<circle cx="565" cy="327.25" r="5" fill="#b4564c"/>
+<circle cx="855" cy="189.06" r="5" fill="#b4564c"/>
+<text x="402" y="460" font-size="14" fill="#b4564c" text-anchor="start">perda patrocinio</text>
+<polyline points="115,379.82 330,380.19 565,367.77 855,200.87" fill="none" stroke="#78528f" stroke-width="3"/>
+<circle cx="115" cy="379.82" r="5" fill="#78528f"/>
+<circle cx="330" cy="380.19" r="5" fill="#78528f"/>
+<circle cx="565" cy="367.77" r="5" fill="#78528f"/>
+<circle cx="855" cy="200.87" r="5" fill="#78528f"/>
+<text x="587" y="460" font-size="14" fill="#78528f" text-anchor="start">crise</text>
+<polyline points="115,375.43 330,351.73 565,319.51 855,162.27" fill="none" stroke="#98741e" stroke-width="3"/>
+<circle cx="115" cy="375.43" r="5" fill="#98741e"/>
+<circle cx="330" cy="351.73" r="5" fill="#98741e"/>
+<circle cx="565" cy="319.51" r="5" fill="#98741e"/>
+<circle cx="855" cy="162.27" r="5" fill="#98741e"/>
+<text x="772" y="460" font-size="14" fill="#98741e" text-anchor="start">resultado fraco</text>
+</g></svg>

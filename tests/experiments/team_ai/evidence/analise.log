@@ -1,0 +1,16 @@
+100 mundos, 13800 ciclos, 565800 equipes-mês
+47150 registros de histórico e 3582598 decisões/eventos
+ 1 temporadas | n=300 | p50=22821 µs | p95=28682 µs | p99=31577 µs | máx=41985 µs
+ 5 temporadas | n=1500 | p50=21036 µs | p95=30921 µs | p99=37644 µs | máx=57110 µs
+10 temporadas | n=3000 | p50=21462 µs | p95=26656 µs | p99=32589 µs | máx=74150 µs
+30 temporadas | n=9000 | p50=22622 µs | p95=28818 µs | p99=35679 µs | máx=79395 µs
+Equipes-mundo supervisionadas: {'crise': 18}
+Equipes-mundo com regularização: {'crise': 18}
+Contratações: 41959
+Perfil, exposição, projetos, jovens, patrocínios, contratações, investimento em centavos
+Inovadora 118400 5662 5741 15078 6223 778561172297
+Conservadora 22108 107 2657 2328 84 291716785579
+Agressiva 85512 22559 4383 8621 13027 1720716980559
+Formadora 27942 1460 2968 2837 953 387386244267
+Comercial 181761 18405 8473 22976 16946 2169309718588
+Equilibrada 130077 3883 6138 17057 4726 617794070349
