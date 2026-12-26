@@ -52,19 +52,44 @@ static func create_new(career_id: Variant, rng_seed: Variant, registry: ModuleRe
 ## catálogo do aplicativo) sai como INTERNAL_ERROR, para nunca classificar uma
 ## cópia íntegra como corrompida.
 static func restore(snapshot: Variant, registry: ModuleRegistry = null) -> Result:
+	return _restore(snapshot, _open_app.bind(registry))
+
+
+## `restore` para os slots (PERF-025): os módulos são do aplicativo e não mudam
+## enquanto ele roda, então são montados uma vez, no primeiro uso, sobre o catálogo
+## de `_open_catalog`. Uma falha não é guardada.
+static func slot_validator(registry: ModuleRegistry = null) -> Callable:
+	var opened := {}
+	var open_once := func() -> Result:
+		if opened.is_empty():
+			var app := _open_app(registry)
+			if not app.is_ok:
+				return app
+			opened.merge(app.value)
+		return Result.success(opened)
+	return func(snapshot: Variant) -> Result: return _restore(snapshot, open_once)
+
+
+static func _restore(snapshot: Variant, open_app: Callable) -> Result:
 	var header := CareerSnapshot.check_header(snapshot)
 	if not header.is_ok:
 		return header
 	var rng := Rng.create(snapshot["payload"]["rng"]["state"])
 	if not rng.is_ok:
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "invalid_rng_snapshot", "field": "snapshot.payload.rng.state"})
+	var app: Result = open_app.call()
+	return app if not app.is_ok else CareerSession.restore(snapshot, app.value["reader"], rng.value, app.value["modules"])
+
+
+## {reader, modules} do aplicativo.
+static func _open_app(registry: ModuleRegistry) -> Result:
 	var reader := _open_catalog()
 	if not reader.is_ok:
 		return _app_fault("catalog_unavailable", reader)
 	var modules := _registry(registry, reader.value)
 	if not modules.is_ok:
 		return _app_fault("module_registry_invalid", modules)
-	return CareerSession.restore(snapshot, reader.value, rng.value, modules.value)
+	return Result.success({"reader": reader.value, "modules": modules.value})
 
 
 ## Só o sucesso é guardado: uma falha volta a ser tentada na próxima chamada.

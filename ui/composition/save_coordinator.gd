@@ -40,6 +40,9 @@ var _pending := {}
 ## DEV-011: vale para schema, versão de catálogo ou seção de módulo.
 var migrated := false
 var _saving := false
+## Última prova de que a sessão é igual a `saved` (PERF-025): {session: WeakRef,
+## saved}. Vale enquanto nenhum comando for confirmado nela (is_dirty).
+var _proof := {}
 
 
 func _init(slot_store = null) -> void:
@@ -119,8 +122,26 @@ func is_dirty(session) -> bool:
 		return true
 	if indeterminate:
 		return true  # R-DEV008-02: incerteza exige confirmação mesmo com snapshot igual
+	if session.is_blocked() or session.last_sequence() != saved["payload"]["confirmedSequence"]:
+		return true  # a sequência faz parte do snapshot
+	if _is_proven(session):
+		return false
 	var cap: Result = session.capture_snapshot()
-	return not cap.is_ok or not ExactCompare.equals(cap.value, saved)
+	if not cap.is_ok or not ExactCompare.equals(cap.value, saved):
+		return true
+	_prove(session)
+	return false
+
+
+## O estado confirmado de uma sessão só muda com a sequência. Sequência igual não
+## basta entre sessões: duas cópias da mesma carreira podem ter seguido caminhos
+## diferentes com o mesmo número de comandos.
+func _is_proven(session) -> bool:
+	return not _proof.is_empty() and _proof["session"].get_ref() == session and is_same(_proof["saved"], saved)
+
+
+func _prove(session) -> void:
+	_proof = {"session": weakref(session), "saved": saved}
 
 
 ## {visible, text, canSave} para as telas de criação e Início.
@@ -176,6 +197,7 @@ func save(session) -> Result:
 		saved_generation = r.value["generation"]
 		last_error = ""
 		migrated = false
+		_prove(session)
 		_clear_pending()  # gravação confirmada: a incerteza anterior foi superada
 	else:
 		# Falha antes do commit não resolve uma incerteza anterior (C06).

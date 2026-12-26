@@ -1,8 +1,8 @@
 extends RefCounted
 ## PERF-019 T01 — a consulta recebe a seção do módulo por referência, travada:
 ## escrever nela é erro detectado e não altera nada; quem devolve a seção
-## (comando, assinante) e quem a valida continuam com cópia livre, e a resposta
-## da consulta sai livre.
+## (comando, assinante) troca o que altera (PERF-025), e a resposta da consulta sai
+## livre.
 
 const Result := preload("res://core/contracts/result.gd")
 const ErrorCapture := preload("res://tests/support/error_capture.gd")
@@ -89,13 +89,13 @@ func _registry(kept: Array = [], locked: Array = []) -> RefCounted:
 		return Result.success(view["section"])
 	var bump := func(ctx: Dictionary) -> Dictionary:
 		ctx["section"]["n"] += 1
-		ctx["section"]["list"][0]["a"] += 1
-		(ctx["section"]["list"] as Array).append({"a": 0})
+		var list: Array = ctx["section"]["list"].duplicate()  # PERF-025: troca a lista e o item, em vez de escrever neles
+		list[0] = list[0].merged({"a": list[0]["a"] + 1}, true)
+		ctx["section"]["list"] = list + [{"a": 0}]
 		return ctx["section"]
 	var store := M.descriptor("store", {
 		"initialSection": func(_v: Dictionary) -> Result: return Result.success({"n": 0, "list": [{"a": 2}, {"a": 1}]}),
 		"validateSection": func(data: Dictionary, _v: Dictionary) -> Result:
-			(data["list"] as Array).clear()  # a cópia do validador é dele
 			return Result.success(null) if data["n"] < 4 else Result.failure(Result.INVALID_STATE, {"reason": "too_many"}),
 		"queries": {"store:section": section, "store:write": write},
 		"publishes": ["store.bumped"],
@@ -160,10 +160,10 @@ func test_section_is_shared_and_locked(t) -> void:
 	t.eq(confirmed["n"], 0, "a anterior não mudou")
 
 
-func test_answers_and_handlers_stay_free(t) -> void:
+func test_answers_stay_free(t) -> void:
 	var s := M.created(_registry())
 	for n in [1, 2, 3]:
-		t.ok(s.execute(F.cmd("store:bump")), "o comando escreve na própria cópia, %d" % n)
+		t.ok(s.execute(F.cmd("store:bump")), "o comando troca o que altera, %d" % n)
 	var expected := {"n": 3, "list": [{"a": 5}, {"a": 1}, {"a": 0}, {"a": 0}, {"a": 0}]}
 	var answer: Dictionary = s.query(F.qry("store:section")).value
 	t.eq(answer, expected, "resposta")

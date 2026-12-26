@@ -22,6 +22,8 @@ const NOTICE_PHASE := "notice"
 const NOTICE_KEY := "notice"
 const _ID_PREFIX := NAMESPACE + ":"
 const _SAFE_ID_LENGTH := len(_ID_PREFIX) + 18  # 18 dígitos sempre cabem em int64
+const _MAX_SORT_NUMBER := (1 << 31) - 1
+const _MAX_SORT_SEASON := (1 << 12) - 1
 const SECTION_KEYS: Array[String] = ["obligations", "overdueSince", "noticeAt", "loans", "nextMilestoneAt"]
 const KEYS: Array[String] = ["id", "key", "installment", "requester", "kind", "voluntary", "amountCents", "dueAt", "phase",
 		"stopsTurn", "status"]
@@ -100,10 +102,40 @@ static func from_request(request: Dictionary, requester: String, new_ids: Array,
 
 ## Vencimento, fase e número do ID (A3), da mais antiga para a mais nova.
 static func sorted(obligations: Array) -> Array:
+	var fast := _sorted_by_key(obligations)
+	if fast.size() == obligations.size():
+		return fast
 	var out := obligations.duplicate()
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var order := SimInstant.compare_positions(_position(a), _position(b))
 		return order < 0 or (order == 0 and number(a) < number(b)))
+	return out
+
+
+## A mesma ordem com uma chave inteira por obrigação, sem chamar um comparador
+## (PERF-025): temporada (12 bits), mês, dia, hora, fase e número (31 bits). []
+## se algum valor não couber ou um número se repetir: aí vale o comparador.
+static func _sorted_by_key(obligations: Array) -> Array:
+	var by_key := {}
+	var keys := PackedInt64Array()
+	keys.resize(obligations.size())
+	for i in obligations.size():
+		var o: Dictionary = obligations[i]
+		var due: Dictionary = o["dueAt"]
+		var id := number(o)
+		if id < 1 or id > _MAX_SORT_NUMBER or due["season"] > _MAX_SORT_SEASON:
+			return []
+		var key: int = ((((due["season"] << 4 | due["month"]) << 5 | due["day"]) << 5 | due["hour"]) << 4 \
+				| SimInstant.PHASES.find(o["phase"]) + 1) << 31 | id
+		by_key[key] = o
+		keys[i] = key
+	if by_key.size() != obligations.size():
+		return []
+	keys.sort()
+	var out: Array = []
+	out.resize(keys.size())
+	for i in keys.size():
+		out[i] = by_key[keys[i]]
 	return out
 
 
@@ -199,6 +231,44 @@ static func check_section(data: Dictionary, today: Dictionary, next_entity: int)
 	if not total(data["obligations"]).is_ok:
 		return _bad("obligations_overflow", "economy.obligations")
 	return _check_marks(data, today)
+
+
+## `check_section` para uma seção que veio de `before`, já aprovada com a data
+## `before_today` e o contador `before_next` (PERF-025). Se da lista só saíram
+## itens, os que ficaram são os mesmos objetos: só a data de hoje pode torná-los
+## inválidos. Qualquer outra mudança cai na conferência inteira. O resultado é
+## sempre o de `check_section`.
+static func check_change(data: Dictionary, today: Dictionary, next_entity: int, before: Dictionary, before_today: Dictionary,
+		before_next: int) -> Result:
+	if data.size() != SECTION_KEYS.size() or not data.has_all(SECTION_KEYS) or typeof(data["obligations"]) != TYPE_ARRAY \
+			or next_entity < before_next or SimDate.is_before(today, before_today) \
+			or removed_since(data["obligations"], before["obligations"]) == null:
+		return check_section(data, today, next_entity)
+	if not SimDate.equals(today, before_today):
+		for o: Dictionary in data["obligations"]:
+			if o["status"] == PENDING and SimDate.is_before(o["dueAt"], today):
+				return check_section(data, today, next_entity)  # é quem dá o erro
+	return _check_marks(data, today)
+
+
+## O que saiu de `before`, se `obligations` é `before` sem alguns itens: os mesmos
+## objetos, na mesma ordem. null se entrou, mudou ou trocou de lugar algum.
+static func removed_since(obligations: Array, before: Array) -> Variant:
+	var out: Array = []
+	if is_same(obligations, before):
+		return out
+	if obligations.size() > before.size():
+		return null
+	var at := 0
+	for o: Variant in obligations:
+		while at < before.size() and not is_same(before[at], o):
+			out.append(before[at])
+			at += 1
+		if at == before.size():
+			return null
+		at += 1
+	out.append_array(before.slice(at))
+	return out
 
 
 ## Tipos de despesa da tabela do razão, os que `LedgerKinds.resolve` aceita.

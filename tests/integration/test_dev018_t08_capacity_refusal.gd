@@ -17,7 +17,7 @@ func _people(needs: Dictionary) -> Dictionary:
 			"subscribes": {EVENT: func(ctx: Dictionary, e: Dictionary) -> Result:
 				if e["payload"]["level"] < needs.get(e["payload"]["facilityId"], 0):
 					return Result.failure(Result.INVALID_STATE, {"reason": "capacity_occupied"})
-				ctx["section"]["seen"].append(e["payload"])
+				ctx["section"]["seen"] += [e["payload"]]
 				return M.outcome(ctx["section"])}})
 
 

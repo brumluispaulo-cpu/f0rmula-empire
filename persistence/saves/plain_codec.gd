@@ -117,6 +117,14 @@ static func decode(bytes: PackedByteArray) -> Result:
 	return Result.success(v)
 
 
+## O valor em `path` (chaves de dicionários aninhados), lendo só até ele; null se
+## não existe. Não prova que o resto dos bytes é válido: isso é de `decode`.
+static func find(bytes: PackedByteArray, path: Array[String]) -> Result:
+	var r := _Reader.new(bytes)
+	var v: Variant = r.find(path)
+	return Result.success(v) if r.error.is_empty() else Result.failure(Result.INVALID_STATE, {"reason": r.error})
+
+
 static func _put_u32(out: PackedByteArray, n: int) -> void:
 	var b := PackedByteArray()
 	b.resize(4)
@@ -185,6 +193,22 @@ class _Reader:
 			error = "invalid_utf8"
 			return ""
 		return s
+
+	func find(path: Array[String]) -> Variant:
+		for depth in path.size():
+			if not _need(1) or bytes[pos] != T_DICT:
+				return null
+			pos += 1
+			var left := _u32()
+			var found := false
+			while left > 0 and error.is_empty() and not found:
+				left -= 1
+				found = _str() == path[depth]
+				if error.is_empty() and not found:
+					value(depth + 1)  # pula o valor
+			if not error.is_empty() or not found:
+				return null
+		return value(path.size())
 
 	func value(depth: int) -> Variant:
 		if depth > MAX_DEPTH:
