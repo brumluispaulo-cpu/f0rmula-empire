@@ -17,13 +17,13 @@ func test_real_composition_defaults_with_exact_types(t) -> void:
 	t.ok(r, "composição real cria a sessão")
 	var s = r.value
 	var st := F.state(s)
-	var expected := {"careerId": "career:alpha", "catalogVersion": "2.4.0", "phase": "setup_pending", "season": 1,
+	var expected := {"careerId": "career:alpha", "catalogVersion": "2.5.0", "phase": "setup_pending", "season": 1,
 			"month": 1, "day": 1, "categoryId": "category:f3000", "reputation": 100, "nextEntitySequence": 1}
 	for k: String in expected:
 		t.eq(st[k], expected[k], "default %s" % k)
 		t.eq(typeof(st[k]), typeof(expected[k]), "tipo exato de %s" % k)
 	t.eq(s.last_sequence(), 0, "sequência inicial 0")
-	t.eq(s.catalog_version(), "2.4.0", "versão de conteúdo vinda do leitor")
+	t.eq(s.catalog_version(), "2.5.0", "versão de conteúdo vinda do leitor")
 
 
 func test_setup_has_no_resources(t) -> void:

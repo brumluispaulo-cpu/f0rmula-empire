@@ -161,6 +161,9 @@ const APP := {
 	"home.ledger_loan_disbursement": "Empréstimo recebido",
 	"home.ledger_loan_installment": "Parcela de empréstimo",
 	"home.ledger_loan_prepayment": "Quitação antecipada de empréstimo",
+	"home.ledger_contract_termination": "Multas de rescisão de contratos",
+	"home.ledger_transfer_fee": "Multas pagas por transferência",
+	"home.ledger_transfer_income": "Multas recebidas por transferência",
 	"home.facilities": "Instalações (%d)",
 	"home.level": "nível %d de %d",
 	"home.championship": "Campeonato",
@@ -317,6 +320,10 @@ const APP := {
 	"reason.outbid": "O profissional escolheu a proposta de outra equipe.",
 	"reason.cap_margin_exceeded": "A margem do teto de gastos não cobre este valor.",
 	"reason.calculation_failed": "A proposta não pôde ser calculada e foi recusada.",
+	"reason.roster_full": "O elenco já tem todos os pilotos deste papel.",
+	"reason.invalid_role": "Escolha se o piloto será titular ou reserva. Funcionário não tem papel.",
+	"reason.contract_not_found": "Este contrato não foi encontrado.",
+	"reason.contract_expired": "Este contrato já terminou.",
 	"staff.band_1": "Faixa 1 (inicial)",
 	"staff.band_2": "Faixa 2",
 	"staff.band_3": "Faixa 3 (intermediária)",
@@ -324,6 +331,10 @@ const APP := {
 	"staff.band_5": "Faixa 5 (especialista)",
 	"staff.attributes_blocked": "Os atributos dos funcionários chegam numa versão futura.",
 	"staff.history_hired": "Contratação",
+	"staff.history_terminated": "Rescisão",
+	"staff.history_transferred": "Transferência",
+	"driver.role_titular": "Titular",
+	"driver.role_reserve": "Reserva",
 }
 
 const CREATION := {

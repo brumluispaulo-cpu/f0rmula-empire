@@ -1,10 +1,11 @@
 extends RefCounted
-## FIXTURE DE TESTE (DEV-019+020) — os seis módulos reais, com patrocinadores
+## FIXTURE DE TESTE (DEV-019+020, DEV-021+022) — os seis módulos reais, com patrocinadores
 ## sintéticos e o cliente fictício `staff` do economy_lab.gd, que move caixa e
 ## teto. Salários, vagas, nomes e regras do mercado vêm do catálogo de produção.
 
 const Result := preload("res://core/contracts/result.gd")
 const S := preload("res://core/domain/catalogs/catalog_schema.gd")
+const PeopleSection := preload("res://core/domain/people/people_section.gd")
 const PeopleSlice := preload("res://core/domain/people/people_slice.gd")
 const MarketSlice := preload("res://core/domain/market/market_slice.gd")
 const Stream := preload("res://core/domain/market/market_stream.gd")
@@ -30,6 +31,11 @@ const ADMINISTRATIVE := "staff_function:administrative"
 const COMMERCIAL := "staff_function:commercial"
 const DRIVERS := "staff_function:driver_development"
 const FUNCTIONS: Array[String] = [ENGINEER, TECHNICIAN, MECHANIC, RACE_ENGINEER, ADMINISTRATIVE, COMMERCIAL, DRIVERS]
+const ROOKIE := "driver_salary_band:rookie"
+const PROSPECT := "driver_salary_band:prospect"
+const ELITE := "driver_salary_band:elite"
+const TITULAR := "titular"
+const RESERVE := "reserve"
 const FACTORY := "facility:factory"
 const GARAGE := "facility:garage"
 
@@ -46,7 +52,8 @@ static func payload(catalog_id: String) -> Dictionary:
 static func people_slice() -> Dictionary:
 	if _people.is_empty():
 		_people = PeopleSlice.build(payload(S.STAFF_FUNCTIONS), payload(S.STAFF_SALARY_REFERENCES), payload(S.CONTRACT_RULES),
-				payload(S.FACILITY_CAPACITIES), payload(S.COUNTRIES), L.slice()).value
+				payload(S.FACILITY_CAPACITIES), payload(S.COUNTRIES), L.slice(), {"attributes": payload(S.DRIVER_ATTRIBUTES),
+				"bands": payload(S.DRIVER_SALARY_BANDS), "development": payload(S.DRIVER_DEVELOPMENT), "categories": payload(S.CATEGORIES)}).value
 	return _people
 
 
@@ -120,6 +127,60 @@ static func hire(s: RefCounted, function_id: String, count: int = 1, band: int =
 	C.go_to(s, SimInstant.add_hours(SimInstant.at_hour(D.now(s), 0), 25))
 
 
+# --- Pilotos e rescisão (DEV-021+022) ---------------------------------------
+
+## Pilotos livres da faixa ("" = todas), segundo `market:list`.
+static func drivers(s: RefCounted, band: String = "") -> Array:
+	return ask(s, "market:list", {"kind": "driver"}).value.filter(func(p: Dictionary) -> bool: return band in ["", p["band"]])
+
+
+static func offer_driver(s: RefCounted, person_id: String, role: String, monthly_cents: int, seasons: int = 1) -> Result:
+	return s.execute(F.cmd("market:offer", {"personId": person_id, "role": role, "monthlyCents": monthly_cents, "durationSeasons": seasons}))
+
+
+## Propõe o pedido do papel ao primeiro piloto livre sem proposta. Devolve a linha.
+static func propose_driver(s: RefCounted, role: String, band: String = ROOKIE, seasons: int = 1) -> Dictionary:
+	var person: Dictionary = drivers(s, band).filter(func(p: Dictionary) -> bool: return not p["offerPending"])[0]
+	var sent := offer_driver(s, person["personId"], role, person[role + "MonthlyCents"], seasons)
+	return person if sent.is_ok else {"refused": sent.context["reason"]}
+
+
+static func hire_driver(s: RefCounted, role: String, count: int = 1, band: String = ROOKIE, seasons: int = 1) -> void:
+	for i in count:
+		propose_driver(s, role, band, seasons)
+	C.go_to(s, SimInstant.add_hours(SimInstant.at_hour(D.now(s), 0), 25))
+
+
+static func terminate(s: RefCounted, contract_id: String) -> Result:
+	return s.execute(F.cmd("people:terminate", {"contractId": contract_id}))
+
+
+## Contrato da pessoa, {} se está livre.
+static func contract(s: RefCounted, person_id: String) -> Dictionary:
+	return PeopleSection.find(people(s)["contracts"], "personId", person_id)
+
+
+## O save como o app da DEV-019+020 o teria gravado antes de existirem pilotos.
+static func as_dev020(snapshot: Dictionary) -> Dictionary:
+	var old := snapshot.duplicate(true)
+	var modules: Dictionary = old["payload"]["modules"]
+	var section: Dictionary = modules["people"]["data"]
+	var of_driver := {}
+	for d: Dictionary in section["drivers"]:
+		of_driver[d["personId"]] = true
+	section["persons"] = section["persons"].filter(func(p: Dictionary) -> bool: return not of_driver.has(p["id"]))
+	section.erase("drivers")
+	for c: Dictionary in section["contracts"]:
+		c.erase("role")
+	modules["market"]["data"].erase("driversGenerated")
+	for o: Dictionary in modules["market"]["data"]["offers"] + modules["market"]["data"]["answers"]:
+		o.erase("role")
+	for id: String in ["people", "market"]:
+		modules[id]["sectionVersion"] = 1
+	old["payload"]["state"]["catalogVersion"] = "2.4.0"
+	return old
+
+
 ## {resultado, motivo} da última resposta à pessoa; [] se não há.
 static func answer(s: RefCounted, person_id: String) -> Array:
 	for a: Dictionary in ask(s, "market:offers").value["answers"]:
@@ -128,6 +189,7 @@ static func answer(s: RefCounted, person_id: String) -> Array:
 	return []
 
 
+## Todos os contratos, de funcionários e de pilotos.
 static func staff_count(s: RefCounted) -> int:
 	return people(s)["contracts"].size()
 
@@ -170,8 +232,9 @@ static func candidate(s: RefCounted, person_id: String) -> Dictionary:
 
 
 ## Proposta sintética.
-static func bid(number: int, team_id: String, person_id: String, monthly_cents: int, seasons: int = 1) -> Dictionary:
-	return {"id": "market_offer:%d" % number, "teamId": team_id, "personId": person_id, "monthlyCents": monthly_cents, "durationSeasons": seasons}
+static func bid(number: int, team_id: String, person_id: String, monthly_cents: int, seasons: int = 1, role: String = "") -> Dictionary:
+	return {"id": "market_offer:%d" % number, "teamId": team_id, "personId": person_id, "role": role, "monthlyCents": monthly_cents,
+			"durationSeasons": seasons}
 
 
 static func stream(purpose: String = "teste") -> RefCounted:

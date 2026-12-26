@@ -1,12 +1,14 @@
 extends RefCounted
-## Módulo `people` (DEV-019): dono de todas as pessoas da carreira, livres e
-## contratadas, dos funcionários e dos contratos deles. Aplica as regras puras
-## de core/domain/people/. Dinheiro só por pedido ao `economy`.
+## Módulo `people` (DEV-019, DEV-021 e DEV-022): dono de todas as pessoas da
+## carreira, livres e contratadas, dos funcionários, dos pilotos e dos contratos
+## deles. Aplica as regras puras de core/domain/people/. Dinheiro só por pedido ao
+## `economy`.
 ##
-## Seção: ver core/domain/people/people_section.gd. Sem comandos: quem cria
-## pessoa e contratação é o `market`, por evento.
-## Assina market.people_generated {people}, market.person_hired {personId,
-## teamId, functionId, monthlyCents, durationSeasons} e
+## Seção: ver core/domain/people/people_section.gd. Quem cria pessoa e contratação é
+## o `market`, por evento.
+## Comando: terminate {contractId}.
+## Assina market.people_generated {people, drivers}, market.person_hired {personId,
+## teamId, functionId, role, monthlyCents, durationSeasons} e
 ## facilities.capacity_reduced, que recusa com `capacity_occupied` se sobrar
 ## gente sem vaga (desfaz a venda).
 ## Contrato: CONTRATOS-TECNICOS §18.
@@ -17,11 +19,14 @@ const TeamPeople := preload("res://core/domain/people/team_people.gd")
 const Queries := preload("res://modules/people/people_queries.gd")
 
 const ID := "people"
-const SECTION_VERSION := 1
+const SECTION_VERSION := 2
 const PREFIX := ID + "."
 const EVT_GENERATED := "market.people_generated"
 const EVT_HIRED := "market.person_hired"
 const EVT_CAPACITY := "facilities.capacity_reduced"
+const CMD_TERMINATE := "people:terminate"
+const QRY_DRIVERS := "people:drivers"
+const QRY_TERMINATE_QUOTE := "people:terminate_quote"
 const QRY_STAFF := "people:staff"
 const QRY_CAPACITY := "people:capacity"
 const QRY_PAYROLL := "people:payroll"
@@ -35,12 +40,13 @@ static func descriptor(slice: Dictionary) -> Dictionary:
 	return {
 		"moduleId": ID,
 		"sectionVersion": SECTION_VERSION,
-		"sectionMigrations": {},
+		"sectionMigrations": {1: _migrate_v1},
 		"validateSection": _validate_section.bind(slice),
 		"initialSection": _initial_section,
-		"commands": {},
+		"commands": {CMD_TERMINATE: _terminate.bind(slice)},
 		"queries": {QRY_STAFF: Queries.staff.bind(slice), QRY_CAPACITY: Queries.capacity.bind(slice), QRY_PAYROLL: Queries.payroll.bind(slice),
-				QRY_FREE: Queries.available.bind(slice), QRY_HIRING: Queries.hiring.bind(slice)},
+				QRY_FREE: Queries.available.bind(slice), QRY_HIRING: Queries.hiring.bind(slice),
+				QRY_DRIVERS: Queries.drivers.bind(slice), QRY_TERMINATE_QUOTE: Queries.terminate_quote.bind(slice)},
 		"publishes": TeamPeople.EVENTS.map(func(name: String) -> String: return PREFIX + name),
 		"subscribes": {EVT_GENERATED: _on_generated.bind(slice), EVT_HIRED: _on_hired.bind(slice), EVT_CAPACITY: _on_capacity_reduced.bind(slice)},
 		"dependsOn": DEPENDS_ON.duplicate(),
@@ -53,6 +59,10 @@ static func _initial_section(_view: Dictionary) -> Result:
 	return Result.success(Section.empty())
 
 
+static func _migrate_v1(data: Dictionary) -> Result:
+	return Result.success(Section.migrate_v1(data))
+
+
 static func _validate_section(data: Dictionary, view: Dictionary, slice: Dictionary) -> Result:
 	var career: Dictionary = view["career"]
 	if career["team"] == null:
@@ -61,8 +71,17 @@ static func _validate_section(data: Dictionary, view: Dictionary, slice: Diction
 	return Section.check(data, career, slice)
 
 
+static func _terminate(ctx: Dictionary, command: RefCounted, slice: Dictionary) -> Result:
+	if ctx["career"]["team"] == null:
+		return Queries.not_created()
+	var payload: Dictionary = command.payload()
+	if payload.keys() != ["contractId"] or typeof(payload["contractId"]) != TYPE_STRING:
+		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "invalid_payload", "field": "payload"})
+	return _outcome(TeamPeople.terminate(_team(ctx), slice, ctx["time"].now_instant().value, payload["contractId"]))
+
+
 static func _on_generated(ctx: Dictionary, event: Dictionary, slice: Dictionary) -> Result:
-	return _outcome(TeamPeople.receive(_team(ctx), slice, event["payload"]["people"]))
+	return _outcome(TeamPeople.receive(_team(ctx), slice, event["payload"]["people"], event["payload"]["drivers"]))
 
 
 static func _on_hired(ctx: Dictionary, event: Dictionary, slice: Dictionary) -> Result:
@@ -77,7 +96,7 @@ static func _on_capacity_reduced(ctx: Dictionary, _event: Dictionary, slice: Dic
 
 static func _team(ctx: Dictionary) -> Dictionary:
 	var career: Dictionary = ctx["career"]
-	return {"teamId": career["team"]["id"], "facilities": career["facilities"], "nextEntityId": career["nextEntitySequence"],
+	return {"teamId": career["team"]["id"], "categoryId": career["categoryId"], "facilities": career["facilities"], "nextEntityId": career["nextEntitySequence"],
 			"section": ctx["section"]}
 
 

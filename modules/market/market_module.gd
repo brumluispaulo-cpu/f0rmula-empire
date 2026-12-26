@@ -1,27 +1,29 @@
 extends RefCounted
-## Módulo `market` (DEV-020): mercado de profissionais livres, propostas do
-## jogador e respostas. Aplica as regras puras de core/domain/market/. As
-## pessoas são do `people`; aqui só propostas, respostas e o fluxo de sorteio
-## próprio, que nunca usa `ctx.random` (O-01).
+## Módulo `market` (DEV-020 e DEV-022): mercado de profissionais e pilotos
+## livres, propostas do jogador e respostas. Aplica as regras puras de
+## core/domain/market/. As pessoas são do `people`; aqui só propostas, respostas
+## e o fluxo de sorteio próprio, que nunca usa `ctx.random` (O-01).
 ##
 ## Seção: ver core/domain/market/market_section.gd.
-## Comando: offer {personId, monthlyCents, durationSeasons}.
+## Comando: offer {personId, role: só de piloto, monthlyCents, durationSeasons}.
 ## Publica market.<nome>:
-##   people_generated  {people}, o `people` aloca os IDs e grava
-##   offer_sent        {offerId, personId, monthlyCents, durationSeasons, respondsAt}
-##   person_hired      {personId, teamId, functionId, monthlyCents, durationSeasons}
+##   people_generated  {people, drivers}, o `people` aloca os IDs e grava. Interno:
+##                     traz atributos, e a CareerSession não o entrega (C1)
+##   offer_sent        {offerId, personId, role, monthlyCents, durationSeasons, respondsAt}
+##   person_hired      {personId, teamId, functionId, role, monthlyCents, durationSeasons}
 ## Contrato: CONTRATOS-TECNICOS §18.
 
 const Result := preload("res://core/contracts/result.gd")
 const RandomSourcePort := preload("res://core/contracts/ports/random_source_port.gd")
 const SimDate := preload("res://core/domain/time/sim_date.gd")
 const Section := preload("res://core/domain/market/market_section.gd")
+const Roster := preload("res://core/domain/people/driver_roster.gd")
 const TeamMarket := preload("res://core/domain/market/team_market.gd")
 const Resolution := preload("res://core/domain/market/offer_resolution.gd")
 const Queries := preload("res://modules/market/market_queries.gd")
 
 const ID := "market"
-const SECTION_VERSION := 1
+const SECTION_VERSION := 2
 const PREFIX := ID + "."
 const EVT_TEAM_CREATED := "career.team_created"
 const EVT_DUE := "calendar.due"
@@ -40,7 +42,7 @@ static func descriptor(slice: Dictionary, random_factory: Callable) -> Dictionar
 	return {
 		"moduleId": ID,
 		"sectionVersion": SECTION_VERSION,
-		"sectionMigrations": {},
+		"sectionMigrations": {1: _migrate_v1},
 		"validateSection": _validate_section.bind(slice),
 		"initialSection": _initial_section,
 		"commands": {CMD_OFFER: _offer.bind(slice)},
@@ -60,6 +62,10 @@ static func _initial_section(view: Dictionary) -> Result:
 			else Section.for_existing(career["careerId"], SimDate.of(career).value))
 
 
+static func _migrate_v1(data: Dictionary) -> Result:
+	return Result.success(Section.migrate_v1(data))
+
+
 static func _validate_section(data: Dictionary, view: Dictionary, slice: Dictionary) -> Result:
 	var career: Dictionary = view["career"]
 	if career["team"] == null:
@@ -71,20 +77,30 @@ static func _validate_section(data: Dictionary, view: Dictionary, slice: Diction
 # --- Eventos e comando ------------------------------------------------------
 
 static func _on_team_created(ctx: Dictionary, _event: Dictionary, slice: Dictionary, random_factory: Callable) -> Result:
-	return _generate(ctx, slice, ctx["time"].now_instant().value, random_factory)
+	return _generate(ctx["section"], slice, ctx["time"].now_instant().value, random_factory)
 
 
+## Primeiro as respostas do instante, depois a geração que faltar (R8), que
+## aproveita o vencimento de qualquer módulo (R2).
 static func _on_due(ctx: Dictionary, event: Dictionary, slice: Dictionary, random_factory: Callable) -> Result:
 	var due: Dictionary = event["payload"]
-	var keys: Array = due["items"].filter(func(i: Dictionary) -> bool: return i["module"] == ID).map(func(i: Dictionary) -> String: return i["key"])
-	if keys.is_empty():
-		return Result.success({"section": ctx["section"], "events": []})
-	return _generate(ctx, slice, due["at"], random_factory) if keys.has(Section.GENERATION_KEY) else _respond(ctx, slice, due["at"], random_factory)
+	var outcome := {"section": ctx["section"], "events": []}
+	if due["items"].any(func(i: Dictionary) -> bool: return i["module"] == ID and i["key"] != Section.GENERATION_KEY):
+		var answered := _respond(ctx, slice, due["at"], random_factory)
+		if not answered.is_ok:
+			return answered
+		outcome = answered.value
+	if outcome["section"]["driversGenerated"]:
+		return Result.success(outcome)
+	var generated := _generate(outcome["section"], slice, due["at"], random_factory)
+	if not generated.is_ok:
+		return generated
+	return Result.success(generated.value.merged({"events": outcome["events"] + generated.value["events"]}, true))
 
 
-static func _generate(ctx: Dictionary, slice: Dictionary, at: Dictionary, random_factory: Callable) -> Result:
-	var source := _source(ctx, random_factory)
-	return source if not source.is_ok else _outcome(TeamMarket.open(ctx["section"], slice, at, source.value))
+static func _generate(section: Dictionary, slice: Dictionary, at: Dictionary, random_factory: Callable) -> Result:
+	var source := _source(section, random_factory)
+	return source if not source.is_ok else _outcome(TeamMarket.open(section, slice, at, source.value))
 
 
 ## Consulta que falha ou gerador indisponível recusa as propostas do instante com
@@ -94,7 +110,7 @@ static func _respond(ctx: Dictionary, slice: Dictionary, at: Dictionary, random_
 	var offers := TeamMarket.due_offers(section, at)
 	var hiring: Result = ctx["ask"].call(Queries.QRY_HIRING, {"personIds": offers.map(func(o: Dictionary) -> String: return o["personId"])})
 	var money: Result = ctx["ask"].call(Queries.QRY_CAN_CHARGE, Queries.PROBE)
-	var source := _source(ctx, random_factory)
+	var source := _source(section, random_factory)
 	if not hiring.is_ok or not money.is_ok or not source.is_ok:
 		return _outcome(TeamMarket.answer(section, at, Resolution.all_refused(offers, Resolution.FAILED), {}, section["rng"]))
 	var career: Dictionary = ctx["career"]
@@ -108,7 +124,9 @@ static func _offer(ctx: Dictionary, command: RefCounted, slice: Dictionary) -> R
 	if ctx["career"]["team"] == null:
 		return Queries.not_created()
 	var payload: Dictionary = command.payload()
-	if payload.size() != OFFER_PAYLOAD.size() or not OFFER_PAYLOAD.keys().all(func(k: String) -> bool:
+	if payload.has("role") and not Roster.is_role(payload["role"]):
+		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "invalid_role", "field": "payload.role"})
+	if payload.size() != OFFER_PAYLOAD.size() + (1 if payload.has("role") else 0) or not OFFER_PAYLOAD.keys().all(func(k: String) -> bool:
 			return payload.has(k) and typeof(payload[k]) == OFFER_PAYLOAD[k]):
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "invalid_payload", "field": "payload"})
 	var hiring: Result = ctx["ask"].call(Queries.QRY_HIRING, {"personIds": [payload["personId"]]})
@@ -117,18 +135,18 @@ static func _offer(ctx: Dictionary, command: RefCounted, slice: Dictionary) -> R
 	var candidate: Dictionary = hiring.value["people"].get(payload["personId"], {})
 	var career: Dictionary = ctx["career"]
 	return _outcome(TeamMarket.send({"teamId": career["team"]["id"], "nextEntityId": career["nextEntitySequence"], "section": ctx["section"]},
-			slice, ctx["time"].now_instant().value, payload, candidate, hiring.value["vacancies"].get(candidate.get("groupId"), 0)))
+			slice, ctx["time"].now_instant().value, payload.merged({"role": ""}), candidate, hiring.value["vacancies"]))
 
 
-static func _source(ctx: Dictionary, random_factory: Callable) -> Result:
-	var made: Variant = random_factory.call(ctx["section"]["rng"])
+static func _source(section: Dictionary, random_factory: Callable) -> Result:
+	var made: Variant = random_factory.call(section["rng"])
 	if not Result.is_wellformed(made) or (made.is_ok and not made.value is RandomSourcePort):
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "market_random_unavailable"})
 	return made
 
 
 static func _next_due(view: Dictionary, _query: RefCounted) -> Result:
-	return Result.success(Section.next_due(view["section"]))
+	return Result.success(Section.next_due(view["section"], view["career"]))
 
 
 ## Efeito das regras puras no formato do núcleo.

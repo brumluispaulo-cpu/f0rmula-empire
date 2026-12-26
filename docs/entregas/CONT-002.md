@@ -114,7 +114,7 @@ Mesma ordem da coluna "Sobrenomes" da tabela anterior.
 - **PEND-CONT002-01:** atendida pela rev. 2.0 (30 + 30, 900 combinações por país).
 - **PEND-CONT002-02:** conteúdo atendido pela rev. 2.1 (§3.1).
 - **PEND-CONT002-03:** a lista reflete as fontes de 25/12/2026. Convém refazer a consulta antes de cada release com nomes novos, porque surgem pilotos e atletas todo ano.
-- **PEND-CONT002-04:** levar a rev. 2.1 ao catálogo. O PR nº 165 usa a rev. 2.0, sem as formas femininas. Depois dele, falta acrescentar `familyNamesFeminine` ao `person_names`, ao esquema e ao validador, trocar os 9 pares proibidos que mudam de grafia e aplicar a regra da §1 na geração. A entrega e a versão do catálogo ficam a definir pelo criador.
+- **PEND-CONT002-04 (atendida pela DEV-021+022, catálogo 2.5.0):** levar a rev. 2.1 ao catálogo. O PR nº 165 usa a rev. 2.0, sem as formas femininas. Depois dele, falta acrescentar `familyNamesFeminine` ao `person_names`, ao esquema e ao validador, trocar os 9 pares proibidos que mudam de grafia e aplicar a regra da §1 na geração. A entrega e a versão do catálogo ficam a definir pelo criador.
 
 ## 6. Revisão
 

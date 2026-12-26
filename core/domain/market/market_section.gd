@@ -1,18 +1,20 @@
 extends RefCounted
-## Seção `market` do save (DEV-020 §4.1): forma, ordem e coerência. Puro.
+## Seção `market` do save (DEV-020 §4.1, DEV-022 §4.2): forma, ordem e coerência. Puro.
 ##
 ## {offers: propostas pendentes, em ordem do ID; answers: a última resposta por
 ##  pessoa, em ordem da pessoa (R2); rng: {schemaVersion, algorithm, state};
-##  generatedAt, generatesAt: instante|null}
-##   offer   {id, teamId, personId, monthlyCents, durationSeasons, sentAt, respondsAt}
-##   answer  {personId, offerId, monthlyCents, durationSeasons, answeredAt, reason},
+##  generatedAt, generatesAt: instante|null, dos funcionários; driversGenerated}
+##   offer   {id, teamId, personId, role, monthlyCents, durationSeasons, sentAt, respondsAt}
+##   answer  {personId, offerId, role, monthlyCents, durationSeasons, answeredAt, reason},
 ##           reason "" = aceita
+## `role` é o papel do piloto, "" para funcionário.
 ## As pessoas ficam na seção `people`; aqui só os IDs delas.
 
 const Result := preload("res://core/contracts/result.gd")
 const SimDate := preload("res://core/domain/time/sim_date.gd")
 const SimInstant := preload("res://core/domain/time/sim_instant.gd")
 const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
+const Roster := preload("res://core/domain/people/driver_roster.gd")
 const Stream := preload("res://core/domain/market/market_stream.gd")
 const Resolution := preload("res://core/domain/market/offer_resolution.gd")
 
@@ -20,15 +22,27 @@ const OFFER := "market_offer"
 const PERSON := "person"
 const PHASE := "notice"
 const GENERATION_KEY := "market_generation"
-const KEYS := {"offers": TYPE_ARRAY, "answers": TYPE_ARRAY, "rng": TYPE_DICTIONARY, "generatedAt": TYPE_NIL, "generatesAt": TYPE_NIL}
-const _TERMS := {"personId": TYPE_STRING, "monthlyCents": TYPE_INT, "durationSeasons": TYPE_INT}
+const KEYS := {"offers": TYPE_ARRAY, "answers": TYPE_ARRAY, "rng": TYPE_DICTIONARY, "generatedAt": TYPE_NIL, "generatesAt": TYPE_NIL,
+		"driversGenerated": TYPE_BOOL}
+const _TERMS := {"personId": TYPE_STRING, "role": TYPE_STRING, "monthlyCents": TYPE_INT, "durationSeasons": TYPE_INT}
 const OFFER_KEYS := {"id": TYPE_STRING, "teamId": TYPE_STRING, "sentAt": TYPE_DICTIONARY, "respondsAt": TYPE_DICTIONARY}
 const ANSWER_KEYS := {"offerId": TYPE_STRING, "answeredAt": TYPE_DICTIONARY, "reason": TYPE_STRING}
 
 
 ## Rascunho sem equipe: nada agendado (R4).
 static func empty(career_id: String) -> Dictionary:
-	return {"offers": [], "answers": [], "rng": Stream.initial(career_id), "generatedAt": null, "generatesAt": null}
+	return {"offers": [], "answers": [], "rng": Stream.initial(career_id), "generatedAt": null, "generatesAt": null,
+			"driversGenerated": false}
+
+
+## Seção da DEV-019+020: faltam os pilotos, e tudo que ela tem é de funcionário.
+## Dado malformado segue adiante e é recusado na validação.
+static func migrate_v1(data: Dictionary) -> Dictionary:
+	var next := data.merged({"driversGenerated": false})
+	for key: String in ["offers", "answers"]:
+		if typeof(data.get(key)) == TYPE_ARRAY:
+			next[key] = data[key].map(func(i: Variant) -> Variant: return i.merged({"role": ""}) if typeof(i) == TYPE_DICTIONARY else i)
+	return next
 
 
 ## Carreira que já existia: gera no dia seguinte, se ainda for desta temporada (B3).
@@ -43,11 +57,17 @@ static func next_day(instant: Dictionary) -> Dictionary:
 
 
 ## Contrato de `<módulo>:next_due` (DEV-013): os itens da menor posição, em
-## ordem do texto da chave.
-static func next_due(section: Dictionary) -> Variant:
+## ordem do texto da chave. `career` é o estado-base. A geração que falta fica
+## sempre para amanhã: acontece de fato no primeiro vencimento de qualquer módulo
+## (R2), e este item só garante que haja um.
+static func next_due(section: Dictionary, career: Dictionary) -> Variant:
 	var by_key := {}
 	if section["generatesAt"] != null:
 		by_key[GENERATION_KEY] = section["generatesAt"]
+	elif not section["driversGenerated"] and career["team"] != null:
+		var tomorrow := next_day(SimInstant.at_hour(career, 0))
+		if tomorrow["season"] == career["season"]:
+			by_key[GENERATION_KEY] = tomorrow
 	for o: Dictionary in section["offers"]:
 		by_key[o["id"]] = o["respondsAt"]
 	if by_key.is_empty():
@@ -62,7 +82,7 @@ static func next_due(section: Dictionary) -> Variant:
 ## `career` é o estado-base, com a equipe criada.
 static func check(data: Dictionary, career: Dictionary, slice: Dictionary) -> Result:
 	if data.size() != KEYS.size() or not data.has_all(KEYS.keys()) \
-			or ["offers", "answers", "rng"].any(func(k: String) -> bool: return typeof(data[k]) != KEYS[k]):
+			or ["offers", "answers", "rng", "driversGenerated"].any(func(k: String) -> bool: return typeof(data[k]) != KEYS[k]):
 		return _bad("market_section_shape")
 	var rng := Stream.check(data["rng"])
 	if not rng.is_ok:
@@ -81,9 +101,14 @@ static func _generation_problem(data: Dictionary, today: Dictionary) -> String:
 		var done := SimInstant.validate(data["generatedAt"])
 		if not done.is_ok or SimDate.is_before(today, done.value) or data["generatesAt"] != null:
 			return "market_generation_invalid"
+		if not data["driversGenerated"] and (data["offers"] + data["answers"]).any(func(i: Variant) -> bool:
+				return typeof(i) == TYPE_DICTIONARY and Roster.is_role(i.get("role"))):
+			return "market_offers_before_generation"
 		return ""
 	if not data["offers"].is_empty() or not data["answers"].is_empty():
 		return "market_offers_before_generation"
+	if data["driversGenerated"]:
+		return "market_generation_invalid"
 	if data["generatesAt"] == null:
 		return ""
 	var at := SimInstant.validate(data["generatesAt"])
@@ -145,6 +170,8 @@ static func _terms_problem(item: Dictionary, career: Dictionary, slice: Dictiona
 	var number := Allocator.entity_number(item["personId"], PERSON)
 	if number < 1 or number >= career["nextEntitySequence"]:
 		return "market_person_invalid"
+	if item["role"] != "" and not Roster.is_role(item["role"]):
+		return "market_role_invalid"
 	if item["monthlyCents"] <= 0 or item["durationSeasons"] < slice["minSeasons"] or item["durationSeasons"] > slice["maxSeasons"]:
 		return "market_terms_invalid"
 	return ""
