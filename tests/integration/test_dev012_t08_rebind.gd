@@ -3,6 +3,7 @@ extends RefCounted
 ## índice alterado, saves reais da 0.1.x nas duas fases, v3 com catálogo antigo,
 ## origem da prova, bytes preservados e aviso, pela API de slots.
 
+const Composition := preload("res://ui/composition/career_composition.gd")
 const Result := preload("res://core/contracts/result.gd")
 const Rebind := preload("res://core/domain/catalogs/catalog_rebind.gd")
 const CareerSnapshot := preload("res://core/domain/career/career_snapshot.gd")
@@ -137,12 +138,12 @@ func test_v3_with_old_catalog(t) -> void:
 		var bytes := SF.read_bytes(lab.path(1))
 		var loaded: Result = lab.store.load_slot("slot:1")
 		var saves := Coordinator.new(lab.store)
-		saves.bind_loaded("slot:1", loaded.value["envelope"], 1, got)
-		t.eq([saves.migrated, saves.is_dirty(loaded.value["validated"])], [true, false], "%s: aviso de conversão" % case[0])
+		saves.bind_loaded("slot:1", loaded.value["envelope"], 1, loaded.value["validated"])
+		t.eq([saves.migrated, saves.is_dirty(Composition.open(loaded.value["validated"], reg).value)], [true, false], "%s: aviso de conversão" % case[0])
 		t.eq(SF.read_bytes(lab.path(1)), bytes, "%s: listar e carregar não gravam" % case[0])
-		t.ok(saves.save(loaded.value["validated"]), "%s: salva" % case[0])
+		t.ok(saves.save(Composition.open(loaded.value["validated"], reg).value), "%s: salva" % case[0])
 		loaded = lab.store.load_slot("slot:1")
-		saves.bind_loaded("slot:1", loaded.value["envelope"], 2, loaded.value["validated"].capture_snapshot().value)
+		saves.bind_loaded("slot:1", loaded.value["envelope"], 2, loaded.value["validated"])
 		t.is_false(saves.migrated, "%s: aviso único" % case[0])
 		t.is_true(ExactCompare.equals(loaded.value["envelope"], got), "%s: reaberto sem reescrever a origem" % case[0])
 		lab.close()

@@ -44,6 +44,7 @@ static func descriptor(slice: Dictionary, random_factory: Callable) -> Dictionar
 		"sectionVersion": SECTION_VERSION,
 		"sectionMigrations": {1: _migrate_v1},
 		"validateSection": _validate_section.bind(slice),
+		"validateRestored": _validate_restored,
 		"initialSection": _initial_section,
 		"commands": {CMD_OFFER: _offer.bind(slice)},
 		"queries": {QRY_LIST: Queries.list, QRY_OFFERS: Queries.offers, QRY_QUOTE: Queries.quote.bind(slice), QRY_NEXT_DUE: _next_due},
@@ -72,6 +73,18 @@ static func _validate_section(data: Dictionary, view: Dictionary, slice: Diction
 		return Result.success(null) if data == Section.empty(career["careerId"]) \
 				else Result.failure(Result.INVALID_STATE, {"reason": "market_before_team", "field": ID})
 	return Section.check(data, career, slice)
+
+
+## Proposta, pendente ou respondida, a quem não existe (DEV-026A §4.9): ninguém sai
+## da seção `people`.
+static func _validate_restored(view: Dictionary) -> Result:
+	var ids: Array = (view["section"]["offers"] + view["section"]["answers"]).map(func(i: Dictionary) -> String: return i["personId"])
+	if ids.is_empty():
+		return Result.success(null)
+	var known: Result = view["ask"].call(Queries.QRY_HIRING, {"personIds": ids})
+	if not known.is_ok or known.value["people"].has_all(ids):
+		return known if not known.is_ok else Result.success(null)
+	return Result.failure(Result.INVALID_STATE, {"reason": "market_offer_to_unknown_person", "field": ID})
 
 
 # --- Eventos e comando ------------------------------------------------------

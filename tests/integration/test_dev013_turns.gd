@@ -2,6 +2,7 @@ extends RefCounted
 ## DEV-013 T04, T09, T10, T11 e T12 — turno de até 72 h, fronteiras de mês e de
 ## temporada, salvar e carregar, replay, falhas de passo e saves anteriores.
 
+const Composition := preload("res://ui/composition/career_composition.gd")
 const Result := preload("res://core/contracts/result.gd")
 const TurnService := preload("res://core/application/time/turn_service.gd")
 const Coordinator := preload("res://ui/composition/save_coordinator.gd")
@@ -117,7 +118,7 @@ func test_t10_save_after_stop_through_slots(t) -> void:
 	t.eq(stop.value["stoppedBy"], "mandatory", "parada no meio dos vencimentos")
 	var lab := Lab.open(reg)
 	t.ok(lab.store.write_snapshot("slot:1", a.capture_snapshot().value), "salva")
-	var b: RefCounted = lab.store.load_slot("slot:1").value["validated"]
+	var b: RefCounted = Composition.open(lab.store.load_slot("slot:1").value["validated"], reg).value
 	t.eq(D.position(b), D.position(a), "mesma posição, com a fase")
 	t.eq(_run(b, 6), _run(a, 6), "mesmos turnos e passos")
 	t.eq(b.capture_snapshot().value, a.capture_snapshot().value, "mesmo estado, sequência e RNG")
@@ -202,7 +203,7 @@ func test_t12_previous_saves_and_notice(t) -> void:
 		var files: Dictionary = lab._files()
 		var loaded: Result = lab.store.load_slot("slot:1")
 		t.ok(loaded, "%s abre em produção" % name)
-		var normalized: Dictionary = loaded.value["validated"].capture_snapshot().value
+		var normalized: Dictionary = Composition.open(loaded.value["validated"]).value.capture_snapshot().value
 		# DEV-015: com equipe, transmissão e ofertas ficam para o dia seguinte; no rascunho, nada.
 		var tomorrow: Variant = null if normalized["payload"]["creation"] == null else D.at(1, 2)
 		var level_costs := {}  # DEV-018: custos da abertura e manutenção desde o dia seguinte

@@ -42,6 +42,7 @@ static func descriptor(slice: Dictionary) -> Dictionary:
 		"sectionVersion": SECTION_VERSION,
 		"sectionMigrations": {1: _migrate_v1},
 		"validateSection": _validate_section.bind(slice),
+		"validateRestored": _validate_restored,
 		"initialSection": _initial_section,
 		"commands": {CMD_TERMINATE: _terminate.bind(slice)},
 		"queries": {QRY_STAFF: Queries.staff.bind(slice), QRY_CAPACITY: Queries.capacity.bind(slice), QRY_PAYROLL: Queries.payroll.bind(slice),
@@ -69,6 +70,15 @@ static func _validate_section(data: Dictionary, view: Dictionary, slice: Diction
 		return Result.success(null) if data == Section.empty() \
 				else Result.failure(Result.INVALID_STATE, {"reason": "people_before_team", "field": ID})
 	return Section.check(data, career, slice)
+
+
+## Contrato sem dinheiro por trás (DEV-026A §4.9): a contratação lança o salário
+## no ato e, fora de dezembro, registra a folha até 31/12.
+static func _validate_restored(view: Dictionary) -> Result:
+	if view["section"]["contracts"].is_empty():
+		return Result.success(null)
+	var open: Result = view["ask"].call(Queries.QRY_OBLIGATIONS, {})
+	return open if not open.is_ok else Section.check_salaries(view["section"], view["career"]["finance"]["ledger"], open.value, ID)
 
 
 static func _terminate(ctx: Dictionary, command: RefCounted, slice: Dictionary) -> Result:

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Cadeia de migração estrutural do snapshot lógico: v1 -> v2 -> v3 -> v4 ->
-## v5 (DEV-011 §5.8, DEV-015 §4.2, DEV-017 §4.6). Cada passo n -> n+1 é puro: recebe uma cópia, não usa
+## v5 -> v6 (DEV-011 §5.8, DEV-015 §4.2, DEV-017 §4.6, DEV-026A §4.6). Cada passo n -> n+1 é puro: recebe uma cópia, não usa
 ## catálogo, RNG, relógio nem IO, e só muda a forma. Os valores do domínio são
 ## conferidos depois, por CareerSnapshot. A entrada nunca é alterada.
 ##
@@ -17,19 +17,32 @@ extends RefCounted
 ##
 ##   v4 -> v5  acrescenta `endedAt: null` ao estado e à prova.
 ##
-## Novo passo (ex.: DEV-026): acrescentar a `_step` e subir
+##   v5 -> v6  acrescenta `modality: "formula"` ao estado e à prova. Antes da v6 o
+##             campo não existia: num save anterior ele é adulteração, conferida
+##             antes do primeiro passo.
+##
+## Novo passo: acrescentar a `_step` e subir
 ## CURRENT_VERSION.
 
 const Result := preload("res://core/contracts/result.gd")
 const CareerState := preload("res://core/domain/career/career_state.gd")
+const Shape := preload("res://core/domain/career/career_state_shape.gd")
 const Reputation := preload("res://core/domain/commercial/reputation.gd")
 
-const CURRENT_VERSION := 5
+const CURRENT_VERSION := 6
+const MODALITY_SINCE := 6
 const MAX_REPUTATION_POINTS := 100
 
 
 ## `snapshot` já passou por CareerSnapshot.check_header.
 static func migrate(snapshot: Dictionary) -> Result:
+	if snapshot["schemaVersion"] < MODALITY_SINCE:
+		for key: String in ["state", "creation"]:
+			var part: Variant = snapshot["payload"].get(key)
+			if typeof(part) == TYPE_DICTIONARY and part.has(Shape.MODALITY):
+				return Result.failure(Result.INVALID_STATE, {"reason": "modality_unexpected", "field": key + ".modality"})
+	elif snapshot["schemaVersion"] == CURRENT_VERSION:
+		return Result.success(snapshot)  # já é a versão atual: nada a converter nem a copiar
 	var out: Dictionary = snapshot.duplicate(true)
 	while out["schemaVersion"] < CURRENT_VERSION:
 		var version: int = out["schemaVersion"]
@@ -50,6 +63,8 @@ static func _step(version: int, payload: Dictionary) -> Result:
 			return _v3_to_v4(payload)
 		4:
 			return _v4_to_v5(payload)
+		5:
+			return _v5_to_v6(payload)
 	return Result.failure(Result.INTERNAL_ERROR, {"reason": "migration_step_missing", "field": "snapshot.schemaVersion"})
 
 
@@ -98,4 +113,11 @@ static func _v4_to_v5(payload: Dictionary) -> Result:
 		if part.has("endedAt"):
 			return Result.failure(Result.INVALID_STATE, {"reason": "unexpected_field", "field": key})
 		part["endedAt"] = null
+	return Result.success(payload)
+
+
+static func _v5_to_v6(payload: Dictionary) -> Result:
+	for key: String in ["state", "creation"]:
+		if typeof(payload[key]) == TYPE_DICTIONARY:
+			payload[key][Shape.MODALITY] = Shape.MODALITY_FORMULA
 	return Result.success(payload)

@@ -29,6 +29,7 @@ const CareerHandlers := preload("res://core/application/career/career_handlers.g
 const CareerCatalogLoader := preload("res://core/application/career/career_catalog_loader.gd")
 const CareerState := preload("res://core/domain/career/career_state.gd")
 const CareerSnapshot := preload("res://core/domain/career/career_snapshot.gd")
+const ValidatedSnapshot := preload("res://core/domain/career/validated_snapshot.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 const ModuleRegistry := preload("res://core/application/module_registry.gd")
 const ModuleTransaction := preload("res://core/application/module_transaction.gd")
@@ -41,6 +42,7 @@ var _app: ApplicationSession = null
 var _catalog_version: String = ""
 var _index: Dictionary = {}  # imutável por convenção; usado para revalidar snapshots
 var _modules: Dictionary = {}  # ModuleRegistry.restore_context(), idem
+var _cross_check := Callable()  # ModuleTransaction.first_restore_problem
 
 
 static func create(reader: CatalogReaderPort, random: RandomSourcePort, career_id: Variant,
@@ -56,7 +58,7 @@ static func create(reader: CatalogReaderPort, random: RandomSourcePort, career_i
 	var index := CareerCatalogLoader.load_index(reader)
 	if not index.is_ok:
 		return index
-	var modules := registry if registry != null else ModuleRegistry.empty()
+	var modules := _or_empty(registry)
 	var career := CareerState.initial_state(career_id, index.value)
 	var sections := _new_sections(career, modules)
 	if not sections.is_ok:
@@ -79,11 +81,47 @@ static func _new_sections(career: Dictionary, registry: ModuleRegistry) -> Resul
 	return Result.success(out)
 
 
+## Valida um snapshot por inteiro, sem montar sessão (DEV-026A §4.1): é o validador
+## dos slots. Sucesso: ValidatedSnapshot. `random`: fonte nova, só para conferir que
+## ela aceita o estado gravado.
+static func validate(snapshot: Variant, reader: CatalogReaderPort, random: RandomSourcePort, registry: ModuleRegistry = null) -> Result:
+	var ready := _open_index(reader, random)
+	return ready if not ready.is_ok else _validated(snapshot, ready.value, random, _or_empty(registry))
+
+
+## Sessão sobre um snapshot que `validate` aprovou para este catálogo e estes
+## módulos: nada é validado de novo.
+static func open(validated: ValidatedSnapshot, reader: CatalogReaderPort, random: RandomSourcePort, registry: ModuleRegistry = null) -> Result:
+	if validated == null:
+		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "missing_dependency", "field": "snapshot"})
+	var ready := _open_index(reader, random)
+	if not ready.is_ok:
+		return ready
+	var modules := _or_empty(registry)
+	if not validated.fits(ready.value["catalogVersion"], modules.restore_context()["descriptors"]):
+		return Result.failure(Result.INVALID_STATE, {"reason": "snapshot_of_other_app", "field": "snapshot"})
+	var restored := _restore_random(validated, random)
+	return restored if not restored.is_ok else _resume(validated, ready.value, random, modules)
+
+
 ## Restaura em instância NOVA: valida o snapshot inteiro contra o catálogo
 ## injetado e só então restaura a fonte aleatória (também nova, de posse
 ## exclusiva). Falha em qualquer etapa: nenhuma sessão.
 static func restore(snapshot: Variant, reader: CatalogReaderPort, random: RandomSourcePort,
 		registry: ModuleRegistry = null) -> Result:
+	var ready := _open_index(reader, random)
+	if not ready.is_ok:
+		return ready
+	var modules := _or_empty(registry)
+	var checked := _validated(snapshot, ready.value, random, modules)
+	return checked if not checked.is_ok else _resume(checked.value, ready.value, random, modules)
+
+
+static func _or_empty(registry: ModuleRegistry) -> ModuleRegistry:
+	return registry if registry != null else ModuleRegistry.empty()
+
+
+static func _open_index(reader: CatalogReaderPort, random: RandomSourcePort) -> Result:
 	if random == null:
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "missing_dependency", "field": "random"})
 	if reader == null:
@@ -93,36 +131,51 @@ static func restore(snapshot: Variant, reader: CatalogReaderPort, random: Random
 		# Defeito do catálogo do aplicativo, não do save (DEV-011 A4).
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "catalog_unavailable", "field": index.context.get("field", "reader"),
 				"cause": index.context.get("reason", index.code)})
-	var modules := registry if registry != null else ModuleRegistry.empty()
-	var checked := CareerSnapshot.validate(snapshot, index.value, modules.restore_context())
+	return index
+
+
+static func _validated(snapshot: Variant, index: Dictionary, random: RandomSourcePort, modules: ModuleRegistry) -> Result:
+	var transaction := ModuleTransaction.new(modules, index)  # a Callable não a mantém viva
+	var checked := CareerSnapshot.validated(snapshot, index, modules.restore_context(), transaction.first_restore_problem)
 	if not checked.is_ok:
 		return checked
-	var payload: Dictionary = checked.value["payload"]
-	var restored: Variant = random.restore_state((payload["rng"] as Dictionary).duplicate(true))
+	var restored := _restore_random(checked.value, random)
+	return checked if restored.is_ok else restored
+
+
+static func _restore_random(validated: ValidatedSnapshot, random: RandomSourcePort) -> Result:
+	var rng: Dictionary = validated.envelope()["payload"]["rng"]
+	var restored: Variant = random.restore_state(rng.duplicate(true))
 	if not Result.is_wellformed(restored):
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "random_port_malformed_result", "field": "random"})
 	if not restored.is_ok:
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "invalid_rng_snapshot", "field": "snapshot.payload.rng",
 				"cause": restored.code})
-	if not ExactCompare.equals(random.capture_state(), payload["rng"]):  # R-DEV005-03
+	if not ExactCompare.equals(random.capture_state(), rng):  # R-DEV005-03
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "random_restore_mismatch", "field": "random"})
-	var composite := {"career": payload["state"], "creation": payload["creation"], "modules": payload["modules"]}
-	var problem := ModuleTransaction.new(modules, index.value).first_restore_problem(composite)
-	if not problem.is_empty():
-		return CareerSnapshot.restored_answer(problem["descriptor"], problem["result"], snapshot, modules.restore_context()["descriptors"])
-	return _assemble(index.value, composite, payload["confirmedSequence"], random, modules)
+	return Result.success(null)
 
 
 static func _assemble(index: Dictionary, composite: Dictionary, sequence: int, random: RandomSourcePort,
 		registry: ModuleRegistry) -> Result:
+	return _with_app(index, registry, func(dispatcher: RefCounted, validator: Callable, transaction: ModuleTransaction) -> Result:
+		return ApplicationSession.create(composite, dispatcher, random, sequence, validator, transaction))
+
+
+static func _resume(validated: ValidatedSnapshot, index: Dictionary, random: RandomSourcePort, registry: ModuleRegistry) -> Result:
+	return _with_app(index, registry, func(dispatcher: RefCounted, validator: Callable, transaction: ModuleTransaction) -> Result:
+		return ApplicationSession.resume(validated, dispatcher, random, validator, transaction))
+
+
+static func _with_app(index: Dictionary, registry: ModuleRegistry, start: Callable) -> Result:
 	var context := registry.restore_context()
 	var validator := func(s: Dictionary) -> Result: return CareerSnapshot.validate_composite(s, index, context)
 	var dispatcher := CareerHandlers.build_dispatcher(index)
 	var registered := registry.register_into(dispatcher)
 	if not registered.is_ok:
 		return registered
-	var app := ApplicationSession.create(composite, dispatcher, random, sequence, validator,
-			ModuleTransaction.new(registry, index))
+	var transaction := ModuleTransaction.new(registry, index)
+	var app: Result = start.call(dispatcher, validator, transaction)
 	if not app.is_ok:
 		return app
 	var session := new()
@@ -130,6 +183,7 @@ static func _assemble(index: Dictionary, composite: Dictionary, sequence: int, r
 	session._catalog_version = index["catalogVersion"]
 	session._index = index
 	session._modules = context
+	session._cross_check = transaction.first_restore_problem
 	return Result.success(session)
 
 
@@ -163,16 +217,30 @@ func query(q: Query) -> Result:
 ## DEV-005-C02: o snapshot montado é revalidado integralmente (inclusive a
 ## faixa do RNG) antes de sair; inválido -> INTERNAL_ERROR, nunca um snapshot
 ## "normal" que depois não restauraria.
+##
+## `value` é uma cópia que o chamador pode alterar; para gravar, capture_validated.
 func capture_snapshot() -> Result:
-	var captured := _app.capture_snapshot()
+	return _capture(func(s: Dictionary) -> Result: return CareerSnapshot.validate(s, _index, _modules))
+
+
+## O mesmo snapshot como ValidatedSnapshot, com a conferência entre seções: a única
+## validação de domínio de um salvamento (DEV-026A §4.2). Recusado aqui, não se grava.
+func capture_validated() -> Result:
+	return _capture(func(s: Dictionary) -> Result: return CareerSnapshot.validated(s, _index, _modules, _cross_check))
+
+
+func _capture(check: Callable) -> Result:
+	var captured := _app.capture_locked()
 	if not captured.is_ok:
 		return captured
-	var snapshot := CareerSnapshot.build(captured.value["state"], captured.value["confirmedSequence"], captured.value["rng"])
-	var checked := CareerSnapshot.validate(snapshot, _index, _modules)
+	var composite: Dictionary = captured.value["state"]
+	var checked: Result = check.call({"schemaVersion": CareerSnapshot.SCHEMA_VERSION, "payload": {"state": composite["career"],
+			"creation": composite["creation"], "modules": composite["modules"],
+			"confirmedSequence": captured.value["confirmedSequence"], "rng": captured.value["rng"]}})
 	if not checked.is_ok:
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "snapshot_invalid",
 				"cause": checked.context.get("reason", ""), "field": checked.context.get("field", "")})
-	return Result.success(checked.value)
+	return checked
 
 
 func last_sequence() -> int:

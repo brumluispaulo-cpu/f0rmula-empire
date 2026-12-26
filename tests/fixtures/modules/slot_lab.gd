@@ -3,11 +3,10 @@ extends RefCounted
 ## registro de módulos injetado na restauração, para medir se uma cópia é
 ## preservada ou substituída.
 
-const Store := preload("res://persistence/saves/local_slot_store.gd")
+const Store := preload("res://tests/fixtures/saves/envelope_store.gd")
 const Faulty := preload("res://tests/fixtures/saves/faulty_fs.gd")
-const Format := preload("res://persistence/saves/save_file_format.gd")
+const FormatV1 := preload("res://tests/fixtures/saves/format_v1.gd")
 const Composition := preload("res://ui/composition/career_composition.gd")
-const Coordinator := preload("res://ui/composition/save_coordinator.gd")
 const SF := preload("res://tests/fixtures/saves/save_fixture.gd")
 
 var root := ""
@@ -17,8 +16,8 @@ var store: Store = null
 static func open(registry: RefCounted = null, validator: Callable = Callable()) -> RefCounted:
 	var lab := new()
 	lab.root = SF.new_root()
-	var restore: Callable = validator if validator.is_valid() else Composition.restore.bind(registry)
-	lab.store = Store.new(Faulty.new(), lab.root, restore, Coordinator.summarize)
+	var restore: Callable = validator if validator.is_valid() else Composition.slot_validator(registry)
+	lab.store = Store.new(Faulty.new(), lab.root, restore, Composition.slot_index(registry))
 	return lab
 
 
@@ -30,10 +29,11 @@ func path(slot: int, copy: String = "a") -> String:
 	return SF.file(root, slot, "copy_%s.f1s" % copy)
 
 
-## Põe um envelope como arquivo de save, sem validar.
+## Põe um envelope como arquivo de save, sem validar. No formato 1: sem índice, é a
+## validação do conteúdo que classifica a cópia, o que estes testes medem.
 func plant(slot: int, copy: String, generation: int, envelope: Dictionary) -> void:
 	DirAccess.make_dir_recursive_absolute("%s/slot_%d" % [root, slot])
-	SF.write_bytes(path(slot, copy), Format.encode(slot, generation, generation, envelope).value)
+	SF.write_bytes(path(slot, copy), FormatV1.encode(slot, generation, generation, envelope).value)
 
 
 ## Grava `good` nas três cópias, troca a mais recente por `suspect` e tenta uma nova

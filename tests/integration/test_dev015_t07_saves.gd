@@ -2,6 +2,7 @@ extends RefCounted
 ## DEV-015 T07 — migração v1, v2 e v3 -> atual (estado e prova), catálogo 2.0.0 ->
 ## atual, reputação adulterada, slots, app anterior e seção adulterada (A09, A13).
 
+const Composition := preload("res://ui/composition/career_composition.gd")
 const Result := preload("res://core/contracts/result.gd")
 const Codec := preload("res://persistence/saves/plain_codec.gd")
 const Coordinator := preload("res://ui/composition/save_coordinator.gd")
@@ -46,7 +47,7 @@ func test_save_of_dev014_opens_converted(t) -> void:
 		var files: Dictionary = lab._files()
 		var loaded: Result = lab.store.load_slot("slot:1")
 		t.ok(loaded, "abre")
-		var got: Dictionary = loaded.value["validated"].capture_snapshot().value
+		var got: Dictionary = Composition.open(loaded.value["validated"]).value.capture_snapshot().value
 		var expected := native.duplicate(true)
 		var tomorrow: Variant = null if native["payload"]["creation"] == null else D.at(3, 5)
 		expected["payload"]["modules"]["commercial"]["data"] = {"offers": [], "contracts": [], "nextBroadcastAt": tomorrow, "nextOffersAt": tomorrow}
@@ -61,8 +62,8 @@ func test_save_of_dev014_opens_converted(t) -> void:
 		t.is_true(ExactCompare.equals(old, copy) and lab._files() == files, "envelope e arquivos intactos")
 		t.is_true(Coordinator.was_converted(old, got), "aviso de conversão")
 		t.ok(lab.store.write_snapshot("slot:1", got), "salva na versão atual")
-		var again: Dictionary = lab.store.load_slot("slot:1").value["validated"].capture_snapshot().value
-		t.eq([again["schemaVersion"], ExactCompare.equals(again, got), Coordinator.was_converted(got, again)], [5, true, false], "reabre igual, sem aviso")
+		var again: Dictionary = Composition.open(lab.store.load_slot("slot:1").value["validated"]).value.capture_snapshot().value
+		t.eq([again["schemaVersion"], ExactCompare.equals(again, got), Coordinator.was_converted(got, again)], [6, true, false], "reabre igual, sem aviso")
 		lab.close()
 
 
@@ -104,7 +105,7 @@ func test_new_career_with_contracts_through_slots(t) -> void:
 	var saved: Dictionary = s.capture_snapshot().value
 	var lab := Lab.open(reg)
 	t.ok(lab.store.write_snapshot("slot:1", saved), "grava")
-	var again: RefCounted = lab.store.load_slot("slot:1").value["validated"]
+	var again: RefCounted = Composition.open(lab.store.load_slot("slot:1").value["validated"], reg).value
 	t.eq(again.capture_snapshot().value, saved, "reabre idêntico")
 	for one: RefCounted in [s, again]:
 		C.go_to(one, D.at(6, 3))

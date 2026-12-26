@@ -3,6 +3,7 @@ extends RefCounted
 ## da abertura intacto; ida e volta com obrigações pelos slots; aplicativo anterior
 ## recusa e preserva; save adulterado é recusado (A13).
 
+const Composition := preload("res://ui/composition/career_composition.gd")
 const Result := preload("res://core/contracts/result.gd")
 const PeopleSection := preload("res://core/domain/people/people_section.gd")
 const MarketSection := preload("res://core/domain/market/market_section.gd")
@@ -26,7 +27,7 @@ func test_previous_saves(t) -> void:
 		lab.plant(1, "a", 1, Saves.envelope(name))
 		var loaded: Result = lab.store.load_slot("slot:1")
 		t.ok(loaded, "%s abre em produção" % name)
-		var s: RefCounted = loaded.value["validated"]
+		var s: RefCounted = Composition.open(loaded.value["validated"]).value
 		t.eq(E.section(s), Obligations.empty_section(), "%s: seção inicial" % name)
 		var finance: Variant = Saves.envelope(name)["payload"]["state"].get("finance")
 		t.eq(F.state(s)["finance"], finance, "%s: razão da abertura igual" % name)
@@ -72,7 +73,7 @@ func test_round_trip_through_slots(t) -> void:
 	var saved: Dictionary = s.capture_snapshot().value
 	var lab := Lab.open(E.registry([E.client("staff")]))
 	t.ok(lab.store.write_snapshot("slot:1", saved), "grava")
-	var again: RefCounted = lab.store.load_slot("slot:1").value["validated"]
+	var again: RefCounted = Composition.open(lab.store.load_slot("slot:1").value["validated"], E.registry([E.client("staff")])).value
 	t.eq(again.capture_snapshot().value, saved, "idêntico")
 	for one: RefCounted in [s, again]:
 		E.emit(one, [["income_requested", E.charge("sponsor_income", 500, "cota")]])

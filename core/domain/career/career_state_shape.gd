@@ -11,10 +11,11 @@ extends RefCounted
 ## convertidos explicitamente em memória por CareerSnapshot (upgrade_v1_state).
 ##
 ## Forma normativa (chaves String, tipos exatos, nada além disto):
-## {careerId: String, catalogVersion: String, phase: "setup_pending",
+## {careerId: String, modality: "formula", catalogVersion: String, phase: "setup_pending",
 ##  season: int, month: int, day: int, categoryId: String, reputation: int,
 ##  nextEntitySequence: int, draft: Dictionary, team: null, finance: null,
 ##  facilities: [], endedAt: null}
+## `modality` (DEV-026A §4.6): modalidade da carreira, fixada na criação.
 ## `endedAt` (DEV-017 §4.6): instante em que a insolvência encerrou a carreira;
 ## null enquanto ela segue. Encerrada, só consultas e save funcionam.
 ## draft = {name, countryId, primaryColor, secondaryColor, symbolId, liveryId,
@@ -40,11 +41,14 @@ const PHASE_SETUP_PENDING := "setup_pending"
 const PHASE_TEAM_CREATED := "team_created"
 const CAREER_NAMESPACE := "career"
 const INITIAL_ENTITY_SEQUENCE := 1
+## Única modalidade conhecida (GDD-CONSOLIDADO §13B.1). O nome exibido vem da localização.
+const MODALITY := "modality"
+const MODALITY_FORMULA := "formula"
 ## Teto técnico provisório (não é a regra final de nome do DEV-006).
 const NAME_MAX_LENGTH := TeamNamePolicy.MAX_LENGTH
 const DAYS_IN_MONTH := SimDate.DAYS_IN_MONTH  # fonte única: SimDate (DEV-011)
 
-const STATE_KEYS: Array[String] = ["careerId", "catalogVersion", "phase", "season", "month", "day", "categoryId",
+const STATE_KEYS: Array[String] = ["careerId", MODALITY, "catalogVersion", "phase", "season", "month", "day", "categoryId",
 		"reputation", "nextEntitySequence", "draft", "team", "finance", "facilities", "endedAt"]
 const DRAFT_KEYS: Array[String] = ["name", "countryId", "primaryColor", "secondaryColor", "symbolId", "liveryId",
 		"investorId", "researchCenterIds"]
@@ -87,6 +91,7 @@ static func initial_state(career_id: String, index: Dictionary) -> Dictionary:
 	var defaults: Dictionary = index["defaults"]
 	return {
 		"careerId": career_id,
+		MODALITY: MODALITY_FORMULA,
 		"catalogVersion": index["catalogVersion"],
 		"phase": PHASE_SETUP_PENDING,
 		"season": defaults["season"],
@@ -113,6 +118,10 @@ static func validate_career_id(v: Variant) -> Result:
 static func check_scalars(s: Dictionary, index: Dictionary) -> Result:
 	if not validate_career_id(s["careerId"]).is_ok:
 		return bad("invalid_career_id", "state.careerId")
+	if typeof(s[MODALITY]) != TYPE_STRING:
+		return bad("wrong_type", "state.modality")
+	if s[MODALITY] != MODALITY_FORMULA:
+		return bad("modality_unknown", "state.modality")  # num save, CareerSnapshot já o recusou como incompatível
 	if typeof(s["catalogVersion"]) != TYPE_STRING:
 		return bad("wrong_type", "state.catalogVersion")
 	if s["catalogVersion"] != index["catalogVersion"]:

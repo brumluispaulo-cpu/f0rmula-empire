@@ -127,7 +127,7 @@ func _ready() -> void:
 	if not _configured:
 		configure(OsEntropySource.new(), CareerComposition.create_new, func() -> void: get_tree().quit(), true,
 				SlotStore.new(LocalSaveFs.new(), SlotStore.DEFAULT_ROOT, CareerComposition.slot_validator(),
-						SaveCoordinator.summarize))
+						CareerComposition.slot_index()))
 		if not _prefs_configured:
 			configure_preferences(PreferencesStore.new(), PlatformEffects.new())
 	if _system_exit:
@@ -391,7 +391,10 @@ func _continue() -> void:
 		# C03: relê o alvo; se mudou (inválido, incerto, sumiu), avisa e
 		# atualiza o menu em vez de voltar em silêncio.
 		var target := saves.last_info()
-		if target.get("state") == "found" and target["info"]["state"] == "ok":
+		if target.get("reason") == "career_in_two_slots":
+			_slots_mode = "load"
+			navigate(Router.Route.SLOTS)
+		elif target.get("state") == "found" and target["info"]["state"] == "ok":
 			_load_from_slot(target["info"]["slot"], 0)
 		else:
 			_continue_failed()
@@ -506,10 +509,14 @@ func _on_dialog_confirmed() -> void:
 				_start_new(payload["slot"])
 		"load":
 			if router.current == Router.Route.SLOTS:
-				_load_from_slot(payload["slot"], payload["generation"])
+				_load_from_slot(payload["slot"], payload["generation"], payload["chosen"])
 		"delete":
 			if router.current == Router.Route.SLOTS:
 				_delete_slot(payload["slot"])
+		"save_elsewhere":
+			if saves.available():
+				saves.save(session, payload["slot"])
+				_push_save_status()
 		"discard":
 			if router.current == Router.Route.MAIN_MENU:
 				_start_new()
@@ -553,10 +560,14 @@ func _continue_from_saves() -> Dictionary:
 	var target := saves.last_info()
 	if target.get("state", "none") == "none":
 		return {"continue": false, "continueReason": Text.t("menu.continue_no_saves" if saves.available() else "menu.continue_none")}
+	if target.get("reason") == "career_in_two_slots":  # DEV-026A §4.8: a escolha é na tela de slots
+		return {"continue": true, "continueReason": Text.t("menu.continue_two_slots")}
 	if target["state"] == "uncertain":  # C02: nunca escolher sozinho
 		return {"continue": false, "continueReason": Text.t("menu.continue_uncertain")}
 	var last: Dictionary = target["info"]
 	var n := SlotStore.slot_index(last["slot"])
+	if last["locked"] and last["newestLoads"]:
+		return {"continue": false, "continueReason": Text.t("menu.continue_locked") % n}
 	if last["state"] != "ok":
 		return {"continue": false, "continueReason": Text.t("menu.continue_last_bad") % [n, Text.t("slots.state_" + last["state"]).to_lower()]}
 	var lines := SaveCoordinator.summary_lines(last["summary"])
@@ -566,8 +577,21 @@ func _continue_from_saves() -> Dictionary:
 func _save_now() -> void:
 	if session == null or not saves.available():
 		return
-	saves.save(session)
+	var r := saves.save(session)
 	_push_save_status()
+	if not r.is_ok and r.context.get("reason") in ["slot_incompatible", "slot_unknown_copy"]:
+		_offer_free_slot()
+
+
+## O slot da sessão tem uma cópia de outra versão, que não se apaga: oferece um
+## slot vazio (DEV-026A §4.8). Sem vazio, fica o motivo já mostrado.
+func _offer_free_slot() -> void:
+	var free := saves.free_slot()
+	if free.is_empty() or dialog.is_open():
+		return
+	var n := SlotStore.slot_index(free)
+	_open_dialog_text("save_elsewhere", Text.t("save.elsewhere_title"), Text.t("save.elsewhere_message") % [SlotStore.slot_index(saves.slot), n],
+			Text.t("save.elsewhere_confirm") % n, {"slot": free})
 
 
 func _push_save_status() -> void:
@@ -578,7 +602,7 @@ func _push_save_status() -> void:
 func _on_slot_action(action: String, slot_id: String) -> void:
 	if _creating or dialog.is_open() or router.current != Router.Route.SLOTS or router.is_busy():
 		return
-	var info: Dictionary = saves.store.inspect(slot_id).value if saves.available() else {}
+	var info := saves.slot_info(slot_id)
 	if info.is_empty():
 		return
 	var n := SlotStore.slot_index(slot_id)
@@ -604,10 +628,12 @@ func _on_slot_action(action: String, slot_id: String) -> void:
 
 
 func _ask_load(action: String, info: Dictionary, n: int, dirty: bool) -> void:
-	var gen: int = 0 if action == "load" else info["loadGeneration"]
-	if (action == "load" and info["state"] != "ok") or (action != "load" and gen <= 0):
+	var loads: bool = info["state"] == "ok" or (info["locked"] and info["newestLoads"])
+	var gen: int = 0 if info["state"] == "ok" else info["loadGeneration"]
+	if (action == "load") != loads or (action != "load" and gen <= 0):
 		return
-	var parts: Array = []
+	var parts := saves.load_notices(info)
+	var chosen := not parts.is_empty()
 	if action != "load":
 		parts.append(Text.t("slots.recover_warning") % [Text.t("slots.state_" + info["state"]).to_lower(), gen])
 	if dirty:
@@ -616,24 +642,24 @@ func _ask_load(action: String, info: Dictionary, n: int, dirty: bool) -> void:
 		_load_from_slot(info["slot"], gen)
 		return
 	_open_dialog_text("load", Text.t("slots.load_title") % n, "\n\n".join(parts), Text.t("slots.load_confirm"),
-			{"slot": info["slot"], "generation": gen})
+			{"slot": info["slot"], "generation": gen, "chosen": chosen})
 
 
 ## Carrega e valida a candidata ANTES de substituir a sessão viva. Qualquer
 ## falha (leitura, validação, navegação) mantém a sessão e o slot anteriores.
-func _load_from_slot(slot_id: String, generation: int) -> void:
-	var r: Result = saves.store.load_slot(slot_id, generation)
+func _load_from_slot(slot_id: String, generation: int, chosen: bool = false) -> void:
+	var r: Result = saves.store.load_slot(slot_id, generation, chosen)
+	var opened := CareerComposition.open(r.value["validated"]) if r.is_ok else r
+	r = r if opened.is_ok else opened
 	if not r.is_ok:
 		_screen_error(Text.t("slots.load_failed") % Text.reason(r.context.get("reason", "")))
 		return
 	var previous = session
 	var previous_id: Variant = _session_career_id
 	var previous_binding := saves.binding()
-	session = r.value["validated"]
-	_session_career_id = r.value["envelope"]["payload"]["state"]["careerId"]
-	var normalized: Result = session.capture_snapshot()
-	saves.bind_loaded(slot_id, r.value["envelope"], r.value["generation"],
-			normalized.value if normalized.is_ok else r.value["envelope"])
+	session = opened.value
+	_session_career_id = r.value["validated"].career_id()
+	saves.bind_loaded(slot_id, r.value["envelope"], r.value["generation"], r.value["validated"], session)
 	var st := _state()
 	var to: int = Router.Route.MANAGER_HOME if st.is_ok and st.value.get("phase") == "team_created" else Router.Route.TEAM_CREATION
 	var nav := navigate(to)

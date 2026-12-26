@@ -17,6 +17,7 @@ const OFFER := "sponsor_offer"
 const CONTRACT := "sponsor_contract"
 const SPONSOR := "sponsor"
 const INCOME_KIND := "sponsor_income"
+const BROADCAST_KIND := "broadcast_income"
 const FINAL_SHARE_DORMANT := "dormant"
 const MIN_SEASONS := 1
 const MAX_SEASONS := 5
@@ -50,6 +51,25 @@ static func check(data: Dictionary, today: Dictionary, next_entity: int, ledger:
 		if reason.is_empty() and data[key] != null and not _is_midnight_from(data[key], today):
 			reason = "commercial_schedule_invalid"
 	return Result.success(null) if reason.is_empty() else _bad(reason)
+
+
+## Ao carregar e ao salvar (DEV-026A §4.9, 07a e 09): a transmissão da temporada
+## entra uma vez só; todo contrato recebeu a assinatura no ato; nenhum valor da
+## temporada 1 passa do anual.
+static func check_income(data: Dictionary, ledger: Array) -> Result:
+	var signed := {}
+	for entry: Dictionary in ledger:
+		if entry["kind"] == BROADCAST_KIND and data["nextBroadcastAt"] != null and entry["season"] == data["nextBroadcastAt"]["season"]:
+			return _bad("broadcast_already_received")
+		if entry["kind"] == INCOME_KIND and not signed.has(entry["referenceId"]):
+			signed[entry["referenceId"]] = entry
+	for item: Dictionary in data["offers"] + data["contracts"]:
+		if item["season1ValueCents"] > item["annualValueCents"]:
+			return _bad("sponsor_season1_above_annual")
+	for c: Dictionary in data["contracts"]:
+		if not signed.has(c["id"]) or not SimDate.equals(signed[c["id"]], c["signedAt"]):
+			return _bad("sponsor_signature_not_received")
+	return Result.success(null)
 
 
 ## Forma, faixas comuns e ordem canônica. "" = sem problema.

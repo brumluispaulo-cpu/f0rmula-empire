@@ -19,6 +19,8 @@ const TOO_MANY := [Result.INVALID_STATE, "too_many_values"]
 const TOO_BIG := [Result.INVALID_STATE, "integer_out_of_range"]
 const IN_PAST := [Result.INVALID_STATE, "due_in_past"]
 const REPEATED := [Result.INVALID_STATE, "maintenance_already_registered"]
+const UNKNOWN := [Result.INVALID_STATE, "maintenance_of_unknown_instance"]
+const BROADCAST := [Result.INVALID_STATE, "broadcast_already_received"]
 const OPENS := ["ok", null]
 
 
@@ -56,7 +58,7 @@ func test_huge_lists_are_refused(t) -> void:
 func test_long_careers_still_open(t) -> void:
 	var e := T.busy()
 	for i in 1000:
-		T.owe(e, {"key": "k", "installment": i, "dueAt": D.at(12, 1)})
+		T.owe(e, {"key": "k", "installment": i, "dueAt": D.at(12, 1), "requester": "people"})
 	for i in 5000:
 		T.post(e, "marketing", T.state(e)["team"]["id"], -1)
 	t.eq(T.answer(e), OPENS, "1.000 obrigações e 5.000 lançamentos")
@@ -107,7 +109,7 @@ func test_maintenance_of_a_future_facility_is_refused(t) -> void:
 	t.eq(T.answer(e), REPEATED, "instalação que ainda não existe")
 	e = T.busy()
 	T.owe(e, {"key": "facility_instance:%d" % (T.state(e)["nextEntitySequence"] - 1), "dueAt": D.at(12, 1)})
-	t.eq(T.answer(e), OPENS, "ID já usado não volta a ser criado: não trava")
+	t.eq(T.answer(e), UNKNOWN, "ID já usado que nunca foi instalação (DEV-026A §4.9)")
 
 
 # --- PEND-SEC020-03 e 04: contadores e valores enormes ----------------------------
@@ -165,10 +167,11 @@ func test_a_due_already_past_is_refused(t) -> void:
 		var early := T.early()
 		T.section(early, "calendar").merge(clock, true)
 		t.eq(T.answer(early), IN_PAST, "transmissão de 1/1 com o relógio em %s" % clock)
-	for case: Array in [["commercial", "nextBroadcastAt", D.at(2, 20)], ["economy", "noticeAt", D.at(2, 20, 1)]]:
+	for case: Array in [["commercial", "nextBroadcastAt", D.at(2, 20), BROADCAST],
+			["economy", "noticeAt", D.at(2, 20, 1), IN_PAST]]:
 		var e := T.busy()
 		T.section(e, case[0])[case[1]] = case[2]
-		t.eq(T.answer(e), IN_PAST, case[1])
+		t.eq(T.answer(e), case[3], case[1])
 	var e := T.busy()
 	T.section(e, "facilities")["maintenanceFrom"] = D.at(2, 20)
 	var economy := T.section(e, "economy")
@@ -197,9 +200,11 @@ func _insolvent(ended: bool) -> Dictionary:
 	var e := T.busy()
 	T.state(e).merge({"month": 7, "day": 1}, true)
 	T.section(e, "commercial").merge({"contracts": [], "nextOffersAt": null}, true)
+	var works: Array = T.section(e, "facilities")["works"].map(func(w: Dictionary) -> String: return w["id"])
 	T.section(e, "facilities")["works"] = []
 	var finance: Dictionary = T.state(e)["finance"]
-	finance["ledger"] = finance["ledger"].filter(func(entry: Dictionary) -> bool: return not entry["kind"].begins_with("loan_"))
+	finance["ledger"] = finance["ledger"].filter(func(entry: Dictionary) -> bool: 
+			return not entry["kind"].begins_with("loan_") and not works.has(entry["referenceId"]))
 	finance["cashCents"] = 0
 	for i in finance["ledger"].size():
 		finance["ledger"][i]["entry"] = i + 1

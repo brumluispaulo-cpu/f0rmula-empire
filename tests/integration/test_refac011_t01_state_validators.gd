@@ -123,6 +123,7 @@ func test_v1_upgrade(t) -> void:
 	var v1 := F.state(s)
 	v1["draft"].erase("researchCenterIds")
 	v1.erase("endedAt")  # DEV-017: o campo nasceu na v5
+	v1.erase("modality")  # DEV-026A: e este, na v6
 	_compare(t, v1, "upgrade_v1_state", func(core: GDScript, v: Variant) -> Result: return core.upgrade_v1_state(v))
 	for name: String in ["Nome  com dois espaços", "Aspas \"\"", "a".repeat(24), "a".repeat(200), "e\u0301", "Nome\u200b", "\u2028x", " x"]:
 		v1["draft"]["name"] = name

@@ -3,6 +3,7 @@ extends RefCounted
 ## custo em bytes, evidências persistidas (B3), origem (B4, R3), categoria (R2)
 ## e independência das cópias.
 
+const Composition := preload("res://ui/composition/career_composition.gd")
 const Result := preload("res://core/contracts/result.gd")
 const M := preload("res://tests/fixtures/modules/sample_modules.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
@@ -167,7 +168,7 @@ func test_unknown_origin_through_slots(t) -> void:
 	var lab = Lab.open()
 	t.ok(lab.store.write_snapshot("slot:1", good), "grava")
 	var loaded: Result = lab.store.load_slot("slot:1")
-	t.ok(lab.store.write_snapshot("slot:1", loaded.value["validated"].capture_snapshot().value), "regrava depois de reabrir")
+	t.ok(lab.store.write_snapshot("slot:1", Composition.open(loaded.value["validated"]).value.capture_snapshot().value), "regrava depois de reabrir")
 	t.eq(lab.store.load_slot("slot:1").value["envelope"]["payload"]["creation"], good["payload"]["creation"], "origem e prova sem reescrita")
 	t.eq(good["payload"]["creation"]["catalogVersion"], version, "versão da abertura")
 	lab.close()

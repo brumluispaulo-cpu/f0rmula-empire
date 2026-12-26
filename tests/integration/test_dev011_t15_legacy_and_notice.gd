@@ -3,6 +3,7 @@ extends RefCounted
 ## duas fases, pela API de slots; estado evoluído; aviso de conversão por eixo
 ## (schema, catálogo, seção) sem gravação automática (A02, A15).
 
+const Composition := preload("res://ui/composition/career_composition.gd")
 const Result := preload("res://core/contracts/result.gd")
 const Saves := preload("res://tests/fixtures/modules/legacy_saves.gd")
 const Lab := preload("res://tests/fixtures/modules/slot_lab.gd")
@@ -25,13 +26,14 @@ func test_real_legacy_files(t) -> void:
 		var old := Saves.envelope(name)
 		var loaded: Result = lab.store.load_slot("slot:1")
 		t.ok(loaded, "%s carrega" % name)
-		var session: RefCounted = loaded.value["validated"]
+		var session: RefCounted = Composition.open(loaded.value["validated"]).value
 		var v5: Dictionary = session.capture_snapshot().value
 		var state: Dictionary = old["payload"]["state"]
 		if name == "V1_DRAFT":
 			state["draft"]["researchCenterIds"] = []
 		state["reputation"] *= 10  # DEV-015: décimos, no estado e na prova
 		state["endedAt"] = null  # DEV-017, nos dois
+		state["modality"] = "formula"  # DEV-026A, idem
 		var rebound := state.duplicate(true)
 		rebound["catalogVersion"] = "2.5.0"  # DEV-012: a versão corrente
 		t.is_true(ExactCompare.equals(v5["payload"]["state"], rebound), "%s: estado-base idêntico" % name)
@@ -39,14 +41,14 @@ func test_real_legacy_files(t) -> void:
 				[old["payload"]["rng"], old["payload"]["confirmedSequence"]]), "%s: RNG e sequência idênticos" % name)
 		t.is_true(ExactCompare.equals(v5["payload"]["creation"], state if state["team"] != null else null), "%s: prova" % name)
 		var saves := Coordinator.new(lab.store)
-		saves.bind_loaded("slot:1", loaded.value["envelope"], 1, v5)
+		saves.bind_loaded("slot:1", loaded.value["envelope"], 1, loaded.value["validated"])
 		t.eq([saves.migrated, saves.is_dirty(session)], [true, false], "%s: avisa, sem sujar" % name)
 		t.eq(SF.read_bytes(lab.path(1)), Saves.bytes(name), "%s: nada gravado" % name)
 		t.ok(saves.save(session), "%s: salvamento explícito" % name)
 		t.is_false(saves.migrated, "%s: aviso encerrado" % name)
 		var again: Result = lab.store.load_slot("slot:1")
-		saves.bind_loaded("slot:1", again.value["envelope"], 2, again.value["validated"].capture_snapshot().value)
-		t.eq([again.value["envelope"]["schemaVersion"], saves.migrated], [5, false], "%s: reabertura em v5 sem aviso" % name)
+		saves.bind_loaded("slot:1", again.value["envelope"], 2, again.value["validated"])
+		t.eq([again.value["envelope"]["schemaVersion"], saves.migrated], [6, false], "%s: reabertura em v6 sem aviso" % name)
 		t.is_true(ExactCompare.equals(again.value["envelope"], v5), "%s: reabertura idêntica" % name)
 		lab.close()
 
@@ -124,11 +126,11 @@ func test_notice_per_axis(t) -> void:
 	var bytes := SF.read_bytes(lab.path(1))
 	var loaded: Result = lab.store.load_slot("slot:1")
 	var saves := Coordinator.new(lab.store)
-	saves.bind_loaded("slot:1", loaded.value["envelope"], 1, loaded.value["validated"].capture_snapshot().value)
+	saves.bind_loaded("slot:1", loaded.value["envelope"], 1, loaded.value["validated"])
 	t.is_true(saves.migrated, "aviso com o mesmo schema")
 	t.eq(SF.read_bytes(lab.path(1)), bytes, "nada gravado")
-	t.ok(saves.save(loaded.value["validated"]), "salvar")
+	t.ok(saves.save(Composition.open(loaded.value["validated"], newer).value), "salvar")
 	loaded = lab.store.load_slot("slot:1")
-	saves.bind_loaded("slot:1", loaded.value["envelope"], 2, loaded.value["validated"].capture_snapshot().value)
+	saves.bind_loaded("slot:1", loaded.value["envelope"], 2, loaded.value["validated"])
 	t.is_false(saves.migrated, "não avisa de novo")
 	lab.close()

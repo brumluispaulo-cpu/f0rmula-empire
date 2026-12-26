@@ -2,12 +2,14 @@ extends RefCounted
 ## DEV-021+022 T08 — saves reais da DEV-019+020, migração das seções, salvar e
 ## reabrir, replay e adulterações (A10, A11). Alvos das M1, M3, M4 e M10.
 
+const Composition := preload("res://ui/composition/career_composition.gd")
 const Result := preload("res://core/contracts/result.gd")
 const Codec := preload("res://persistence/saves/plain_codec.gd")
 const Coordinator := preload("res://ui/composition/save_coordinator.gd")
 const PeopleSection := preload("res://core/domain/people/people_section.gd")
 const MarketSection := preload("res://core/domain/market/market_section.gd")
 const C := preload("res://tests/fixtures/modules/commercial_lab.gd")
+const T := preload("res://tests/fixtures/saves/tampered_lab.gd")
 const D := preload("res://tests/fixtures/modules/due_modules.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
 const L := preload("res://tests/fixtures/modules/facilities_lab.gd")
@@ -25,7 +27,7 @@ func test_real_saves(t) -> void:
 		lab.plant(1, "a", 1, old)
 		var loaded: Result = lab.store.load_slot("slot:1")
 		t.ok(loaded, name)
-		var s: RefCounted = loaded.value["validated"]
+		var s: RefCounted = Composition.open(loaded.value["validated"]).value
 		var got: Dictionary = s.capture_snapshot().value
 		var before: Dictionary = old["payload"]["modules"]
 		t.eq([before["people"]["sectionVersion"], got["payload"]["modules"]["people"]["sectionVersion"], got["payload"]["modules"]["market"]["sectionVersion"],
@@ -51,7 +53,7 @@ func test_real_saves(t) -> void:
 				t.eq([P.ask(s, "market:list").value.size(), P.drivers(s).size()], [105, 30], "todos juntos")
 		t.ok(lab.store.write_snapshot("slot:1", s.capture_snapshot().value), "%s: salva" % name)
 		var again: Result = lab.store.load_slot("slot:1")
-		t.eq(again.value["validated"].capture_snapshot().value, s.capture_snapshot().value, "%s: reabre idêntico" % name)
+		t.eq(Composition.open(again.value["validated"]).value.capture_snapshot().value, s.capture_snapshot().value, "%s: reabre idêntico" % name)
 		lab.close()
 
 
@@ -90,7 +92,7 @@ func test_save_and_replay(t) -> void:
 	t.eq([P.ask(s, "people:drivers").value.map(func(d: Dictionary) -> String: return d["role"]), P.market(s)["offers"].size()], [["titular", "reserve", "reserve"], 1], "cenário")
 	var lab := Lab.open(P.registry())
 	t.ok(lab.store.write_snapshot("slot:1", s.capture_snapshot().value), "grava")
-	var again: RefCounted = lab.store.load_slot("slot:1").value["validated"]
+	var again: RefCounted = Composition.open(lab.store.load_slot("slot:1").value["validated"], P.registry()).value
 	lab.close()
 	t.eq([again.capture_snapshot().value, P.ask(again, "people:drivers").value], [s.capture_snapshot().value, P.ask(s, "people:drivers").value], "reabre idêntico, com o elenco")
 	for one: RefCounted in [s, again]:
@@ -189,6 +191,7 @@ func test_tampered_roster(t) -> void:
 			state["nextEntitySequence"] += 1
 			people["contracts"].append(contract)
 			PeopleSection.find(people["persons"], "id", contract["personId"])["history"].append(PeopleSection.hired_entry(D.at(1, 1), state["team"]["id"], contract))
+			T.post(bad, "salary_driver", contract["id"], -1000000)
 		var r := M.restore(bad, P.registry())
 		t.eq("ok" if r.is_ok else L.deep(r), "ok" if roles.size() == 4 else "drivers_above_roster", str(roles))
 

@@ -98,7 +98,30 @@ static func check(data: Dictionary, career: Dictionary, slice: Dictionary) -> Re
 	return Result.success(null)
 
 
-## {workId: {costCents, date}} das obras pagas, segundo o razão. Obra cancelada
+## O razão paga os níveis que existem (DEV-026A §4.9, 07b)? Instalações da abertura
+## + obras pagas e não canceladas − vendas = níveis atuais + obras em andamento. A
+## conta é da equipe inteira: o razão não liga a obra vendida à instalação.
+static func levels_reconciled(data: Dictionary, facilities: Array, ledger: Array) -> bool:
+	var sales := 0
+	for entry: Dictionary in ledger:
+		if entry["kind"] == LedgerKinds.FACILITY_SALE:
+			sales += 1
+	var levels := 0
+	for f: Dictionary in facilities:
+		levels += f["level"]
+	return _paid_works(ledger).size() - sales == levels + data["works"].size()
+
+
+## {instanceId: true} das instalações com nível vendido, mesmo as que já saíram.
+static func sold_instances(ledger: Array) -> Dictionary:
+	var out := {}
+	for entry: Dictionary in ledger:
+		if entry["kind"] == LedgerKinds.FACILITY_SALE:
+			out[entry["referenceId"]] = true
+	return out
+
+
+## {workId: {costCents, date}} das obras pagas e das instalações da abertura, segundo o razão. Obra cancelada
 ## não comprova nada: sai da lista (B7).
 static func _paid_works(ledger: Array) -> Dictionary:
 	var paid := {}

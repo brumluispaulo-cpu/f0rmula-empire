@@ -20,6 +20,10 @@ class Counting:
 		captures += 1
 		return inner.capture_snapshot()
 
+	func capture_validated() -> RefCounted:
+		captures += 1
+		return inner.capture_validated()
+
 	func last_sequence() -> int:
 		return inner.last_sequence()
 
@@ -28,13 +32,13 @@ class Counting:
 
 
 func _full(co: RefCounted, s: RefCounted) -> bool:
-	return not ExactCompare.equals(s.capture_snapshot().value, co.saved)
+	return not ExactCompare.equals(s.capture_snapshot().value, co.saved.envelope())
 
 
 func test_same_answer_as_the_full_comparison(t) -> void:
 	var root := SF.new_root()
 	var co := Coordinator.new(SF.store(root))
-	var s := F.session(9101)
+	var s := SF.session(9101)
 	co.bind_new("slot:1")
 	t.is_true(co.is_dirty(s), "nunca salva")
 	t.ok(co.save(s), "salvar")
@@ -57,7 +61,7 @@ func test_same_answer_as_the_full_comparison(t) -> void:
 func test_captures_once(t) -> void:
 	var root := SF.new_root()
 	var co := Coordinator.new(SF.store(root))
-	var s := Counting.new(F.session(9102))
+	var s := Counting.new(SF.session(9102))
 	co.bind_new("slot:1")
 	co.save(s)
 	s.captures = 0
@@ -65,7 +69,7 @@ func test_captures_once(t) -> void:
 	F.set_draft(s.inner, {"name": "Outro"})
 	t.eq([co.is_dirty(s), s.captures], [true, 0], "comando novo: a sequência basta")
 	var snap: Dictionary = s.inner.capture_snapshot().value
-	co.bind_loaded("slot:1", snap, 1, snap)
+	co.bind_loaded("slot:1", snap, 1, SF.validated(snap))
 	t.eq([co.is_dirty(s), co.is_dirty(s), s.captures], [false, false, 1], "depois de carregar, uma captura e chega")
 	SF.wipe(root)
 
@@ -74,8 +78,8 @@ func test_captures_once(t) -> void:
 func test_equal_sequence_is_not_enough(t) -> void:
 	var root := SF.new_root()
 	var co := Coordinator.new(SF.store(root))
-	var a := F.session(9103)
-	var b := F.session(9103)
+	var a := SF.session(9103)
+	var b := SF.session(9103)
 	F.set_draft(a, {"name": "A"})
 	F.set_draft(b, {"name": "B"})
 	t.eq(a.last_sequence(), b.last_sequence(), "mesma sequência")
@@ -84,7 +88,7 @@ func test_equal_sequence_is_not_enough(t) -> void:
 	t.eq([co.is_dirty(a), co.is_dirty(b), co.is_dirty(b), co.is_dirty(a)], [false, true, true, false], "a prova vale só para a sessão comparada")
 	var old := co.binding()
 	var other: Dictionary = b.capture_snapshot().value
-	co.bind_loaded("slot:2", other, 1, other)
+	co.bind_loaded("slot:2", other, 1, SF.validated(other))
 	t.eq([co.is_dirty(a), co.is_dirty(b)], [true, false], "e só para o salvo vigente")
 	co.restore_binding(old)
 	t.eq([co.is_dirty(a), co.is_dirty(b)], [false, true], "também ao voltar o vínculo")
