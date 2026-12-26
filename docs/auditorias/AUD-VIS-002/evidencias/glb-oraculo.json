@@ -1,0 +1,461 @@
+{
+  "bronze": {
+    "modular": {
+      "sha256": "8e62fc5e07c243c593950d89df7eaf28a499d7539ec4fffd48c2030d9db58f6e",
+      "bytes": 123976,
+      "malhas_instanciadas": 13,
+      "superficies": 20,
+      "materiais_tri": {
+        "car_livery": 700,
+        "car_trim": 1808,
+        "car_accent": 80
+      },
+      "dimensoes_XYZ_m": [
+        1.4857,
+        0.8549,
+        4.1749
+      ],
+      "y_min": 0.0,
+      "bytes_atributos_indices": 108616,
+      "diagnostico": {
+        "triangulos_3d_degenerados": 0,
+        "triangulos_fora_uv": 0,
+        "triangulos_cruzando_faixas": 0
+      },
+      "uv_area_zero_por_material": {
+        "car_livery": 34,
+        "car_trim": 1808,
+        "car_accent": 80
+      },
+      "densidade_UV_p10_px_m": {
+        "1": 251.56,
+        "0": 98.95,
+        "2": 98.95
+      },
+      "arestas_entre_faixas": 104,
+      "arestas_pintaveis_com_mais_dois_lados": 0,
+      "texturas": [
+        {
+          "nome": "car_trim_basecolor",
+          "dimensao": [
+            64,
+            64
+          ],
+          "sha256": "0cfba27400bc9e81e15381fa07421e9e4c82990ee5f12cba0eb39dbd2a9283a3"
+        },
+        {
+          "nome": "car_trim_orm",
+          "dimensao": [
+            64,
+            64
+          ],
+          "sha256": "663aad9f881b351cf7c7fc452016bca3655207265645d648edc5971c2eae3abe"
+        }
+      ]
+    },
+    "merged": {
+      "sha256": "87c5fc34362020805330a657fecdc17cc65c70618ae603e3da2600ede18943d2",
+      "bytes": 112660,
+      "malhas_instanciadas": 1,
+      "superficies": 3,
+      "materiais_tri": {
+        "car_livery": 700,
+        "car_trim": 1808,
+        "car_accent": 80
+      },
+      "dimensoes_XYZ_m": [
+        1.4857,
+        0.8549,
+        4.1749
+      ],
+      "y_min": 0.0,
+      "bytes_atributos_indices": 108616,
+      "diagnostico": {
+        "triangulos_3d_degenerados": 0,
+        "triangulos_fora_uv": 0,
+        "triangulos_cruzando_faixas": 0
+      },
+      "uv_area_zero_por_material": {
+        "car_livery": 34,
+        "car_trim": 1808,
+        "car_accent": 80
+      },
+      "densidade_UV_p10_px_m": {
+        "1": 251.56,
+        "0": 98.95,
+        "2": 98.95
+      },
+      "arestas_entre_faixas": 104,
+      "arestas_pintaveis_com_mais_dois_lados": 0,
+      "texturas": [
+        {
+          "nome": "car_trim_basecolor",
+          "dimensao": [
+            64,
+            64
+          ],
+          "sha256": "0cfba27400bc9e81e15381fa07421e9e4c82990ee5f12cba0eb39dbd2a9283a3"
+        },
+        {
+          "nome": "car_trim_orm",
+          "dimensao": [
+            64,
+            64
+          ],
+          "sha256": "663aad9f881b351cf7c7fc452016bca3655207265645d648edc5971c2eae3abe"
+        }
+      ]
+    },
+    "triangulos_com_mesmas_posicoes_e_materiais": true,
+    "diferenca_contagem_triangulos_modular_mesclado": 0,
+    "comprimento_costura_m": 25.101,
+    "costuras": {
+      "livery_01_classic_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 16.36,
+        "diferenca_media_pesos_pct": 16.13
+      },
+      "livery_02_stripes_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 27.19,
+        "diferenca_media_pesos_pct": 26.85
+      },
+      "livery_03_asymmetric_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 41.68,
+        "diferenca_media_pesos_pct": 41.67
+      },
+      "livery_04_geometric_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 36.69,
+        "diferenca_media_pesos_pct": 36.21
+      },
+      "livery_05_diagonal_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 9.77,
+        "diferenca_media_pesos_pct": 9.7
+      },
+      "livery_06_horizon_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 54.6,
+        "diferenca_media_pesos_pct": 53.39
+      },
+      "livery_07_tricolor_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 4.66,
+        "diferenca_media_pesos_pct": 4.32
+      },
+      "livery_08_vector_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 19.05,
+        "diferenca_media_pesos_pct": 18.77
+      },
+      "livery_09_digital_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 21.1,
+        "diferenca_media_pesos_pct": 21.69
+      },
+      "livery_10_evolution_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 36.76,
+        "diferenca_media_pesos_pct": 35.61
+      }
+    }
+  },
+  "silver": {
+    "modular": {
+      "sha256": "08725804a04488b2e4a2f0417e2a8b66c69cb5cac101797752bb44b24d258bd3",
+      "bytes": 151472,
+      "malhas_instanciadas": 14,
+      "superficies": 21,
+      "materiais_tri": {
+        "car_livery": 748,
+        "car_trim": 2238,
+        "car_accent": 264
+      },
+      "dimensoes_XYZ_m": [
+        1.767,
+        0.9762,
+        5.022
+      ],
+      "y_min": 0.004945,
+      "bytes_atributos_indices": 136972,
+      "diagnostico": {
+        "triangulos_3d_degenerados": 0,
+        "triangulos_fora_uv": 0,
+        "triangulos_cruzando_faixas": 0
+      },
+      "uv_area_zero_por_material": {
+        "car_livery": 30,
+        "car_trim": 2238,
+        "car_accent": 264
+      },
+      "densidade_UV_p10_px_m": {
+        "1": 203.37,
+        "0": 81.86,
+        "2": 81.85
+      },
+      "arestas_entre_faixas": 110,
+      "arestas_pintaveis_com_mais_dois_lados": 0,
+      "texturas": [
+        {
+          "nome": "car_trim_basecolor",
+          "dimensao": [
+            64,
+            64
+          ],
+          "sha256": "0cfba27400bc9e81e15381fa07421e9e4c82990ee5f12cba0eb39dbd2a9283a3"
+        },
+        {
+          "nome": "car_trim_orm",
+          "dimensao": [
+            64,
+            64
+          ],
+          "sha256": "663aad9f881b351cf7c7fc452016bca3655207265645d648edc5971c2eae3abe"
+        }
+      ]
+    },
+    "merged": {
+      "sha256": "6b7ae2e90d50665eb5c024bda280d39227204878cf40ae93d337bd98eb93418b",
+      "bytes": 141040,
+      "malhas_instanciadas": 1,
+      "superficies": 3,
+      "materiais_tri": {
+        "car_livery": 748,
+        "car_trim": 2238,
+        "car_accent": 264
+      },
+      "dimensoes_XYZ_m": [
+        1.767,
+        0.9762,
+        5.022
+      ],
+      "y_min": 0.004945,
+      "bytes_atributos_indices": 136972,
+      "diagnostico": {
+        "triangulos_3d_degenerados": 0,
+        "triangulos_fora_uv": 0,
+        "triangulos_cruzando_faixas": 0
+      },
+      "uv_area_zero_por_material": {
+        "car_livery": 30,
+        "car_trim": 2238,
+        "car_accent": 264
+      },
+      "densidade_UV_p10_px_m": {
+        "1": 203.37,
+        "0": 81.86,
+        "2": 81.85
+      },
+      "arestas_entre_faixas": 110,
+      "arestas_pintaveis_com_mais_dois_lados": 0,
+      "texturas": [
+        {
+          "nome": "car_trim_basecolor",
+          "dimensao": [
+            64,
+            64
+          ],
+          "sha256": "0cfba27400bc9e81e15381fa07421e9e4c82990ee5f12cba0eb39dbd2a9283a3"
+        },
+        {
+          "nome": "car_trim_orm",
+          "dimensao": [
+            64,
+            64
+          ],
+          "sha256": "663aad9f881b351cf7c7fc452016bca3655207265645d648edc5971c2eae3abe"
+        }
+      ]
+    },
+    "triangulos_com_mesmas_posicoes_e_materiais": true,
+    "diferenca_contagem_triangulos_modular_mesclado": 0,
+    "comprimento_costura_m": 30.829,
+    "costuras": {
+      "livery_01_classic_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 13.03,
+        "diferenca_media_pesos_pct": 12.87
+      },
+      "livery_02_stripes_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 31.39,
+        "diferenca_media_pesos_pct": 31.33
+      },
+      "livery_03_asymmetric_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 39.73,
+        "diferenca_media_pesos_pct": 39.73
+      },
+      "livery_04_geometric_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 38.74,
+        "diferenca_media_pesos_pct": 38.25
+      },
+      "livery_05_diagonal_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 9.45,
+        "diferenca_media_pesos_pct": 9.3
+      },
+      "livery_06_horizon_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 46.73,
+        "diferenca_media_pesos_pct": 45.71
+      },
+      "livery_07_tricolor_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 4.13,
+        "diferenca_media_pesos_pct": 3.82
+      },
+      "livery_08_vector_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 21.27,
+        "diferenca_media_pesos_pct": 20.85
+      },
+      "livery_09_digital_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 20.97,
+        "diferenca_media_pesos_pct": 22.17
+      },
+      "livery_10_evolution_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 34.94,
+        "diferenca_media_pesos_pct": 33.67
+      }
+    }
+  },
+  "gold": {
+    "modular": {
+      "sha256": "7e4b60331e9287a83bebbb6111de5067a3909636187a7a71d085e81941991a4a",
+      "bytes": 177840,
+      "malhas_instanciadas": 14,
+      "superficies": 21,
+      "materiais_tri": {
+        "car_livery": 748,
+        "car_trim": 2822,
+        "car_accent": 308
+      },
+      "dimensoes_XYZ_m": [
+        1.96,
+        1.055,
+        5.51
+      ],
+      "y_min": 0.0,
+      "bytes_atributos_indices": 161796,
+      "diagnostico": {
+        "triangulos_3d_degenerados": 0,
+        "triangulos_fora_uv": 0,
+        "triangulos_cruzando_faixas": 0
+      },
+      "uv_area_zero_por_material": {
+        "car_livery": 38,
+        "car_trim": 2822,
+        "car_accent": 308
+      },
+      "densidade_UV_p10_px_m": {
+        "1": 182.45,
+        "0": 66.26,
+        "2": 66.26
+      },
+      "arestas_entre_faixas": 114,
+      "arestas_pintaveis_com_mais_dois_lados": 0,
+      "texturas": [
+        {
+          "nome": "car_trim_basecolor",
+          "dimensao": [
+            64,
+            64
+          ],
+          "sha256": "0cfba27400bc9e81e15381fa07421e9e4c82990ee5f12cba0eb39dbd2a9283a3"
+        },
+        {
+          "nome": "car_trim_orm",
+          "dimensao": [
+            64,
+            64
+          ],
+          "sha256": "663aad9f881b351cf7c7fc452016bca3655207265645d648edc5971c2eae3abe"
+        }
+      ]
+    },
+    "merged": {
+      "sha256": "5232e546a4e287c597767ccf4c5cdf1b06edad8f5978801b89447ea7f7358097",
+      "bytes": 165828,
+      "malhas_instanciadas": 1,
+      "superficies": 3,
+      "materiais_tri": {
+        "car_livery": 748,
+        "car_trim": 2822,
+        "car_accent": 308
+      },
+      "dimensoes_XYZ_m": [
+        1.96,
+        1.055,
+        5.51
+      ],
+      "y_min": 0.0,
+      "bytes_atributos_indices": 161796,
+      "diagnostico": {
+        "triangulos_3d_degenerados": 0,
+        "triangulos_fora_uv": 0,
+        "triangulos_cruzando_faixas": 0
+      },
+      "uv_area_zero_por_material": {
+        "car_livery": 38,
+        "car_trim": 2822,
+        "car_accent": 308
+      },
+      "densidade_UV_p10_px_m": {
+        "1": 182.45,
+        "0": 66.26,
+        "2": 66.26
+      },
+      "arestas_entre_faixas": 114,
+      "arestas_pintaveis_com_mais_dois_lados": 0,
+      "texturas": [
+        {
+          "nome": "car_trim_basecolor",
+          "dimensao": [
+            64,
+            64
+          ],
+          "sha256": "0cfba27400bc9e81e15381fa07421e9e4c82990ee5f12cba0eb39dbd2a9283a3"
+        },
+        {
+          "nome": "car_trim_orm",
+          "dimensao": [
+            64,
+            64
+          ],
+          "sha256": "663aad9f881b351cf7c7fc452016bca3655207265645d648edc5971c2eae3abe"
+        }
+      ]
+    },
+    "triangulos_com_mesmas_posicoes_e_materiais": true,
+    "diferenca_contagem_triangulos_modular_mesclado": 0,
+    "comprimento_costura_m": 34.065,
+    "costuras": {
+      "livery_01_classic_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 13.29,
+        "diferenca_media_pesos_pct": 13.13
+      },
+      "livery_02_stripes_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 39.09,
+        "diferenca_media_pesos_pct": 39.14
+      },
+      "livery_03_asymmetric_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 39.24,
+        "diferenca_media_pesos_pct": 39.22
+      },
+      "livery_04_geometric_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 38.55,
+        "diferenca_media_pesos_pct": 38.15
+      },
+      "livery_05_diagonal_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 9.41,
+        "diferenca_media_pesos_pct": 9.32
+      },
+      "livery_06_horizon_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 45.12,
+        "diferenca_media_pesos_pct": 43.86
+      },
+      "livery_07_tricolor_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 3.83,
+        "diferenca_media_pesos_pct": 3.6
+      },
+      "livery_08_vector_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 21.21,
+        "diferenca_media_pesos_pct": 20.81
+      },
+      "livery_09_digital_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 21.84,
+        "diferenca_media_pesos_pct": 22.37
+      },
+      "livery_10_evolution_mask_rgb_1024.png": {
+        "dominante_diferente_pct": 34.87,
+        "diferenca_media_pesos_pct": 33.63
+      }
+    }
+  }
+}

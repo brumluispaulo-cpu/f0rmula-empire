@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+VIS-LAB-002 | Godot 4.7.2-stable (official) | gl_compatibility | llvmpipe (LLVM 19.1.7, 256 bits)
+vazio,55.83,77.89,181.0,0.0,5,10,5,41.59,35.48,6.11,34.8
+1x_bronze_modular,66.41,84.87,250.4,5.1,57,6870,57,41.68,35.51,6.17,35.1
+1x_bronze_merged,68.02,85.96,90.0,4.7,14,7774,14,41.68,35.51,6.17,35.0
+1x_silver_modular,68.77,87.99,88.4,5.3,61,8538,61,41.70,35.51,6.19,35.1
+1x_silver_merged,77.95,108.00,124.4,4.1,14,9760,14,41.70,35.51,6.19,35.0
+1x_gold_modular,65.65,86.54,170.6,5.2,63,10196,63,41.71,35.51,6.20,35.1
+1x_gold_merged,79.20,122.55,122.2,4.6,14,11644,14,41.71,35.51,6.20,35.0
+8x_gold_modular,77.36,97.73,129.6,25.1,386,70312,386,42.55,35.73,6.82,36.1
+24x_misto_modular,84.76,100.32,133.6,60.7,1186,184042,1186,44.12,36.23,7.89,38.4
+8x_gold_merged,76.21,92.94,113.7,19.8,65,77570,65,42.55,35.73,6.82,35.7
+24x_misto_merged,83.63,100.67,130.6,51.6,185,194330,185,44.12,36.23,7.89,36.4
+erros do motor: 0
+exit=0

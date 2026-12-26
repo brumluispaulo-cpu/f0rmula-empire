@@ -1,0 +1,1241 @@
+{
+  "achados": [
+    {
+      "caminho": "",
+      "codigo": "orcamento_nao_configurado",
+      "mensagem": "orçamento não configurado; nenhum limite de tamanho imposto",
+      "severidade": "info"
+    }
+  ],
+  "codigo_saida": 0,
+  "contagem": {
+    "aviso": 0,
+    "erro": 0,
+    "info": 1,
+    "nao_verificado": 21
+  },
+  "formato": 1,
+  "inventario": {
+    "artes": [
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 3437,
+        "caminho": "assets/helmets/png_512/helmet_01_classic_mask_primary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "fd467b49f20a2b371c0bd652c75dfed28a64fb964f93fe4ff96e69e9961ed078",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 5323,
+        "caminho": "assets/helmets/png_512/helmet_01_classic_mask_rgb_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "6c8370b3f9331355b94d606585eebb184ef1d15505b2d960a85cb5097769311a",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 2697,
+        "caminho": "assets/helmets/png_512/helmet_01_classic_mask_secondary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "2caff0ca313c4618dd53c6be29edc30b83276c2640a374c668835db808924ec9",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 1316,
+        "caminho": "assets/helmets/png_512/helmet_01_classic_mask_tertiary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "98c089dde38de302cca3c55e731b607526eaaf6f774f697cf011326fae24fe1a",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 5042,
+        "caminho": "assets/helmets/png_512/helmet_02_center_stripe_mask_primary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "2f3d07da976699ec1c68561d82ec7f0d09ecb09a5bfce90b045742f6f0d2610d",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 8878,
+        "caminho": "assets/helmets/png_512/helmet_02_center_stripe_mask_rgb_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "e4a9e5a30dbf1647be4392a3fa3642d16c783980d40de767e3345e5b28d997ba",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 2495,
+        "caminho": "assets/helmets/png_512/helmet_02_center_stripe_mask_secondary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "57f8cf6f7aaff2ab77405f089577ad52278dad652d8ff30cabc240d1191d4455",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 2797,
+        "caminho": "assets/helmets/png_512/helmet_02_center_stripe_mask_tertiary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "7896de1f02d29bc22441222b859eb98c09f6f9c9c643290931b11e8118247d97",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 4918,
+        "caminho": "assets/helmets/png_512/helmet_03_double_stripe_mask_primary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "2ff80b6488c525569a0f25027153c76783d758baa984fb8b7b41369e8b821f2c",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 6906,
+        "caminho": "assets/helmets/png_512/helmet_03_double_stripe_mask_rgb_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "5199467ea4b059041d6b407e98c620d8fc04d67a6584160a84f2cb0a4c1c0176",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 3165,
+        "caminho": "assets/helmets/png_512/helmet_03_double_stripe_mask_secondary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "a21ae96036fd9dec436151e8794f8c262a3d3d55e479c7c6287111442863515a",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 800,
+        "caminho": "assets/helmets/png_512/helmet_03_double_stripe_mask_tertiary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "ddc685d8bb5217c6936f178004015ab8104c247136a3013111ee25f14dc2dc6f",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 4573,
+        "caminho": "assets/helmets/png_512/helmet_04_diagonal_mask_primary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "61f3af8b34cf2b7571c67541371bf12fa39f8eb60a0adad7674c3f47893e7aec",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 9478,
+        "caminho": "assets/helmets/png_512/helmet_04_diagonal_mask_rgb_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "72c4774c22cce3cb84dc9083ddfa74a6bc2e6b7059f067ec688998be97ba6cec",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 4068,
+        "caminho": "assets/helmets/png_512/helmet_04_diagonal_mask_secondary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "05a6c6f265c00b51465d1dff9d89ff63e2d98ef7fbfef940a88c26326be24a43",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 2858,
+        "caminho": "assets/helmets/png_512/helmet_04_diagonal_mask_tertiary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "f17cdb0eedc00acb72223724e39e70d8d768bd73049fd63cb601999ddd86cbfc",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 7079,
+        "caminho": "assets/helmets/png_512/helmet_05_arrow_mask_primary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "5f7b0632b1b256971c0708aa52eafc202ac8844b64ab01672ca169a66f97b620",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 10911,
+        "caminho": "assets/helmets/png_512/helmet_05_arrow_mask_rgb_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "f614b30163d681c26cb3b2d3545f47d27e134cb6370c42795aa2f9468dae53bb",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 3696,
+        "caminho": "assets/helmets/png_512/helmet_05_arrow_mask_secondary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "c8ea3920c719900ad1948985d70da01df815a3c958af389e8ddca84f2facc245",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 1820,
+        "caminho": "assets/helmets/png_512/helmet_05_arrow_mask_tertiary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "38dfd8249d44a398aa7c8fc60f5e2086f20bf364e6aeedba35b796eb67d20d00",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 8178,
+        "caminho": "assets/helmets/png_512/helmet_06_geometric_mask_primary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "5d6bc18e735c34db45f58c15b4d599614f07763f359cf0a49ab3790272ba1ba0",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 12448,
+        "caminho": "assets/helmets/png_512/helmet_06_geometric_mask_rgb_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "af240560712cf022e5c574c6981a9c16dc3f14bbf8968419b8b2e11db6152d43",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 5367,
+        "caminho": "assets/helmets/png_512/helmet_06_geometric_mask_secondary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "ef68e983e99348929292ce5f9f17fb663fdc35e35434e762ec4ee4d22b83628a",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 2659,
+        "caminho": "assets/helmets/png_512/helmet_06_geometric_mask_tertiary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "44ed12cd03cbb3712222c3bfc910aa1c6dee0efd9130eb1078edc4a1129aea88",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 13362,
+        "caminho": "assets/helmets/png_512/helmet_07_waves_mask_primary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "6c198f17c5a9ce551eed59e1adc2049e1ec9bf526a7c57b39a8a822b988f85a4",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 22444,
+        "caminho": "assets/helmets/png_512/helmet_07_waves_mask_rgb_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "3119b2c02a0c523e2dc420a8020964d0f96270a9c986e9d650a78a4f103fba79",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 12046,
+        "caminho": "assets/helmets/png_512/helmet_07_waves_mask_secondary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "d880824a31b31e9d1d97ddf4fb6475d47ebce8dff0c7539ec3cbcbe138cee2e0",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 1854,
+        "caminho": "assets/helmets/png_512/helmet_07_waves_mask_tertiary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "a8e004331aca3ed20078170fc8d167e24f8d5e3092adee31482f4ec698fa931a",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 2800,
+        "caminho": "assets/helmets/png_512/helmet_08_asymmetric_mask_primary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "48e11454d9ff117a658a7bb667997693fa392fd582d34b7ea298472127d52337",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 5849,
+        "caminho": "assets/helmets/png_512/helmet_08_asymmetric_mask_rgb_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "6606c23810127ff943258d06b723d836b3559c69a3b3b6f93052096c9905e981",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 2109,
+        "caminho": "assets/helmets/png_512/helmet_08_asymmetric_mask_secondary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "dadc41b8fdd0fd18fb7051fc5a07939602e49d143787b73b59672baa1d3d4760",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 1733,
+        "caminho": "assets/helmets/png_512/helmet_08_asymmetric_mask_tertiary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "d76341ca00836116d2e5c25de32ace71f31ca6d3953fea8b422014252c62fd10",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 3078,
+        "caminho": "assets/helmets/png_512/helmet_09_digital_mask_primary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "bb49e850624f3bd5d0de7ab4f68dd8e0fe0dd472e26aae726c717aa7573bc6b3",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 4481,
+        "caminho": "assets/helmets/png_512/helmet_09_digital_mask_rgb_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "d24232627815fb0a087a5314597d942bfca0ee18c4c19349f04d29d5cd8bd059",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 2884,
+        "caminho": "assets/helmets/png_512/helmet_09_digital_mask_secondary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "f1acf3c16600080907e7d2bc2a34924543bed83462b8f1cf41a8434ec9709f48",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 660,
+        "caminho": "assets/helmets/png_512/helmet_09_digital_mask_tertiary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "7629b435cdbd0924f6f28c8987b3330b79e6312424b188831a74726f307e0f92",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 4091,
+        "caminho": "assets/helmets/png_512/helmet_10_minimal_mask_primary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "d915beae590fc1cee500ec29ab8c0a72ac2a997ba877a528fb203ded7880c1fe",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 6050,
+        "caminho": "assets/helmets/png_512/helmet_10_minimal_mask_rgb_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "cc3684bfa031e85e3c3cf57820062ccbcb1fbfe4fb40deb9f1442bfc3f9c44af",
+        "tipo_cor": 2
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 2994,
+        "caminho": "assets/helmets/png_512/helmet_10_minimal_mask_secondary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "44f4c1849c226d150da0ddf78e6473587b4ca57369f2345a56ad7b46aaa34477",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 943,
+        "caminho": "assets/helmets/png_512/helmet_10_minimal_mask_tertiary_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "dc46ac98c9d02b60e622b2ddbe03e97d6b33350c5a9d7a4f7559b5a02130302a",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 512,
+        "bytes": 4498,
+        "caminho": "assets/helmets/png_512/helmet_atlas_zones_512.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 512,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 1048576,
+        "sha256": "95160355aae9b70143dc5034403536fe2e4cd9a14e031acdf669f2c46159bd11",
+        "tipo_cor": 2
+      },
+      {
+        "bytes": 2175,
+        "caminho": "assets/helmets/svg/helmet_01_classic.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "5b04b217ed81a18a51c609a01b9ba9a786abbc87463a9b7246360114ecb17b0e"
+      },
+      {
+        "bytes": 3248,
+        "caminho": "assets/helmets/svg/helmet_02_center_stripe.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "881cecdf1b06b9699f56f86a22fd92c7471269cb380a30ad46512354e947fb21"
+      },
+      {
+        "bytes": 1406,
+        "caminho": "assets/helmets/svg/helmet_03_double_stripe.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "23cfa0261dc5b8f75784cb2d92dd0f3105ccbeebbcf089eb2ab5c92762954b43"
+      },
+      {
+        "bytes": 1084,
+        "caminho": "assets/helmets/svg/helmet_04_diagonal.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "4b0923377aa3379d016fb7876bbf654bf987cba6d6fdd4da480c484e42f20b11"
+      },
+      {
+        "bytes": 1375,
+        "caminho": "assets/helmets/svg/helmet_05_arrow.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "700e331f6affde91913e986360d35803192c1a4b01490c89d16316914ab54d2e"
+      },
+      {
+        "bytes": 1560,
+        "caminho": "assets/helmets/svg/helmet_06_geometric.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "a11cd70b22897df9932d12213976666183c5d635b1d6b2fcdf7488844bbf3a9b"
+      },
+      {
+        "bytes": 14965,
+        "caminho": "assets/helmets/svg/helmet_07_waves.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "bfbbbabd59667416bd8ee76807cf936b4b95ca38dbea2c31c443c20a3073c89f"
+      },
+      {
+        "bytes": 1138,
+        "caminho": "assets/helmets/svg/helmet_08_asymmetric.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "a5f0c3add4cbd5800e82ab040bdbfcdf3e6437d108fab2b4d4d60863604df0ba"
+      },
+      {
+        "bytes": 20529,
+        "caminho": "assets/helmets/svg/helmet_09_digital.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "0df9802299d0912ccf8ba435e782d152ee98f95bc6e5d9f2dd34b4e7e4d3e1c2"
+      },
+      {
+        "bytes": 1748,
+        "caminho": "assets/helmets/svg/helmet_10_minimal.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "f585d8a4bee31cdaed62b772cada33d5abfd1befabe3a95019470ea65afc0c1b"
+      },
+      {
+        "bytes": 2162,
+        "caminho": "assets/helmets/svg/helmet_atlas_zones.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "ba3ddd8f942f08924c690f693b617c13951f0d5c3ee5a3f7bd09ef1b8fca5f15"
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 12812,
+        "caminho": "assets/uniforms/png_1024/uniform_01_driver_mask_primary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "17ea99885221d20a5156e561d3949c4c511829f3703c82dc9852d7e1eb4d4358",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "canal",
+        "altura": 1024,
+        "bytes": 29703,
+        "caminho": "assets/uniforms/png_1024/uniform_01_driver_mask_rgb_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "81ffd8adacb9f180d32eef11d3002538972dbe7abb32d058fbe832acc7b0289e",
+        "tipo_cor": 6
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 11515,
+        "caminho": "assets/uniforms/png_1024/uniform_01_driver_mask_secondary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "bff681665c4d816e7f0f1d9567418435a75d50864eee5b95f196159c7a5ca1de",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 10637,
+        "caminho": "assets/uniforms/png_1024/uniform_01_driver_mask_shape_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "bba1a293cd4bb81d3ff059f71e7707fb18f90ce93efc2170f20ef17b2cd3a278",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 4911,
+        "caminho": "assets/uniforms/png_1024/uniform_01_driver_mask_tertiary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "56f8027875eb8093692571d41841edc1932521860c6955137b08e74fcf877171",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "canal",
+        "altura": 1024,
+        "bytes": 31219,
+        "caminho": "assets/uniforms/png_1024/uniform_01_driver_zones_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "9356d3530174593f19c70125aca8ecd3cc88f8cf2981d41090297f635472c333",
+        "tipo_cor": 6
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 7673,
+        "caminho": "assets/uniforms/png_1024/uniform_02_mechanic_mask_primary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "912c558b2f2b47c3ee83af53b5a07489029db276fc7b3042cef4642e4e038094",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "canal",
+        "altura": 1024,
+        "bytes": 23292,
+        "caminho": "assets/uniforms/png_1024/uniform_02_mechanic_mask_rgb_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "c3436d9bfe7332836db6dc102c4f949b29730bfd20a7573eb637adc41e6ef093",
+        "tipo_cor": 6
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 7172,
+        "caminho": "assets/uniforms/png_1024/uniform_02_mechanic_mask_secondary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "2a2ce249536cb6981b29afecceb3bc98b41a9ff62c5e74b614eb5e3fa03acf66",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 10713,
+        "caminho": "assets/uniforms/png_1024/uniform_02_mechanic_mask_shape_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "85d68a2cc23d19e5f54b0256477d9e4cdb60fc4a735ca575f84a16aaa193c7d3",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 2001,
+        "caminho": "assets/uniforms/png_1024/uniform_02_mechanic_mask_tertiary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "81c2f519e58be2970eb732affe80af01794aced5351d0027567836c10724b769",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "canal",
+        "altura": 1024,
+        "bytes": 31113,
+        "caminho": "assets/uniforms/png_1024/uniform_02_mechanic_zones_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "29f787db1757ed9175b0b1b145358b3d395cf477bd9d7381da64d5f7f69a58fd",
+        "tipo_cor": 6
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 6886,
+        "caminho": "assets/uniforms/png_1024/uniform_03_engineer_mask_primary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "ca3cad51ac854d32a4863e50815656215030563a0131f64b7faf74b5d9a8b9de",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "canal",
+        "altura": 1024,
+        "bytes": 20616,
+        "caminho": "assets/uniforms/png_1024/uniform_03_engineer_mask_rgb_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "587ac31fa17045692c1a47023b1d9be6555937dec879805ac89ce654bebb9bde",
+        "tipo_cor": 6
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 4804,
+        "caminho": "assets/uniforms/png_1024/uniform_03_engineer_mask_secondary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "52caa2d1182e59b0bc40eb7eb470f180ead9ed0ee282aebf4c93a1eb622d4f03",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 8799,
+        "caminho": "assets/uniforms/png_1024/uniform_03_engineer_mask_shape_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "578c68a6d937df3f8179353475332ec37073497872ba2ab555f2b83176c95a46",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 5539,
+        "caminho": "assets/uniforms/png_1024/uniform_03_engineer_mask_tertiary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "e390753e2bb9651ebdbee6ee76419d543d6477f950a612afd950d051dad61f57",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "canal",
+        "altura": 1024,
+        "bytes": 25667,
+        "caminho": "assets/uniforms/png_1024/uniform_03_engineer_zones_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "3d773a2c0b6578581c234355461d54d969de163a0f248c8937cd12452b2c27c1",
+        "tipo_cor": 6
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 6090,
+        "caminho": "assets/uniforms/png_1024/uniform_04_director_mask_primary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "aef7f681914d53300a5f0c5559dca3c9b3448e31fe7addf23dff9fa579e3e95e",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "canal",
+        "altura": 1024,
+        "bytes": 19755,
+        "caminho": "assets/uniforms/png_1024/uniform_04_director_mask_rgb_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "decaf4a99878a9c7ae3530081b8a4cee735bf717f1b96c326f3437b3484c82bd",
+        "tipo_cor": 6
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 4845,
+        "caminho": "assets/uniforms/png_1024/uniform_04_director_mask_secondary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "c53aa06d0d1dcb721469bc8d29a56e70bdd1543e56fa703b7c19fbb0ae2662b6",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 8799,
+        "caminho": "assets/uniforms/png_1024/uniform_04_director_mask_shape_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "578c68a6d937df3f8179353475332ec37073497872ba2ab555f2b83176c95a46",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 1214,
+        "caminho": "assets/uniforms/png_1024/uniform_04_director_mask_tertiary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "37d9924a0f63554efc9aee06ac208c9f7bd7a2d0699dbc546d15b445b9df746a",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "canal",
+        "altura": 1024,
+        "bytes": 25551,
+        "caminho": "assets/uniforms/png_1024/uniform_04_director_zones_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "09220452ba62f02aefa266b5af382a6b8ce6ef91574ee90534de499644b20a80",
+        "tipo_cor": 6
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 8934,
+        "caminho": "assets/uniforms/png_1024/uniform_05_support_mask_primary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "cd654c52777b567763ec3748990a0f084227711465d14def81736f1bc2d034a7",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "canal",
+        "altura": 1024,
+        "bytes": 23516,
+        "caminho": "assets/uniforms/png_1024/uniform_05_support_mask_rgb_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "11dc40cea53c6ce301584512cafdebc6651ac4363e0a4b9fafcdb7b2ed719514",
+        "tipo_cor": 6
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 8040,
+        "caminho": "assets/uniforms/png_1024/uniform_05_support_mask_secondary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "ecf605333a2ef73b072d6861243f6c60d4c692985d560a3c7410a4a40a79e64d",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 10580,
+        "caminho": "assets/uniforms/png_1024/uniform_05_support_mask_shape_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "4e37346aab12d9181dd22970817bd90d3e7d58c42eae00128a385f066c7376e6",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "nenhum",
+        "altura": 1024,
+        "bytes": 1727,
+        "caminho": "assets/uniforms/png_1024/uniform_05_support_mask_tertiary_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "c1ef7851adbf4e7defa56db56cce76329e5885be77b04c0622fb911c47db2aa6",
+        "tipo_cor": 0
+      },
+      {
+        "alfa": "canal",
+        "altura": 1024,
+        "bytes": 30718,
+        "caminho": "assets/uniforms/png_1024/uniform_05_support_zones_1024.png",
+        "formato": "png",
+        "inspecao": "realizada",
+        "largura": 1024,
+        "profundidade": 8,
+        "rgba_estimado_bytes": 4194304,
+        "sha256": "69da5618843e9d582ef60cdd6c594d15aaa6b35a376ff2c1ee2e0e53420ff1ad",
+        "tipo_cor": 6
+      },
+      {
+        "bytes": 3351,
+        "caminho": "assets/uniforms/svg/uniform_01_driver.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "b5995d0f4af29b89fa6bbe1ef55b3fefb2e869bd7a8e085efc2a9c0398c05606"
+      },
+      {
+        "bytes": 1948,
+        "caminho": "assets/uniforms/svg/uniform_01_driver_zones.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "01798b12f8f8e9fc20084a040669e9dfeb5c6c101e17179cbd72d8f984324f8c"
+      },
+      {
+        "bytes": 2926,
+        "caminho": "assets/uniforms/svg/uniform_02_mechanic.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "69a07f24702ed1e8ae1fe21c6b2c48938ab6e2389f50a5d02e4af0fcd1a024a7"
+      },
+      {
+        "bytes": 1654,
+        "caminho": "assets/uniforms/svg/uniform_02_mechanic_zones.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "f3f712d0b9e3b05e7065e301018c2b53631fe15e64f3aa68195d15273a1c21ee"
+      },
+      {
+        "bytes": 2796,
+        "caminho": "assets/uniforms/svg/uniform_03_engineer.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "7082fdcd998637a0dc69ebf7dbea95d87a94d353e86b044599190ec6f8e1a969"
+      },
+      {
+        "bytes": 1488,
+        "caminho": "assets/uniforms/svg/uniform_03_engineer_zones.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "c274c74ed409e005abab12e03fe8c191ed24ea093f92b6c1e5d51c4c4b9d1320"
+      },
+      {
+        "bytes": 2283,
+        "caminho": "assets/uniforms/svg/uniform_04_director.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "d2cf388b65a7eae076e6896f14635f09ba88b24eccdb90f4d4dcb7c8b74daded"
+      },
+      {
+        "bytes": 1288,
+        "caminho": "assets/uniforms/svg/uniform_04_director_zones.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "c9d4e577b67c8b8cf2a145edd28ed2078e52f193e671e87afaa313174a7e9a6f"
+      },
+      {
+        "bytes": 2482,
+        "caminho": "assets/uniforms/svg/uniform_05_support.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "b5a706fb953fc96861043e3fe5321d8cbf3dac70845e51ed918bee4f620b197a"
+      },
+      {
+        "bytes": 1551,
+        "caminho": "assets/uniforms/svg/uniform_05_support_zones.svg",
+        "formato": "svg",
+        "inspecao": "realizada",
+        "sha256": "30280b5ad74e9b34b5be57a371b9273e1f4e7a1273b3ff0a47d840adc2b20008"
+      }
+    ],
+    "nota": "rgba_estimado = largura x altura x 4 dos PNG: estimativa bruta, não é a VRAM real",
+    "rgba_estimado_total_bytes": 168820736,
+    "total_bytes": 690783
+  },
+  "limitacoes": [
+    "PNG: confere assinatura, estrutura e CRC dos chunks e o IHDR; os dados de imagem (IDAT) não são descomprimidos.",
+    "SVG: confere estrutura e elementos proibidos; não renderiza nem garante compatibilidade visual com o Godot.",
+    "WebP, GLB/glTF, fontes e .bin: só nome, hash, tamanho e manifesto; inspeção estrutural não realizada.",
+    "O perfil art001-preliminar reflete uma proposta não normativa (ART-001, D01–D06 pendentes)."
+  ],
+  "nao_verificado": [
+    {
+      "caminho": "assets/helmets/svg/helmet_01_classic.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/helmets/svg/helmet_02_center_stripe.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/helmets/svg/helmet_03_double_stripe.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/helmets/svg/helmet_04_diagonal.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/helmets/svg/helmet_05_arrow.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/helmets/svg/helmet_06_geometric.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/helmets/svg/helmet_07_waves.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/helmets/svg/helmet_08_asymmetric.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/helmets/svg/helmet_09_digital.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/helmets/svg/helmet_10_minimal.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/helmets/svg/helmet_atlas_zones.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/uniforms/svg/uniform_01_driver.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/uniforms/svg/uniform_01_driver_zones.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/uniforms/svg/uniform_02_mechanic.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/uniforms/svg/uniform_02_mechanic_zones.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/uniforms/svg/uniform_03_engineer.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/uniforms/svg/uniform_03_engineer_zones.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/uniforms/svg/uniform_04_director.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/uniforms/svg/uniform_04_director_zones.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/uniforms/svg/uniform_05_support.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    },
+    {
+      "caminho": "assets/uniforms/svg/uniform_05_support_zones.svg",
+      "motivo": "renderização e aparência no Godot não verificadas",
+      "verificacao": "renderizacao_godot"
+    }
+  ],
+  "orcamento": {
+    "configurado": false,
+    "limites": {}
+  },
+  "pendencias_manuais": [
+    {
+      "descricao": "Margem de segurança (≥ 4 %) dos logotipos e zona segura de 264 px dos ícones adaptativos",
+      "id": "margem_zona_segura"
+    },
+    {
+      "descricao": "Contraste dos fundos com painéis e textos do tema (SISTEMA-VISUAL.md §3)",
+      "id": "contraste"
+    },
+    {
+      "descricao": "Aparência em 16:9 e 20:9 (área central dos fundos e sangria)",
+      "id": "proporcoes_16_9_20_9"
+    },
+    {
+      "descricao": "Transparência efetiva, fundo opaco e ausência de halo (o leitor não decodifica pixels)",
+      "id": "alfa_real"
+    },
+    {
+      "descricao": "Importação e renderização no Godot 4.7 (ThorVG, DPITexture, compressão, Compatibility)",
+      "id": "importacao_godot"
+    },
+    {
+      "descricao": "Licença, originalidade e propriedade intelectual: a ferramenta não verifica juridicamente",
+      "id": "licenciamento"
+    }
+  ],
+  "perfil": "art001-preliminar",
+  "perfil_normativo": false,
+  "resultado": "sem_impedimentos"
+}

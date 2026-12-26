@@ -1,0 +1,11 @@
+Blender 4.3.2
+Read blend: "<copia>/lab/tests/experiments/vis_car_models/source/empire_bronze_lab.blend"
+Error: Cannot read blend file '<copia>/lab/tests/experiments/vis_car_models/source/empire_bronze_lab.blend', incomplete header, may be from a newer version of Blender
+
+Blender quit
+3d8b0ed2580b2b010961de86cc387b0988646c5b8358142a15080d92478003a0  <copia>/lab/tests/experiments/vis_car_models/source/empire_bronze_lab.blend
+b'BLENDER17-01v0503'
+16221179ea8ad33c9015eefccc889136662b52589298b0f89837796e4005264c  <copia>/lab/tests/experiments/vis_car_models/source/empire_gold_lab.blend
+b'BLENDER17-01v0503'
+e57ee5f96ff90ef2bd17cc140d1e4b15c04b3784e8cc047db34d2be807228bd1  <copia>/lab/tests/experiments/vis_car_models/source/empire_silver_lab.blend
+b'BLENDER17-01v0503'

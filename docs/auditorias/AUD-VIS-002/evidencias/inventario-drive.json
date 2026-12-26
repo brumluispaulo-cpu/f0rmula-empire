@@ -1,0 +1,882 @@
+[
+  {
+    "group": 0,
+    "id": "11yFn6knjuijOxZyYUAcFq1BPrXan5qM_",
+    "name": "helmet_atlas_zones_2048.png",
+    "size": "24376",
+    "sha256": "99057b365987529374444b71cd518d0cb5b53f96b6b80a4c29bf885980ca5318",
+    "url": "https://drive.google.com/file/d/11yFn6knjuijOxZyYUAcFq1BPrXan5qM_/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1B_vltaQtTdYpLDPBZX0wfihnh9h9n9K9",
+    "name": "helmet_10_minimal_preview_2048.png",
+    "size": "30284",
+    "sha256": "916577d20cfa575fe91b48d3a6dbe8e75b1c4e00472a6162cfa9671401f4c9bf",
+    "url": "https://drive.google.com/file/d/1B_vltaQtTdYpLDPBZX0wfihnh9h9n9K9/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1LBcfLwt9i3GepPo15uyIsOqLhNorhkvg",
+    "name": "helmet_10_minimal_mask_tertiary_2048.png",
+    "size": "6071",
+    "sha256": "e6ec125686edaa850c35cc482a2e5549e283faf2ef603d737143576cb4812dce",
+    "url": "https://drive.google.com/file/d/1LBcfLwt9i3GepPo15uyIsOqLhNorhkvg/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1TUZzdCI_FXXOHraVFW74RFA-vyDJcBc8",
+    "name": "helmet_10_minimal_mask_secondary_2048.png",
+    "size": "10790",
+    "sha256": "5083fb0666530c290976cb2962fac4751b0380f54dc34abe0cee8e5569cb2786",
+    "url": "https://drive.google.com/file/d/1TUZzdCI_FXXOHraVFW74RFA-vyDJcBc8/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1K1odV0m2cS3d51fl2NsAXHgdO7po65Wy",
+    "name": "helmet_10_minimal_mask_rgb_2048.png",
+    "size": "28316",
+    "sha256": "da83522385fdb025dbca145240016a8bb1e9f5bf3479c1b07da223d1b81cd948",
+    "url": "https://drive.google.com/file/d/1K1odV0m2cS3d51fl2NsAXHgdO7po65Wy/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1HC1xAme3KP3CPkgTBCIRXPvDCFzksR7b",
+    "name": "helmet_10_minimal_mask_primary_2048.png",
+    "size": "14758",
+    "sha256": "a1cb5b47f6d3843c91bfebde5fde827668d5fec73526bf6d6f85dde3e2ec1050",
+    "url": "https://drive.google.com/file/d/1HC1xAme3KP3CPkgTBCIRXPvDCFzksR7b/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1ppNuWLDVK3IQGojk1Q_ymuznsNTwjB4o",
+    "name": "helmet_09_digital_preview_2048.png",
+    "size": "22197",
+    "sha256": "19baeb06016b325aed83c469781af60a9d1ba0f5d82eef91e3890b24d85967e5",
+    "url": "https://drive.google.com/file/d/1ppNuWLDVK3IQGojk1Q_ymuznsNTwjB4o/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1tlaaVIFvh-zGecu96fAoXvpSoII1nlzc",
+    "name": "helmet_09_digital_mask_tertiary_2048.png",
+    "size": "4930",
+    "sha256": "608e493559c312003b0376d05677b5b4d0b8e3de070aca8d7a1de947d311c8d6",
+    "url": "https://drive.google.com/file/d/1tlaaVIFvh-zGecu96fAoXvpSoII1nlzc/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1E34Ee5__w4U8FAaeSRtW9m_sX2qCfGo4",
+    "name": "helmet_09_digital_mask_secondary_2048.png",
+    "size": "9801",
+    "sha256": "fa596c26fc22ce574122e9032b85c0e2b04722e9892e29e48e824e7895d785c5",
+    "url": "https://drive.google.com/file/d/1E34Ee5__w4U8FAaeSRtW9m_sX2qCfGo4/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1UvNPRJTDqevjx1vmAbQK56kngU32tAY_",
+    "name": "helmet_09_digital_mask_rgb_2048.png",
+    "size": "21246",
+    "sha256": "fa8a72ab04948e5ebd7f4c792d23c38dff9bc0c83eb7c859751520e2cc737e29",
+    "url": "https://drive.google.com/file/d/1UvNPRJTDqevjx1vmAbQK56kngU32tAY_/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "18PJtbaHD1zVgR7fJQGi45ROdZR_gAIs1",
+    "name": "helmet_09_digital_mask_primary_2048.png",
+    "size": "10587",
+    "sha256": "c911b578148731eb123b7b102681d531e8e21b288b915a9c6b9086ba57df3263",
+    "url": "https://drive.google.com/file/d/18PJtbaHD1zVgR7fJQGi45ROdZR_gAIs1/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1T3__T3TVm5BGhhHVwPhrO3tk82_A7TDe",
+    "name": "helmet_08_asymmetric_preview_2048.png",
+    "size": "33357",
+    "sha256": "b63c53319508b4a1ce4b341e469decbd45ff7e9f8e6b95a8dd748dffdad421c7",
+    "url": "https://drive.google.com/file/d/1T3__T3TVm5BGhhHVwPhrO3tk82_A7TDe/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1Zpje-ModlbF1Ooo8EOzPHix7RgY4Ydb2",
+    "name": "helmet_08_asymmetric_mask_tertiary_2048.png",
+    "size": "16423",
+    "sha256": "63cdc2f19037a56fb9a41da993c30d564170478b6f635ff30b5cb9f3c18d5d9c",
+    "url": "https://drive.google.com/file/d/1Zpje-ModlbF1Ooo8EOzPHix7RgY4Ydb2/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1x2tLhdkkj9doN_m0Yp-Ra8DpLZwXQgBA",
+    "name": "helmet_08_asymmetric_mask_secondary_2048.png",
+    "size": "12367",
+    "sha256": "c78283b31f8d5248340b1c712ee56b77b69fb39d27d8fe411fdc950f5563f01a",
+    "url": "https://drive.google.com/file/d/1x2tLhdkkj9doN_m0Yp-Ra8DpLZwXQgBA/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "18eN81LMj0SSg4NJTU5ja-9fCXqLXQ7_8",
+    "name": "helmet_08_asymmetric_mask_rgb_2048.png",
+    "size": "32840",
+    "sha256": "99db8652c44da6442e5929da02a7f4f5e4d79fc0ad9533f4d8a27fe63097c46d",
+    "url": "https://drive.google.com/file/d/18eN81LMj0SSg4NJTU5ja-9fCXqLXQ7_8/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1LNGzMKz73GDI38-34WFZjYHqLJA3gksf",
+    "name": "helmet_08_asymmetric_mask_primary_2048.png",
+    "size": "17287",
+    "sha256": "6d58fa33b190c62424eba91d11e19df9c63a291ce521a5a8ea4a4113b329e5ba",
+    "url": "https://drive.google.com/file/d/1LNGzMKz73GDI38-34WFZjYHqLJA3gksf/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1F97uYdX_devFei1tA4p8UcZAJ4k_4ZjR",
+    "name": "helmet_07_waves_preview_2048.png",
+    "size": "113013",
+    "sha256": "03c4a8e03a3ec54da8a0eb3ecab718010893a1d464eb8d116f3b7042bbc67d35",
+    "url": "https://drive.google.com/file/d/1F97uYdX_devFei1tA4p8UcZAJ4k_4ZjR/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "14npOwrup367t-L2d3qlsqg504xDYjNmF",
+    "name": "helmet_07_waves_mask_tertiary_2048.png",
+    "size": "9320",
+    "sha256": "2e8c3ebcd791878a74328803c8d1b791384182533333ac71169078108de752e2",
+    "url": "https://drive.google.com/file/d/14npOwrup367t-L2d3qlsqg504xDYjNmF/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "10bc2-aes__TIbYDePX5Nb_Kw3rpt3KBm",
+    "name": "helmet_07_waves_mask_secondary_2048.png",
+    "size": "46848",
+    "sha256": "ad0f8aea20e404c75acc5eceadd093a21fe26356c02e9b3d039fd15c6cd402e0",
+    "url": "https://drive.google.com/file/d/10bc2-aes__TIbYDePX5Nb_Kw3rpt3KBm/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1_tMQUAYwPiS3E4oibJ1HpULgg2wUVCn_",
+    "name": "helmet_07_waves_mask_rgb_2048.png",
+    "size": "86633",
+    "sha256": "bc5c37e94a5521721d5b717aa727e3e2c7ae0e6b7ec7fd29f7c9214da3079a3c",
+    "url": "https://drive.google.com/file/d/1_tMQUAYwPiS3E4oibJ1HpULgg2wUVCn_/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1RMLte4stuf_KjmWN4tAFtZmyGLZcZ8H9",
+    "name": "helmet_07_waves_mask_primary_2048.png",
+    "size": "51854",
+    "sha256": "3f691e18764ec04ce79c8fd25cd24e6cc68e816a91360066874324a011c58228",
+    "url": "https://drive.google.com/file/d/1RMLte4stuf_KjmWN4tAFtZmyGLZcZ8H9/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1puPsoT7g7_rxKk38e1rE4dRyw1_EukZx",
+    "name": "helmet_06_geometric_preview_2048.png",
+    "size": "79317",
+    "sha256": "f83268f73bea5fdc71863579082dc97c23e772c3c3ffee8c6aa95ffac60b6109",
+    "url": "https://drive.google.com/file/d/1puPsoT7g7_rxKk38e1rE4dRyw1_EukZx/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "16K8r0N84ekWeILbvsWgdEi8dHSK2Czzd",
+    "name": "helmet_06_geometric_mask_tertiary_2048.png",
+    "size": "13703",
+    "sha256": "02649cb59d7ebdda56a34ea64961656acfcfd2fa80b0ebe701920fae432d495c",
+    "url": "https://drive.google.com/file/d/16K8r0N84ekWeILbvsWgdEi8dHSK2Czzd/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1NZhS-Qyn_tJn9T4pdhMYe__b71C5pWXM",
+    "name": "helmet_06_geometric_mask_secondary_2048.png",
+    "size": "26098",
+    "sha256": "38530fdc3a4ca7a9c006073ad191a0cee864bc89fa6ff809a5a69d060b593db0",
+    "url": "https://drive.google.com/file/d/1NZhS-Qyn_tJn9T4pdhMYe__b71C5pWXM/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1t0NEsk4dvzfsmiBjv5h4ieeWuDx9mdtg",
+    "name": "helmet_06_geometric_mask_rgb_2048.png",
+    "size": "71178",
+    "sha256": "242b69891a033d092b1f4029da532d82b8d5eaf6ac7125ef6611197095eb8c1d",
+    "url": "https://drive.google.com/file/d/1t0NEsk4dvzfsmiBjv5h4ieeWuDx9mdtg/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "10OG70L2HgxEgNuGwciZqo2CqQsPOwWX9",
+    "name": "helmet_06_geometric_mask_primary_2048.png",
+    "size": "34677",
+    "sha256": "1ce0ea124b48483f77c165ec7c568b2817b842943fbd7990361cfeb442792995",
+    "url": "https://drive.google.com/file/d/10OG70L2HgxEgNuGwciZqo2CqQsPOwWX9/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1LIpI1fWGNq2hbyT6nZ9176NB8RQ0ht57",
+    "name": "helmet_05_arrow_preview_2048.png",
+    "size": "75921",
+    "sha256": "7e128a8cdf007531bc8df6c1f3451ec6cac8a48afed228dc1557bc7c435656f7",
+    "url": "https://drive.google.com/file/d/1LIpI1fWGNq2hbyT6nZ9176NB8RQ0ht57/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1AjoawzT-gFEaBSljc1F9dQo35oCu-_8v",
+    "name": "helmet_05_arrow_mask_tertiary_2048.png",
+    "size": "9286",
+    "sha256": "f2692e2f352d8a5bea65ddb7806c655a7ce13904d80902bcd74fabfc41de6ad7",
+    "url": "https://drive.google.com/file/d/1AjoawzT-gFEaBSljc1F9dQo35oCu-_8v/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1Vrk4TWDCOM9HDUghGmm8bp96m4gfqKLl",
+    "name": "helmet_05_arrow_mask_secondary_2048.png",
+    "size": "22119",
+    "sha256": "4563361fc8d6ee9eab16dc9566e936e7d977cde62e61a82b9c691a37b8ba06c7",
+    "url": "https://drive.google.com/file/d/1Vrk4TWDCOM9HDUghGmm8bp96m4gfqKLl/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1wTBSXWGeH-Y_Ctg66SSP3goHhc_gCYzM",
+    "name": "helmet_05_arrow_mask_rgb_2048.png",
+    "size": "71797",
+    "sha256": "6e7c887dbf0370b6ca035390ad7328e3e4f3ac322acd30ea61f8cbf66de60b47",
+    "url": "https://drive.google.com/file/d/1wTBSXWGeH-Y_Ctg66SSP3goHhc_gCYzM/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "10FFrIuRDxGKNBFN-UlC9xh9183MylCwF",
+    "name": "helmet_05_arrow_mask_primary_2048.png",
+    "size": "31011",
+    "sha256": "adbaadd859365a37f0431029837f047bfcfc42843c1f93b5208a9c617b405376",
+    "url": "https://drive.google.com/file/d/10FFrIuRDxGKNBFN-UlC9xh9183MylCwF/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1Vxf4BVMXdqbM1xWVz3lAX7jJZT3b3AL6",
+    "name": "helmet_04_diagonal_preview_2048.png",
+    "size": "54409",
+    "sha256": "763fd13cb743078a8d1188469b5221cbbd186808d9154d553a7cfa8febcae04e",
+    "url": "https://drive.google.com/file/d/1Vxf4BVMXdqbM1xWVz3lAX7jJZT3b3AL6/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1kxTNl7i8dNjbaj7wvIg742bjb5MmJJ1I",
+    "name": "helmet_04_diagonal_mask_tertiary_2048.png",
+    "size": "16423",
+    "sha256": "108f0036590ba4310a48973f6ed4aa75c74e55a6c16cbd4a4e412d1cf8aaa70b",
+    "url": "https://drive.google.com/file/d/1kxTNl7i8dNjbaj7wvIg742bjb5MmJJ1I/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1WxUP6AbRDyUFhu-9PHa3E3GlFEP-VrDH",
+    "name": "helmet_04_diagonal_mask_secondary_2048.png",
+    "size": "25574",
+    "sha256": "04663730469be79a6388adce9e03ba25fe3683a86b25170925aa072955a64c02",
+    "url": "https://drive.google.com/file/d/1WxUP6AbRDyUFhu-9PHa3E3GlFEP-VrDH/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "16Ufnxg9tsoCZ7qucCTg5KLmbDG5ChZp7",
+    "name": "helmet_04_diagonal_mask_rgb_2048.png",
+    "size": "52507",
+    "sha256": "7687565a351f1822fccfc47a14f90dc7b91e33c01af0cebb0c9f09bce206daca",
+    "url": "https://drive.google.com/file/d/16Ufnxg9tsoCZ7qucCTg5KLmbDG5ChZp7/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "19Avee7CBw-hq1fRXklT0vGskedwDZDpI",
+    "name": "helmet_04_diagonal_mask_primary_2048.png",
+    "size": "25477",
+    "sha256": "05880f0d159ff4af206829e04f2fc9a7a5bb4c3832cc47ad8a74f9bca3dcbf79",
+    "url": "https://drive.google.com/file/d/19Avee7CBw-hq1fRXklT0vGskedwDZDpI/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1bZZLFguoWGb0d6T0vEvO2S1Stibd4KxD",
+    "name": "helmet_03_double_stripe_preview_2048.png",
+    "size": "46627",
+    "sha256": "c71b86e3e783a428dce87efda3a4c61d79e0ff83fc6ee85c69af96ccdc3503a6",
+    "url": "https://drive.google.com/file/d/1bZZLFguoWGb0d6T0vEvO2S1Stibd4KxD/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1DCK_MpflJWLGaXhXsieYLLwsQL3bVxy8",
+    "name": "helmet_03_double_stripe_mask_tertiary_2048.png",
+    "size": "5094",
+    "sha256": "85f2fde0f633bc3d533bf66b8a93c75a373c9103ef7140df2a224cc467bbe148",
+    "url": "https://drive.google.com/file/d/1DCK_MpflJWLGaXhXsieYLLwsQL3bVxy8/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1dc1YWUr4aF53UkEREeZPC7AIBMcldo6m",
+    "name": "helmet_03_double_stripe_mask_secondary_2048.png",
+    "size": "20559",
+    "sha256": "d24fba893811d8ec9f9f836c5bbc56a795db7906d3a0be2a4cb156b6a61e1b91",
+    "url": "https://drive.google.com/file/d/1dc1YWUr4aF53UkEREeZPC7AIBMcldo6m/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1yz9hN9J6t3N1rxiNr8NVzn7ze2wQj1x-",
+    "name": "helmet_03_double_stripe_mask_rgb_2048.png",
+    "size": "44153",
+    "sha256": "385215df831fd21e2f1141002fff7ffff1e8a6963a7b983d31a5304be2971151",
+    "url": "https://drive.google.com/file/d/1yz9hN9J6t3N1rxiNr8NVzn7ze2wQj1x-/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1l1stYq7jC5yc8pOZb9FI3lCJkzjg4ps8",
+    "name": "helmet_03_double_stripe_mask_primary_2048.png",
+    "size": "22432",
+    "sha256": "9c6211694fe74fcc4d41d93033e39cc3a9114796c242a2452dbee5612380ac9e",
+    "url": "https://drive.google.com/file/d/1l1stYq7jC5yc8pOZb9FI3lCJkzjg4ps8/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1cC7ZNbki15q9AtaTULHW7LYMikeCN5tR",
+    "name": "helmet_02_center_stripe_preview_2048.png",
+    "size": "46569",
+    "sha256": "db1389db0cbea23a2628fc774fcc16b0c445695b36bb60614316bc14d6b9c5ca",
+    "url": "https://drive.google.com/file/d/1cC7ZNbki15q9AtaTULHW7LYMikeCN5tR/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1-ptH_gEICBFjWTFGQWnl5Jjewzn2oveb",
+    "name": "helmet_02_center_stripe_mask_tertiary_2048.png",
+    "size": "12829",
+    "sha256": "41aabf4445958ef404ee71f82ebfda6b8f3ef1e9bef8450308fac3b74d8416de",
+    "url": "https://drive.google.com/file/d/1-ptH_gEICBFjWTFGQWnl5Jjewzn2oveb/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "19f-iC2Zcoqkkmrjue7oJlJOnw0K3tr6L",
+    "name": "helmet_02_center_stripe_mask_secondary_2048.png",
+    "size": "11552",
+    "sha256": "b765688e2c29c290561bc3d1c2b14618bea556dab4f21dc6b7556987c64ee363",
+    "url": "https://drive.google.com/file/d/19f-iC2Zcoqkkmrjue7oJlJOnw0K3tr6L/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1uYljJOxyeF_Xd8qHa4IzMLD7EDVNG2rC",
+    "name": "helmet_02_center_stripe_mask_rgb_2048.png",
+    "size": "43196",
+    "sha256": "5721b673dc8ac636716f167e78c5a72364a31e0b5b004a71aea2270ce1082d4d",
+    "url": "https://drive.google.com/file/d/1uYljJOxyeF_Xd8qHa4IzMLD7EDVNG2rC/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1WAxCVGw9B20LgznLJYJeTJMPzVLVH8Px",
+    "name": "helmet_02_center_stripe_mask_primary_2048.png",
+    "size": "21921",
+    "sha256": "6b9edfd5f9cfed69dfd5f4808e50cc01528c3a9da1804803466b03a0d5c22cae",
+    "url": "https://drive.google.com/file/d/1WAxCVGw9B20LgznLJYJeTJMPzVLVH8Px/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1y_l7NeR3vwNfAqPEkbct7nBDRg-Yf15R",
+    "name": "helmet_01_classic_preview_2048.png",
+    "size": "29561",
+    "sha256": "696375a06b9225bca3d9a8da8366ce4f7793ddb02e19bfd61679a71dbf38f2b8",
+    "url": "https://drive.google.com/file/d/1y_l7NeR3vwNfAqPEkbct7nBDRg-Yf15R/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1GfhCAKL5KWjHKvrAfuH7z15_AaqN6tuV",
+    "name": "helmet_01_classic_mask_tertiary_2048.png",
+    "size": "7106",
+    "sha256": "3b8d73b51170f246abbfb3c7b6c4ae4f41c3dc2f312d2dab19ecf117789fa8a4",
+    "url": "https://drive.google.com/file/d/1GfhCAKL5KWjHKvrAfuH7z15_AaqN6tuV/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1M9zBrTbui2K9rUR7SShOiaMzFEQPgKlh",
+    "name": "helmet_01_classic_mask_secondary_2048.png",
+    "size": "9365",
+    "sha256": "4978f80c61c896d213c7eef37ba22d1ca231e6b4503ca0b32e4ee49710083bf7",
+    "url": "https://drive.google.com/file/d/1M9zBrTbui2K9rUR7SShOiaMzFEQPgKlh/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1wt0ASsBwH-DxsyQo_o7xX0-s9FrQfFBE",
+    "name": "helmet_01_classic_mask_rgb_2048.png",
+    "size": "25286",
+    "sha256": "e0086d6d4f0ce3161aeb58b6bc7a20bc7a9b6323e9c802937dc56a6e54c5c0b8",
+    "url": "https://drive.google.com/file/d/1wt0ASsBwH-DxsyQo_o7xX0-s9FrQfFBE/view?usp=drivesdk"
+  },
+  {
+    "group": 0,
+    "id": "1-qRok-ooJPQaixd9YfmLL3wbciHhxIaA",
+    "name": "helmet_01_classic_mask_primary_2048.png",
+    "size": "11586",
+    "sha256": "0c8b29be5e014054bcd8aeee5f39cec718e794cf8681f1eba771f6d2a15940da",
+    "url": "https://drive.google.com/file/d/1-qRok-ooJPQaixd9YfmLL3wbciHhxIaA/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1Gh-CuWtxQ-sTVBwPEnaywj9UESZfBglQ",
+    "name": "uniform_05_support_zones_4096.png",
+    "size": "190202",
+    "sha256": "9143b6f3f4b630082ab70ea9e3c2f1890245029805c58f5725ba4f5373eb0c89",
+    "url": "https://drive.google.com/file/d/1Gh-CuWtxQ-sTVBwPEnaywj9UESZfBglQ/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1sPGMmLExiBb8wOSJ4XJAaIp92PCaWLyy",
+    "name": "uniform_05_support_preview_4096.png",
+    "size": "178304",
+    "sha256": "282785cdbf92fedcd6c6624f82275b20e942112aad863e116fa1624e632a3abc",
+    "url": "https://drive.google.com/file/d/1sPGMmLExiBb8wOSJ4XJAaIp92PCaWLyy/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1QUz19BxTzoyI-WS1xK2eDUkqrYZBultx",
+    "name": "uniform_05_support_mask_tertiary_4096.png",
+    "size": "19065",
+    "sha256": "2beff36ab9ff1a271203b18231bf5f01999b5f4307dff9270b3d8514624834c6",
+    "url": "https://drive.google.com/file/d/1QUz19BxTzoyI-WS1xK2eDUkqrYZBultx/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1P_JtT7TG4olCbNvZRYJoHKmTdwzIRsv3",
+    "name": "uniform_05_support_mask_shape_4096.png",
+    "size": "70680",
+    "sha256": "db1f2163ef732909d25ed7f798d90e0d8cc772c3994d82288747ea65ef041b7f",
+    "url": "https://drive.google.com/file/d/1P_JtT7TG4olCbNvZRYJoHKmTdwzIRsv3/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "14gxmkB8iyoG8sh-LGTFgokMzf4NJYhp0",
+    "name": "uniform_05_support_mask_secondary_4096.png",
+    "size": "50231",
+    "sha256": "8b022f3433470b9857cb13b8f5d095a6a83c24285c35e00066e81fccbf83f21d",
+    "url": "https://drive.google.com/file/d/14gxmkB8iyoG8sh-LGTFgokMzf4NJYhp0/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1Nm1C-8SYHWfPW8SvmpKRY5LkjeEK5hOJ",
+    "name": "uniform_05_support_mask_rgb_4096.png",
+    "size": "170545",
+    "sha256": "de1deeac6e5efcf09c95d8b70f7f3999d251261bd43a1e6e9a990dcd33f518f7",
+    "url": "https://drive.google.com/file/d/1Nm1C-8SYHWfPW8SvmpKRY5LkjeEK5hOJ/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1t_H_QQvDS0J-_9qWCoc0Y2SPIRyTvgu5",
+    "name": "uniform_05_support_mask_primary_4096.png",
+    "size": "53694",
+    "sha256": "0e6b5d5135d4e9983f85306c4d615993ea214c166077133081e8861106bd828d",
+    "url": "https://drive.google.com/file/d/1t_H_QQvDS0J-_9qWCoc0Y2SPIRyTvgu5/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1Rc_lLir6rLqFMGqW6sYGVtAwYri6xl3t",
+    "name": "uniform_04_director_zones_4096.png",
+    "size": "163260",
+    "sha256": "934e5915602673aaa2f193939faeb0687299944b5e8600249ed23242839675fb",
+    "url": "https://drive.google.com/file/d/1Rc_lLir6rLqFMGqW6sYGVtAwYri6xl3t/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1U2wtzVMgx8qwIGIuAoe4LdW3MSE1nDnf",
+    "name": "uniform_04_director_preview_4096.png",
+    "size": "145614",
+    "sha256": "4870005a05117c2153c8768b9c2d00249296f248e5aff9c102e3d47089feab32",
+    "url": "https://drive.google.com/file/d/1U2wtzVMgx8qwIGIuAoe4LdW3MSE1nDnf/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1C3EdSCse3cgC66RvCKuIbd06vnw1s0c7",
+    "name": "uniform_04_director_mask_tertiary_4096.png",
+    "size": "16734",
+    "sha256": "79014b705bffe111f4780ded1abe8e136bc5f38612547cedcf4aca7c4b0ecb2c",
+    "url": "https://drive.google.com/file/d/1C3EdSCse3cgC66RvCKuIbd06vnw1s0c7/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "12mmIyerViSdDMnw3FhvVGIQ_tBKPh25-",
+    "name": "uniform_04_director_mask_shape_4096.png",
+    "size": "60483",
+    "sha256": "5d272a10da0d62d86410d8c203160421fde10b02ba3ad6e6000eb23d330e4214",
+    "url": "https://drive.google.com/file/d/12mmIyerViSdDMnw3FhvVGIQ_tBKPh25-/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1-6qQ0T1p6N_KHwgVyD4TfGscBUNKWBXl",
+    "name": "uniform_04_director_mask_secondary_4096.png",
+    "size": "33034",
+    "sha256": "4ef6a5b52e40334f57d25c9596df8c5b545132d65d80fc7ee99b05314001c37b",
+    "url": "https://drive.google.com/file/d/1-6qQ0T1p6N_KHwgVyD4TfGscBUNKWBXl/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1rLddF4KA-e9XeqyuHeOtNahSD8wVa8gN",
+    "name": "uniform_04_director_mask_rgb_4096.png",
+    "size": "139467",
+    "sha256": "d742a789fec26a918835dd99c370837f089d2d4404e61ae5473bd8ee0fc2a430",
+    "url": "https://drive.google.com/file/d/1rLddF4KA-e9XeqyuHeOtNahSD8wVa8gN/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "16S1gE22RKoNVESl420Y-t9Zy4WBQ1ouY",
+    "name": "uniform_04_director_mask_primary_4096.png",
+    "size": "38774",
+    "sha256": "c15b3daa5f19bd84ba397d276fd786504eb0c9f8ba5ff72104e0e566ce40807f",
+    "url": "https://drive.google.com/file/d/16S1gE22RKoNVESl420Y-t9Zy4WBQ1ouY/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1lT89S-uGYDTJhH2Or68Zxj0pREFvE8AS",
+    "name": "uniform_03_engineer_zones_4096.png",
+    "size": "163169",
+    "sha256": "8d7ebc73946cddbc972297ded1de24dcfb41168aa3ddbb1d008fd2f7a38f3791",
+    "url": "https://drive.google.com/file/d/1lT89S-uGYDTJhH2Or68Zxj0pREFvE8AS/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1ruPQQZt-oKrEHytQv_UgNHtyv4uI1aSK",
+    "name": "uniform_03_engineer_preview_4096.png",
+    "size": "148018",
+    "sha256": "cb2842d4294b275d7adc1cfe2d17c51151e392025172d5e845c2411a71aac962",
+    "url": "https://drive.google.com/file/d/1ruPQQZt-oKrEHytQv_UgNHtyv4uI1aSK/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1JjXLDj5jDJIOuvqedGYxK1KknXdfF9KI",
+    "name": "uniform_03_engineer_mask_tertiary_4096.png",
+    "size": "36748",
+    "sha256": "7ff110154b14156204d3cbe54f0f05e57d7d5c893644b45485a2e1a404dfe920",
+    "url": "https://drive.google.com/file/d/1JjXLDj5jDJIOuvqedGYxK1KknXdfF9KI/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1FV_q6WnVSAUw1gOKRu06ewYkNTHH42-r",
+    "name": "uniform_03_engineer_mask_shape_4096.png",
+    "size": "60483",
+    "sha256": "5d272a10da0d62d86410d8c203160421fde10b02ba3ad6e6000eb23d330e4214",
+    "url": "https://drive.google.com/file/d/1FV_q6WnVSAUw1gOKRu06ewYkNTHH42-r/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1ncCXXFHoEXPLYAf_G-Kho0wc5cbwTTF_",
+    "name": "uniform_03_engineer_mask_secondary_4096.png",
+    "size": "33628",
+    "sha256": "72d38cd052c83c3dce44e560ae642e81a281bf212f6edea80aa45ad2cce36a51",
+    "url": "https://drive.google.com/file/d/1ncCXXFHoEXPLYAf_G-Kho0wc5cbwTTF_/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1NqeeZ46lyQ2orCT-O-3DfiB4Ilfr3coI",
+    "name": "uniform_03_engineer_mask_rgb_4096.png",
+    "size": "142517",
+    "sha256": "7e47dcae449b3776eeab859ffe39cab330b77307eeb5103b37025a9e07a79eea",
+    "url": "https://drive.google.com/file/d/1NqeeZ46lyQ2orCT-O-3DfiB4Ilfr3coI/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1eUFVUHtuqZ9b_ulaXMb_vJo-pVnVRX0J",
+    "name": "uniform_03_engineer_mask_primary_4096.png",
+    "size": "42013",
+    "sha256": "ae368365b49f4caa0cffb4a032b7a98b385c75b926df239db016107dc819dc18",
+    "url": "https://drive.google.com/file/d/1eUFVUHtuqZ9b_ulaXMb_vJo-pVnVRX0J/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "10Pq8XcerX0kcjAoJ6zIWWwEskpZX0s0d",
+    "name": "uniform_02_mechanic_zones_4096.png",
+    "size": "191336",
+    "sha256": "2a8333adf66e81502a5216b141bb68865e0359f18e2a75ec741e0a88bdb38450",
+    "url": "https://drive.google.com/file/d/10Pq8XcerX0kcjAoJ6zIWWwEskpZX0s0d/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "10cobuPXP-67PJ3mGzgc9wQG6F7NSNSOo",
+    "name": "uniform_02_mechanic_preview_4096.png",
+    "size": "180150",
+    "sha256": "622031213e8df746f01a0ae9766c52edd0e7572b885885a801239653363c8b33",
+    "url": "https://drive.google.com/file/d/10cobuPXP-67PJ3mGzgc9wQG6F7NSNSOo/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1u-XN957bZmPn10QhTrOWjQoxoyy4x1Mt",
+    "name": "uniform_02_mechanic_mask_tertiary_4096.png",
+    "size": "20229",
+    "sha256": "ff5d46c828633102d86717cca3054365263d8e0592f477d7ca28e7dedf2d8c5e",
+    "url": "https://drive.google.com/file/d/1u-XN957bZmPn10QhTrOWjQoxoyy4x1Mt/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1IgiPwtRCNlyKNO0izQylnR9-CG_qg8GK",
+    "name": "uniform_02_mechanic_mask_shape_4096.png",
+    "size": "71280",
+    "sha256": "b7d436a7d9b833846ffe3b79dcaeb608074b82c7a86e58719c3169e7c94a6df6",
+    "url": "https://drive.google.com/file/d/1IgiPwtRCNlyKNO0izQylnR9-CG_qg8GK/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1B3DUayI8ZQv3ri-xd30e6J_XyIyJabu4",
+    "name": "uniform_02_mechanic_mask_secondary_4096.png",
+    "size": "48762",
+    "sha256": "dda38ca0566366211fbde1f9cb2f47daadd2f3c13c11cf15b85bb6b956c7c2a8",
+    "url": "https://drive.google.com/file/d/1B3DUayI8ZQv3ri-xd30e6J_XyIyJabu4/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "195F1cmJ5wU2Jih1kSvMWFbx2Bz-zOiaN",
+    "name": "uniform_02_mechanic_mask_rgb_4096.png",
+    "size": "167672",
+    "sha256": "0d826f1319871b58bf6ca401a7b80edcca230a2fcb5fdc10b4f3133621d761f7",
+    "url": "https://drive.google.com/file/d/195F1cmJ5wU2Jih1kSvMWFbx2Bz-zOiaN/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "12XiGQfVt3n_T00lA41BvjRXaTMmVwZMh",
+    "name": "uniform_02_mechanic_mask_primary_4096.png",
+    "size": "51072",
+    "sha256": "24793f372981752747f54258305c375700b210a22989d8c0f9c291ff1d1df8cd",
+    "url": "https://drive.google.com/file/d/12XiGQfVt3n_T00lA41BvjRXaTMmVwZMh/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "16I4irF2QxfZzYZ-QjBaydHvLc4AblgHO",
+    "name": "uniform_01_driver_zones_4096.png",
+    "size": "191284",
+    "sha256": "1d3ccff889a43def1e1e92434e169e61ad377a5cd21eca1d256a31aaa2511d7c",
+    "url": "https://drive.google.com/file/d/16I4irF2QxfZzYZ-QjBaydHvLc4AblgHO/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1orGS_tGYl2JFaM3EKGnUANQXxV0P9ntL",
+    "name": "uniform_01_driver_preview_4096.png",
+    "size": "230299",
+    "sha256": "16b4c1b0ef987fc55addc10de2eaf87d076d887cf8708f25c9cf2b3142f56d5b",
+    "url": "https://drive.google.com/file/d/1orGS_tGYl2JFaM3EKGnUANQXxV0P9ntL/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "139unVAfdb2ql-aKr6BJ7FDNwjlEIY8zY",
+    "name": "uniform_01_driver_mask_tertiary_4096.png",
+    "size": "38474",
+    "sha256": "365f9a710af430aecb06ad35df4c373eea585e5adf47e0c24c37ffecb28d634d",
+    "url": "https://drive.google.com/file/d/139unVAfdb2ql-aKr6BJ7FDNwjlEIY8zY/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1Ce6wsySl-uvVfHqvq_KpS2tq5_pzdfSN",
+    "name": "uniform_01_driver_mask_shape_4096.png",
+    "size": "71046",
+    "sha256": "b1e59c18d7d2d31fc59632b688d8adbdbb06b9f49b7dda1bcc2502a1896b59c8",
+    "url": "https://drive.google.com/file/d/1Ce6wsySl-uvVfHqvq_KpS2tq5_pzdfSN/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "17bPUHUa61TVdfOq_VOMj21aVWFMHQ4Kx",
+    "name": "uniform_01_driver_mask_secondary_4096.png",
+    "size": "70366",
+    "sha256": "5f9c7c7dee3a5fd9ff6788eaf88dd740c1db9e625968c821869fa9b66f70efae",
+    "url": "https://drive.google.com/file/d/17bPUHUa61TVdfOq_VOMj21aVWFMHQ4Kx/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "1qb6OckdVbMf2qJL3EuMgy4LRIa_3nmW0",
+    "name": "uniform_01_driver_mask_rgb_4096.png",
+    "size": "203798",
+    "sha256": "0f3a9065840e1da07f397dceafdc79b0aa6de2bdb8921624a40af1dbbc07e847",
+    "url": "https://drive.google.com/file/d/1qb6OckdVbMf2qJL3EuMgy4LRIa_3nmW0/view?usp=drivesdk"
+  },
+  {
+    "group": 1,
+    "id": "19V1pg_j0nU9N6QXb6QGGYW_3q7sNjdBK",
+    "name": "uniform_01_driver_mask_primary_4096.png",
+    "size": "76667",
+    "sha256": "5882d515903a9a23fade37a7dc45c29efa7b5ac386a13c84bb5829cd8a05ee73",
+    "url": "https://drive.google.com/file/d/19V1pg_j0nU9N6QXb6QGGYW_3q7sNjdBK/view?usp=drivesdk"
+  },
+  {
+    "group": 2,
+    "id": "1uuZDhJYuJN9ta91RKEFgcNKNRz3tl0Y2",
+    "name": "helmet_atlas_zones.svg",
+    "size": "2162",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1uuZDhJYuJN9ta91RKEFgcNKNRz3tl0Y2/view?usp=drivesdk"
+  },
+  {
+    "group": 2,
+    "id": "1zuX4uqR-ssJHtn5Gsfu5Mi4axDugfUqs",
+    "name": "helmet_10_minimal.svg",
+    "size": "1748",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1zuX4uqR-ssJHtn5Gsfu5Mi4axDugfUqs/view?usp=drivesdk"
+  },
+  {
+    "group": 2,
+    "id": "1ODXC5TBwvZZHftRF8KIK5tDiSSVKgOYm",
+    "name": "helmet_09_digital.svg",
+    "size": "20529",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1ODXC5TBwvZZHftRF8KIK5tDiSSVKgOYm/view?usp=drivesdk"
+  },
+  {
+    "group": 2,
+    "id": "1_UpNX3tVxuKG-imth2T1rpBT5WaxNgUX",
+    "name": "helmet_08_asymmetric.svg",
+    "size": "1138",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1_UpNX3tVxuKG-imth2T1rpBT5WaxNgUX/view?usp=drivesdk"
+  },
+  {
+    "group": 2,
+    "id": "1Fujbyga52yod-EW0ZPFGKYPQfJG0JlUg",
+    "name": "helmet_07_waves.svg",
+    "size": "14965",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1Fujbyga52yod-EW0ZPFGKYPQfJG0JlUg/view?usp=drivesdk"
+  },
+  {
+    "group": 2,
+    "id": "1Zc5QToOEo_Z1-rm9ANRkghymuxIx0EiR",
+    "name": "helmet_06_geometric.svg",
+    "size": "1560",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1Zc5QToOEo_Z1-rm9ANRkghymuxIx0EiR/view?usp=drivesdk"
+  },
+  {
+    "group": 2,
+    "id": "1bQGUqrXGtPoMcNAfddnDr58ksj-ZIxIa",
+    "name": "helmet_05_arrow.svg",
+    "size": "1375",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1bQGUqrXGtPoMcNAfddnDr58ksj-ZIxIa/view?usp=drivesdk"
+  },
+  {
+    "group": 2,
+    "id": "10ompSczn5fDid-y6x3M_POCGea6kPhBa",
+    "name": "helmet_04_diagonal.svg",
+    "size": "1084",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/10ompSczn5fDid-y6x3M_POCGea6kPhBa/view?usp=drivesdk"
+  },
+  {
+    "group": 2,
+    "id": "1z1T-d0o_zzE2mRfAp9w64Zs3PoqYZ3pd",
+    "name": "helmet_03_double_stripe.svg",
+    "size": "1406",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1z1T-d0o_zzE2mRfAp9w64Zs3PoqYZ3pd/view?usp=drivesdk"
+  },
+  {
+    "group": 2,
+    "id": "1FEmEnvPnNjTciwd7XewOgqObKPOcYdLn",
+    "name": "helmet_02_center_stripe.svg",
+    "size": "3248",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1FEmEnvPnNjTciwd7XewOgqObKPOcYdLn/view?usp=drivesdk"
+  },
+  {
+    "group": 2,
+    "id": "1Zs81Fxo_nzKzp9pQoyKSzx0a1p6iFtiW",
+    "name": "helmet_01_classic.svg",
+    "size": "2175",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1Zs81Fxo_nzKzp9pQoyKSzx0a1p6iFtiW/view?usp=drivesdk"
+  },
+  {
+    "group": 3,
+    "id": "1jXNn5WIo_h9nzkABx3YLaxZwAQcVDJeX",
+    "name": "uniform_05_support_zones.svg",
+    "size": "1551",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1jXNn5WIo_h9nzkABx3YLaxZwAQcVDJeX/view?usp=drivesdk"
+  },
+  {
+    "group": 3,
+    "id": "1UqVIp-_RNtev-rD_kbLq4r3LPjeLHGPY",
+    "name": "uniform_05_support.svg",
+    "size": "2482",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1UqVIp-_RNtev-rD_kbLq4r3LPjeLHGPY/view?usp=drivesdk"
+  },
+  {
+    "group": 3,
+    "id": "1NqpKhrqqh_pgakXMNxGDDMNosD9nB4Zm",
+    "name": "uniform_04_director_zones.svg",
+    "size": "1288",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1NqpKhrqqh_pgakXMNxGDDMNosD9nB4Zm/view?usp=drivesdk"
+  },
+  {
+    "group": 3,
+    "id": "1uAvWqdPWgoPx0ZBnkTmL1oO_ZFMU43xb",
+    "name": "uniform_04_director.svg",
+    "size": "2283",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1uAvWqdPWgoPx0ZBnkTmL1oO_ZFMU43xb/view?usp=drivesdk"
+  },
+  {
+    "group": 3,
+    "id": "1I0L1L6OdtEXwWfmtruZyKG4Gbr0VtUCf",
+    "name": "uniform_03_engineer_zones.svg",
+    "size": "1488",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1I0L1L6OdtEXwWfmtruZyKG4Gbr0VtUCf/view?usp=drivesdk"
+  },
+  {
+    "group": 3,
+    "id": "1On3HtYfPS03cDPhIDZiA0L5b2XRBSwIM",
+    "name": "uniform_03_engineer.svg",
+    "size": "2796",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1On3HtYfPS03cDPhIDZiA0L5b2XRBSwIM/view?usp=drivesdk"
+  },
+  {
+    "group": 3,
+    "id": "1ARJ7MUpjUdH5Oljo54w5nqHo1yv0gkw4",
+    "name": "uniform_02_mechanic_zones.svg",
+    "size": "1654",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1ARJ7MUpjUdH5Oljo54w5nqHo1yv0gkw4/view?usp=drivesdk"
+  },
+  {
+    "group": 3,
+    "id": "19Xw7Pj8T0YveBS0NYAVyA9PhtqUZ_7pR",
+    "name": "uniform_02_mechanic.svg",
+    "size": "2926",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/19Xw7Pj8T0YveBS0NYAVyA9PhtqUZ_7pR/view?usp=drivesdk"
+  },
+  {
+    "group": 3,
+    "id": "1qIpQwFLQYo8ZI75hINfuGP_m5wpNAp49",
+    "name": "uniform_01_driver_zones.svg",
+    "size": "1948",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1qIpQwFLQYo8ZI75hINfuGP_m5wpNAp49/view?usp=drivesdk"
+  },
+  {
+    "group": 3,
+    "id": "1u3mNnfq25pEx5vZj5Q0xGKV8-cOH4ozO",
+    "name": "uniform_01_driver.svg",
+    "size": "3351",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1u3mNnfq25pEx5vZj5Q0xGKV8-cOH4ozO/view?usp=drivesdk"
+  },
+  {
+    "group": 4,
+    "id": "1X4W1wLWQ8sULcMFvWQEGXq4JU2kmoflZ",
+    "name": "manifest.json",
+    "size": "53544",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1X4W1wLWQ8sULcMFvWQEGXq4JU2kmoflZ/view?usp=drivesdk"
+  },
+  {
+    "group": 5,
+    "id": "1w3nzb8wYx1z4xYxnIL-aFUOFXHOHk8OW",
+    "name": "manifest.json",
+    "size": "37074",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1w3nzb8wYx1z4xYxnIL-aFUOFXHOHk8OW/view?usp=drivesdk"
+  },
+  {
+    "group": 6,
+    "id": "1FjnSgLen5PqoII6rGMBRBp5aTdhUzrB1",
+    "name": "MANIFEST.csv",
+    "size": "28895",
+    "sha256": null,
+    "url": "https://drive.google.com/file/d/1FjnSgLen5PqoII6rGMBRBp5aTdhUzrB1/view?usp=drivesdk"
+  }
+]

@@ -1,0 +1,43 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+PNG importados e carregados: 71 / 71
+PASS shader helmet_01_classic
+PASS shader helmet_05_arrow
+PASS shader helmet_09_digital
+PASS shader uniform_01_driver
+PASS shader uniform_03_engineer
+{
+ "helmet_01_classic": {
+  "size": 512,
+  "meanAbs": 0.007,
+  "p99": 0.33,
+  "max": 0.67
+ },
+ "helmet_05_arrow": {
+  "size": 512,
+  "meanAbs": 0.005,
+  "p99": 0.24,
+  "max": 0.64
+ },
+ "helmet_09_digital": {
+  "size": 512,
+  "meanAbs": 0.014,
+  "p99": 0.44,
+  "max": 0.73
+ },
+ "uniform_01_driver": {
+  "size": 1024,
+  "meanAbs": 0.005,
+  "p99": 0.24,
+  "max": 0.72
+ },
+ "uniform_03_engineer": {
+  "size": 1024,
+  "meanAbs": 0.003,
+  "p99": 0.0,
+  "max": 0.73
+ }
+}

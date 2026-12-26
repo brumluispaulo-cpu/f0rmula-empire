@@ -1,0 +1,7 @@
+00:00.579  blend            | Read blend: "<copia>/lab/tests/experiments/vis_car_models/source/empire_bronze_lab.blend"
+00:00.586  blend            | Read blend: "<copia>/lab/tests/experiments/vis_car_models/source/empire_silver_lab.blend"
+00:00.593  blend            | Read blend: "<copia>/lab/tests/experiments/vis_car_models/source/empire_gold_lab.blend"
+bpy 5.3.1
+empire_bronze_lab.blend malhas: 14 triângulos no arquivo de autor: 5176 imagens empacotadas: ['car_trim_basecolor', 'car_trim_orm']
+empire_silver_lab.blend malhas: 15 triângulos no arquivo de autor: 6500 imagens empacotadas: ['car_trim_basecolor', 'car_trim_orm']
+empire_gold_lab.blend malhas: 15 triângulos no arquivo de autor: 7756 imagens empacotadas: ['car_trim_basecolor', 'car_trim_orm']

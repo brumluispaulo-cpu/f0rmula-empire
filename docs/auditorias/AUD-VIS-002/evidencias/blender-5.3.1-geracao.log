@@ -1,0 +1,123 @@
+<copia>/lab/tests/experiments/vis_car_models/source/build_cars.py:720: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+ERROR Draco is not available because library could not be found at <copia>/blender53/runtime/bpy/lib/libbf_intern_draco_bridge.so
+ERROR MeshOptimizer is not available because library could not be found at <copia>/blender53/runtime/bpy/lib/libbf_intern_meshopt_bridge.so
+20:49:41 | INFO: Starting glTF 2.0 export
+20:49:41 | INFO: Extracting primitive: body_airbox
+20:49:41 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+20:49:41 | INFO: Primitives created: 2
+20:49:41 | INFO: Extracting primitive: body_monocoque
+20:49:41 | INFO: Primitives created: 2
+20:49:41 | INFO: Extracting primitive: body_sidepod_l
+20:49:41 | INFO: Primitives created: 2
+20:49:41 | INFO: Extracting primitive: body_sidepod_r
+20:49:41 | INFO: Primitives created: 2
+20:49:41 | INFO: Extracting primitive: cockpit
+20:49:41 | INFO: Primitives created: 2
+20:49:41 | INFO: Extracting primitive: floor
+20:49:41 | INFO: Primitives created: 1
+20:49:41 | INFO: Extracting primitive: front_wing
+20:49:41 | INFO: Primitives created: 2
+20:49:41 | INFO: Extracting primitive: rear_wing
+20:49:41 | INFO: Primitives created: 2
+20:49:41 | INFO: Extracting primitive: suspension
+20:49:41 | INFO: Primitives created: 1
+20:49:41 | INFO: Extracting primitive: wheel_fl
+20:49:41 | INFO: Primitives created: 1
+20:49:41 | INFO: Extracting primitive: wheel_fr
+20:49:41 | INFO: Primitives created: 1
+20:49:41 | INFO: Extracting primitive: wheel_rl
+20:49:41 | INFO: Primitives created: 1
+20:49:41 | INFO: Extracting primitive: wheel_rr
+20:49:41 | INFO: Primitives created: 1
+20:49:41 | INFO: Finished glTF 2.0 export in 0.020760297775268555 s
+
+20:49:41 | INFO: Starting glTF 2.0 export
+20:49:41 | INFO: Extracting primitive: body_monocoque.001
+20:49:41 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+20:49:41 | INFO: Primitives created: 3
+20:49:41 | INFO: Finished glTF 2.0 export in 0.007287263870239258 s
+
+Info: Saved as "empire_bronze_lab.blend"
+[build] bronze: 2588 triângulos; dims {'length': 4.175, 'width': 1.486, 'height': 0.855, 'wheelbase': 2.631, 'track_front': 1.228, 'tyre_diameter_front': 0.548, 'rim_diameter_front': 0.285}
+20:49:42 | INFO: Starting glTF 2.0 export
+20:49:42 | INFO: Extracting primitive: body_airbox
+20:49:42 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+20:49:42 | INFO: Primitives created: 2
+20:49:42 | INFO: Extracting primitive: body_monocoque
+20:49:42 | INFO: Primitives created: 2
+20:49:42 | INFO: Extracting primitive: body_sidepod_l
+20:49:42 | INFO: Primitives created: 2
+20:49:42 | INFO: Extracting primitive: body_sidepod_r
+20:49:42 | INFO: Primitives created: 2
+20:49:42 | INFO: Extracting primitive: cockpit
+20:49:42 | INFO: Primitives created: 2
+20:49:42 | INFO: Extracting primitive: floor
+20:49:42 | INFO: Primitives created: 1
+20:49:42 | INFO: Extracting primitive: front_wing
+20:49:42 | INFO: Primitives created: 2
+20:49:42 | INFO: Extracting primitive: halo
+20:49:42 | INFO: Primitives created: 1
+20:49:42 | INFO: Extracting primitive: rear_wing
+20:49:42 | INFO: Primitives created: 2
+20:49:42 | INFO: Extracting primitive: suspension
+20:49:42 | INFO: Primitives created: 1
+20:49:42 | INFO: Extracting primitive: wheel_fl
+20:49:42 | INFO: Primitives created: 1
+20:49:42 | INFO: Extracting primitive: wheel_fr
+20:49:42 | INFO: Primitives created: 1
+20:49:42 | INFO: Extracting primitive: wheel_rl
+20:49:42 | INFO: Primitives created: 1
+20:49:42 | INFO: Extracting primitive: wheel_rr
+20:49:42 | INFO: Primitives created: 1
+20:49:42 | INFO: Finished glTF 2.0 export in 0.015210151672363281 s
+
+20:49:42 | INFO: Starting glTF 2.0 export
+20:49:42 | INFO: Extracting primitive: body_monocoque.001
+20:49:42 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+20:49:42 | INFO: Primitives created: 3
+20:49:42 | INFO: Finished glTF 2.0 export in 0.005335330963134766 s
+
+Info: Saved as "empire_silver_lab.blend"
+[build] silver: 3250 triângulos; dims {'length': 5.022, 'width': 1.767, 'height': 0.976, 'wheelbase': 3.227, 'track_front': 1.451, 'tyre_diameter_front': 0.651, 'rim_diameter_front': 0.417}
+20:49:42 | INFO: Starting glTF 2.0 export
+20:49:42 | INFO: Extracting primitive: body_airbox
+20:49:42 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+20:49:42 | INFO: Primitives created: 2
+20:49:42 | INFO: Extracting primitive: body_monocoque
+20:49:42 | INFO: Primitives created: 2
+20:49:42 | INFO: Extracting primitive: body_sidepod_l
+20:49:42 | INFO: Primitives created: 2
+20:49:42 | INFO: Extracting primitive: body_sidepod_r
+20:49:42 | INFO: Primitives created: 2
+20:49:42 | INFO: Extracting primitive: cockpit
+20:49:42 | INFO: Primitives created: 2
+20:49:42 | INFO: Extracting primitive: floor
+20:49:42 | INFO: Primitives created: 1
+20:49:42 | INFO: Extracting primitive: front_wing
+20:49:42 | INFO: Primitives created: 2
+20:49:42 | INFO: Extracting primitive: halo
+20:49:42 | INFO: Primitives created: 1
+20:49:42 | INFO: Extracting primitive: rear_wing
+20:49:42 | INFO: Primitives created: 2
+20:49:42 | INFO: Extracting primitive: suspension
+20:49:42 | INFO: Primitives created: 1
+20:49:42 | INFO: Extracting primitive: wheel_fl
+20:49:42 | INFO: Primitives created: 1
+20:49:42 | INFO: Extracting primitive: wheel_fr
+20:49:42 | INFO: Primitives created: 1
+20:49:42 | INFO: Extracting primitive: wheel_rl
+20:49:42 | INFO: Primitives created: 1
+20:49:42 | INFO: Extracting primitive: wheel_rr
+20:49:42 | INFO: Primitives created: 1
+20:49:42 | INFO: Finished glTF 2.0 export in 0.01571512222290039 s
+
+20:49:42 | INFO: Starting glTF 2.0 export
+20:49:42 | INFO: Extracting primitive: body_monocoque.001
+20:49:42 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+20:49:42 | INFO: Primitives created: 3
+20:49:42 | INFO: Finished glTF 2.0 export in 0.005575895309448242 s
+
+Info: Saved as "empire_gold_lab.blend"
+[build] gold: 3878 triângulos; dims {'length': 5.51, 'width': 1.96, 'height': 1.055, 'wheelbase': 3.6, 'track_front': 1.6, 'tyre_diameter_front': 0.72, 'rim_diameter_front': 0.475}
+[build] OK

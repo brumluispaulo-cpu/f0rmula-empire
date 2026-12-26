@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VIS-LAB-002 | Godot 4.7.2-stable (official)
+PASS test_car_lab::test_t01_provenance_sha256 (20 asserções)
+PASS test_car_lab::test_t02_glb_load_and_structure (75 asserções)
+PASS test_car_lab::test_t03_triangle_counts_match_blender_and_budget (31 asserções)
+PASS test_car_lab::test_t04_livery_uv_inside_single_band (18 asserções)
+PASS test_car_lab::test_t05_proportions_and_orientation (18 asserções)
+PASS test_car_lab::test_t06_category_features (7 asserções)
+PASS test_car_lab::test_t07_decal_fit_manual (6 asserções)
+PASS test_car_lab::test_t08_decal_zone_physical_size_and_coverage (39 asserções)
+PASS test_car_lab::test_t09_trim_palette (18 asserções)
+PASS test_car_lab::test_t10_file_sizes (10 asserções)
+PASS test_car_lab::test_t11_isolation (9 asserções)
+11 testes, 0 falhas, 251 asserções, 0 erros fora de testes
