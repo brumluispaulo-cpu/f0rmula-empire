@@ -47,12 +47,13 @@ Fonte: [GDD-MESTRE.md](GDD-MESTRE.md), blob ba38cca6ef4fee19eb90e60e6ad4cd64e9b6
 | Mapa de substituições | 64→014.14; 68.2→67.3; 72→70.1/71.1/71.2 parcial; 77.2→frequência de 76.2/D95/D99; 79.1→fixação mensal do erro (D102); 78.3→77.3/D42; 82.5→probabilidade da 82.2; 82.4→margem da D102/79.1; 85 complementa Fila V1; 05H.11/83 (2 × 45 min) → 021.02 (2 × 35 min); 86.1 complementa 75.1; 86.2 → 73.4; 87.1 → 84.2 (GDD 11.4 e 11.7) |
 | Ordens de equipe | Probabilidade de obedecer V1/V2 (Rodadas 18, 23–25; GDD 13A.3); substitui 022.26 |
 | Moral | Vedada na V1 (016.25, 017.09); na V2 só na obediência e no favorecimento recorrente (23.2, 05R.4, EV-02; GDD 13A.10) |
-| Temperatura do ERS | Própria do ERS, V2 (Rodada 15; GDD 13A.1); exceção à temperatura única da 018C.19 |
+| Temperatura do ERS | Própria do ERS, na V1 para testes (Rodada 15, variante V2 aprovada; GDD 13A.1); exceção à temperatura única da 018C.19 |
+| Aporte do investidor | Capital inicial único, recebido integralmente (029A.03); o "aporte anual" da 49A.3 é o valor no ano do contrato (decisão do criador de 25/12/2026; GDD 13C.5) |
 | Vácuo | Não simulado (022.18 mantida; 05K.10 não cria efeito; GDD 13A.8) |
 | Promoção e vagas | Top 3 + 50 pontos nas duas vagas (Rodada 47); prioridade do jogador (revisão de 41.3); até duas trocas por transição (revisão de 45.2); substitui 013.07, 029D.29–31, 031A.11–12 nesses pontos (GDD 13B.9, 13C.3) |
 | Insolvência e recuperação | Crise 90 dias, insolvência 120, saída com 90 dias regulares; três saídas da D38 na virada (Rodada 43; GDD 13C.1); substitui 031A.07–09 nesses pontos |
 | Desenvolvimento antecipado | Limite anual L(p, N) 3,5–15% (61.4–61.5; GDD 13D.7); restringe 031A.17 e 018A.10 |
-| Mapa CONS-002 | GDD §13 (13A.10, 13B.10, 13C.7, 13D.8); pendências PEND-CONS002-01 a 04 (GDD §12.3) |
+| Mapa CONS-002 | GDD §13 (13A.10, 13B.10, 13C.7, 13D.8); pendências PEND-CONS002-02 a 04 (GDD §12.3); PEND-CONS002-01 resolvida em 25/12/2026 |
 | Android | 13 (API 33), só paisagem (decisão de 20/12/2026; D04-R em `9667a66`; substitui 10 do 029F.01) / 4 GB aparelho / APK 250 MB / RAM 600 MB como metas (029F) |
 | Precisão | Decimal salvo dinheiro em unidades mínimas inteiras e quantidades discretas (031B.01, 032A.10) |
 
