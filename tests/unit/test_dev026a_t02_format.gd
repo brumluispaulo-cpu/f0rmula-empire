@@ -44,7 +44,7 @@ func test_order_of_classification(t) -> void:
 		"esquema futuro": [func(i: Dictionary) -> void: i["schemaVersion"] = 7, "incompatible", "index_unknown_schemaVersion"],
 		"RNG futuro": [func(i: Dictionary) -> void: i["rngVersion"] = "2/novo", "incompatible", "index_unknown_rngVersion"],
 		"modalidade desconhecida": [func(i: Dictionary) -> void: i["modality"] = "stock", "incompatible", "index_unknown_modality"],
-		"módulo desconhecido": [func(i: Dictionary) -> void: i["sectionVersions"]["academy"] = 1, "incompatible", "index_unknown_sectionVersions"],
+		"módulo desconhecido": [func(i: Dictionary) -> void: i["sectionVersions"]["stranger"] = 1, "incompatible", "index_unknown_sectionVersions"],
 		"seção futura": [func(i: Dictionary) -> void: i["sectionVersions"]["market"] = 99, "incompatible", "index_unknown_sectionVersions"],
 		"campo a menos": [func(i: Dictionary) -> void: i.erase("modality"), "corrupt", "index_invalid"],
 		"tipo errado": [func(i: Dictionary) -> void: i["schemaVersion"] = "6", "corrupt", "index_invalid"],

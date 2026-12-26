@@ -1,7 +1,7 @@
 # DEV-026A — Relatório de entrega: persistência, parte A
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 26/12/2026
-Branch: `dev/026a-persistencia` | Base: `main` @ `deb60c9` | Executor: FEM-CCD (Code 1)
+Branch: `dev/026a-persistencia` | Base: `main` @ `deb60c9`, com a `main` @ `8b3ac1d` mesclada (DEV-023+024) | Executor: FEM-CCD (Code 1)
 Autorização: criador, 26/12/2026 09:34 | Especificação: [DEV-026A.md](DEV-026A.md) rev. 1.2, com o ajuste da PEND-021C-02
 Contrato: [SALVAMENTOS.md](../SALVAMENTOS.md) §§1 a 4 e 6, [ESTADO-DA-CARREIRA.md §12.3](../ESTADO-DA-CARREIRA.md), [CONTRATOS-TECNICOS.md](../CONTRATOS-TECNICOS.md)
 
@@ -9,21 +9,21 @@ Contrato: [SALVAMENTOS.md](../SALVAMENTOS.md) §§1 a 4 e 6, [ESTADO-DA-CARREIRA
 
 Salvar e carregar validam a carreira **uma vez** cada, o save passa ao formato 2 com índice, e as falhas de segurança 06, 07, 08, 09 e 11 estão fechadas. Nenhum save legítimo testado foi recusado: 7 casos nomeados, carreira encerrada e as amostras reais antigas.
 
-Medido em contêiner Linux, sem tela, com o mundo sintético de 42 equipes (mediana de 5, em série):
+Medido em contêiner Linux, sem tela, com o mundo sintético de 42 equipes (mediana de 5, em série, já com a academia integrada):
 
 | Operação | Meta | Leve (3,6 MB) | Pesado (4,6 MB) |
 | --- | ---: | ---: | ---: |
-| Salvar | 2 s | **0,59 s** (0,51 a 0,67) | **0,91 s** (0,88 a 1,07) |
-| Primeiro salvamento após carregar | 2 s | **0,56 s** (0,50 a 0,65) | **1,71 s** (1,66 a 2,07) |
-| Carregar, dados prontos | — | 0,67 s | 1,05 s |
-| Carregar até a tela pronta | 3 s | **0,80 s** (0,70 a 0,97) | **4,04 s** (3,99 a 4,05), acima da meta |
-| Transição: primeiro salvamento sobre cópias do formato 1 | sem meta | 2,84 s | 4,66 s |
+| Salvar | 2 s | **0,53 s** (0,52 a 0,68) | **0,97 s** (0,95 a 1,01) |
+| Primeiro salvamento após carregar | 2 s | **0,53 s** (0,53 a 0,61) | **1,80 s** (1,74 a 2,17) |
+| Carregar, dados prontos | — | 0,63 s | 1,15 s |
+| Carregar até a tela pronta | 3 s | **0,78 s** (0,75 a 0,79) | **3,96 s** (3,93 a 4,90), acima da meta |
+| Transição: primeiro salvamento sobre cópias do formato 1 | sem meta | 2,86 s | 6,02 s |
 
-Leve: 11.600 pessoas e 42 equipes em 4 seções. Pesado: o mesmo, com 5.000 obrigações e 13.000 lançamentos no razão.
+Leve: 11.600 pessoas e 42 equipes em 4 seções. Pesado: 5.000 obrigações e 13.000 lançamentos no razão, com a validação real do `economy`.
 
 **Três pontos para o criador e a auditoria:**
 
-1. **A meta de carregar (A10) não é atendida no extremo pesado.** Os dados ficam prontos em 1,05 s, mas a tela só aparece em 4,04 s. Com ela aberta, o primeiro salvamento também sobe, de cerca de 1,1 s para 1,71 s, com uma das cinco medições em 2,07 s. A tela Início escreve o razão inteiro numa lista (DEV-007, fora do escopo desta entrega). Fica como PEND-026A-04.
+1. **A meta de carregar (A10) não é atendida no extremo pesado.** Os dados ficam prontos em 1,15 s, mas a tela só aparece em 3,96 s. Com ela aberta, o primeiro salvamento também sobe, de cerca de 1,1 s para 1,80 s. A mediana cumpre a meta, mas a pior das cinco medições deu 2,17 s. A tela Início escreve o razão inteiro numa lista (DEV-007, fora do escopo desta entrega). Fica como PEND-026A-04.
 2. **O primeiro salvamento de um save antigo passa de 2 s.** Ele valida as cópias do formato 1 uma única vez, como a §4.10 previa.
 3. **Nada foi medido em aparelho.** O diagnóstico da D-04 está preparado, sem APK. Compilar e instalar dependem de outra autorização.
 
@@ -42,6 +42,8 @@ Leve: 11.600 pessoas e 42 equipes em 4 seções. Pesado: o mesmo, com 5.000 obri
 
 **Ajuste da PEND-021C-02:** `contract_termination` aceita contrato ou obrigação. O caso legítimo está no T07: multa de rescisão paga pela fila das vencidas. A FEM-CCH já registrou o ajuste na especificação (#186).
 
+**Academia (DEV-023+024, #190):** entrou na `main` durante esta entrega e foi mesclada. A tabela do razão ganhou `academy_fee`, que aceita o financiamento (ato) ou a obrigação (folha). O T07 confere uma carreira com jovem financiado. A `d26a_team`, gravada antes da academia, serve agora também de amostra do formato 2 com seções a converter.
+
 ## 3. Onde a especificação deixava margem
 
 - **Campo a mais no índice** sai como `index_unknown_field`, e não `index_unknown_<campo>`: o nome vem do arquivo e não deve ir para mensagem nem registro.
@@ -55,7 +57,7 @@ Leve: 11.600 pessoas e 42 equipes em 4 seções. Pesado: o mesmo, com 5.000 obri
 
 | ID | Situação | Prova |
 | --- | --- | --- |
-| A01 | Atendido | 62 testes novos; adaptações na §5 |
+| A01 | Atendido | 63 testes novos; adaptações na §5 |
 | A02 | Atendido | T01: contador em 1 ao salvar e em 1 ao carregar até a tela; teste estático de criação única |
 | A03 | Atendido | T04: amostras de 0.1.x a DEV-021+022 abrem e viram formato 2, menos a `V4_OVERDUE`, gravada com um cliente fictício de teste, que o aplicativo não tem; slot misto rotaciona |
 | A04 | Atendido | T02, T03 |
@@ -85,7 +87,7 @@ Nenhum teste foi removido, pulado ou desativado.
 | Motivo | Arquivos |
 | --- | --- |
 | Snapshot v6 e versão física 2: números esperados, "versão futura" passa a 3 e saves antigos são escritos no formato 1 | `test_dev005_t02`, `t07`; `test_dev006_t06`; `test_dev008_t02`, `t08`, `c01_c04`; `test_dev011_t14`, `t15`, `t17`; `test_dev012_t08`, `t14`; `test_dev014_t09`; `test_dev015_t07`; `test_dev017_t09`; `test_dev018_t07`; `test_dev020_t08`; `test_dev022_t08`; `core_dev011/`, `legacy_snapshots.gd`, `format_v1.gd` (novo) |
-| O serviço de slots recebe e devolve `ValidatedSnapshot`, e não um dicionário e uma sessão | `test_dev008_t03`, `t05_t07`, `c05_c06`; `test_dev011_t16`; `test_dev013_turns`; `test_dev017_t08`; `test_pend_015_03`; `test_perf025_t03`, `t04`; `envelope_store.gd` (novo), `save_fixture.gd`, `slot_lab.gd`, `tampered_lab.gd`, `fake_snapshot_store.gd` |
+| O serviço de slots recebe e devolve `ValidatedSnapshot`, e não um dicionário e uma sessão | `test_dev008_t03`, `t05_t07`, `c05_c06`; `test_dev011_t16`; `test_dev013_turns`; `test_dev017_t08`; `test_dev023_t08`; `test_pend_015_03`; `test_perf025_t03`, `t04`; `envelope_store.gd` (novo), `save_fixture.gd`, `slot_lab.gd`, `tampered_lab.gd`, `fake_snapshot_store.gd` |
 | Arquivo novo previsto na §3 (`native_codec.gd`) na lista de arquivos permitidos | `test_t11_scope_regression` |
 | Regra 06, instalação com custo fora da abertura (previsto no A01) | `sample_modules.gd`, `test_perf011_t01`, `test_refac011_t01` |
 | Dados fictícios que o jogo não produz e a §4.9 agora recusa: referência do razão de outro tipo, contrato sem folha | `economy_lab.gd`, `test_dev014_t03`, `t04`, `test_dev020_t09` |

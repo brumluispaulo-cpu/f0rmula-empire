@@ -1,7 +1,7 @@
 extends RefCounted
 ## Regras das pessoas de uma carreira (DEV-019+020 §4.1, §4.3 e §4.5; DEV-021+022
-## §4.3 e §4.4): receber as geradas pelo mercado, contratar, rescindir e conferir
-## vagas e elenco. Puras: as mesmas valem para o jogador e para a IA.
+## §4.3 e §4.4; DEV-023+024 §4.4 e §4.5): receber as geradas pelo mercado,
+## contratar, rescindir, treinar jovem e conferir vagas e elenco. Puras: as mesmas valem para o jogador e para a IA.
 ##
 ## `team` = {teamId, categoryId, facilities, nextEntityId, section}. Sucesso:
 ## {section, newIds: namespaces a alocar, events: [{name, payload}]}.
@@ -16,6 +16,8 @@ const Roster := preload("res://core/domain/people/driver_roster.gd")
 const StaffVacancies := preload("res://core/domain/people/staff_vacancies.gd")
 const PayrollSchedule := preload("res://core/domain/people/payroll_schedule.gd")
 const Termination := preload("res://core/domain/people/termination.gd")
+const DriverBand := preload("res://core/domain/people/driver_band.gd")
+const Evolution := preload("res://core/domain/drivers/evolution.gd")
 
 const CHARGE := "charge_requested"
 const OBLIGATION := "obligation_requested"
@@ -25,19 +27,21 @@ const EVENTS: Array[String] = [CHARGE, OBLIGATION, CANCELLATION]
 
 ## `staff` = [{name, bornDay, countryId, functionId, band}] de market_generation.gd
 ## e `drivers` = [{name, bornDay, countryId, band, values, potentials,
-## valueOffsets, potentialOffsets}] de driver_generation.gd. Cada grupo entra uma
-## vez só por carreira (M13), os funcionários antes.
-static func receive(team: Dictionary, slice: Dictionary, staff: Array, drivers: Array) -> Result:
+## valueOffsets, potentialOffsets}] de driver_generation.gd; `youths`, o mesmo sem
+## `band`. Cada grupo entra uma vez só por carreira (M13), nesta ordem.
+static func receive(team: Dictionary, slice: Dictionary, staff: Array, drivers: Array, youths: Array = []) -> Result:
 	var section: Dictionary = team["section"]
-	if (not staff.is_empty() and not section["persons"].is_empty()) or (not drivers.is_empty() and not section["drivers"].is_empty()):
+	if (not staff.is_empty() and not section["persons"].is_empty()) or (not drivers.is_empty() and not section["drivers"].is_empty()) \
+			or (not youths.is_empty() and not section["youths"].is_empty()):
 		return _refuse("people_already_generated", "people")
-	var everyone := staff + drivers
+	var everyone := staff + drivers + youths
 	var ids := Allocator.allocate_many(team["nextEntityId"], _namespaces(Section.PERSON, everyone.size()))
 	if not ids.is_ok:
 		return ids
 	var persons: Array = []
 	var new_staff: Array = []
 	var new_drivers: Array = []
+	var new_youths: Array = []
 	for i in everyone.size():
 		var p: Dictionary = everyone[i]
 		var id: String = ids.value["ids"][i]
@@ -45,22 +49,28 @@ static func receive(team: Dictionary, slice: Dictionary, staff: Array, drivers: 
 		if i < staff.size():
 			new_staff.append({"personId": id, "functionId": p["functionId"], "departmentId": slice["functions"][p["functionId"]]["departmentId"],
 					"band": p["band"], "attributes": Section.BLOCKED_ATTRIBUTES.duplicate(true)})
+			continue
+		var youth := {"personId": id, "values": p["values"], "potentials": p["potentials"], "valueOffsets": p["valueOffsets"],
+				"potentialOffsets": p["potentialOffsets"]}.merged(Section.no_evolution(p["values"].size()))
+		if i < staff.size() + drivers.size():
+			new_drivers.append(_as_driver(youth, p["band"]))
 		else:
-			new_drivers.append({"personId": id, "band": p["band"], "values": p["values"], "potentials": p["potentials"], "valueOffsets": p["valueOffsets"],
-					"potentialOffsets": p["potentialOffsets"], "reserved": Section.RESERVED.duplicate(true)})
+			new_youths.append(youth)
 	return Result.success({"section": section.merged({"persons": section["persons"] + persons, "staff": section["staff"] + new_staff,
-			"drivers": section["drivers"] + new_drivers}, true), "newIds": _namespaces(Section.PERSON, everyone.size()), "events": []})
+			"drivers": section["drivers"] + new_drivers, "youths": section["youths"] + new_youths}, true), "newIds": _namespaces(Section.PERSON, everyone.size()), "events": []})
 
 
 ## `request` = {personId, role: papel do piloto ou "", monthlyCents,
-## durationSeasons}, a partir de `at`. Os pedidos ao `economy` vão sem
+## durationSeasons, bandAtSend: faixa do envio, só de jovem}, a partir de `at`. O
+## jovem vira piloto aqui mesmo, com a evolução que tinha (B1, C9). Os pedidos ao `economy` vão sem
 ## `ifAffordable`: quem aceitou a proposta já conferiu caixa, teto e vaga, e uma
 ## recusa aqui é defeito visível.
 static func hire(team: Dictionary, slice: Dictionary, at: Dictionary, request: Dictionary) -> Result:
 	var section: Dictionary = team["section"]
 	var id_of: String = request["personId"]
 	var staff := Section.find(section["staff"], "personId", id_of)
-	var is_driver := staff.is_empty() and not Section.find(section["drivers"], "personId", id_of).is_empty()
+	var youth := Section.find(section["youths"], "personId", id_of)
+	var is_driver := staff.is_empty() and not (youth.is_empty() and Section.find(section["drivers"], "personId", id_of).is_empty())
 	if (staff.is_empty() and not is_driver) or not Section.find(section["contracts"], "personId", id_of).is_empty():
 		return _refuse("person_unavailable", "personId")
 	if is_driver != Roster.is_role(request["role"]):
@@ -76,12 +86,46 @@ static func hire(team: Dictionary, slice: Dictionary, at: Dictionary, request: D
 		return schedule
 	var next := with_entry(section, id_of, Section.hired_entry(at, team["teamId"], contract))
 	next["contracts"] = section["contracts"] + [contract]
+	if not youth.is_empty():
+		next = turn_professional(next, youth, request.get("bandAtSend"), slice)
 	if not Roster.fits(slice, team["categoryId"], next["contracts"]):
 		return _refuse(Roster.FULL, "people")
 	var room := check_vacancies(team["facilities"], next, slice, "capacity_exceeded")
 	if not room.is_ok:
 		return room
 	return Result.success({"section": next, "newIds": [Section.CONTRACT], "events": _requests(contract["id"], kind, schedule.value)})
+
+
+## Um mês de treino de um jovem financiado (§4.4). `request` = {personId,
+## priorities: IDs de atributo, monthFractionBp}. Quem já não é jovem, porque
+## assinou no mesmo instante, é ignorado: recusar pararia o calendário.
+static func train(team: Dictionary, slice: Dictionary, today: Dictionary, request: Dictionary) -> Result:
+	var section: Dictionary = team["section"]
+	var youth := Section.find(section["youths"], "personId", request["personId"])
+	if youth.is_empty():
+		return Result.success({"section": section, "newIds": [], "events": []})
+	var rules: Dictionary = slice["drivers"]
+	var indexes: Array = request["priorities"].map(func(id: String) -> int: return rules["attributeIds"].find(id))
+	var trained := Evolution.train(youth, indexes, request["monthFractionBp"],
+			Section.age_on_jan_1(Section.find(section["persons"], "id", youth["personId"]), today), rules["development"])
+	return Result.success({"section": section.merged({"youths": section["youths"].map(
+			func(y: Dictionary) -> Dictionary: return trained if is_same(y, youth) else y)}, true), "newIds": [], "events": []})
+
+
+## A seção com o jovem trocado por piloto, na ordem das pessoas. `band` null = a
+## faixa de hoje.
+static func turn_professional(section: Dictionary, youth: Dictionary, band: Variant, slice: Dictionary) -> Dictionary:
+	var number := Allocator.entity_number(youth["personId"], Section.PERSON)
+	var before := func(d: Dictionary) -> bool: return Allocator.entity_number(d["personId"], Section.PERSON) < number
+	var drivers: Array = section["drivers"]
+	var place := drivers.filter(before).size()
+	var driver := _as_driver(youth, band if band != null else DriverBand.of(youth["values"], slice["drivers"]["centres"]))
+	return section.merged({"drivers": drivers.slice(0, place) + [driver] + drivers.slice(place),
+			"youths": section["youths"].filter(func(y: Dictionary) -> bool: return not is_same(y, youth))}, true)
+
+
+static func _as_driver(youth: Dictionary, band: String) -> Dictionary:
+	return youth.merged({"band": band, "reserved": Section.RESERVED.duplicate(true)})
 
 
 ## Rescinde: a pessoa fica livre. A folha pendente é cancelada antes da cobrança

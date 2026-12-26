@@ -31,7 +31,7 @@ func test_real_saves(t) -> void:
 		var got: Dictionary = s.capture_snapshot().value
 		var before: Dictionary = old["payload"]["modules"]
 		t.eq([before["people"]["sectionVersion"], got["payload"]["modules"]["people"]["sectionVersion"], got["payload"]["modules"]["market"]["sectionVersion"],
-				got["payload"]["state"]["catalogVersion"], Coordinator.was_converted(old, got)], [1, 2, 2, "2.5.0", true], "%s: convertido" % name)
+				got["payload"]["state"]["catalogVersion"], Coordinator.was_converted(old, got)], [1, 3, 3, "2.6.0", true], "%s: convertido" % name)
 		for key: String in ["persons", "staff"]:
 			t.eq(P.people(s)[key], before["people"]["data"][key], "%s: %s intactos" % [name, key])
 		t.eq([P.people(s)["drivers"], P.market(s)["driversGenerated"], P.market(s)["rng"]], [[], false, before["market"]["data"]["rng"]], "%s: sem pilotos ainda" % name)
@@ -165,7 +165,7 @@ func test_tampered(t) -> void:
 		["person_history_invalid", func(p: Dictionary, _m) -> void: history.call(p)[0]["data"]["endSeason"] = 6],
 		["market_section_shape", func(_p, m: Dictionary) -> void: m.erase("driversGenerated")],
 		["market_section_shape", func(_p, m: Dictionary) -> void: m["driversGenerated"] = 1],
-		["market_offers_before_generation", func(_p, m: Dictionary) -> void: m["driversGenerated"] = false],
+		["market_offers_before_generation", func(_p, m: Dictionary) -> void: m.merge({"driversGenerated": false, "youthsGenerated": false}, true)],
 		["market_generation_invalid", func(_p, m: Dictionary) -> void: m.merge({"generatedAt": null, "offers": [], "answers": []}, true)],
 		["market_role_invalid", func(_p, m: Dictionary) -> void: m["offers"][0]["role"] = "third"],
 		["market_role_invalid", func(_p, m: Dictionary) -> void: m["answers"][0]["role"] = "third"],

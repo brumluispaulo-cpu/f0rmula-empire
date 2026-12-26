@@ -35,8 +35,8 @@ const ModuleRegistry := preload("res://core/application/module_registry.gd")
 const ModuleTransaction := preload("res://core/application/module_transaction.gd")
 
 ## Eventos que só os módulos podem ver: trazem valor interno ou potencial de piloto
-## (DEV-021+022 §4.1). Lista fechada; saem da resposta de `execute`.
-const INTERNAL_EVENTS: Array[String] = ["market.people_generated"]
+## ou de jovem (DEV-021+022 §4.1), ou são pedido de treino (DEV-023+024 §4.4). Lista fechada; saem da resposta de `execute`.
+const INTERNAL_EVENTS: Array[String] = ["market.people_generated", "academy.training_requested"]
 
 var _app: ApplicationSession = null
 var _catalog_version: String = ""

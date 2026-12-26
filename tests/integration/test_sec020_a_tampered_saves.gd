@@ -214,6 +214,7 @@ func _insolvent(ended: bool) -> Dictionary:
 	var debt: Dictionary = economy["obligations"][0].merged({"dueAt": D.at(3, 3), "status": "overdue"}, true)
 	economy.merge({"loans": [], "obligations": [debt], "overdueSince": D.at(3, 3), "nextMilestoneAt": null if ended else D.at(7, 1)}, true)
 	T.section(e, "calendar").merge({"hour": 0, "phase": "notice"}, true)
+	T.section(e, "academy").merge({"lastEvolutionAt": {"season": 1, "month": 7, "day": 1}, "nextEvolutionAt": {"season": 1, "month": 8, "day": 1}}, true)
 	if ended:  # o que venceria no instante do fim fica por processar
 		T.state(e)["endedAt"] = D.at(7, 1)
 		T.owe(e, {"key": "facility_instance:3", "dueAt": D.at(7, 1), "status": "pending"})

@@ -13,6 +13,7 @@ const TEAM := "team"
 const INSTANCE := "facility_instance"
 const WORK := "facility_work"
 const CONTRACT := "staff_contract"
+const FUNDING := "academy_funding"
 const OBLIGATION := "obligation"
 const LOAN := "loan"
 const PURCHASE := "facility_purchase"
@@ -31,6 +32,7 @@ const ACCEPTED := {
 	LedgerKinds.CONTRACT_TERMINATION: [CONTRACT, OBLIGATION],
 	LedgerKinds.TRANSFER_FEE: [CONTRACT],
 	LedgerKinds.TRANSFER_INCOME: [CONTRACT],
+	LedgerKinds.ACADEMY_FEE: [FUNDING, OBLIGATION],
 	"loan_disbursement": [LOAN],
 	"loan_prepayment": [LOAN],
 	"loan_installment": [OBLIGATION],

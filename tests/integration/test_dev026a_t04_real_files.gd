@@ -44,7 +44,7 @@ func test_every_real_file_opens_and_becomes_format_2(t) -> void:
 		var s: RefCounted = Composition.open(loaded.value["validated"]).value
 		var co := Coordinator.new(st)
 		co.bind_loaded("slot:1", loaded.value["envelope"], loaded.value["generation"], loaded.value["validated"], s)
-		t.eq(co.migrated, bytes.decode_u16(4) == 1, name + ": avisa que será convertido")
+		t.eq(co.migrated, not Format.is_current(Format.peek(bytes, 1).get("index", {}), Composition.slot_index().call()), name + ": avisa que será convertido")
 		t.eq([s.capture_snapshot().value["schemaVersion"], s.capture_snapshot().value["payload"]["state"]["modality"]], [6, "formula"], name)
 		if s.capture_snapshot().value["payload"]["creation"] != null:
 			t.ok(D.turn(s), name + ": joga")

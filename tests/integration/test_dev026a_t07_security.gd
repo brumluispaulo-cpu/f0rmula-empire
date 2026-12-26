@@ -3,6 +3,7 @@ extends RefCounted
 ## recusado como corrompido com o motivo próprio, e nenhum save legítimo é: os casos
 ## nomeados abrem, salvam e reabrem.
 
+const A := preload("res://tests/fixtures/modules/academy_lab.gd")
 const C := preload("res://tests/fixtures/modules/commercial_lab.gd")
 const Composition := preload("res://ui/composition/career_composition.gd")
 const D := preload("res://tests/fixtures/modules/due_modules.gd")
@@ -78,7 +79,7 @@ func test_facility_of_an_obligation(t) -> void:
 
 
 func test_requester_must_be_a_module(t) -> void:
-	for requester: String in ["academy", "career", "stranger"]:
+	for requester: String in ["rivals", "career", "stranger"]:
 		var e := T.busy()
 		T.owe(e, {"requester": requester, "key": "k", "dueAt": D.at(12, 1)})
 		_refused(t, e, "unknown_requester", requester)
@@ -89,7 +90,7 @@ func test_ledger_reference_of_the_wrong_kind(t) -> void:
 	var e := _hired()
 	var next: int = T.state(e)["nextEntitySequence"]
 	var all := {"team": T.state(e)["team"]["id"], "investor": T.state(e)["team"]["initialInvestor"]["investorId"]}
-	for id_namespace: String in ["facility_instance", "obligation", "sponsor_contract", "loan", "facility_work", "staff_contract"]:
+	for id_namespace: String in ["facility_instance", "obligation", "sponsor_contract", "loan", "facility_work", "staff_contract", "academy_funding"]:
 		all[id_namespace] = "%s:%d" % [id_namespace, next - 1]
 	for kind: String in LedgerReferences.ACCEPTED:
 		for id_namespace: String in all:
@@ -274,6 +275,20 @@ func test_legit_penalty_paid_from_the_queue(t) -> void:
 	t.eq(T.answer(e), OPENS, "multa paga como obrigação")
 	T.post(e, "contract_termination", T.state(e)["team"]["id"], -1000)
 	_refused(t, e, "ledger_reference_not_of_kind", "mas não pela equipe")
+
+
+## Academia (DEV-023+024): a mensalidade do ato cita o financiamento; as seguintes,
+## a obrigação.
+func test_legit_academy_fees(t) -> void:
+	var s := A.career()
+	t.ok(A.fund(s, A.youth_ids(s)[0]), "financia")
+	C.go_to(s, D.at(3, 2, 1))
+	var cited := {}
+	for entry: Dictionary in F.state(s)["finance"]["ledger"]:
+		if entry["kind"] == LedgerKinds.ACADEMY_FEE:
+			cited[(entry["referenceId"] as String).get_slice(":", 0)] = true
+	t.eq(cited.keys(), ["academy_funding", "obligation"], "cenário")
+	_legit(t, s, A.registry(), "academia")
 
 
 ## Carreira encerrada continua abrindo.

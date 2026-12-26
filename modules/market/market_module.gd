@@ -1,16 +1,17 @@
 extends RefCounted
-## Módulo `market` (DEV-020 e DEV-022): mercado de profissionais e pilotos
-## livres, propostas do jogador e respostas. Aplica as regras puras de
+## Módulo `market` (DEV-020, DEV-022 e DEV-023): mercado de profissionais e
+## pilotos livres, jovens da academia, propostas do jogador e respostas. Aplica as regras puras de
 ## core/domain/market/. As pessoas são do `people`; aqui só propostas, respostas
 ## e o fluxo de sorteio próprio, que nunca usa `ctx.random` (O-01).
 ##
 ## Seção: ver core/domain/market/market_section.gd.
 ## Comando: offer {personId, role: só de piloto, monthlyCents, durationSeasons}.
 ## Publica market.<nome>:
-##   people_generated  {people, drivers}, o `people` aloca os IDs e grava. Interno:
+##   people_generated  {people, drivers, youths}, o `people` aloca os IDs e grava. Interno:
 ##                     traz atributos, e a CareerSession não o entrega (C1)
 ##   offer_sent        {offerId, personId, role, monthlyCents, durationSeasons, respondsAt}
-##   person_hired      {personId, teamId, functionId, role, monthlyCents, durationSeasons}
+##   person_hired      {personId, teamId, functionId, role, monthlyCents, durationSeasons,
+##                     bandAtSend: faixa do jovem no envio | null}
 ## Contrato: CONTRATOS-TECNICOS §18.
 
 const Result := preload("res://core/contracts/result.gd")
@@ -23,7 +24,7 @@ const Resolution := preload("res://core/domain/market/offer_resolution.gd")
 const Queries := preload("res://modules/market/market_queries.gd")
 
 const ID := "market"
-const SECTION_VERSION := 2
+const SECTION_VERSION := 3
 const PREFIX := ID + "."
 const EVT_TEAM_CREATED := "career.team_created"
 const EVT_DUE := "calendar.due"
@@ -42,7 +43,7 @@ static func descriptor(slice: Dictionary, random_factory: Callable) -> Dictionar
 	return {
 		"moduleId": ID,
 		"sectionVersion": SECTION_VERSION,
-		"sectionMigrations": {1: _migrate_v1},
+		"sectionMigrations": {1: _migrate_v1, 2: _migrate_v2},
 		"validateSection": _validate_section.bind(slice),
 		"validateRestored": _validate_restored,
 		"initialSection": _initial_section,
@@ -65,6 +66,10 @@ static func _initial_section(view: Dictionary) -> Result:
 
 static func _migrate_v1(data: Dictionary) -> Result:
 	return Result.success(Section.migrate_v1(data))
+
+
+static func _migrate_v2(data: Dictionary) -> Result:
+	return Result.success(Section.migrate_v2(data))
 
 
 static func _validate_section(data: Dictionary, view: Dictionary, slice: Dictionary) -> Result:
@@ -103,7 +108,7 @@ static func _on_due(ctx: Dictionary, event: Dictionary, slice: Dictionary, rando
 		if not answered.is_ok:
 			return answered
 		outcome = answered.value
-	if outcome["section"]["driversGenerated"]:
+	if outcome["section"]["youthsGenerated"]:
 		return Result.success(outcome)
 	var generated := _generate(outcome["section"], slice, due["at"], random_factory)
 	if not generated.is_ok:

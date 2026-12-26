@@ -34,7 +34,8 @@ const STEPS := 9
 const LOANS := 20
 const STAFF := 40
 const DRIVERS := 4
-const GENERATED := 135
+const GENERATED := 147
+const FUNDED := 4
 const MEASURES := 3
 const TARGET_MS := 1000.0
 
@@ -130,11 +131,11 @@ func test_turn_with_forty_staff(t) -> void:
 	_due_soon(s)
 	# A melhor de MEASURES, como na DEV-013: o mesmo turno, do mesmo save.
 	var before: Dictionary = s.capture_snapshot().value
-	print("[dev020] save com 135 livres, 40 funcionários e 4 pilotos: people %d B, market %d B, total %d B" % [_size(before["payload"]["modules"]["people"]),
+	print("[dev020] save com 147 livres, 40 funcionários, 4 pilotos e 4 financiados: people %d B, market %d B, total %d B" % [_size(before["payload"]["modules"]["people"]),
 			_size(before["payload"]["modules"]["market"]), _size(before)])
 	var best := INF
 	for _n in MEASURES:
-		var again: RefCounted = M.restore(before, P.registry()).value
+		var again: RefCounted = M.restore(before, _registry()).value
 		best = minf(best, _measure(t, again, "limit", STEPS))
 	t.is_true(best <= TARGET_MS, "turno %.0f ms (meta %.0f)" % [best, TARGET_MS])
 
@@ -148,6 +149,7 @@ func test_turn_with_everything(t) -> void:
 	P.propose(s, P.COMMERCIAL)
 	_measure(t, s, "limit", 0)
 	t.eq(P.staff_count(s), STAFF + DRIVERS + 1, "e a proposta é aceita")
+	t.eq(P.people(s)["youths"].filter(func(y: Dictionary) -> bool: return y["progress"].max() > 0).size(), FUNDED, "e os 4 financiados treinam")
 
 
 func _measure(t, s: RefCounted, stopped_by: String, steps: int) -> float:
@@ -157,19 +159,19 @@ func _measure(t, s: RefCounted, stopped_by: String, steps: int) -> float:
 	var turn := D.turn(s)
 	var spent := (Time.get_ticks_usec() - begin) / 1000.0
 	t.eq([turn.value["stoppedBy"], steps in [0, turn.value["steps"].size()]], [stopped_by, true], "turno medido")
-	print("[dev020] razão %d, %d obrigações, %d empréstimos, 14 obras, 135 livres, %d contratados, %d passos, %s: turno %.0f ms" % [LEDGER,
-			E.section(s)["obligations"].size() + DUE, LOANS, STAFF + DRIVERS, turn.value["steps"].size(), stopped_by, spent])
+	print("[dev020] razão %d, %d obrigações, %d empréstimos, 14 obras, 147 livres, %d financiados, %d contratados, %d passos, %s: turno %.0f ms" % [LEDGER,
+			E.section(s)["obligations"].size() + DUE, LOANS, FUNDED, STAFF + DRIVERS, turn.value["steps"].size(), stopped_by, spent])
 	return spent
 
 
 ## 16/1: o cenário da DEV-018 (14 instalações em obra, razão com 5.000
 ## lançamentos, 20 empréstimos) e 40 funcionários e 4 pilotos com a folha até
-## dezembro. A geração só cria as 135 pessoas livres: as 44 entram pelo save, como nas próximas
+## dezembro. A geração só cria as 147 pessoas livres: as 44 e os 4 financiamentos entram pelo save, como nas próximas
 ## entregas em que o mercado se repõe.
 func _loaded() -> RefCounted:
 	if _snapshot.is_empty():
 		_snapshot = _build()
-	return M.restore(_snapshot, P.registry()).value
+	return M.restore(_snapshot, _registry()).value
 
 
 func _build() -> Dictionary:
@@ -189,12 +191,15 @@ func _build() -> Dictionary:
 		L.upgrade(s, f["facilityId"])
 	for i in DRIVERS:
 		E.emit(s, [["obligation_requested", E.commitment("piloto:%d" % i, _months(), {"kind": "salary_driver"})]])
+	for i in FUNDED:
+		E.emit(s, [["obligation_requested", E.commitment("jovem:%d" % i, _months(), {"kind": "academy_fee"})]])
 	for i in STAFF:
 		E.emit(s, [["obligation_requested", E.commitment("folha:%d" % i, _months(), {"kind": "salary_capped" if i < 38 else "salary_other"})]])
 	var full: Dictionary = s.capture_snapshot().value.duplicate(true)
 	_add_staff(full["payload"]["state"], full["payload"]["modules"]["people"]["data"])
 	_add_drivers(full["payload"]["state"], full["payload"]["modules"]["people"]["data"])
 	_link_payroll(full["payload"]["modules"])
+	_add_fundings(full["payload"]["state"], full["payload"]["modules"])
 	return full
 
 
@@ -206,6 +211,25 @@ func _link_payroll(modules: Dictionary) -> void:
 		var parts: PackedStringArray = (o["key"] as String).split(":")
 		if parts.size() == 2 and parts[0] in ["folha", "piloto"]:
 			o.merge({"requester": "people", "key": contracts[parts[1].to_int() + (STAFF if parts[0] == "piloto" else 0)]}, true)
+
+
+## O centro de treinamento está no nível 1: a academia recebe as vagas do nível 4,
+## para medir com os 4 financiados da DEV-023+024 §7.
+func _registry() -> RefCounted:
+	var academy: Dictionary = P.academy_slice().duplicate(true)
+	academy["capacity"]["byLevel"][0]["youths"] = FUNDED
+	return P.registry([], true, P.Production.random_source, academy)
+
+
+func _add_fundings(state: Dictionary, modules: Dictionary) -> void:
+	for i in FUNDED:
+		var id := "academy_funding:%d" % state["nextEntitySequence"]
+		state["nextEntitySequence"] += 1
+		modules["academy"]["data"]["fundings"].append({"id": id, "personId": modules["people"]["data"]["youths"][i]["personId"],
+				"since": {"season": 1, "month": 1, "day": 16}, "priorities": P.academy_slice()["attributeIds"].slice(0, 3), "pendingEntryBp": 5161})
+		for o: Dictionary in modules["economy"]["data"]["obligations"]:
+			if o["key"] == "jovem:%d" % i:
+				o.merge({"requester": "academy", "key": id}, true)
 
 
 func _months() -> Array:

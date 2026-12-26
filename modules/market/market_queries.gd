@@ -63,6 +63,8 @@ static func quote(view: Dictionary, query: RefCounted, slice: Dictionary) -> Res
 	if person.is_empty():
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "person_not_found", "field": "params.personId"})
 	var role: String = params.get("role", "")
+	if person.get("underage", false):
+		return Result.failure(Result.INVALID_STATE, {"reason": Resolution.UNDERAGE, "field": "params.personId"})
 	var terms := Resolution.terms_of(person, role)
 	if terms.is_empty():
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "invalid_role", "field": "params.role"})
