@@ -15,6 +15,7 @@ const NEW_IDS := [S.SPONSOR_SLOTS, S.COMMERCIAL_REFERENCES, S.RACE_ECONOMY, S.IN
 		S.CONTRACT_RULES, S.ACADEMY, S.PROMOTION_RULES]
 ## CONT-001 (DEV-015).
 const SPONSOR_IDS := [S.SPONSOR_SECTORS, S.SPONSORS]
+const PEOPLE_IDS := [S.MARKET_RULES, S.PERSON_NAMES]  # DEV-019+020
 
 
 ## Payload físico (dinheiro ainda em string), como sai do arquivo.
@@ -34,17 +35,17 @@ func _refused(t, catalog_id: String, i: int, edit: Callable, label: String, reas
 
 func test_nineteen_new_catalogs_decode(t) -> void:
 	t.eq(NEW_IDS.size(), 19, "dezenove catálogos novos")
-	t.eq(S.CATALOG_IDS.slice(9), NEW_IDS + SPONSOR_IDS, "na ordem canônica, depois dos nove; os da CONT-001 no fim")
-	for id: String in NEW_IDS + SPONSOR_IDS:
+	t.eq(S.CATALOG_IDS.slice(9), NEW_IDS + SPONSOR_IDS + PEOPLE_IDS, "na ordem canônica, depois dos nove; os da CONT-001 e os da DEV-019+020 no fim")
+	for id: String in NEW_IDS + SPONSOR_IDS + PEOPLE_IDS:
 		t.ok(S.decode_payload(id, physical(id)), id)
-		t.eq(S.supported_versions(id), ([2] if id in [S.COMMERCIAL_REFERENCES, S.CREDIT, S.FACILITY_POLICY] else [1]) as Array[int], "%s: schemaVersion 1, salvo commercial_references (DEV-015), credit (DEV-017) e facility_policy (DEV-018)" % id)
+		t.eq(S.supported_versions(id), ([2] if id in [S.COMMERCIAL_REFERENCES, S.CREDIT, S.FACILITY_POLICY, S.STAFF_SALARY_REFERENCES] else [1]) as Array[int], "%s: schemaVersion 1, salvo commercial_references (DEV-015), credit (DEV-017), facility_policy (DEV-018) e staff_salary_references (DEV-019+020)" % id)
 	t.eq(S.supported_versions(S.FACILITY_LEVELS), [2] as Array[int], "facility_levels: só a 2")
 
 
 ## Um registro de cada tipo de cada catálogo; todo campo, um a um.
 func test_every_field_has_negative_control(t) -> void:
 	var fields := 0
-	for id: String in NEW_IDS + SPONSOR_IDS:
+	for id: String in NEW_IDS + SPONSOR_IDS + PEOPLE_IDS:
 		var seen := {}
 		var items: Array = physical(id)["items"]
 		for i in items.size():

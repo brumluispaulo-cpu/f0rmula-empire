@@ -126,8 +126,9 @@ func test_change_between_scan_and_reread(t) -> void:
 	SF.wipe(root)
 
 
-## O que a carga preguiçosa não vê, a gravação vê: nenhuma cópia que o jogo não
-## entende é apagada (DEV-008 C01).
+## O que a carga preguiçosa não vê, a gravação vê: a cópia antiga que o jogo não
+## entende (incompatível) impede gravar e fica intacta (DEV-008 C01). A inválida
+## não é protegida: ver o teste seguinte.
 func test_refused_older_copy_shows_up_when_needed(t) -> void:
 	var newer := Result.failure(Result.NOT_IMPLEMENTED, {"reason": "de_outra_versao"})
 	var invalid := Result.failure(Result.INVALID_STATE, {"reason": "estragada"})
@@ -152,6 +153,27 @@ func test_refused_older_copy_shows_up_when_needed(t) -> void:
 	info = st.inspect("slot:1").value
 	t.eq([info["state"], info["olderValid"], st.load_slot("slot:1").context.get("reason")], ["corrupt", false, "slot_corrupt"], "todas recusadas")
 	SF.wipe(root)
+
+
+## A cópia antiga inválida conta como corrompida: gravar é aceito, e é ela que dá
+## lugar à nova, mesmo que haja uma válida mais antiga.
+func test_invalid_older_copy_is_replaced(t) -> void:
+	var invalid := Result.failure(Result.INVALID_STATE, {"reason": "too_many_values"})
+	for case_: Array in [["G1", "copy_a.f1s"], ["G2", "copy_b.f1s"]]:
+		var root := SF.new_root()
+		_three_copies(root)
+		var before := {}
+		for f: String in Store.COPY_FILES:
+			before[f] = SF.read_bytes(SF.file(root, 1, f))
+		var st = _store(root, [], {case_[0]: invalid})
+		t.eq(st.inspect("slot:1").value["state"], "ok", "%s inválida: listar não a vê" % case_[0])
+		t.eq(st.load_slot("slot:1").value["generation"], 3, "carregar aceita a mais recente")
+		t.ok(st.write_snapshot("slot:1", SF.draft_snapshot(9001, "G4")), "gravar é aceito")
+		for f: String in Store.COPY_FILES:
+			t.eq(SF.read_bytes(SF.file(root, 1, f)) == before[f], f != case_[1], "%s: só a inválida é substituída" % f)
+		var info: Dictionary = st.inspect("slot:1").value
+		t.eq([info["state"], info["loadGeneration"], info["summary"]["name"]], ["ok", 4, "G4"], "e o slot fica bom")
+		SF.wipe(root)
 
 
 func test_refusal_is_not_remembered(t) -> void:

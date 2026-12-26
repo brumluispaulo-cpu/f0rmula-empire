@@ -81,7 +81,8 @@ func test_writing_inside_a_field_is_a_detected_error(t) -> void:
 			t.is_true(is_same(s._app._state["modules"][case_[1]]["data"], before), "a escrita não chega à seção")
 
 
-## A atribuição interrompe a função em que está: no próprio manipulador, o comando falha.
+## No binário de editor e debug, a atribuição interrompe a função em que está: no
+## próprio manipulador, o comando falha. Em release não foi provado (PEND-PERF025-09).
 func test_assignment_in_the_handler_fails_the_command(t) -> void:
 	var s := M.created(M.registry([M.descriptor("store", {
 		"initialSection": func(_v: Dictionary) -> Result: return Result.success({"list": [{"a": 2}]}),

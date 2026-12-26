@@ -1,6 +1,6 @@
 # Salvamentos locais (DEV-008)
 
-Revisão 1.3 | 25/12/2026 (1.3: seção `facilities`, DEV-018; 1.2: snapshot lógico v5, DEV-017; 1.1: snapshot lógico v4, DEV-015) | Contrato do formato físico, do protocolo transacional e da política de salvamento.
+Revisão 1.4 | 25/12/2026 (1.4: seções `people` e `market`, DEV-019+020; 1.3: seção `facilities`, DEV-018; 1.2: snapshot lógico v5, DEV-017; 1.1: snapshot lógico v4, DEV-015) | Contrato do formato físico, do protocolo transacional e da política de salvamento.
 
 ## 1. Componentes
 
@@ -148,9 +148,9 @@ Os IDs dos slots são enumerados (`slot:1`..`slot:5`); nenhum caminho vem do jog
 | Identidades conhecidas | O mesmo | Nada |
 
 - Se a validação recusa a candidata, a cópia passa a corrompida ou incompatível, o slot é reclassificado e a seguinte vira candidata.
-- **Consequência aceita:** uma cópia mais antiga íntegra nos bytes, mas recusada pela validação, não aparece ao listar nem impede carregar a mais recente. Ela aparece quando chega a sua vez ou ao gravar, que a recusa com `slot_incompatible` sem tocar nela (C01).
+- **Consequência aceita:** uma cópia mais antiga íntegra nos bytes, mas recusada pela validação, não aparece ao listar nem impede carregar a mais recente. Ela aparece quando chega a sua vez ou ao gravar. Se é **incompatível**, a gravação é recusada com `slot_incompatible`, sem tocar nela (C01). Se é **inválida**, conta como corrompida: a gravação é aceita e a substitui. O aviso ao jogador é a PEND-PERF025-07.
 - Cópia já aprovada pelo mesmo serviço não é validada de novo para listar ou gravar enquanto o arquivo for o mesmo. Compara-se o cabeçalho, que leva o SHA-256 do conteúdo, depois de conferir o SHA-256 dos bytes lidos. Só o resumo do cartão fica na memória. Recusa nunca é lembrada. Carregar sempre restaura uma sessão nova.
-- O catálogo e os módulos são abertos uma vez por serviço (`CareerComposition.slot_validator`); falha ao abrir não é guardada.
+- O catálogo é aberto uma vez por execução, e os módulos são montados uma vez por serviço (`CareerComposition.slot_validator`); falha não é guardada.
 
 **Falha entre a varredura e a releitura (C05):** se a releitura da candidata falha ou o arquivo mudou, o slot não aparece como válido: `ok` ou `recoverable` viram `io_error` com o motivo, sem geração oferecida e sem resumo. O menu explica que o último salvamento está com erro de leitura e não quebra; a leitura seguinte recupera.
 
@@ -222,9 +222,9 @@ O formato físico (§2) não mudou. O envelope lógico passa a ser:
 ```
 
 - `creation`: cópia integral do estado no momento da criação da equipe, ou `null` no rascunho. É a prova da abertura: a reconstrução estrita do DEV-006 vale sobre ela, e o estado corrente é validado contra ela.
-- `modules`: `{<moduleId>: {sectionVersion, data}}`, gravado em ordem crescente de id. Em produção: `calendar` (DEV-013), `commercial` (DEV-015), `economy` (DEV-014) e `facilities` (DEV-018), descritas em [ESTADO-DA-CARREIRA.md §11 a §14](ESTADO-DA-CARREIRA.md).
+- `modules`: `{<moduleId>: {sectionVersion, data}}`, gravado em ordem crescente de id. Em produção: `calendar` (DEV-013), `commercial` (DEV-015), `economy` (DEV-014), `facilities` (DEV-018), `market` e `people` (DEV-019+020), descritas em [ESTADO-DA-CARREIRA.md §11 a §15](ESTADO-DA-CARREIRA.md).
 
-**Migração:** v1 → v2 → v3 → v4 → v5 por passos puros em `core/domain/career/snapshot_migrations.gd`. O arquivo antigo não é alterado. A v4 só muda a escala da reputação, de pontos para décimos, no estado e na prova. A v5 só acrescenta `endedAt: null` aos dois. Seções têm versão própria: a do `economy` passou à 2 na DEV-017. A DEV-018 acrescenta a seção `facilities`, criada na abertura de um save anterior, e não muda o snapshot.
+**Migração:** v1 → v2 → v3 → v4 → v5 por passos puros em `core/domain/career/snapshot_migrations.gd`. O arquivo antigo não é alterado. A v4 só muda a escala da reputação, de pontos para décimos, no estado e na prova. A v5 só acrescenta `endedAt: null` aos dois. Seções têm versão própria: a do `economy` passou à 2 na DEV-017. A DEV-018 acrescenta a seção `facilities`, criada na abertura de um save anterior, e não muda o snapshot. A DEV-019+020 faz o mesmo com `people` e `market`.
 
 **Ordem de restauração** (`career_snapshot.gd`): 1 dados simples; 2 `schemaVersion`; 3 raiz e payload; 4 RNG; 5 migração estrutural; 6 cabeçalho das seções; 7 versão do catálogo, origem da prova e reassociação; 8 prova; 9 estado corrente; 10 seções; 11 conferência entre seções. O que é futuro ou desconhecido sai como `NOT_IMPLEMENTED` antes de qualquer exigência que o faria parecer corrompido.
 

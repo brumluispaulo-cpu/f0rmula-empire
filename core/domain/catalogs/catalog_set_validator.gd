@@ -10,15 +10,18 @@ extends RefCounted
 ## 1..N cobrindo o maxLevel de toda instalação; mínimo por categoria dentro do
 ## maxLevel das instalações obrigatórias; padrão de carreira apontando para a
 ## categoria de entrada; e, dos catálogos do DEV-012, um registro por categoria,
-## por nível ou por função, setor e país de cada patrocinador, faixas contíguas e tabelas crescentes ou
+## por nível ou por função, setor e país de cada patrocinador, biblioteca de nomes
+## por país, faixas salariais no ponto médio, coeficientes inteiros do mercado, faixas contíguas e tabelas crescentes ou
 ## decrescentes. Os valores aprovados em si são verificados pelos
 ## testes golden, não aqui.
 ## Erros: Result INVALID_STATE com {"reason", "catalogId", "recordId", "field"}.
 
 const Result := preload("res://core/contracts/result.gd")
+const Money := preload("res://core/domain/values/money.gd")
 const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
 
 const S := CatalogSchema
+const SALARY_BANDS := 5
 
 
 static func validate(payloads: Dictionary) -> Result:
@@ -41,7 +44,8 @@ static func validate(payloads: Dictionary) -> Result:
 			_check_facility_levels, _check_facilities, _check_career_defaults,
 			_check_sponsor_slots, _check_per_category, _check_race_economy, _check_reputation, _check_eligibility,
 			_check_facility_capacities, _check_staff, _check_driver_attributes, _check_salary_bands,
-			_check_driver_development, _check_ranges, _check_promotion, _check_sponsors]:
+			_check_driver_development, _check_ranges, _check_promotion, _check_sponsors, _check_market_rules,
+			_check_person_names]:
 		var r: Result = check.call(payloads, owner)
 		if not r.is_ok:
 			return r
@@ -248,6 +252,10 @@ static func _check_staff(payloads: Dictionary, owner: Dictionary) -> Result:
 	for s: Dictionary in salaries:
 		if not _is_monotonic([s["initialMonthlyCents"], s["intermediateMonthlyCents"], s["specialistMonthlyCents"]], 1):
 			return _err("salaries_not_increasing", S.STAFF_SALARY_REFERENCES, s["id"], "initialMonthlyCents")
+		for band: Array in [["band2MonthlyCents", "initialMonthlyCents", "intermediateMonthlyCents"],
+				["band4MonthlyCents", "intermediateMonthlyCents", "specialistMonthlyCents"]]:
+			if s[band[0]] != _midpoint(s[band[1]], s[band[2]]):
+				return _err("band_not_midpoint", S.STAFF_SALARY_REFERENCES, s["id"], band[0])
 	return _one_per_target(payloads, owner, S.STAFF_SALARY_REFERENCES, salaries, "functionId", S.STAFF_FUNCTIONS, "staff_function")
 
 
@@ -318,6 +326,34 @@ static func _check_sponsors(payloads: Dictionary, owner: Dictionary) -> Result:
 			if not r.is_ok:
 				return r
 	return Result.success(null)
+
+
+## As contas do escore são inteiras (O-02): divisão com resto é recusada. Quem
+## as faz é core/domain/market/offer_scoring.gd.
+static func _check_market_rules(payloads: Dictionary, _owner: Dictionary) -> Result:
+	var rules: Dictionary = _items(payloads, S.MARKET_RULES)[0]
+	if rules["salaryWeightBp"] + rules["reputationWeightBp"] + rules["durationWeightBp"] != S.BP_BASE:
+		return _err("weights_total", S.MARKET_RULES, rules["id"], "salaryWeightBp")
+	var top_reputation: int = _kind(payloads, S.REPUTATION, "reputation_rule")[0]["maximum"] * 10
+	for pair: Array in [["salaryWeightBp", rules["offerRatioLimitBp"]], ["reputationWeightBp", top_reputation],
+			["durationWeightBp", _items(payloads, S.CONTRACT_RULES)[0]["maxSeasons"]]]:
+		if rules[pair[0]] * 10 % int(pair[1]) != 0:
+			return _err("score_not_exact", S.MARKET_RULES, rules["id"], pair[0])
+	for pair: Array in [["factorMinBp", "factorMaxBp"], ["minAge", "maxAge"]]:
+		if rules[pair[1]] <= rules[pair[0]]:
+			return _err("range_inverted", S.MARKET_RULES, rules["id"], pair[1])
+	if rules["freePerFunction"] != rules["freePerBand"] * SALARY_BANDS:
+		return _err("free_per_function_mismatch", S.MARKET_RULES, rules["id"], "freePerFunction")
+	return Result.success(null)
+
+
+static func _check_person_names(payloads: Dictionary, owner: Dictionary) -> Result:
+	return _one_per_target(payloads, owner, S.PERSON_NAMES, _items(payloads, S.PERSON_NAMES), "countryId", S.COUNTRIES, "country")
+
+
+## Ponto médio das faixas 2 e 4 (H2). Os valores do catálogo cabem na soma.
+static func _midpoint(low: int, high: int) -> int:
+	return low + Money.apply_ratio(high - low, 1, 2, Money.ROUND_HALF_AWAY_FROM_ZERO).value
 
 
 static func _by_order(items: Array) -> Array:
