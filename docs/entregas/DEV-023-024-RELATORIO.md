@@ -1,7 +1,7 @@
 # DEV-023+024 — Relatório de entrega: academia e evolução
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 26/12/2026
-Branch: `dev/023-024-academia` | Partiu da `main` @ `7c35aac`; tem mesclada a `3d49f6b` (PR nº 182 e outros, só documentos) | Executor: FEM-CCD (Claude Code)
+Branch: `dev/023-024-academia` | Partiu da `main` @ `7c35aac`; tem mescladas a `3d49f6b` e a `23fff47` (PRs nº 182, 184 e outros, só documentos) | Executor: FEM-CCD (Claude Code)
 Especificação: [DEV-023+024](DEV-023-024.md) rev. 1.3, autorizada pelo criador em 26/12/2026
 
 > CI do GitHub suspenso por custo (OPS-CI-02). A suíte completa local é rodada no último commit; o SHA e a linha RESUMO ficam em comentário no PR.
