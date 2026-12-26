@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LAB-003 | Godot 4.7.2-stable (official)
+PASS test_balance::test_catalog_inputs_and_initial_construction (23 asserções)
+PASS test_balance::test_championship_ties_round_final_value (3 asserções)
+PASS test_balance::test_config_and_initial_funding (7 asserções)
+PASS test_balance::test_conservation_and_int64_overflow (18 asserções)
+PASS test_balance::test_fines_bonuses_prizes_and_cap_reserve (17 asserções)
+PASS test_balance::test_inflation_contracts_and_rollover (20 asserções)
+PASS test_balance::test_insolvency_without_expected_revenues (10 asserções)
+PASS test_balance::test_reproducible_and_bounds (300 asserções)
+PASS test_balance::test_settlement_overflow_does_not_move_second_payment (9 asserções)
+PASS test_balance::test_terms_aggregate_credit_amortization_and_early_payment (87 asserções)
+PASS test_balance::test_updated_reserve_and_sequential_optional_expenses (7 asserções)
+11 testes, 0 falhas, 501 asserções
