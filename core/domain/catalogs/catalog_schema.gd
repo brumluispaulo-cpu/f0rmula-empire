@@ -88,7 +88,7 @@ const CATALOG_IDS: Array[String] = [
 
 ## Versão de esquema de cada catálogo que não está em DEFAULT_SCHEMA_VERSION.
 const SCHEMA_VERSIONS: Dictionary = {FACILITY_LEVELS: 2, COMMERCIAL_REFERENCES: 2, CREDIT: 2, FACILITY_POLICY: 2,
-		STAFF_SALARY_REFERENCES: 2}
+		STAFF_SALARY_REFERENCES: 2, MARKET_RULES: 2, PERSON_NAMES: 2}
 
 const COLOR_SLOTS: Array[String] = ["primary", "secondary"]
 const GEOMETRY_KEYS: Array[String] = ["chevron", "diamond", "hexagon", "orbit", "wing", "bolt", "shield", "apex"]
@@ -112,6 +112,8 @@ const _BLOCKED_BY := {"type": "list", "of": {"type": "blocker"}, "min_items": 0,
 const _SOURCES := {"type": "list", "of": {"type": "decision"}, "min_items": 1, "max_items": 16, "distinct": true}
 ## Biblioteca de um país (CONT-002 §1).
 const _PERSON_NAMES := {"type": "list", "of": _NAME, "min_items": 30, "max_items": 30, "distinct": true}
+## Só nos países que flexionam o sobrenome (CONT-002 rev. 2.1).
+const _FEMININE_NAMES := {"type": "list", "of": _NAME, "min_items": 30, "max_items": 30, "distinct": true, "optional": true}
 ## Valor com situação própria dentro de um registro (DEV-012 §4.8, §4.10).
 const _GATED_BP := {"type": "object", "fields": {"value": _BP, "status": _STATUS, "blockedBy": _BLOCKED_BY}}
 const _GATED_AGE := {"type": "object", "fields": {"value": _AGE, "status": _STATUS, "blockedBy": _BLOCKED_BY}}
@@ -691,24 +693,49 @@ const SCHEMAS: Dictionary = {
 		},
 	},
 	MARKET_RULES: {
-		"prefix": "market_rules",
-		"exact_items": 1,
-		"unique": [],
-		"fields": {
-			"id": {"type": "id"},
-			"salaryWeightBp": _BP,
-			"reputationWeightBp": _BP,
-			"durationWeightBp": _BP,
-			"offerRatioLimitBp": {"type": "int", "min": BP_BASE, "max": MAX_BP},
-			"factorMinBp": _BP,
-			"factorMaxBp": _BP,
-			"freePerFunction": _COUNT,
-			"freePerBand": _COUNT,
-			"minAge": _AGE,
-			"maxAge": _AGE,
-			"status": _STATUS,
-			"blockedBy": _BLOCKED_BY,
-			"sources": _SOURCES,
+		"kinds": {
+			"market_rules": {
+				"exact_items": 1,
+				"unique": [],
+				"fields": {
+					"id": {"type": "id"},
+					"salaryWeightBp": _BP,
+					"reputationWeightBp": _BP,
+					"durationWeightBp": _BP,
+					"offerRatioLimitBp": {"type": "int", "min": BP_BASE, "max": MAX_BP},
+					"factorMinBp": _BP,
+					"factorMaxBp": _BP,
+					"freePerFunction": _COUNT,
+					"freePerBand": _COUNT,
+					"minAge": _AGE,
+					"maxAge": _AGE,
+					"status": _STATUS,
+					"blockedBy": _BLOCKED_BY,
+					"sources": _SOURCES,
+				},
+			},
+			"driver_market_rules": {
+				"exact_items": 1,
+				"unique": [],
+				"fields": {
+					"id": {"type": "id"},
+					"freeDrivers": _COUNT,
+					"freePerBand": _COUNT,
+					"attributeRanges": {
+						"type": "object_array", "min_items": 1, "max_items": 100,
+						"fields": {
+							"bandId": {"type": "ref", "prefix": "driver_salary_band", "nullable": false},
+							"minValue": _POINTS,
+							"maxValue": _POINTS,
+						},
+					},
+					"maxPotentialGain": _POINTS,
+					"maxAge": _AGE,
+					"status": _STATUS,
+					"blockedBy": _BLOCKED_BY,
+					"sources": _SOURCES,
+				},
+			},
 		},
 	},
 	PERSON_NAMES: {
@@ -719,6 +746,7 @@ const SCHEMAS: Dictionary = {
 			"countryId": {"type": "ref", "prefix": "country", "nullable": false},
 			"givenNames": _PERSON_NAMES,
 			"familyNames": _PERSON_NAMES,
+			"familyNamesFeminine": _FEMININE_NAMES,
 			"forbiddenCombinations": {"type": "list", "of": {"type": "object", "fields": {"given": _NAME, "family": _NAME}},
 					"min_items": 1, "max_items": 900},
 			"status": _STATUS,
@@ -1035,12 +1063,14 @@ static func _check_forbidden_names(catalog_id: String, record_id: String, item: 
 	var forbidden := {}
 	for given: String in item["givenNames"]:
 		forbidden[given] = {}
-	var families: Array = item["familyNames"]
 	var pairs: Array = item["forbiddenCombinations"]
 	for i in pairs.size():
 		var given: String = pairs[i]["given"]
 		var family: String = pairs[i]["family"]
-		if not forbidden.has(given) or not families.has(family):
+		if not forbidden.has(given):
+			return _err("name_not_in_library", catalog_id, record_id, "%s[%d]" % [path, i])
+		var families := family_names_for(item, given)
+		if not families.has(family):
 			return _err("name_not_in_library", catalog_id, record_id, "%s[%d]" % [path, i])
 		if forbidden[given].has(family):
 			return _err("duplicate_value", catalog_id, record_id, "%s[%d]" % [path, i])
@@ -1048,6 +1078,14 @@ static func _check_forbidden_names(catalog_id: String, record_id: String, item: 
 		if forbidden[given].size() == families.size():
 			return _err("given_name_without_family", catalog_id, record_id, "%s[%d]" % [path, i])
 	return Result.success(null)
+
+
+## Os sobrenomes que valem para o prenome (CONT-002 §1): a forma feminina, onde
+## o país a tem, para os prenomes da segunda metade da lista.
+static func family_names_for(item: Dictionary, given: String) -> Array:
+	var given_names: Array = item["givenNames"]
+	var feminine: bool = given_names.find(given) >= given_names.size() / 2
+	return item["familyNamesFeminine"] if feminine and item.has("familyNamesFeminine") else item["familyNames"]
 
 
 ## Dinheiro físico: string decimal canônica de int64 em centavos (DEV-004 §3).

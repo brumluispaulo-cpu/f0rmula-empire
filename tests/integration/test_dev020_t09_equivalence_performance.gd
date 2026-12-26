@@ -1,7 +1,8 @@
 extends RefCounted
 ## DEV-019+020 T09 — a mesma sequência aleatória (semente fixa) de propostas na
 ## carreira e nas regras puras de uma equipe sintética (§4.9), e o desempenho do
-## §4.10: o cenário da DEV-018 com 105 livres e 40 funcionários. Meta de 1.000 ms
+## §4.10: o cenário da DEV-018 com 105 livres e 40 funcionários, mais
+## os 30 pilotos livres e 4 contratados da DEV-021+022 §4.9. Meta de 1.000 ms
 ## headless.
 
 const Result := preload("res://core/contracts/result.gd")
@@ -32,6 +33,8 @@ const DUE := 420
 const STEPS := 9
 const LOANS := 20
 const STAFF := 40
+const DRIVERS := 4
+const GENERATED := 135
 const MEASURES := 3
 const TARGET_MS := 1000.0
 
@@ -47,7 +50,7 @@ func test_player_and_synthetic_team(t) -> void:
 		C.go_to(s, D.at(1, 1, 1))
 		P.leave_cash(s, 60000000)
 		var state := F.state(s)
-		var team := {"teamId": state["team"]["id"], "facilities": state["facilities"], "nextEntityId": 0, "section": P.people(s)}
+		var team := {"teamId": state["team"]["id"], "categoryId": state["categoryId"], "facilities": state["facilities"], "nextEntityId": 0, "section": P.people(s)}
 		var market := P.market(s)
 		for day in DAYS:
 			for _n in random.randi_range(1, 4):
@@ -55,10 +58,10 @@ func test_player_and_synthetic_team(t) -> void:
 				if not market["offers"].is_empty() and random.randi_range(0, 5) == 0:
 					role = PeopleSection.find(team["section"]["staff"], "personId", market["offers"][0]["personId"])
 				var asking := PeopleSlice.reference_cents(P.people_slice(), role["functionId"], role["band"])
-				var request := {"personId": role["personId"], "monthlyCents": asking + random.randi_range(-1, 3) * 10000, "durationSeasons": random.randi_range(1, 6)}
+				var request := {"personId": role["personId"], "role": "", "monthlyCents": asking + random.randi_range(-1, 3) * 10000, "durationSeasons": random.randi_range(1, 6)}
 				var candidate := _candidate(team["section"], role)
 				var pure := TeamMarket.send({"teamId": team["teamId"], "nextEntityId": F.state(s)["nextEntitySequence"], "section": market}, P.market_slice(),
-						D.now(s), request, candidate, _seats(team).get(candidate["groupId"], 0))
+						D.now(s), request, candidate, _seats(team))
 				var played := P.offer(s, request["personId"], request["monthlyCents"], request["durationSeasons"])
 				if L.why(played) != L.why(pure):
 					t.eq(L.why(played), L.why(pure), "semente %d, dia %d" % [seed_value, day])
@@ -127,7 +130,7 @@ func test_turn_with_forty_staff(t) -> void:
 	_due_soon(s)
 	# A melhor de MEASURES, como na DEV-013: o mesmo turno, do mesmo save.
 	var before: Dictionary = s.capture_snapshot().value
-	print("[dev020] save com 105 livres e 40 funcionários: people %d B, market %d B, total %d B" % [_size(before["payload"]["modules"]["people"]),
+	print("[dev020] save com 135 livres, 40 funcionários e 4 pilotos: people %d B, market %d B, total %d B" % [_size(before["payload"]["modules"]["people"]),
 			_size(before["payload"]["modules"]["market"]), _size(before)])
 	var best := INF
 	for _n in MEASURES:
@@ -144,24 +147,24 @@ func test_turn_with_everything(t) -> void:
 	_due_soon(s)
 	P.propose(s, P.COMMERCIAL)
 	_measure(t, s, "limit", 0)
-	t.eq(P.staff_count(s), STAFF + 1, "e a proposta é aceita")
+	t.eq(P.staff_count(s), STAFF + DRIVERS + 1, "e a proposta é aceita")
 
 
 func _measure(t, s: RefCounted, stopped_by: String, steps: int) -> float:
 	t.eq([F.state(s)["finance"]["ledger"].size() >= LEDGER, E.section(s)["loans"].size(), L.section(s)["works"].size(), P.staff_count(s), P.people(s)["persons"].size()],
-			[true, LOANS, 14, STAFF, 105 + STAFF], "cenário")
+			[true, LOANS, 14, STAFF + DRIVERS, GENERATED + STAFF + DRIVERS], "cenário")
 	var begin := Time.get_ticks_usec()
 	var turn := D.turn(s)
 	var spent := (Time.get_ticks_usec() - begin) / 1000.0
 	t.eq([turn.value["stoppedBy"], steps in [0, turn.value["steps"].size()]], [stopped_by, true], "turno medido")
-	print("[dev020] razão %d, %d obrigações, %d empréstimos, 14 obras, 105 livres, %d funcionários, %d passos, %s: turno %.0f ms" % [LEDGER,
-			E.section(s)["obligations"].size() + DUE, LOANS, STAFF, turn.value["steps"].size(), stopped_by, spent])
+	print("[dev020] razão %d, %d obrigações, %d empréstimos, 14 obras, 135 livres, %d contratados, %d passos, %s: turno %.0f ms" % [LEDGER,
+			E.section(s)["obligations"].size() + DUE, LOANS, STAFF + DRIVERS, turn.value["steps"].size(), stopped_by, spent])
 	return spent
 
 
 ## 16/1: o cenário da DEV-018 (14 instalações em obra, razão com 5.000
-## lançamentos, 20 empréstimos) e 40 funcionários com a folha até dezembro. A
-## geração só cria 105 pessoas: as 40 entram pelo save, como nas próximas
+## lançamentos, 20 empréstimos) e 40 funcionários e 4 pilotos com a folha até
+## dezembro. A geração só cria as 135 pessoas livres: as 44 entram pelo save, como nas próximas
 ## entregas em que o mercado se repõe.
 func _loaded() -> RefCounted:
 	if _snapshot.is_empty():
@@ -184,10 +187,13 @@ func _build() -> Dictionary:
 	C.go_to(s, D.at(1, 16))
 	for f: Dictionary in F.state(s)["facilities"]:
 		L.upgrade(s, f["facilityId"])
+	for i in DRIVERS:
+		E.emit(s, [["obligation_requested", E.commitment("piloto:%d" % i, _months(), {"kind": "salary_driver"})]])
 	for i in STAFF:
 		E.emit(s, [["obligation_requested", E.commitment("folha:%d" % i, _months(), {"kind": "salary_capped" if i < 38 else "salary_other"})]])
 	var full: Dictionary = s.capture_snapshot().value.duplicate(true)
 	_add_staff(full["payload"]["state"], full["payload"]["modules"]["people"]["data"])
+	_add_drivers(full["payload"]["state"], full["payload"]["modules"]["people"]["data"])
 	return full
 
 
@@ -201,12 +207,25 @@ func _add_staff(state: Dictionary, people: Dictionary) -> void:
 	state["nextEntitySequence"] = number + 2 * STAFF
 	for i in STAFF:
 		var function_id := P.ENGINEER if i < 35 else (P.TECHNICIAN if i < 38 else P.ADMINISTRATIVE)
-		var contract := {"id": "staff_contract:%d" % (number + STAFF + i), "personId": "person:%d" % (number + i), "functionId": function_id, "monthlyCents": 400000,
+		var contract := {"id": "staff_contract:%d" % (number + STAFF + i), "personId": "person:%d" % (number + i), "functionId": function_id, "role": "", "monthlyCents": 400000,
 				"startDate": {"season": 1, "month": 1, "day": 16}, "endSeason": 3}
 		people["persons"].append({"id": contract["personId"], "name": {"given": "Ana", "family": "Teste"}, "bornDay": -9000 - i, "countryId": "country:br",
 				"history": [PeopleSection.hired_entry(D.at(1, 16), state["team"]["id"], contract)]})
 		people["staff"].append({"personId": contract["personId"], "functionId": function_id,
 				"departmentId": P.people_slice()["functions"][function_id]["departmentId"], "band": 1, "attributes": PeopleSection.BLOCKED_ATTRIBUTES.duplicate(true)})
+		people["contracts"].append(contract)
+
+
+## Dois titulares e dois reservas, copiados dos primeiros livres.
+func _add_drivers(state: Dictionary, people: Dictionary) -> void:
+	var number: int = state["nextEntitySequence"]
+	state["nextEntitySequence"] = number + 2 * DRIVERS
+	for i in DRIVERS:
+		var contract := {"id": "staff_contract:%d" % (number + DRIVERS + i), "personId": "person:%d" % (number + i), "functionId": "",
+				"role": "titular" if i < 2 else "reserve", "monthlyCents": 400000, "startDate": {"season": 1, "month": 1, "day": 16}, "endSeason": 3}
+		people["persons"].append({"id": contract["personId"], "name": {"given": "Ana", "family": "Teste"}, "bornDay": -9000 - i, "countryId": "country:br",
+				"history": [PeopleSection.hired_entry(D.at(1, 16), state["team"]["id"], contract)]})
+		people["drivers"].append(people["drivers"][i].merged({"personId": contract["personId"]}, true))
 		people["contracts"].append(contract)
 
 

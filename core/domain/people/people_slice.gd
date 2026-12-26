@@ -6,10 +6,14 @@ extends RefCounted
 ##  functions: {functionId: {departmentId, kind, groupId, bandCents: [5 valores, faixa 1 = índice 0]}},
 ##  groups: [{groupId, functionIds}], na ordem das funções,
 ##  capacity: {staffing, byLevel}, do FacilitySlice, countryIds: {countryId: true},
-##  minSeasons, maxSeasons}
+##  minSeasons, maxSeasons, terminationPenaltyBp,
+##  drivers: {attributeIds: em `order`, bandIds: em `order`, asking: {bandId: {titular, reserve}},
+##   uncertainty: pontos de desvio, minAge, slots: {categoryId: {titular, reserve}}}}
 
 const Result := preload("res://core/contracts/result.gd")
 const PlainData := preload("res://core/domain/values/plain_data.gd")
+const Money := preload("res://core/domain/values/money.gd")
+const Roster := preload("res://core/domain/people/driver_roster.gd")
 const StaffVacancies := preload("res://core/domain/people/staff_vacancies.gd")
 
 const ACTIVE := "active"
@@ -23,19 +27,26 @@ const _DRIVERS := "department:driver_development"
 const CAPPED_DEPARTMENTS: Array[String] = [_ENGINEERING, _MANUFACTURING, _SPORTING]
 const KIND_CAPPED := "salary_capped"
 const KIND_OTHER := "salary_other"
+const KIND_DRIVER := "salary_driver"
+const BP := 10000
+const _DRIVER_BAND := "driver_salary_band:"
 const _BAND_FIELDS: Array[String] = ["initialMonthlyCents", "band2MonthlyCents", "intermediateMonthlyCents", "band4MonthlyCents",
 		"specialistMonthlyCents"]
 
 
 ## Recebe os payloads lógicos dos catálogos, já validados pelo leitor, e o
-## recorte das instalações.
+## recorte das instalações. `driver_catalogs`: {attributes, bands, development,
+## categories}.
 static func build(functions: Dictionary, salaries: Dictionary, contracts: Dictionary, capacities: Dictionary, countries: Dictionary,
-		facility_slice: Dictionary) -> Result:
+		facility_slice: Dictionary, driver_catalogs: Dictionary) -> Result:
 	var staffing: Dictionary = (capacities["items"] as Array).filter(func(i: Dictionary) -> bool: return i.has("garageDepartmentId"))[0]
 	var terms: Dictionary = contracts["items"][0]
 	for rule: Dictionary in [staffing, terms]:
 		if rule["status"] != ACTIVE:
 			return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "people_rules_unsupported", "field": rule["id"]})
+	var drivers := _drivers(driver_catalogs)
+	if not drivers.is_ok:
+		return drivers
 	var group_of := {_ENGINEERING: StaffVacancies.RESEARCH, _MANUFACTURING: StaffVacancies.FACTORY, staffing["garageDepartmentId"]: StaffVacancies.GARAGE,
 			_DRIVERS: StaffVacancies.TRAINING_CENTER}
 	for department: String in staffing["headquartersSharedBy"]:
@@ -66,6 +77,8 @@ static func build(functions: Dictionary, salaries: Dictionary, contracts: Dictio
 		"countryIds": country_ids,
 		"minSeasons": terms["minSeasons"],
 		"maxSeasons": terms["maxSeasons"],
+		"terminationPenaltyBp": terms["terminationPenaltyBp"],
+		"drivers": drivers.value,
 	}
 	PlainData.seal(slice)
 	return Result.success(slice)
@@ -76,7 +89,39 @@ static func reference_cents(slice: Dictionary, function_id: String, band: int) -
 	return slice["functions"][function_id]["bandCents"][band - 1]
 
 
+## Salário pedido por papel: o da faixa para o titular e a parte da reserva
+## (029D.03), arredondada ao centavo.
+static func _drivers(catalogs: Dictionary) -> Result:
+	var bands: Array = _by_order(catalogs["bands"]["items"].filter(func(i: Dictionary) -> bool: return i["id"].begins_with(_DRIVER_BAND)))
+	var policy: Dictionary = catalogs["bands"]["items"].filter(func(i: Dictionary) -> bool: return i.has("reserveShareBp"))[0]
+	var development: Dictionary = catalogs["development"]["items"].filter(func(i: Dictionary) -> bool: return i.has("potentialUncertaintyPoints"))[0]
+	for rule: Dictionary in [policy, development]:
+		if rule["status"] != ACTIVE:
+			return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "people_rules_unsupported", "field": rule["id"]})
+	var asking := {}
+	for b: Dictionary in bands:
+		var reserve := Money.apply_ratio(b["titularMonthlyCents"], policy["reserveShareBp"], BP, Money.ROUND_HALF_AWAY_FROM_ZERO)
+		if not reserve.is_ok:
+			return reserve
+		asking[b["id"]] = {Roster.TITULAR: b["titularMonthlyCents"], Roster.RESERVE: reserve.value}
+	var slots := {}
+	for c: Dictionary in catalogs["categories"]["items"]:
+		slots[c["id"]] = {Roster.TITULAR: c["titularSlotsPerTeam"], Roster.RESERVE: c["reserveSlotsPerTeam"]}
+	return Result.success({"attributeIds": _by_order(catalogs["attributes"]["items"]).map(func(a: Dictionary) -> String: return a["id"]),
+			"bandIds": asking.keys(), "asking": asking, "uncertainty": development["potentialUncertaintyPoints"],
+			"minAge": development["minimumAgeMainCategories"], "slots": slots})
+
+
+## Tipo do salário de um contrato, de funcionário ou de piloto.
+static func kind_of(slice: Dictionary, contract: Dictionary) -> String:
+	return KIND_DRIVER if contract["role"] != "" else slice["functions"][contract["functionId"]]["kind"]
+
+
 static func _ordered(items: Array, departments: bool) -> Array:
-	var out := items.filter(func(i: Dictionary) -> bool: return (i["id"] as String).begins_with(_DEPARTMENT) == departments)
+	return _by_order(items.filter(func(i: Dictionary) -> bool: return (i["id"] as String).begins_with(_DEPARTMENT) == departments))
+
+
+static func _by_order(items: Array) -> Array:
+	var out := items.duplicate()
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["order"] < b["order"])
 	return out
