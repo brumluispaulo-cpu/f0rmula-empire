@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "payload": {
-    "catalogVersion": "2.5.0",
+    "catalogVersion": "2.6.0",
     "entries": [
       {
         "catalogId": "catalog:categories",
@@ -126,7 +126,7 @@
       {
         "catalogId": "catalog:driver_development",
         "file": "driver_development.json",
-        "schemaVersion": 1
+        "schemaVersion": 2
       },
       {
         "catalogId": "catalog:contract_rules",
@@ -136,7 +136,7 @@
       {
         "catalogId": "catalog:academy",
         "file": "academy.json",
-        "schemaVersion": 1
+        "schemaVersion": 2
       },
       {
         "catalogId": "catalog:promotion_rules",
@@ -156,7 +156,7 @@
       {
         "catalogId": "catalog:market_rules",
         "file": "market_rules.json",
-        "schemaVersion": 2
+        "schemaVersion": 3
       },
       {
         "catalogId": "catalog:person_names",

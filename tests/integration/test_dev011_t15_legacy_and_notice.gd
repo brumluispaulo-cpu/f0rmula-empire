@@ -33,7 +33,7 @@ func test_real_legacy_files(t) -> void:
 		state["reputation"] *= 10  # DEV-015: décimos, no estado e na prova
 		state["endedAt"] = null  # DEV-017, nos dois
 		var rebound := state.duplicate(true)
-		rebound["catalogVersion"] = "2.5.0"  # DEV-012: a versão corrente
+		rebound["catalogVersion"] = "2.6.0"  # DEV-012: a versão corrente
 		t.is_true(ExactCompare.equals(v5["payload"]["state"], rebound), "%s: estado-base idêntico" % name)
 		t.is_true(ExactCompare.equals([v5["payload"]["rng"], v5["payload"]["confirmedSequence"]],
 				[old["payload"]["rng"], old["payload"]["confirmedSequence"]]), "%s: RNG e sequência idênticos" % name)
@@ -52,7 +52,7 @@ func test_real_legacy_files(t) -> void:
 
 
 ## Sob a DEV-012 o save 1.0.0 passa pela reassociação: a divergência é
-## preservada como incompatível (§7.2, passo 4). Já convertido para a 2.5.0, o
+## preservada como incompatível (§7.2, passo 4). Já convertido para a 2.6.0, o
 ## mesmo defeito continua sendo corrupção, recuperável pela outra cópia.
 func test_tampered_legacy(t) -> void:
 	var cases := [
@@ -79,10 +79,10 @@ func test_tampered_legacy(t) -> void:
 		var current: Dictionary = M.restore(Saves.envelope(cases[i][0])).value.capture_snapshot().value
 		var bad_current := current.duplicate(true)
 		cases[i][1].call(bad_current["payload"]["state"])
-		t.eq(M.restore(bad_current).code, Result.INVALID_STATE, "adulteração %d na 2.5.0" % i)
+		t.eq(M.restore(bad_current).code, Result.INVALID_STATE, "adulteração %d na 2.6.0" % i)
 		lab = Lab.open()
 		got = lab.probe(current, bad_current)
-		t.eq([got["state"], got["older"]], ["recoverable", true], "adulteração %d na 2.5.0: recuperável pela outra cópia" % i)
+		t.eq([got["state"], got["older"]], ["recoverable", true], "adulteração %d na 2.6.0: recuperável pela outra cópia" % i)
 		lab.close()
 
 

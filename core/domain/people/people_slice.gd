@@ -8,7 +8,8 @@ extends RefCounted
 ##  capacity: {staffing, byLevel}, do FacilitySlice, countryIds: {countryId: true},
 ##  minSeasons, maxSeasons, terminationPenaltyBp,
 ##  drivers: {attributeIds: em `order`, bandIds: em `order`, asking: {bandId: {titular, reserve}},
-##   uncertainty: pontos de desvio, minAge, slots: {categoryId: {titular, reserve}}}}
+##   uncertainty: pontos de desvio, minAge, slots: {categoryId: {titular, reserve}},
+##   centres: de driver_band.gd, youth: {minAge, maxAge}, development: regras de evolution.gd}}
 
 const Result := preload("res://core/contracts/result.gd")
 const PlainData := preload("res://core/domain/values/plain_data.gd")
@@ -29,6 +30,7 @@ const KIND_CAPPED := "salary_capped"
 const KIND_OTHER := "salary_other"
 const KIND_DRIVER := "salary_driver"
 const BP := 10000
+const _LEARNING := "driver_attribute:learning"
 const _DRIVER_BAND := "driver_salary_band:"
 const _BAND_FIELDS: Array[String] = ["initialMonthlyCents", "band2MonthlyCents", "intermediateMonthlyCents", "band4MonthlyCents",
 		"specialistMonthlyCents"]
@@ -36,7 +38,7 @@ const _BAND_FIELDS: Array[String] = ["initialMonthlyCents", "band2MonthlyCents",
 
 ## Recebe os payloads lógicos dos catálogos, já validados pelo leitor, e o
 ## recorte das instalações. `driver_catalogs`: {attributes, bands, development,
-## categories}.
+## categories, market, academy}.
 static func build(functions: Dictionary, salaries: Dictionary, contracts: Dictionary, capacities: Dictionary, countries: Dictionary,
 		facility_slice: Dictionary, driver_catalogs: Dictionary) -> Result:
 	var staffing: Dictionary = (capacities["items"] as Array).filter(func(i: Dictionary) -> bool: return i.has("garageDepartmentId"))[0]
@@ -95,7 +97,9 @@ static func _drivers(catalogs: Dictionary) -> Result:
 	var bands: Array = _by_order(catalogs["bands"]["items"].filter(func(i: Dictionary) -> bool: return i["id"].begins_with(_DRIVER_BAND)))
 	var policy: Dictionary = catalogs["bands"]["items"].filter(func(i: Dictionary) -> bool: return i.has("reserveShareBp"))[0]
 	var development: Dictionary = catalogs["development"]["items"].filter(func(i: Dictionary) -> bool: return i.has("potentialUncertaintyPoints"))[0]
-	for rule: Dictionary in [policy, development]:
+	var ranges: Dictionary = catalogs["market"]["items"].filter(func(i: Dictionary) -> bool: return i.has("attributeRanges"))[0]
+	var academy: Dictionary = catalogs["academy"]["items"][0]
+	for rule: Dictionary in [policy, development, ranges, academy]:
 		if rule["status"] != ACTIVE:
 			return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "people_rules_unsupported", "field": rule["id"]})
 	var asking := {}
@@ -107,9 +111,25 @@ static func _drivers(catalogs: Dictionary) -> Result:
 	var slots := {}
 	for c: Dictionary in catalogs["categories"]["items"]:
 		slots[c["id"]] = {Roster.TITULAR: c["titularSlotsPerTeam"], Roster.RESERVE: c["reserveSlotsPerTeam"]}
-	return Result.success({"attributeIds": _by_order(catalogs["attributes"]["items"]).map(func(a: Dictionary) -> String: return a["id"]),
+	var attributes := _by_order(catalogs["attributes"]["items"])
+	return Result.success({"attributeIds": attributes.map(func(a: Dictionary) -> String: return a["id"]),
 			"bandIds": asking.keys(), "asking": asking, "uncertainty": development["potentialUncertaintyPoints"],
-			"minAge": development["minimumAgeMainCategories"], "slots": slots})
+			"minAge": development["minimumAgeMainCategories"], "slots": slots,
+			"centres": ranges["attributeRanges"].map(func(r: Dictionary) -> Dictionary: return {"bandId": r["bandId"], "twice": r["minValue"] + r["maxValue"]}),
+			"youth": {"minAge": academy["minAge"], "maxAge": academy["maxAge"]}, "development": _development(development, attributes, catalogs["development"]["items"])})
+
+
+## Regras de evolution.gd (DEV-023+024 §4.4 e §4.6).
+static func _development(policy: Dictionary, attributes: Array, items: Array) -> Dictionary:
+	var ids := attributes.map(func(a: Dictionary) -> String: return a["id"])
+	return {"limits": _by_order(items.filter(func(i: Dictionary) -> bool: return i.has("maxAnnualGainPoints"))).map(
+				func(l: Dictionary) -> Dictionary: return {"minAge": l["minAge"], "points": l["maxAnnualGainPoints"]}),
+			"learningIndex": ids.find(_LEARNING), "learningBase": policy["learningFactorBaseBp"], "learningSlope": policy["learningFactorSlopeBp"],
+			"priorityWeight": policy["trainingWeightPriorityBp"], "otherWeight": policy["trainingWeightOtherBp"],
+			"nearFloor": policy["nearPotentialFloorBp"], "nearStep": BP / int(policy["nearPotentialFullDistance"]),
+			"declineIndexes": range(attributes.size()).filter(func(i: int) -> bool: return attributes[i]["physicalDecline"]),
+			"declineFromAge": policy["declineStartAge"], "declineMin": policy["declineMinPoints"], "declineMax": policy["declineMaxPoints"],
+			"retirement": policy["retirementCurve"].duplicate()}
 
 
 ## Tipo do salário de um contrato, de funcionário ou de piloto.

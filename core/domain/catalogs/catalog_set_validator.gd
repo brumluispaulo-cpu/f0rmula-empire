@@ -11,7 +11,7 @@ extends RefCounted
 ## maxLevel das instalações obrigatórias; padrão de carreira apontando para a
 ## categoria de entrada; e, dos catálogos do DEV-012, um registro por categoria,
 ## por nível ou por função, setor e país de cada patrocinador, biblioteca de nomes
-## por país, faixas salariais no ponto médio, coeficientes inteiros do mercado, faixas contíguas e tabelas crescentes ou
+## por país, faixas salariais no ponto médio, coeficientes inteiros do mercado e do treino, faixas contíguas e tabelas crescentes ou
 ## decrescentes. Os valores aprovados em si são verificados pelos
 ## testes golden, não aqui.
 ## Erros: Result INVALID_STATE com {"reason", "catalogId", "recordId", "field"}.
@@ -22,6 +22,8 @@ const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
 
 const S := CatalogSchema
 const SALARY_BANDS := 5
+const TRAINING_STEP := 1000
+const MAX_LEARNING_FACTOR := 20000
 
 
 static func validate(payloads: Dictionary) -> Result:
@@ -45,6 +47,7 @@ static func validate(payloads: Dictionary) -> Result:
 			_check_sponsor_slots, _check_per_category, _check_race_economy, _check_reputation, _check_eligibility,
 			_check_facility_capacities, _check_staff, _check_driver_attributes, _check_salary_bands,
 			_check_driver_development, _check_ranges, _check_promotion, _check_sponsors, _check_market_rules, _check_driver_market,
+			_check_youth_market, _check_training,
 			_check_person_names]:
 		var r: Result = check.call(payloads, owner)
 		if not r.is_ok:
@@ -363,6 +366,40 @@ static func _check_driver_market(payloads: Dictionary, _owner: Dictionary) -> Re
 	if rules["maxAge"] < _kind(payloads, S.DRIVER_DEVELOPMENT, "driver_development_policy")[0]["minimumAgeMainCategories"]:
 		return _err("range_inverted", S.MARKET_RULES, rules["id"], "maxAge")
 	return Result.success(null)
+
+
+## Os jovens nascem dentro das idades da academia, e as faixas não se invertem.
+static func _check_youth_market(payloads: Dictionary, _owner: Dictionary) -> Result:
+	var rules: Dictionary = _kind(payloads, S.MARKET_RULES, "youth_market_rules")[0]
+	var academy: Dictionary = _items(payloads, S.ACADEMY)[0]
+	for pair: Array in [["minAge", "maxAge"], ["minValue", "maxValue"], ["minPotentialGain", "maxPotentialGain"]]:
+		if rules[pair[1]] <= rules[pair[0]]:
+			return _err("range_inverted", S.MARKET_RULES, rules["id"], pair[1])
+	if rules["minAge"] < academy["minAge"] or rules["maxAge"] > academy["maxAge"]:
+		return _err("youth_age_outside_academy", S.MARKET_RULES, rules["id"], "minAge")
+	if academy["financingEndsAtAge"] != academy["maxAge"] + 1:
+		return _err("youth_age_outside_academy", S.ACADEMY, academy["id"], "financingEndsAtAge")
+	return Result.success(null)
+
+
+## Parâmetros do treino (DEV-023+024 §4.4): a conta só é exata no mês cheio se a
+## proximidade do potencial anda em múltiplos de 1.000 (R1), e só cabe em int64
+## com pesos e fator de aprendizado limitados. A chance de aposentadoria não cai.
+static func _check_training(payloads: Dictionary, _owner: Dictionary) -> Result:
+	var p: Dictionary = _kind(payloads, S.DRIVER_DEVELOPMENT, "driver_development_policy")[0]
+	var distance: int = p["nearPotentialFullDistance"]
+	var problem := ""
+	if S.BP_BASE % distance != 0 or (S.BP_BASE / distance) % TRAINING_STEP != 0:
+		problem = "nearPotentialFullDistance"
+	elif p["nearPotentialFloorBp"] % TRAINING_STEP != 0 or p["nearPotentialFloorBp"] > S.BP_BASE:
+		problem = "nearPotentialFloorBp"
+	elif p["trainingWeightPriorityBp"] > S.BP_BASE or p["trainingWeightOtherBp"] > p["trainingWeightPriorityBp"]:
+		problem = "trainingWeightPriorityBp"
+	elif p["learningFactorBaseBp"] + 100 * p["learningFactorSlopeBp"] > MAX_LEARNING_FACTOR:
+		problem = "learningFactorSlopeBp"
+	elif p["retirementCurve"]["startBp"] > p["retirementCurve"]["maxBp"] or p["retirementCurve"]["maxBp"] > S.BP_BASE:
+		problem = "retirementCurve"
+	return Result.success(null) if problem.is_empty() else _err("training_not_exact", S.DRIVER_DEVELOPMENT, p["id"], problem)
 
 
 static func _check_person_names(payloads: Dictionary, owner: Dictionary) -> Result:
