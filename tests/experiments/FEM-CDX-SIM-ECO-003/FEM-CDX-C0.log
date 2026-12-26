@@ -1,0 +1,19 @@
+tier
+1    16
+2    14
+3    12
+dtype: int64 tier
+1    16
+2    14
+3    12
+dtype: int64
+next_tier
+1    16
+2    14
+3    12
+dtype: int64 next_tier
+1    16
+2    14
+3    12
+dtype: int64
+OK 537600
