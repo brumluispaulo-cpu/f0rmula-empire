@@ -19,8 +19,8 @@ static func build(academy: Dictionary, people: Dictionary) -> Result:
 	if a["status"] != ACTIVE:
 		return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "academy_rules_unsupported", "field": a["id"]})
 	var slice := {"feeCents": a["monthlyFeePerYouthCents"], "minAge": a["minAge"], "maxAge": a["maxAge"],
-			"maxPriorities": a["maxPriorityAttributes"], "compensationBp": a["transferCompensationBp"], "watchlistMax": a["academyWatchlistMax"],
-			"filterMax": a["academyFilterMaxMinimums"], "attributeIds": people["drivers"]["attributeIds"].duplicate(),
+			"maxPriorities": a["maxPriorityAttributes"], "compensationBp": a["transferCompensationBp"], "watchlistMax": a["maxWatchedYouths"],
+			"filterMax": a["maxFilterMinimums"], "attributeIds": people["drivers"]["attributeIds"].duplicate(),
 			"minEstimate": DriverEstimate.LOWEST, "maxEstimate": DriverEstimate.HIGHEST, "capacity": people["capacity"].duplicate(true),
 			"maxFunded": a["maxFundedYouths"]}
 	PlainData.seal(slice)

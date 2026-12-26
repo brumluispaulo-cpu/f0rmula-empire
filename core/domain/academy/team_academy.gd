@@ -127,12 +127,12 @@ static func evolve(section: Dictionary, today: Dictionary, open: Dictionary) -> 
 # --- Filtro e lista de observação (T-14) ------------------------------------
 
 static func set_filter(section: Dictionary, slice: Dictionary, minimums: Array) -> Result:
-	var reason := Section.minimums_problem(minimums, slice)
+	var reason := Section.minimums_problem(minimums, slice["filterMax"], slice)
 	return _refuse(reason, "payload.minimums") if not reason.is_empty() \
 			else _effect(section.merged({"filter": {"minimums": minimums.duplicate(true)}}, true))
 
 
-## O jovem atende a todos os mínimos? Só pelas estimativas que a tela mostra.
+## O jovem atende a todos os mínimos? Só pela estimativa do valor atual, não a do potencial (D1).
 static func matches(youth: Dictionary, minimums: Array) -> bool:
 	return minimums.all(func(m: Dictionary) -> bool:
 		return youth["attributes"].any(func(a: Dictionary) -> bool: return a["attributeId"] == m["attributeId"] and a["value"] >= m["minEstimate"]))

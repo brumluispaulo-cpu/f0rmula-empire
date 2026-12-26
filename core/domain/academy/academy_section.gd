@@ -24,6 +24,10 @@ const LAST := "lastEvolutionAt"
 const TOO_MANY := "too_many_priorities"
 const UNKNOWN := "priority_unknown"
 const REPEATED := "priority_repeated"
+## Limites do save (rev. 1.3, D2): só crescem. Os do catálogo valem para os
+## comandos; se um dia baixarem, o save que já tem mais continua abrindo.
+const SAVE_MAX_WATCHED := 24
+const SAVE_MAX_FILTER_MINIMUMS := 3
 const FILTER_TOO_MANY := "filter_too_many"
 const FILTER_UNKNOWN := "filter_attribute_unknown"
 const FILTER_REPEATED := "filter_attribute_repeated"
@@ -83,9 +87,9 @@ static func priorities_problem(priorities: Array, slice: Dictionary) -> String:
 	return "" if _all_different(priorities) else REPEATED
 
 
-## Motivo da recusa dos mínimos, "" se valem; cada um é um Dictionary qualquer.
-static func minimums_problem(minimums: Array, slice: Dictionary) -> String:
-	if minimums.size() > slice["filterMax"]:
+## Motivo da recusa dos mínimos, até `limit`; "" se valem. Aceita qualquer valor vindo de fora.
+static func minimums_problem(minimums: Array, limit: int, slice: Dictionary) -> String:
+	if minimums.size() > limit:
 		return FILTER_TOO_MANY
 	for m: Variant in minimums:
 		if not _has_types(m, _MINIMUM_KEYS):
@@ -154,10 +158,10 @@ static func _fundings_problem(fundings: Array, career: Dictionary, today: Dictio
 
 static func _watching_problem(data: Dictionary, career: Dictionary, slice: Dictionary) -> String:
 	if data["filter"].keys() != ["minimums"] or typeof(data["filter"]["minimums"]) != TYPE_ARRAY \
-			or not minimums_problem(data["filter"]["minimums"], slice).is_empty():
+			or not minimums_problem(data["filter"]["minimums"], SAVE_MAX_FILTER_MINIMUMS, slice).is_empty():
 		return "academy_filter_invalid"
 	var watchlist: Array = data["watchlist"]
-	if watchlist.size() > slice["watchlistMax"] or not watchlist.all(func(id: Variant) -> bool: return _is_person(id, career)) \
+	if watchlist.size() > SAVE_MAX_WATCHED or not watchlist.all(func(id: Variant) -> bool: return _is_person(id, career)) \
 			or not _all_different(watchlist):
 		return "academy_watchlist_invalid"
 	return ""

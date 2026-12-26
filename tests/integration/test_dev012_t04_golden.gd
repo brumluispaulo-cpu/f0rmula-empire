@@ -198,7 +198,7 @@ func test_contracts_academy_promotion(t) -> void:
 	_same(t, academy, _merge(ACTIVE, {"id": "academy:standard", "minAge": 16, "maxAge": 23, "monthlyFeePerYouthCents": 1500000,
 			"maxFundedYouths": 4, "fundedYouthsSource": "facility_capacities.fundedYouths", "transferCompensationBp": 15000,
 			"compensationBase": "fees_effectively_paid", "maxPriorityAttributes": 3, "financingEndsAtAge": 24,
-			"academyWatchlistMax": 24, "academyFilterMaxMinimums": 3}))
+			"maxWatchedYouths": 24, "maxFilterMinimums": 3}))
 	t.eq(12 * int(academy["monthlyFeePerYouthCents"]), 18000000, "derivado: US$ 180 mil por ano")
 	_same(t, _items(t, S.PROMOTION_RULES)[0], {"id": "promotion_rules:standard", "accessPointsByConstructorsPosition": [25, 15, 5],
 			"accessPointsOtherPositions": 0, "accessPointsThreshold": 50, "promotionsPerTransition": 1,

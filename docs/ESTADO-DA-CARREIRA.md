@@ -630,6 +630,7 @@ Especificação: [DEV-023+024](entregas/DEV-023-024.md). Versão 1. Contrato: [C
 | `filter` | `{minimums: [{attributeId, minEstimate}]}`: até 3, sem repetição, de 0 a 100, sempre sobre a estimativa |
 | `watchlist` | até 24 jovens observados, sem repetição, na ordem em que entraram |
 
+- **Limites do filtro e da lista:** no save, são constantes do código (`SAVE_MAX_FILTER_MINIMUMS`, `SAVE_MAX_WATCHED`), que só crescem. Os do catálogo valem para os comandos; se baixarem, o save antigo continua abrindo.
 - **O que já foi pago** não é gravado: sai da data de entrada e das mensalidades que o `economy` mostra em aberto.
 - **Conferido na abertura com os outros módulos:** financiado e observado são jovens; cada financiamento tem uma mensalidade pendente para cada dia 1 depois de hoje, até 31/12, e nenhuma mensalidade pendente fica sem financiamento. A do próprio dia 1 pode já ter sido paga.
 - **Carreira nova:** a primeira evolução é a de 1/1 (sem ninguém financiado, não muda nada). **Save anterior com equipe:** a do dia 1 seguinte à data, porque não se sabe se a fase de hoje já passou.

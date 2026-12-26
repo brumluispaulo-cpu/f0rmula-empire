@@ -40,6 +40,17 @@ func test_filter_uses_the_estimate(t) -> void:
 	_filter(s, [])
 	t.eq(_listed(s, {"onlyFilter": true}).size(), 12, "filtro vazio, todos")
 
+	var three := [[0, 30], [3, 32], [7, 28]]
+	var passes := func(y: Dictionary, m: Array) -> bool: return y["attributes"][m[0]]["value"] >= m[1]
+	var all: Array = rows.filter(func(y: Dictionary) -> bool: return three.all(func(m: Array) -> bool: return passes.call(y, m)))
+	_filter(s, three.map(func(m: Array) -> Array: return [A.ids([m[0]])[0], m[1]]))
+	t.eq(_listed(s, {"onlyFilter": true}), all.map(func(y: Dictionary) -> String: return y["personId"]), "todos os mínimos ao mesmo tempo")
+	t.is_true(all.size() > 0 and three.all(func(m: Array) -> bool: return rows.filter(func(y: Dictionary) -> bool: return passes.call(y, m)).size() > all.size()),
+			"controle: cada mínimo sozinho deixaria passar mais")
+	A.run(s, "watch", {"personId": all[0]["personId"]})
+	A.run(s, "watch", {"personId": rows.filter(func(y: Dictionary) -> bool: return not all.has(y))[0]["personId"]})
+	t.eq(_listed(s, {"onlyFilter": true, "onlyWatched": true}), [all[0]["personId"]], "os dois parâmetros juntos: valem os dois")
+
 
 func test_filter_limits(t) -> void:
 	var s := A.career()
@@ -77,6 +88,25 @@ func test_watchlist_limit(t) -> void:
 		section = TeamAcademy.watch(section, P.academy_slice(), {"personId": "person:%d" % (i + 1)}).value["section"]
 	t.eq(L.why(TeamAcademy.watch(section, P.academy_slice(), {"personId": "person:99"})), ["INVALID_STATE", "watchlist_full"], "a 25ª")
 	t.eq(section["watchlist"].size(), 24, "no máximo do catálogo")
+
+
+## O limite do save é do código e cobre o do catálogo; se este baixar, o comando
+## passa a recusar e o save antigo continua abrindo (rev. 1.3, D2).
+func test_smaller_catalog(t) -> void:
+	var slice := P.academy_slice()
+	t.is_true(Section.SAVE_MAX_WATCHED >= slice["watchlistMax"] and Section.SAVE_MAX_FILTER_MINIMUMS >= slice["filterMax"], "o save aceita tudo o que os comandos aceitam")
+	var s := A.career()
+	var ids := A.youth_ids(s)
+	for i in 3:
+		A.run(s, "watch", {"personId": ids[i]})
+	_filter(s, [[A.ids([0])[0], 1], [A.ids([1])[0], 2]])
+	var smaller := P.registry([], true, P.Production.random_source, slice.merged({"watchlistMax": 2, "filterMax": 1}, true))
+	var opened := M.restore(A.snapshot(s), smaller)
+	t.ok(opened, "abre")
+	if opened.is_ok:
+		t.eq(A.section(opened.value), A.section(s), "com tudo o que tinha")
+		t.eq(L.why(A.run(opened.value, "watch", {"personId": ids[5]})), ["INVALID_STATE", "watchlist_full"], "mas não observa mais ninguém")
+		t.eq(_filter(opened.value, [[A.ids([0])[0], 1], [A.ids([1])[0], 2]]), ["INVALID_STATE", "filter_too_many"], "nem grava dois mínimos")
 
 
 ## Nem valor interno, nem média, nem progresso (A06, M8).

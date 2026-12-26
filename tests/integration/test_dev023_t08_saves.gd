@@ -247,6 +247,8 @@ func test_tampered(t) -> void:
 		["academy_filter_invalid", func(m: Dictionary) -> void: m["academy"]["filter"] = {}],
 		["academy_filter_invalid", func(m: Dictionary) -> void: m["academy"]["filter"]["minimums"] = 3],
 		["academy_filter_invalid", func(m: Dictionary) -> void: m["academy"]["filter"]["minimums"][0]["minEstimate"] = 101],
+		["academy_filter_invalid", func(m: Dictionary) -> void:  # quatro mínimos
+			m["academy"]["filter"]["minimums"] = A.ids([0, 1, 2, 3]).map(func(id: String) -> Dictionary: return {"attributeId": id, "minEstimate": 1})],
 		["academy_watchlist_invalid", func(m: Dictionary) -> void: m["academy"]["watchlist"][1] = ids[7]],
 		["academy_watchlist_invalid", func(m: Dictionary) -> void: m["academy"]["watchlist"][0] = "person:%d" % next],
 		["academy_watchlist_invalid", func(m: Dictionary) -> void: m["academy"]["watchlist"] = range(1, 26).map(func(n: int) -> String: return "person:%d" % n)],

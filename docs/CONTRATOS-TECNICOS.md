@@ -666,7 +666,7 @@ Especificações: [DEV-019+020](entregas/DEV-019-020.md), [DEV-021+022](entregas
 | --- | --- |
 | `market.people_generated` | `{people: [{name, bornDay, countryId, functionId, band}], drivers: [{name, bornDay, countryId, band, values, potentials, valueOffsets, potentialOffsets}], youths: [o mesmo, sem band]}`; o `people` aloca os IDs. **Interno:** `CareerSession.execute` o retira da resposta (`INTERNAL_EVENTS`) |
 | `market.offer_sent` | `{offerId, personId, role, monthlyCents, durationSeasons, respondsAt}` |
-| `market.person_hired` | `{personId, teamId, functionId, role, monthlyCents, durationSeasons}` |
+| `market.person_hired` | `{personId, teamId, functionId, role, monthlyCents, durationSeasons, bandAtSend}`; a última é a faixa do jovem no envio, `null` para os demais |
 | `people.charge_requested`, `people.obligation_requested` | pedidos ao `economy` (§14.1): a parte imediata e a folha obrigatória, com `key` = ID do contrato. Na rescisão, `charge_requested` leva a multa |
 | `people.obligation_cancelled` | `{key}`: a folha pendente do contrato rescindido |
 
@@ -714,7 +714,7 @@ Especificação: [DEV-023+024](entregas/DEV-023-024.md). Código: `modules/acade
 | `academy:fund {personId, priorities}` | Financia o jovem: US$ 15.000 por mês, fora do teto de gastos. Cobra no ato a parte do mês que falta, com o dia de hoje, e registra as mensalidades do dia 1, fase `payroll`, até 31/12 |
 | `academy:set_priorities {personId, priorities}` | Troca os até 3 prioritários; progresso e limite anual ficam |
 | `academy:end_funding {personId}` | Encerra sem multa nem crédito. Cancela as pendentes; a vencida continua devida |
-| `academy:set_filter {minimums: [{attributeId, minEstimate}]}` | Grava até 3 mínimos, sobre a estimativa |
+| `academy:set_filter {minimums: [{attributeId, minEstimate}]}` | Substitui o filtro: até 3 mínimos, sobre a estimativa do valor atual. Vazio mostra todos |
 | `academy:watch {personId}`, `academy:unwatch {personId}` | Põe e tira um jovem da lista de observação, de até 24 |
 
 | Recusa | Motivo |
@@ -754,7 +754,7 @@ Assina `market.person_hired`: quem assinou perde o financiamento, sem compensaç
 
 | Consulta | Saída |
 | --- | --- |
-| `academy:list {onlyFilter?, onlyWatched?}` | jovens em ordem de ID: a linha de `people:youths`, `watched` e `funding`, `{since, priorities, paidFeesCents, monthPaid}` ou `null`. Só **estimativas** |
+| `academy:list {onlyFilter?, onlyWatched?}` | jovens em ordem de ID: a linha de `people:youths`, `watched` e `funding`, `{since, priorities, paidFeesCents, monthPaid}` ou `null`. Só **estimativas**. Os dois parâmetros juntos valem os dois; `onlyFilter` exige todos os mínimos |
 | `academy:capacity` | `{level, capacity, occupied, free, maxCapacity, isMaximum}`; as vagas param em 4, no nível 4 do centro |
 | `academy:quote {personId}` | `{personId, monthlyCents, entryCents, untilSeasonEndCents, freeCashCents, evolvesThisSeason, blockedBy}`; `evolvesThisSeason` falso = só treina depois da virada |
 | `academy:next_due` | §13.2 |
