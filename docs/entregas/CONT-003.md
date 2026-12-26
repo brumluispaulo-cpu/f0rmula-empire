@@ -4,7 +4,7 @@
 
 **Revisão 1.0 · 25/12/2026 · Claude Chat (FEM-CCH) · Motorsport Empire · Fórmula Empire (en: Formula Empire)**
 
-**Conteúdo proposto, para aprovação do criador.** Entrega própria pela D08 e pela D14 do LEV-025 (criador, 25/12/2026 21:14 e 21:18). Incorporação ao catálogo pelo FEM-CCD na DEV-025A, depois da aprovação e da busca de coincidências com equipes e marcas reais.
+**Aprovado pelo criador em 25/12/2026 22:34.** Entrega própria pela D08 e pela D14 do LEV-025 (criador, 25/12/2026 21:14 e 21:18). Incorporação ao catálogo pelo FEM-CCD na DEV-025A, depois da aprovação e da busca de coincidências com equipes e marcas reais.
 
 ## 0. Fontes
 
@@ -108,7 +108,9 @@ Antes da aprovação final, o FEM-CCD (Code 2) busca coincidência dos 41 nomes 
 
 ## 6. Decisões do criador
 
-**25/12/2026 22:14:** aprovadas as 12 trocas de nome da rev. 1.1. Tarnmere e Alcantil ainda passam por busca curta do FEM-CCD; a aprovação do catálogo inteiro vem depois dela.
+**25/12/2026 22:14:** aprovadas as 12 trocas de nome da rev. 1.1. Tarnmere e Alcantil passaram na busca curta do FEM-CCD (sem coincidência).
+
+**25/12/2026 22:34:** catálogo inteiro aprovado pelo criador; incorporação pelo FEM-CCD na DEV-025A.
 
 ## 7. Revisão
 
