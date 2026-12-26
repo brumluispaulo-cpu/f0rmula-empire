@@ -6,6 +6,8 @@
 
 **Especificado, não implementado.** Decisões T-01 a T-18 do [`LEV-027-030.md`](../analises/LEV-027-030.md) aprovadas pelo criador em 26/12/2026, 02:30 UTC. Primeira entrega da ordem da §7: **DEV-027A** → DEV-030A → DEV-027B e DEV-028A → DEV-028B → DEV-028C → DEV-030B.
 
+**Parte 1 autorizada pelo criador em 26/12/2026 16:28** (depois da conferência da rev. 1.1, feita pelo FEM-CCD na sessão Code 2, e do merge desta especificação, autorizado às 16:34) (N2).
+
 **Só vira código depois de três condições** (a única exceção é a parte 1 da §4.9, que não espera a DEV-026A):
 
 | Condição | Situação em 26/12/2026 |
@@ -315,10 +317,10 @@ A DEV-026A muda como o jogo salva, carrega e escolhe o slot. Parte disso fica em
 
 | Parte | Conteúdo | Quando |
 | --- | --- | --- |
-| **1** | **Só a §4.4 (nomes) e a §4.5 (componentes e ícones)**, com A07, A08, T08, T09 e o que lhes cabe de T11 | Pode vir antes da DEV-026A |
+| **1** | **Só a §4.4 (nomes) e a §4.5 (componentes e ícones)**, com A07, A08, A10, A11, A12, T08, T09 e o que lhes cabe de T11 | Pode vir antes da DEV-026A |
 | **2** | Textos por módulo (§4.3), motivos (§§4.6 e 4.7), controlador (§4.1), rotas, áreas e abas (§4.2) | Só com o código da DEV-026A na `main` |
 
-**A parte 1 só pode mexer em:** `career_handlers.gd`, `career_catalog.gd`, `catalog_names.gd`, os cinco componentes novos, `ui_icon.gd`, a vitrine e os testes, a lista de consultas conhecidas de `test_dev007_t09_architecture.gd` e a linha do registro de uso. Nenhum desses arquivos de código está na §3 da DEV-026A.
+**A parte 1 só pode mexer em:** `career_handlers.gd`, `career_catalog.gd`, `catalog_names.gd`, os cinco componentes novos, `ui_icon.gd`, a vitrine e os testes, a lista de consultas conhecidas de `test_dev007_t09_architecture.gd`, a linha do registro de uso e o **relatório da parte 1** (`docs/entregas/DEV-027A-P1-RELATORIO.md`) com as evidências (N1). Nenhum desses arquivos de código está na §3 da DEV-026A.
 - **Não toca** `pt_br.gd`, `en.gd`, `app_root.gd`, `save_coordinator.gd` nem qualquer arquivo de salvamento, e não cria o teste de motivos.
 - Os textos dos componentes vêm de quem os usa; na vitrine, da própria vitrine.
 - O contrato da consulta fica no relatório da parte 1 e entra em `CONTRATOS-TECNICOS.md` na parte 2, porque a DEV-026A altera esse documento.
@@ -406,7 +408,7 @@ Só o caminho de acesso muda; **nenhuma verificação é retirada ou afrouxada**
 | O-03 | Migrar já as 62 chaves de módulo ou só criar o mecanismo? | **Migrar,** depois da DEV-026A. Aceita; busca nas duas tabelas (B3) |
 | O-04 | Em que entrega aparecem V-02 a V-05 e V-07 a V-09? | **DEV-030A** (PR nº 188). Aprovada pelo criador em 26/12/2026 |
 
-Nenhuma decisão nova de regra de jogo. Ao criador cabe autorizar a implementação e, se quiser, a parte 1 antecipada (§4.9).
+Nenhuma decisão nova de regra de jogo. Parte 1 antecipada autorizada pelo criador em 26/12/2026 16:28; a parte 2 ainda depende da DEV-026A na `main` e de autorização de implementação.
 
 ## 10. Revisão
 
