@@ -144,6 +144,7 @@ Hoje a seção supõe uma única equipe. O contrato não tem `teamId`; as confer
 | Um contrato por pessoa (GP-04) | global | continua global |
 | Folha, multa e obrigações pedidas ao `economy` | toda contratação | só as da equipe do jogador |
 | `people:terminate` e `people:terminate_quote` | qualquer contrato da seção | só contrato da equipe do jogador. O de uma rival responde `contract_not_found`, igual a um que não existe: nem a multa nem a existência vazam |
+| `people:identify` (criada pela DEV-030A, #188; N3) | — | só pessoas livres e da equipe do jogador; pessoa de rival responde como inexistente. Quem integrar depois faz o ajuste |
 | `people:staff`, `drivers`, `payroll`, `capacity`, `hiring` | todos os contratados e livres | só a equipe do jogador e os livres. Pessoa de rival não aparece como livre, e proposta a ela é recusada até a DEV-025B |
 
 - **Regra de salário da DEV-026A (§4.9, "Pessoas e mercado").** Ela exige, para cada contrato ativo, salário no razão ou obrigação **desse contrato**. As rivais pagam por classe, dentro de `rivals`, e todo save com elas seria recusado. Passa a valer só para contratos com o `teamId` do jogador; para as rivais, vale a soma por classe da §4.8. Como a DEV-026A entra antes, sem `teamId`, **o ajuste é desta entrega**, com o caso legítimo no T10.
@@ -211,7 +212,8 @@ O risco: a folha agregada só gera parcelas **depois** do instante atual. Refeit
 1. se a posição atual é dia 1, 0h, antes da fase `payroll`, e há parcela de hoje **pendente**, ela passa a ser a soma dos salários de quem continua e **começou antes de hoje**;
 2. as parcelas futuras são recalculadas por todos os contratos vigentes;
 3. classe sem nenhuma parcela restante: cancela o compromisso;
-4. vencidas não mudam (D06).
+4. vencidas não mudam (D06);
+5. **parte imediata (N1):** `replace` ignora `immediateCents`; quem contrata cobra só a parte imediata do **contrato novo**, uma vez, na contratação. Duas contratações no mesmo instante não cobram a primeira de novo (T04 inclui um dia que não é dia 1).
 
 **Por que descontar quem sai no próprio dia 1.** A multa da DEV-021 já conta aquele dia, e no jogador a parcela dele é cancelada. Manter o valor cheio cobraria o dia duas vezes. Quem **entra** no dia 1 já paga o mês no ato e também não está na parcela de hoje. As duas regras saem da mesma conta: contratos vigentes que começaram antes de hoje.
 
@@ -229,6 +231,8 @@ O risco: a folha agregada só gera parcelas **depois** do instante atual. Refeit
 Nesta entrega a função não tem chamador em produção, porque o elenco das rivais não muda; fica pronta e testada para a DEV-025B.
 
 ### 4.8 Tetos e conferência ao abrir
+
+**Limite aceito (N2):** a conferência das rivais é por soma; mover valor de `season1ValueCents` entre contratos da mesma rival mantém a soma e passa, o que no jogador seria recusado. Consequência do razão resumido (D07); não cria dinheiro. O T10 não promete detectar esse caso.
 
 **Teto por seção (D04, PEND-PERF025-05).** `snapshot_limits.gd`: 300.000 valores em `people` e em `rivals`; 100.000 nas demais, inclusive desconhecidas.
 
