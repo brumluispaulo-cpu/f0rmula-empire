@@ -294,7 +294,7 @@ O salvamento continua **só manual**. `SaveCoordinator.status` ganha dois campos
 - **Ordem:** a do código atual. `unavailable` e `blocked` vencem todos; depois `uncertain`, `failed`, `never`, `dirty`, `migrated` e `clean`.
 - `text`, `canSave` e `storage` não mudam. Os estados criados pela DEV-026A, como o de salvar em outro slot, entram na tabela na implementação.
 - A comparação que decide `dirty` roda **uma vez**, no fim do avanço, e não a cada passo.
-- **Confirmação ao sair:** aparece nos mesmos casos de hoje, e não aparece em `migrated`. Só o texto muda, para mostrar o que se perde. O atual ainda diz "esta versão não salva", o que deixou de ser verdade.
+- **Confirmação ao sair:** aparece nos mesmos casos de hoje, e não aparece em `migrated`. Só o texto muda, para mostrar o que se perde. O atual ainda diz "esta versão não salva", o que deixou de ser verdade. O botão (`menu.quit_confirm`) passa de "Sair e perder a carreira" para **"Sair sem salvar"** / **"Quit without saving"** nos três casos (N1 da conferência).
 
 | Caso | Texto |
 | --- | --- |
@@ -358,7 +358,7 @@ O salvamento continua **só manual**. `SaveCoordinator.status` ganha dois campos
 | T06 | Integração | Fluxo na tela: tocar, painel desenhado, avançar, resumo, salvar, carregar, avançar de novo; toque duplo; voltar e "Parar"; segundo plano; fechar durante o avanço nos dois modos, confirmando e cancelando; cada parte que lê a trava recusa, e a trava solta depois de falha; vida do resumo, caso a caso |
 | T07 | Integração | Falha injetada num passo e na releitura: sem dado antigo como atual, com o progresso mantido |
 | T08 | Integração | Moldura: região fixa sem rolar, ordem abas e faixa, prioridade e volta das faixas, falha de leitura com "Tentar novamente" na faixa e quatro botões no rodapé; posição e tamanho das outras cinco telas iguais aos da base; menu da criação sem resposta no bloqueado; ordem, bloqueados por toque e teclado, seleção intacta, ícones, selo, rodapé em uma linha, voltar, troca de idioma e de tamanho com resumo e aba preservados |
-| T09 | Integração | Save: todos os estados da §4.8 e a ordem entre eles; convertido ao abrir, depois de salvar e depois de avançar; confirmação de saída com save, sem save, incerto, mesma data e convertido (não aparece); data depois de salvar, avançar e carregar; varredura de salvamento automático |
+| T09 | Integração | Save: todos os estados da §4.8 e a ordem entre eles; convertido ao abrir, depois de salvar e depois de avançar; confirmação de saída com save, sem save, incerto, mesma data e convertido (não aparece), com o texto do botão "Sair sem salvar"; data depois de salvar, avançar e carregar; varredura de salvamento automático |
 | T10 | Integração | 31/12; alerta, crise e encerrada pela carreira sem caixa da §4.3; na sessão e depois de carregar; `season_notice` antes, em e depois de 31/12 23h |
 | T11 | Layout | Tamanhos, idiomas, margens e dados extremos da VISUAL-020 §8; primeira dobra sem faixa e com cada faixa aberta; alvos de 48 e 64 |
 | T12 | Desempenho | Releitura do Início com um ano de razão (355 lançamentos) até 100 ms no contêiner, menor de até 5; custo do avanço em passos, sem contar a espera dos quadros, até 10% acima de `advance`, lado a lado |
