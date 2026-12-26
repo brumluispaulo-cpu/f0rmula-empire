@@ -1,0 +1,117 @@
+# DEV-026A — Relatório de entrega: persistência, parte A
+
+Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 26/12/2026
+Branch: `dev/026a-persistencia` | Base: `main` @ `deb60c9` | Executor: FEM-CCD (Code 1)
+Autorização: criador, 26/12/2026 09:34 | Especificação: [DEV-026A.md](DEV-026A.md) rev. 1.2, com o ajuste da PEND-021C-02
+Contrato: [SALVAMENTOS.md](../SALVAMENTOS.md) §§1 a 4 e 6, [ESTADO-DA-CARREIRA.md §12.3](../ESTADO-DA-CARREIRA.md), [CONTRATOS-TECNICOS.md](../CONTRATOS-TECNICOS.md)
+
+## 1. Resultado
+
+Salvar e carregar validam a carreira **uma vez** cada, o save passa ao formato 2 com índice, e as falhas de segurança 06, 07, 08, 09 e 11 estão fechadas. Nenhum save legítimo testado foi recusado: 7 casos nomeados, carreira encerrada e as amostras reais antigas.
+
+Medido em contêiner Linux, sem tela, com o mundo sintético de 42 equipes (mediana de 5, em série):
+
+@@TABELA@@
+
+**Três pontos para o criador e a auditoria:**
+
+1. **A meta de carregar (A10) não é atendida no extremo pesado.** @@PONTO1@@ A tela Início escreve o razão inteiro numa lista (DEV-007, fora do escopo desta entrega). Fica como PEND-026A-04.
+2. **O primeiro salvamento de um save antigo passa de 2 s.** Ele valida as cópias do formato 1 uma única vez, como a §4.10 previa.
+3. **Nada foi medido em aparelho.** O diagnóstico da D-04 está preparado, sem APK. Compilar e instalar dependem de outra autorização.
+
+## 2. O que mudou
+
+| | Mudança | Onde |
+| --- | --- | --- |
+| §4.1, §4.2 | `ValidatedSnapshot`, criado só por `CareerSnapshot`. A gravação, a sessão aberta e o estado "salvo" usam o mesmo objeto travado | `validated_snapshot.gd` (novo), `career_snapshot.gd`, `career_session.gd`, `application_session.gd`, `save_coordinator.gd`, `app_root.gd` |
+| §4.3, §4.4 | Formato 2: índice e snapshot no codificador do motor, com tipos conferidos e bytes recodificados. Teto de 32 MiB | `native_codec.gd` (novo), `save_file_format.gd` |
+| §4.5 | Lê 1 e 2, grava só 2 | `save_file_format.gd` |
+| §4.6 | Snapshot v6, com `modality` no estado e na prova | `career_state_shape.gd`, `snapshot_migrations.gd`, `career_state_v1.gd` |
+| §4.7 | Cópia antiga com índice igual ao do jogo não é validada ao gravar; não conta como validada | `local_slot_store.gd` |
+| §4.8 | Aviso de cópia de outra versão, gravação em outro slot vazio, escolha explícita com a carreira em dois slots | `local_slot_store.gd`, `save_coordinator.gd`, `app_root.gd`, textos em `pt_br.gd` e `en.gd` |
+| §4.9 | Conferências novas ao abrir e ao salvar; a da instalação com custo vale também em jogo | `ledger_references.gd` (novo), `loans.gd`, `commercial_section.gd`, `facilities_section.gd`, `people_section.gd`, `career_current.gd`, `module_transaction.gd` e os cinco módulos |
+| §4.10, §4.11 | Mundo sintético, medição no terminal e diagnóstico da D-04 | `tools/diagnostics/` (novo) |
+
+**Ajuste da PEND-021C-02:** `contract_termination` aceita contrato ou obrigação. O caso legítimo está no T07: multa de rescisão paga pela fila das vencidas. A FEM-CCH já registrou o ajuste na especificação (#186).
+
+## 3. Onde a especificação deixava margem
+
+- **Campo a mais no índice** sai como `index_unknown_field`, e não `index_unknown_<campo>`: o nome vem do arquivo e não deve ir para mensagem nem registro.
+- **Proposta a pessoa inexistente:** a conferência cobre também as respostas já dadas, que guardam a mesma referência.
+- **Pessoa e contrato:** salário de contrato vale por lançamento com referência ao contrato ou por obrigação aberta dele.
+- **Continuar** com o slot mais recente travado fica indisponível e manda o jogador a Carregar partida, onde o aviso aparece antes de abrir.
+
+## 4. Aceite
+
+| ID | Situação | Prova |
+| --- | --- | --- |
+| A01 | Atendido | 62 testes novos; adaptações na §5 |
+| A02 | Atendido | T01: contador em 1 ao salvar e em 1 ao carregar até a tela; teste estático de criação única |
+| A03 | Atendido | T04: amostras de 0.1.x a DEV-021+022 abrem e viram formato 2; slot misto rotaciona |
+| A04 | Atendido | T02, T03 |
+| A05 | Atendido | T05 |
+| A06 | Atendido | T02, T05, T06 |
+| A07 | Atendido | T06 |
+| A08 | Atendido | T08 |
+| A09 | Atendido | T07 e mutações M11 a M17 |
+| A10 | **Atendido, menos carregar até a tela no pesado** | §1, T09, PEND-026A-04 |
+| A11 | Atendido | T03 repete os bytes hostis do LEV-026 §3.5; `test_sec020_a` continua, com duas expectativas mais severas (§5). Suíte completa registrada no PR (OPS-CI-02) |
+
+**Mutações:** M1 a M20 em 27 variantes, todas detectadas.
+
+**Amostras novas,** geradas pelo jogo, a não regravar:
+
+| Arquivo | Conteúdo | SHA-256 |
+| --- | --- | --- |
+| `d22_team.f1s` | Formato 1, snapshot v5, da `main` antes desta entrega | `af7094c530f9761f91c9579b808dea370358825b49d5bf05aac5823de02dcc83` |
+| `d26a_team.f1s` | Formato 2, snapshot v6 | `fde96347b185f8646a30688f9fcb08462f706813166081613f157ed921ff7097` |
+
+O T04 confere o hash das duas. As antigas, em `legacy_saves.gd`, não mudaram.
+
+## 5. Testes e fixtures adaptados (A01)
+
+Nenhum teste foi removido, pulado ou desativado.
+
+| Motivo | Arquivos |
+| --- | --- |
+| Snapshot v6 e versão física 2: números esperados, "versão futura" passa a 3 e saves antigos são escritos no formato 1 | `test_dev005_t02`, `t07`; `test_dev006_t06`; `test_dev008_t02`, `t08`, `c01_c04`; `test_dev011_t14`, `t15`, `t17`; `test_dev012_t08`, `t14`; `test_dev014_t09`; `test_dev015_t07`; `test_dev017_t09`; `test_dev018_t07`; `test_dev020_t08`; `test_dev022_t08`; `core_dev011/`, `legacy_snapshots.gd`, `format_v1.gd` (novo) |
+| O serviço de slots recebe e devolve `ValidatedSnapshot`, e não um dicionário e uma sessão | `test_dev008_t03`, `t05_t07`, `c05_c06`; `test_dev011_t16`; `test_dev013_turns`; `test_dev017_t08`; `test_pend_015_03`; `test_perf025_t03`, `t04`; `envelope_store.gd` (novo), `save_fixture.gd`, `slot_lab.gd`, `tampered_lab.gd`, `fake_snapshot_store.gd` |
+| Regra 06, instalação com custo fora da abertura (previsto no A01) | `sample_modules.gd`, `test_perf011_t01`, `test_refac011_t01` |
+| Dados fictícios que o jogo não produz e a §4.9 agora recusa: referência do razão de outro tipo, contrato sem folha | `economy_lab.gd`, `test_dev014_t03`, `t04`, `test_dev020_t09` |
+| Mesma carreira copiada para dois slots passa a carga por escolha (§4.8) | `test_dev008_c01_c04` |
+| Mais severo: dois saves adulterados que abriam ou eram recusados por outro motivo | `test_sec020_a`: manutenção de instalação que nunca existiu e transmissão reagendada |
+
+## 6. Diagnóstico da D-04 (sem APK)
+
+- `tools/diagnostics/d04_screen.tscn` cria o mundo sintético e mostra os tempos. Grava em `user://diagnostico_d04` e recusa `user://careers`.
+- `prepare_d04.sh` monta uma **cópia** do projeto com outro nome e outro pacote (`com.motorsportempire.manager.diagnostico`), para não substituir o jogo instalado. Rodou inteiro, com PCK exportado e medido.
+- O aplicativo do jogador não muda: presets e `project.godot` estão intocados, e um teste confere que a tela não é alcançável pelo jogo.
+- **Não provado:** o build do APK a partir da cópia.
+
+## 7. Revisão complementar
+
+CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nesta sessão (limitação registrada). Revisão própria nos eixos do CLAUDE.md:
+
+| Eixo | Resultado |
+| --- | --- |
+| `code-review` | Diff relido inteiro contra a especificação. Corrigido: o comentário de `module_descriptor.gd` dizia que `validateRestored` só roda ao abrir; roda também ao salvar |
+| `godot-gdscript-specialist` | Conferência de tipos com pilha própria, sem recursão. `ValidatedSnapshot` é compartilhado sem cópia porque o conteúdo é travado; a sessão não o altera |
+| `security-audit` | Índice conferido antes de o snapshot ser decodificado; objetos nunca são decodificados; nome de campo do arquivo não vai para o motivo; recusa nunca é lembrada; cópia aceita pelo índice nunca conta como validada. Achado: PEND-026A-05 |
+| `perf-profile` | Medição em série e contador de validações. Achado: PEND-026A-04 |
+| `engine-reference/godot` | Provado na 4.7.2: `bytes_to_var` aceita listas e dicionários tipados, sobras e chaves repetidas, e por isso a recodificação é comparada |
+
+## 8. Limitações e pendências
+
+- **Memória com save adulterado (TD-26):** o teto de 32 MiB recusa a bomba conhecida, mas um arquivo feito de propósito abaixo dele ainda pode passar da meta de 600 MB.
+- **Conteúdo inválido sob índice atual** só se revela ao carregar a cópia (D-03, perda aceita).
+
+| ID | Achado | Proposta |
+| --- | --- | --- |
+| PEND-026A-01 | Medição no aparelho (D-04) | Autorizar o build de diagnóstico |
+| PEND-026A-02 | Gravação em segundo plano, se o aparelho passar de 2 s | Depende da 01 |
+| PEND-026A-03 | Cópia do formato 1 incompatível só pelo conteúdo não é avisada antes de gravar | Limitação declarada na §4.8 |
+| **PEND-026A-04** | A tela Início escreve o razão inteiro numa lista, e o custo cresce com ele | Mostrar só os lançamentos recentes. Decidir em qual entrega de telas |
+| **PEND-026A-05** | A tabela da 08 confere o **tipo** da referência, não se a entidade existiu. Save adulterado com dinheiro inventado ainda abre: provado com capital repetido do investidor, estorno sem obra, transferência sem contrato e patrocínio de contrato inexistente | Mesma classe da adulteração coerente já aceita (R-DEV006-02). Decidir se vale conferir a existência |
+| PEND-026B-01 | Política da Rodada 22 e medição final | DEV-026B |
+| PEND-PERF025-07 | Aviso da cópia incompatível | **Resolvida** (§4.8), salvo o caso da 03 |
+| PEND-SEC020-06, 07, 08, 09, 11 | Falhas de segurança dos saves | **Tratadas** |
