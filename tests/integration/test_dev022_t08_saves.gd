@@ -133,6 +133,7 @@ func test_tampered(t) -> void:
 		["staff_person_mismatch", func(p: Dictionary, _m) -> void: p["drivers"].reverse()],
 		["staff_person_mismatch", func(p: Dictionary, _m) -> void: p["drivers"].pop_back()],
 		["staff_person_mismatch", func(p: Dictionary, _m) -> void: p["drivers"][0] = 7],
+		["staff_person_mismatch", func(p: Dictionary, _m) -> void: p["drivers"].append(p["drivers"][-1].duplicate(true))],  # sobra um registro
 		["staff_person_mismatch", func(p: Dictionary, _m) -> void: p["staff"].append(p["staff"][0].merged({"personId": first_driver}, true))],
 		["staff_person_mismatch", func(p: Dictionary, _m) -> void:
 			p["drivers"].pop_back()
@@ -154,7 +155,11 @@ func test_tampered(t) -> void:
 		["person_history_invalid", func(p: Dictionary, _m) -> void: history.call(p)[1]["data"]["contractId"] = "staff_contract:1"],
 		["person_history_invalid", func(p: Dictionary, _m) -> void: history.call(p)[1]["data"].erase("teamId")],
 		["person_history_invalid", func(p: Dictionary, _m) -> void: history.call(p)[0]["data"]["role"] = "third"],
-		["person_history_invalid", func(p: Dictionary, _m) -> void: history.call(p)[0]["data"]["contractId"] = "staff_contract:%d" % next],
+		["person_history_invalid", func(p: Dictionary, _m) -> void:  # contrato nunca alocado
+			for entry: Dictionary in history.call(p):
+				entry["data"]["contractId"] = "staff_contract:%d" % next],
+		["person_history_invalid", func(p: Dictionary, _m) -> void: history.call(p).append_array(history.call(p).duplicate(true).map(  # o mesmo contrato outra vez
+				func(e: Dictionary) -> Dictionary: return e.merged({"at": D.at(3, 4)}, true)))],
 		["person_history_invalid", func(p: Dictionary, _m) -> void: history.call(p)[0]["data"]["endSeason"] = 6],
 		["market_section_shape", func(_p, m: Dictionary) -> void: m.erase("driversGenerated")],
 		["market_section_shape", func(_p, m: Dictionary) -> void: m["driversGenerated"] = 1],

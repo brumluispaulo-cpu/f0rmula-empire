@@ -139,6 +139,18 @@ func test_refusals_and_draft(t) -> void:
 	t.eq(P.terminate(s, made[1]["id"]).context.get("reason"), "contract_not_found", "duas vezes, não")
 
 
+## E8: a crise não trava a rescisão. Mas toda vencida é maior que o caixa, e aí o
+## caixa livre não paga a multa nem com a folha liberada (PEND-021-02).
+func test_crisis_is_not_the_reason(t) -> void:
+	var made := _hired("titular")
+	var s: RefCounted = made[0]
+	var free: int = P.ask(s, "economy:can_charge", {"kind": "marketing", "amountCents": 1}).value["freeCashCents"]
+	E.emit(s, [["obligation_requested", E.commitment("enorme", [E.due(free * 2, D.at(1, 5))])]])
+	C.go_to(s, D.at(5, 1))
+	t.eq(P.ask(s, "economy:can_charge", {"kind": "marketing", "amountCents": 1}).value["reason"], "financial_crisis", "em crise")
+	t.eq([_quote(s, made[1]["id"])["blockedBy"], L.deep(P.terminate(s, made[1]["id"]))], ["insufficient_free_cash", "insufficient_free_cash"], "o motivo é o caixa")
+
+
 ## A multa e as taxas de transferência são só imediatas: não viram parcela.
 func test_kinds_are_immediate_only(t) -> void:
 	var s := P.career()
