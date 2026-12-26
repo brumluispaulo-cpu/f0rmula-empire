@@ -1,5 +1,5 @@
 extends RefCounted
-## FIXTURE DE TESTE (DEV-019+020, DEV-021+022) — os seis módulos reais, com patrocinadores
+## FIXTURE DE TESTE (DEV-019+020 a DEV-023+024) — os sete módulos reais, com patrocinadores
 ## sintéticos e o cliente fictício `staff` do economy_lab.gd, que move caixa e
 ## teto. Salários, vagas, nomes e regras do mercado vêm do catálogo de produção.
 
@@ -14,6 +14,8 @@ const CommercialModule := preload("res://modules/commercial/commercial_module.gd
 const EconomyModule := preload("res://modules/economy/economy_module.gd")
 const FacilitiesModule := preload("res://modules/facilities/facilities_module.gd")
 const PeopleModule := preload("res://modules/people/people_module.gd")
+const AcademySlice := preload("res://core/domain/academy/academy_slice.gd")
+const AcademyModule := preload("res://modules/academy/academy_module.gd")
 const MarketModule := preload("res://modules/market/market_module.gd")
 const Production := preload("res://ui/composition/production_modules.gd")
 const C := preload("res://tests/fixtures/modules/commercial_lab.gd")
@@ -41,6 +43,7 @@ const GARAGE := "facility:garage"
 
 static var _people: Dictionary = {}
 static var _market: Dictionary = {}
+static var _academy: Dictionary = {}
 static var _others: Dictionary = {}
 
 
@@ -53,7 +56,8 @@ static func people_slice() -> Dictionary:
 	if _people.is_empty():
 		_people = PeopleSlice.build(payload(S.STAFF_FUNCTIONS), payload(S.STAFF_SALARY_REFERENCES), payload(S.CONTRACT_RULES),
 				payload(S.FACILITY_CAPACITIES), payload(S.COUNTRIES), L.slice(), {"attributes": payload(S.DRIVER_ATTRIBUTES),
-				"bands": payload(S.DRIVER_SALARY_BANDS), "development": payload(S.DRIVER_DEVELOPMENT), "categories": payload(S.CATEGORIES)}).value
+				"bands": payload(S.DRIVER_SALARY_BANDS), "development": payload(S.DRIVER_DEVELOPMENT), "categories": payload(S.CATEGORIES),
+				"market": payload(S.MARKET_RULES), "academy": payload(S.ACADEMY)}).value
 	return _people
 
 
@@ -63,6 +67,12 @@ static func market_slice() -> Dictionary:
 	return _market
 
 
+static func academy_slice() -> Dictionary:
+	if _academy.is_empty():
+		_academy = AcademySlice.build(payload(S.ACADEMY), people_slice()).value
+	return _academy
+
+
 ## Recortes dos módulos anteriores, também lidos uma vez.
 static func _slices() -> Dictionary:
 	if _others.is_empty():
@@ -70,8 +80,8 @@ static func _slices() -> Dictionary:
 	return _others
 
 
-## `with_people` false = o app da DEV-018.
-static func registry(others: Array = [], with_people: bool = true, random: Callable = Production.random_source) -> RefCounted:
+## `with_people` false = o app da DEV-018; `academy`, outro recorte da academia.
+static func registry(others: Array = [], with_people: bool = true, random: Callable = Production.random_source, academy: Dictionary = academy_slice()) -> RefCounted:
 	if not with_people:
 		return L.registry(others)
 	var staff := E.client("staff")
@@ -80,7 +90,8 @@ static func registry(others: Array = [], with_people: bool = true, random: Calla
 	requests.assign(requests + staff["publishes"])
 	var slices := _slices()
 	return D.registry([CommercialModule.descriptor(slices["commercial"], CommercialModule.REPUTATION_SOURCES), EconomyModule.descriptor(slices["economy"], requests),
-			FacilitiesModule.descriptor(slices["facilities"]), PeopleModule.descriptor(people_slice()), MarketModule.descriptor(market_slice(), random), staff] + others)
+			FacilitiesModule.descriptor(slices["facilities"]), PeopleModule.descriptor(people_slice()), MarketModule.descriptor(market_slice(), random),
+			AcademyModule.descriptor(academy), staff] + others)
 
 
 ## Equipe criada em 1/1, 0h, com os centros de pesquisa dados.
@@ -160,9 +171,32 @@ static func contract(s: RefCounted, person_id: String) -> Dictionary:
 	return PeopleSection.find(people(s)["contracts"], "personId", person_id)
 
 
+## O save como o app da DEV-021+022 o teria gravado antes de existirem jovens.
+static func as_dev022(snapshot: Dictionary) -> Dictionary:
+	var old := snapshot.duplicate(true)
+	var modules: Dictionary = old["payload"]["modules"]
+	var section: Dictionary = modules["people"]["data"]
+	var youths := {}
+	for y: Dictionary in section["youths"]:
+		youths[y["personId"]] = true
+	section["persons"] = section["persons"].filter(func(p: Dictionary) -> bool: return not youths.has(p["id"]))
+	section.erase("youths")
+	for d: Dictionary in section["drivers"]:
+		d.erase("progress")
+		d.erase("gainsThisSeason")
+	modules["market"]["data"].erase("youthsGenerated")
+	for o: Dictionary in modules["market"]["data"]["offers"]:
+		o.erase("bandAtSend")
+	modules.erase("academy")
+	for id: String in ["people", "market"]:
+		modules[id]["sectionVersion"] = 2
+	old["payload"]["state"]["catalogVersion"] = "2.5.0"
+	return old
+
+
 ## O save como o app da DEV-019+020 o teria gravado antes de existirem pilotos.
 static func as_dev020(snapshot: Dictionary) -> Dictionary:
-	var old := snapshot.duplicate(true)
+	var old := as_dev022(snapshot)
 	var modules: Dictionary = old["payload"]["modules"]
 	var section: Dictionary = modules["people"]["data"]
 	var of_driver := {}

@@ -1,10 +1,12 @@
 extends RefCounted
-## Seção `market` do save (DEV-020 §4.1, DEV-022 §4.2): forma, ordem e coerência. Puro.
+## Seção `market` do save (DEV-020 §4.1, DEV-022 §4.2, DEV-023 §4.2): forma, ordem e coerência. Puro.
 ##
 ## {offers: propostas pendentes, em ordem do ID; answers: a última resposta por
 ##  pessoa, em ordem da pessoa (R2); rng: {schemaVersion, algorithm, state};
-##  generatedAt, generatesAt: instante|null, dos funcionários; driversGenerated}
-##   offer   {id, teamId, personId, role, monthlyCents, durationSeasons, sentAt, respondsAt}
+##  generatedAt, generatesAt: instante|null, dos funcionários; driversGenerated,
+##  youthsGenerated}
+##   offer   {id, teamId, personId, role, bandAtSend, monthlyCents, durationSeasons, sentAt,
+##           respondsAt}; `bandAtSend` é a faixa do jovem no envio, null para os demais
 ##   answer  {personId, offerId, role, monthlyCents, durationSeasons, answeredAt, reason},
 ##           reason "" = aceita
 ## `role` é o papel do piloto, "" para funcionário.
@@ -23,8 +25,9 @@ const PERSON := "person"
 const PHASE := "notice"
 const GENERATION_KEY := "market_generation"
 const KEYS := {"offers": TYPE_ARRAY, "answers": TYPE_ARRAY, "rng": TYPE_DICTIONARY, "generatedAt": TYPE_NIL, "generatesAt": TYPE_NIL,
-		"driversGenerated": TYPE_BOOL}
+		"driversGenerated": TYPE_BOOL, "youthsGenerated": TYPE_BOOL}
 const _TERMS := {"personId": TYPE_STRING, "role": TYPE_STRING, "monthlyCents": TYPE_INT, "durationSeasons": TYPE_INT}
+const BAND := "bandAtSend"
 const OFFER_KEYS := {"id": TYPE_STRING, "teamId": TYPE_STRING, "sentAt": TYPE_DICTIONARY, "respondsAt": TYPE_DICTIONARY}
 const ANSWER_KEYS := {"offerId": TYPE_STRING, "answeredAt": TYPE_DICTIONARY, "reason": TYPE_STRING}
 
@@ -32,7 +35,7 @@ const ANSWER_KEYS := {"offerId": TYPE_STRING, "answeredAt": TYPE_DICTIONARY, "re
 ## Rascunho sem equipe: nada agendado (R4).
 static func empty(career_id: String) -> Dictionary:
 	return {"offers": [], "answers": [], "rng": Stream.initial(career_id), "generatedAt": null, "generatesAt": null,
-			"driversGenerated": false}
+			"driversGenerated": false, "youthsGenerated": false}
 
 
 ## Seção da DEV-019+020: faltam os pilotos, e tudo que ela tem é de funcionário.
@@ -42,6 +45,14 @@ static func migrate_v1(data: Dictionary) -> Dictionary:
 	for key: String in ["offers", "answers"]:
 		if typeof(data.get(key)) == TYPE_ARRAY:
 			next[key] = data[key].map(func(i: Variant) -> Variant: return i.merged({"role": ""}) if typeof(i) == TYPE_DICTIONARY else i)
+	return next
+
+
+## Seção da DEV-021+022: faltam os jovens, e nenhuma proposta é a um deles (D2).
+static func migrate_v2(data: Dictionary) -> Dictionary:
+	var next := data.merged({"youthsGenerated": false})
+	if typeof(data.get("offers")) == TYPE_ARRAY:
+		next["offers"] = data["offers"].map(func(o: Variant) -> Variant: return o.merged({BAND: null}) if typeof(o) == TYPE_DICTIONARY else o)
 	return next
 
 
@@ -64,7 +75,7 @@ static func next_due(section: Dictionary, career: Dictionary) -> Variant:
 	var by_key := {}
 	if section["generatesAt"] != null:
 		by_key[GENERATION_KEY] = section["generatesAt"]
-	elif not section["driversGenerated"] and career["team"] != null:
+	elif not section["youthsGenerated"] and career["team"] != null:
 		var tomorrow := next_day(SimInstant.at_hour(career, 0))
 		if tomorrow["season"] == career["season"]:
 			by_key[GENERATION_KEY] = tomorrow
@@ -82,7 +93,7 @@ static func next_due(section: Dictionary, career: Dictionary) -> Variant:
 ## `career` é o estado-base, com a equipe criada.
 static func check(data: Dictionary, career: Dictionary, slice: Dictionary) -> Result:
 	if data.size() != KEYS.size() or not data.has_all(KEYS.keys()) \
-			or ["offers", "answers", "rng", "driversGenerated"].any(func(k: String) -> bool: return typeof(data[k]) != KEYS[k]):
+			or ["offers", "answers", "rng", "driversGenerated", "youthsGenerated"].any(func(k: String) -> bool: return typeof(data[k]) != KEYS[k]):
 		return _bad("market_section_shape")
 	var rng := Stream.check(data["rng"])
 	if not rng.is_ok:
@@ -97,12 +108,16 @@ static func check(data: Dictionary, career: Dictionary, slice: Dictionary) -> Re
 
 
 static func _generation_problem(data: Dictionary, today: Dictionary) -> String:
+	if data["youthsGenerated"] and not data["driversGenerated"]:
+		return "market_generation_invalid"  # os jovens vêm depois dos pilotos
 	if data["generatedAt"] != null:
 		var done := SimInstant.validate(data["generatedAt"])
 		if not done.is_ok or SimDate.is_before(today, done.value) or data["generatesAt"] != null:
 			return "market_generation_invalid"
 		if not data["driversGenerated"] and (data["offers"] + data["answers"]).any(func(i: Variant) -> bool:
 				return typeof(i) == TYPE_DICTIONARY and Roster.is_role(i.get("role"))):
+			return "market_offers_before_generation"
+		if not data["youthsGenerated"] and data["offers"].any(func(o: Variant) -> bool: return typeof(o) == TYPE_DICTIONARY and o.get(BAND) != null):
 			return "market_offers_before_generation"
 		return ""
 	if not data["offers"].is_empty() or not data["answers"].is_empty():
@@ -121,8 +136,10 @@ static func _offers_problem(offers: Array, career: Dictionary, today: Dictionary
 	var last := 0
 	var asked := {}
 	for o: Variant in offers:
-		if not _has_types(o, OFFER_KEYS):
+		if typeof(o) != TYPE_DICTIONARY or not o.has(BAND) or not _has_types(_without_band(o), OFFER_KEYS):
 			return "market_offer_shape"
+		if o[BAND] != null and (typeof(o[BAND]) != TYPE_STRING or not slice["drivers"]["asking"].has(o[BAND]) or o["role"] == ""):
+			return "market_offer_band_invalid"
 		var number := Allocator.entity_number(o["id"], OFFER)
 		if number <= last or number >= career["nextEntitySequence"]:
 			return "market_offer_id_invalid"
@@ -141,6 +158,12 @@ static func _offers_problem(offers: Array, career: Dictionary, today: Dictionary
 				or not SimInstant.equals(responds.value, next_day(sent.value)):
 			return "market_offer_date_invalid"
 	return ""
+
+
+static func _without_band(offer: Dictionary) -> Dictionary:
+	var out := offer.duplicate()
+	out.erase(BAND)
+	return out
 
 
 static func _answers_problem(answers: Array, career: Dictionary, today: Dictionary, slice: Dictionary) -> String:

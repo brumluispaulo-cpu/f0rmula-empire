@@ -156,9 +156,9 @@ func test_nobody_generated_yet(t) -> void:
 	D.step(s, D.at(6, 12))
 	t.eq([D.now(s), P.ask(s, "market:list").value.size(), P.drivers(s).size(), P.market(s)["generatedAt"], P.market(s)["generatesAt"]],
 			[D.at(6, 9, 20), 105, 30, D.at(6, 9, 20), null], "no primeiro vencimento, funcionários e pilotos")
-	t.eq(P.people(s)["persons"].size(), P.people(s)["staff"].size() + 30, "funcionários com os menores IDs")
+	t.eq(P.people(s)["persons"].size(), P.people(s)["staff"].size() + 30 + 12, "funcionários com os menores IDs")
 	t.ok(D.turn(s), "o turno segue")
-	t.eq(P.people(s)["persons"].size(), 135, "uma vez só")
+	t.eq(P.people(s)["persons"].size(), 147, "uma vez só")
 
 
 func test_draft_and_common_stream(t) -> void:

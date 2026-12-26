@@ -95,6 +95,18 @@
           "029D.07",
           "GP-02"
         ]
+      },
+      {
+        "id": "cost_cap_class:driver_development_fees",
+        "order": 9,
+        "namePtBr": "Mensalidades da academia de jovens pilotos",
+        "nameEn": "Young driver academy fees",
+        "insideCap": false,
+        "sources": [
+          "015.18",
+          "029A.27",
+          "029D.19"
+        ]
       }
     ]
   }

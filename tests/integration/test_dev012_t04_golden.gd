@@ -123,7 +123,8 @@ func test_inflation_credit_and_cost_cap(t) -> void:
 		["Salários de engenharia, fabricação e operação esportiva", true],
 		["Construção, melhorias e manutenção de instalações", false], ["Salários de pilotos", false],
 		["Salários dos demais departamentos (administração, comercial, desenvolvimento de pilotos)", false],
-		["Marketing", false], ["Multas de rescisão e transferência", false]], "classes do teto: pneus dentro, marketing fora (§5.1); as multas de contrato também (DEV-021)")
+		["Marketing", false], ["Multas de rescisão e transferência", false],
+		["Mensalidades da academia de jovens pilotos", false]], "classes do teto: pneus dentro, marketing fora (§5.1); as multas de contrato (DEV-021) e a academia (DEV-023) também")
 
 
 func test_facility_policy_and_capacities(t) -> void:
@@ -180,7 +181,9 @@ func test_drivers(t) -> void:
 			"poleBp": 1000, "winBp": 3000, "secondPlaceBp": 2000, "thirdPlaceBp": 1000, "driversTitleBp": 20000,
 			"constructorsTitleBp": 10000, "podiumBonusesCumulative": false}))
 	_same(t, _items(t, S.DRIVER_DEVELOPMENT, "driver_development_policy")[0], _merge(ACTIVE, {"id": "driver_development_policy:standard",
-			"potentialUncertaintyPoints": 5, "declineStartAge": 33, "declineMinPoints": 1, "declineMaxPoints": 3,
+			"potentialUncertaintyPoints": 5, "declineStartAge": 33, "declineMinPoints": 1, "declineMaxPoints": 3, "retirementCurve": {"fromAge": 35, "startBp": 500, "stepBp": 500, "maxBp": 7500},
+			"trainingWeightPriorityBp": 8000, "trainingWeightOtherBp": 4000, "learningFactorBaseBp": 7500, "learningFactorSlopeBp": 50,
+			"nearPotentialFloorBp": 2000, "nearPotentialFullDistance": 10,  # DEV-023+024 §4.4 e §4.6
 			"retirementLikelyFromAge": {"value": 35, "status": "dormant", "blockedBy": ["V2-B12"]}, "minimumAgeMainCategories": 18}))
 	t.eq(_items(t, S.DRIVER_DEVELOPMENT, "driver_growth_limit").map(func(l: Dictionary) -> Array: return [l["minAge"], l.get("maxAge"), l["maxAnnualGainPoints"]]),
 			[[16, 20, 6], [21, 25, 4], [26, 30, 3], [31, 35, 2], [36, null, 1]], "029D.09")
@@ -194,7 +197,8 @@ func test_contracts_academy_promotion(t) -> void:
 	var academy: Dictionary = _items(t, S.ACADEMY)[0]
 	_same(t, academy, _merge(ACTIVE, {"id": "academy:standard", "minAge": 16, "maxAge": 23, "monthlyFeePerYouthCents": 1500000,
 			"maxFundedYouths": 4, "fundedYouthsSource": "facility_capacities.fundedYouths", "transferCompensationBp": 15000,
-			"compensationBase": "fees_effectively_paid", "maxPriorityAttributes": 3, "financingEndsAtAge": 24}))
+			"compensationBase": "fees_effectively_paid", "maxPriorityAttributes": 3, "financingEndsAtAge": 24,
+			"maxWatchedYouths": 24, "maxFilterMinimums": 3}))
 	t.eq(12 * int(academy["monthlyFeePerYouthCents"]), 18000000, "derivado: US$ 180 mil por ano")
 	_same(t, _items(t, S.PROMOTION_RULES)[0], {"id": "promotion_rules:standard", "accessPointsByConstructorsPosition": [25, 15, 5],
 			"accessPointsOtherPositions": 0, "accessPointsThreshold": 50, "promotionsPerTransition": 1,
@@ -276,9 +280,9 @@ func test_sources_exist_and_nothing_undefined(t) -> void:
 		var numbered := s[0] >= "0" and s[0] <= "9"
 		t.is_true(register.contains("\n- %s:" % s) if numbered else others.contains(s), "fonte %s existe" % s)
 	# §6 e §5.1: ausência deliberada, nem como zero, nulo ou provisório. Os pesos
-	# do escore do mercado (029F.24) entraram na DEV-019+020, só com estes nomes.
+	# do escore do mercado (029F.24) entraram na DEV-019+020 e os do treino, na DEV-023+024, só com estes nomes.
 	for k: String in keys:
-		if ["salaryWeightBp", "reputationWeightBp", "durationWeightBp"].has(k):
+		if ["salaryWeightBp", "reputationWeightBp", "durationWeightBp", "trainingWeightPriorityBp", "trainingWeightOtherBp"].has(k):
 			continue
 		for absent in ["operationPerGp", "lateInterest", "beginner", "tier4", "probability", "weight", "distribution", "tyrePrice",
 				"entryBonus", "marketingLevel", "pitCrew", "installmentRounding", "inflationRounding", "interestRounding"]:

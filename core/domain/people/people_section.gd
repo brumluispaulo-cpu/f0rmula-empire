@@ -1,14 +1,16 @@
 extends RefCounted
-## Seção `people` do save (DEV-019 §4.1, DEV-022 §4.1): forma, ordem e coerência. Puro.
+## Seção `people` do save (DEV-019 §4.1, DEV-022 §4.1, DEV-023 §4.1): forma, ordem e coerência. Puro.
 ##
-## {persons: [...], staff: [...], drivers: [...], contracts: [...]}. Toda pessoa
-## existe uma vez só, livre ou contratada, e é funcionário ou piloto, nunca os
-## dois (C5); livre = sem contrato (B2). Listas em ordem crescente do número do ID
-## (`staff` e `drivers`, do número da pessoa).
+## {persons: [...], staff: [...], drivers: [...], youths: [...], contracts: [...]}.
+## Toda pessoa existe uma vez só, livre ou contratada, e é funcionário, piloto ou
+## jovem, nunca dois deles (C5, B1); livre = sem contrato (B2). Listas em ordem
+## crescente do número do ID (as dos papéis, do número da pessoa).
 ##   person    {id, name: {given, family}, bornDay, countryId, history: [{at, kind, data}]}
 ##   staff     {personId, functionId, departmentId, band: 1-5, attributes}
 ##   driver    {personId, band: ID da faixa salarial, values, potentials, valueOffsets,
-##             potentialOffsets, reserved}; as quatro listas na ordem de `driver_attributes`
+##             potentialOffsets, progress, gainsThisSeason, reserved}; listas na ordem de
+##             `driver_attributes`; `progress` em unidades de evolution.gd
+##   youth     o mesmo, sem `band` nem `reserved`; nunca tem contrato nem histórico
 ##   contract  {id, personId, functionId, role, monthlyCents, startDate, endSeason};
 ##             funcionário tem `functionId` e `role` "", piloto o contrário
 ## Valor interno, potencial e desvios nunca saem daqui: ver driver_estimate.gd.
@@ -22,6 +24,7 @@ const PeopleSlice := preload("res://core/domain/people/people_slice.gd")
 const DriverEstimate := preload("res://core/domain/people/driver_estimate.gd")
 const Roster := preload("res://core/domain/people/driver_roster.gd")
 const StaffVacancies := preload("res://core/domain/people/staff_vacancies.gd")
+const Evolution := preload("res://core/domain/drivers/evolution.gd")
 
 const PERSON := "person"
 const CONTRACT := "staff_contract"
@@ -38,18 +41,21 @@ const PERSON_KEYS := {"id": TYPE_STRING, "name": TYPE_DICTIONARY, "bornDay": TYP
 const NAME_KEYS := {"given": TYPE_STRING, "family": TYPE_STRING}
 const STAFF_KEYS := {"personId": TYPE_STRING, "functionId": TYPE_STRING, "departmentId": TYPE_STRING, "band": TYPE_INT,
 		"attributes": TYPE_DICTIONARY}
+const YOUTH_KEYS := {"personId": TYPE_STRING, "values": TYPE_ARRAY, "potentials": TYPE_ARRAY, "valueOffsets": TYPE_ARRAY,
+		"potentialOffsets": TYPE_ARRAY, "progress": TYPE_ARRAY, "gainsThisSeason": TYPE_ARRAY}
 const DRIVER_KEYS := {"personId": TYPE_STRING, "band": TYPE_STRING, "values": TYPE_ARRAY, "potentials": TYPE_ARRAY,
-		"valueOffsets": TYPE_ARRAY, "potentialOffsets": TYPE_ARRAY, "reserved": TYPE_DICTIONARY}
+		"valueOffsets": TYPE_ARRAY, "potentialOffsets": TYPE_ARRAY, "progress": TYPE_ARRAY, "gainsThisSeason": TYPE_ARRAY, "reserved": TYPE_DICTIONARY}
 const CONTRACT_KEYS := {"id": TYPE_STRING, "personId": TYPE_STRING, "functionId": TYPE_STRING, "role": TYPE_STRING, "monthlyCents": TYPE_INT,
 		"startDate": TYPE_DICTIONARY, "endSeason": TYPE_INT}
-const KEYS := {"persons": TYPE_ARRAY, "staff": TYPE_ARRAY, "drivers": TYPE_ARRAY, "contracts": TYPE_ARRAY}
+const KEYS := {"persons": TYPE_ARRAY, "staff": TYPE_ARRAY, "drivers": TYPE_ARRAY, "youths": TYPE_ARRAY,
+		"contracts": TYPE_ARRAY}
 const _ENTRY_KEYS := {"at": TYPE_DICTIONARY, "kind": TYPE_STRING, "data": TYPE_DICTIONARY}
 const _HIRED_KEYS := {"teamId": TYPE_STRING, "contractId": TYPE_STRING, "monthlyCents": TYPE_INT, "endSeason": TYPE_INT}
 const _TERMINATED_KEYS := {"teamId": TYPE_STRING, "contractId": TYPE_STRING, "penaltyCents": TYPE_INT}
 
 
 static func empty() -> Dictionary:
-	return {"persons": [], "staff": [], "drivers": [], "contracts": []}
+	return {"persons": [], "staff": [], "drivers": [], "youths": [], "contracts": []}
 
 
 ## Seção da DEV-019, sem pilotos: os contratos ganham `role` vazio (S1). Dado
@@ -59,6 +65,29 @@ static func migrate_v1(data: Dictionary) -> Dictionary:
 	if typeof(data.get("contracts")) == TYPE_ARRAY:
 		next["contracts"] = data["contracts"].map(func(c: Variant) -> Variant: return c.merged({"role": ""}) if typeof(c) == TYPE_DICTIONARY else c)
 	return next
+
+
+## Seção da DEV-021+022, sem jovens nem evolução: os pilotos começam do zero (C9).
+## Os jovens chegam depois, pelo `market`.
+static func migrate_v2(data: Dictionary) -> Dictionary:
+	var next := data.merged({"youths": []})
+	if typeof(data.get("drivers")) == TYPE_ARRAY:
+		next["drivers"] = data["drivers"].map(func(d: Variant) -> Variant: return d.merged(no_evolution(d["values"].size())) \
+				if typeof(d) == TYPE_DICTIONARY and typeof(d.get("values")) == TYPE_ARRAY else d)
+	return next
+
+
+## `progress` e `gainsThisSeason` de quem nunca treinou.
+static func no_evolution(attributes: int) -> Dictionary:
+	var zeros: Array = []
+	zeros.resize(attributes)
+	zeros.fill(0)
+	return {"progress": zeros, "gainsThisSeason": zeros.duplicate()}
+
+
+## Anos completos em 1/1 da temporada de `today`: a idade do limite anual (LAC-10).
+static func age_on_jan_1(person: Dictionary, today: Dictionary) -> int:
+	return age(person, {"season": today["season"], "month": 1, "day": 1})
 
 
 ## Anos completos em `today`.
@@ -106,7 +135,7 @@ static func check(data: Dictionary, career: Dictionary, slice: Dictionary) -> Re
 	var next: int = career["nextEntitySequence"]
 	var reason := _persons_problem(data["persons"], today, next, slice)
 	if reason.is_empty():
-		reason = _roles_problem(data, slice)
+		reason = _roles_problem(data, today, slice)
 	if reason.is_empty():
 		reason = _contracts_problem(data, today, next, slice)
 	if reason.is_empty():
@@ -137,14 +166,16 @@ static func _persons_problem(persons: Array, today: Dictionary, next_entity: int
 	return ""
 
 
-## Toda pessoa tem um registro, em `staff` ou em `drivers`, na mesma ordem.
-static func _roles_problem(data: Dictionary, slice: Dictionary) -> String:
+## Toda pessoa tem um registro, em `staff`, `drivers` ou `youths`, na mesma ordem.
+static func _roles_problem(data: Dictionary, today: Dictionary, slice: Dictionary) -> String:
 	var staff: Array = data["staff"]
 	var drivers: Array = data["drivers"]
-	if staff.size() + drivers.size() != data["persons"].size():
+	var youths: Array = data["youths"]
+	if staff.size() + drivers.size() + youths.size() != data["persons"].size():
 		return "staff_person_mismatch"
 	var s := 0
 	var d := 0
+	var y := 0
 	for p: Dictionary in data["persons"]:
 		if s < staff.size() and _is_of(staff[s], p):
 			var reason := _staff_problem(staff[s], slice)
@@ -152,10 +183,15 @@ static func _roles_problem(data: Dictionary, slice: Dictionary) -> String:
 				return reason
 			s += 1
 		elif d < drivers.size() and _is_of(drivers[d], p):
-			var reason := _driver_problem(drivers[d], slice["drivers"])
+			var reason := _driver_problem(drivers[d], age_on_jan_1(p, today), slice["drivers"])
 			if not reason.is_empty():
 				return reason
 			d += 1
+		elif y < youths.size() and _is_of(youths[y], p):
+			var reason := _youth_problem(youths[y], p, today, slice["drivers"])
+			if not reason.is_empty():
+				return reason
+			y += 1
 		else:
 			return "staff_person_mismatch"  # sem registro, com dois ou fora de ordem
 	return ""
@@ -176,12 +212,32 @@ static func _staff_problem(s: Dictionary, slice: Dictionary) -> String:
 
 
 ## `rules` é o `drivers` do recorte.
-static func _driver_problem(d: Dictionary, rules: Dictionary) -> String:
+static func _driver_problem(d: Dictionary, age_then: int, rules: Dictionary) -> String:
 	if not _has_types(d, DRIVER_KEYS):
 		return "driver_shape"
 	if not rules["asking"].has(d["band"]):
 		return "driver_band_invalid"
-	for key: String in ["values", "potentials", "valueOffsets", "potentialOffsets"]:
+	var problem := _attributes_problem(d, age_then, rules)
+	if not problem.is_empty():
+		return problem
+	return "" if d["reserved"] == RESERVED else "driver_reserved_state"
+
+
+## O jovem deixa a academia na virada em que chega a 24 anos (LAC-16): dentro da
+## temporada vale a idade de 1/1.
+static func _youth_problem(youth: Dictionary, person: Dictionary, today: Dictionary, rules: Dictionary) -> String:
+	if not _has_types(youth, YOUTH_KEYS):
+		return "driver_shape"
+	if age(person, today) < rules["youth"]["minAge"] or age_on_jan_1(person, today) > rules["youth"]["maxAge"]:
+		return "youth_age_invalid"
+	if not person["history"].is_empty():
+		return "person_history_invalid"
+	return _attributes_problem(youth, age_on_jan_1(person, today), rules)
+
+
+## `progress` nunca chega a um ponto, e é zero em quem já não pode subir.
+static func _attributes_problem(d: Dictionary, age_then: int, rules: Dictionary) -> String:
+	for key: String in ["values", "potentials", "valueOffsets", "potentialOffsets", "progress", "gainsThisSeason"]:
 		var list: Array = d[key]
 		if list.size() != rules["attributeIds"].size() or list.any(func(v: Variant) -> bool: return typeof(v) != TYPE_INT):
 			return "driver_shape"
@@ -190,7 +246,13 @@ static func _driver_problem(d: Dictionary, rules: Dictionary) -> String:
 			return "driver_attribute_invalid"
 		if absi(d["valueOffsets"][i]) > rules["uncertainty"] or absi(d["potentialOffsets"][i]) > rules["uncertainty"]:
 			return "driver_offset_invalid"
-	return "" if d["reserved"] == RESERVED else "driver_reserved_state"
+	var limit := Evolution.annual_limit(rules["development"], age_then)
+	for i in d["values"].size():
+		var gained: int = d["gainsThisSeason"][i]
+		var stopped: bool = gained == limit or d["values"][i] == d["potentials"][i]
+		if gained < 0 or gained > limit or d["progress"][i] < 0 or d["progress"][i] >= (1 if stopped else Evolution.UNIT):
+			return "driver_progress_invalid"
+	return ""
 
 
 static func _contracts_problem(data: Dictionary, today: Dictionary, next_entity: int, slice: Dictionary) -> String:

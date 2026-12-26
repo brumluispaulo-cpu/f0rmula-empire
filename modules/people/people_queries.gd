@@ -1,12 +1,13 @@
 extends RefCounted
 ## Consultas do módulo `people` (DEV-019 §4.7, DEV-021+022 §4.7). `available`
-## (people:free) e `hiring` servem ao `market`; as demais, às telas. Nenhuma mostra
+## (people:free) e `hiring` servem ao `market`, `youths`, à `academy`; as demais, às telas. Nenhuma mostra
 ## indicador geral nem valor interno de piloto: só as estimativas de
 ## driver_estimate.gd.
 
 const Result := preload("res://core/contracts/result.gd")
 const Int64 := preload("res://core/domain/values/int64.gd")
 const SimDate := preload("res://core/domain/time/sim_date.gd")
+const DriverBand := preload("res://core/domain/people/driver_band.gd")
 const DriverEstimate := preload("res://core/domain/people/driver_estimate.gd")
 const Roster := preload("res://core/domain/people/driver_roster.gd")
 const Termination := preload("res://core/domain/people/termination.gd")
@@ -113,7 +114,8 @@ static func available(view: Dictionary, query: RefCounted, slice: Dictionary) ->
 ## {people: {personId: {free, functionId, askingCents, kind, groupId}}, vacancies:
 ## {groupId: livres}}. Piloto traz, no lugar de `groupId`, `roles: {papel:
 ## {askingCents, groupId}}`, e `askingCents` é o de titular, a referência do escore
-## (C10). Pessoa que não existe fica de fora.
+## (C10). Jovem é como piloto, com `band`, a faixa de hoje, e `underage`: antes dos
+## 18 não há faixa nem papel (§4.5). Pessoa que não existe fica de fora.
 static func hiring(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
 	var params: Dictionary = query.params()
 	var ready := _ready(view, params.keys() == ["personIds"] and typeof(params["personIds"]) == TYPE_ARRAY)
@@ -125,6 +127,10 @@ static func hiring(view: Dictionary, query: RefCounted, slice: Dictionary) -> Re
 		var driver := Section.find(section["drivers"], "personId", str(id))
 		if not driver.is_empty():
 			people[id] = _driver_candidate(section, driver, slice)
+			continue
+		var youth := Section.find(section["youths"], "personId", str(id))
+		if not youth.is_empty():
+			people[id] = _youth_candidate(section, youth, view, slice)
 			continue
 		var role := Section.find(section["staff"], "personId", str(id))
 		if role.is_empty():
@@ -171,6 +177,33 @@ static func terminate_quote(view: Dictionary, query: RefCounted, slice: Dictiona
 	return Result.success({"contractId": contract["id"], "personId": contract["personId"], "penaltyCents": penalty.value,
 			"cancelledPayrollCents": released, "overdueCents": overdue, "freeCashCents": charge.value["freeCashCents"],
 			"freeCashAfterCents": after, "blockedBy": reason})
+
+
+## Jovens, financiados ou não, em ordem de ID: a pessoa e as estimativas. A partir
+## dos 18 anos, também a faixa e o que ele pede em cada papel; antes, null.
+static func youths(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
+	var ready := _ready(view, query.params().is_empty())
+	if not ready.is_ok:
+		return ready
+	var person_of := _persons_by_id(view["section"])
+	return Result.success(view["section"]["youths"].map(func(y: Dictionary) -> Dictionary:
+		var row := _identity(person_of[y["personId"]], view)
+		var band := _youth_band(row["age"], y, slice)
+		var asking: Dictionary = slice["drivers"]["asking"].get(band, {})
+		return row.merged({"attributes": DriverEstimate.of(y, slice["drivers"]["attributeIds"]), "band": null if band.is_empty() else band,
+				"titularMonthlyCents": asking.get(Roster.TITULAR), "reserveMonthlyCents": asking.get(Roster.RESERVE)})))
+
+
+## "" para quem ainda não pode ser profissional.
+static func _youth_band(age: int, youth: Dictionary, slice: Dictionary) -> String:
+	return "" if age < slice["drivers"]["minAge"] else DriverBand.of(youth["values"], slice["drivers"]["centres"])
+
+
+static func _youth_candidate(section: Dictionary, youth: Dictionary, view: Dictionary, slice: Dictionary) -> Dictionary:
+	var band := _youth_band(Section.age(Section.find(section["persons"], "id", youth["personId"]), view["career"]), youth, slice)
+	if band.is_empty():
+		return {"free": true, "functionId": "", "askingCents": 0, "kind": PeopleSlice.KIND_DRIVER, "roles": {}, "band": null, "underage": true}
+	return _driver_candidate(section, youth.merged({"band": band}), slice).merged({"band": band, "underage": false})
 
 
 static func _driver_candidate(section: Dictionary, driver: Dictionary, slice: Dictionary) -> Dictionary:

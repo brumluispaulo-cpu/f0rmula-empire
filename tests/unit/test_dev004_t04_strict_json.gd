@@ -149,7 +149,7 @@ func test_reader_rejects_set_on_json_defects(t) -> void:
 			Result.INVALID_STATE, "non_integer_number", "inteiro com parte decimal", "facility_levels.json")
 	Cases.expect_reject(t, Cases.mutated(t, "career_defaults.json", '"initialReputation": 10', '"initialReputation": 1e1'),
 			Result.INVALID_STATE, "non_integer_number", "inteiro com expoente", "career_defaults.json")
-	Cases.expect_reject(t, Cases.mutated(t, "manifest.json", '"catalogVersion": "2.5.0"', '"catalogVersion": "2.5.0" // c'),
+	Cases.expect_reject(t, Cases.mutated(t, "manifest.json", '"catalogVersion": "2.6.0"', '"catalogVersion": "2.6.0" // c'),
 			Result.INVALID_STATE, "expected_comma_or_end", "comentário no manifest", "manifest.json")
 	var ctl := Cases.real_source()
 	ctl.set_bytes("livery_templates.json", ctl.text("livery_templates.json").replace('"Sólida"', '"Sól\u0001ida"').to_utf8_buffer())

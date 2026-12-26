@@ -1,14 +1,15 @@
 extends RefCounted
-## Módulo `people` (DEV-019, DEV-021 e DEV-022): dono de todas as pessoas da
-## carreira, livres e contratadas, dos funcionários, dos pilotos e dos contratos
-## deles. Aplica as regras puras de core/domain/people/. Dinheiro só por pedido ao
+## Módulo `people` (DEV-019, DEV-021 a DEV-024): dono de todas as pessoas da
+## carreira, livres e contratadas, dos funcionários, dos pilotos, dos jovens e dos
+## contratos. Aplica as regras puras de core/domain/people/. Dinheiro só por pedido ao
 ## `economy`.
 ##
 ## Seção: ver core/domain/people/people_section.gd. Quem cria pessoa e contratação é
 ## o `market`, por evento.
 ## Comando: terminate {contractId}.
-## Assina market.people_generated {people, drivers}, market.person_hired {personId,
-## teamId, functionId, role, monthlyCents, durationSeasons} e
+## Assina market.people_generated {people, drivers, youths}, market.person_hired
+## {personId, teamId, functionId, role, monthlyCents, durationSeasons, bandAtSend},
+## academy.training_requested {personId, priorities, monthFractionBp} e
 ## facilities.capacity_reduced, que recusa com `capacity_occupied` se sobrar
 ## gente sem vaga (desfaz a venda).
 ## Contrato: CONTRATOS-TECNICOS §18.
@@ -19,10 +20,11 @@ const TeamPeople := preload("res://core/domain/people/team_people.gd")
 const Queries := preload("res://modules/people/people_queries.gd")
 
 const ID := "people"
-const SECTION_VERSION := 2
+const SECTION_VERSION := 3
 const PREFIX := ID + "."
 const EVT_GENERATED := "market.people_generated"
 const EVT_HIRED := "market.person_hired"
+const EVT_TRAINING := "academy.training_requested"
 const EVT_CAPACITY := "facilities.capacity_reduced"
 const CMD_TERMINATE := "people:terminate"
 const QRY_DRIVERS := "people:drivers"
@@ -32,6 +34,7 @@ const QRY_CAPACITY := "people:capacity"
 const QRY_PAYROLL := "people:payroll"
 const QRY_FREE := "people:free"
 const QRY_HIRING := "people:hiring"
+const QRY_YOUTHS := "people:youths"
 const DEPENDS_ON: Array[String] = ["economy", "facilities"]
 
 
@@ -40,15 +43,17 @@ static func descriptor(slice: Dictionary) -> Dictionary:
 	return {
 		"moduleId": ID,
 		"sectionVersion": SECTION_VERSION,
-		"sectionMigrations": {1: _migrate_v1},
+		"sectionMigrations": {1: _migrate_v1, 2: _migrate_v2},
 		"validateSection": _validate_section.bind(slice),
 		"initialSection": _initial_section,
 		"commands": {CMD_TERMINATE: _terminate.bind(slice)},
 		"queries": {QRY_STAFF: Queries.staff.bind(slice), QRY_CAPACITY: Queries.capacity.bind(slice), QRY_PAYROLL: Queries.payroll.bind(slice),
 				QRY_FREE: Queries.available.bind(slice), QRY_HIRING: Queries.hiring.bind(slice),
-				QRY_DRIVERS: Queries.drivers.bind(slice), QRY_TERMINATE_QUOTE: Queries.terminate_quote.bind(slice)},
+				QRY_DRIVERS: Queries.drivers.bind(slice), QRY_TERMINATE_QUOTE: Queries.terminate_quote.bind(slice),
+				QRY_YOUTHS: Queries.youths.bind(slice)},
 		"publishes": TeamPeople.EVENTS.map(func(name: String) -> String: return PREFIX + name),
-		"subscribes": {EVT_GENERATED: _on_generated.bind(slice), EVT_HIRED: _on_hired.bind(slice), EVT_CAPACITY: _on_capacity_reduced.bind(slice)},
+		"subscribes": {EVT_GENERATED: _on_generated.bind(slice), EVT_HIRED: _on_hired.bind(slice), EVT_TRAINING: _on_training.bind(slice),
+				EVT_CAPACITY: _on_capacity_reduced.bind(slice)},
 		"dependsOn": DEPENDS_ON.duplicate(),
 		"allocatesIds": true,
 	}
@@ -61,6 +66,10 @@ static func _initial_section(_view: Dictionary) -> Result:
 
 static func _migrate_v1(data: Dictionary) -> Result:
 	return Result.success(Section.migrate_v1(data))
+
+
+static func _migrate_v2(data: Dictionary) -> Result:
+	return Result.success(Section.migrate_v2(data))
 
 
 static func _validate_section(data: Dictionary, view: Dictionary, slice: Dictionary) -> Result:
@@ -81,11 +90,15 @@ static func _terminate(ctx: Dictionary, command: RefCounted, slice: Dictionary) 
 
 
 static func _on_generated(ctx: Dictionary, event: Dictionary, slice: Dictionary) -> Result:
-	return _outcome(TeamPeople.receive(_team(ctx), slice, event["payload"]["people"], event["payload"]["drivers"]))
+	return _outcome(TeamPeople.receive(_team(ctx), slice, event["payload"]["people"], event["payload"]["drivers"], event["payload"]["youths"]))
 
 
 static func _on_hired(ctx: Dictionary, event: Dictionary, slice: Dictionary) -> Result:
 	return _outcome(TeamPeople.hire(_team(ctx), slice, ctx["time"].now_instant().value, event["payload"]))
+
+
+static func _on_training(ctx: Dictionary, event: Dictionary, slice: Dictionary) -> Result:
+	return _outcome(TeamPeople.train(_team(ctx), slice, ctx["career"], event["payload"]))
 
 
 ## A base já está com o nível reduzido quando o evento chega.

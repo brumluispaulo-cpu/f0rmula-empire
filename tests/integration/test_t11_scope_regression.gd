@@ -61,9 +61,11 @@ func test_no_network_or_secrets_in_sources(t) -> void:
 	t.eq(hits, [] as Array[String], "sem rede/segredos no runtime")
 
 
-## Módulos de produção entregues, em lista exata (DEV-013 a DEV-019+020).
+## Módulos de produção entregues, em lista exata (DEV-013 a DEV-023+024).
 const MODULES_ALLOWED: Array[String] = [
 	"res://modules/README.md",
+	"res://modules/academy/academy_module.gd",
+	"res://modules/academy/academy_queries.gd",
 	"res://modules/calendar/calendar_module.gd",
 	"res://modules/commercial/commercial_module.gd",
 	"res://modules/economy/cashflow/cashflow_queries.gd",
