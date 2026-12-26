@@ -41,8 +41,8 @@ func test_production_composition(t) -> void:
 	var descriptors: Array = Production.descriptors(F.reader()).value
 	var built := ModuleRegistry.build(descriptors)
 	t.ok(built, "lista de produção válida")
-	t.eq(built.value.ids(), ["commercial", "economy", "facilities", "people", "market", "calendar"] as Array[String], "o calendário por último")
-	t.eq(CalendarModule.DEPENDS_ON, ["commercial", "economy", "facilities", "market"] as Array[String], "módulos com vencimento")
+	t.eq(built.value.ids(), ["commercial", "economy", "facilities", "people", "market", "academy", "calendar"] as Array[String], "o calendário por último")
+	t.eq(CalendarModule.DEPENDS_ON, ["commercial", "economy", "facilities", "market", "academy"] as Array[String], "módulos com vencimento")
 	# §9: módulo que expõe `next_due` e não está no `dependsOn` nunca seria consultado.
 	for d: Dictionary in descriptors:
 		if (d["queries"] as Dictionary).has(d["moduleId"] + ":next_due"):
@@ -53,6 +53,8 @@ func test_production_composition(t) -> void:
 			"economy": {"sectionVersion": 2, "data": {"obligations": [], "overdueSince": null, "noticeAt": null,
 					"loans": [], "nextMilestoneAt": null}},
 			"facilities": {"sectionVersion": 1, "data": {"levelCosts": {}, "works": [], "maintenanceFrom": null}},
-			"people": {"sectionVersion": 2, "data": {"persons": [], "staff": [], "drivers": [], "contracts": []}},
-			"market": {"sectionVersion": 2, "data": MarketSection.empty("career:producao")}},
+			"people": {"sectionVersion": 3, "data": {"persons": [], "staff": [], "drivers": [], "youths": [], "contracts": []}},
+			"market": {"sectionVersion": 3, "data": MarketSection.empty("career:producao")},
+			"academy": {"sectionVersion": 1, "data": {"fundings": [], "lastEvolutionAt": null, "nextEvolutionAt": {"season": 1, "month": 1, "day": 1},
+					"filter": {"minimums": []}, "watchlist": []}}},
 			"carreira nova de produção")

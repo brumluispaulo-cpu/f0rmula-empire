@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "payload": {
     "catalogId": "catalog:academy",
     "items": [
@@ -13,6 +13,8 @@
         "transferCompensationBp": 15000,
         "compensationBase": "fees_effectively_paid",
         "maxPriorityAttributes": 3,
+        "maxWatchedYouths": 24,
+        "maxFilterMinimums": 3,
         "financingEndsAtAge": 24,
         "status": "active",
         "blockedBy": [],

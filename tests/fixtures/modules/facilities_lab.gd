@@ -47,7 +47,8 @@ static func registry(others: Array = [], with_facilities: bool = true, rules: Di
 	var requests: Array[String] = ["commercial.income_requested"]
 	requests.assign(requests + staff["publishes"])
 	if with_facilities:
-		requests = EconomyModule.REQUESTS.filter(func(r: String) -> bool: return not r.begins_with("people."))  # sem o `people` (DEV-019)
+		requests = EconomyModule.REQUESTS.filter(func(r: String) -> bool:
+			return r.get_slice(".", 0) in ["commercial", "facilities"])  # sem o `people` (DEV-019) nem a `academy` (DEV-023)
 		requests.assign(requests + staff["publishes"])
 	return D.registry([CommercialModule.descriptor(C.slice(), CommercialModule.REPUTATION_SOURCES), EconomyModule.descriptor(E.slice(), requests)]
 			+ ([FacilitiesModule.descriptor(slice() if rules.is_empty() else rules)] if with_facilities else []) + [staff] + others)

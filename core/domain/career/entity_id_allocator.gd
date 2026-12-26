@@ -18,11 +18,11 @@ const Int64 := preload("res://core/domain/values/int64.gd")
 const StableId := preload("res://core/domain/values/stable_id.gd")
 
 const NAMESPACES: Array[String] = ["team", "facility_instance", "obligation", "sponsor_offer", "sponsor_contract", "loan",
-		"facility_work", "person", "staff_contract", "market_offer"]
+		"facility_work", "person", "staff_contract", "market_offer", "academy_funding"]
 ## Os que um lançamento do razão pode citar (DEV-014 §4.2, A8). Lista fechada:
 ## cada entrega que criar um namespace citável o acrescenta aqui.
 const LEDGER_NAMESPACES: Array[String] = ["facility_instance", "obligation", "sponsor_contract", "loan", "facility_work",
-		"staff_contract"]
+		"staff_contract", "academy_funding"]
 const _SAFE_DIGITS := 18  # sempre cabe em int64
 
 

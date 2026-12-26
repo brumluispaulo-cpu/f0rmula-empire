@@ -19,12 +19,14 @@ const CommercialSlice := preload("res://core/domain/commercial/commercial_slice.
 const FacilitySlice := preload("res://core/domain/facilities/facility_slice.gd")
 const PeopleSlice := preload("res://core/domain/people/people_slice.gd")
 const MarketSlice := preload("res://core/domain/market/market_slice.gd")
+const AcademySlice := preload("res://core/domain/academy/academy_slice.gd")
 const Rng := preload("res://simulation/rng_pm48271.gd")
 const CommercialModule := preload("res://modules/commercial/commercial_module.gd")
 const EconomyModule := preload("res://modules/economy/economy_module.gd")
 const FacilitiesModule := preload("res://modules/facilities/facilities_module.gd")
 const PeopleModule := preload("res://modules/people/people_module.gd")
 const MarketModule := preload("res://modules/market/market_module.gd")
+const AcademyModule := preload("res://modules/academy/academy_module.gd")
 const CalendarModule := preload("res://modules/calendar/calendar_module.gd")
 
 
@@ -45,9 +47,12 @@ static func descriptors(reader: CatalogReaderPort) -> Result:
 	var market := _market_slice(reader, people.value, economy.value)
 	if not market.is_ok:
 		return market
+	var academy := _academy_slice(reader, people.value)
+	if not academy.is_ok:
+		return academy
 	return Result.success([CommercialModule.descriptor(commercial.value), EconomyModule.descriptor(economy.value),
 			FacilitiesModule.descriptor(facilities.value), PeopleModule.descriptor(people.value),
-			MarketModule.descriptor(market.value, random_source), CalendarModule.descriptor()])
+			MarketModule.descriptor(market.value, random_source), AcademyModule.descriptor(academy.value), CalendarModule.descriptor()])
 
 
 ## Gerador no estado dado, exclusivo de quem pede.
@@ -75,17 +80,22 @@ static func _people_slice(reader: CatalogReaderPort, facilities: Dictionary) -> 
 	if not payloads.is_ok:
 		return payloads
 	var drivers := _payloads(reader, [CatalogSchema.DRIVER_ATTRIBUTES, CatalogSchema.DRIVER_SALARY_BANDS, CatalogSchema.DRIVER_DEVELOPMENT,
-			CatalogSchema.CATEGORIES])
+			CatalogSchema.CATEGORIES, CatalogSchema.MARKET_RULES, CatalogSchema.ACADEMY])
 	if not drivers.is_ok:
 		return drivers
 	return PeopleSlice.build.callv(payloads.value + [facilities, {"attributes": drivers.value[0], "bands": drivers.value[1],
-			"development": drivers.value[2], "categories": drivers.value[3]}])
+			"development": drivers.value[2], "categories": drivers.value[3], "market": drivers.value[4], "academy": drivers.value[5]}])
 
 
 ## `economy` traz o recorte do teto: diz que tipos de salário contam nele.
 static func _market_slice(reader: CatalogReaderPort, people: Dictionary, economy: Dictionary) -> Result:
 	var payloads := _payloads(reader, [CatalogSchema.MARKET_RULES, CatalogSchema.PERSON_NAMES, CatalogSchema.REPUTATION])
 	return payloads if not payloads.is_ok else MarketSlice.build.callv(payloads.value + [people, economy])
+
+
+static func _academy_slice(reader: CatalogReaderPort, people: Dictionary) -> Result:
+	var payloads := _payloads(reader, [CatalogSchema.ACADEMY])
+	return payloads if not payloads.is_ok else AcademySlice.build(payloads.value[0], people)
 
 
 static func _economy_slice(reader: CatalogReaderPort) -> Result:
