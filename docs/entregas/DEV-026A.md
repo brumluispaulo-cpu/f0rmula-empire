@@ -1,5 +1,7 @@
 # DEV-026A — Persistência, parte A: validação única, formato 2 nativo, índice, modalidade e correções de segurança
 
+**Revisão 1.2 · 26/12/2026 (T1, T2) · Claude Chat (FEM-CCH)** — também: regra 3 da §4.8 para dois destravados haja ou não travados; pilotos no razão.
+
 **Revisão 1.2 · 25/12/2026 · Claude Chat (FEM-CCH)** — aplica a conferência do FEM-CCD no #177 (R1–R3, S1–S4): tabela de referências do razão pelo código real; mesma carreira em dois slots sem contradição; listagem decodifica só a candidata de cada slot.
 
 **Revisão 1.1 · 25/12/2026 · Claude Chat (FEM-CCH)** — aplica o parecer do FEM-CCD no #177 (B1–B6, C1–C8, O-01–O-03): carga e gravação da mesma carreira em outro slot; `careerId` no índice; ordem de classificação que protege saves futuros; `ValidatedSnapshot`; textos exatos das correções 07, 08, 11 e de pessoas; caminhos reais; teto bruto de 32 MiB no formato 2.
@@ -154,7 +156,7 @@ offset 4+n snapshot           var_to_bytes(Dictionary)   snapshot lógico v6
 **Regra `career_in_other_slot` revista (vale na gravação e na carga):**
 1. **Um outro slot travado:** carregar e gravar C em X são permitidos se **todo outro** slot com C está travado. Depois de salvar em X, a sessão pertence a X; "Continuar" aponta para X, quando a ordem das cópias é conhecida.
 2. **Cópia antiga do slot travado:** abrir uma cópia de C num slot travado, existindo C mais nova em X, exige escolha explícita, e o aviso diz **antes de abrir** que essa sessão **não poderá ser salva** em lugar nenhum enquanto a de X existir.
-3. **Dois ou mais slots com C, nenhum travado** (destravamento após atualizar o jogo, ou carreira copiada para dois slots por fora): carregar exige escolha explícita, mostrando data e ordem; a **sessão aberta grava no slot de onde veio**. A escolha não é gravada em disco e se repete a cada abertura; "Continuar" leva à tela de slots. Nada é apagado.
+3. **Dois ou mais slots destravados com C, haja ou não outros travados** (destravamento após atualizar o jogo, ou carreira copiada para dois slots por fora): carregar exige escolha explícita, mostrando data e ordem; a **sessão aberta grava no slot de onde veio**. A escolha não é gravada em disco e se repete a cada abertura; "Continuar" leva à tela de slots. Nada é apagado.
 4. **Cópia `foreign`:** a ordem é desconhecida e "Continuar" responde "incerto"; a regra 1 não decide a ordem nesse caso, e vale o aviso atual (C02).
 
 **Mudança declarada:** a carreira copiada para dois slots por fora, hoje recusada (`career_in_other_slot`), passa à regra 3. Adaptar `test_dev008_c01_c04.gd` (caso da linha 109).
@@ -171,12 +173,12 @@ Valem ao carregar e ao salvar. **Regra de ouro:** nenhuma regra nova recusa save
 | 07 Receita repetida | (a) Transmissão agendada recusada se o razão já tem a da temporada. (b) **Conta global de níveis:** instalações da abertura + obras pagas e não canceladas − vendas = soma dos níveis atuais + obras em andamento | `commercial`; `facilities` | Não conferir por instalação (o razão não liga obra vendida à instalação) |
 | 08 Instalação na obrigação | A chave de instalação de uma obrigação é uma instalação **atual** ou tem `facility_sale` no razão; obrigação **pendente** exige instalação atual; **vencida** aceita a vendida | `facilities` | Não exigir manutenção futura |
 | 08 Requisitante | Requisitante de obrigação é um módulo registrado | Núcleo (`module_transaction.gd`), que conhece o registro | `economy` não depende de `facilities` |
-| 08 Referência no razão | Referência aceita por tipo de lançamento (pelo código: pagamento de obrigação sai com o ID da obrigação): `investor_capital` → investidor; `sponsor_income` → contrato de patrocínio; `broadcast_income` → a própria equipe; `facility_purchase` → instalação da abertura ou obra; `facility_sale` → instalação; `facility_cancel_refund` → obra; `facility_maintenance` → obrigação; `salary_*` → contrato de funcionário ou obrigação; `loan_disbursement`, `loan_prepayment` → empréstimo; `loan_installment` → obrigação. Entidade encerrada continua válida. `development` e `marketing`: regra atual, sem recusa nova. Tipos futuros (academia, piloto) ganham linha na entrega que os criar | `economy` (razão) | Não aplicar às obrigações, que não têm referência |
+| 08 Referência no razão | Referência aceita por tipo de lançamento (pelo código: pagamento de obrigação sai com o ID da obrigação): `investor_capital` → investidor; `sponsor_income` → contrato de patrocínio; `broadcast_income` → a própria equipe; `facility_purchase` → instalação da abertura ou obra; `facility_sale` → instalação; `facility_cancel_refund` → obra; `facility_maintenance` → obrigação; `salary_*` → contrato de funcionário ou piloto, ou obrigação; `contract_termination` → contrato; `transfer_fee` → contrato novo; `transfer_income` → contrato encerrado; `loan_disbursement`, `loan_prepayment` → empréstimo; `loan_installment` → obrigação. Entidade encerrada continua válida. `development` e `marketing`: regra atual, sem recusa nova. Tipos futuros (academia) ganham linha na entrega que os criar | `economy` (razão) | Não aplicar às obrigações, que não têm referência |
 | 09 Ofertas e contratos | Contrato sem o lançamento do recebimento da assinatura é recusado; oferta **e contrato** com temporada 1 acima do valor anual são recusados (C2) | `commercial` | Não comparar obra com o catálogo |
 | 11 Empréstimos | Mais de 20 ativos, ou prazo fora da lista, recusados. O máximo (20) e a lista de prazos são **constantes no código**, que só crescem, separadas do catálogo; se o catálogo baixar o limite, save antigo continua abrindo | `economy` | Não ler do catálogo |
 | Pessoas e mercado | Proposta para pessoa inexistente recusada; contrato ativo exige **lançamento de salário no razão ou obrigação** do contrato | `market`; `people` | Não exigir só a obrigação (contratação em dezembro não gera folha futura) |
 
-**Casos legítimos nomeados (T07, devem abrir):** (1) instalação vendida com manutenção **vencida** ainda na seção; (2) funcionário contratado em dezembro, sem obrigação futura e com um lançamento no razão; (3) carreira em 31/12 depois de vendas e cancelamento (conta global da 07 fecha); (4) save anterior à DEV-015 aberto em 31/12 (PEND-SEC020-13 aceita); (5) carreira com manutenção, folha mensal e parcela de empréstimo já pagas (referências por obrigação).
+**Casos legítimos nomeados (T07, devem abrir):** (1) instalação vendida com manutenção **vencida** ainda na seção; (2) funcionário contratado em dezembro, sem obrigação futura e com um lançamento no razão; (3) carreira em 31/12 depois de vendas e cancelamento (conta global da 07 fecha); (4) save anterior à DEV-015 aberto em 31/12 (PEND-SEC020-13 aceita); (5) carreira com manutenção, folha mensal e parcela de empréstimo já pagas (referências por obrigação); (6) contrato rescindido, com salário e multa no razão.
 
 Cada correção: save adulterado recusado como **corrompido** com motivo próprio (o save adulterado da SEC-020 para a 07b — 4 contra 5 — passa a ser recusado), e mutação que a desliga detectada.
 
@@ -215,10 +217,10 @@ Preparar, sem gerar, um modo de teste que cria um mundo sintético de 42 equipes
 | T05 | Integração | Índice: igual, diferente, ilegível, formato 1; codec futuro e campo extra incompatíveis |
 | T06 | Integração | Modalidade: v5 → v6, desconhecida (antes dos tetos), adulteração |
 | T07 | Integração | Correções da §4.9 com saves adulterados; os cinco casos legítimos nomeados |
-| T08 | Integração | Outro slot: carregar os dois, Continuar, segundo salvamento, cópia antiga sem salvar, destravamento (sessão grava no slot de origem), carreira copiada por fora, `foreign`, sem slot vazio |
+| T08 | Integração | Outro slot: carregar os dois, Continuar, segundo salvamento, cópia antiga sem salvar, carreira em três slots (um travado, dois destravados), destravamento (sessão grava no slot de origem), carreira copiada por fora, `foreign`, sem slot vazio |
 | T09 | Desempenho | §4.10 |
 
-**Amostras novas** (nunca regravadas depois): save real da DEV-019+020 (formato 1, v5) e save do formato 2 (v6), gerados pelo jogo em `tests/fixtures/saves/`.
+**Amostras novas** (nunca regravadas depois): save real da DEV-021+022 (formato 1, v5, `people` e `market` v2 com piloto contratado; a da DEV-019+020 já existe em `legacy_saves.gd`) e save do formato 2 (v6), gerados pelo jogo em `tests/fixtures/saves/`.
 
 Mutações: M1 restaurar para conferir; M2 sem `Array[int]` na conferência; M3 sem recodificar; M4 índice não conferido contra o snapshot; M5 cópia de índice diferente sem validação; M6 codec desconhecido como corrompida; M7 campo extra aceito; M8 modalidade conferida depois dos tetos; M9 cópia pelo índice em `_approved`; M10 carga do outro slot sem a regra nova; M11 a M17, cada correção da §4.9 desligada; M18 teto de 32 MiB removido; M19 gravar em outro slot sem o de origem travado; M20 sessão destravada gravando em slot diferente do de origem.
 
