@@ -50,3 +50,6 @@ Nenhum outro recurso do pacote está autorizado.
 8. Em caso de divergência, a documentação oficial do Godot 4.7 prevalece. A referência de motor do pacote declara corte de conhecimento em maio de 2025. Se `docs.godotengine.org` estiver bloqueado, consultar a fonte oficial em `raw.githubusercontent.com/godotengine/godot-docs/4.7/` ou a referência de classes do Godot 4.7.2-stable, e registrar isso.
 9. A revisão complementar não substitui a auditoria independente do ChatGPT.
 10. Toda recomendação técnica se apoia em teste ou evidência verificável (reprodução, log, captura).
+
+## Protocolo visual obrigatório (todos os agentes)
+Antes de qualquer geração, edição, revisão ou integração de imagens, ler integralmente [docs/PROTOCOLO-VISUAL.md](docs/PROTOCOLO-VISUAL.md). Enquanto o PR de protocolo não estiver integrado, consultar a branch `docs/protocolo-visual-agentes` diretamente. Vale para ChatGPT, Claude Chat, Claude Code, Codex e Grok. Não iniciar produção visual sem conferir referências aprovadas e documentação pertinente.
