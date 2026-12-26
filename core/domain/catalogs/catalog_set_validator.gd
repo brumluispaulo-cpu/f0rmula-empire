@@ -44,7 +44,7 @@ static func validate(payloads: Dictionary) -> Result:
 			_check_facility_levels, _check_facilities, _check_career_defaults,
 			_check_sponsor_slots, _check_per_category, _check_race_economy, _check_reputation, _check_eligibility,
 			_check_facility_capacities, _check_staff, _check_driver_attributes, _check_salary_bands,
-			_check_driver_development, _check_ranges, _check_promotion, _check_sponsors, _check_market_rules,
+			_check_driver_development, _check_ranges, _check_promotion, _check_sponsors, _check_market_rules, _check_driver_market,
 			_check_person_names]:
 		var r: Result = check.call(payloads, owner)
 		if not r.is_ok:
@@ -331,7 +331,7 @@ static func _check_sponsors(payloads: Dictionary, owner: Dictionary) -> Result:
 ## As contas do escore são inteiras (O-02): divisão com resto é recusada. Quem
 ## as faz é core/domain/market/offer_scoring.gd.
 static func _check_market_rules(payloads: Dictionary, _owner: Dictionary) -> Result:
-	var rules: Dictionary = _items(payloads, S.MARKET_RULES)[0]
+	var rules: Dictionary = _kind(payloads, S.MARKET_RULES, "market_rules")[0]
 	if rules["salaryWeightBp"] + rules["reputationWeightBp"] + rules["durationWeightBp"] != S.BP_BASE:
 		return _err("weights_total", S.MARKET_RULES, rules["id"], "salaryWeightBp")
 	var top_reputation: int = _kind(payloads, S.REPUTATION, "reputation_rule")[0]["maximum"] * 10
@@ -344,6 +344,24 @@ static func _check_market_rules(payloads: Dictionary, _owner: Dictionary) -> Res
 			return _err("range_inverted", S.MARKET_RULES, rules["id"], pair[1])
 	if rules["freePerFunction"] != rules["freePerBand"] * SALARY_BANDS:
 		return _err("free_per_function_mismatch", S.MARKET_RULES, rules["id"], "freePerFunction")
+	return Result.success(null)
+
+
+## Um intervalo de atributo por faixa salarial, na ordem dela, e idade acima da
+## mínima das categorias principais (DEV-021+022 J1 e J2).
+static func _check_driver_market(payloads: Dictionary, _owner: Dictionary) -> Result:
+	var rules: Dictionary = _kind(payloads, S.MARKET_RULES, "driver_market_rules")[0]
+	var ranges: Array = rules["attributeRanges"]
+	var bands := _by_order(_kind(payloads, S.DRIVER_SALARY_BANDS, "driver_salary_band"))
+	if ranges.map(func(r: Dictionary) -> String: return r["bandId"]) != bands.map(func(b: Dictionary) -> String: return b["id"]):
+		return _err("references_incomplete", S.MARKET_RULES, rules["id"], "attributeRanges")
+	for r: Dictionary in ranges:
+		if r["maxValue"] <= r["minValue"]:
+			return _err("range_inverted", S.MARKET_RULES, rules["id"], "attributeRanges")
+	if rules["freeDrivers"] != rules["freePerBand"] * ranges.size():
+		return _err("free_drivers_mismatch", S.MARKET_RULES, rules["id"], "freeDrivers")
+	if rules["maxAge"] < _kind(payloads, S.DRIVER_DEVELOPMENT, "driver_development_policy")[0]["minimumAgeMainCategories"]:
+		return _err("range_inverted", S.MARKET_RULES, rules["id"], "maxAge")
 	return Result.success(null)
 
 

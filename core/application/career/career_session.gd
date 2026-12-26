@@ -33,6 +33,10 @@ const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 const ModuleRegistry := preload("res://core/application/module_registry.gd")
 const ModuleTransaction := preload("res://core/application/module_transaction.gd")
 
+## Eventos que só os módulos podem ver: trazem valor interno ou potencial de piloto
+## (DEV-021+022 §4.1). Lista fechada; saem da resposta de `execute`.
+const INTERNAL_EVENTS: Array[String] = ["market.people_generated"]
+
 var _app: ApplicationSession = null
 var _catalog_version: String = ""
 var _index: Dictionary = {}  # imutável por convenção; usado para revalidar snapshots
@@ -142,8 +146,13 @@ static func _check_random_port(random: RandomSourcePort) -> Result:
 	return Result.success(null)
 
 
+## Sucesso: {sequence, state, events}, sem os INTERNAL_EVENTS.
 func execute(command: Command) -> Result:
-	return _app.execute(command)
+	var done := _app.execute(command)
+	if not done.is_ok:
+		return done
+	return Result.success(done.value.merged({"events": done.value["events"].filter(
+			func(e: Dictionary) -> bool: return not INTERNAL_EVENTS.has(e["type"]))}, true))
 
 
 func query(q: Query) -> Result:

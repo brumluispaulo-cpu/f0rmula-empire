@@ -72,7 +72,14 @@ static func _facilities_slice(reader: CatalogReaderPort) -> Result:
 static func _people_slice(reader: CatalogReaderPort, facilities: Dictionary) -> Result:
 	var payloads := _payloads(reader, [CatalogSchema.STAFF_FUNCTIONS, CatalogSchema.STAFF_SALARY_REFERENCES, CatalogSchema.CONTRACT_RULES,
 			CatalogSchema.FACILITY_CAPACITIES, CatalogSchema.COUNTRIES])
-	return payloads if not payloads.is_ok else PeopleSlice.build.callv(payloads.value + [facilities])
+	if not payloads.is_ok:
+		return payloads
+	var drivers := _payloads(reader, [CatalogSchema.DRIVER_ATTRIBUTES, CatalogSchema.DRIVER_SALARY_BANDS, CatalogSchema.DRIVER_DEVELOPMENT,
+			CatalogSchema.CATEGORIES])
+	if not drivers.is_ok:
+		return drivers
+	return PeopleSlice.build.callv(payloads.value + [facilities, {"attributes": drivers.value[0], "bands": drivers.value[1],
+			"development": drivers.value[2], "categories": drivers.value[3]}])
 
 
 ## `economy` traz o recorte do teto: diz que tipos de salário contam nele.
