@@ -1,5 +1,10 @@
 # CLAUDE.md — instruções permanentes do executor (Claude Code)
 
+## Entrada — ORG-003
+Seguir a [entrada comum de AGENTS.md](AGENTS.md#entrada-comum--org-003). Tarefa visual: [PROTOCOLO-VISUAL](docs/PROTOCOLO-VISUAL.md) antes de qualquer imagem, conforme o PR #75. Este manual contém só exigências específicas.
+
+Claude Chat e Claude Code são frentes distintas; executar somente quando destinatário explícito. As restrições REF-001 abaixo permanecem integralmente aplicáveis quando pertinentes.
+
 Revisão 1.1 | 07/12/2026 (1.1: ajustes do parecer do PR nº 7) | Origem: instrução do criador sobre o uso do Claude Code Game Studios 1.3.0, com base em [`docs/REFERENCIAS-EXTERNAS.md`](docs/REFERENCIAS-EXTERNAS.md) (REF-001).
 
 **Este arquivo é operacional, não normativo.** As regras de jogo, os parâmetros, a arquitetura e o fluxo vêm de [`docs/GDD-MESTRE.md`](docs/GDD-MESTRE.md), [`docs/GDD-CONSOLIDADO.md`](docs/GDD-CONSOLIDADO.md), [`docs/REGISTRO-DE-DECISOES.md`](docs/REGISTRO-DE-DECISOES.md), [`docs/ARQUITETURA-TECNICA.md`](docs/ARQUITETURA-TECNICA.md), [`docs/PLANO-DE-DESENVOLVIMENTO.md`](docs/PLANO-DE-DESENVOLVIMENTO.md) e das especificações em [`docs/entregas/`](docs/entregas/). Se algo aqui divergir delas, elas prevalecem.
