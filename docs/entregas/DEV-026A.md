@@ -202,7 +202,7 @@ Preparar, sem gerar, um modo de teste que cria um mundo sintético de 42 equipes
 | A06 | Codec futuro, campo extra, versão ou modalidade desconhecida = incompatível preservada, sem decodificar o snapshot; demais falhas de conteúdo = corrompida |
 | A07 | `modality` v6 no estado e na prova; v5 → v6; adulteração em v5 = corrompida |
 | A08 | Outro slot: carregar os dois slots, Continuar, segundo salvamento, destravamento — conforme a §4.8; nada apagado |
-| A09 | Correções da §4.9 com save adulterado e mutação; os cinco casos legítimos nomeados abrem |
+| A09 | Correções da §4.9 com save adulterado e mutação; os seis casos legítimos nomeados abrem |
 | A10 | Metas no contêiner: salvar ≤ 2 s (inclusive o primeiro após carregar com índice atual) e carregar ≤ 3 s com 42 equipes sintéticas; caso de transição medido à parte |
 | A11 | Nada do LEV §3.5 ou da SEC-020 reaberto; suíte completa local registrada (OPS-CI-02) |
 
@@ -216,7 +216,7 @@ Preparar, sem gerar, um modo de teste que cria um mundo sintético de 42 equipes
 | T04 | Integração | Amostras reais v1–v5 (0.1.x, DEV-014, 015, 017, 018) e nova amostra DEV-019+020; gravação em formato 2; slot misto |
 | T05 | Integração | Índice: igual, diferente, ilegível, formato 1; codec futuro e campo extra incompatíveis |
 | T06 | Integração | Modalidade: v5 → v6, desconhecida (antes dos tetos), adulteração |
-| T07 | Integração | Correções da §4.9 com saves adulterados; os cinco casos legítimos nomeados |
+| T07 | Integração | Correções da §4.9 com saves adulterados; os seis casos legítimos nomeados |
 | T08 | Integração | Outro slot: carregar os dois, Continuar, segundo salvamento, cópia antiga sem salvar, carreira em três slots (um travado, dois destravados), destravamento (sessão grava no slot de origem), carreira copiada por fora, `foreign`, sem slot vazio |
 | T09 | Desempenho | §4.10 |
 
