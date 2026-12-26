@@ -5,6 +5,7 @@ extends RefCounted
 
 const Result := preload("res://core/contracts/result.gd")
 const PeopleSection := preload("res://core/domain/people/people_section.gd")
+const AcademySection := preload("res://core/domain/academy/academy_section.gd")
 const MarketSection := preload("res://core/domain/market/market_section.gd")
 const FacilitiesSection := preload("res://core/domain/facilities/facilities_section.gd")
 const Obligations := preload("res://core/domain/economy/obligations.gd")
@@ -50,8 +51,9 @@ func test_save_of_the_previous_version(t) -> void:
 	expected["payload"]["modules"]["economy"] = {"sectionVersion": 2, "data": Obligations.empty_section()}
 	expected["payload"]["modules"]["commercial"] = {"sectionVersion": 1, "data": TeamCommercial.initial_section(F.state(before))}
 	expected["payload"]["modules"]["facilities"] = {"sectionVersion": 1, "data": FacilitiesSection.for_existing(F.state(before)["facilities"], F.state(before))}
-	expected["payload"]["modules"]["people"] = {"sectionVersion": 2, "data": PeopleSection.empty()}
-	expected["payload"]["modules"]["market"] = {"sectionVersion": 2, "data": MarketSection.for_existing(F.CAREER_ID, F.state(before))}
+	expected["payload"]["modules"]["people"] = {"sectionVersion": 3, "data": PeopleSection.empty()}
+	expected["payload"]["modules"]["market"] = {"sectionVersion": 3, "data": MarketSection.for_existing(F.CAREER_ID, F.state(before))}
+	expected["payload"]["modules"]["academy"] = {"sectionVersion": 1, "data": AcademySection.for_existing(F.state(before))}
 	t.eq(converted, expected, "o resto do save é idêntico")
 	var older_app := Lab.open(previous)
 	var got: Dictionary = older_app.probe(old, converted)

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "payload": {
-    "catalogVersion": "2.5.0",
+    "catalogVersion": "2.6.0",
     "entries": [
       {
         "catalogId": "catalog:categories",

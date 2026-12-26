@@ -16,6 +16,18 @@
             "V2-B12"
           ]
         },
+        "retirementCurve": {
+          "fromAge": 35,
+          "startBp": 500,
+          "stepBp": 500,
+          "maxBp": 7500
+        },
+        "trainingWeightPriorityBp": 8000,
+        "trainingWeightOtherBp": 4000,
+        "learningFactorBaseBp": 7500,
+        "learningFactorSlopeBp": 50,
+        "nearPotentialFloorBp": 2000,
+        "nearPotentialFullDistance": 10,
         "minimumAgeMainCategories": 18,
         "status": "active",
         "blockedBy": [],

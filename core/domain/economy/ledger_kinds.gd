@@ -2,7 +2,7 @@ extends RefCounted
 ## Tipos de lançamento do razão (DEV-014 §4.2): tabela fechada, com sinal,
 ## classe do teto, fase em que vence e se o compromisso pode ser obrigatório.
 ## Os de crédito são da DEV-017 §4.4, os de patrimônio, da DEV-018 §4.4, e as
-## multas de contrato, da DEV-021 §4.5. Tipo novo só entra por uma entrega que revise a tabela da especificação.
+## multas de contrato, da DEV-021 §4.5, a mensalidade da academia, da DEV-023 §4.3. Tipo novo só entra por uma entrega que revise a tabela da especificação.
 ##
 ## `capClass` é o ID em `catalog:cost_cap_scope`; "" = entrada ou crédito, sem
 ## classe. `phase` "" = só imediato, nunca vira obrigação. Se a classe está dentro do teto quem diz é o catálogo (cost_cap.gd), nunca aqui.
@@ -16,6 +16,7 @@ const FACILITY_CANCEL_REFUND := "facility_cancel_refund"
 const CONTRACT_TERMINATION := "contract_termination"
 const TRANSFER_FEE := "transfer_fee"
 const TRANSFER_INCOME := "transfer_income"
+const ACADEMY_FEE := "academy_fee"
 const _CLASS := "cost_cap_class:"
 
 const KINDS := {
@@ -36,6 +37,7 @@ const KINDS := {
 			"phase": "monthly_decision", "canBeMandatory": false},  # 015.18
 	"marketing": {"sign": EXPENSE, "capClass": _CLASS + "marketing", "phase": "monthly_decision",
 			"canBeMandatory": false},  # ECO-003-D29
+	ACADEMY_FEE: {"sign": EXPENSE, "capClass": _CLASS + "driver_development_fees", "phase": "payroll", "canBeMandatory": true},
 	FACILITY_SALE: {"sign": INCOME, "capClass": "", "phase": "income", "canBeMandatory": false},
 	FACILITY_CANCEL_REFUND: {"sign": INCOME, "capClass": "", "phase": "income", "canBeMandatory": false},
 	CONTRACT_TERMINATION: {"sign": EXPENSE, "capClass": _CLASS + "contract_termination_fees", "phase": "", "canBeMandatory": false},

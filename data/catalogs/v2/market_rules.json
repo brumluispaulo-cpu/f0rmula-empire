@@ -66,6 +66,24 @@
           "029F.24",
           "030.07"
         ]
+      },
+      {
+        "id": "youth_market_rules:standard",
+        "youths": 12,
+        "minAge": 16,
+        "maxAge": 17,
+        "minValue": 25,
+        "maxValue": 45,
+        "minPotentialGain": 10,
+        "maxPotentialGain": 40,
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "017.21",
+          "017.23",
+          "029D.11",
+          "029F.24"
+        ]
       }
     ]
   }

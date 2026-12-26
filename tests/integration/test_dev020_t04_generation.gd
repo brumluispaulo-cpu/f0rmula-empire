@@ -30,7 +30,7 @@ func test_market_of_a_new_career(t) -> void:
 	for p: Dictionary in P.people(s)["persons"]:
 		ids[p["id"]] = true
 		t.is_true(p["bornDay"] < 0 and p["history"].is_empty(), "nasceu antes da temporada 1 (B1), sem histórico")
-	t.eq(ids.size(), 135, "105 funcionários e 30 pilotos, ninguém repetido (GP-04)")
+	t.eq(ids.size(), 147, "105 funcionários, 30 pilotos e 12 jovens, ninguém repetido (GP-04)")
 	for p: Dictionary in list:
 		t.is_true(p["age"] >= 22 and p["age"] <= 60, "idade de 22 a 60 (C-01)")
 		t.is_true(not p.has("attributes") and p["askingMonthlyCents"] > 0, "nenhum atributo exposto (A09)")
@@ -38,7 +38,7 @@ func test_market_of_a_new_career(t) -> void:
 
 
 ## Golden do fluxo próprio: estado inicial por carreira e propósito, primeiras
-## pessoas e estado depois das 105 e dos 30 pilotos. Valores conferidos por uma conta separada,
+## pessoas e estado depois das 105, dos 30 pilotos e dos 12 jovens. Valores conferidos por uma conta separada,
 ## fora do Godot (relatório §6).
 func test_golden(t) -> void:
 	t.eq([Stream.initial("career:fixture"), Stream.initial("career:fixture", "drivers")["state"], Stream.initial("career:a")["state"]],
@@ -46,7 +46,7 @@ func test_golden(t) -> void:
 	var s := P.career()
 	t.eq(P.people(s)["persons"].slice(0, 3).map(func(p: Dictionary) -> Array: return [p["name"]["given"], p["name"]["family"], p["countryId"], p["bornDay"]]),
 			[["Tereza", "Benešová", "country:cz", -13855], ["Florian", "Hofmann", "country:de", -14721], ["Thijs", "Bakker", "country:nl", -8591]], "três primeiros")
-	t.eq(P.market(s)["rng"]["state"], 58791026, "estado depois da geração")
+	t.eq(P.market(s)["rng"]["state"], 1856193677, "estado depois da geração")
 
 
 ## Reprodutível pela carreira: a semente comum não entra, o `careerId` sim.
@@ -122,8 +122,9 @@ func test_generated_once(t) -> void:
 	var team := {"teamId": "team:1", "facilities": [], "nextEntityId": 999, "section": P.people(s)}
 	t.eq(L.why(TeamPeople.receive(team, P.people_slice(), [{}], [])), [Result.INVALID_STATE, "people_already_generated"], "pessoas")
 	t.eq(L.why(TeamPeople.receive(team, P.people_slice(), [], [{}])), [Result.INVALID_STATE, "people_already_generated"], "pilotos")
+	t.eq(L.why(TeamPeople.receive(team, P.people_slice(), [], [], [{}])), [Result.INVALID_STATE, "people_already_generated"], "jovens")
 	C.go_to(s, D.at(12, 31))
-	t.eq(P.people(s)["persons"].size(), 135, "o mercado não se repõe na 0.2.0")
+	t.eq(P.people(s)["persons"].size(), 147, "o mercado não se repõe na 0.2.0")
 
 
 ## Sem gerador, a criação da equipe falha inteira e pode ser repetida.

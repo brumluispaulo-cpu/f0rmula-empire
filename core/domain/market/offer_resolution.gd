@@ -4,9 +4,11 @@ extends RefCounted
 ##
 ## `context` = {at: SimInstant,
 ##   people: {personId: {free, askingCents, kind, groupId}}; piloto tem `roles:
-##           {papel: {askingCents, groupId}}` no lugar de `groupId`,
+##           {papel: {askingCents, groupId}}` no lugar de `groupId`; jovem traz também
+##           `band` e `underage`,
 ##   teams: {teamId: {freeCashCents, freeMarginCents, reputationTenths, vacancies: {groupId: livres}}}}
-## Cada proposta traz `role`, "" para funcionário. Caixa, margem do teto e
+## Cada proposta traz `role`, "" para funcionário, e a de um jovem, `bandAtSend`:
+## vale o pedido da faixa do envio, não o da de hoje (DEV-023+024 §4.5). Caixa, margem do teto e
 ## vagas já aceitos no instante se acumulam por equipe.
 
 const Result := preload("res://core/contracts/result.gd")
@@ -23,6 +25,8 @@ const NO_CASH := "insufficient_free_cash"
 const NO_MARGIN := "cap_margin_exceeded"
 const NO_VACANCY := "capacity_exceeded"
 const FAILED := "calculation_failed"
+## Só no envio (§4.5): quem envia aos 18 é respondido com 18.
+const UNDERAGE := "underage"
 const REASONS: Array[String] = [UNAVAILABLE, BELOW_ASKING, OUTBID, NO_CASH, NO_MARGIN, NO_VACANCY, Roster.FULL, FAILED]
 
 
@@ -50,6 +54,17 @@ static func terms_of(person: Dictionary, role: String) -> Dictionary:
 	return {"askingCents": person["askingCents"], "groupId": person["groupId"]} if role == "" else {}
 
 
+## A pessoa com o pedido que valia quando a proposta foi enviada.
+static func as_sent(person: Dictionary, offer: Dictionary, slice: Dictionary) -> Dictionary:
+	if offer.get("bandAtSend") == null or not person.has("band"):
+		return person
+	var asking: Dictionary = slice["drivers"]["asking"][offer["bandAtSend"]]
+	var roles := {}
+	for role: String in person["roles"]:
+		roles[role] = person["roles"][role].merged({"askingCents": asking[role]}, true)
+	return person.merged({"askingCents": asking[Roster.TITULAR], "roles": roles}, true)
+
+
 ## Todas recusadas pelo mesmo motivo.
 static func all_refused(offers: Array, reason: String) -> Dictionary:
 	var out := {}
@@ -66,14 +81,14 @@ static func _resolve_person(offers: Array, context: Dictionary, slice: Dictionar
 		return
 	var covering: Array = []
 	for offer: Dictionary in offers:
-		var terms := terms_of(person, offer["role"])
+		var terms := terms_of(as_sent(person, offer, slice), offer["role"])
 		if terms.is_empty():
 			answers[offer["id"]] = UNAVAILABLE
 		elif offer["monthlyCents"] < terms["askingCents"]:
 			answers[offer["id"]] = BELOW_ASKING
 		else:
 			covering.append(offer)
-	var ranked := _ranked(covering, person, context["teams"], slice["scoring"], draws)
+	var ranked := _ranked(covering, person, context["teams"], slice, draws)
 	if not ranked.is_ok:
 		answers.merge(all_refused(covering, FAILED))
 		return
@@ -87,7 +102,8 @@ static func _resolve_person(offers: Array, context: Dictionary, slice: Dictionar
 ## proposta, em ordem de equipe. Empate: menor ID de equipe. A razão do escore usa
 ## sempre o pedido da pessoa, que no piloto é o de titular: uma proposta de reserva
 ## não empata com uma de titular (C10).
-static func _ranked(offers: Array, person: Dictionary, teams: Dictionary, scoring: Dictionary, draws: RefCounted) -> Result:
+static func _ranked(offers: Array, person: Dictionary, teams: Dictionary, slice: Dictionary, draws: RefCounted) -> Result:
+	var scoring: Dictionary = slice["scoring"]
 	if offers.size() < 2:
 		return Result.success(offers)
 	var by_team := offers.duplicate()
@@ -97,7 +113,7 @@ static func _ranked(offers: Array, person: Dictionary, teams: Dictionary, scorin
 		var draw: Result = draws.next_int(scoring["factorSpan"])
 		if not draw.is_ok:
 			return draw
-		finals[offer["id"]] = Scoring.score(scoring, offer["monthlyCents"], person["askingCents"],
+		finals[offer["id"]] = Scoring.score(scoring, offer["monthlyCents"], as_sent(person, offer, slice)["askingCents"],
 				teams[offer["teamId"]]["reputationTenths"], offer["durationSeasons"]) * (scoring["factorMinBp"] + int(draw.value))
 	by_team.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return finals[a["id"]] > finals[b["id"]] or (finals[a["id"]] == finals[b["id"]] and _team_number(a) < _team_number(b)))

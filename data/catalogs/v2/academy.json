@@ -13,6 +13,8 @@
         "transferCompensationBp": 15000,
         "compensationBase": "fees_effectively_paid",
         "maxPriorityAttributes": 3,
+        "academyWatchlistMax": 24,
+        "academyFilterMaxMinimums": 3,
         "financingEndsAtAge": 24,
         "status": "active",
         "blockedBy": [],

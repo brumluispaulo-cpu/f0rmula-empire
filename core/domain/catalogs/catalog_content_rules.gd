@@ -12,7 +12,7 @@ extends RefCounted
 ##   preços nem demais valores: isso é verificado pelos testes golden.
 ##
 ## Política de versão: só versões registradas em RULES são publicadas. Uma
-## versão desconhecida (ex.: "2.5.1") é rejeitada com NOT_IMPLEMENTED, de modo
+## versão desconhecida (ex.: "2.6.1") é rejeitada com NOT_IMPLEMENTED, de modo
 ## que trocar o texto de catalogVersion no manifest não contorna as
 ## invariantes. Uma nova versão de conteúdo aprovada entra acrescentando suas
 ## invariantes aqui, na mesma revisão que altera os dados.
@@ -20,7 +20,7 @@ extends RefCounted
 ## conjunto só, e os saves antigos entram pela reassociação (CatalogRebind). A
 ## 2.0.0 saiu do mesmo modo com a 2.1.0 (DEV-015 e CONT-001), esta com a 2.2.0
 ## (DEV-017), esta com a 2.3.0 (DEV-018), esta com a 2.4.0
-## (DEV-019+020) e esta com a 2.5.0 (DEV-021+022).
+## (DEV-019+020), esta com a 2.5.0 (DEV-021+022) e esta com a 2.6.0 (DEV-023+024).
 ##
 ## Listas de versão, separadas de propósito (DEV-012 §7.2):
 ## - `compatibleFrom`: versões do ESTADO CORRENTE que são reassociadas a esta;
@@ -36,9 +36,9 @@ const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
 const S := CatalogSchema
 
 const RULES: Dictionary = {
-	"2.5.0": {
-		"compatibleFrom": ["1.0.0", "2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0"],
-		"recognizedOrigins": ["1.0.0", "2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0"],
+	"2.6.0": {
+		"compatibleFrom": ["1.0.0", "2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0"],
+		"recognizedOrigins": ["1.0.0", "2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0"],
 		"counts": {
 			"catalog:categories": 3,
 			"catalog:countries": 32,
@@ -57,7 +57,7 @@ const RULES: Dictionary = {
 			"catalog:investor_profile_eligibility": 2,
 			"catalog:inflation": 1,
 			"catalog:credit": 1,
-			"catalog:cost_cap_scope": 9,  # política, 8 classes
+			"catalog:cost_cap_scope": 10,  # política, 9 classes
 			"catalog:facility_policy": 1,
 			"catalog:facility_capacities": 11,  # política de pessoas, 10 níveis
 			"catalog:staff_functions": 13,  # 6 departamentos, 7 funções
@@ -70,7 +70,7 @@ const RULES: Dictionary = {
 			"catalog:promotion_rules": 1,
 			"catalog:sponsor_sectors": 12,
 			"catalog:sponsors": 60,
-			"catalog:market_rules": 2,  # profissionais e pilotos
+			"catalog:market_rules": 3,  # profissionais, pilotos e jovens
 			"catalog:person_names": 32,  # um por país (CONT-002)
 		},
 		"mandatory_core": ["facility:headquarters", "facility:factory", "facility:garage", "facility:warehouse"],

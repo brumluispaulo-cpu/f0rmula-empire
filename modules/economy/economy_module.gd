@@ -50,7 +50,8 @@ const CMD_REPAY_LOAN := "economy:repay_loan"
 ## cada entrega que cobrar, receber ou se comprometer acrescenta os seus (§4.4).
 const REQUESTS: Array[String] = ["commercial.income_requested", "facilities.charge_requested",
 		"facilities.income_requested", "facilities.obligation_requested", "facilities.obligation_replaced",
-		"facilities.obligation_cancelled", "people.charge_requested", "people.obligation_requested", "people.obligation_cancelled"]
+		"facilities.obligation_cancelled", "people.charge_requested", "people.obligation_requested", "people.obligation_cancelled",
+		"academy.charge_requested", "academy.obligation_requested", "academy.obligation_cancelled"]
 ## Consultado pela projeção e pelo limite de crédito (DEV-015 §4.11).
 const DEPENDS_ON: Array[String] = ["commercial"]
 

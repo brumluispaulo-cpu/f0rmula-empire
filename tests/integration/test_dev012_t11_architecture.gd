@@ -77,7 +77,7 @@ func test_production_never_reads_v1(t) -> void:
 			hits.append(path)
 	t.eq(hits, [], "nenhum caminho da v1 em código de produção")
 	t.eq(Manifest.RELATIVE_ROOT, "data/catalogs/v2", "raiz do leitor")
-	t.eq(Reader.open_default().value.catalog_version(), "2.5.0", "o leitor de produção publica a v2")
+	t.eq(Reader.open_default().value.catalog_version(), "2.6.0", "o leitor de produção publica a v2")
 
 
 func test_pck_checker_lists(t) -> void:
