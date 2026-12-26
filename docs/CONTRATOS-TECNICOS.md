@@ -404,7 +404,7 @@ Especificação: [DEV-014](entregas/DEV-014.md). Código: `modules/economy/econo
 
 ### 14.1 Pedidos
 
-Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega que o cria acrescenta o evento em `EconomyModule.REQUESTS` (só os que já têm publicador, porque o registro recusa assinatura sem ele). Hoje: `commercial.income_requested`, os cinco do `facilities` e três do `people` (cobrança, registro e cancelamento).
+Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega que o cria acrescenta o evento em `EconomyModule.REQUESTS` (só os que já têm publicador, porque o registro recusa assinatura sem ele). Hoje: `commercial.income_requested`, os cinco do `facilities`, três do `people` e três da `academy` (cobrança, registro e cancelamento).
 
 | Evento do módulo | Payload |
 | --- | --- |
@@ -624,13 +624,13 @@ Especificação: [DEV-018](entregas/DEV-018.md). Código: `modules/facilities/` 
 | `facilities:capacity` | `[{instanceId, facilityId, level, staff, engineers, fundedYouths}]`. Os mecânicos do pit ficam fora da garagem |
 | `facilities:next_due` | §13.2 |
 
-## 18. Pessoas e mercado (DEV-019+020 e DEV-021+022)
+## 18. Pessoas e mercado (DEV-019+020 a DEV-023+024)
 
-Especificações: [DEV-019+020](entregas/DEV-019-020.md) e [DEV-021+022](entregas/DEV-021-022.md). Código: `modules/people/`, `modules/market/` e as regras puras de `core/domain/people/` e `core/domain/market/`, que recebem os dados de equipes e servem ao jogador e à IA. Seções: [ESTADO-DA-CARREIRA.md §15](ESTADO-DA-CARREIRA.md).
+Especificações: [DEV-019+020](entregas/DEV-019-020.md), [DEV-021+022](entregas/DEV-021-022.md) e [DEV-023+024](entregas/DEV-023-024.md). Código: `modules/people/`, `modules/market/` e as regras puras de `core/domain/people/` e `core/domain/market/`, que recebem os dados de equipes e servem ao jogador e à IA. Seções: [ESTADO-DA-CARREIRA.md §15](ESTADO-DA-CARREIRA.md).
 
 ### 18.1 Comandos
 
-`market:offer {personId, role, monthlyCents, durationSeasons}`: envia uma proposta. Nada é cobrado no envio. `role` é `titular` ou `reserve`, obrigatório para piloto e proibido para funcionário.
+`market:offer {personId, role, monthlyCents, durationSeasons}`: envia uma proposta. Nada é cobrado no envio. `role` é `titular` ou `reserve`, obrigatório para piloto e jovem e proibido para funcionário.
 
 | Recusa | Código e motivo |
 | --- | --- |
@@ -639,6 +639,9 @@ Especificações: [DEV-019+020](entregas/DEV-019-020.md) e [DEV-021+022](entrega
 | Duração fora de 1 a 5; valor zero ou negativo; valor que não cabe na conta | INVALID_ARGUMENT `invalid_duration`; `amount_not_positive`; `salary_out_of_range` |
 | Sem vaga hoje para a função; elenco já com 2 pilotos do papel | INVALID_STATE `capacity_exceeded`; `roster_full` |
 | Papel ausente, desconhecido ou informado para funcionário | INVALID_ARGUMENT `invalid_role` |
+| Jovem com menos de 18 anos na data do envio | INVALID_STATE `underage` |
+
+**Jovem.** A partir dos 18, recebe proposta como piloto, financiado ou não. A faixa salarial sai da média interna dos 16 atributos: a do centro mais próximo, e a menor no empate (`driver_band.gd`). A do envio fica na proposta e vale na resposta. Aceita a proposta, o `people` troca o jovem por piloto na mesma transação, com atributos, `progress` e `gainsThisSeason`.
 
 `people:terminate {contractId}`: rescinde o contrato de um funcionário ou piloto. A multa é 25% do que falta pagar até 31/12 da última temporada, com o dia da rescisão e o mês parcial incluídos e um só arredondamento. Na mesma transação, o `people` cancela a folha pendente e depois pede a cobrança da multa; por isso o caixa preso na folha pode pagá-la. Se o `economy` recusar, nada muda. O salário vencido continua devido. A pessoa fica livre.
 
@@ -661,9 +664,9 @@ Especificações: [DEV-019+020](entregas/DEV-019-020.md) e [DEV-021+022](entrega
 
 | Evento | Payload |
 | --- | --- |
-| `market.people_generated` | `{people: [{name, bornDay, countryId, functionId, band}], drivers: [{name, bornDay, countryId, band, values, potentials, valueOffsets, potentialOffsets}]}`; o `people` aloca os IDs. **Interno:** `CareerSession.execute` o retira da resposta (`INTERNAL_EVENTS`) |
+| `market.people_generated` | `{people: [{name, bornDay, countryId, functionId, band}], drivers: [{name, bornDay, countryId, band, values, potentials, valueOffsets, potentialOffsets}], youths: [o mesmo, sem band]}`; o `people` aloca os IDs. **Interno:** `CareerSession.execute` o retira da resposta (`INTERNAL_EVENTS`) |
 | `market.offer_sent` | `{offerId, personId, role, monthlyCents, durationSeasons, respondsAt}` |
-| `market.person_hired` | `{personId, teamId, functionId, role, monthlyCents, durationSeasons}` |
+| `market.person_hired` | `{personId, teamId, functionId, role, monthlyCents, durationSeasons, bandAtSend}`; a última é a faixa do jovem no envio, `null` para os demais |
 | `people.charge_requested`, `people.obligation_requested` | pedidos ao `economy` (§14.1): a parte imediata e a folha obrigatória, com `key` = ID do contrato. Na rescisão, `charge_requested` leva a multa |
 | `people.obligation_cancelled` | `{key}`: a folha pendente do contrato rescindido |
 
@@ -679,6 +682,7 @@ A recusa não tem evento: fica em `market:offers`. O `people` assina `facilities
 | `people:drivers` | elenco, titulares antes: a pessoa, `role`, `band`, `contractId`, `monthlyCents`, `startDate`, `endSeason` e `attributes: [{attributeId, value, potential}]`, só **estimativas** |
 | `people:terminate_quote {contractId}` | `{contractId, personId, penaltyCents, cancelledPayrollCents, overdueCents, freeCashCents, freeCashAfterCents, blockedBy}`; null = cabe |
 | `people:free {functionId?}`, `people:hiring {personIds}` | internas, para o `market` |
+| `people:youths` | interna, para a `academy`: `[{personId, name, age, countryId, attributes, band, titularMonthlyCents, reserveMonthlyCents}]`; as três últimas são `null` antes dos 18 |
 | `market:list {functionId?}` | profissionais livres, com faixa, salário pedido e `offerPending` |
 | `market:list {kind: "driver"}` | pilotos livres, com faixa, `titularMonthlyCents`, `reserveMonthlyCents`, estimativas e `offerPending` |
 | `market:offers` | `{pending, answers}`, com `role`; cada resposta com `accepted` e `reason` (null se aceita) |
@@ -693,6 +697,69 @@ O `market` não usa `ctx.random`. O estado inicial é uma conta inteira sobre os
 
 **Pilotos.** Depois dos 105 profissionais, no mesmo fluxo, nascem 30 pilotos, 6 por faixa: quatro sorteios de identidade e, para cada um dos 16 atributos, valor, ganho até o potencial, desvio do valor e desvio do potencial. A estimativa é o valor mais o desvio, entre 0 e 100; a do potencial nunca fica abaixo da do valor.
 
+**Jovens.** Depois dos pilotos, no mesmo fluxo, nascem 12 jovens de 16 ou 17 anos, com os mesmos sorteios de um piloto: valor de 25 a 45 e potencial de 10 a 40 pontos acima, até 100.
+
 ### 18.6 Transferência (regra pura)
 
 `core/domain/people/transfer.gd`: `resolve(teamFrom, teamTo, contract, offer, instant, slice)` devolve os efeitos `{from, to}` das duas equipes. A de origem recebe `transfer_income`, igual à multa de rescisão do instante, e cancela a folha pendente; a de destino paga `transfer_fee`, do mesmo valor, e contrata. A pessoa muda de seção e tem um contrato só. **Não está ligada** a `market:offer` nem ao `economy`: a DEV-025 faz a ligação, com o pedido `people.income_requested`.
+
+## 19. Academia de jovens pilotos (DEV-023+024)
+
+Especificação: [DEV-023+024](entregas/DEV-023-024.md). Código: `modules/academy/` e as regras puras de `core/domain/academy/` e `core/domain/drivers/`. Seção: [ESTADO-DA-CARREIRA.md §16](ESTADO-DA-CARREIRA.md). A `academy` depende de `economy`, `facilities` e `people` e vem antes do `calendar`.
+
+### 19.1 Comandos
+
+| Comando | Efeito |
+| --- | --- |
+| `academy:fund {personId, priorities}` | Financia o jovem: US$ 15.000 por mês, fora do teto de gastos. Cobra no ato a parte do mês que falta, com o dia de hoje, e registra as mensalidades do dia 1, fase `payroll`, até 31/12 |
+| `academy:set_priorities {personId, priorities}` | Troca os até 3 prioritários; progresso e limite anual ficam |
+| `academy:end_funding {personId}` | Encerra sem multa nem crédito. Cancela as pendentes; a vencida continua devida |
+| `academy:set_filter {minimums: [{attributeId, minEstimate}]}` | Substitui o filtro: até 3 mínimos, sobre a estimativa do valor atual. Vazio mostra todos |
+| `academy:watch {personId}`, `academy:unwatch {personId}` | Põe e tira um jovem da lista de observação, de até 24 |
+
+| Recusa | Motivo |
+| --- | --- |
+| Payload fora da forma; antes da equipe | INVALID_ARGUMENT `invalid_payload`; INVALID_STATE `career_not_created` |
+| Financiar | `not_youth`, `out_of_age`, `already_funded`, `no_vacancy`, nesta ordem; depois os prioritários; por fim `cash_unavailable`, com o motivo do `economy` em `cause` |
+| Prioritários | `too_many_priorities`, `priority_unknown`, `priority_repeated` |
+| Trocar prioritários ou encerrar sem financiamento | `not_funded` |
+| Filtro | `filter_too_many`, `filter_shape`, `filter_attribute_unknown`, `filter_value_out_of_range`, `filter_attribute_repeated` |
+| Lista de observação | `not_youth`, `already_watched`, `watchlist_full`; `not_watched` |
+
+O caixa livre tem de cobrir a entrada **e** as mensalidades até 31/12. As recusas de regra são INVALID_STATE.
+
+### 19.2 Evolução
+
+No dia 1, fase `notice`, depois de o `economy` processar a folha e sem parar o turno. Para cada financiado com o mês pago, a `academy` publica um pedido de treino, e o `people` o aplica. Mês não pago não treina e não é recuperado; a fração do mês de entrada espera o primeiro mês pago.
+
+`core/domain/drivers/evolution.gd`, conta inteira, com os valores do começo do mês para os 16 atributos:
+
+`ganho = limite anual × peso × aprendizado × proximidade × fração do mês`
+
+- **Limite anual** pela idade em 1/1: 6, 4, 3, 2 ou 1 ponto. **Peso:** 80% nos prioritários e 40% nos demais.
+- **Aprendizado:** 75% mais 0,5% por ponto do atributo de aprendizado. **Proximidade:** 10% por ponto que falta até o potencial, entre 20% e 100%.
+- **Travas:** nunca passa do que falta do limite anual nem do potencial. O ponto sobe quando a fração completa.
+- Declínio, aposentadoria, geração anual e a ordem do fechamento (`season_aging.gd`) são regras puras, **sem ligação** até a entrega da virada (Q02, PEND-024-01).
+
+### 19.3 Eventos
+
+| Evento | Payload |
+| --- | --- |
+| `academy.charge_requested`, `academy.obligation_requested`, `academy.obligation_cancelled` | pedidos ao `economy` (§14.1), tipo `academy_fee`, com `key` = ID do financiamento |
+| `academy.training_requested` | `{personId, priorities, monthFractionBp}`. **Interno** (`INTERNAL_EVENTS`) |
+
+Assina `market.person_hired`: quem assinou perde o financiamento, sem compensação, e sai da lista de observação. Assina `facilities.capacity_reduced` e recusa com `capacity_occupied` a venda que deixaria jovem financiado sem vaga.
+
+### 19.4 Consultas
+
+| Consulta | Saída |
+| --- | --- |
+| `academy:list {onlyFilter?, onlyWatched?}` | jovens em ordem de ID: a linha de `people:youths`, `watched` e `funding`, `{since, priorities, paidFeesCents, monthPaid}` ou `null`. Só **estimativas**. Os dois parâmetros juntos valem os dois; `onlyFilter` exige todos os mínimos |
+| `academy:capacity` | `{level, capacity, occupied, free, maxCapacity, isMaximum}`; as vagas param em 4, no nível 4 do centro |
+| `academy:quote {personId}` | `{personId, monthlyCents, entryCents, untilSeasonEndCents, freeCashCents, evolvesThisSeason, blockedBy}`; `evolvesThisSeason` falso = só treina depois da virada |
+| `academy:next_due` | §13.2 |
+
+### 19.5 Regras puras para a DEV-025
+
+- `priority.gd`: proposta de um rival abre um prazo único de 7 dias para a financiadora. Contraproposta dentro do prazo fica com ela; recusa ou prazo vencido libera o rival. O último instante ainda vale.
+- `academy_fees.gd::compensation`: 150% das mensalidades efetivamente pagas.

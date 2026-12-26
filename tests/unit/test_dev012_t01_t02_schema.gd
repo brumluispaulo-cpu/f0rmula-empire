@@ -38,7 +38,8 @@ func test_nineteen_new_catalogs_decode(t) -> void:
 	t.eq(S.CATALOG_IDS.slice(9), NEW_IDS + SPONSOR_IDS + PEOPLE_IDS, "na ordem canônica, depois dos nove; os da CONT-001 e os da DEV-019+020 no fim")
 	for id: String in NEW_IDS + SPONSOR_IDS + PEOPLE_IDS:
 		t.ok(S.decode_payload(id, physical(id)), id)
-		t.eq(S.supported_versions(id), ([2] if id in [S.COMMERCIAL_REFERENCES, S.CREDIT, S.FACILITY_POLICY, S.STAFF_SALARY_REFERENCES, S.MARKET_RULES, S.PERSON_NAMES] else [1]) as Array[int], "%s: schemaVersion 1, salvo commercial_references (DEV-015), credit (DEV-017), facility_policy (DEV-018), staff_salary_references (DEV-019+020), market_rules e person_names (DEV-021+022)" % id)
+		var version := 3 if id == S.MARKET_RULES else 2 if id in [S.COMMERCIAL_REFERENCES, S.CREDIT, S.FACILITY_POLICY, S.STAFF_SALARY_REFERENCES, S.PERSON_NAMES, S.ACADEMY, S.DRIVER_DEVELOPMENT] else 1
+		t.eq(S.supported_versions(id), [version] as Array[int], "%s: schemaVersion 1, salvo commercial_references (DEV-015), credit (DEV-017), facility_policy (DEV-018), staff_salary_references (DEV-019+020), person_names (DEV-021+022), academy, driver_development e market_rules, na 3 (DEV-023+024)" % id)
 	t.eq(S.supported_versions(S.FACILITY_LEVELS), [2] as Array[int], "facility_levels: só a 2")
 
 

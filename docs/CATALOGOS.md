@@ -1,6 +1,6 @@
 # Catálogos de dados
 
-Revisão 2.5 | 26/12/2026 (2.5: regras dos pilotos, classe das multas de contrato e sobrenomes femininos da CONT-002 rev. 2.1, DEV-021+022; 2.4: faixas salariais 2 e 4, regras do mercado de profissionais e nomes de pessoas da CONT-002, DEV-019+020; 2.3: venda e cancelamento de instalações ativos em `facility_policy`, DEV-018; 2.2: mínimo do empréstimo e marcos do atraso em `credit`, DEV-017; 2.1: patrocinadores da CONT-001 e divisão do pagamento ativa, DEV-015) | Origem: DEV-004 ([especificação](entregas/DEV-004.md)) e DEV-012 ([especificação](entregas/DEV-012.md)) | Conjunto `catalogVersion` 2.5.0
+Revisão 2.6 | 26/12/2026 (2.6: regras do treino, da aposentadoria, da geração dos jovens e classe das mensalidades da academia, DEV-023+024; 2.5: regras dos pilotos, classe das multas de contrato e sobrenomes femininos da CONT-002 rev. 2.1, DEV-021+022; 2.4: faixas salariais 2 e 4, regras do mercado de profissionais e nomes de pessoas da CONT-002, DEV-019+020; 2.3: venda e cancelamento de instalações ativos em `facility_policy`, DEV-018; 2.2: mínimo do empréstimo e marcos do atraso em `credit`, DEV-017; 2.1: patrocinadores da CONT-001 e divisão do pagamento ativa, DEV-015) | Origem: DEV-004 ([especificação](entregas/DEV-004.md)) e DEV-012 ([especificação](entregas/DEV-012.md)) | Conjunto `catalogVersion` 2.6.0
 
 Este documento descreve o formato e o conteúdo dos catálogos estáticos versionados. Ele não cria regra de jogo: os valores vêm do [`GDD-CONSOLIDADO.md`](GDD-CONSOLIDADO.md) e das especificações DEV-004 e DEV-012, e os nomes de exibição inéditos são conteúdo autoral delegado ao ChatGPT.
 
@@ -18,9 +18,9 @@ Este documento descreve o formato e o conteúdo dos catálogos estáticos versio
 
 ### Versões
 
-- **`catalogVersion`** (`"2.5.0"`, SemVer técnica, no manifest): versão do conteúdo do conjunto. É independente da versão do app, do GDD e do `schemaVersion`. Não substitui a identidade estável dos registros.
-- **Invariantes por versão de conteúdo** (`core/domain/catalogs/catalog_content_rules.gd`): só é publicada uma `catalogVersion` com invariantes registradas. Para a 2.5.0, elas são:
-  - contagens por catálogo da §4 (304 registros);
+- **`catalogVersion`** (`"2.6.0"`, SemVer técnica, no manifest): versão do conteúdo do conjunto. É independente da versão do app, do GDD e do `schemaVersion`. Não substitui a identidade estável dos registros.
+- **Invariantes por versão de conteúdo** (`core/domain/catalogs/catalog_content_rules.gd`): só é publicada uma `catalogVersion` com invariantes registradas. Para a 2.6.0, elas são:
+  - contagens por catálogo da §4 (306 registros);
   - exatamente as quatro instalações obrigatórias (`headquarters`, `factory`, `garage`, `warehouse`), sem extras;
   - `maxLevel` 5 no almoxarifado e 10 nas demais;
   - entrada `category:f3000`;
@@ -29,16 +29,16 @@ Este documento descreve o formato e o conteúdo dos catálogos estáticos versio
   - insolvência depois da crise em `credit`.
 
   Uma versão sem invariantes registradas gera `NOT_IMPLEMENTED` (`unsupported_catalog_version`), então trocar o texto do manifest não contorna a validação. O esquema genérico continua separado e reutilizável. Nomes e preços não são repetidos no código: eles ficam nos testes golden.
-- **`schemaVersion`** (inteiro, em cada arquivo e em cada entrada do manifest): versão do formato **de cada catálogo** (TD-13). As duas precisam coincidir. Hoje `catalog:facility_levels`, `catalog:commercial_references`, `catalog:credit`, `catalog:facility_policy`, `catalog:staff_salary_references`, `catalog:market_rules` e `catalog:person_names` estão na 2; os demais, na 1. Versão positiva desconhecida gera `NOT_IMPLEMENTED`. Ausente, zero, negativa, fracionária ou de tipo errado gera `INVALID_STATE`. Não há migração de catálogo: o dado incompatível é preservado e o erro é devolvido.
+- **`schemaVersion`** (inteiro, em cada arquivo e em cada entrada do manifest): versão do formato **de cada catálogo** (TD-13). As duas precisam coincidir. Hoje `catalog:facility_levels`, `catalog:commercial_references`, `catalog:credit`, `catalog:facility_policy`, `catalog:staff_salary_references`, `catalog:person_names`, `catalog:driver_development` e `catalog:academy` estão na 2; `catalog:market_rules`, na 3; os demais, na 1. Versão positiva desconhecida gera `NOT_IMPLEMENTED`. Ausente, zero, negativa, fracionária ou de tipo errado gera `INVALID_STATE`. Não há migração de catálogo: o dado incompatível é preservado e o erro é devolvido.
 
 ### 1.1 Saves de outra versão de catálogo
 
 `catalog_content_rules.gd` guarda duas listas por versão, separadas porque respondem a perguntas diferentes:
 
-| Lista | 2.5.0 | Pergunta |
+| Lista | 2.6.0 | Pergunta |
 | --- | --- | --- |
-| `compatibleFrom` | `1.0.0`, `2.0.0`, `2.1.0`, `2.2.0`, `2.3.0`, `2.4.0` | De qual versão corrente do save dá para passar para esta? |
-| `recognizedOrigins` | `1.0.0`, `2.0.0`, `2.1.0`, `2.2.0`, `2.3.0`, `2.4.0`, `2.5.0` | Com qual catálogo a carreira pode ter sido criada? (prova `creation`) |
+| `compatibleFrom` | `1.0.0`, `2.0.0`, `2.1.0`, `2.2.0`, `2.3.0`, `2.4.0`, `2.5.0` | De qual versão corrente do save dá para passar para esta? |
+| `recognizedOrigins` | `1.0.0`, `2.0.0`, `2.1.0`, `2.2.0`, `2.3.0`, `2.4.0`, `2.5.0`, `2.6.0` | Com qual catálogo a carreira pode ter sido criada? (prova `creation`) |
 
 Ao carregar, depois da migração do snapshot e da conferência das seções desconhecidas (gancho R1):
 
@@ -47,11 +47,11 @@ Ao carregar, depois da migração do snapshot e da conferência das seções des
 3. numa cópia, só `state.catalogVersion` passa à vigente. A prova mantém a origem para sempre;
 4. prova, estado e seções são conferidos contra o conjunto vigente. Divergência depois da reassociação é `NOT_IMPLEMENTED` `catalog_rebind_mismatch`, com `field` e `cause`.
 
-As três recusas deixam o slot incompatível: os bytes ficam no disco e a escrita sobre eles é negada. A consequência do passo 4 é que um save de versão anterior com valor adulterado também fica incompatível, e não corrompido, porque não dá para distinguir adulteração de catálogo mudado. Num save já 2.5.0, o mesmo defeito continua sendo corrupção.
+As três recusas deixam o slot incompatível: os bytes ficam no disco e a escrita sobre eles é negada. A consequência do passo 4 é que um save de versão anterior com valor adulterado também fica incompatível, e não corrompido, porque não dá para distinguir adulteração de catálogo mudado. Num save já 2.6.0, o mesmo defeito continua sendo corrupção.
 
 **Os valores que incidem na abertura estão congelados** entre versões compatíveis: preço do nível 1, capital e meta da oferta, padrões da carreira, IDs e a regra de criação, que fica vinculada ao `catalogVersion` da prova (DEV-012 D2). Mudar qualquer um deles exige uma versão de catálogo nova, com regra própria por origem.
 
-O aviso de "versão anterior carregada" aparece quando o envelope no disco difere do restaurado, inclusive quando só o catálogo mudou. Carregar e listar não gravam; o arquivo passa à 2.5.0 no primeiro salvamento.
+O aviso de "versão anterior carregada" aparece quando o envelope no disco difere do restaurado, inclusive quando só o catálogo mudou. Carregar e listar não gravam; o arquivo passa à 2.6.0 no primeiro salvamento.
 
 ## 2. Formato físico e formato lógico
 
@@ -195,7 +195,7 @@ Só patrocinador `active` recebe oferta. O nome é igual nos dois idiomas.
 
 **Formato x conteúdo.** Campos `*FormulaId`, `*Base` e `terminationRounding` são identificadores: dizem qual regra vale, e a fórmula fica no código da entrega que a usa.
 
-## 4. Conteúdo (catalogVersion 2.5.0)
+## 4. Conteúdo (catalogVersion 2.6.0)
 
 Origem: [DEV-004.md](entregas/DEV-004.md) §4 e [DEV-012.md](entregas/DEV-012.md) §4 e §5.1. Os testes golden (`test_dev004_t07_golden.gd` e `test_dev012_t04_golden.gd`) conferem cada valor.
 
@@ -235,7 +235,7 @@ Os valores de capital e meta são referências do perfil, não ofertas automáti
 
 ### 4.2 Novos
 
-105 registros. Valores completos nos arquivos; aqui, o que cada um guarda e a situação.
+107 registros. Valores completos nos arquivos; aqui, o que cada um guarda e a situação.
 
 | Catálogo | Conteúdo | Situação |
 | --- | --- | --- |
@@ -247,16 +247,16 @@ Os valores de capital e meta são referências do perfil, não ofertas automáti
 | `investor_profile_eligibility` | Ambicioso 30, Elite 50; os demais livres | ativo, só como dado: a regra em uso é `investor_access.gd` (TD-14) e um teste exige igualdade |
 | `inflation` | 3% ao ano sobre ofertas novas, preços, salários de referência e teto | ativo |
 | `credit` | 1% ao mês, 12/24/36 meses, limite de 30%, mínimo de US$ 10.000, no máximo 20 ativos, crise aos 90 e insolvência aos 120 dias, 90 dias de recuperação | ativo; a recuperação ainda não tem código (PEND-016-01) |
-| `cost_cap_scope` | Oito classes. Dentro: desenvolvimento, operação de corrida (**com pneus**), salários de engenharia, fabricação e operação esportiva. Fora: instalações, pilotos, demais departamentos, Marketing e multas de rescisão e transferência | ativo |
+| `cost_cap_scope` | Nove classes. Dentro: desenvolvimento, operação de corrida (**com pneus**), salários de engenharia, fabricação e operação esportiva. Fora: instalações, pilotos, demais departamentos, Marketing, multas de rescisão e transferência e mensalidades da academia | ativo |
 | `facility_policy` | Manutenção = base × nível operacional; obra paga à vista; nível anterior opera durante a melhoria | ativo, com venda 60% e cancelamento 50% (DEV-018 F4, F5); só a correção da venda pela inflação, `saleInflationCorrection`, segue dormente (Q02) |
 | `facility_capacities` | Vagas por nível e, por nível, engenheiros por centro (5 a 50) e jovens financiados (1, 2, 3, 4…) | ativo |
 | `staff_functions` | Seis departamentos e sete funções; Mecânico e Engenheiro de corrida em **Operação esportiva** (DP-07) | ativo |
 | `staff_salary_references` | Salário mensal das faixas 1 a 5: inicial, intermediário e especialista são a 1, a 3 e a 5; a 2 e a 4 (`band2MonthlyCents`, `band4MonthlyCents`) são os pontos médios, conferidos na leitura (DEV-019+020 H2) | ativo |
 | `driver_attributes` | 16 atributos 0–100; declínio físico em Reflexos e Resistência física | ativo |
 | `driver_salary_bands` | US$ 10, 25, 60, 150 e 350 mil por mês; reserva 40% | ativo; bônus dormentes (GP-06, 0.4.0) |
-| `driver_development` | Incerteza ±5, declínio aos 33 (1 a 3), tetos de ganho 6/4/3/2/1 por idade | ativo; aposentadoria provável aos 35 dormente (V2-B12) |
+| `driver_development` | Incerteza ±5, declínio aos 33 (1 a 3), tetos de ganho 6/4/3/2/1 por idade; pesos do treino 80% e 40%, aprendizado de 75% mais 0,5% por ponto e proximidade do potencial, de 20% a 100% em 10 pontos; aposentadoria de 5% aos 35, mais 5 pontos por ano, até 75% (`retirementCurve`) | ativo; `retirementLikelyFromAge` dormente (V2-B12), e a curva não o ativa |
 | `contract_rules` | 1 a 5 temporadas; multa de 25% pelo tempo restante, com um só arredondamento no valor final (GP-03) | ativo |
-| `academy` | 16 a 23 anos, US$ 15 mil por mês por jovem, até 4, compensação de 150% | ativo |
+| `academy` | 16 a 23 anos, US$ 15 mil por mês por jovem, até 4, compensação de 150%; até 24 observados e 3 mínimos no filtro (T-14) | ativo |
 | `promotion_rules` | Pontos de acesso 25/15/5, corte de 50, reservas de US$ 5 e 15 mi | dormente (Q02, 0.4.0) |
 
 ### 4.3 Patrocinadores (CONT-001)
@@ -267,10 +267,10 @@ Os valores de capital e meta são referências do perfil, não ofertas automáti
 
 | Catálogo | Registros | Conteúdo |
 | --- | ---: | --- |
-| `market_rules` | 2 | `market_rules:standard`, dos funcionários: pesos do escore 60/25/15 (029F.24), limite de 1,5 vez o pedido, fator de 0,9 a 1,1 (031B.17), 15 livres por função (3 por faixa) e idade de 22 a 60 anos. Os pesos têm de somar 100%, e as três divisões do escore, dar exatas: um valor que deixe resto é recusado com `score_not_exact`. `driver_market_rules:standard`, dos pilotos (DEV-022): 30 livres, 6 por faixa salarial, intervalo dos atributos de cada faixa (30–50, 40–60, 50–70, 60–80 e 70–90), ganho de até 15 pontos até o potencial e idade até 36 anos. A idade mínima e a incerteza vêm de `driver_development` |
+| `market_rules` | 3 | `market_rules:standard`, dos funcionários: pesos do escore 60/25/15 (029F.24), limite de 1,5 vez o pedido, fator de 0,9 a 1,1 (031B.17), 15 livres por função (3 por faixa) e idade de 22 a 60 anos. Os pesos têm de somar 100%, e as três divisões do escore, dar exatas: um valor que deixe resto é recusado com `score_not_exact`. `driver_market_rules:standard`, dos pilotos (DEV-022): 30 livres, 6 por faixa salarial, intervalo dos atributos de cada faixa (30–50, 40–60, 50–70, 60–80 e 70–90), ganho de até 15 pontos até o potencial e idade até 36 anos. A idade mínima e a incerteza vêm de `driver_development`. `youth_market_rules:standard`, dos jovens (DEV-023): 12, de 16 ou 17 anos, atributos de 25 a 45 e ganho de 10 a 40 pontos até o potencial |
 | `person_names` | 32 | Um por país (`person_names:<país>`): 30 prenomes e 30 sobrenomes, sem repetição na lista, e as combinações proibidas em `forbiddenCombinations`, como pares `{given, family}` (1.494 ao todo). São recusados: lista vazia (`wrong_item_count`), par com nome fora das listas (`name_not_in_library`), par repetido (`duplicate_value`) e prenome sem nenhum sobrenome permitido (`given_name_without_family`). Polônia e República Tcheca têm também `familyNamesFeminine`, 30 formas na mesma ordem de `familyNames`: valem para os 15 últimos prenomes, e os pares proibidos desses prenomes usam a forma feminina. Conteúdo da [CONT-002](entregas/CONT-002.md) rev. 2.1 |
 
-**Total: 304 registros.**
+**Total: 306 registros.**
 
 **Fora do conjunto de propósito** (nem como zero, nulo ou provisório): os itens da DEV-012 §6 e os retirados da §5.1, entre eles operação por GP, juros de mora, preço de pneu, quadro iniciante, pesos de atributos e os arredondamentos de inflação, juros e parcelas. Entram na versão de catálogo que a decisão indicar.
 
@@ -289,7 +289,7 @@ Os valores de capital e meta são referências do perfil, não ofertas automáti
 | Símbolos de identidade | 8 | **Entregue** (chave técnica, sem asset) | DEV-004 | DEV-004 §4.6 |
 | Modelos de pintura | 4 | **Entregue** (chave técnica, sem asset) | DEV-004 | DEV-004 §4.6 |
 | Padrões de carreira | 1 | **Entregue** | DEV-004 | DEV-004 §4.7 |
-| Dezenove catálogos de regras e economia (§4.2) | 105 | **Entregue** | DEV-012 | DEV-012 §4 e §5.1 |
+| Dezenove catálogos de regras e economia (§4.2) | 107 | **Entregue** | DEV-012 | DEV-012 §4 e §5.1 |
 | Setores e patrocinadores | 12 e 60 | **Entregue** | DEV-015 | CONT-001 |
 | Equipes (incluindo o jogador) | 42 (16/14/12), 84 titulares, até 84 reservas (GP-02) | Pendente | Conforme o plano | GDD |
 | Circuitos permanentes / calendários | 48 / 3 × 24 | Pendente | Conforme o plano | GDD |
