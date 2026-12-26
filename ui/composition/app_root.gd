@@ -126,7 +126,7 @@ func configure_preferences(pref_store, effects) -> void:
 func _ready() -> void:
 	if not _configured:
 		configure(OsEntropySource.new(), CareerComposition.create_new, func() -> void: get_tree().quit(), true,
-				SlotStore.new(LocalSaveFs.new(), SlotStore.DEFAULT_ROOT, CareerComposition.restore,
+				SlotStore.new(LocalSaveFs.new(), SlotStore.DEFAULT_ROOT, CareerComposition.slot_validator(),
 						SaveCoordinator.summarize))
 		if not _prefs_configured:
 			configure_preferences(PreferencesStore.new(), PlatformEffects.new())

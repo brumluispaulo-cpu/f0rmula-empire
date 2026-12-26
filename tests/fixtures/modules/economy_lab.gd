@@ -34,7 +34,7 @@ static func client(id: String, items: Array = [], on_due: Callable = Callable())
 	var subscribes := {}
 	for name: String in TeamEconomy.EVENTS:
 		subscribes["economy." + name] = func(ctx: Dictionary, e: Dictionary) -> Result:
-			ctx["section"]["log"].append([name, e["payload"]])
+			ctx["section"]["log"] += [[name, e["payload"]]]
 			return M.outcome(ctx["section"])
 	return D.owner(id, items, on_due, {
 		"initialSection": func(_view: Dictionary) -> Result:

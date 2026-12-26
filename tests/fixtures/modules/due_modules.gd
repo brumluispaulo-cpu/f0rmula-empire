@@ -34,7 +34,7 @@ static func owner(id: String, items: Array = [], on_due: Callable = Callable(), 
 		"commands": {
 			id + ":add": func(ctx: Dictionary, c) -> Result: return schedule(ctx, c.payload()),
 			id + ":force": func(ctx: Dictionary, c) -> Result:
-				ctx["section"]["items"].append(c.payload())
+				ctx["section"]["items"] += [c.payload()]
 				return M.outcome(ctx["section"]),
 		},
 		"queries": {id + ":next_due": next_due},
@@ -59,7 +59,7 @@ static func take(section: Dictionary, id: String, event: Dictionary) -> Array:
 		if i["module"] == id:
 			keys.append(i["key"])
 	section["items"] = section["items"].filter(func(i: Dictionary) -> bool: return not keys.has(i["key"]))
-	section["done"].append_array(keys)
+	section["done"] += keys
 	return keys
 
 
@@ -68,7 +68,7 @@ static func schedule(ctx: Dictionary, new_item: Dictionary, events: Array = []) 
 	var allowed := SimInstant.check_schedule(ctx["time"].position().value, SimInstant.position(new_item["at"], new_item["phase"]))
 	if not allowed.is_ok:
 		return allowed
-	ctx["section"]["items"].append(new_item)
+	ctx["section"]["items"] += [new_item]
 	return M.outcome(ctx["section"], events)
 
 

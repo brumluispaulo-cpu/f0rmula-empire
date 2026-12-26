@@ -16,6 +16,8 @@ const SimDate := preload("res://core/domain/time/sim_date.gd")
 const SimInstant := preload("res://core/domain/time/sim_instant.gd")
 const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
 const Schedule := preload("res://core/domain/economy/loan_schedule.gd")
+const LedgerKinds := preload("res://core/domain/economy/ledger_kinds.gd")
+const Obligations := preload("res://core/domain/economy/obligations.gd")
 
 const NAMESPACE := "loan"
 const REQUESTER := "economy"
@@ -109,6 +111,28 @@ static func check(section: Dictionary, career: Dictionary, rules: Dictionary) ->
 	return Result.success(null) if books["obligations"].is_empty() else _bad("loan_obligation_mismatch", "economy.obligations")
 
 
+## `check` já aprovou `before` com o razão até `known` e a data `before_today`, e
+## daria o mesmo agora (PERF-025)? Sim, se os empréstimos são os mesmos objetos,
+## nenhuma parcela saiu ou entrou nas obrigações, nenhum lançamento novo é de
+## crédito e a temporada é a mesma: dentro dela, passar o tempo não muda nada.
+static func is_unaffected(section: Dictionary, before: Dictionary, ledger: Array, known: int, today: Dictionary,
+		before_today: Dictionary) -> bool:
+	if not is_same(section["loans"], before["loans"]) or today["season"] != before_today["season"] \
+			or SimDate.is_before(today, before_today):
+		return false
+	var removed: Variant = Obligations.removed_since(section["obligations"], before["obligations"])
+	if removed == null or removed.any(_is_of_loan):
+		return false
+	for i in range(known, ledger.size()):
+		if LedgerKinds.INTERNAL.has(ledger[i]["kind"]):
+			return false
+	return true
+
+
+static func _is_of_loan(obligation: Dictionary) -> bool:
+	return obligation["kind"] == INSTALLMENT or obligation["requester"] == REQUESTER
+
+
 ## O que o razão e as obrigações dizem dos empréstimos. Cada item sai quando um
 ## empréstimo o explica; o que sobrar nesta temporada não tem dono. Os quitados
 ## só deixam a seção na virada (Q02).
@@ -124,7 +148,7 @@ static func _books(ledger: Array, obligations: Array) -> Dictionary:
 			PREPAYMENT:
 				out["prepayments"][e["entry"]] = e
 	for o: Dictionary in obligations:
-		if o["kind"] == INSTALLMENT or o["requester"] == REQUESTER:
+		if _is_of_loan(o):
 			out["obligations"][_slot(o["key"], o["installment"])] = o
 	return out
 

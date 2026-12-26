@@ -63,13 +63,24 @@ static func resolve_request(kind: Variant, sign_wanted: int) -> Result:
 
 
 ## Índice do primeiro lançamento com tipo fora da tabela ou sinal contrário; -1 se
-## não há. Percorre o razão inteiro a cada validação da seção.
-static func first_unexpected(ledger: Array) -> int:
+## não há. Os `known` primeiros já foram aprovados e não são percorridos.
+static func first_unexpected(ledger: Array, known: int = 0) -> int:
 	var signs := {}
 	for kind: String in KINDS:
 		signs[kind] = KINDS[kind]["sign"]
-	for i in ledger.size():
+	for i in range(known, ledger.size()):
 		var entry: Dictionary = ledger[i]
 		if signi(entry["amountCents"]) != signs.get(entry["kind"], 2):
 			return i
 	return -1
+
+
+## Quantos lançamentos do começo de `ledger` são os de `approved`, os mesmos
+## objetos: todos ou nenhum. O razão só cresce (CareerLedger.check_growth).
+static func known_entries(ledger: Array, approved: Array) -> int:
+	if ledger.size() < approved.size():
+		return 0
+	for i in approved.size():
+		if not is_same(ledger[i], approved[i]):
+			return 0
+	return approved.size()
