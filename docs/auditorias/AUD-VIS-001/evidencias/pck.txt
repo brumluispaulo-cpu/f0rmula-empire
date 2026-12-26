@@ -1,0 +1,51 @@
+Godot 4.7.2 — dois presets Android via --export-pack, somente PCK
+Inventários por DirAccess após load_resource_pack, com SHA-256 de cada recurso
+Preset 1
+  162 pck-main-1.txt
+  162 pck-all-1.txt
+  324 total
+-FILE res://.godot/exported/133200997/export-483a72b8b62510f167fa2040c2f9fb70-boot.scn 77653099ad244c33ef2ef8b93212b13c1b742d072ae27b9ac7c3cc67be2d54df
+-FILE res://.godot/exported/133200997/export-5f1975513d8ed4f7eea25d4cbe92bd05-app_root.scn b784fbe9c2dcb6464b61707fcd2019c48ee009f781751c7ca478027f879bce73
++FILE res://.godot/exported/133200997/export-483a72b8b62510f167fa2040c2f9fb70-boot.scn 39642a741b03f4e7b38deed8c4e07c65c684ed182d3da11bc70766a9c2da6a84
++FILE res://.godot/exported/133200997/export-5f1975513d8ed4f7eea25d4cbe92bd05-app_root.scn 51bd6b1cc9286b2a4a1d7460e2f9c66d512027dabceafbe26444f07d1fb4f6db
+-FILE res://.godot/uid_cache.bin b3ebaba7d9276ab6e7fdae216b7b2a6157b7c3f696e491571484dcf6572aaef2
++FILE res://.godot/uid_cache.bin 1839490bb35b5a3311242269d250e1941458797d99c6c428cd09b3e3450255f6
+Preset 2
+  162 pck-main-2.txt
+  162 pck-all-2.txt
+  324 total
+-FILE res://.godot/exported/133200997/export-483a72b8b62510f167fa2040c2f9fb70-boot.scn 77653099ad244c33ef2ef8b93212b13c1b742d072ae27b9ac7c3cc67be2d54df
+-FILE res://.godot/exported/133200997/export-5f1975513d8ed4f7eea25d4cbe92bd05-app_root.scn b784fbe9c2dcb6464b61707fcd2019c48ee009f781751c7ca478027f879bce73
++FILE res://.godot/exported/133200997/export-483a72b8b62510f167fa2040c2f9fb70-boot.scn 39642a741b03f4e7b38deed8c4e07c65c684ed182d3da11bc70766a9c2da6a84
++FILE res://.godot/exported/133200997/export-5f1975513d8ed4f7eea25d4cbe92bd05-app_root.scn 51bd6b1cc9286b2a4a1d7460e2f9c66d512027dabceafbe26444f07d1fb4f6db
+-FILE res://.godot/uid_cache.bin b3ebaba7d9276ab6e7fdae216b7b2a6157b7c3f696e491571484dcf6572aaef2
++FILE res://.godot/uid_cache.bin 1839490bb35b5a3311242269d250e1941458797d99c6c428cd09b3e3450255f6
+ 325572 main-1.pck
+ 325572 main-2.pck
+ 325572 all-1.pck
+ 325572 all-2.pck
+ 889584 all/controle.pck
+2191872 total
+0398405dca6ce152f372b211ffe2ee765d0831fe89b75d8a60a9eb71f22ac597  main-1.pck
+0398405dca6ce152f372b211ffe2ee765d0831fe89b75d8a60a9eb71f22ac597  main-2.pck
+4defd60e8863f5101a35cc4b79627179b0eb8c313250e9d05cd50e54e5e5842e  all-1.pck
+4defd60e8863f5101a35cc4b79627179b0eb8c313250e9d05cd50e54e5e5842e  all-2.pck
+777b42fcd1e010cf2a235d21db6ec369b6f8605ccf2c72398da58dd46d2934e9  all/controle.pck
+Controle com tests/* retirado da exclusão na cópia temporária
+FILE res://tests/experiments/vis_customization/fixtures.gd.remap 75e444e5a96a6e097b3436416874b63c7355101ec4fc4c5879376a5d64592cad
+FILE res://tests/experiments/vis_customization/fixtures.gdc 2fec03cedb1c89ac04cf804c24449a1d9610e682925abd4cf2ce3c379a008b49
+FILE res://tests/experiments/vis_customization/lab_assets.gd.remap 42e6ee35f11801e9d2c83fd143aa302c0563168bd1c6c77a2535a711585e49f5
+FILE res://tests/experiments/vis_customization/lab_assets.gdc d9557f96500da25891da36bcb0290199d8ba29c690fc7afa4dca9d5db64543b1
+FILE res://tests/experiments/vis_customization/livery_2d.gdshader 71396016f725a3d0feb825c03ec318570ebcaf46d7388767587a6e9a77135f55
+FILE res://tests/experiments/vis_customization/livery_3d.gdshader 2d895f89b6d6a55c8a5993e2faabf49a1a7d01d3a5ba5e9ce6c779de4f3fea2b
+FILE res://tests/experiments/vis_customization/proto.gd.remap e804c27346ed44a976c07feda761c0841791b331b00d1ca2f07ecc5fbcfd3f98
+FILE res://tests/experiments/vis_customization/proto.gdc 69f395bebf72207bfebbb976f19fd12c1f7555f3df37eb73af1e27238f6b93e6
+FILE res://tests/experiments/vis_customization/proto.tscn.remap 3dd659ddcb117721678a853012e02a35ade21d311a937a2ae0f4baa1a8d2663b
+FILE res://tests/experiments/vis_customization/run_lab.gd.remap 68c0025e5ec7119017c9e32fbda0daa94296ae879b16af1321f53483337218c7
+FILE res://tests/experiments/vis_customization/run_lab.gdc 038062199667d7501211b72aaef67996c0742f5d748db220b0bfadbd17cab8ee
+FILE res://tests/experiments/vis_customization/symbol_recolor.gdshader a2dbe6ec4cf9862887b6b069f91cc8c0d737e159c0bfbe0aed63e3bff27233f0
+FILE res://tests/experiments/vis_customization/test_vis_lab.gd.remap 1583b9773453825a4b331e249a34ea731a49c9b38a57788ee6b43ecd3d67a580
+FILE res://tests/experiments/vis_customization/test_vis_lab.gdc 6fc8cf06b3986cdb39d97f260681205ddbfe10c584065271cd786f3ab316d2ce
+FILE res://tests/experiments/vis_customization/vis_recolor.gd.remap 8f12105486c7099da963030c0700b0c180714d23bd1e605535bbf35a622cc6a0
+FILE res://tests/experiments/vis_customization/vis_recolor.gdc d3a464fef7da76e5e026336892ed853046292f49cc31330e74f465f63c19769f
+Pacotes reais de verificação: nenhum caminho ou string de artwork/, tests/, vis_customization ou dos arquivos amostrados

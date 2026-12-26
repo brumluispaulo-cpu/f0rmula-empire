@@ -1,0 +1,77 @@
+PROD-003 — ZIP SHA-256 a14e7f7554b89c5bea2c43ff3e3105eb63b5835f90aeb2fadf2b3416c04df11a
+  CSV Git/Drive idêntico: False
+  30 itens; 210 arquivos JSON no ZIP; 90 cópias Git/ZIP; 90 linhas CSV verificadas
+  team_symbol:01_lion 256 (102,38): erro RGB=72/255, alfa=1/255
+  team_symbol:03_wolf 256 (125,65): erro RGB=86/255, alfa=1/255
+  team_symbol:04_panther 256 (80,66): erro RGB=44/255, alfa=1/255
+  team_symbol:06_cobra 256 (174,56): erro RGB=92/255, alfa=1/255
+  team_symbol:08_speedometer 256: soma 254=0; soma 256=1
+  team_symbol:10_lightning 256 (150,46): erro RGB=66/255, alfa=1/255
+  team_symbol:14_twin_peaks 256 (149,127): erro RGB=103/255, alfa=1/255
+  team_symbol:15_cube 256 (203,166): erro RGB=126/255, alfa=1/255
+  team_symbol:17_hex_ring 256 (74,39): erro RGB=72/255, alfa=1/255
+  team_symbol:18_delta_arrow 256 (133,139): erro RGB=83/255, alfa=1/255
+  team_symbol:19_checkered_shield 256: soma 254=0; soma 256=1
+  team_symbol:19_checkered_shield 512: soma 254=0; soma 256=2
+  team_symbol:20_winged_star_shield 256 (124,75): erro RGB=60/255, alfa=1/255
+  team_symbol:22_crown 256 (143,86): erro RGB=66/255, alfa=1/255
+  team_symbol:24_dragon 256: soma 254=0; soma 256=10
+  team_symbol:24_dragon 512: soma 254=0; soma 256=1
+  team_symbol:25_gear_wing 256 (234,103): erro RGB=78/255, alfa=1/255
+  team_symbol:26_chip 256 (195,59): erro RGB=91/255, alfa=1/255
+  team_symbol:27_atom 256: soma 254=0; soma 256=2
+  team_symbol:27_atom 256 (101,96): erro RGB=62/255, alfa=1/255
+  team_symbol:27_atom 512: soma 254=0; soma 256=1
+  team_symbol:28_hex_cluster 256 (121,31): erro RGB=92/255, alfa=1/255
+  team_symbol:28_hex_cluster 512: soma 254=0; soma 256=1
+  team_symbol:29_orbit_a 256 (221,81): erro RGB=75/255, alfa=1/255
+  team_symbol:30_wings 256 (143,99): erro RGB=80/255, alfa=1/255
+  team_symbol:30_wings 2048: soma 254=0; soma 256=1
+  256: Σ254=0, Σ256=14, erro RGB máximo ponderado pelo alfa=1.98/255
+    A >= 1: erro RGB máximo=126/255, 7634 texels com erro > 3/255
+    A >= 64: erro RGB máximo=4/255, 1 texels com erro > 3/255
+    A >= 128: erro RGB máximo=3/255, 0 texels com erro > 3/255
+    A >= 255: erro RGB máximo=1/255, 0 texels com erro > 3/255
+  512: Σ254=0, Σ256=5, erro RGB máximo ponderado pelo alfa=1.97/255
+    A >= 1: erro RGB máximo=126/255, 15107 texels com erro > 3/255
+    A >= 64: erro RGB máximo=3/255, 0 texels com erro > 3/255
+    A >= 128: erro RGB máximo=2/255, 0 texels com erro > 3/255
+    A >= 255: erro RGB máximo=1/255, 0 texels com erro > 3/255
+  2048: Σ254=0, Σ256=1, erro RGB máximo ponderado pelo alfa=1.98/255
+    A >= 1: erro RGB máximo=126/255, 60726 texels com erro > 3/255
+    A >= 64: erro RGB máximo=4/255, 3 texels com erro > 3/255
+    A >= 128: erro RGB máximo=2/255, 0 texels com erro > 3/255
+    A >= 255: erro RGB máximo=1/255, 0 texels com erro > 3/255
+PROD-003 R1 — ZIP SHA-256 5808e332a5eb187762be8087507338053b71245748f5c6e930d104713ffd7a03
+  CSV Git/Drive idêntico: True
+  10 itens; 70 arquivos JSON no ZIP; 30 cópias Git/ZIP; 30 linhas CSV verificadas
+  team_symbol:03_wolf@r1s 256 (152,56): erro RGB=86/255, alfa=1/255
+  team_symbol:04_panther@r1s 256 (174,69): erro RGB=44/255, alfa=1/255
+  team_symbol:20_winged_star_shield@r1s 256 (125,73): erro RGB=60/255, alfa=1/255
+  team_symbol:18_delta_arrow@r1a 256 (113,219): erro RGB=83/255, alfa=1/255
+  team_symbol:18_delta_arrow@r1b 256 (141,54): erro RGB=83/255, alfa=1/255
+  team_symbol:18_delta_arrow@r1c 256 (127,53): erro RGB=44/255, alfa=2/255
+  256: Σ254=0, Σ256=0, erro RGB máximo ponderado pelo alfa=0.97/255
+    A >= 1: erro RGB máximo=86/255, 2228 texels com erro > 3/255
+    A >= 64: erro RGB máximo=2/255, 0 texels com erro > 3/255
+    A >= 128: erro RGB máximo=1/255, 0 texels com erro > 3/255
+    A >= 255: erro RGB máximo=0/255, 0 texels com erro > 3/255
+  512: Σ254=0, Σ256=0, erro RGB máximo ponderado pelo alfa=0.97/255
+    A >= 1: erro RGB máximo=86/255, 3786 texels com erro > 3/255
+    A >= 64: erro RGB máximo=2/255, 0 texels com erro > 3/255
+    A >= 128: erro RGB máximo=1/255, 0 texels com erro > 3/255
+    A >= 255: erro RGB máximo=0/255, 0 texels com erro > 3/255
+  2048: Σ254=0, Σ256=0, erro RGB máximo ponderado pelo alfa=0.97/255
+    A >= 1: erro RGB máximo=86/255, 14607 texels com erro > 3/255
+    A >= 64: erro RGB máximo=2/255, 0 texels com erro > 3/255
+    A >= 128: erro RGB máximo=1/255, 0 texels com erro > 3/255
+    A >= 255: erro RGB máximo=0/255, 0 texels com erro > 3/255
+PROD-004 — ZIP SHA-256 0f0a2d56eca0c1b11befdbd7bbd80963dc4813a8a6a5344de7f6cac798c5ba9f
+  CSV Git/Drive idêntico: True
+  10 itens; 100 arquivos JSON no ZIP; 50 cópias Git/ZIP; 52 linhas CSV verificadas
+  1024 (10 padrões): Σ254=0, Σ255=10483614, Σ256=2146
+  4096 (10 padrões): Σ254=0, Σ255=167772160, Σ256=0
+VIS-LAB-001: 15 cópias idênticas às fontes Git e ao CSV de proveniência
+  Contraste símbolos (6 do LAB): {'ok': 12, 'invisível': 4, 'atenção': 20}
+  Números: 120 zonas-paleta, 74 com falha parcial/total, 16 com falha total, 38 com falha mesmo escolhendo preto/branco único
+CSV PROD-003 Git/Drive: 60 caminhos legados; demais campos e hashes idênticos.
