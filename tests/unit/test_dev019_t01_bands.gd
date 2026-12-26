@@ -1,6 +1,6 @@
 extends RefCounted
 ## DEV-019 T01 — faixas salariais 1 a 5 por função (H2), classe do salário e
-## regras novas do catálogo 2.4.0 (pontos médios, coeficientes, nomes).
+## regras do catálogo que vieram com elas (pontos médios, coeficientes, nomes).
 
 const Result := preload("res://core/contracts/result.gd")
 const S := preload("res://core/domain/catalogs/catalog_schema.gd")
@@ -31,7 +31,7 @@ func test_bands_of_every_function(t) -> void:
 		t.eq(range(1, 6).map(func(b: int) -> int: return PeopleSlice.reference_cents(slice, id, b)),
 				BANDS[id].map(func(v: int) -> int: return v * 100), id)
 		t.eq(slice["functions"][id]["kind"], "salary_capped" if CAPPED.has(id) else "salary_other", "%s: classe do salário (C4)" % id)
-	t.eq(P.market_slice()["insideCap"], {"salary_capped": true, "salary_other": false}, "o teto vem do catálogo")
+	t.eq(P.market_slice()["insideCap"], {"salary_capped": true, "salary_other": false, "salary_driver": false}, "o teto vem do catálogo")
 	t.is_true(slice.is_read_only() and P.market_slice().is_read_only(), "recortes imutáveis")
 
 

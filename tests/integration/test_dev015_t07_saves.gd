@@ -52,8 +52,8 @@ func test_save_of_dev014_opens_converted(t) -> void:
 		expected["payload"]["modules"]["commercial"]["data"] = {"offers": [], "contracts": [], "nextBroadcastAt": tomorrow, "nextOffersAt": tomorrow}
 		var facilities := FacilitiesSection.empty() if tomorrow == null else FacilitiesSection.for_existing(native["payload"]["state"]["facilities"], D.at(3, 4))
 		expected["payload"]["modules"]["facilities"] = {"sectionVersion": 1, "data": facilities}  # DEV-018
-		expected["payload"]["modules"]["people"] = {"sectionVersion": 1, "data": PeopleSection.empty()}  # DEV-019+020
-		expected["payload"]["modules"]["market"] = {"sectionVersion": 1, "data": MarketSection.empty(F.CAREER_ID).merged({"generatesAt": tomorrow}, true)}
+		expected["payload"]["modules"]["people"] = {"sectionVersion": 2, "data": PeopleSection.empty()}  # DEV-019+020
+		expected["payload"]["modules"]["market"] = {"sectionVersion": 2, "data": MarketSection.empty(F.CAREER_ID).merged({"generatesAt": tomorrow}, true)}
 		if native["payload"]["creation"] != null:
 			expected["payload"]["creation"]["catalogVersion"] = "2.0.0"
 			t.eq([got["payload"]["state"]["reputation"], got["payload"]["creation"]["reputation"]], [100, 100], "estado e prova em décimos")

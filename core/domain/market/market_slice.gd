@@ -4,13 +4,18 @@ extends RefCounted
 ##
 ## {functionIds: em `order`, countries: [{countryId, given, family}] em ordem do
 ##  texto, freePerBand, minAge, maxAge, minSeasons, maxSeasons, insideCap: {tipo: bool},
+##  drivers: {bands: [{bandId, minValue, maxValue}] em ordem, freePerBand, minAge, maxAge,
+##   maxPotentialGain, uncertainty, attributes: quantos},
 ##  scoring: {ratioLimitBp, perRatioBp, perReputationTenth, perSeason, factorMinBp, factorSpan}}
 
 const Result := preload("res://core/contracts/result.gd")
 const PlainData := preload("res://core/domain/values/plain_data.gd")
 const PersonNames := preload("res://core/domain/people/person_names.gd")
+const PeopleSlice := preload("res://core/domain/people/people_slice.gd")
 const CostCap := preload("res://core/domain/economy/cost_cap.gd")
 
+const _STAFF_RULES := "market_rules:"
+const _DRIVER_RULES := "driver_market_rules:"
 const ACTIVE := "active"
 const TENTHS_PER_POINT := 10
 ## Escala do escore: peso × 10, dividido pelo máximo da parcela (O-02).
@@ -19,9 +24,11 @@ const SCALE := 10
 
 ## `people` é o recorte do módulo `people`; `cost_cap`, o de CostCap.slice_from.
 static func build(rules: Dictionary, names: Dictionary, reputation: Dictionary, people: Dictionary, cost_cap: Dictionary) -> Result:
-	var r: Dictionary = rules["items"][0]
-	if r["status"] != ACTIVE:
-		return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "market_rules_unsupported", "field": r["id"]})
+	var r := _of_kind(rules, _STAFF_RULES)
+	var d := _of_kind(rules, _DRIVER_RULES)
+	for rule: Dictionary in [r, d]:
+		if rule["status"] != ACTIVE:
+			return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "market_rules_unsupported", "field": rule["id"]})
 	var top: int = (reputation["items"] as Array).filter(func(i: Dictionary) -> bool:
 		return i.has("commercialMultiplierPerPointBp"))[0]["maximum"] * TENTHS_PER_POINT
 	var scoring := {"ratioLimitBp": r["offerRatioLimitBp"], "factorMinBp": r["factorMinBp"], "factorSpan": r["factorMaxBp"] - r["factorMinBp"] + 1}
@@ -30,11 +37,17 @@ static func build(rules: Dictionary, names: Dictionary, reputation: Dictionary, 
 		if r[part[1]] * SCALE % int(part[2]) != 0:
 			return Result.failure(Result.INVALID_STATE, {"reason": "score_not_exact", "field": part[1]})
 		scoring[part[0]] = r[part[1]] * SCALE / int(part[2])
-	var inside := {}
+	var inside := {PeopleSlice.KIND_DRIVER: CostCap.is_inside(cost_cap, PeopleSlice.KIND_DRIVER)}
 	for row: Dictionary in people["functions"].values():
 		inside[row["kind"]] = CostCap.is_inside(cost_cap, row["kind"])
 	var slice := {"functionIds": people["functionIds"].duplicate(), "countries": PersonNames.libraries(names), "freePerBand": r["freePerBand"],
 			"minAge": r["minAge"], "maxAge": r["maxAge"], "minSeasons": people["minSeasons"], "maxSeasons": people["maxSeasons"],
-			"insideCap": inside, "scoring": scoring}
+			"insideCap": inside, "scoring": scoring, "drivers": {"bands": d["attributeRanges"].duplicate(true), "freePerBand": d["freePerBand"],
+			"minAge": people["drivers"]["minAge"], "maxAge": d["maxAge"], "maxPotentialGain": d["maxPotentialGain"],
+			"uncertainty": people["drivers"]["uncertainty"], "attributes": people["drivers"]["attributeIds"].size()}}
 	PlainData.seal(slice)
 	return Result.success(slice)
+
+
+static func _of_kind(rules: Dictionary, prefix: String) -> Dictionary:
+	return rules["items"].filter(func(i: Dictionary) -> bool: return i["id"].begins_with(prefix))[0]

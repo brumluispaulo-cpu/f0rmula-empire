@@ -53,6 +53,6 @@ func test_production_composition(t) -> void:
 			"economy": {"sectionVersion": 2, "data": {"obligations": [], "overdueSince": null, "noticeAt": null,
 					"loans": [], "nextMilestoneAt": null}},
 			"facilities": {"sectionVersion": 1, "data": {"levelCosts": {}, "works": [], "maintenanceFrom": null}},
-			"people": {"sectionVersion": 1, "data": {"persons": [], "staff": [], "contracts": []}},
-			"market": {"sectionVersion": 1, "data": MarketSection.empty("career:producao")}},
+			"people": {"sectionVersion": 2, "data": {"persons": [], "staff": [], "drivers": [], "contracts": []}},
+			"market": {"sectionVersion": 2, "data": MarketSection.empty("career:producao")}},
 			"carreira nova de produção")

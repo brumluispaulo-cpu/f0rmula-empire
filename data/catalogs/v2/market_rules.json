@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "payload": {
     "catalogId": "catalog:market_rules",
     "items": [
@@ -21,6 +21,50 @@
           "029F.24",
           "030.09",
           "031B.17"
+        ]
+      },
+      {
+        "id": "driver_market_rules:standard",
+        "freeDrivers": 30,
+        "freePerBand": 6,
+        "attributeRanges": [
+          {
+            "bandId": "driver_salary_band:rookie",
+            "minValue": 30,
+            "maxValue": 50
+          },
+          {
+            "bandId": "driver_salary_band:prospect",
+            "minValue": 40,
+            "maxValue": 60
+          },
+          {
+            "bandId": "driver_salary_band:experienced",
+            "minValue": 50,
+            "maxValue": 70
+          },
+          {
+            "bandId": "driver_salary_band:elite",
+            "minValue": 60,
+            "maxValue": 80
+          },
+          {
+            "bandId": "driver_salary_band:exceptional",
+            "minValue": 70,
+            "maxValue": 90
+          }
+        ],
+        "maxPotentialGain": 15,
+        "maxAge": 36,
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "017.01",
+          "017.04",
+          "029D.01",
+          "029D.11",
+          "029F.24",
+          "030.07"
         ]
       }
     ]

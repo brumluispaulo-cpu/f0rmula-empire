@@ -1,6 +1,6 @@
 # Estado da carreira (DEV-005)
 
-Revisão 2.7 | 25/12/2026 (2.7: seções `people` e `market`, DEV-019+020; 2.6: seção `facilities`, DEV-018; 2.5: fim de carreira, snapshot v5 e seção `economy` versão 2, DEV-017; 2.4: reputação em décimos, snapshot v4 e seção `commercial`, DEV-015; 2.3: snapshot v3, prova da criação e estado corrente, DEV-011; 2.2: consulta de visão geral, DEV-007; 2.1: correções C01–C03 da auditoria do DEV-006; 2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md), [entregas/DEV-011.md](entregas/DEV-011.md)
+Revisão 2.8 | 26/12/2026 (2.8: pilotos, papéis e rescisão nas seções `people` e `market`, versão 2, DEV-021+022; 2.7: seções `people` e `market`, DEV-019+020; 2.6: seção `facilities`, DEV-018; 2.5: fim de carreira, snapshot v5 e seção `economy` versão 2, DEV-017; 2.4: reputação em décimos, snapshot v4 e seção `commercial`, DEV-015; 2.3: snapshot v3, prova da criação e estado corrente, DEV-011; 2.2: consulta de visão geral, DEV-007; 2.1: correções C01–C03 da auditoria do DEV-006; 2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md), [entregas/DEV-011.md](entregas/DEV-011.md)
 
 > As seções 1–7 descrevem a fundação do DEV-005. A §8 descreve o que o DEV-006 acrescentou (estado v2, fase `team_created`, cotação, confirmação e tela). A §10 descreve o que a DEV-011 mudou (prova da criação, estado corrente e snapshot v3). Onde houver diferença, prevalece a seção mais recente.
 
@@ -578,32 +578,37 @@ Quais instalações a equipe tem, e em que nível, continua no estado-base (`fac
 - **Limite conhecido:** a seção não prova o que já saiu dela: `maintenanceFrom` apagado no próprio dia da abertura do save deixa a temporada sem manutenção, sem recusa.
 - **Aplicativo anterior:** recusa o save novo como incompatível e preserva o arquivo.
 
-## 15. Pessoas, mercado e seções `people` e `market` (DEV-019+020)
+## 15. Pessoas, mercado e seções `people` e `market` (DEV-019+020 e DEV-021+022)
 
-Especificação: [entregas/DEV-019-020.md](entregas/DEV-019-020.md). Contratos: [CONTRATOS-TECNICOS.md §18](CONTRATOS-TECNICOS.md).
+Especificações: [entregas/DEV-019-020.md](entregas/DEV-019-020.md) e [entregas/DEV-021-022.md](entregas/DEV-021-022.md). As duas seções estão na versão 2. Contratos: [CONTRATOS-TECNICOS.md §18](CONTRATOS-TECNICOS.md).
 
-**`people`** guarda toda pessoa uma vez só, livre ou contratada. Livre é quem não tem contrato.
+**`people`** guarda toda pessoa uma vez só, livre ou contratada. Livre é quem não tem contrato. Toda pessoa é funcionário ou piloto, nunca os dois.
 
 | Campo | Regra |
 | --- | --- |
 | `persons` | `{id, name: {given, family}, bornDay, countryId, history}`. `bornDay` são dias desde 1/1 da temporada 1, negativo para quem nasceu antes |
-| `staff` | um por pessoa, na mesma ordem: `{personId, functionId, departmentId, band, attributes}`. `band` de 1 a 5. `attributes` é sempre `{status: "blocked", blockedBy: ["V2-B09"]}` |
-| `contracts` | `{id, personId, functionId, monthlyCents, startDate, endSeason}`, no máximo um por pessoa |
+| `staff` | um por funcionário, em ordem da pessoa: `{personId, functionId, departmentId, band, attributes}`. `band` de 1 a 5. `attributes` é sempre `{status: "blocked", blockedBy: ["V2-B09"]}` |
+| `drivers` | um por piloto, em ordem da pessoa: `{personId, band, values, potentials, valueOffsets, potentialOffsets, reserved}`. `band` é o ID da faixa salarial. As quatro listas têm 16 inteiros, na ordem de `driver_attributes`: valor de 0 a 100, potencial do valor a 100 e desvios de −5 a 5. `reserved` guarda, vazios, os estados que ainda não têm regra |
+| `contracts` | `{id, personId, functionId, role, monthlyCents, startDate, endSeason}`, no máximo um por pessoa. Funcionário tem `role` vazio; piloto, `functionId` vazio e `role` `titular` ou `reserve` |
 
 **`market`** guarda só o que é do mercado:
 
 | Campo | Regra |
 | --- | --- |
-| `offers` | propostas pendentes `{id, teamId, personId, monthlyCents, durationSeasons, sentAt, respondsAt}`, no máximo uma por pessoa. `respondsAt` é a 0h do dia seguinte ao envio |
-| `answers` | a última resposta por pessoa `{personId, offerId, monthlyCents, durationSeasons, answeredAt, reason}`; `reason` vazio = aceita |
+| `offers` | propostas pendentes `{id, teamId, personId, role, monthlyCents, durationSeasons, sentAt, respondsAt}`, no máximo uma por pessoa. `respondsAt` é a 0h do dia seguinte ao envio |
+| `answers` | a última resposta por pessoa `{personId, offerId, role, monthlyCents, durationSeasons, answeredAt, reason}`; `reason` vazio = aceita |
 | `rng` | estado do fluxo de sorteio próprio `{schemaVersion, algorithm, state}` |
-| `generatedAt`, `generatesAt` | quando o mercado foi gerado; quando será, num save anterior ao módulo |
+| `generatedAt`, `generatesAt` | quando o mercado foi gerado; quando será, num save anterior ao módulo. Só dos funcionários |
+| `driversGenerated` | os pilotos já nasceram |
 
 - **Ordem:** as listas seguem o número do ID; `answers`, o da pessoa.
-- **Conferido no `people`:** IDs já alocados e sem repetição, país e função do catálogo, duração de 1 a 5 temporadas, histórico igual ao contrato e funcionários dentro das vagas das instalações.
+- **Conferido no `people`:** IDs já alocados e sem repetição, país e função do catálogo, duração de 1 a 5 temporadas, funcionários dentro das vagas das instalações, elenco de no máximo 2 titulares e 2 reservas, e histórico que alterna contratação (`hired`) e rescisão (`terminated`) e termina no contrato atual.
+- **Valor interno do piloto:** `values`, `potentials` e os desvios só existem no save. Nenhuma consulta nem evento entregue à interface os traz; a tela recebe a estimativa.
 - **Conferido no `market`:** nenhuma proposta antes da geração, datas coerentes e motivo de recusa conhecido.
 - **Rascunho:** `people` vazia; `market` só com o estado inicial do sorteio.
-- **Carreira nova:** 105 pessoas livres em 1/1. A equipe começa sem funcionários.
+- **Carreira nova:** 105 profissionais e 30 pilotos livres em 1/1. A equipe começa sem ninguém.
 - **Save anterior com equipe:** `people` vazia e `generatesAt` no dia seguinte. Em 31/12, `null`: o mercado fica vazio até a virada de temporada (PEND-019-02).
+- **Save da DEV-019+020:** abre sem pilotos. Eles nascem no primeiro vencimento de qualquer módulo, no mais tardar às 0h do dia seguinte. As propostas do mesmo instante são respondidas antes. Com `generatesAt` ainda pendente, todos nascem juntos.
+- **Contrato encerrado:** o salário vencido continua no `economy` com a chave do contrato que já não existe. É um estado válido.
 - **Limites conhecidos:** cada seção é conferida só com o estado-base. Uma proposta para pessoa que não existe em `people`, ou um contrato sem a folha no `economy`, só apareceria num arquivo editado, e não é recusado na abertura. A proposta é recusada na resposta, com `person_unavailable`.
 - **Aplicativo anterior:** recusa o save novo como incompatível e preserva o arquivo.

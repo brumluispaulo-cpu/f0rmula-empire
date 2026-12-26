@@ -404,7 +404,7 @@ Especificação: [DEV-014](entregas/DEV-014.md). Código: `modules/economy/econo
 
 ### 14.1 Pedidos
 
-Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega que o cria acrescenta o evento em `EconomyModule.REQUESTS` (só os que já têm publicador, porque o registro recusa assinatura sem ele). Hoje: `commercial.income_requested` e os cinco do `facilities`.
+Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega que o cria acrescenta o evento em `EconomyModule.REQUESTS` (só os que já têm publicador, porque o registro recusa assinatura sem ele). Hoje: `commercial.income_requested`, os cinco do `facilities` e três do `people` (cobrança, registro e cancelamento).
 
 | Evento do módulo | Payload |
 | --- | --- |
@@ -440,7 +440,7 @@ Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega q
 
 - **Caixa livre** = caixa − obrigações em aberto (pendentes e vencidas) até 31/12 da temporada atual. Pode ficar negativo por compromisso obrigatório; o caixa, nunca.
 - **Margem livre** = teto da categoria − gasto − reserva, por temporada. Vencida conta na temporada corrente.
-- **Tipos:** tabela fechada em `ledger_kinds.gd`: sinal, classe do teto, fase e se pode ser obrigatório. Tipo novo entra com a entrega que o usa.
+- **Tipos:** tabela fechada em `ledger_kinds.gd`: sinal, classe do teto, fase e se pode ser obrigatório. Tipo novo entra com a entrega que o usa. `contract_termination`, `transfer_fee` e `transfer_income` são só imediatos e ficam fora do teto: pedidos como parcela, são recusados com `unknown_phase`.
 - **No vencimento:** paga na ordem vencimento, fase e número do ID; a que não cabe vira vencida, grava o aviso que para o turno e não impede as menores.
 - **Quitação das vencidas:** depois de entrada de dinheiro e depois de cada fase, da mais antiga, integral, guardando antes o dinheiro das que vencem no mesmo instante.
 - **Referência no razão:** investidor, equipe ou ID já alocado de `EntityIdAllocator.LEDGER_NAMESPACES`.
@@ -624,38 +624,48 @@ Especificação: [DEV-018](entregas/DEV-018.md). Código: `modules/facilities/` 
 | `facilities:capacity` | `[{instanceId, facilityId, level, staff, engineers, fundedYouths}]`. Os mecânicos do pit ficam fora da garagem |
 | `facilities:next_due` | §13.2 |
 
-## 18. Pessoas e mercado (DEV-019+020)
+## 18. Pessoas e mercado (DEV-019+020 e DEV-021+022)
 
-Especificação: [DEV-019+020](entregas/DEV-019-020.md). Código: `modules/people/`, `modules/market/` e as regras puras de `core/domain/people/` e `core/domain/market/`, que recebem os dados de equipes e servem ao jogador e à IA. Seções: [ESTADO-DA-CARREIRA.md §15](ESTADO-DA-CARREIRA.md).
+Especificações: [DEV-019+020](entregas/DEV-019-020.md) e [DEV-021+022](entregas/DEV-021-022.md). Código: `modules/people/`, `modules/market/` e as regras puras de `core/domain/people/` e `core/domain/market/`, que recebem os dados de equipes e servem ao jogador e à IA. Seções: [ESTADO-DA-CARREIRA.md §15](ESTADO-DA-CARREIRA.md).
 
-### 18.1 Comando
+### 18.1 Comandos
 
-`market:offer {personId, monthlyCents, durationSeasons}`: envia uma proposta. Nada é cobrado no envio.
+`market:offer {personId, role, monthlyCents, durationSeasons}`: envia uma proposta. Nada é cobrado no envio. `role` é `titular` ou `reserve`, obrigatório para piloto e proibido para funcionário.
 
 | Recusa | Código e motivo |
 | --- | --- |
 | Payload fora da forma; antes da equipe | INVALID_ARGUMENT `invalid_payload`; INVALID_STATE `career_not_created` |
 | Pessoa que não existe; já contratada; com proposta pendente | INVALID_ARGUMENT `person_not_found`; INVALID_STATE `person_unavailable`; `offer_already_pending` |
 | Duração fora de 1 a 5; valor zero ou negativo; valor que não cabe na conta | INVALID_ARGUMENT `invalid_duration`; `amount_not_positive`; `salary_out_of_range` |
-| Sem vaga hoje para a função | INVALID_STATE `capacity_exceeded` |
+| Sem vaga hoje para a função; elenco já com 2 pilotos do papel | INVALID_STATE `capacity_exceeded`; `roster_full` |
+| Papel ausente, desconhecido ou informado para funcionário | INVALID_ARGUMENT `invalid_role` |
+
+`people:terminate {contractId}`: rescinde o contrato de um funcionário ou piloto. A multa é 25% do que falta pagar até 31/12 da última temporada, com o dia da rescisão e o mês parcial incluídos e um só arredondamento. Na mesma transação, o `people` cancela a folha pendente e depois pede a cobrança da multa; por isso o caixa preso na folha pode pagá-la. Se o `economy` recusar, nada muda. O salário vencido continua devido. A pessoa fica livre.
+
+| Recusa | Código e motivo |
+| --- | --- |
+| Payload fora da forma; antes da equipe | INVALID_ARGUMENT `invalid_payload`; INVALID_STATE `career_not_created` |
+| Contrato que não existe | INVALID_ARGUMENT `contract_not_found` |
+| Caixa livre menor que a multa, já com a folha liberada | `insufficient_free_cash`, na causa |
 
 ### 18.2 Resposta
 
 - **Quando:** 0h do dia seguinte ao envio, na fase `notice`. Não para o turno. Proposta de 31/12 fica pendente, porque o turno para antes de 1/1.
-- **Conferência única:** quem aceita precisa caber inteiro. A parte imediata e as folhas até 31/12 são comparadas com o caixa livre e, se a função conta no teto, com a margem. Também tem de haver vaga.
+- **Conferência única:** quem aceita precisa caber inteiro. A parte imediata e as folhas até 31/12 são comparadas com o caixa livre e, se a função conta no teto, com a margem. Também tem de haver vaga ou, para piloto, lugar no elenco.
 - **Várias no mesmo instante:** em ordem de ID da proposta, somando o que já foi aceito pela mesma equipe. As propostas por uma mesma pessoa são decididas juntas, na vez da primeira.
-- **Disputa** (só com equipes da IA): vence o maior escore, de salário, reputação e duração, vezes um fator de 0,9 a 1,1 sorteado por proposta. Empate: menor ID de equipe. Se a vencedora não puder pagar, a próxima é avaliada, sem novo sorteio.
-- **Motivos de recusa:** `person_unavailable`, `below_asking`, `outbid`, `insufficient_free_cash`, `cap_margin_exceeded`, `capacity_exceeded` e `calculation_failed`. Este último cobre qualquer falha de consulta, sorteio ou conta: a resposta nunca interrompe o turno.
+- **Disputa** (só com equipes da IA): vence o maior escore, de salário, reputação e duração, vezes um fator de 0,9 a 1,1 sorteado por proposta. Para piloto, o salário do escore é sempre comparado com o pedido de titular, mas cada proposta precisa cobrir o pedido do próprio papel (40% para a reserva). Empate: menor ID de equipe. Se a vencedora não puder pagar, a próxima é avaliada, sem novo sorteio.
+- **Motivos de recusa:** `person_unavailable`, `below_asking`, `outbid`, `insufficient_free_cash`, `cap_margin_exceeded`, `capacity_exceeded`, `roster_full` e `calculation_failed`. Este último cobre qualquer falha de consulta, sorteio ou conta: a resposta nunca interrompe o turno.
 - **Crise:** não bloqueia salário, mas a conta vencida reduz o caixa livre.
 
 ### 18.3 Eventos
 
 | Evento | Payload |
 | --- | --- |
-| `market.people_generated` | `{people: [{name, bornDay, countryId, functionId, band}]}`; o `people` aloca os IDs |
-| `market.offer_sent` | `{offerId, personId, monthlyCents, durationSeasons, respondsAt}` |
-| `market.person_hired` | `{personId, teamId, functionId, monthlyCents, durationSeasons}` |
-| `people.charge_requested`, `people.obligation_requested` | pedidos ao `economy` (§14.1): a parte imediata e a folha obrigatória, com `key` = ID do contrato |
+| `market.people_generated` | `{people: [{name, bornDay, countryId, functionId, band}], drivers: [{name, bornDay, countryId, band, values, potentials, valueOffsets, potentialOffsets}]}`; o `people` aloca os IDs. **Interno:** `CareerSession.execute` o retira da resposta (`INTERNAL_EVENTS`) |
+| `market.offer_sent` | `{offerId, personId, role, monthlyCents, durationSeasons, respondsAt}` |
+| `market.person_hired` | `{personId, teamId, functionId, role, monthlyCents, durationSeasons}` |
+| `people.charge_requested`, `people.obligation_requested` | pedidos ao `economy` (§14.1): a parte imediata e a folha obrigatória, com `key` = ID do contrato. Na rescisão, `charge_requested` leva a multa |
+| `people.obligation_cancelled` | `{key}`: a folha pendente do contrato rescindido |
 
 A recusa não tem evento: fica em `market:offers`. O `people` assina `facilities.capacity_reduced` e recusa com `capacity_occupied` a venda que deixaria gente sem vaga (§17.4).
 
@@ -663,17 +673,26 @@ A recusa não tem evento: fica em `market:offers`. O `people` assina `facilities
 
 | Consulta | Saída |
 | --- | --- |
-| `people:staff` | contratados por departamento, com contrato e `attributes` bloqueados |
+| `people:staff` | funcionários contratados por departamento, com contrato e `attributes` bloqueados |
 | `people:capacity` | `[{groupId, functionIds, capacity, occupied, free}]`. Grupos: `research_centers`, fábrica, garagem, sede e centro de treinamento |
-| `people:payroll` | `{monthlyCents, byKind, departments: [{departmentId, kind, monthlyCents}]}`; `kind` diz se conta no teto |
+| `people:payroll` | `{monthlyCents, byKind, departments: [{departmentId, kind, monthlyCents}]}`; `kind` diz se conta no teto. Os pilotos são a linha `salary_driver` de `byKind` |
+| `people:drivers` | elenco, titulares antes: a pessoa, `role`, `band`, `contractId`, `monthlyCents`, `startDate`, `endSeason` e `attributes: [{attributeId, value, potential}]`, só **estimativas** |
+| `people:terminate_quote {contractId}` | `{contractId, personId, penaltyCents, cancelledPayrollCents, overdueCents, freeCashCents, freeCashAfterCents, blockedBy}`; null = cabe |
 | `people:free {functionId?}`, `people:hiring {personIds}` | internas, para o `market` |
-| `market:list {functionId?}` | livres, com faixa, salário pedido e `offerPending` |
-| `market:offers` | `{pending, answers}`; cada resposta com `accepted` e `reason` (null se aceita) |
-| `market:quote {personId}` | custo de contratar pelo pedido a partir de amanhã, vagas, folha antes e depois, caixa livre, margem e `blockedBy` |
+| `market:list {functionId?}` | profissionais livres, com faixa, salário pedido e `offerPending` |
+| `market:list {kind: "driver"}` | pilotos livres, com faixa, `titularMonthlyCents`, `reserveMonthlyCents`, estimativas e `offerPending` |
+| `market:offers` | `{pending, answers}`, com `role`; cada resposta com `accepted` e `reason` (null se aceita) |
+| `market:quote {personId, role?}` | `role` só para piloto; custo de contratar pelo pedido a partir de amanhã, vagas ou lugares no elenco, folha antes e depois, caixa livre, margem e `blockedBy` |
 | `market:next_due` | §13.2 |
 
 ### 18.5 Sorteio próprio
 
 O `market` não usa `ctx.random`. O estado inicial é uma conta inteira sobre os bytes de `<careerId>|market` (`market_stream.gd`), e o gerador vem de uma fábrica injetada na composição. Consequências: o mercado depende da carreira, não da semente comum, e usá-lo não muda nenhum outro sorteio. Separa o consumo, sem prometer independência estatística entre os fluxos.
 
-**Nome de pessoa gerada.** Toda pessoa gerada usa `core/domain/people/person_names.gd`: `libraries` monta as bibliotecas a partir do catálogo e `draw` devolve país e nome com exatamente três sorteios, nesta ordem: país, prenome e sobrenome. O sobrenome é sorteado só entre os permitidos para aquele prenome (CONT-002 rev. 2.0; DEV-021+022 §4.2), então não há repetição de sorteio. A idade é o quarto sorteio, de quem chama.
+**Nome de pessoa gerada.** Toda pessoa gerada usa `core/domain/people/person_names.gd`: `libraries` monta as bibliotecas a partir do catálogo e `draw` devolve país e nome com exatamente três sorteios, nesta ordem: país, prenome e sobrenome. O sobrenome é sorteado só entre os permitidos para aquele prenome (CONT-002 rev. 2.1; DEV-021+022 §4.2), na forma feminina onde o país a tem e o prenome é dos 15 últimos, então não há repetição de sorteio. A idade é o quarto sorteio, de quem chama.
+
+**Pilotos.** Depois dos 105 profissionais, no mesmo fluxo, nascem 30 pilotos, 6 por faixa: quatro sorteios de identidade e, para cada um dos 16 atributos, valor, ganho até o potencial, desvio do valor e desvio do potencial. A estimativa é o valor mais o desvio, entre 0 e 100; a do potencial nunca fica abaixo da do valor.
+
+### 18.6 Transferência (regra pura)
+
+`core/domain/people/transfer.gd`: `resolve(teamFrom, teamTo, contract, offer, instant, slice)` devolve os efeitos `{from, to}` das duas equipes. A de origem recebe `transfer_income`, igual à multa de rescisão do instante, e cancela a folha pendente; a de destino paga `transfer_fee`, do mesmo valor, e contrata. A pessoa muda de seção e tem um contrato só. **Não está ligada** a `market:offer` nem ao `economy`: a DEV-025 faz a ligação, com o pedido `people.income_requested`.
