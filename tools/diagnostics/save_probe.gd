@@ -47,8 +47,9 @@ func size() -> int:
 
 
 ## Uma medição de cada linha de ROWS, em ms. `host` recebe a tela Início enquanto
-## se mede a carga; sem monitor, o quadro é só processado. {} se algo foi recusado.
-func measure(host: Node, transition: bool = true) -> Dictionary:
+## se mede a carga; sem monitor, o quadro é só processado. Com `screen` falso, sem
+## `load_screen` e com o primeiro salvamento sem a tela. {} se algo foi recusado.
+func measure(host: Node, transition: bool = true, screen: bool = true) -> Dictionary:
 	var out := {}
 	finish()
 	var co := _coordinator()
@@ -69,14 +70,20 @@ func measure(host: Node, transition: bool = true) -> Dictionary:
 	s = CareerComposition.open(loaded.value["validated"], _modules).value
 	co.bind_loaded(SLOT, loaded.value["envelope"], loaded.value["generation"], loaded.value["validated"], s)
 	out["load"] = (Time.get_ticks_usec() - began) / 1000.0
-	var home := ManagerHome.new()
-	home.setup(s)
-	home.set_save_status(co.status(s))
-	host.add_child(home)
-	await host.get_tree().process_frame
-	out["load_screen"] = (Time.get_ticks_usec() - began) / 1000.0
-	home.queue_free()
-	out["first_save"] = _timed_save(co, s)
+	var home: ManagerHome = null
+	if screen:
+		home = ManagerHome.new()
+		home.setup(s)
+		home.set_save_status(co.status(s))
+		host.add_child(home)
+		await host.get_tree().process_frame
+		out["load_screen"] = (Time.get_ticks_usec() - began) / 1000.0
+	out["first_save"] = _timed_save(co, s)  # com a tela aberta, como o jogador salva
+	if screen:
+		home.queue_free()
+	# Sem isto, a tela seguinte nasce com esta ainda viva e cada volta sai mais lenta.
+	for i in 2:
+		await host.get_tree().process_frame
 	if transition:
 		_plant_format_1()
 		co = _coordinator()

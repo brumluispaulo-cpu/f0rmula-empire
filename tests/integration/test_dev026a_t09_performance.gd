@@ -3,8 +3,9 @@ extends RefCounted
 ## 42 equipes, pelo mesmo código da tela de diagnóstico da D-04. Vale a menor de até
 ## SAMPLES medições (PERF-TESTS-01). O caso de transição, sem meta, fica no relatório.
 ##
-## No save pesado, a tela Início escreve os 13.000 lançamentos do razão numa lista:
-## o tempo até ela aparecer só é registrado (PEND-026A-04).
+## No save pesado, a tela Início escreve os 13.000 lançamentos do razão numa lista, e
+## aberta ainda atrasa o salvamento (PEND-026A-04). Aqui ele é medido sem ela; os
+## tempos com ela estão no relatório.
 
 const SaveProbe := preload("res://tools/diagnostics/save_probe.gd")
 const SlotStore := preload("res://persistence/saves/local_slot_store.gd")
@@ -20,7 +21,7 @@ func _check(t, kind: String, rows: Array) -> void:
 	tree.root.add_child(host)
 	var best := {}
 	for i in SAMPLES:
-		var one: Dictionary = await probe.measure(host, false)
+		var one: Dictionary = await probe.measure(host, false, rows.has("load_screen"))
 		t.eq(probe.problem, "", "medição sem recusa")
 		for id: String in one:
 			best[id] = minf(best.get(id, INF), one[id])

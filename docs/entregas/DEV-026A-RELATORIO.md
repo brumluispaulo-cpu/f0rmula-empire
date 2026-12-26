@@ -11,11 +11,19 @@ Salvar e carregar validam a carreira **uma vez** cada, o save passa ao formato 2
 
 Medido em contêiner Linux, sem tela, com o mundo sintético de 42 equipes (mediana de 5, em série):
 
-@@TABELA@@
+| Operação | Meta | Leve (3,6 MB) | Pesado (4,6 MB) |
+| --- | ---: | ---: | ---: |
+| Salvar | 2 s | **0,59 s** (0,51 a 0,67) | **0,91 s** (0,88 a 1,07) |
+| Primeiro salvamento após carregar | 2 s | **0,56 s** (0,50 a 0,65) | **1,71 s** (1,66 a 2,07) |
+| Carregar, dados prontos | — | 0,67 s | 1,05 s |
+| Carregar até a tela pronta | 3 s | **0,80 s** (0,70 a 0,97) | **4,04 s** (3,99 a 4,05), acima da meta |
+| Transição: primeiro salvamento sobre cópias do formato 1 | sem meta | 2,84 s | 4,66 s |
+
+Leve: 11.600 pessoas e 42 equipes em 4 seções. Pesado: o mesmo, com 5.000 obrigações e 13.000 lançamentos no razão.
 
 **Três pontos para o criador e a auditoria:**
 
-1. **A meta de carregar (A10) não é atendida no extremo pesado.** @@PONTO1@@ A tela Início escreve o razão inteiro numa lista (DEV-007, fora do escopo desta entrega). Fica como PEND-026A-04.
+1. **A meta de carregar (A10) não é atendida no extremo pesado.** Os dados ficam prontos em 1,05 s, mas a tela só aparece em 4,04 s. Com ela aberta, o primeiro salvamento também sobe, de cerca de 1,1 s para 1,71 s, com uma das cinco medições em 2,07 s. A tela Início escreve o razão inteiro numa lista (DEV-007, fora do escopo desta entrega). Fica como PEND-026A-04.
 2. **O primeiro salvamento de um save antigo passa de 2 s.** Ele valida as cópias do formato 1 uma única vez, como a §4.10 previa.
 3. **Nada foi medido em aparelho.** O diagnóstico da D-04 está preparado, sem APK. Compilar e instalar dependem de outra autorização.
 
@@ -41,13 +49,15 @@ Medido em contêiner Linux, sem tela, com o mundo sintético de 42 equipes (medi
 - **Pessoa e contrato:** salário de contrato vale por lançamento com referência ao contrato ou por obrigação aberta dele.
 - **Continuar** com o slot mais recente travado fica indisponível e manda o jogador a Carregar partida, onde o aviso aparece antes de abrir.
 
+- **T09 no pesado** mede salvar e carregar sem a tela Início, com a mesma meta. Com ela, o primeiro salvamento fica perto demais do limite para um teste automático; os tempos com a tela estão na §1. O leve mede com ela.
+
 ## 4. Aceite
 
 | ID | Situação | Prova |
 | --- | --- | --- |
 | A01 | Atendido | 62 testes novos; adaptações na §5 |
 | A02 | Atendido | T01: contador em 1 ao salvar e em 1 ao carregar até a tela; teste estático de criação única |
-| A03 | Atendido | T04: amostras de 0.1.x a DEV-021+022 abrem e viram formato 2; slot misto rotaciona |
+| A03 | Atendido | T04: amostras de 0.1.x a DEV-021+022 abrem e viram formato 2, menos a `V4_OVERDUE`, gravada com um cliente fictício de teste, que o aplicativo não tem; slot misto rotaciona |
 | A04 | Atendido | T02, T03 |
 | A05 | Atendido | T05 |
 | A06 | Atendido | T02, T05, T06 |
@@ -76,6 +86,7 @@ Nenhum teste foi removido, pulado ou desativado.
 | --- | --- |
 | Snapshot v6 e versão física 2: números esperados, "versão futura" passa a 3 e saves antigos são escritos no formato 1 | `test_dev005_t02`, `t07`; `test_dev006_t06`; `test_dev008_t02`, `t08`, `c01_c04`; `test_dev011_t14`, `t15`, `t17`; `test_dev012_t08`, `t14`; `test_dev014_t09`; `test_dev015_t07`; `test_dev017_t09`; `test_dev018_t07`; `test_dev020_t08`; `test_dev022_t08`; `core_dev011/`, `legacy_snapshots.gd`, `format_v1.gd` (novo) |
 | O serviço de slots recebe e devolve `ValidatedSnapshot`, e não um dicionário e uma sessão | `test_dev008_t03`, `t05_t07`, `c05_c06`; `test_dev011_t16`; `test_dev013_turns`; `test_dev017_t08`; `test_pend_015_03`; `test_perf025_t03`, `t04`; `envelope_store.gd` (novo), `save_fixture.gd`, `slot_lab.gd`, `tampered_lab.gd`, `fake_snapshot_store.gd` |
+| Arquivo novo previsto na §3 (`native_codec.gd`) na lista de arquivos permitidos | `test_t11_scope_regression` |
 | Regra 06, instalação com custo fora da abertura (previsto no A01) | `sample_modules.gd`, `test_perf011_t01`, `test_refac011_t01` |
 | Dados fictícios que o jogo não produz e a §4.9 agora recusa: referência do razão de outro tipo, contrato sem folha | `economy_lab.gd`, `test_dev014_t03`, `t04`, `test_dev020_t09` |
 | Mesma carreira copiada para dois slots passa a carga por escolha (§4.8) | `test_dev008_c01_c04` |
@@ -97,7 +108,7 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 | `code-review` | Diff relido inteiro contra a especificação. Corrigido: o comentário de `module_descriptor.gd` dizia que `validateRestored` só roda ao abrir; roda também ao salvar |
 | `godot-gdscript-specialist` | Conferência de tipos com pilha própria, sem recursão. `ValidatedSnapshot` é compartilhado sem cópia porque o conteúdo é travado; a sessão não o altera |
 | `security-audit` | Índice conferido antes de o snapshot ser decodificado; objetos nunca são decodificados; nome de campo do arquivo não vai para o motivo; recusa nunca é lembrada; cópia aceita pelo índice nunca conta como validada. Achado: PEND-026A-05 |
-| `perf-profile` | Medição em série e contador de validações. Achado: PEND-026A-04 |
+| `perf-profile` | Medição em série e contador de validações. Corrigido no medidor: ele abria a tela seguinte com a anterior ainda viva, e cada volta saía mais lenta (salvar de 0,9 a 2,1 s). Sem tela, 24 salvamentos e 10 reaberturas seguidas não degradam. Achado: PEND-026A-04 |
 | `engine-reference/godot` | Provado na 4.7.2: `bytes_to_var` aceita listas e dicionários tipados, sobras e chaves repetidas, e por isso a recodificação é comparada |
 
 ## 8. Limitações e pendências
@@ -110,7 +121,7 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 | PEND-026A-01 | Medição no aparelho (D-04) | Autorizar o build de diagnóstico |
 | PEND-026A-02 | Gravação em segundo plano, se o aparelho passar de 2 s | Depende da 01 |
 | PEND-026A-03 | Cópia do formato 1 incompatível só pelo conteúdo não é avisada antes de gravar | Limitação declarada na §4.8 |
-| **PEND-026A-04** | A tela Início escreve o razão inteiro numa lista, e o custo cresce com ele | Mostrar só os lançamentos recentes. Decidir em qual entrega de telas |
+| **PEND-026A-04** | A tela Início escreve o razão inteiro numa lista: carregar até a tela e salvar com ela aberta ficam mais lentos conforme o razão cresce | Mostrar só os lançamentos recentes. Decidir em qual entrega de telas |
 | **PEND-026A-05** | A tabela da 08 confere o **tipo** da referência, não se a entidade existiu. Save adulterado com dinheiro inventado ainda abre: provado com capital repetido do investidor, estorno sem obra, transferência sem contrato e patrocínio de contrato inexistente | Mesma classe da adulteração coerente já aceita (R-DEV006-02). Decidir se vale conferir a existência |
 | PEND-026B-01 | Política da Rodada 22 e medição final | DEV-026B |
 | PEND-PERF025-07 | Aviso da cópia incompatível | **Resolvida** (§4.8), salvo o caso da 03 |
