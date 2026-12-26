@@ -1,7 +1,7 @@
 # DEV-021+022 — Relatório de entrega: contratos e pilotos
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 26/12/2026
-Branch: `dev/021-022-pilotos-contratos` | Base: `main` @ `5668d4f`, com a `9ca2b2b` (PRs nº 141 e 176, só documentos) mesclada | Executor: FEM-CCD (Claude Code)
+Branch: `dev/021-022-pilotos-contratos` | Partiu da `main` @ `5668d4f`; tem mescladas a `88ed855` (PERF-025) e a `f80c9d7` (PRs nº 141, 172 e 176, só documentos) | Executor: FEM-CCD (Claude Code)
 Especificação: [DEV-021+022](DEV-021-022.md) rev. 1.3, autorizada pelo criador em 25/12/2026 21:00, com os nomes da [CONT-002](CONT-002.md) rev. 2.1
 
 > CI do GitHub suspenso por custo (OPS-CI-02). A suíte completa local é rodada no último commit; o SHA e a linha RESUMO ficam em comentário no PR.
@@ -12,10 +12,10 @@ A carreira passa a ter pilotos e rescisão. O mercado inicial ganha 30 pilotos l
 
 Um save da DEV-019+020 abre com tudo o que tinha, e os pilotos nascem no primeiro vencimento do calendário. O catálogo sobe para a 2.5.0, já com os sobrenomes femininos (PEND-CONT002-04). O snapshot continua na v5; as seções `people` e `market` passam à versão 2. Não há tela nova.
 
-| Verificação | `main` @ `5668d4f` | Com a entrega |
+| Verificação | `main` @ `f80c9d7` | Com a entrega |
 | --- | --- | --- |
-| Arquivos de teste | 165 | 174 |
-| Testes | @BASE@ | @TESTES@ |
+| Arquivos de teste | 170 | 180 |
+| Testes | 996 | 1.046 |
 | Catálogos | 32, com 302 registros | 32, com 304 registros |
 
 As ferramentas Android, na parte simulada, passam nas 357 verificações; o `shellcheck` não está instalado nesta sessão.
@@ -48,7 +48,7 @@ Contratos: [CONTRATOS-TECNICOS §14 e §18](../CONTRATOS-TECNICOS.md), [ESTADO-D
 | --- | --- | --- |
 | 304 registros, e não 303 | Os parâmetros dos pilotos são um segundo registro de `market_rules`, `driver_market_rules:standard` | A §3 só citava a contagem de `cost_cap_scope` (8 para 9). Num registro só, os campos dos dois mercados se misturariam |
 | `market_rules` e `person_names` no esquema 2 | O formato mudou | O leitor da 2.4.0 não aceita os campos novos |
-| `person_names.json`, `catalog_set_validator.gd` fora da §3 | Formas femininas; intervalos e contagem dos pilotos | Pedido do criador (PEND-CONT002-04); as regras entre registros ficam nesse arquivo |
+| `catalog_set_validator.gd` fora da §3 | Intervalos e contagem dos pilotos | As regras entre registros ficam nesse arquivo. O `person_names.json` entrou na §3 pelo PR nº 172 |
 | `production_modules.gd` fora da §3 | Entrega quatro catálogos a mais ao recorte | O módulo não abre o catálogo |
 | `README`, `data/`, `modules/`, `tools/android/` | Versão, contagens e regra dos eventos internos | Citavam a 2.4.0 |
 | `transfer.resolve` recebe também `slice` | Percentual, durações e elenco vêm do catálogo | A assinatura da §4.5 não trazia as regras |
@@ -69,6 +69,12 @@ A especificação não fixava estes pontos. Peço conferência:
 | `transferred` no histórico | Só na regra pura; um save com ele é recusado | Nada o grava até a DEV-025 |
 | Tipos novos do razão | Sem fase: pedidos como parcela são recusados com `unknown_phase` | A especificação os define como imediatos |
 | Save anterior à DEV-019 aberto em 31/12 | Sem mercado, como antes. Se ainda houver um vencimento no dia, tudo nasce nele | Consequência da R2 |
+
+### Contrato de escrita da PERF-025
+
+A `88ed855` mudou o que um módulo pode escrever ([CONTRATOS-TECNICOS §12.2](../CONTRATOS-TECNICOS.md)): dentro de um campo da seção, só leitura; o que não muda continua o mesmo objeto. Reli todas as escritas de `people` e `market`. Todas trocam a lista ou montam uma nova, então **nenhum código de jogo precisou mudar**. O DEV-021 T10 prova isso com as seções travadas: receber, contratar, rescindir, transferir, gerar, propor, responder e migrar não escrevem no que receberam, e só a pessoa ou a proposta alterada é objeto novo.
+
+As duas seções não usam `view.approved`, que é opcional: o desempenho já está bem abaixo da meta (§8).
 
 ## 5. Testes existentes adaptados
 
@@ -99,19 +105,20 @@ Nenhum foi removido ou enfraquecido.
 | A08 | DEV-021 T07 |
 | A09 | DEV-022 T04; o RNG da carreira é igual ao de um app sem mercado |
 | A10 | DEV-022 T08: reabre idêntico, mesmo futuro byte a byte, três saves reais |
-| A11 | DEV-022 T08: 50 adulterações na tabela, cada uma pelo próprio motivo, e os elencos 3 + 0 e 2 + 3 |
-| A12 | DEV-022 T09: 40 dias aleatórios, duas sementes, com propostas, recusas e rescisões; §8 |
+| A11 | DEV-022 T08: 48 adulterações na tabela, cada uma pelo próprio motivo, e os elencos 3 + 0 e 2 + 3 |
+| A12 | DEV-021 T07 e DEV-022 T09: 40 dias aleatórios, duas sementes, com propostas, recusas e rescisões; §8 |
 | A13 | DEV-022 T04: evento ausente das respostas e de `ui/`; 600 pilotos de 20 carreiras, nenhuma combinação proibida |
 
 ## 7. Mutações
 
-Em cópias descartáveis, 60 ao todo: **M1 a M15 detectadas**, várias com mais de uma forma (na regra, no save e na integração), e mais 34 próprias.
+Em cópias descartáveis, 60 ao todo: **M1 a M15 detectadas**, várias com mais de uma forma (na regra, no save e na integração), e mais 36 próprias. Rodaram antes da mescla da PERF-025. Depois dela, repeti as quatro que passam pelo `economy` e fiz as duas do contrato de escrita.
 
 - **Multa e rescisão:** arredondar para baixo; uma temporada a menos; rescindir contrato vencido; contrato que fica; sem histórico; multa dentro do teto.
 - **Proposta:** escore pelo pedido do papel; reserva tendo de cobrir o pedido de titular; papel aceito para funcionário; contratar além do elenco.
 - **Geração:** funcionários gerados de novo; marca não gravada; vencimento hoje ou em 1/1 seguinte; geração antes das respostas; sem formas femininas; metade errada dos prenomes; idade máxima.
 - **Save:** histórico sem alternar, de outro contrato, com número repetido ou com datas trocadas; pessoa sem registro; papel desconhecido; estados reservados; papel de piloto antes da geração; migração com papel errado.
 - **Transferência:** fora de ordem; sem cancelar a folha.
+- **Contrato de escrita:** lista de contratos editada no lugar; todas as pessoas recriadas.
 
 Duas escaparam na primeira rodada, por falta de teste: número de contrato nunca alocado e registro sobrando no fim da lista. Os casos foram acrescentados ao T08, e as duas passaram a ser detectadas. Nenhuma escapa.
 
@@ -119,12 +126,12 @@ Duas escaparam na primeira rodada, por falta de teste: número de contrato nunca
 
 Headless, contêiner da sessão, em série e sem outra carga; duas execuções de cada lado, alternadas. Cenário da DEV-019+020 §4.10 com 30 pilotos livres e 4 contratados:
 
-| Turno | `main` @ `5668d4f` | Com a entrega | Meta |
+| Turno | `main` @ `f80c9d7` | Com a entrega | Meta |
 | --- | --- | --- | --- |
-| 9 passos | 523 a 808 ms | 563 a 712 ms | 1.000 ms |
-| 12 passos | 742 e 813 ms | 919 e 951 ms | só registrado |
+| 9 passos | 157 a 188 ms | **169 a 201 ms** | 1.000 ms |
+| 12 passos | 237 e 245 ms | 256 e 274 ms | só registrado |
 
-O turno de 12 passos fica cerca de 150 ms mais lento, com 44 obrigações e 34 pessoas a mais; no de 9, a diferença não sai do ruído.
+A entrega acrescenta 44 obrigações e 34 pessoas ao cenário e custa de 10 a 30 ms por turno. Antes da PERF-025, o mesmo cenário levava de 563 a 712 ms em 9 passos.
 
 **Save:** a seção `people` passa de 71 para 106 KB. São 34 pilotos, cerca de 1 KB cada, por causa das quatro listas de 16 números. O save inteiro do cenário vai de 1,31 para 1,36 MB.
 
@@ -154,5 +161,4 @@ Achados, todos corrigidos nesta branch:
 - **PEND-021-02 (nova, para decisão do criador):** quem tem conta vencida não consegue rescindir. A crise não trava a rescisão, mas uma conta só fica vencida quando é maior que o caixa; o caixa livre fica negativo e não paga a multa, nem com a folha liberada. É o que resulta de tratar a multa como cobrança voluntária (§4.4). Na prática, a equipe em dificuldade não pode cortar a folha.
 - **PEND-022-01** e **PEND-022-02:** como na especificação.
 - **PEND-CONT002-04:** atendida.
-- **PERF-025 (PR nº 173):** ainda fora da `main`. Se entrar antes, trago a `main` para cá; as seções novas são sempre escritas por cópia, como ela pede.
 - **Coerência entre `people` e `market`:** cada seção é conferida só com o estado-base, limite já registrado na DEV-019+020. Proposta com papel que não serve à pessoa só existe em arquivo editado, e é recusada na resposta sem parar o turno (teste no T08).
