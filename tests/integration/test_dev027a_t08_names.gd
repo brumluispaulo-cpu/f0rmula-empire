@@ -16,9 +16,6 @@ const F := preload("res://tests/fixtures/career/career_fixtures.gd")
 
 const DATA_DIR := "res://data/catalogs/v2"
 const SPONSORS_FILE := "sponsors.json"
-## Contagens da especificação (§4.4), sobre os arquivos.
-const TWO_LANGUAGES := 156
-const SPONSORS := 60
 
 
 ## Conta as consultas; o resto é da sessão real.
@@ -39,24 +36,32 @@ func _names(session: RefCounted) -> Dictionary:
 	return session.query(F.qry(H.QRY_GET_CATALOG_NAMES)).value["names"]
 
 
-## Itens com qualquer campo de nome, lidos direto dos arquivos, sem passar pelo
-## código testado: {código: [pt-BR, en]}.
+## Itens nomeados, lidos direto dos arquivos, sem passar pelo código testado:
+## {"items": quantos, contando código repetido; "names": {código: [pt-BR, en]}}. A
+## quantidade sai daqui, e não de um número escrito: ela cresce com o catálogo.
 func _named_in_files() -> Dictionary:
-	var out := {}
+	var count := 0
+	var names := {}
 	for file in DirAccess.get_files_at(DATA_DIR):
 		var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA_DIR.path_join(file)))
 		for item: Dictionary in parsed["payload"].get("items", []):
 			if item.has("namePtBr") or item.has("nameEn"):
-				out[item["id"]] = [item["namePtBr"], item["nameEn"]]
+				names[item["id"]] = [item["namePtBr"], item["nameEn"]]
 			elif item.has("name"):
-				out[item["id"]] = [item["name"], item["name"]]
-	return out
+				names[item["id"]] = [item["name"], item["name"]]
+			else:
+				continue
+			count += 1
+	return {"items": count, "names": names}
 
 
 func test_every_named_item_is_answered(t) -> void:
-	var expected := _named_in_files()
-	t.eq(expected.size(), TWO_LANGUAGES + SPONSORS, "itens nomeados nos arquivos, sem código repetido")
-	t.eq(expected.keys().filter(func(id: String) -> bool: return id.begins_with("sponsor:")).size(), SPONSORS, "patrocinadores")
+	var files := _named_in_files()
+	var expected: Dictionary = files["names"]
+	print("[dev027a] itens nomeados no catálogo: %d" % files["items"])
+	t.eq(expected.size(), files["items"], "nenhum código repetido nos arquivos")
+	# A leitura dos arquivos não pode ficar vazia: um item de cada forma de nome.
+	t.is_true(expected.has("category:f3000") and expected.has("sponsor:drovanta"), "nome em dois idiomas e nome único lidos")
 	var names := _names(F.session())
 	var got := {}
 	for id: String in names:
@@ -112,7 +117,7 @@ func test_real_catalogs_have_no_repeated_code(t) -> void:
 		payloads[catalog_id] = F.reader().read_catalog(catalog_id).value["payload"]
 	var scope: int = ErrorCapture.active.begin_scope()
 	var names := CareerCatalog.names_from(payloads)
-	t.eq([names.size(), ErrorCapture.active.end_scope(scope)], [TWO_LANGUAGES + SPONSORS, []], "nenhum repetido")
+	t.eq([names.size(), ErrorCapture.active.end_scope(scope)], [_named_in_files()["items"], []], "nenhum repetido")
 	payloads[S.SPONSORS]["items"][0]["id"] = "category:f3000"
 	t.eq(SetValidator.validate(payloads).context["reason"], "duplicate_id_in_set", "hoje a validação do conjunto recusa antes")
 
@@ -122,9 +127,9 @@ func test_facade_language_session_and_unknown(t) -> void:
 	var names := CatalogNames.new()
 	t.eq(names.name_of("facility:research_aero"), "—", "sem sessão, sem nome")
 	t.is_true(names.use(first), "sessão aberta")
-	t.eq(names.name_of("sponsor_sector:energy"), _named_in_files()["sponsor_sector:energy"][0], "pt-BR")
+	t.eq(names.name_of("sponsor_sector:energy"), _named_in_files()["names"]["sponsor_sector:energy"][0], "pt-BR")
 	Locale.set_language("en")
-	t.eq(names.name_of("sponsor_sector:energy"), _named_in_files()["sponsor_sector:energy"][1], "inglês")
+	t.eq(names.name_of("sponsor_sector:energy"), _named_in_files()["names"]["sponsor_sector:energy"][1], "inglês")
 	names.use(first)
 	t.eq(first.queries, 1, "trocar de idioma ou repetir a sessão não consulta de novo")
 	for code in ["sponsor:nao_existe", "", "sponsor:nao_existe", "person:7"]:
@@ -142,7 +147,7 @@ func test_facade_never_answers_for_another_session(t) -> void:
 	t.eq(names.name_of("category:f3000"), "—", "nada da sessão anterior")
 	second.refuse = false
 	t.is_true(names.use(second), "a próxima chamada tenta de novo")
-	t.eq([second.queries, names.name_of("category:f3000")], [2, _named_in_files()["category:f3000"][0]], "nomes da sessão nova")
+	t.eq([second.queries, names.name_of("category:f3000")], [2, _named_in_files()["names"]["category:f3000"][0]], "nomes da sessão nova")
 	names.use(first)
 	t.eq(first.queries, 2, "voltar à primeira consulta de novo")
 	t.is_false(names.use(null), "sessão encerrada")

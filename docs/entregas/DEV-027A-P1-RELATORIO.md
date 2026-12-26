@@ -1,7 +1,7 @@
 # DEV-027A, parte 1 — Relatório: nomes do catálogo, componentes e ícones
 
-Status: **aguarda auditoria** | Alvo: v0.2.0 | Data: 26/12/2026
-Branch: `dev/027a-parte1` | Base: `main` @ `0b19063` | Executor: FEM-CCD (Claude Code)
+Status: **aguarda nova auditoria**, com a correção da contagem de nomes (§8) | Alvo: v0.2.0 | Data: 26/12/2026
+Branch: `dev/027a-parte1` | Base: `main` @ `8b3ac1d`, por mesclagem | Executor: FEM-CCD (Claude Code)
 Autorização: criador, 26/12/2026 16:28 | Especificação: [`DEV-027A.md`](DEV-027A.md) rev. 1.1, §§4.4, 4.5 e 4.9
 
 ## 1. Resultado
@@ -10,7 +10,7 @@ A consulta de nomes, a fachada que as telas vão usar, os cinco componentes e os
 
 | Critério | Situação | Prova |
 | --- | --- | --- |
-| A07 nomes | Atendido: 216 códigos (156 com nome nos dois idiomas e 60 patrocinadores) | `t08_names`: compara com os arquivos JSON, lidos à parte |
+| A07 nomes | Atendido: todo item nomeado do catálogo; no 2.6.0, 217 (157 com nome nos dois idiomas e 60 patrocinadores) | `t08_names`: compara códigos, textos e quantidade com os arquivos JSON, lidos à parte |
 | A08 componentes e ícones | Atendido na vitrine, por toque e teclado, nos dois idiomas, com texto normal e grande; `ui_table.gd` sem diferença | `t09_components`, `t09_preview`, `p1_scope`, capturas (§6) |
 | A10 importações | Atendido | `p1_scope` e o verificador de dependências |
 | A11 saves e arquivos proibidos | Atendido | Diferença desta branch; suíte |
@@ -93,3 +93,12 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 | `ux-review` | Alvos de 48 e 64, símbolo além da cor, foco visível, nenhum texto cortado nos cinco tamanhos da VISUAL-020 §8 |
 | `perf-profile` | §4 |
 | `engine-reference/godot` | Comportamento de foco, arraste e edição conferido por teste no 4.7.2-stable |
+
+## 8. Correção depois da auditoria (26/12/2026)
+
+A auditoria mesclou a `main` com a DEV-023+024 (catálogo 2.6.0) e dois testes de nomes falharam: esperavam 216 itens, e o catálogo tem 217. O item novo é `cost_cap_class:driver_development_fees` (mensalidades da academia). **A consulta já o trazia;** o erro era o número fixo no teste.
+
+- O teste agora conta os itens nos próprios arquivos do catálogo, sem passar pelo código testado. Um item novo não o quebra; um item fora da consulta ou um código repetido continua reprovando.
+- Para a leitura não passar vazia, o teste exige um item conhecido de cada forma de nome.
+- A §4.4 e o critério A07 da especificação deixam de fixar o total.
+- Nenhum código do jogo mudou nesta correção.
