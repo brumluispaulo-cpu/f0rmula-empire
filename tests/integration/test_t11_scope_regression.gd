@@ -61,7 +61,7 @@ func test_no_network_or_secrets_in_sources(t) -> void:
 	t.eq(hits, [] as Array[String], "sem rede/segredos no runtime")
 
 
-## Módulos de produção entregues, em lista exata (DEV-013 a DEV-018).
+## Módulos de produção entregues, em lista exata (DEV-013 a DEV-019+020).
 const MODULES_ALLOWED: Array[String] = [
 	"res://modules/README.md",
 	"res://modules/calendar/calendar_module.gd",
@@ -71,6 +71,10 @@ const MODULES_ALLOWED: Array[String] = [
 	"res://modules/economy/economy_module.gd",
 	"res://modules/facilities/facilities_module.gd",
 	"res://modules/facilities/facilities_queries.gd",
+	"res://modules/market/market_module.gd",
+	"res://modules/market/market_queries.gd",
+	"res://modules/people/people_module.gd",
+	"res://modules/people/people_queries.gd",
 ]
 
 ## Exceções autorizadas pelo DEV-004 §1–2, em allowlist exata: catálogos JSON
@@ -112,6 +116,8 @@ const DEV004_ALLOWED: Dictionary = {
 		"res://data/catalogs/v2/investors.json",
 		"res://data/catalogs/v2/livery_templates.json",
 		"res://data/catalogs/v2/manifest.json",
+		"res://data/catalogs/v2/market_rules.json",
+		"res://data/catalogs/v2/person_names.json",
 		"res://data/catalogs/v2/promotion_rules.json",
 		"res://data/catalogs/v2/race_economy.json",
 		"res://data/catalogs/v2/reputation.json",
