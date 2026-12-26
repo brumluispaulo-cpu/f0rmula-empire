@@ -1,0 +1,60 @@
+{
+  "pinturas": {
+    "livery:01_classic": "masks/livery_01_classic_mask_rgb_1024.png",
+    "livery:02_stripes": "masks/livery_02_stripes_mask_rgb_1024.png",
+    "livery:03_asymmetric": "masks/livery_03_asymmetric_mask_rgb_1024.png",
+    "livery:04_geometric": "masks/livery_04_geometric_mask_rgb_1024.png",
+    "livery:05_diagonal": "masks/livery_05_diagonal_mask_rgb_1024.png",
+    "livery:06_horizon": "masks/livery_06_horizon_mask_rgb_1024.png",
+    "livery:07_tricolor": "masks/livery_07_tricolor_mask_rgb_1024.png",
+    "livery:08_vector": "masks/livery_08_vector_mask_rgb_1024.png",
+    "livery:09_digital": "masks/livery_09_digital_mask_rgb_1024.png",
+    "livery:10_evolution": "masks/livery_10_evolution_mask_rgb_1024.png"
+  },
+  "simbolos": {
+    "team_symbol:01_lion": "masks/team_symbol_01_lion_mask_256.png",
+    "team_symbol:02_eagle": "masks/team_symbol_02_eagle_mask_256.png",
+    "team_symbol:03_wolf": "masks/team_symbol_03_wolf_mask_256.png",
+    "team_symbol:04_panther": "masks/team_symbol_04_panther_mask_256.png",
+    "team_symbol:05_bull": "masks/team_symbol_05_bull_mask_256.png",
+    "team_symbol:06_cobra": "masks/team_symbol_06_cobra_mask_256.png",
+    "team_symbol:07_checkered_flag": "masks/team_symbol_07_checkered_flag_mask_256.png",
+    "team_symbol:08_speedometer": "masks/team_symbol_08_speedometer_mask_256.png",
+    "team_symbol:09_stylized_s": "masks/team_symbol_09_stylized_s_mask_256.png",
+    "team_symbol:10_lightning": "masks/team_symbol_10_lightning_mask_256.png",
+    "team_symbol:11_speed_lines": "masks/team_symbol_11_speed_lines_mask_256.png",
+    "team_symbol:12_arrow_blade": "masks/team_symbol_12_arrow_blade_mask_256.png",
+    "team_symbol:13_hex_c": "masks/team_symbol_13_hex_c_mask_256.png",
+    "team_symbol:14_twin_peaks": "masks/team_symbol_14_twin_peaks_mask_256.png",
+    "team_symbol:15_cube": "masks/team_symbol_15_cube_mask_256.png",
+    "team_symbol:16_slanted_bars": "masks/team_symbol_16_slanted_bars_mask_256.png",
+    "team_symbol:17_hex_ring": "masks/team_symbol_17_hex_ring_mask_256.png",
+    "team_symbol:18_delta_arrow": "masks/team_symbol_18_delta_arrow_mask_256.png",
+    "team_symbol:19_checkered_shield": "masks/team_symbol_19_checkered_shield_mask_256.png",
+    "team_symbol:20_winged_star_shield": "masks/team_symbol_20_winged_star_shield_mask_256.png",
+    "team_symbol:21_laurel_star": "masks/team_symbol_21_laurel_star_mask_256.png",
+    "team_symbol:22_crown": "masks/team_symbol_22_crown_mask_256.png",
+    "team_symbol:23_tower_shield": "masks/team_symbol_23_tower_shield_mask_256.png",
+    "team_symbol:24_dragon": "masks/team_symbol_24_dragon_mask_256.png",
+    "team_symbol:25_gear_wing": "masks/team_symbol_25_gear_wing_mask_256.png",
+    "team_symbol:26_chip": "masks/team_symbol_26_chip_mask_256.png",
+    "team_symbol:27_atom": "masks/team_symbol_27_atom_mask_256.png",
+    "team_symbol:28_hex_cluster": "masks/team_symbol_28_hex_cluster_mask_256.png",
+    "team_symbol:29_orbit_a": "masks/team_symbol_29_orbit_a_mask_256.png",
+    "team_symbol:30_wings": "masks/team_symbol_30_wings_mask_256.png"
+  },
+  "carros": {
+    "empire_bronze": {
+      "merged": "glb/empire_bronze_corr_merged.glb",
+      "modular": "glb/empire_bronze_corr_modular.glb"
+    },
+    "empire_silver": {
+      "merged": "glb/empire_silver_corr_merged.glb",
+      "modular": "glb/empire_silver_corr_modular.glb"
+    },
+    "empire_gold": {
+      "merged": "glb/empire_gold_corr_merged.glb",
+      "modular": "glb/empire_gold_corr_modular.glb"
+    }
+  }
+}
