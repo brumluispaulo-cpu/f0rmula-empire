@@ -83,6 +83,18 @@
         "sources": [
           "ECO-003-D29"
         ]
+      },
+      {
+        "id": "cost_cap_class:contract_termination_fees",
+        "order": 8,
+        "namePtBr": "Multas de rescisão e transferência",
+        "nameEn": "Termination and transfer fees",
+        "insideCap": false,
+        "sources": [
+          "029B.23",
+          "029D.07",
+          "GP-02"
+        ]
       }
     ]
   }

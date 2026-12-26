@@ -123,7 +123,7 @@ func test_inflation_credit_and_cost_cap(t) -> void:
 		["Salários de engenharia, fabricação e operação esportiva", true],
 		["Construção, melhorias e manutenção de instalações", false], ["Salários de pilotos", false],
 		["Salários dos demais departamentos (administração, comercial, desenvolvimento de pilotos)", false],
-		["Marketing", false]], "classes do teto: pneus dentro, marketing fora (§5.1)")
+		["Marketing", false], ["Multas de rescisão e transferência", false]], "classes do teto: pneus dentro, marketing fora (§5.1); as multas de contrato também (DEV-021)")
 
 
 func test_facility_policy_and_capacities(t) -> void:

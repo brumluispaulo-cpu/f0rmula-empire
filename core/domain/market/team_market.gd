@@ -9,6 +9,7 @@ const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
 const SimInstant := preload("res://core/domain/time/sim_instant.gd")
 const PayrollSchedule := preload("res://core/domain/people/payroll_schedule.gd")
 const Section := preload("res://core/domain/market/market_section.gd")
+const DriverGeneration := preload("res://core/domain/market/driver_generation.gd")
 const Generation := preload("res://core/domain/market/market_generation.gd")
 const Resolution := preload("res://core/domain/market/offer_resolution.gd")
 
@@ -18,23 +19,34 @@ const PERSON_HIRED := "person_hired"
 const EVENTS: Array[String] = [PEOPLE_GENERATED, OFFER_SENT, PERSON_HIRED]
 
 
-## Uma vez por carreira. `source` é o gerador do mercado, já no estado da seção.
+## Gera o que ainda falta, uma vez por carreira: os funcionários e depois os
+## pilotos, no mesmo fluxo. Num save da DEV-019+020 só faltam os pilotos.
+## `source` é o gerador do mercado, já no estado da seção.
 static func open(section: Dictionary, slice: Dictionary, at: Dictionary, source: RefCounted) -> Result:
-	if section["generatedAt"] != null:
-		return _refuse(Result.INVALID_STATE, "market_already_generated", "generatedAt")
-	var people := Generation.generate(slice, at, source)
+	if section["driversGenerated"]:
+		return _refuse(Result.INVALID_STATE, "market_already_generated", "driversGenerated")
+	var is_first: bool = section["generatedAt"] == null
+	var people := Generation.generate(slice, at, source) if is_first else Result.success([])
 	if not people.is_ok:
 		return people
-	return _effect(section.merged({"rng": source.capture_state(), "generatedAt": at.duplicate(), "generatesAt": null}, true),
-			[{"name": PEOPLE_GENERATED, "payload": {"people": people.value}}])
+	var drivers := DriverGeneration.generate(slice, at, source)
+	if not drivers.is_ok:
+		return drivers
+	return _effect(section.merged({"rng": source.capture_state(), "generatedAt": at.duplicate() if is_first else section["generatedAt"],
+			"generatesAt": null, "driversGenerated": true}, true),
+			[{"name": PEOPLE_GENERATED, "payload": {"people": people.value, "drivers": drivers.value}}])
 
 
-## `request` = {personId, monthlyCents, durationSeasons}; `candidate` é a pessoa
-## segundo `people:hiring`, {} se não existe. `team` = {teamId, nextEntityId, section}.
-static func send(team: Dictionary, slice: Dictionary, now: Dictionary, request: Dictionary, candidate: Dictionary, free_seats: int) -> Result:
+## `request` = {personId, role, monthlyCents, durationSeasons}; `candidate` é a
+## pessoa segundo `people:hiring`, {} se não existe; `vacancies`, as vagas livres
+## por grupo. `team` = {teamId, nextEntityId, section}.
+static func send(team: Dictionary, slice: Dictionary, now: Dictionary, request: Dictionary, candidate: Dictionary, vacancies: Dictionary) -> Result:
 	var section: Dictionary = team["section"]
 	if candidate.is_empty():
 		return _refuse(Result.INVALID_ARGUMENT, "person_not_found", "payload.personId")
+	var terms := Resolution.terms_of(candidate, request["role"])
+	if terms.is_empty():
+		return _refuse(Result.INVALID_ARGUMENT, "invalid_role", "payload.role")
 	if not candidate["free"]:
 		return _refuse(Result.INVALID_STATE, Resolution.UNAVAILABLE, "payload.personId")
 	if section["offers"].any(func(o: Dictionary) -> bool: return o["personId"] == request["personId"]):
@@ -47,15 +59,15 @@ static func send(team: Dictionary, slice: Dictionary, now: Dictionary, request: 
 	var schedule := PayrollSchedule.of(candidate["kind"], request["monthlyCents"], responds_at)
 	if not schedule.is_ok:
 		return schedule
-	if free_seats < 1:
-		return _refuse(Result.INVALID_STATE, Resolution.NO_VACANCY, "payload.personId")
+	if vacancies.get(terms["groupId"], 0) < 1:
+		return _refuse(Result.INVALID_STATE, Resolution.no_room(request["role"]), "payload.personId")
 	var id := Allocator.allocate(team["nextEntityId"], Section.OFFER)
 	if not id.is_ok:
 		return id
-	var offer := {"id": id.value["id"], "teamId": team["teamId"], "personId": request["personId"], "monthlyCents": request["monthlyCents"],
-			"durationSeasons": request["durationSeasons"], "sentAt": now.duplicate(), "respondsAt": responds_at}
+	var offer := {"id": id.value["id"], "teamId": team["teamId"], "personId": request["personId"], "role": request["role"],
+			"monthlyCents": request["monthlyCents"], "durationSeasons": request["durationSeasons"], "sentAt": now.duplicate(), "respondsAt": responds_at}
 	return _effect(section.merged({"offers": section["offers"] + [offer]}, true), [{"name": OFFER_SENT, "payload": {"offerId": offer["id"],
-			"personId": offer["personId"], "monthlyCents": offer["monthlyCents"], "durationSeasons": offer["durationSeasons"],
+			"personId": offer["personId"], "role": offer["role"], "monthlyCents": offer["monthlyCents"], "durationSeasons": offer["durationSeasons"],
 			"respondsAt": responds_at.duplicate()}}], [Section.OFFER])
 
 
@@ -64,8 +76,8 @@ static func due_offers(section: Dictionary, at: Dictionary) -> Array:
 
 
 ## `reasons` = {offerId: motivo} de offer_resolution.gd; `people`, os candidatos
-## de `people:hiring`; `rng` é o estado do
-## gerador depois da resolução. A resposta substitui a anterior da pessoa.
+## de `people:hiring`; `rng` é o estado do gerador depois da resolução. A
+## resposta substitui a anterior da pessoa.
 static func answer(section: Dictionary, at: Dictionary, reasons: Dictionary, people: Dictionary, rng: Dictionary) -> Result:
 	var by_person := {}
 	for a: Dictionary in section["answers"]:
@@ -74,7 +86,7 @@ static func answer(section: Dictionary, at: Dictionary, reasons: Dictionary, peo
 	for o: Dictionary in section["offers"]:
 		if not reasons.has(o["id"]):
 			continue
-		by_person[o["personId"]] = {"personId": o["personId"], "offerId": o["id"], "monthlyCents": o["monthlyCents"],
+		by_person[o["personId"]] = {"personId": o["personId"], "offerId": o["id"], "role": o["role"], "monthlyCents": o["monthlyCents"],
 				"durationSeasons": o["durationSeasons"], "answeredAt": at.duplicate(), "reason": reasons[o["id"]]}
 		if reasons[o["id"]] == Resolution.ACCEPTED:
 			hired.append(o)
@@ -84,7 +96,7 @@ static func answer(section: Dictionary, at: Dictionary, reasons: Dictionary, peo
 	var next := section.merged({"answers": answers, "rng": rng,
 			"offers": section["offers"].filter(func(o: Dictionary) -> bool: return not reasons.has(o["id"]))}, true)
 	return _effect(next, hired.map(func(o: Dictionary) -> Dictionary: return {"name": PERSON_HIRED, "payload": {"personId": o["personId"],
-			"teamId": o["teamId"], "functionId": people[o["personId"]]["functionId"], "monthlyCents": o["monthlyCents"],
+			"teamId": o["teamId"], "functionId": people[o["personId"]]["functionId"], "role": o["role"], "monthlyCents": o["monthlyCents"],
 			"durationSeasons": o["durationSeasons"]}}))
 
 

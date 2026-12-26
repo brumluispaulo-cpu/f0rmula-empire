@@ -1,12 +1,17 @@
 extends RefCounted
-## Seção `people` do save (DEV-019 §4.1): forma, ordem e coerência. Puro.
+## Seção `people` do save (DEV-019 §4.1, DEV-022 §4.1): forma, ordem e coerência. Puro.
 ##
-## {persons: [...], staff: [...], contracts: [...]}. Toda pessoa existe uma vez
-## só, livre ou contratada; livre = sem contrato (B2). Listas em ordem crescente
-## do número do ID (`staff`, do número da pessoa).
+## {persons: [...], staff: [...], drivers: [...], contracts: [...]}. Toda pessoa
+## existe uma vez só, livre ou contratada, e é funcionário ou piloto, nunca os
+## dois (C5); livre = sem contrato (B2). Listas em ordem crescente do número do ID
+## (`staff` e `drivers`, do número da pessoa).
 ##   person    {id, name: {given, family}, bornDay, countryId, history: [{at, kind, data}]}
 ##   staff     {personId, functionId, departmentId, band: 1-5, attributes}
-##   contract  {id, personId, functionId, monthlyCents, startDate, endSeason}
+##   driver    {personId, band: ID da faixa salarial, values, potentials, valueOffsets,
+##             potentialOffsets, reserved}; as quatro listas na ordem de `driver_attributes`
+##   contract  {id, personId, functionId, role, monthlyCents, startDate, endSeason};
+##             funcionário tem `functionId` e `role` "", piloto o contrário
+## Valor interno, potencial e desvios nunca saem daqui: ver driver_estimate.gd.
 
 const Result := preload("res://core/contracts/result.gd")
 const SimDate := preload("res://core/domain/time/sim_date.gd")
@@ -14,25 +19,46 @@ const SimInstant := preload("res://core/domain/time/sim_instant.gd")
 const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
 const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
 const PeopleSlice := preload("res://core/domain/people/people_slice.gd")
+const DriverEstimate := preload("res://core/domain/people/driver_estimate.gd")
+const Roster := preload("res://core/domain/people/driver_roster.gd")
 const StaffVacancies := preload("res://core/domain/people/staff_vacancies.gd")
 
 const PERSON := "person"
 const CONTRACT := "staff_contract"
 const HIRED := "hired"
+const TERMINATED := "terminated"
+## Só nas regras puras até a DEV-025 ligar a transferência: um save não a tem.
+const TRANSFERRED := "transferred"
 const DAYS_PER_YEAR := 365
 ## H1: reservados e bloqueados até a 0.3.0. Nenhuma consulta mostra valor.
 const BLOCKED_ATTRIBUTES := {"status": "blocked", "blockedBy": ["V2-B09"]}
+## Estados do piloto ainda sem regra (DEV-022 §2): vazios até a entrega que os usar.
+const RESERVED := {"circuitExperience": {}, "adaptation": null, "setupKnowledge": null, "fatigue": null}
 const PERSON_KEYS := {"id": TYPE_STRING, "name": TYPE_DICTIONARY, "bornDay": TYPE_INT, "countryId": TYPE_STRING, "history": TYPE_ARRAY}
 const NAME_KEYS := {"given": TYPE_STRING, "family": TYPE_STRING}
 const STAFF_KEYS := {"personId": TYPE_STRING, "functionId": TYPE_STRING, "departmentId": TYPE_STRING, "band": TYPE_INT,
 		"attributes": TYPE_DICTIONARY}
-const CONTRACT_KEYS := {"id": TYPE_STRING, "personId": TYPE_STRING, "functionId": TYPE_STRING, "monthlyCents": TYPE_INT,
+const DRIVER_KEYS := {"personId": TYPE_STRING, "band": TYPE_STRING, "values": TYPE_ARRAY, "potentials": TYPE_ARRAY,
+		"valueOffsets": TYPE_ARRAY, "potentialOffsets": TYPE_ARRAY, "reserved": TYPE_DICTIONARY}
+const CONTRACT_KEYS := {"id": TYPE_STRING, "personId": TYPE_STRING, "functionId": TYPE_STRING, "role": TYPE_STRING, "monthlyCents": TYPE_INT,
 		"startDate": TYPE_DICTIONARY, "endSeason": TYPE_INT}
-const KEYS := {"persons": TYPE_ARRAY, "staff": TYPE_ARRAY, "contracts": TYPE_ARRAY}
+const KEYS := {"persons": TYPE_ARRAY, "staff": TYPE_ARRAY, "drivers": TYPE_ARRAY, "contracts": TYPE_ARRAY}
+const _ENTRY_KEYS := {"at": TYPE_DICTIONARY, "kind": TYPE_STRING, "data": TYPE_DICTIONARY}
+const _HIRED_KEYS := {"teamId": TYPE_STRING, "contractId": TYPE_STRING, "monthlyCents": TYPE_INT, "endSeason": TYPE_INT}
+const _TERMINATED_KEYS := {"teamId": TYPE_STRING, "contractId": TYPE_STRING, "penaltyCents": TYPE_INT}
 
 
 static func empty() -> Dictionary:
-	return {"persons": [], "staff": [], "contracts": []}
+	return {"persons": [], "staff": [], "drivers": [], "contracts": []}
+
+
+## Seção da DEV-019, sem pilotos: os contratos ganham `role` vazio (S1). Dado
+## malformado segue adiante e é recusado na validação.
+static func migrate_v1(data: Dictionary) -> Dictionary:
+	var next := data.merged({"drivers": []})
+	if typeof(data.get("contracts")) == TYPE_ARRAY:
+		next["contracts"] = data["contracts"].map(func(c: Variant) -> Variant: return c.merged({"role": ""}) if typeof(c) == TYPE_DICTIONARY else c)
+	return next
 
 
 ## Anos completos em `today`.
@@ -40,11 +66,12 @@ static func age(person: Dictionary, today: Dictionary) -> int:
 	return (SimDate.days_from_origin(today) - person["bornDay"]) / DAYS_PER_YEAR
 
 
-## {functionId: quantos contratados}.
+## {functionId: quantos funcionários contratados}.
 static func employed(section: Dictionary) -> Dictionary:
 	var out := {}
 	for c: Dictionary in section["contracts"]:
-		out[c["functionId"]] = out.get(c["functionId"], 0) + 1
+		if c["role"] == "":
+			out[c["functionId"]] = out.get(c["functionId"], 0) + 1
 	return out
 
 
@@ -58,8 +85,17 @@ static func find(items: Array, id_field: String, id: String) -> Dictionary:
 
 ## Registro do histórico de uma contratação.
 static func hired_entry(at: Dictionary, team_id: String, contract: Dictionary) -> Dictionary:
-	return {"at": at.duplicate(), "kind": HIRED, "data": {"teamId": team_id, "contractId": contract["id"], "functionId": contract["functionId"],
-			"monthlyCents": contract["monthlyCents"], "endSeason": contract["endSeason"]}}
+	var data := {"teamId": team_id, "contractId": contract["id"], "monthlyCents": contract["monthlyCents"], "endSeason": contract["endSeason"]}
+	data.merge({"role": contract["role"]} if contract["role"] != "" else {"functionId": contract["functionId"]})
+	return {"at": at.duplicate(), "kind": HIRED, "data": data}
+
+
+static func terminated_entry(at: Dictionary, team_id: String, contract_id: String, penalty: int) -> Dictionary:
+	return {"at": at.duplicate(), "kind": TERMINATED, "data": {"teamId": team_id, "contractId": contract_id, "penaltyCents": penalty}}
+
+
+static func transferred_entry(at: Dictionary, from_id: String, to_id: String, contract_id: String, fee: int) -> Dictionary:
+	return {"at": at.duplicate(), "kind": TRANSFERRED, "data": {"teamId": from_id, "toTeamId": to_id, "contractId": contract_id, "feeCents": fee}}
 
 
 ## `career` é o estado-base, com a equipe criada.
@@ -70,13 +106,15 @@ static func check(data: Dictionary, career: Dictionary, slice: Dictionary) -> Re
 	var next: int = career["nextEntitySequence"]
 	var reason := _persons_problem(data["persons"], today, next, slice)
 	if reason.is_empty():
-		reason = _staff_problem(data, slice)
+		reason = _roles_problem(data, slice)
 	if reason.is_empty():
 		reason = _contracts_problem(data, today, next, slice)
 	if reason.is_empty():
-		reason = _history_problem(data, career["team"]["id"])
+		reason = _history_problem(data, career["team"]["id"], today, next, slice)
 	if reason.is_empty() and not StaffVacancies.fits(StaffVacancies.summary(slice, career["facilities"], employed(data))):
 		reason = "staff_above_capacity"
+	if reason.is_empty() and not Roster.fits(slice, career["categoryId"], data["contracts"]):
+		reason = "drivers_above_roster"
 	return Result.success(null) if reason.is_empty() else _bad(reason)
 
 
@@ -99,31 +137,68 @@ static func _persons_problem(persons: Array, today: Dictionary, next_entity: int
 	return ""
 
 
-## Um registro por pessoa, na mesma ordem: nesta entrega só há funcionários.
-static func _staff_problem(data: Dictionary, slice: Dictionary) -> String:
-	var persons: Array = data["persons"]
+## Toda pessoa tem um registro, em `staff` ou em `drivers`, na mesma ordem.
+static func _roles_problem(data: Dictionary, slice: Dictionary) -> String:
 	var staff: Array = data["staff"]
-	if staff.size() != persons.size():
+	var drivers: Array = data["drivers"]
+	if staff.size() + drivers.size() != data["persons"].size():
 		return "staff_person_mismatch"
-	for i in staff.size():
-		var s: Variant = staff[i]
-		if not _has_types(s, STAFF_KEYS):
-			return "staff_shape"
-		if s["personId"] != persons[i]["id"]:
-			return "staff_person_mismatch"
-		if not slice["functions"].has(s["functionId"]) or s["departmentId"] != slice["functions"][s["functionId"]]["departmentId"]:
-			return "staff_function_invalid"
-		if s["band"] < 1 or s["band"] > PeopleSlice.BANDS:
-			return "staff_band_invalid"
-		if s["attributes"] != BLOCKED_ATTRIBUTES:
-			return "staff_attributes_blocked"
+	var s := 0
+	var d := 0
+	for p: Dictionary in data["persons"]:
+		if s < staff.size() and _is_of(staff[s], p):
+			var reason := _staff_problem(staff[s], slice)
+			if not reason.is_empty():
+				return reason
+			s += 1
+		elif d < drivers.size() and _is_of(drivers[d], p):
+			var reason := _driver_problem(drivers[d], slice["drivers"])
+			if not reason.is_empty():
+				return reason
+			d += 1
+		else:
+			return "staff_person_mismatch"  # sem registro, com dois ou fora de ordem
 	return ""
 
 
+static func _is_of(record: Variant, person: Dictionary) -> bool:
+	return typeof(record) == TYPE_DICTIONARY and typeof(record.get("personId")) == TYPE_STRING and record["personId"] == person["id"]
+
+
+static func _staff_problem(s: Dictionary, slice: Dictionary) -> String:
+	if not _has_types(s, STAFF_KEYS):
+		return "staff_shape"
+	if not slice["functions"].has(s["functionId"]) or s["departmentId"] != slice["functions"][s["functionId"]]["departmentId"]:
+		return "staff_function_invalid"
+	if s["band"] < 1 or s["band"] > PeopleSlice.BANDS:
+		return "staff_band_invalid"
+	return "" if s["attributes"] == BLOCKED_ATTRIBUTES else "staff_attributes_blocked"
+
+
+## `rules` é o `drivers` do recorte.
+static func _driver_problem(d: Dictionary, rules: Dictionary) -> String:
+	if not _has_types(d, DRIVER_KEYS):
+		return "driver_shape"
+	if not rules["asking"].has(d["band"]):
+		return "driver_band_invalid"
+	for key: String in ["values", "potentials", "valueOffsets", "potentialOffsets"]:
+		var list: Array = d[key]
+		if list.size() != rules["attributeIds"].size() or list.any(func(v: Variant) -> bool: return typeof(v) != TYPE_INT):
+			return "driver_shape"
+	for i in d["values"].size():
+		if d["values"][i] < DriverEstimate.LOWEST or d["values"][i] > d["potentials"][i] or d["potentials"][i] > DriverEstimate.HIGHEST:
+			return "driver_attribute_invalid"
+		if absi(d["valueOffsets"][i]) > rules["uncertainty"] or absi(d["potentialOffsets"][i]) > rules["uncertainty"]:
+			return "driver_offset_invalid"
+	return "" if d["reserved"] == RESERVED else "driver_reserved_state"
+
+
 static func _contracts_problem(data: Dictionary, today: Dictionary, next_entity: int, slice: Dictionary) -> String:
-	var function_of := {}
+	var function_of := {}  # "" = piloto
 	for s: Dictionary in data["staff"]:
 		function_of[s["personId"]] = s["functionId"]
+	for d: Dictionary in data["drivers"]:
+		function_of[d["personId"]] = ""
 	var last := 0
 	var taken := {}
 	for c: Variant in data["contracts"]:
@@ -140,36 +215,78 @@ static func _contracts_problem(data: Dictionary, today: Dictionary, next_entity:
 		taken[c["personId"]] = true
 		if c["functionId"] != function_of[c["personId"]]:
 			return "staff_contract_function_invalid"
+		if (c["role"] != "") != (c["functionId"] == "") or (c["role"] != "" and not Roster.is_role(c["role"])):
+			return "staff_contract_role_invalid"
 		if c["monthlyCents"] <= 0:
 			return "staff_contract_amount_invalid"
 		var start := SimDate.validate(c["startDate"])
 		if not start.is_ok or SimDate.is_before(today, start.value):
 			return "staff_contract_start_invalid"
-		var seasons: int = c["endSeason"] - start.value["season"] + 1
-		if seasons < slice["minSeasons"] or seasons > slice["maxSeasons"]:
+		if not _is_duration(start.value["season"], c["endSeason"], slice):
 			return "staff_contract_duration_invalid"
 	return ""
 
 
-## Sem rescisão nem renovação nesta entrega: o histórico de quem tem contrato é a
-## contratação, e o de quem está livre é vazio.
-static func _history_problem(data: Dictionary, team_id: String) -> String:
+static func _is_duration(first_season: int, last_season: int, slice: Dictionary) -> bool:
+	var seasons := last_season - first_season + 1
+	return seasons >= slice["minSeasons"] and seasons <= slice["maxSeasons"]
+
+
+## O histórico alterna contratação e rescisão, sempre da equipe da carreira.
+## Quem tem contrato termina na contratação dele; quem está livre, numa rescisão
+## ou sem nada. A rescisão não prova o vencido que ficou: isso é do `economy` (C4).
+static func _history_problem(data: Dictionary, team_id: String, today: Dictionary, next_entity: int, slice: Dictionary) -> String:
 	var contract_of := {}
 	for c: Dictionary in data["contracts"]:
 		contract_of[c["personId"]] = c
+	var function_of := {}
+	for s: Dictionary in data["staff"]:
+		function_of[s["personId"]] = s["functionId"]
 	for p: Dictionary in data["persons"]:
 		var history: Array = p["history"]
-		if not contract_of.has(p["id"]):
-			if not history.is_empty():
-				return "person_history_invalid"
+		var contract: Dictionary = contract_of.get(p["id"], {})
+		if history.is_empty() and contract.is_empty():
 			continue
-		var contract: Dictionary = contract_of[p["id"]]
-		if history.size() != 1 or typeof(history[0]) != TYPE_DICTIONARY:
+		if (history.size() % 2 == 1) == contract.is_empty():
 			return "person_history_invalid"
-		var at := SimInstant.validate(history[0].get("at"))
-		if not at.is_ok or not SimDate.equals(at.value, contract["startDate"]) or history[0] != hired_entry(at.value, team_id, contract):
+		var last := {}
+		for i in history.size():
+			var entry: Variant = history[i]
+			if not _is_entry(entry, team_id, today, last):
+				return "person_history_invalid"
+			if i % 2 == 0 and not _is_past_hire(entry, last, function_of.get(p["id"], ""), next_entity, slice):
+				return "person_history_invalid"
+			if i % 2 == 1 and not _is_termination_of(entry, last):
+				return "person_history_invalid"
+			last = entry
+		if not contract.is_empty() and (not SimDate.equals(last["at"], contract["startDate"]) or last != hired_entry(last["at"], team_id, contract)):
 			return "person_history_invalid"
 	return ""
+
+
+## Forma comum: instante válido, não depois de hoje nem antes do registro anterior.
+static func _is_entry(entry: Variant, team_id: String, today: Dictionary, previous: Dictionary) -> bool:
+	if not _has_types(entry, _ENTRY_KEYS) or not SimInstant.validate(entry["at"]).is_ok or typeof(entry["data"].get("teamId")) != TYPE_STRING:
+		return false
+	return entry["data"]["teamId"] == team_id and not SimDate.is_before(today, entry["at"]) \
+			and (previous.is_empty() or not SimInstant.is_before(entry["at"], previous["at"]))
+
+
+## `function_id` "" = piloto. Contrato novo tem número maior que o do anterior.
+static func _is_past_hire(entry: Dictionary, previous: Dictionary, function_id: String, next_entity: int, slice: Dictionary) -> bool:
+	var data: Dictionary = entry["data"]
+	var place := "role" if function_id == "" else "functionId"
+	if entry["kind"] != HIRED or not _has_types(data, _HIRED_KEYS.merged({place: TYPE_STRING})):
+		return false
+	var number := Allocator.entity_number(data["contractId"], CONTRACT)
+	var least := 0 if previous.is_empty() else Allocator.entity_number(previous["data"]["contractId"], CONTRACT)
+	return number > least and number < next_entity and data["monthlyCents"] > 0 and _is_duration(entry["at"]["season"], data["endSeason"], slice) \
+			and (Roster.is_role(data["role"]) if function_id == "" else data["functionId"] == function_id)
+
+
+static func _is_termination_of(entry: Dictionary, hire: Dictionary) -> bool:
+	return entry["kind"] == TERMINATED and _has_types(entry["data"], _TERMINATED_KEYS) \
+			and entry["data"]["contractId"] == hire["data"]["contractId"] and entry["data"]["penaltyCents"] >= 0
 
 
 static func _has_types(value: Variant, keys: Dictionary) -> bool:

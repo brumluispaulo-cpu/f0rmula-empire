@@ -159,6 +159,9 @@ const APP := {
 	"home.ledger_loan_disbursement": "Loan received",
 	"home.ledger_loan_installment": "Loan installment",
 	"home.ledger_loan_prepayment": "Early loan repayment",
+	"home.ledger_contract_termination": "Contract termination fees",
+	"home.ledger_transfer_fee": "Transfer fees paid",
+	"home.ledger_transfer_income": "Transfer fees received",
 	"home.facilities": "Facilities (%d)",
 	"home.level": "level %d of %d",
 	"home.championship": "Championship",
@@ -315,6 +318,10 @@ const APP := {
 	"reason.outbid": "The professional chose another team's offer.",
 	"reason.cap_margin_exceeded": "The cost cap margin does not cover this amount.",
 	"reason.calculation_failed": "The offer could not be calculated and was declined.",
+	"reason.roster_full": "The roster already has all the drivers for this role.",
+	"reason.invalid_role": "Choose whether the driver will be a race or a reserve driver. Staff have no role.",
+	"reason.contract_not_found": "This contract was not found.",
+	"reason.contract_expired": "This contract has already ended.",
 	"staff.band_1": "Band 1 (initial)",
 	"staff.band_2": "Band 2",
 	"staff.band_3": "Band 3 (intermediate)",
@@ -322,6 +329,10 @@ const APP := {
 	"staff.band_5": "Band 5 (specialist)",
 	"staff.attributes_blocked": "Staff attributes will arrive in a future version.",
 	"staff.history_hired": "Hiring",
+	"staff.history_terminated": "Termination",
+	"staff.history_transferred": "Transfer",
+	"driver.role_titular": "Race driver",
+	"driver.role_reserve": "Reserve driver",
 }
 
 const CREATION := {

@@ -213,8 +213,8 @@ func test_t12_previous_saves_and_notice(t) -> void:
 				"economy": {"sectionVersion": 2, "data": {"obligations": [], "overdueSince": null, "noticeAt": null,
 					"loans": [], "nextMilestoneAt": null}},
 				"facilities": {"sectionVersion": 1, "data": {"levelCosts": level_costs, "works": [], "maintenanceFrom": tomorrow}},
-				"people": {"sectionVersion": 1, "data": {"persons": [], "staff": [], "contracts": []}},
-				"market": {"sectionVersion": 1, "data": MarketSection.empty(normalized["payload"]["state"]["careerId"]).merged({"generatesAt": tomorrow}, true)}},
+				"people": {"sectionVersion": 2, "data": {"persons": [], "staff": [], "drivers": [], "contracts": []}},
+				"market": {"sectionVersion": 2, "data": MarketSection.empty(normalized["payload"]["state"]["careerId"]).merged({"generatesAt": tomorrow}, true)}},
 				"seções iniciais")
 		t.is_true(Coordinator.was_converted(loaded.value["envelope"], normalized), "aviso de conversão")
 		t.eq(lab._files(), files, "nada gravado sem salvar")
