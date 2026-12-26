@@ -37,7 +37,7 @@ func _ready() -> void:
 	scroll.add_child(_lines)
 	_label("Diagnóstico D-04: salvar e carregar", ThemeFactory.LABEL_TITLE)
 	_label("Mundo sintético de 42 equipes, em pasta própria. Não é o jogo e não toca nas carreiras.", ThemeFactory.LABEL_AUX)
-	_label("%s · %d núcleos · Android/SO %s" % [OS.get_model_name(), OS.get_processor_count(), OS.get_version()], ThemeFactory.LABEL_AUX)
+	_label("%s · %d núcleos · sistema %s" % [OS.get_model_name(), OS.get_processor_count(), OS.get_version()], ThemeFactory.LABEL_AUX)
 	for kind: String in KINDS:
 		var b := UiButton.new()
 		b.text = "Medir o save %s" % KINDS[kind].to_lower()
