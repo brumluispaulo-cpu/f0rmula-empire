@@ -40,7 +40,7 @@ Salvar e carregar dentro das metas com o mundo de 42 equipes, antes de as rivais
 - medição em contêiner com saves sintéticos de 42 equipes (§4.10); preparo do APK de teste da D-04 (§4.11).
 
 **Exclui**
-- mundo das rivais nas carreiras antigas (D-09) e medição final: DEV-026B;
+- mundo das rivais nas carreiras antigas (D-09): **DEV-025A** (E-03, 26/12/2026); medição final: DEV-026B;
 - política da Rodada 22 (salvar antes da largada, D-06, D-07): DEV-026B, com eventos simulados; ligação à largada na 0.4.0;
 - teto por seção das rivais (D04 do LEV-025): DEV-025A;
 - PEND-SEC020-10 (adiada, 0.4.0), 12 (encerrada), 13 (aceita);
@@ -240,7 +240,7 @@ Mutações: M1 restaurar para conferir; M2 sem `Array[int]` na conferência; M3 
 - **PEND-026A-01:** medição no aparelho (D-04), com autorização de build no momento.
 - **PEND-026A-02:** gravação em segundo plano se o aparelho passar de 2 s (= PEND-PERF025-04).
 - **PEND-026A-03:** aviso de incompatível só pelo conteúdo em cópia do formato 1 (C4).
-- **PEND-026B-01:** mundo das carreiras antigas (D-09), política da Rodada 22 (D-06, D-07), medição final.
+- **PEND-026B-01:** **amostras reais de carreiras antigas com o mundo das rivais**, política da Rodada 22 (D-06, D-07), medição final. O nascimento (D-09) é da DEV-025A.
 - PEND-PERF025-07 resolvida pela §4.8.
 
 ## 9. Revisão
