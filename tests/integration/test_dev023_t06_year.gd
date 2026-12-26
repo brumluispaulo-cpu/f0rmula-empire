@@ -85,7 +85,8 @@ func test_entry(t) -> void:
 	t.eq(A.ask(s, "quote", {"personId": ids[0]}).value.merged({"freeCashCents": 0}, true), {"personId": ids[0], "monthlyCents": A.FEE, "entryCents": ENTRY,
 			"untilSeasonEndCents": ENTRY + 11 * A.FEE, "freeCashCents": 0, "evolvesThisSeason": true, "blockedBy": null}, "cotação em 16/1")
 	var before: int = E.balance(s)["cashCents"]
-	A.fund(s, ids[0])
+	var asked: Array = A.fund(s, ids[0]).value["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "academy.obligation_requested")
+	t.eq(asked.map(func(e: Dictionary) -> Array: return [e["payload"]["kind"], e["payload"]["voluntary"]]), [["academy_fee", false]], "compromisso obrigatório: a crise não o recusa")
 	t.eq([before - E.balance(s)["cashCents"], A.section(s)["fundings"][0]["pendingEntryBp"]], [ENTRY, ENTRY_BP], "o pago vira fração de treino (M1)")
 	t.eq(A.ask(s, "quote", {"personId": ids[0]}).value["blockedBy"], "already_funded", "a cotação dá o motivo do comando")
 	C.go_to(s, D.at(2, 1, 1))
@@ -140,6 +141,10 @@ func test_overdue(t) -> void:
 	t.eq([A.row(s, ids[0])["funding"]["paidFeesCents"], A.row(s, ids[0])["funding"]["monthPaid"], A.fees(s, A.section(s)["fundings"][0]["id"], "overdue")], [paid, false, [5]],
 			"vencida, fora dos 150% (M5)")
 	t.ok(M.restore(A.snapshot(s), A.registry()), "o save com vencida abre")
+	var bad := A.snapshot(s)
+	var late: Dictionary = bad["payload"]["modules"]["economy"]["data"]["obligations"].filter(func(o: Dictionary) -> bool: return o["status"] == "overdue" and o["requester"] == "academy")[0]
+	late["key"] = "academy_funding:%d" % F.state(s)["nextEntitySequence"]
+	t.eq(L.deep(M.restore(bad, A.registry())), "academy_fees_mismatch", "mas não com a vencida de um financiamento que ainda não existe")
 	E.emit(s, [["income_requested", E.charge("sponsor_income", 10000000000, "socorro")]])
 	C.go_to(s, D.at(5, 3))
 	t.eq([A.row(s, ids[0])["funding"]["paidFeesCents"], A.row(s, ids[0])["funding"]["monthPaid"], A.youth(s, ids[0])], [paid + A.FEE, true, before[0]],

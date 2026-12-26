@@ -221,6 +221,8 @@ func test_tampered(t) -> void:
 		["academy_section_shape", func(m: Dictionary) -> void: m["academy"].erase("lastEvolutionAt")],
 		["academy_dates_invalid", func(m: Dictionary) -> void: m["academy"]["nextEvolutionAt"] = date.call(8)],
 		["academy_dates_invalid", func(m: Dictionary) -> void: m["academy"]["nextEvolutionAt"] = date.call(6)],
+		["academy_dates_invalid", func(m: Dictionary) -> void:  # um mês pulado, com as duas datas coerentes
+			m["academy"].merge({"nextEvolutionAt": date.call(8), "lastEvolutionAt": date.call(7)}, true)],
 		["academy_dates_invalid", func(m: Dictionary) -> void: m["academy"]["nextEvolutionAt"] = null],
 		["academy_dates_invalid", func(m: Dictionary) -> void: m["academy"]["nextEvolutionAt"] = 7],
 		["academy_dates_invalid", func(m: Dictionary) -> void: m["academy"]["lastEvolutionAt"] = date.call(5)],

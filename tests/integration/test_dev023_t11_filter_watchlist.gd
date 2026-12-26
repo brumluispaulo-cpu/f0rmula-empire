@@ -93,8 +93,12 @@ func test_nothing_internal(t) -> void:
 	var asking: Dictionary = P.people_slice()["drivers"]["asking"][line["band"]]
 	t.eq([line["age"], line["titularMonthlyCents"], line["reserveMonthlyCents"]], [18, asking["titular"], asking["reserve"]], "salário pedido, 40% na reserva")
 	t.eq(line["funding"].keys(), ["since", "priorities", "paidFeesCents", "monthPaid"], "financiamento")
-	var moved: Dictionary = D.step(A.open(A.snapshot(s)), D.at(12, 1, 1)).value
-	t.is_true(not str(moved).contains("training_requested") and not str(moved).contains("people_generated"), "os eventos internos não saem da carreira")
+	var before := A.youth(s, id)
+	var said := ""
+	while D.now(s)["month"] < 11:
+		said += str(D.step(s, D.at(11, 1, 1)).value)
+	t.is_true(A.youth(s, id) != before and said.contains("economy.due_processed"), "controle: treinou, e há eventos nas respostas")
+	t.is_true(not said.contains("training_requested") and not said.contains("people_generated"), "os eventos internos não saem da carreira")
 
 
 func test_capacity(t) -> void:

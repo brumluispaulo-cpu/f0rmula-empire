@@ -42,9 +42,9 @@ func test_reads_real_catalogs_and_306_records(t) -> void:
 		t.ok(r, "read_catalog(%s)" % id)
 		var env: Dictionary = r.value
 		t.eq(env.keys(), ["schemaVersion", "payload"], "%s: envelope lógico" % id)
-		t.eq(env["schemaVersion"], 2 if id in ["catalog:facility_levels", "catalog:commercial_references", "catalog:credit",
+		t.eq(env["schemaVersion"], 3 if id == "catalog:market_rules" else 2 if id in ["catalog:facility_levels", "catalog:commercial_references", "catalog:credit",
 				"catalog:facility_policy", "catalog:staff_salary_references",
-				"catalog:market_rules", "catalog:person_names"] else 1, "%s: schemaVersion por catálogo (TD-13)" % id)
+				"catalog:person_names", "catalog:driver_development", "catalog:academy"] else 1, "%s: schemaVersion por catálogo (TD-13)" % id)
 		t.eq(env["payload"]["catalogId"], id, "%s: catalogId" % id)
 		var n: int = (env["payload"]["items"] as Array).size()
 		t.eq(n, EXPECTED_COUNTS[id], "%s: contagem" % id)

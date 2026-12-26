@@ -88,7 +88,7 @@ const CATALOG_IDS: Array[String] = [
 
 ## Versão de esquema de cada catálogo que não está em DEFAULT_SCHEMA_VERSION.
 const SCHEMA_VERSIONS: Dictionary = {FACILITY_LEVELS: 2, COMMERCIAL_REFERENCES: 2, CREDIT: 2, FACILITY_POLICY: 2,
-		STAFF_SALARY_REFERENCES: 2, MARKET_RULES: 2, PERSON_NAMES: 2}
+		STAFF_SALARY_REFERENCES: 2, MARKET_RULES: 3, PERSON_NAMES: 2, DRIVER_DEVELOPMENT: 2, ACADEMY: 2}
 
 const COLOR_SLOTS: Array[String] = ["primary", "secondary"]
 const GEOMETRY_KEYS: Array[String] = ["chevron", "diamond", "hexagon", "orbit", "wing", "bolt", "shield", "apex"]

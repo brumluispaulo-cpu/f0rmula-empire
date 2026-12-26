@@ -7,8 +7,9 @@ Módulos de jogo (empresa, pessoas, engenharia, garagem, mercado, competição, 
 | `commercial/` (DEV-015) | dono da reputação, das ofertas e contratos de patrocínio e da transmissão |
 | `economy/` (DEV-014) | dono do caixa e do razão; cobranças, receitas, obrigações e teto de gastos |
 | `facilities/` (DEV-018) | dono das instalações: obras, venda, cancelamento, manutenção e vagas por nível |
-| `people/` (DEV-019, DEV-021 e DEV-022) | dono das pessoas, livres e contratadas, dos funcionários, pilotos, contratos, folha, rescisões e vagas ocupadas |
-| `market/` (DEV-020 e DEV-022) | mercado de profissionais e pilotos livres, propostas e respostas |
+| `people/` (DEV-019 e DEV-021 a DEV-024) | dono das pessoas, livres e contratadas, dos funcionários, pilotos, jovens e sua evolução, contratos, folha, rescisões e vagas ocupadas |
+| `market/` (DEV-020, DEV-022 e DEV-023) | geração de profissionais, pilotos e jovens, mercado, propostas e respostas |
+| `academy/` (DEV-023) | financiamento e prioritários dos jovens, pedido mensal de treino, filtro e lista de observação |
 | `calendar/` (DEV-013) | hora e fase atuais; avanço de vencimento em vencimento |
 
 Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV-011 §3](../docs/entregas/DEV-011.md); os contratos, em [CONTRATOS-TECNICOS.md §12](../docs/CONTRATOS-TECNICOS.md).
@@ -44,6 +45,11 @@ Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV
 - Só o `people` guarda pessoas. Quem cria ou contrata alguém publica um evento que ele assina.
 - O `market` sorteia num fluxo próprio, guardado na seção dele e criado pela fábrica de `production_modules.gd`. Assim, ver o mercado nunca muda as ofertas comerciais. Outro módulo que precise disso usa `market_stream.gd` com outro propósito.
 - Valor, potencial e desvios de piloto nunca saem em consulta nem em evento que chegue à interface: só a estimativa de `driver_estimate.gd`. Evento que os leve entra em `CareerSession.INTERNAL_EVENTS`, com teste.
+
+## Academia (DEV-023+024)
+
+- A `academy` não guarda atributos: pede o treino, e o `people` o aplica com `evolution.gd`. Outra atividade que dê ganho a piloto usa o mesmo motor e a mesma trava anual.
+- Valor interno, `progress`, `gainsThisSeason` e a média que define a faixa do jovem nunca saem em consulta nem em evento que chegue à interface.
 
 ## Reputação (DEV-015)
 

@@ -12,7 +12,7 @@ extends RefCounted
 ## Assina market.person_hired, que encerra o financiamento de quem assinou, e
 ##   facilities.capacity_reduced, que recusa com `capacity_occupied` se sobrar
 ##   jovem financiado sem vaga.
-## Contrato: CONTRATOS-TECNICOS §20.
+## Contrato: CONTRATOS-TECNICOS §19.
 
 const Result := preload("res://core/contracts/result.gd")
 const SimDate := preload("res://core/domain/time/sim_date.gd")
