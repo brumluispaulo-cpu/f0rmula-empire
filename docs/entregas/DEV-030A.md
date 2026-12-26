@@ -11,7 +11,7 @@
 | Condição para virar código | Situação em 26/12/2026 |
 | --- | --- |
 | Auditoria desta especificação | Parecer do Code 2 aplicado na rev. 1.1 e pontos do Code 6 na rev. 1.2; falta a conferência |
-| **Código da DEV-026A e, depois, da DEV-027A na `main`** | **Pendente.** Da DEV-026A só a especificação está na `main`; a da DEV-027A foi conferida na rev. 1.1 e aguarda o merge. A parte 1 dela (nomes e componentes) já foi autorizada; esta entrega precisa também da parte 2 |
+| **Código da DEV-026A e, depois, da DEV-027A na `main`** | **Pendente.** Da DEV-026A só a especificação está na `main`; a especificação da DEV-027A rev. 1.1 também já está (PR nº 185). A parte 1 dela (nomes e componentes) já foi autorizada; esta entrega precisa também da parte 2 |
 | Decisão da O-01 (§9) | **Decidida** em 26/12/2026: margem de até 10% do teto |
 | Autorização do criador para implementar | Pendente |
 
