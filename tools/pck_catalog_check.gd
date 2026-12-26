@@ -4,7 +4,7 @@ extends SceneTree
 ## monta o PCK exportado e abre o leitor de produção a partir dele.
 ## Confere: em data/catalogs/, exatamente os arquivos do conjunto v2 aprovado
 ## (nenhum ausente, nenhum extra, nada da v1 — DEV-012 T16); leitor abre;
-## versão de conteúdo 2.3.0; 269 registros; category:f3000.annualCostCapCents chega como TYPE_INT com
+## versão de conteúdo 2.4.0; 302 registros; category:f3000.annualCostCapCents chega como TYPE_INT com
 ## valor exato 2500000000; cinco ofertas iniciais; testes, fixtures, tools e
 ## docs representativos ausentes do pacote (com controle positivo de que a
 ## mesma checagem enxerga scripts que devem estar presentes).
@@ -20,7 +20,7 @@ const CATALOG_FILES := ["manifest.json",
 		"cost_cap_scope.json", "facility_policy.json", "facility_capacities.json", "staff_functions.json",
 		"staff_salary_references.json", "driver_attributes.json", "driver_salary_bands.json",
 		"driver_development.json", "contract_rules.json", "academy.json", "promotion_rules.json",
-		"sponsor_sectors.json", "sponsors.json"]
+		"sponsor_sectors.json", "sponsors.json", "market_rules.json", "person_names.json"]
 const MUST_BE_ABSENT := ["res://tests/run_tests.gd", "res://tests/fixtures/catalogs/memory_catalog_source.gd",
 		"res://tests/fixtures/catalogs/catalog_cases.gd", "res://tests/unit/test_dev004_t04_strict_json.gd",
 		"res://tools/pck_catalog_check.gd", "res://tools/validate_catalogs.gd", "res://tools/verify_catalog_pck.sh",
@@ -29,8 +29,8 @@ const MUST_BE_PRESENT := ["res://persistence/catalogs/catalog_file_reader.gd", "
 		# DEV-009: tabelas de texto e configurações exportadas com o aplicativo.
 		"res://localization/pt_br.gd", "res://localization/en.gd", "res://ui/screens/settings/settings_screen.gd",
 		"res://persistence/preferences/preferences_store.gd", "res://ui/composition/platform_effects.gd"]
-const EXPECTED_VERSION := "2.3.0"
-const EXPECTED_RECORDS := 269
+const EXPECTED_VERSION := "2.4.0"
+const EXPECTED_RECORDS := 302
 const EXPECTED_CAP_CENTS := 2500000000
 const EXPECTED_OFFERS := 5
 

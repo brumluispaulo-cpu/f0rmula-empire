@@ -160,7 +160,8 @@ func test_staff(t) -> void:
 		t.eq([functions[i]["id"], functions[i]["namePtBr"], functions[i]["departmentId"]], ["staff_function:" + e[0], e[1], "department:" + e[2]],
 				"%s (DP-07)" % e[1])
 		_same(t, salaries[i], {"id": "staff_salary_reference:" + e[0], "functionId": "staff_function:" + e[0],
-				"initialMonthlyCents": e[3] * USD, "intermediateMonthlyCents": e[4] * USD, "specialistMonthlyCents": e[5] * USD})
+				"initialMonthlyCents": e[3] * USD, "intermediateMonthlyCents": e[4] * USD, "specialistMonthlyCents": e[5] * USD,
+				"band2MonthlyCents": (e[3] + e[4]) * USD / 2, "band4MonthlyCents": (e[4] + e[5]) * USD / 2})  # DEV-019+020 H2
 
 
 func test_drivers(t) -> void:
@@ -274,8 +275,11 @@ func test_sources_exist_and_nothing_undefined(t) -> void:
 	for s: String in sources:
 		var numbered := s[0] >= "0" and s[0] <= "9"
 		t.is_true(register.contains("\n- %s:" % s) if numbered else others.contains(s), "fonte %s existe" % s)
-	# §6 e §5.1: ausência deliberada, nem como zero, nulo ou provisório.
+	# §6 e §5.1: ausência deliberada, nem como zero, nulo ou provisório. Os pesos
+	# do escore do mercado (029F.24) entraram na DEV-019+020, só com estes nomes.
 	for k: String in keys:
+		if ["salaryWeightBp", "reputationWeightBp", "durationWeightBp"].has(k):
+			continue
 		for absent in ["operationPerGp", "lateInterest", "beginner", "tier4", "probability", "weight", "distribution", "tyrePrice",
 				"entryBonus", "marketingLevel", "pitCrew", "installmentRounding", "inflationRounding", "interestRounding"]:
 			t.is_false(k.to_lower().contains(absent.to_lower()), "%s fora do v2 (%s)" % [absent, k])

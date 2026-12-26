@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "payload": {
-    "catalogVersion": "2.3.0",
+    "catalogVersion": "2.4.0",
     "entries": [
       {
         "catalogId": "catalog:categories",
@@ -111,7 +111,7 @@
       {
         "catalogId": "catalog:staff_salary_references",
         "file": "staff_salary_references.json",
-        "schemaVersion": 1
+        "schemaVersion": 2
       },
       {
         "catalogId": "catalog:driver_attributes",
@@ -151,6 +151,16 @@
       {
         "catalogId": "catalog:sponsors",
         "file": "sponsors.json",
+        "schemaVersion": 1
+      },
+      {
+        "catalogId": "catalog:market_rules",
+        "file": "market_rules.json",
+        "schemaVersion": 1
+      },
+      {
+        "catalogId": "catalog:person_names",
+        "file": "person_names.json",
         "schemaVersion": 1
       }
     ]

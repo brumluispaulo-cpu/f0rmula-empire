@@ -58,7 +58,7 @@ F1000_MIN_SDK="33"
 F1000_ABI="arm64-v8a"
 F1000_MAX_APK_BYTES=250000000   # meta de 250 MB do APK de teste
 F1000_CATALOG_DIR="data/catalogs/v2"   # único conjunto do pacote (DEV-012)
-F1000_CATALOG_VERSION="2.3.0"
+F1000_CATALOG_VERSION="2.4.0"
 F1000_CATALOG_FILES=(manifest.json
 	categories.json countries.json investor_profiles.json investors.json facilities.json facility_levels.json
 	identity_symbols.json livery_templates.json career_defaults.json sponsor_slots.json
@@ -66,8 +66,8 @@ F1000_CATALOG_FILES=(manifest.json
 	investor_profile_eligibility.json inflation.json credit.json cost_cap_scope.json facility_policy.json
 	facility_capacities.json staff_functions.json staff_salary_references.json driver_attributes.json
 	driver_salary_bands.json driver_development.json contract_rules.json academy.json promotion_rules.json
-	sponsor_sectors.json sponsors.json)
-F1000_EXPECTED_RECORDS=269
+	sponsor_sectors.json sponsors.json market_rules.json person_names.json)
+F1000_EXPECTED_RECORDS=302
 
 # ---------------------------------------------------------------- caminhos (sobrescrevíveis)
 F1000_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"

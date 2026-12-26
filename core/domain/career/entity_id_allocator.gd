@@ -18,10 +18,12 @@ const Int64 := preload("res://core/domain/values/int64.gd")
 const StableId := preload("res://core/domain/values/stable_id.gd")
 
 const NAMESPACES: Array[String] = ["team", "facility_instance", "obligation", "sponsor_offer", "sponsor_contract", "loan",
-		"facility_work"]
+		"facility_work", "person", "staff_contract", "market_offer"]
 ## Os que um lançamento do razão pode citar (DEV-014 §4.2, A8). Lista fechada:
 ## cada entrega que criar um namespace citável o acrescenta aqui.
-const LEDGER_NAMESPACES: Array[String] = ["facility_instance", "obligation", "sponsor_contract", "loan", "facility_work"]
+const LEDGER_NAMESPACES: Array[String] = ["facility_instance", "obligation", "sponsor_contract", "loan", "facility_work",
+		"staff_contract"]
+const _SAFE_DIGITS := 18  # sempre cabe em int64
 
 
 ## Resultado: {"id": String, "next": int}.
@@ -56,5 +58,10 @@ static func allocate_many(counter: Variant, namespaces: Array) -> Result:
 static func entity_number(id: Variant, id_namespace: String) -> int:
 	if typeof(id) != TYPE_STRING or not (id as String).begins_with(id_namespace + ":"):
 		return 0
-	var number := Int64.parse_canonical_string((id as String).trim_prefix(id_namespace + ":"))
+	var digits := (id as String).trim_prefix(id_namespace + ":")
+	# Caminho curto: a conferência das pessoas lê centenas de IDs por passo.
+	if digits.length() <= _SAFE_DIGITS:
+		var short := digits.to_int()
+		return short if short > 0 and str(short) == digits else 0
+	var number := Int64.parse_canonical_string(digits)
 	return number.value if number.is_ok and number.value > 0 else 0

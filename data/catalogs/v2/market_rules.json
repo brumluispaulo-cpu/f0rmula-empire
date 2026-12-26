@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:market_rules",
+    "items": [
+      {
+        "id": "market_rules:staff",
+        "salaryWeightBp": 6000,
+        "reputationWeightBp": 2500,
+        "durationWeightBp": 1500,
+        "offerRatioLimitBp": 15000,
+        "factorMinBp": 9000,
+        "factorMaxBp": 11000,
+        "freePerFunction": 15,
+        "freePerBand": 3,
+        "minAge": 22,
+        "maxAge": 60,
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "029F.24",
+          "030.09",
+          "031B.17"
+        ]
+      }
+    ]
+  }
+}

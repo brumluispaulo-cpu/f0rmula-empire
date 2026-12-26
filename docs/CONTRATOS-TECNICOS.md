@@ -124,7 +124,7 @@ As implementações de produção são o leitor de catálogo (DEV-004, abaixo) e
 
 **Leitor de catálogo de produção (DEV-004)**: `persistence/catalogs/catalog_file_reader.gd`, que estende `CatalogReaderPort` sem alterar a assinatura da porta, de `Result`, de `SchemaEnvelope`, de `StableId` nem de `Money`.
 
-- **Abertura:** `open_default() -> Result` lê o manifest e os 30 catálogos da allowlist em `res://data/catalogs/v2/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
+- **Abertura:** `open_default() -> Result` lê o manifest e os 32 catálogos da allowlist em `res://data/catalogs/v2/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
 - **Falhas na abertura:** `INVALID_STATE` (arquivo ausente, corrompido ou grande demais, tipo, faixa, referência ou manifest incoerente) ou `NOT_IMPLEMENTED` (versão de esquema positiva desconhecida). Nunca há leitor parcial, e um leitor já publicado é imutável.
 - **Fonte de teste:** `open_with_source(source)` aceita uma fonte com `read_bytes(file_name, max_bytes) -> Result`. Fontes alternativas existem só em `tests/fixtures/catalogs/`, e a UI não recebe caminhos.
 - **`read_catalog(catalog_id)`:** contrato da porta, com cópia profunda própria. `INVALID_ARGUMENT` para ID inválido e `NOT_FOUND` para catálogo inexistente.
@@ -610,3 +610,57 @@ Especificação: [DEV-018](entregas/DEV-018.md). Código: `modules/facilities/` 
 | `facilities:works` | as obras da seção, cada uma com `cancelRefundCents` |
 | `facilities:capacity` | `[{instanceId, facilityId, level, staff, engineers, fundedYouths}]`. Os mecânicos do pit ficam fora da garagem |
 | `facilities:next_due` | §13.2 |
+
+## 18. Pessoas e mercado (DEV-019+020)
+
+Especificação: [DEV-019+020](entregas/DEV-019-020.md). Código: `modules/people/`, `modules/market/` e as regras puras de `core/domain/people/` e `core/domain/market/`, que recebem os dados de equipes e servem ao jogador e à IA. Seções: [ESTADO-DA-CARREIRA.md §15](ESTADO-DA-CARREIRA.md).
+
+### 18.1 Comando
+
+`market:offer {personId, monthlyCents, durationSeasons}`: envia uma proposta. Nada é cobrado no envio.
+
+| Recusa | Código e motivo |
+| --- | --- |
+| Payload fora da forma; antes da equipe | INVALID_ARGUMENT `invalid_payload`; INVALID_STATE `career_not_created` |
+| Pessoa que não existe; já contratada; com proposta pendente | INVALID_ARGUMENT `person_not_found`; INVALID_STATE `person_unavailable`; `offer_already_pending` |
+| Duração fora de 1 a 5; valor zero ou negativo; valor que não cabe na conta | INVALID_ARGUMENT `invalid_duration`; `amount_not_positive`; `salary_out_of_range` |
+| Sem vaga hoje para a função | INVALID_STATE `capacity_exceeded` |
+
+### 18.2 Resposta
+
+- **Quando:** 0h do dia seguinte ao envio, na fase `notice`. Não para o turno. Proposta de 31/12 fica pendente, porque o turno para antes de 1/1.
+- **Conferência única:** quem aceita precisa caber inteiro. A parte imediata e as folhas até 31/12 são comparadas com o caixa livre e, se a função conta no teto, com a margem. Também tem de haver vaga.
+- **Várias no mesmo instante:** em ordem de ID da proposta, somando o que já foi aceito pela mesma equipe. As propostas por uma mesma pessoa são decididas juntas, na vez da primeira.
+- **Disputa** (só com equipes da IA): vence o maior escore, de salário, reputação e duração, vezes um fator de 0,9 a 1,1 sorteado por proposta. Empate: menor ID de equipe. Se a vencedora não puder pagar, a próxima é avaliada, sem novo sorteio.
+- **Motivos de recusa:** `person_unavailable`, `below_asking`, `outbid`, `insufficient_free_cash`, `cap_margin_exceeded`, `capacity_exceeded` e `calculation_failed`. Este último cobre qualquer falha de consulta, sorteio ou conta: a resposta nunca interrompe o turno.
+- **Crise:** não bloqueia salário, mas a conta vencida reduz o caixa livre.
+
+### 18.3 Eventos
+
+| Evento | Payload |
+| --- | --- |
+| `market.people_generated` | `{people: [{name, bornDay, countryId, functionId, band}]}`; o `people` aloca os IDs |
+| `market.offer_sent` | `{offerId, personId, monthlyCents, durationSeasons, respondsAt}` |
+| `market.person_hired` | `{personId, teamId, functionId, monthlyCents, durationSeasons}` |
+| `people.charge_requested`, `people.obligation_requested` | pedidos ao `economy` (§14.1): a parte imediata e a folha obrigatória, com `key` = ID do contrato |
+
+A recusa não tem evento: fica em `market:offers`. O `people` assina `facilities.capacity_reduced` e recusa com `capacity_occupied` a venda que deixaria gente sem vaga (§17.4).
+
+### 18.4 Consultas
+
+| Consulta | Saída |
+| --- | --- |
+| `people:staff` | contratados por departamento, com contrato e `attributes` bloqueados |
+| `people:capacity` | `[{groupId, functionIds, capacity, occupied, free}]`. Grupos: `research_centers`, fábrica, garagem, sede e centro de treinamento |
+| `people:payroll` | `{monthlyCents, byKind, departments: [{departmentId, kind, monthlyCents}]}`; `kind` diz se conta no teto |
+| `people:free {functionId?}`, `people:hiring {personIds}` | internas, para o `market` |
+| `market:list {functionId?}` | livres, com faixa, salário pedido e `offerPending` |
+| `market:offers` | `{pending, answers}`; cada resposta com `accepted` e `reason` (null se aceita) |
+| `market:quote {personId}` | custo de contratar pelo pedido a partir de amanhã, vagas, folha antes e depois, caixa livre, margem e `blockedBy` |
+| `market:next_due` | §13.2 |
+
+### 18.5 Sorteio próprio
+
+O `market` não usa `ctx.random`. O estado inicial é uma conta inteira sobre os bytes de `<careerId>|market` (`market_stream.gd`), e o gerador vem de uma fábrica injetada na composição. Consequências: o mercado depende da carreira, não da semente comum, e usá-lo não muda nenhum outro sorteio. Separa o consumo, sem prometer independência estatística entre os fluxos.
+
+**Nome de pessoa gerada.** Toda pessoa gerada usa `core/domain/people/person_names.gd`: `libraries` monta as bibliotecas a partir do catálogo e `draw` devolve país e nome com exatamente três sorteios, nesta ordem: país, prenome e sobrenome. O sobrenome é sorteado só entre os permitidos para aquele prenome (CONT-002 rev. 2.0; DEV-021+022 §4.2), então não há repetição de sorteio. A idade é o quarto sorteio, de quem chama.

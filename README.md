@@ -6,7 +6,7 @@ Estado atual: **DEV-004 — catálogos mínimos e validação** (sem gameplay), 
 
 ## Camadas
 
-`core/` (contratos, valores, aplicação) ← `simulation/` (RNG determinístico, relógio lógico de 500 ms). `ui/` (tema, componentes e layout responsivo) usa apenas contratos e aplicação. `data/catalogs/v2/` guarda os 30 catálogos JSON vigentes (DEV-004, DEV-012 e CONT-001), lidos por `persistence/catalogs/` (adaptador somente leitura, sem saves); `data/catalogs/v1/` é só histórico, fora do pacote. `modules/`, `localization/`, `assets/` e o restante de `persistence/` estão reservados para entregas futuras. As dependências são verificadas automaticamente (`tools/dependency_checker.gd`).
+`core/` (contratos, valores, aplicação) ← `simulation/` (RNG determinístico, relógio lógico de 500 ms). `ui/` (tema, componentes e layout responsivo) usa apenas contratos e aplicação. `data/catalogs/v2/` guarda os 32 catálogos JSON vigentes (DEV-004, DEV-012, CONT-001 e DEV-019+020), lidos por `persistence/catalogs/` (adaptador somente leitura, sem saves); `data/catalogs/v1/` é só histórico, fora do pacote. `modules/`, `localization/`, `assets/` e o restante de `persistence/` estão reservados para entregas futuras. As dependências são verificadas automaticamente (`tools/dependency_checker.gd`).
 
 ## Toolchain
 
