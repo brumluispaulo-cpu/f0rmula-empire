@@ -1,5 +1,7 @@
 # DEV-030A — Início e avanço do tempo
 
+**Revisão 1.2 · 26/12/2026 · FEM-CCD** — aplica os quatro pontos do Code 6 no PR nº 188, a pedido do criador: obra em andamento, ensaio sem caixa, confirmação de saída com datas e destino das chaves `home.*`.
+
 **Revisão 1.1 · 26/12/2026 · FEM-CCD** — aplica o parecer do Code 2 no PR nº 188 (B1 a B3, C1 a C12), registra as decisões do criador sobre a O-01 e a obra concluída, e passa a partir da DEV-027A rev. 1.1.
 
 **Revisão 1.0 · 26/12/2026 · FEM-CCD · Motorsport Empire · Fórmula Empire (en: Formula Empire)**
@@ -8,7 +10,7 @@
 
 | Condição para virar código | Situação em 26/12/2026 |
 | --- | --- |
-| Auditoria desta especificação | Parecer do Code 2 aplicado na rev. 1.1; falta a conferência |
+| Auditoria desta especificação | Parecer do Code 2 aplicado na rev. 1.1 e pontos do Code 6 na rev. 1.2; falta a conferência |
 | **Código da DEV-026A e, depois, da DEV-027A na `main`** | **Pendente.** Da DEV-026A só a especificação está na `main`; a da DEV-027A foi conferida na rev. 1.1 e aguarda o merge. A parte 1 dela (nomes e componentes) já foi autorizada; esta entrega precisa também da parte 2 |
 | Decisão da O-01 (§9) | **Decidida** em 26/12/2026: margem de até 10% do teto |
 | Autorização do criador para implementar | Pendente |
@@ -61,13 +63,13 @@ Deixar o jogador **avançar o tempo** e entender o que aconteceu, com o Início 
 | `core/application/notices/pending_items.gd` (novo) | Pendências |
 | `modules/people/people_queries.gd`, `people_module.gd` | Consulta `people:identify`, só leitura (§4.4) |
 | `ui/composition/time_flow.gd` (novo); `app_root.gd`, `app_context.gd`, `screen_factory.gd`, `area_panels.gd` | Ligar o avanço à tela; trava do avanço e último resumo no contexto |
-| `ui/composition/career_flow.gd`, `slots_flow.gd`, `settings_flow.gd`, `confirmations.gd` | **Só** ler a trava do avanço (§4.2) |
+| `ui/composition/career_flow.gd`, `slots_flow.gd`, `settings_flow.gd`, `confirmations.gd` | **Só** ler a trava do avanço (§4.2). Em `confirmations.gd`, também o texto da confirmação de saída (§4.8) |
 | `ui/layout/ui_responsive_shell.gd` | **Só** a região fixa entre o cabeçalho e o conteúdo (§4.7) |
 | `ui/composition/save_coordinator.gd` | Só acrescentar a data e o estado curto em `status` (§4.8) |
 | `ui/screens/manager_home/manager_home_screen.gd`, `start_panel.gd`; `notifications_view.gd`, `manager_header.gd` (novos) | Moldura e Início |
 | `ui/layout/ui_nav_rail.gd`, `ui/theme/ui_tokens.gd` | Opção, por item, de menu bloqueado que responde ao toque; três cores de categoria |
 | `ui/screens/app_text.gd` | Formatos de data curta e longa |
-| `localization/modules/home/`, `calendar/`; `localization/pt_br.gd`, `en.gd` | Textos novos; retirar os vencidos |
+| `localization/modules/home/`, `calendar/`; `localization/pt_br.gd`, `en.gd` | Textos novos; retirar os vencidos; passar as chaves `home.*` ao fragmento (§4.6) |
 | `tests/…/test_dev030a_*`, fixtures de `tests/` e as adaptações da §4.10 | Testes |
 | `docs/NAVEGACAO.md`, `docs/SISTEMA-VISUAL.md`, `docs/CONTRATOS-TECNICOS.md`, `docs/REFERENCIAS-EXTERNAS.md` | Contratos e registro de uso |
 
@@ -139,9 +141,17 @@ Ensaio desta especificação: cópia descartável de `deb60c9`, Godot 4.7.2-stab
 | Sem assinar nada | **23** | 11 por oferta nova, no começo de cada mês |
 | Com sete patrocínios e seis propostas em 1/1 | **13** | 1 por resposta, em 4/1 |
 
+**Terceiro cenário, carreira sem caixa.** Ensaio do Code 6 na mesma base, com carreira sintética e conta impagável, só com "Até o fim do mês":
+
+| Toques | Turnos | Paradas por atraso |
+| ---: | ---: | --- |
+| 13 | 64 | Conta vencida em 1/3, crise em 30/5 e fim de carreira em 29/6 |
+
+Depois do fim, avançar devolve `career_ended`, e a captura para salvar continua válida, o que sustenta a §4.9 e a A10. O cenário vira fixture de T03 e T10.
+
 - Só com "Avançar 3 dias" são 122 toques (LEV-027-030 §1).
 - Pior turno: 43 ms e quatro passos, **em contêiner e sem rivais**. A meta é 3 s por turno no aparelho com 42 equipes; a medição final é da DEV-030B.
-- Em todos os turnos, a soma dos lançamentos novos foi igual à variação do caixa. A §4.4 usa essa igualdade.
+- Nos três cenários, a soma dos lançamentos novos foi igual à variação do caixa. A §4.4 usa essa igualdade.
 
 ### 4.4 Resumo do último avanço
 
@@ -188,11 +198,13 @@ item: {id, level, kind, args, target: {area, tab, itemId}}
 | Oferta de patrocínio | Há oferta válida; importante se alguma vence em até 3 dias | Informação | Empresa / Contratos |
 | Contrato no último ano | Faltam até 90 dias; importante a partir de 30 (T-11) | Informação | Pessoas ou Empresa / Contratos |
 | Proposta enviada | Aguarda resposta | Informação | Mercado / Contratações |
+| Obra em andamento | Enquanto houver obra: instalação, nível de destino e data de término | Informação | Empresa / Instalações |
 | Resposta recebida | Até o fim do **sétimo dia** depois do dia da resposta: respondida em 4/1, aparece até 11/1 às 23h e some em 12/1 | Informação | Mercado / Contratações |
 
 - **Uma linha por assunto**, com a quantidade. Contratos se dividem em funcionários, pilotos e patrocínios; com um só, a linha leva à pessoa.
 - **Teto:** `marginCents` já desconta o comprometido. A margem pode ficar negativa **sem** o gasto ter passado do teto; por isso o texto não diz "teto estourado", e o detalhe mostra gasto e comprometido separados.
 - **Limites num só lugar:** 3, 7, 30 e 90 dias e 10% são constantes nomeadas em `pending_items.gd`. São de **apresentação**: dizem quando avisar e não mudam regra, por isso não entram no catálogo. Todo limite inclui o próprio valor.
+- **Obra em andamento:** vem de `facilities:works`. Várias obras formam uma linha, com a quantidade e o término mais próximo. Se alguma termina depois de 31/12, a linha traz também o aviso da T-08, sem a pergunta: "Termina em {data}; esta versão para em 31/12". Some ao concluir ou cancelar. Não muda a decisão sobre a obra **concluída**, que fica só no resumo.
 - Conta vencida em crise gera **uma** linha, com o nível mais alto.
 - O texto do contrato diz que a renovação chega com a virada de temporada, em versão futura.
 - Ordem: nível, depois data, depois `id`. O mesmo estado dá sempre a mesma lista.
@@ -221,6 +233,8 @@ Em 960 × 540, com texto normal e grande, **também com uma faixa aberta** (§4.
 **Aba Notificações:** o resumo inteiro do último avanço e, abaixo, todas as pendências, com o nível em símbolo, cor e texto. O título da aba traz a quantidade. Sem avanço na sessão: "Nenhum avanço desde que a carreira foi aberta".
 
 **Aba Calendário:** bloqueada, versão 0.4.0.
+
+**Chaves `home.*`:** 25 ainda ficam em `APP` depois da DEV-027A. Aqui as que perdem o uso saem, e **todas as outras passam ao fragmento `home`, com a mesma chave e o mesmo texto**. O Início fica com uma tabela só, e nenhuma chave `home.*` sobra em `APP`, nos dois idiomas. `home.date`, que `save_coordinator.gd` também usa, continua achada, porque a busca cobre as duas tabelas. O T06 da DEV-027A, que prova essa busca com uma chave `home.*` em cada tabela, passa a usar tabelas de teste, sem deixar de verificar nada.
 
 **PEND-015-04 e textos que saem:** "Nenhum tempo passa nesta versão", "Livro-caixa inicial", "Finanças iniciais (USD)", o cartão "Áreas em desenvolvimento" (substituído pelo toque no menu bloqueado) e a lista integral de lançamentos.
 
@@ -280,7 +294,15 @@ O salvamento continua **só manual**. `SaveCoordinator.status` ganha dois campos
 - **Ordem:** a do código atual. `unavailable` e `blocked` vencem todos; depois `uncertain`, `failed`, `never`, `dirty`, `migrated` e `clean`.
 - `text`, `canSave` e `storage` não mudam. Os estados criados pela DEV-026A, como o de salvar em outro slot, entram na tabela na implementação.
 - A comparação que decide `dirty` roda **uma vez**, no fim do avanço, e não a cada passo.
-- A confirmação ao sair continua a mesma.
+- **Confirmação ao sair:** aparece nos mesmos casos de hoje, e não aparece em `migrated`. Só o texto muda, para mostrar o que se perde. O atual ainda diz "esta versão não salva", o que deixou de ser verdade.
+
+| Caso | Texto |
+| --- | --- |
+| Há save anterior | "O que mudou desde o último save será perdido. Agora: 13 jan. Último save: 10 jan." |
+| Nenhum save | "Esta carreira ainda não foi salva e será perdida." |
+| Último save incerto | O primeiro texto, com "Último save confirmado" |
+
+  As datas são as do jogo; a segunda é `savedOn`, que guarda só save confirmado. Com as duas iguais, a primeira frase ainda diz que há mudança. Sem data confirmada, vale o texto de nenhum save, ou, se incerto, "Não foi possível confirmar o último save." As outras confirmações (carregar, trocar e descartar carreira) não mudam.
 
 ### 4.9 31/12, fim de carreira e compras que passam do fim (T-08)
 
@@ -304,7 +326,7 @@ O salvamento continua **só manual**. `SaveCoordinator.status` ganha dois campos
 - **DEV-021C** (especificação integrada, PR nº 184) e **DEV-023+024:** podem acrescentar tipos de obrigação e motivos. O resumo soma por tipo e reprova tipo sem texto (T03).
 - **DEV-027B e DEV-028A,** em paralelo depois desta: cada uma abre a própria área no registro, sem mexer em `time_flow.gd` nem na moldura.
 
-**Testes existentes que mudam,** só no que a tela deixou de mostrar ou mudou de lugar: `test_dev007_t04_t06_flow_shell`, `test_dev007_t05_overview`, `test_dev007_t07_failures` (lugar de "Tentar novamente"), `test_dev007_t08_ui` (título e nome longo do Início), `test_dev007_c01_c03`, `test_dev008_t04_ui`, `test_dev008_t08_layout`, `test_pend_015_03_overview`, `test_dev009_t04_localization` e a lista de arquivos de `test_dev003_t10_scope`. A varredura de "não salva sozinho" passa a ler também `time_flow.gd` e `advance_run.gd`. Os testes da DEV-013, `test_dev006_t07_ui` (menu desabilitado na criação) e `test_dev003_t07_responsive` **não mudam**.
+**Testes existentes que mudam,** só no que a tela deixou de mostrar ou mudou de lugar: `test_dev007_t04_t06_flow_shell`, `test_dev007_t05_overview`, `test_dev007_t07_failures` (lugar de "Tentar novamente"), `test_dev007_t08_ui` (título e nome longo do Início), o T06 da DEV-027A (§4.6), `test_dev007_c01_c03`, `test_dev008_t04_ui`, `test_dev008_t08_layout`, `test_pend_015_03_overview`, `test_dev009_t04_localization` e a lista de arquivos de `test_dev003_t10_scope`. A varredura de "não salva sozinho" passa a ler também `time_flow.gd` e `advance_run.gd`. Os testes da DEV-013, `test_dev006_t07_ui` (menu desabilitado na criação) e `test_dev003_t07_responsive` **não mudam**.
 
 ## 5. Aceite
 
@@ -316,9 +338,9 @@ O salvamento continua **só manual**. `SaveCoordinator.status` ganha dois campos
 | A04 | A tela é desenhada antes do primeiro passo e entre os passos; nada mais responde durante o avanço |
 | A05 | Resumo: entradas menos saídas é igual à variação do caixa em todo avanço de um ano; motivo da parada primeiro; nenhum código na tela; obra concluída com atalho para Instalações; o resumo segue a tabela de vida da §4.4 |
 | A06 | Pendências: cada linha da §4.5 aparece, muda de nível e some no limite certo; ordem estável; nada gravado |
-| A07 | Início conforme a §4.6, com no máximo cinco lançamentos e nenhum dos textos vencidos |
+| A07 | Início conforme a §4.6, com no máximo cinco lançamentos e nenhum dos textos vencidos; nenhuma chave `home.*` em `APP` |
 | A08 | V-02 a V-05 e V-07 a V-09 conferidas em captura; abas e faixa não rolam; as outras cinco telas têm a mesma posição e o mesmo tamanho de antes |
-| A09 | A situação do save mostra a data certa e muda depois de cada avanço; save convertido nunca aparece como "Salvo em"; o jogo nunca salva sozinho |
+| A09 | A situação do save mostra a data certa e muda depois de cada avanço; save convertido nunca aparece como "Salvo em"; a confirmação de saída mostra as duas datas do jogo; o jogo nunca salva sozinho |
 | A10 | 31/12 e fim de carreira bloqueiam o avanço com motivo e mantêm consulta e save, inclusive depois de carregar |
 | A11 | Vazio, erro, bloqueado e encerrado, nos dois idiomas, nos tamanhos da VISUAL-020 §8, sem corte nem rolagem horizontal |
 | A12 | Telas não importam `core/domain`, `modules/` nem `persistence/`; arquivos proibidos sem diferença; save byte a byte igual ao dos mesmos turnos sem a tela |
@@ -330,18 +352,18 @@ O salvamento continua **só manual**. `SaveCoordinator.status` ganha dois campos
 | --- | --- | --- |
 | T01 | Unidade | `TurnService`: passo a passo contra `advance`, um ano, com obrigatório, falha, 31/12 e fim de carreira |
 | T02 | Unidade | `AdvanceRun`: fim de cada mês, início às 23h do último dia, cada parada, prioridade entre paradas no mesmo turno, nas duas ordens de ocorrência, com todos os motivos em `reasons`; conta vencida em 31/12 às 23h; interrupção; oferta nova contra passo `offers` sem oferta; resposta no primeiro instante |
-| T03 | Integração | Resumo: cada bloco, vazio, vários turnos, falha no meio, contratado e recusado, obra; conta do caixa fechada em um ano; todo tipo do razão com texto |
-| T04 | Unidade | Pendências: tabela da §4.5 nos dois lados de cada limite (3, 7, 30 e 90 dias; 10%), com o sétimo e o oitavo dia da resposta; margem negativa com gasto acima e com gasto abaixo do teto; margem zero; ordem, vencida em crise em uma linha, carreira encerrada |
+| T03 | Integração | Resumo: cada bloco, vazio, vários turnos, falha no meio, contratado e recusado, obra; conta do caixa fechada em um ano e na carreira sem caixa; todo tipo do razão com texto |
+| T04 | Unidade | Pendências: tabela da §4.5 nos dois lados de cada limite (3, 7, 30 e 90 dias; 10%), com o sétimo e o oitavo dia da resposta; margem negativa com gasto acima e com gasto abaixo do teto; margem zero; obra: aparece ao iniciar, some ao concluir e ao cancelar, várias numa linha, término antes, em e depois de 31/12; ordem, vencida em crise em uma linha, carreira encerrada |
 | T05 | Integração | `people:identify`: funcionário, piloto, livre, contratado, desconhecido, parâmetro errado; nenhum valor interno |
 | T06 | Integração | Fluxo na tela: tocar, painel desenhado, avançar, resumo, salvar, carregar, avançar de novo; toque duplo; voltar e "Parar"; segundo plano; fechar durante o avanço nos dois modos, confirmando e cancelando; cada parte que lê a trava recusa, e a trava solta depois de falha; vida do resumo, caso a caso |
 | T07 | Integração | Falha injetada num passo e na releitura: sem dado antigo como atual, com o progresso mantido |
 | T08 | Integração | Moldura: região fixa sem rolar, ordem abas e faixa, prioridade e volta das faixas, falha de leitura com "Tentar novamente" na faixa e quatro botões no rodapé; posição e tamanho das outras cinco telas iguais aos da base; menu da criação sem resposta no bloqueado; ordem, bloqueados por toque e teclado, seleção intacta, ícones, selo, rodapé em uma linha, voltar, troca de idioma e de tamanho com resumo e aba preservados |
-| T09 | Integração | Save: todos os estados da §4.8 e a ordem entre eles; convertido ao abrir, depois de salvar e depois de avançar; data depois de salvar, avançar e carregar; varredura de salvamento automático |
-| T10 | Integração | 31/12, encerrada, alerta e crise, na sessão e depois de carregar; `season_notice` antes, em e depois de 31/12 23h |
+| T09 | Integração | Save: todos os estados da §4.8 e a ordem entre eles; convertido ao abrir, depois de salvar e depois de avançar; confirmação de saída com save, sem save, incerto, mesma data e convertido (não aparece); data depois de salvar, avançar e carregar; varredura de salvamento automático |
+| T10 | Integração | 31/12; alerta, crise e encerrada pela carreira sem caixa da §4.3; na sessão e depois de carregar; `season_notice` antes, em e depois de 31/12 23h |
 | T11 | Layout | Tamanhos, idiomas, margens e dados extremos da VISUAL-020 §8; primeira dobra sem faixa e com cada faixa aberta; alvos de 48 e 64 |
 | T12 | Desempenho | Releitura do Início com um ano de razão (355 lançamentos) até 100 ms no contêiner, menor de até 5; custo do avanço em passos, sem contar a espera dos quadros, até 10% acima de `advance`, lado a lado |
 
-**Mutações:** M1 turno do mês com 72 h fixas passa do fim do mês; M2 mês termina à 0h; M3 não para na resposta; M4 não para na oferta; M5 "Parar" corta no meio do turno; M6 dois avanços ao mesmo tempo; M7 passo antes de desenhar o painel; M8 comando aceito durante o avanço; M9 resumo só do último turno; M10 lançamento fora do resumo; M11 resumo sobrevive a outra carreira; M12 recusa sem motivo; M13 limite de 30 ou 90 dias deslocado em um; M14 teto conferido sem o comprometido; M15 pendência com ordem instável; M16 conta vencida repetida; M17 caixa e teto somados; M18 menu bloqueado fica selecionado; M19 área aberta fora da ordem; M20 avanço salva sozinho; M21 data do save trocada pela atual; M22 avançar livre em 31/12; M23 salvar bloqueado na carreira encerrada; M24 valor interno de piloto em `people:identify`; M25 falha no meio esconde o que já aconteceu; M26 save convertido aparece como "Salvo em"; M27 vale a primeira parada, e não a mais forte; M28 motivo mais fraco some do resumo; M29 fechar corta o turno; M30 parada por passo `offers` sem oferta; M31 trava não solta depois de falha; M32 resumo perdido quando a carga falha; M33 faixa ou abas rolam com o conteúdo; M34 região fixa vazia ocupa espaço; M35 bloqueado responde na criação; M36 sétimo dia excluído ou oitavo incluído.
+**Mutações:** M1 turno do mês com 72 h fixas passa do fim do mês; M2 mês termina à 0h; M3 não para na resposta; M4 não para na oferta; M5 "Parar" corta no meio do turno; M6 dois avanços ao mesmo tempo; M7 passo antes de desenhar o painel; M8 comando aceito durante o avanço; M9 resumo só do último turno; M10 lançamento fora do resumo; M11 resumo sobrevive a outra carreira; M12 recusa sem motivo; M13 limite de 30 ou 90 dias deslocado em um; M14 teto conferido sem o comprometido; M15 pendência com ordem instável; M16 conta vencida repetida; M17 caixa e teto somados; M18 menu bloqueado fica selecionado; M19 área aberta fora da ordem; M20 avanço salva sozinho; M21 data do save trocada pela atual; M22 avançar livre em 31/12; M23 salvar bloqueado na carreira encerrada; M24 valor interno de piloto em `people:identify`; M25 falha no meio esconde o que já aconteceu; M26 save convertido aparece como "Salvo em"; M27 vale a primeira parada, e não a mais forte; M28 motivo mais fraco some do resumo; M29 fechar corta o turno; M30 parada por passo `offers` sem oferta; M31 trava não solta depois de falha; M32 resumo perdido quando a carga falha; M33 faixa ou abas rolam com o conteúdo; M34 região fixa vazia ocupa espaço; M35 bloqueado responde na criação; M36 sétimo dia excluído ou oitavo incluído; M37 obra concluída continua nas pendências; M38 obra que passa de 31/12 sem aviso; M39 confirmação de saída com a data atual no lugar da do save; M40 chave `home.*` repetida ou esquecida em `APP`.
 
 **Capturas** em `docs/entregas/evidencias/DEV-030A/`: Painel, Notificações, avançando, bloqueado, falha de leitura, save convertido, crise, 31/12 e encerrada, em 960 × 540 com texto normal e grande, nos dois idiomas.
 
@@ -378,10 +400,12 @@ O salvamento continua **só manual**. `SaveCoordinator.status` ganha dois campos
 | O-03 | Resposta de proposta visível por quanto tempo? | Sete dias, com o sétimo incluído. Aceita pelo Code 2 |
 | **C3** | Obra concluída como pendência ou só no resumo? | **Só no resumo, com atalho para Instalações.** Decisão do criador, 26/12/2026 |
 
+Os pontos 1 e 3 do Code 6 (obra em andamento e datas na saída) mudam o que o jogador vê e não estavam na VISUAL-020; entram por pedido do criador.
+
 Nenhuma regra de jogo nova. Ao criador cabe autorizar a implementação.
 
 ## 10. Revisão
 
 - **Revisão documental** por FEM-CCD. `code-review` não aplicado, por não haver alteração de código. Suíte não executada, pelo mesmo motivo; CI não disparado (OPS-CI-02).
 - **CCGS 1.3.0:** nenhum arquivo do pacote lido, porque o zip está indisponível nesta sessão (limitação registrada).
-- **Ensaio da §4.3:** script numa cópia fora do repositório, dois cenários sem obra nem atraso. O tempo é de contêiner. As telas ainda não existem, então larguras e primeira dobra são metas, não medidas.
+- **Ensaio da §4.3:** script numa cópia fora do repositório, dois cenários sem obra nem atraso. O terceiro, sem caixa, é do Code 6 e não foi refeito. O tempo é de contêiner. As telas ainda não existem, então larguras e primeira dobra são metas, não medidas.
