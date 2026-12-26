@@ -40,7 +40,7 @@ Salvar e carregar dentro das metas com o mundo de 42 equipes, antes de as rivais
 - medição em contêiner com saves sintéticos de 42 equipes (§4.10); preparo do APK de teste da D-04 (§4.11).
 
 **Exclui**
-- mundo das rivais nas carreiras antigas (D-09) e medição final: DEV-026B;
+- mundo das rivais nas carreiras antigas (D-09): **DEV-025A** (E-03, 26/12/2026); medição final: DEV-026B;
 - política da Rodada 22 (salvar antes da largada, D-06, D-07): DEV-026B, com eventos simulados; ligação à largada na 0.4.0;
 - teto por seção das rivais (D04 do LEV-025): DEV-025A;
 - PEND-SEC020-10 (adiada, 0.4.0), 12 (encerrada), 13 (aceita);
@@ -173,12 +173,12 @@ Valem ao carregar e ao salvar. **Regra de ouro:** nenhuma regra nova recusa save
 | 07 Receita repetida | (a) Transmissão agendada recusada se o razão já tem a da temporada. (b) **Conta global de níveis:** instalações da abertura + obras pagas e não canceladas − vendas = soma dos níveis atuais + obras em andamento | `commercial`; `facilities` | Não conferir por instalação (o razão não liga obra vendida à instalação) |
 | 08 Instalação na obrigação | A chave de instalação de uma obrigação é uma instalação **atual** ou tem `facility_sale` no razão; obrigação **pendente** exige instalação atual; **vencida** aceita a vendida | `facilities` | Não exigir manutenção futura |
 | 08 Requisitante | Requisitante de obrigação é um módulo registrado | Núcleo (`module_transaction.gd`), que conhece o registro | `economy` não depende de `facilities` |
-| 08 Referência no razão | Referência aceita por tipo de lançamento (pelo código: pagamento de obrigação sai com o ID da obrigação): `investor_capital` → investidor; `sponsor_income` → contrato de patrocínio; `broadcast_income` → a própria equipe; `facility_purchase` → instalação da abertura ou obra; `facility_sale` → instalação; `facility_cancel_refund` → obra; `facility_maintenance` → obrigação; `salary_*` → contrato de funcionário ou piloto, ou obrigação; `contract_termination` → contrato; `transfer_fee` → contrato novo; `transfer_income` → contrato encerrado; `loan_disbursement`, `loan_prepayment` → empréstimo; `loan_installment` → obrigação. Entidade encerrada continua válida. `development` e `marketing`: regra atual, sem recusa nova. Tipos futuros (academia) ganham linha na entrega que os criar | `economy` (razão) | Não aplicar às obrigações, que não têm referência |
+| 08 Referência no razão | Referência aceita por tipo de lançamento (pelo código: pagamento de obrigação sai com o ID da obrigação): `investor_capital` → investidor; `sponsor_income` → contrato de patrocínio; `broadcast_income` → a própria equipe; `facility_purchase` → instalação da abertura ou obra; `facility_sale` → instalação; `facility_cancel_refund` → obra; `facility_maintenance` → obrigação; `salary_*` → contrato de funcionário ou piloto, ou obrigação; `contract_termination` → contrato ou obrigação (multa paga pela fila das vencidas, DEV-021C, PEND-021C-02); `transfer_fee` → contrato novo; `transfer_income` → contrato encerrado; `loan_disbursement`, `loan_prepayment` → empréstimo; `loan_installment` → obrigação. Entidade encerrada continua válida. `development` e `marketing`: regra atual, sem recusa nova. Tipos futuros (academia) ganham linha na entrega que os criar | `economy` (razão) | Não aplicar às obrigações, que não têm referência |
 | 09 Ofertas e contratos | Contrato sem o lançamento do recebimento da assinatura é recusado; oferta **e contrato** com temporada 1 acima do valor anual são recusados (C2) | `commercial` | Não comparar obra com o catálogo |
 | 11 Empréstimos | Mais de 20 ativos, ou prazo fora da lista, recusados. O máximo (20) e a lista de prazos são **constantes no código**, que só crescem, separadas do catálogo; se o catálogo baixar o limite, save antigo continua abrindo | `economy` | Não ler do catálogo |
 | Pessoas e mercado | Proposta para pessoa inexistente recusada; contrato ativo exige **lançamento de salário no razão ou obrigação** do contrato | `market`; `people` | Não exigir só a obrigação (contratação em dezembro não gera folha futura) |
 
-**Casos legítimos nomeados (T07, devem abrir):** (1) instalação vendida com manutenção **vencida** ainda na seção; (2) funcionário contratado em dezembro, sem obrigação futura e com um lançamento no razão; (3) carreira em 31/12 depois de vendas e cancelamento (conta global da 07 fecha); (4) save anterior à DEV-015 aberto em 31/12 (PEND-SEC020-13 aceita); (5) carreira com manutenção, folha mensal e parcela de empréstimo já pagas (referências por obrigação); (6) contrato rescindido, com salário e multa no razão.
+**Casos legítimos nomeados (T07, devem abrir):** (1) instalação vendida com manutenção **vencida** ainda na seção; (2) funcionário contratado em dezembro, sem obrigação futura e com um lançamento no razão; (3) carreira em 31/12 depois de vendas e cancelamento (conta global da 07 fecha); (4) save anterior à DEV-015 aberto em 31/12 (PEND-SEC020-13 aceita); (5) carreira com manutenção, folha mensal e parcela de empréstimo já pagas (referências por obrigação); (6) contrato rescindido, com salário e multa no razão; (7) multa de rescisão paga pela fila das vencidas (referência por obrigação).
 
 Cada correção: save adulterado recusado como **corrompido** com motivo próprio (o save adulterado da SEC-020 para a 07b — 4 contra 5 — passa a ser recusado), e mutação que a desliga detectada.
 
@@ -202,7 +202,7 @@ Preparar, sem gerar, um modo de teste que cria um mundo sintético de 42 equipes
 | A06 | Codec futuro, campo extra, versão ou modalidade desconhecida = incompatível preservada, sem decodificar o snapshot; demais falhas de conteúdo = corrompida |
 | A07 | `modality` v6 no estado e na prova; v5 → v6; adulteração em v5 = corrompida |
 | A08 | Outro slot: carregar os dois slots, Continuar, segundo salvamento, destravamento — conforme a §4.8; nada apagado |
-| A09 | Correções da §4.9 com save adulterado e mutação; os seis casos legítimos nomeados abrem |
+| A09 | Correções da §4.9 com save adulterado e mutação; os sete casos legítimos nomeados abrem |
 | A10 | Metas no contêiner: salvar ≤ 2 s (inclusive o primeiro após carregar com índice atual) e carregar ≤ 3 s com 42 equipes sintéticas; caso de transição medido à parte |
 | A11 | Nada do LEV §3.5 ou da SEC-020 reaberto; suíte completa local registrada (OPS-CI-02) |
 
@@ -216,7 +216,7 @@ Preparar, sem gerar, um modo de teste que cria um mundo sintético de 42 equipes
 | T04 | Integração | Amostras reais v1–v5 (0.1.x, DEV-014, 015, 017, 018) e nova amostra DEV-019+020; gravação em formato 2; slot misto |
 | T05 | Integração | Índice: igual, diferente, ilegível, formato 1; codec futuro e campo extra incompatíveis |
 | T06 | Integração | Modalidade: v5 → v6, desconhecida (antes dos tetos), adulteração |
-| T07 | Integração | Correções da §4.9 com saves adulterados; os seis casos legítimos nomeados |
+| T07 | Integração | Correções da §4.9 com saves adulterados; os sete casos legítimos nomeados |
 | T08 | Integração | Outro slot: carregar os dois, Continuar, segundo salvamento, cópia antiga sem salvar, carreira em três slots (um travado, dois destravados), destravamento (sessão grava no slot de origem), carreira copiada por fora, `foreign`, sem slot vazio |
 | T09 | Desempenho | §4.10 |
 
@@ -240,7 +240,7 @@ Mutações: M1 restaurar para conferir; M2 sem `Array[int]` na conferência; M3 
 - **PEND-026A-01:** medição no aparelho (D-04), com autorização de build no momento.
 - **PEND-026A-02:** gravação em segundo plano se o aparelho passar de 2 s (= PEND-PERF025-04).
 - **PEND-026A-03:** aviso de incompatível só pelo conteúdo em cópia do formato 1 (C4).
-- **PEND-026B-01:** mundo das carreiras antigas (D-09), política da Rodada 22 (D-06, D-07), medição final.
+- **PEND-026B-01:** **amostras reais de carreiras antigas com o mundo das rivais**, política da Rodada 22 (D-06, D-07), medição final. O nascimento (D-09) é da DEV-025A.
 - PEND-PERF025-07 resolvida pela §4.8.
 
 ## 9. Revisão
