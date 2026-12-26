@@ -3,6 +3,7 @@ extends RefCounted
 ## produção.
 
 const Result := preload("res://core/contracts/result.gd")
+const MarketSection := preload("res://core/domain/market/market_section.gd")
 const CommercialSection := preload("res://core/domain/commercial/commercial_section.gd")
 const CalendarModule := preload("res://modules/calendar/calendar_module.gd")
 const Production := preload("res://ui/composition/production_modules.gd")
@@ -40,8 +41,8 @@ func test_production_composition(t) -> void:
 	var descriptors: Array = Production.descriptors(F.reader()).value
 	var built := ModuleRegistry.build(descriptors)
 	t.ok(built, "lista de produção válida")
-	t.eq(built.value.ids(), ["commercial", "economy", "facilities", "calendar"] as Array[String], "o calendário por último")
-	t.eq(CalendarModule.DEPENDS_ON, ["commercial", "economy", "facilities"] as Array[String], "módulos com vencimento")
+	t.eq(built.value.ids(), ["commercial", "economy", "facilities", "people", "market", "calendar"] as Array[String], "o calendário por último")
+	t.eq(CalendarModule.DEPENDS_ON, ["commercial", "economy", "facilities", "market"] as Array[String], "módulos com vencimento")
 	# §9: módulo que expõe `next_due` e não está no `dependsOn` nunca seria consultado.
 	for d: Dictionary in descriptors:
 		if (d["queries"] as Dictionary).has(d["moduleId"] + ":next_due"):
@@ -51,5 +52,7 @@ func test_production_composition(t) -> void:
 			"commercial": {"sectionVersion": 1, "data": CommercialSection.empty()},
 			"economy": {"sectionVersion": 2, "data": {"obligations": [], "overdueSince": null, "noticeAt": null,
 					"loans": [], "nextMilestoneAt": null}},
-			"facilities": {"sectionVersion": 1, "data": {"levelCosts": {}, "works": [], "maintenanceFrom": null}}},
+			"facilities": {"sectionVersion": 1, "data": {"levelCosts": {}, "works": [], "maintenanceFrom": null}},
+			"people": {"sectionVersion": 1, "data": {"persons": [], "staff": [], "contracts": []}},
+			"market": {"sectionVersion": 1, "data": MarketSection.empty("career:producao")}},
 			"carreira nova de produção")

@@ -17,8 +17,15 @@ const CAREER_ID := "career:fixture"
 const SEED := 20261207
 
 
-static func reader():
-	return CatalogFileReader.open_default().value
+## Aberto uma vez por execução: o leitor não muda e `read_catalog`/`get_record`
+## devolvem cópias. A abertura em si é testada em DEV-004 e DEV-012.
+static var _reader: CatalogFileReader = null
+
+
+static func reader() -> CatalogFileReader:
+	if _reader == null:
+		_reader = CatalogFileReader.open_default().value
+	return _reader
 
 
 ## UX-INV-01: leitor com outra reputação inicial (catálogo em memória; o

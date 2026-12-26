@@ -65,4 +65,4 @@ func test_preview_outside_runtime_and_data_untouched(t) -> void:
 	var total := 0
 	for id: String in reader.catalog_ids():
 		total += reader.read_catalog(id).value["payload"]["items"].size()
-	t.eq(total, 269, "269 registros oficiais (DEV-012 e CONT-001)")
+	t.eq(total, 302, "269 registros oficiais (DEV-012, CONT-001 e DEV-019+020)")

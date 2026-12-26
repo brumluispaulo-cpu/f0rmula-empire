@@ -13,6 +13,7 @@ const Probe := preload("res://tests/fixtures/career/probe_random_source.gd")
 const CareerSession := preload("res://core/application/career/career_session.gd")
 const Lab := preload("res://tests/fixtures/modules/slot_lab.gd")
 const Saves := preload("res://tests/fixtures/modules/legacy_saves.gd")
+const MarketSection := preload("res://core/domain/market/market_section.gd")
 
 
 func _summary(r: Result) -> Array:
@@ -211,7 +212,10 @@ func test_t12_previous_saves_and_notice(t) -> void:
 				"commercial": {"sectionVersion": 1, "data": {"offers": [], "contracts": [], "nextBroadcastAt": tomorrow, "nextOffersAt": tomorrow}},
 				"economy": {"sectionVersion": 2, "data": {"obligations": [], "overdueSince": null, "noticeAt": null,
 					"loans": [], "nextMilestoneAt": null}},
-				"facilities": {"sectionVersion": 1, "data": {"levelCosts": level_costs, "works": [], "maintenanceFrom": tomorrow}}}, "seções iniciais")
+				"facilities": {"sectionVersion": 1, "data": {"levelCosts": level_costs, "works": [], "maintenanceFrom": tomorrow}},
+				"people": {"sectionVersion": 1, "data": {"persons": [], "staff": [], "contracts": []}},
+				"market": {"sectionVersion": 1, "data": MarketSection.empty(normalized["payload"]["state"]["careerId"]).merged({"generatesAt": tomorrow}, true)}},
+				"seções iniciais")
 		t.is_true(Coordinator.was_converted(loaded.value["envelope"], normalized), "aviso de conversão")
 		t.eq(lab._files(), files, "nada gravado sem salvar")
 		lab.close()
