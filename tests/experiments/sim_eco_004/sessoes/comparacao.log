@@ -1,0 +1,36 @@
+302114e 45ccb7a {'outra_divisao': 17618, 'largou': 12204, 'caixa_logistica': 6551, 'sessao': 700, 'caixa': 269, 'caixa_pneu': 132, 'sem_piloto': 103}
+302114e 6880044 {'outra_divisao': 18224, 'largou': 12696, 'caixa_logistica': 6891, 'sessao': 682, 'caixa': 274, 'caixa_pneu': 147, 'sem_piloto': 120}
+45ccb7a 6880044 {'outra_divisao': 18239, 'largou': 12321, 'sessao': 7165, 'caixa_logistica': 748, 'caixa': 296, 'teto_logistica': 161, 'sem_piloto': 68, 'caixa_pneu': 24, 'teto_pneu': 12}
+   base  entradas  largadas  sessao  logistica           km  reparos14k  trocas14k
+302114e     97051     94925    2126      52278 4.661359e+07   38.830865  72.209629
+45ccb7a    141258    103681   37577       7068 5.418094e+07   21.814091  68.174008
+6880044    141039    102005   39034       7212 5.352370e+07   21.187401  68.018248
+livre             False   True    All
+estoque_positivo
+False                 0  13052  13052
+True              22648   3334  25982
+All               22648  16386  39034
+              n  alguma  principal  todas  embarcadas  cobre305
+causa
+desgaste  34198   16293      15695  14676        2933     13648
+quebra     4836    2454       2385   2316         922      2230
+livre  False  True
+todas
+0       6634  15408
+1      16014    978
+principal     18080
+alguma        18747
+todas         16992
+embarcadas     3855
+cobre305      15878
+dtype: int64
+completo e tudo embarcado 3821
+GP distintos 31090
+equipes-GP livre             False  True
+estoque_positivo
+False                 0  10039
+True              18369   2682
+com estoque e sem encaixe 7235
+completa sem certeza 13137
+unicas 65 62 63
+conflitos 175

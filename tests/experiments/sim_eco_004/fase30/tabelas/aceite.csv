@@ -1,0 +1,7 @@
+arm,seed,D26A,M1,M2,M3,early,small,annual,gps,promotion,hhi,champions,profile,market5,market30,market100,age_B,age_S,age_G
+T3,530001,True,False,False,False,True,True,False,True,True,True,True,True,True,True,True,False,True,True
+T3,530002,True,False,False,True,True,True,False,True,True,True,True,True,True,True,True,False,False,False
+EXP-AB,530001,True,False,True,True,True,True,True,False,False,True,True,True,True,True,True,False,False,False
+EXP-AB,530002,True,False,True,True,True,True,False,False,False,True,True,False,True,True,True,False,False,False
+IND30,530001,True,False,True,True,True,True,False,False,False,True,True,False,False,True,True,False,False,False
+IND30,530002,True,False,True,True,True,True,True,False,True,True,True,False,True,True,True,False,False,False

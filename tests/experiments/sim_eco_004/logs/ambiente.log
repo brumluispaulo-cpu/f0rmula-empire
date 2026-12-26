@@ -1,0 +1,16 @@
+SIM-ECO-004-IMPL · fase 2 · revisão 1.4 + decisões do coordenador D10/D11
+Fontes 63f88574923304d14a6ae8b22d2ea4c50fe22c68
+Base 1cff3aa8c739a1915582a625268d15b18a5e3f9a
+Referência #87 1a751dfc0a14b995749fcebf92afc487c6447eac
+Suíte #99 a2f28f5c93f590a43fd393ce56646eb265617407
+Modelo anterior 0e8d9b246b312f4f0ee47f0b116e110207be3def
+Modelo corrigido 518caaef7fabf1087d450c251f5817ad7bf08891
+GitHub Actions tests #268 https://github.com/brumluispaulo-cpu/F-rmula-1000-manager/actions/runs/48930073067 success
+Python 3.12.14, numpy 2.3.5, pandas 2.2.3, matplotlib 3.10.8 (piloto)
+Python 3.12.14, numpy 2.5.5, pytest 9.2.0 (suíte #99 em venv)
+Godot 4.7.2.stable.official.ed1daf0bf
+Drive — revisão automática recusou o envio da versão preliminar. Sem upload nem mudança de permissões.
+ESPECIFICACAO.md: OK
+catalogo-atributos.json: OK
+catalogo-pistas.json: OK
+../ECO-003-DECISOES.md: OK

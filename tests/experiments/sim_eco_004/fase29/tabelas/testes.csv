@@ -1,0 +1,12 @@
+verificacao,quantidade,unidade,resultado
+Herdados da T3,42,testes,Passou
+Chaves industriais e frete,6,testes,Passou
+Contrato PR 99 no portão,957,testes,Passou
+Regressão T3,2,mundos,Passou
+Reprodutibilidade dos braços,5,mundos,Passou
+Repetição EXP-AB 530001,1,mundo,Suspensa
+Contrato PR 99 pós-execução,1,suíte,Pendente
+Balanços financeiros e físicos,25200,anos-equipe,Passou
+Ausência de ofertas e compras em A e AB,16800,anos-equipe,Passou
+Limites por carro e equipe,284978,viagens B e AB,Passou
+Integridade da T4 suspensa,40,mundos completos,Passou

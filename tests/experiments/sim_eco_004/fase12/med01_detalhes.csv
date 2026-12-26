@@ -1,0 +1,17 @@
+braco,origem,motivo,detalhe,unidades,gasto
+C1,emergencia,g,D42_circuito,24343,10947629998.910624
+C1,expresso,a,prazo,2610,2312799999.920730
+C1,expresso,b,capacidade,17755,3767875000.078501
+C1,expresso,g,sem_projeto,78932,26715605001.285301
+C1,normal,a,prazo,68,93569999.993644
+C1,normal,b,capacidade,125235,27968069993.180508
+C1,normal,g,sem_projeto,652617,193991212496.643921
+C2,emergencia,g,D42_circuito,28188,12961964998.457600
+C2,expresso,a,prazo,2445,2119169999.813593
+C2,expresso,b,capacidade,11336,2317385000.163806
+C2,expresso,f,custo_efetivo,1457,427689999.900531
+C2,expresso,g,sem_projeto,62836,22221390001.065304
+C2,normal,a,prazo,70,96060000.002674
+C2,normal,b,capacidade,94453,20340629992.644772
+C2,normal,f,custo_efetivo,12548,3085544999.031469
+C2,normal,g,sem_projeto,594567,177764467498.014282

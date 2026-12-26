@@ -1,0 +1,10 @@
+base ok
+lote lote   False  True 
+row_0              
+False     26      0
+True       0     58
+abertura ok
+análise ok
+OK 8400 212 26 55203 44952
+total 8400 300504.0 11196.0
+PASSOU • integridade, caixa, teto, projetos, materiais, física, instalações, presença e 26 limites de reserva

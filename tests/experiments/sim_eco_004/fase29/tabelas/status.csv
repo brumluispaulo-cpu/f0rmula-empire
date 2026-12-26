@@ -1,0 +1,7 @@
+braco,semente,principal,repeticao,observacao,temporadas_principal,ultimo_marco_repeticao,ultimo_marco_observacao
+EXP-A,530001,concluido,identica,identica,100,100,100
+EXP-A,530002,concluido,identica,identica,100,100,100
+EXP-B,530001,concluido,identica,fora do escopo,100,100,
+EXP-B,530002,concluido,identica,fora do escopo,100,100,
+EXP-AB,530001,concluido,suspensa,suspensa,100,80,80
+EXP-AB,530002,concluido,identica,suspensa,100,100,80

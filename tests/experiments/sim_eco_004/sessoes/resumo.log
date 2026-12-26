@@ -1,0 +1,74 @@
+causa           desgaste  quebra    All
+periodo sessao
+01–05   Q            268      38    306
+        TL1          520     105    625
+        TL2          458      89    547
+06–30   Q           1072     256   1328
+        TL1         5279     542   5821
+        TL2         2704     438   3142
+31–100  Q           3178     742   3920
+        TL1        13083    1460  14543
+        TL2         7636    1166   8802
+All                34198    4836  39034
+          caixa_repor  disponivel_repor
+causa
+desgaste        34060             34057
+quebra           4825              4822
+causa                desgaste  quebra
+componente
+asa_dianteira            4931     356
+asa_traseira             3190     344
+assoalho                 1960     354
+cambio                   2507     406
+chassi                   1308     392
+cobertura                1173     328
+escape                   3069     389
+freios                   7699     359
+motor                    1904     371
+radiador                 1468     410
+sidepods                 1927     360
+suspensao_dianteira      1553     377
+suspensao_traseira       1509     390
+causa   desgaste  quebra
+seed
+530001     16963    2458
+530002     17235    2378
+causa    desgaste  quebra
+periodo
+01–05        1246     232
+06–30        9055    1236
+31–100      23897    3368
+Extras 18080 multiplas 10164
+             n    exposicao     base  esperado  variancia  quebra  ausencias
+sessao
+GP      102005  30964762.55  3045.79   5972.16    5510.33    6063        0.0
+Q       107559   5377704.62   535.71   1042.33    1028.61    1036     5554.0
+TL1     141039   9882972.19   983.53   2142.68    2097.59    2107    20989.0
+TL2     120050   8384766.98   834.44   1666.56    1634.70    1693    12491.0
+              n    exposicao     base  esperado  variancia  quebra  ausencias
+periodo
+01–05     21183   1348608.76   134.24    234.41     230.58     232     1478.0
+06–30     91500   5872678.50   584.57   1236.57    1213.07    1236    10291.0
+31–100   255965  16424156.53  1634.87   3380.58    3317.25    3368    27265.0
+               n    exposicao     base  esperado  variancia  quebra  ausencias
+abaixo30
+False     102602   6849441.97   681.73    678.25     673.71     674      674.0
+True      266046  16796001.82  1671.96   4173.31    4087.18    4162    38360.0
+            count       mean        std  ...       50%        75%         max
+causa                                    ...
+desgaste  34198.0   1.407118   1.097475  ...  1.271796   1.969497    4.549677
+quebra     4836.0  13.346839  13.348864  ...  8.816297  21.139519  100.000000
+
+[2 rows x 8 columns]
+causa   desgaste  quebra
+minima
+False          0     674
+True       34198    4162
+periodo  causa
+01–05    desgaste     1245
+         quebra        232
+06–30    desgaste     9007
+         quebra       1233
+31–100   desgaste    23808
+         quebra       3360
+Name: caixa_repor, dtype: int64

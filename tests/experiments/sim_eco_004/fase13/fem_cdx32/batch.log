@@ -1,0 +1,104 @@
+530097 fase13/lotes 278.49 275.18 233964
+
+530098 fase13/lotes 278.58 275.20 233540
+
+SHA OK 530097
+SHA OK 530098
+/workspace/scratch/pkg/fase13_run.py:155: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(tmp / "anual.csv.zst"))
+530100 fase13/lotes 281.04 279.51 239480
+
+530099 fase13/lotes 285.06 283.56 247732
+
+SHA OK 530099
+SHA OK 530100
+/workspace/scratch/pkg/fase13_run.py:155: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(tmp / "anual.csv.zst"))
+530101 fase13/lotes 301.03 299.28 251076
+
+530102 fase13/lotes 304.58 302.62 258512
+
+SHA OK 530101
+SHA OK 530102
+530103 fase13/lotes 297.77 296.39 254764
+
+530104 fase13/lotes 299.63 298.05 258512
+
+SHA OK 530103
+SHA OK 530104
+530106 fase13/lotes 284.43 282.73 258512
+
+530105 fase13/lotes 286.95 285.42 256280
+
+SHA OK 530105
+SHA OK 530106
+530108 fase13/lotes 279.24 277.69 260044
+
+530107 fase13/lotes 281.61 279.94 258512
+
+SHA OK 530107
+SHA OK 530108
+530110 fase13/lotes 286.85 285.27 258512
+
+530109 fase13/lotes 288.57 286.99 260044
+
+SHA OK 530109
+SHA OK 530110
+530112 fase13/lotes 285.87 284.51 260044
+
+/workspace/scratch/pkg/fase13_run.py:155: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(tmp / "anual.csv.zst"))
+530111 fase13/lotes 286.72 285.16 259016
+
+SHA OK 530111
+SHA OK 530112
+530113 fase13/lotes 279.96 278.25 260044
+
+530114 fase13/lotes 281.64 280.12 262800
+
+SHA OK 530113
+SHA OK 530114
+530115 fase13/lotes 277.14 275.74 262900
+
+530116 fase13/lotes 278.25 276.65 270416
+
+SHA OK 530115
+SHA OK 530116
+530118 fase13/lotes 275.69 273.94 270416
+
+530117 fase13/lotes 277.97 276.19 264612
+
+SHA OK 530117
+SHA OK 530118
+530120 fase13/lotes 280.50 277.52 264612
+
+530119 fase13/lotes 283.89 280.71 275060
+
+SHA OK 530119
+SHA OK 530120
+530122 fase13/lotes 286.13 284.37 276848
+
+530121 fase13/lotes 287.48 285.67 267932
+
+SHA OK 530121
+SHA OK 530122
+530123 fase13/lotes 280.04 278.36 276848
+
+530124 fase13/lotes 281.49 279.72 269092
+
+SHA OK 530123
+SHA OK 530124
+530126 fase13/lotes 282.47 281.09 269268
+
+530125 fase13/lotes 283.80 282.33 279568
+
+SHA OK 530125
+SHA OK 530126
+/workspace/scratch/pkg/fase13_run.py:155: DtypeWarning: Columns (31) have mixed types. Specify dtype option on import or set low_memory=False.
+  validate(pd.read_csv(tmp / "anual.csv.zst"))
+530128 fase13/lotes 280.64 279.17 280488
+
+530127 fase13/lotes 282.81 281.24 272536
+
+SHA OK 530127
+SHA OK 530128

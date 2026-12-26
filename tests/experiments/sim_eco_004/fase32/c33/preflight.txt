@@ -1,0 +1,10 @@
+Bytes disponíveis 7464558592
+ausente fase29/dados/T3/530001/anual.csv.zst
+ausente fase29/dados/T3/530002/anual.csv.zst
+ausente fase28/dados/T4/530001/anual.csv.zst
+ausente fase28/dados/T4/530002/anual.csv.zst
+ausente fase29/dados/EXP-AB/530001/anual.csv.zst
+ausente fase29/dados/EXP-AB/530002/anual.csv.zst
+ausente fase30/dados/IND30/530001/anual.csv.zst
+ausente fase30/dados/IND30/530002/anual.csv.zst
+Controles não validados 8

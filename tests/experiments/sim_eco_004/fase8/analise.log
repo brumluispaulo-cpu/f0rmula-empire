@@ -1,0 +1,12 @@
+arm   seed  early  small  worst_crisis  years_over  gps  promotion    HHI  distinct  profile   high  staff5  drivers5  staff30  drivers30  staff100  drivers100  age_B  age_S  age_G
+ A0 530001    0.0    0.0        0.1667          12 21.0     0.8125 0.0784        19     0.28 0.0390  7.1429    0.3333   9.9524     0.5000   10.2381      0.5476  False  False   True
+ A0 530002    0.0    0.0        0.1905           9 21.0     0.5625 0.1072        12     0.22 0.0422  7.1667    0.5000  10.3571     0.6905   10.4286      0.5238   True   True  False
+           base   seed category  gps  largadas  ausencias  sessao  caixa_logistica  teto_logistica  caixa  sem_piloto  teto_pneu  caixa_pneu  teto  entrega7  sem_pedido  fabrica
+e588371=6672a71 530001        B 21.0     50944      25856   19421             3764            1028    873       470.0        146          91    63       0.0         0.0      0.0
+        992f89b 530001        B 21.0     53110      23690   17692             3415             989    881       357.0        142          78    28      82.0        14.0     12.0
+e588371=6672a71 530002        B 21.0     51061      25739   19613             3448             931   1145       332.0        124         114    32       0.0         0.0      0.0
+        992f89b 530002        B 21.0     51977      24823   18128             3684            1049   1136       443.0        158         108    11      84.0        11.0     11.0
+B 29492 19523 13530 {'GP': 2499, 'Q': 2832, 'TL1': 6181, 'TL2': 2018}
+S 27577 17668 11226 {'GP': 1889, 'Q': 1811, 'TL1': 6186, 'TL2': 1340}
+G 35187 22191 13795 {'GP': 1301, 'Q': 1140, 'TL1': 10507, 'TL2': 847}
+total 92256 38551

@@ -1,0 +1,128 @@
+"""Instrumentação passiva do A0. Rodar em cada revisão em pasta separada."""
+
+import csv
+import sys
+from pathlib import Path
+from concurrent.futures import ProcessPoolExecutor
+import pandas as pd
+from simulate import world, m
+
+
+def missing(t, car):
+    return [c for c in t.versions if c not in car.units or car.units[c].hp <= 0]
+
+
+class Audit:
+    def __init__(self, writer):
+        self.writer = writer
+        self.rows = []
+        writer.writerow(
+            "seed year id category profile gp seat cause components reset paid cash margin drivers phase slot".split()
+        )
+
+    def before(self, t, drivers, gp):
+        self.start = t.starts
+        self.cash = t.cash
+        self.margin = t.available()
+        self.drivers = len(drivers)
+        self.travel = t.audit["viagens"]
+        for car in t.cars:
+            car.started = car.paid = False
+            car.lack = missing(t, car)
+
+    def after(self, t, gp):
+        assert t.starts - self.start == sum(car.started for car in t.cars)
+        assert t.sponsor_gp == sum(
+            t.slots[2 * gp + i] for i, car in enumerate(t.cars) if car.started
+        )
+        left = self.cash
+        margin = self.margin
+        travel = t.audit["viagens"] > self.travel
+        if travel:
+            left -= t.logistics
+            margin -= t.logistics
+        for i, car in enumerate(t.cars):
+            if car.paid:
+                left -= t.tyre_price
+                margin -= t.tyre_price
+            if car.started:
+                continue
+            parts = car.lack
+            if parts:
+                reasons = [car.block.get(c, "sem_pedido") for c in parts]
+                cause = reasons[0]
+                if car.paid:
+                    t.audit["pneu_incompleto"] += t.tyre_price
+            elif car.paid:
+                parts = missing(t, car)
+                cause = "sessao"
+                reasons = [cause] * len(parts)
+                t.audit["pneu_sessao"] += t.tyre_price
+            elif self.drivers <= i:
+                cause = "sem_piloto"
+                reasons = []
+            else:
+                cost = t.tyre_price if travel else t.logistics
+                cause = ("caixa" if left < cost else "teto") + (
+                    "_pneu" if travel else "_logistica"
+                )
+                reasons = []
+            self.writer.writerow(
+                [
+                    t.seed,
+                    t.year,
+                    t.id,
+                    t.c,
+                    m.PROFILES[t.profile],
+                    gp + 1,
+                    i + 1,
+                    cause,
+                    "|".join(c + "=" + r for c, r in zip(parts, reasons)),
+                    t.reset_reason,
+                    int(car.paid),
+                    self.cash,
+                    self.margin,
+                    self.drivers,
+                    m.insolvency_phase(t.delay),
+                    t.slots[2 * gp + i],
+                ]
+            )
+
+    def annual(self, t, market):
+        row = t.record(market)
+        rev = sum(v for k, v in t.audit.items() if k.startswith("R_"))
+        exp = sum(v for k, v in t.audit.items() if k.startswith("D_"))
+        assert (
+            rev == t.inflow
+            and exp + t.audit["atraso_inicial"] - row["arrears"] == t.outflow
+        ), (rev, t.inflow, exp, t.outflow, t.audit)
+        self.rows.append(row | dict(t.audit))
+
+
+def run(task):
+    folder, seed = task
+    path = folder / f"A0-{seed}.csv"
+    with (folder / f"faltas-{seed}.csv").open("w") as f, path.open("w") as out:
+        observer = Audit(csv.writer(f, lineterminator="\n"))
+        for j, row in enumerate(world(seed, 0, 100, observer)):
+            if not j:
+                w = csv.DictWriter(out, row, lineterminator="\n")
+                w.writeheader()
+            w.writerow(row)
+            if (j + 1) % 420 == 0:
+                print(seed, j + 1, flush=True)
+    pd.DataFrame(observer.rows).fillna(0).to_csv(
+        folder / f"contas-{seed}.csv", index=False
+    )
+    print(
+        seed,
+        "igual a 40d95be",
+        path.read_bytes() == (Path("piloto") / path.name).read_bytes(),
+    )
+
+
+if __name__ == "__main__":
+    folder = Path(sys.argv[1])
+    folder.mkdir(exist_ok=True)
+    with ProcessPoolExecutor(2) as pool:
+        list(pool.map(run, [(folder, s) for s in (530001, 530002)]))
