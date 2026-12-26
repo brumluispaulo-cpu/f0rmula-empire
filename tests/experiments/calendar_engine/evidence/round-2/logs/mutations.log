@@ -1,0 +1,9 @@
+Controle aprovado; SHA-256 da fonte f15c49bf7803a2cb0fddab7635986964e91c3cf8e4d35459193be1d236e6f0c2
+REJEITADA pular_vencimento | test_c03_oraculo_com_obrigacoes_e_atividades | Avanço
+REJEITADA passar_gate | test_t02_gates | Parada exata
+REJEITADA duplicar_evento | test_c03_oraculo_com_obrigacoes_e_atividades | Oráculo independente: history
+REJEITADA alterar_prioridade | test_c03_oraculo_com_obrigacoes_e_atividades | Oráculo independente: history
+REJEITADA aceitar_overflow | test_t08_restore_rollback | Overflow de avanço
+REJEITADA avancar_pausado | test_t05_sessoes | Pausa impede conclusão
+REJEITADA progresso_incorreto | test_c03_oraculo_com_obrigacoes_e_atividades | Progresso individual
+Fonte restaurada e controle aprovado; SHA-256 f15c49bf7803a2cb0fddab7635986964e91c3cf8e4d35459193be1d236e6f0c2

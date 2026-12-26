@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="241" viewBox="0 0 840 241" role="img">
+<title>Latência por comando</title>
+<rect width="840" height="241" fill="#f5f7fb"/>
+<text x="22" y="34" font-size="23" font-weight="bold">Latência por comando</text>
+<text x="22" y="59" font-size="13">µs · mediana dos percentis de cada temporada · azul: normal · laranja: estresse</text>
+<text x="22" y="94" font-size="14">p50</text>
+<rect x="185" y="78" width="143" height="12" fill="#2364aa"/>
+<text x="333" y="89" font-size="12">19</text>
+<rect x="185" y="94" width="143" height="12" fill="#a84717"/>
+<text x="333" y="105" font-size="12">19</text>
+<text x="22" y="136" font-size="14">p95</text>
+<rect x="185" y="120" width="226" height="12" fill="#2364aa"/>
+<text x="416" y="131" font-size="12">30</text>
+<rect x="185" y="136" width="264" height="12" fill="#a84717"/>
+<text x="454" y="147" font-size="12">35</text>
+<text x="22" y="178" font-size="14">p99</text>
+<rect x="185" y="162" width="475" height="12" fill="#2364aa"/>
+<text x="665" y="173" font-size="12">63</text>
+<rect x="185" y="178" width="550" height="12" fill="#a84717"/>
+<text x="740" y="189" font-size="12">73</text>
+</svg>
