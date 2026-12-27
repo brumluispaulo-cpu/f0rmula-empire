@@ -1,5 +1,7 @@
 # DEV-030A — Início e avanço do tempo
 
+**Revisão 1.3 · 27/12/2026 · FEM-CCD** — aplica B1, B2 e C6 do parecer do Code 4 no PR nº 194 (DEV-028A), autorizada pelo criador em 26/12/2026 21:49: dias até o fim do contrato numa função comum (§4.5), destino explícito dos atalhos (§4.5) e aviso próprio de proposta em 31/12 (§4.9). O contrato do atalho resolve também a DIV-27B-01, da DEV-027B (PR nº 195), e o B1 do parecer do Code 2 no PR nº 197 (DEV-028B). Nada mais muda.
+
 **Revisão 1.2 · 26/12/2026 · FEM-CCD** — aplica os quatro pontos do Code 6 no PR nº 188, a pedido do criador: obra em andamento, ensaio sem caixa, confirmação de saída com datas e destino das chaves `home.*`.
 
 **Revisão 1.1 · 26/12/2026 · FEM-CCD** — aplica o parecer do Code 2 no PR nº 188 (B1 a B3, C1 a C12), registra as decisões do criador sobre a O-01 e a obra concluída, e passa a partir da DEV-027A rev. 1.1.
@@ -10,7 +12,7 @@
 
 | Condição para virar código | Situação em 26/12/2026 |
 | --- | --- |
-| Auditoria desta especificação | Parecer do Code 2 aplicado na rev. 1.1 e pontos do Code 6 na rev. 1.2; falta a conferência |
+| Auditoria desta especificação | Parecer do Code 2 aplicado na rev. 1.1 e pontos do Code 6 na rev. 1.2. A rev. 1.3 aguarda conferência |
 | **Código da DEV-026A e, depois, da DEV-027A na `main`** | **Pendente.** Da DEV-026A só a especificação está na `main`; a especificação da DEV-027A rev. 1.1 também já está (PR nº 185). A parte 1 dela (nomes e componentes) já foi autorizada; esta entrega precisa também da parte 2 |
 | Decisão da O-01 (§9) | **Decidida** em 26/12/2026: margem de até 10% do teto |
 | Autorização do criador para implementar | Pendente |
@@ -60,13 +62,13 @@ Deixar o jogador **avançar o tempo** e entender o que aconteceu, com o Início 
 | --- | --- |
 | `core/application/time/advance_run.gd`, `turn_summary.gd`, `season_notice.gd` (novos) | Avanço em passos, resumo e aviso de 31/12 |
 | `core/application/time/turn_service.gd` | Turno executável passo a passo, com `advance` igual ao de hoje |
-| `core/application/notices/pending_items.gd` (novo) | Pendências |
+| `core/application/notices/pending_items.gd` (novo) | Pendências e a conta do fim de contrato (§4.5) |
 | `modules/people/people_queries.gd`, `people_module.gd` | Consulta `people:identify`, só leitura (§4.4) |
 | `ui/composition/time_flow.gd` (novo); `app_root.gd`, `app_context.gd`, `screen_factory.gd`, `area_panels.gd` | Ligar o avanço à tela; trava do avanço e último resumo no contexto |
 | `ui/composition/career_flow.gd`, `slots_flow.gd`, `settings_flow.gd`, `confirmations.gd` | **Só** ler a trava do avanço (§4.2). Em `confirmations.gd`, também o texto da confirmação de saída (§4.8) |
 | `ui/layout/ui_responsive_shell.gd` | **Só** a região fixa entre o cabeçalho e o conteúdo (§4.7) |
 | `ui/composition/save_coordinator.gd` | Só acrescentar a data e o estado curto em `status` (§4.8) |
-| `ui/screens/manager_home/manager_home_screen.gd`, `start_panel.gd`; `notifications_view.gd`, `manager_header.gd` (novos) | Moldura e Início |
+| `ui/screens/manager_home/manager_home_screen.gd`, `start_panel.gd`; `notifications_view.gd`, `manager_header.gd` (novos) | Moldura e Início; entrega do item do atalho ao painel (§4.5) |
 | `ui/layout/ui_nav_rail.gd`, `ui/theme/ui_tokens.gd` | Opção, por item, de menu bloqueado que responde ao toque; três cores de categoria |
 | `ui/screens/app_text.gd` | Formatos de data curta e longa |
 | `localization/modules/home/`, `calendar/`; `localization/pt_br.gd`, `en.gd` | Textos novos; retirar os vencidos; passar as chaves `home.*` ao fragmento (§4.6) |
@@ -164,7 +166,7 @@ Depois do fim, avançar devolve `career_ended`, e a captura para salvar continua
 | Contas que venceram | Obrigações vencidas depois e não antes |
 | Respostas de propostas | Propostas sem resposta na fotografia de antes e respondidas na de depois; aceita, ou recusada com o motivo |
 | Ofertas de patrocínio | Quantidade de códigos de oferta que não estavam na fotografia de antes |
-| Obras concluídas | Itens de obra dos passos, com tipo e nível lidos na fotografia de antes. A linha tem **atalho para Empresa / Instalações** |
+| Obras concluídas | Itens de obra dos passos, com tipo e nível lidos na fotografia de antes. A linha tem **atalho para Empresa / Instalações**, com o `facilityId` se for uma só |
 
 - Bloco vazio não aparece. Sem nada: "Nada de novo entre {data} e {data}".
 - **Nome da pessoa:** `market:offers` só traz o código. A consulta nova **`people:identify {personIds}`** devolve `[{personId, name, functionId}]`, com `functionId` vazio para piloto, contratado ou livre. Sem estimativas nem valor interno. Código desconhecido fica de fora da resposta, e a tela mostra "—".
@@ -203,6 +205,17 @@ item: {id, level, kind, args, target: {area, tab, itemId}}
 
 - **Uma linha por assunto**, com a quantidade. Contratos se dividem em funcionários, pilotos e patrocínios; com um só, a linha leva à pessoa.
 - **Teto:** `marginCents` já desconta o comprometido. A margem pode ficar negativa **sem** o gasto ter passado do teto; por isso o texto não diz "teto estourado", e o detalhe mostra gasto e comprometido separados.
+- **Dias até o fim do contrato, numa função só (rev. 1.3).** `pending_items.gd` ganha **`contract_notice(today, end_season) -> {days, level}`**, pura: `today` é a data de `calendar:now`, `end_season` é o campo do contrato, `days` são os dias até 31/12 daquela temporada e `level` é `""` (mais de 90), `"info"` (de 90 a 31) ou `"important"` (30 ou menos). A pendência usa essa função, e também os quadros da DEV-027B, da DEV-028A e da DEV-028B, que podem importar `core/application` mas não `SimDate`. Nenhuma tela refaz a conta nem compara com os limites.
+
+| Hoje | Contrato até | `days` | `level` |
+| --- | --- | ---: | --- |
+| 1/10, temporada 1 | temporada 1 | 91 | `""` |
+| 2/10 | temporada 1 | 90 | `info` |
+| 30/11 | temporada 1 | 31 | `info` |
+| 1/12 | temporada 1 | 30 | `important` |
+| 31/12 | temporada 1 | 0 | `important` |
+| 31/12 | temporada 2 | 365 | `""` |
+
 - **Limites num só lugar:** 3, 7, 30 e 90 dias e 10% são constantes nomeadas em `pending_items.gd`. São de **apresentação**: dizem quando avisar e não mudam regra, por isso não entram no catálogo. Todo limite inclui o próprio valor.
 - **Obra em andamento:** vem de `facilities:works`. Várias obras formam uma linha, com a quantidade e o término mais próximo. Se alguma termina depois de 31/12, a linha traz também o aviso da T-08, sem a pergunta: "Termina em {data}; esta versão para em 31/12". Some ao concluir ou cancelar. Não muda a decisão sobre a obra **concluída**, que fica só no resumo.
 - Conta vencida em crise gera **uma** linha, com o nível mais alto.
@@ -210,7 +223,40 @@ item: {id, level, kind, args, target: {area, tab, itemId}}
 - Ordem: nível, depois data, depois `id`. O mesmo estado dá sempre a mesma lista.
 - **Obra concluída** não vira pendência. A VISUAL-020 §5.4 a lista entre elas, mas o save não guarda a data da conclusão; o criador decidiu mostrá-la só no resumo do avanço, com o atalho (§4.4).
 - Cada assunto é uma função numa lista. A DEV-028C e a DEV-030B acrescentam as suas com uma linha.
-- **Atalho para área ainda bloqueada:** a linha não é tocável e diz a versão prevista. Quando a entrega abrir a área, o atalho passa a funcionar sem mudar este arquivo. Se o item não existir mais, vale o aviso da VISUAL-020 §5.4.
+- **Atalho para área ainda bloqueada:** a linha não é tocável e diz a versão prevista. Quando a entrega abrir a área, o atalho passa a funcionar sem mudar este arquivo. Se o item não existir mais, vale o aviso da VISUAL-020 §5.4. O mesmo vale para **aba** ainda bloqueada dentro de área aberta, como Pilotos antes da DEV-028B.
+
+**Contrato único do atalho (rev. 1.3).** Muda a DEV-027A §4.2 em dois pontos, que passam a valer para todos os painéis:
+
+| Peça | Contrato |
+| --- | --- |
+| Sinal `open_area_requested(area, tab, item_id)` | Sempre com os três; `item_id` pode ser `""` |
+| `open_item(item_id) -> bool`, no painel | Leva ao item, à seção ou, com `""`, ao começo da aba |
+| `open_tab(id)` | Sem mudança |
+
+| Quem abre | A moldura chama | Resultado |
+| --- | --- | --- |
+| Menu lateral ou toque na aba | Só `open_tab` | A última seção usada, como na DEV-027A |
+| Atalho | `open_tab` e, **sempre**, `open_item`, também com `""` | O destino pedido. Com `""`, a primeira seção da aba, na lista, sem detalhe aberto |
+
+- É a chamada de `open_item` que distingue o atalho do menu. Quem deixou Finanças em Empréstimos e toca em "Conta vencida" chega ao Resumo.
+- **`item_id` é código de entidade ou destino reservado.** O código tem dois-pontos (`person:12`, `facility:garage`); o destino, não (`offers`). Nunca se confundem. Cada painel declara os seus destinos reservados; destino desconhecido é erro de programação, reprovado em teste.
+- **`false`:** o item não existe mais. O painel já mostra a lista com "Este item não está mais disponível"; a moldura não acrescenta aviso.
+- **Falha de leitura** não é item inexistente: o painel mostra o erro, devolve `true`, e "Tentar novamente" abre o item pedido.
+- Área ou aba recusada pelo `area_router`: `open_item` não é chamada.
+
+**`itemId` de cada atalho.** Linha com vários itens leva `""`, exceto onde a tabela fixa um destino.
+
+| Atalho | Área / aba | `itemId` |
+| --- | --- | --- |
+| Atraso, crise, teto, caixa projetado | Empresa / Finanças | `""` |
+| Oferta de patrocínio | Empresa / Contratos | `slotId` |
+| Patrocínio no último ano | Empresa / Contratos | `contractId` |
+| Obra em andamento, obra concluída | Empresa / Instalações | `facilityId`, que vale antes, durante e depois da obra; nunca o código da obra |
+| Funcionário no último ano | Pessoas / Funcionários | `personId` |
+| Piloto no último ano | Pessoas / Pilotos | `personId` |
+| Proposta enviada, resposta recebida | Mercado / Contratações | **`offers`, sempre**, com uma ou com várias |
+
+Destinos reservados do Mercado: `staff`, `drivers` e `offers`. O significado de cada um fica na DEV-028A e na DEV-028B.
 
 ### 4.6 Início
 
@@ -317,11 +363,11 @@ O salvamento continua **só manual**. `SaveCoordinator.status` ganha dois campos
 - Encerrada em 31/12, vale o aviso de carreira encerrada.
 - O bloqueio vem de `calendar:now` e `career:get_state`, sem tentar avançar.
 
-**Compra que passa de 31/12.** `season_notice.gd` responde se um instante cai depois do fim da temporada atual. A DEV-027B, a DEV-028A e a DEV-028C usam essa função e o texto comum: "Termina em {data}; esta versão para em 31/12. Continuar?". Avisa e confirma, sem proibir. Aqui entram só a função, o texto e o teste, porque nenhuma compra tem tela ainda.
+**Compra que passa de 31/12.** `season_notice.gd` responde se um instante cai depois do fim da temporada atual. A DEV-027B, a DEV-028A, a DEV-028B e a DEV-028C usam essa função. **Obra e financiamento** usam o texto comum: "Termina em {data}; esta versão para em 31/12. Continuar?". **Proposta a pessoa** não termina, é respondida; usa texto próprio, da DEV-028A: "A resposta chega em {data}; esta versão para em 31/12. Enviar mesmo assim?" (rev. 1.3). Avisa e confirma, sem proibir. Aqui entram só a função, o texto comum e o teste, porque nenhuma compra tem tela ainda.
 
 ### 4.10 Convivência com outras entregas
 
-- **Ordem:** DEV-026A, DEV-027A, DEV-030A. A branch `dev/030a` nasce da `main` com as duas primeiras **no código**, a DEV-027A com as duas partes. Usa dela, sem mudar: `area_router` e a troca de sessão no `app_context`, `confirm_requested`, `open_area_requested`, `stop_requested` do painel de carregamento e a busca de textos em `APP` e `MODULES`.
+- **Ordem:** DEV-026A, DEV-027A, DEV-030A. A branch `dev/030a` nasce da `main` com as duas primeiras **no código**, a DEV-027A com as duas partes. Do contrato do painel, muda só o atalho (§4.5). Usa dela, sem mudar: `area_router` e a troca de sessão no `app_context`, `confirm_requested`, `stop_requested` do painel de carregamento e a busca de textos em `APP` e `MODULES`.
 - **`save_coordinator.gd`:** só os dois campos da §4.8. Defeito de salvamento encontrado no caminho vira pendência.
 - **DEV-021C** (especificação integrada, PR nº 184) e **DEV-023+024:** podem acrescentar tipos de obrigação e motivos. O resumo soma por tipo e reprova tipo sem texto (T03).
 - **DEV-027B e DEV-028A,** em paralelo depois desta: cada uma abre a própria área no registro, sem mexer em `time_flow.gd` nem na moldura.
@@ -353,17 +399,17 @@ O salvamento continua **só manual**. `SaveCoordinator.status` ganha dois campos
 | T01 | Unidade | `TurnService`: passo a passo contra `advance`, um ano, com obrigatório, falha, 31/12 e fim de carreira |
 | T02 | Unidade | `AdvanceRun`: fim de cada mês, início às 23h do último dia, cada parada, prioridade entre paradas no mesmo turno, nas duas ordens de ocorrência, com todos os motivos em `reasons`; conta vencida em 31/12 às 23h; interrupção; oferta nova contra passo `offers` sem oferta; resposta no primeiro instante |
 | T03 | Integração | Resumo: cada bloco, vazio, vários turnos, falha no meio, contratado e recusado, obra; conta do caixa fechada em um ano e na carreira sem caixa; todo tipo do razão com texto |
-| T04 | Unidade | Pendências: tabela da §4.5 nos dois lados de cada limite (3, 7, 30 e 90 dias; 10%), com o sétimo e o oitavo dia da resposta; margem negativa com gasto acima e com gasto abaixo do teto; margem zero; obra: aparece ao iniciar, some ao concluir e ao cancelar, várias numa linha, término antes, em e depois de 31/12; ordem, vencida em crise em uma linha, carreira encerrada |
+| T04 | Unidade | Pendências: tabela da §4.5 nos dois lados de cada limite (3, 7, 30 e 90 dias; 10%), com o sétimo e o oitavo dia da resposta; `contract_notice` na tabela da §4.5, com a pendência e a função sempre de acordo; margem negativa com gasto acima e com gasto abaixo do teto; margem zero; obra: aparece ao iniciar, some ao concluir e ao cancelar, várias numa linha, término antes, em e depois de 31/12; ordem, vencida em crise em uma linha, carreira encerrada |
 | T05 | Integração | `people:identify`: funcionário, piloto, livre, contratado, desconhecido, parâmetro errado; nenhum valor interno |
 | T06 | Integração | Fluxo na tela: tocar, painel desenhado, avançar, resumo, salvar, carregar, avançar de novo; toque duplo; voltar e "Parar"; segundo plano; fechar durante o avanço nos dois modos, confirmando e cancelando; cada parte que lê a trava recusa, e a trava solta depois de falha; vida do resumo, caso a caso |
 | T07 | Integração | Falha injetada num passo e na releitura: sem dado antigo como atual, com o progresso mantido |
-| T08 | Integração | Moldura: região fixa sem rolar, ordem abas e faixa, prioridade e volta das faixas, falha de leitura com "Tentar novamente" na faixa e quatro botões no rodapé; posição e tamanho das outras cinco telas iguais aos da base; menu da criação sem resposta no bloqueado; ordem, bloqueados por toque e teclado, seleção intacta, ícones, selo, rodapé em uma linha, voltar, troca de idioma e de tamanho com resumo e aba preservados |
+| T08 | Integração | Atalho, com painel dublê: menu e aba não chamam `open_item`; atalho chama sempre, com código, destino reservado e `""`; `false`; falha de leitura; área e aba bloqueadas; o `itemId` de cada linha da tabela da §4.5, com um e com vários. Moldura: região fixa sem rolar, ordem abas e faixa, prioridade e volta das faixas, falha de leitura com "Tentar novamente" na faixa e quatro botões no rodapé; posição e tamanho das outras cinco telas iguais aos da base; menu da criação sem resposta no bloqueado; ordem, bloqueados por toque e teclado, seleção intacta, ícones, selo, rodapé em uma linha, voltar, troca de idioma e de tamanho com resumo e aba preservados |
 | T09 | Integração | Save: todos os estados da §4.8 e a ordem entre eles; convertido ao abrir, depois de salvar e depois de avançar; confirmação de saída com save, sem save, incerto, mesma data e convertido (não aparece), com o texto do botão "Sair sem salvar"; data depois de salvar, avançar e carregar; varredura de salvamento automático |
 | T10 | Integração | 31/12; alerta, crise e encerrada pela carreira sem caixa da §4.3; na sessão e depois de carregar; `season_notice` antes, em e depois de 31/12 23h |
 | T11 | Layout | Tamanhos, idiomas, margens e dados extremos da VISUAL-020 §8; primeira dobra sem faixa e com cada faixa aberta; alvos de 48 e 64 |
 | T12 | Desempenho | Releitura do Início com um ano de razão (355 lançamentos) até 100 ms no contêiner, menor de até 5; custo do avanço em passos, sem contar a espera dos quadros, até 10% acima de `advance`, lado a lado |
 
-**Mutações:** M1 turno do mês com 72 h fixas passa do fim do mês; M2 mês termina à 0h; M3 não para na resposta; M4 não para na oferta; M5 "Parar" corta no meio do turno; M6 dois avanços ao mesmo tempo; M7 passo antes de desenhar o painel; M8 comando aceito durante o avanço; M9 resumo só do último turno; M10 lançamento fora do resumo; M11 resumo sobrevive a outra carreira; M12 recusa sem motivo; M13 limite de 30 ou 90 dias deslocado em um; M14 teto conferido sem o comprometido; M15 pendência com ordem instável; M16 conta vencida repetida; M17 caixa e teto somados; M18 menu bloqueado fica selecionado; M19 área aberta fora da ordem; M20 avanço salva sozinho; M21 data do save trocada pela atual; M22 avançar livre em 31/12; M23 salvar bloqueado na carreira encerrada; M24 valor interno de piloto em `people:identify`; M25 falha no meio esconde o que já aconteceu; M26 save convertido aparece como "Salvo em"; M27 vale a primeira parada, e não a mais forte; M28 motivo mais fraco some do resumo; M29 fechar corta o turno; M30 parada por passo `offers` sem oferta; M31 trava não solta depois de falha; M32 resumo perdido quando a carga falha; M33 faixa ou abas rolam com o conteúdo; M34 região fixa vazia ocupa espaço; M35 bloqueado responde na criação; M36 sétimo dia excluído ou oitavo incluído; M37 obra concluída continua nas pendências; M38 obra que passa de 31/12 sem aviso; M39 confirmação de saída com a data atual no lugar da do save; M40 chave `home.*` repetida ou esquecida em `APP`.
+**Mutações:** M1 turno do mês com 72 h fixas passa do fim do mês; M2 mês termina à 0h; M3 não para na resposta; M4 não para na oferta; M5 "Parar" corta no meio do turno; M6 dois avanços ao mesmo tempo; M7 passo antes de desenhar o painel; M8 comando aceito durante o avanço; M9 resumo só do último turno; M10 lançamento fora do resumo; M11 resumo sobrevive a outra carreira; M12 recusa sem motivo; M13 limite de 30 ou 90 dias deslocado em um; M14 teto conferido sem o comprometido; M15 pendência com ordem instável; M16 conta vencida repetida; M17 caixa e teto somados; M18 menu bloqueado fica selecionado; M19 área aberta fora da ordem; M20 avanço salva sozinho; M21 data do save trocada pela atual; M22 avançar livre em 31/12; M23 salvar bloqueado na carreira encerrada; M24 valor interno de piloto em `people:identify`; M25 falha no meio esconde o que já aconteceu; M26 save convertido aparece como "Salvo em"; M27 vale a primeira parada, e não a mais forte; M28 motivo mais fraco some do resumo; M29 fechar corta o turno; M30 parada por passo `offers` sem oferta; M31 trava não solta depois de falha; M32 resumo perdido quando a carga falha; M33 faixa ou abas rolam com o conteúdo; M34 região fixa vazia ocupa espaço; M35 bloqueado responde na criação; M36 sétimo dia excluído ou oitavo incluído; M37 obra concluída continua nas pendências; M38 obra que passa de 31/12 sem aviso; M39 confirmação de saída com a data atual no lugar da do save; M40 chave `home.*` repetida ou esquecida em `APP`; M41 atalho sem item não chama `open_item`; M42 menu chama `open_item` e perde a última seção; M43 obra com o código da obra no lugar da instalação; M44 `contract_notice` conta até 31/12 da temporada atual, e não da do contrato.
 
 **Capturas** em `docs/entregas/evidencias/DEV-030A/`: Painel, Notificações, avançando, bloqueado, falha de leitura, save convertido, crise, 31/12 e encerrada, em 960 × 540 com texto normal e grande, nos dois idiomas.
 
@@ -399,6 +445,7 @@ O salvamento continua **só manual**. `SaveCoordinator.status` ganha dois campos
 | O-02 | Nome da pessoa por consulta nova ou guardado em `market:offers`? | Consulta em `people`. Aceita pelo Code 2 |
 | O-03 | Resposta de proposta visível por quanto tempo? | Sete dias, com o sétimo incluído. Aceita pelo Code 2 |
 | **C3** | Obra concluída como pendência ou só no resumo? | **Só no resumo, com atalho para Instalações.** Decisão do criador, 26/12/2026 |
+| DIV-27B-01 | Como o atalho leva o item ao painel? | **`open_item`, contrato único** (§4.5). Pareceres dos PRs nº 194, 195 e 197; a DEV-027B e as DEV-028A e 028B passam a segui-lo |
 
 Os pontos 1 e 3 do Code 6 (obra em andamento e datas na saída) mudam o que o jogador vê e não estavam na VISUAL-020; entram por pedido do criador.
 
