@@ -1,7 +1,7 @@
 # DEV-026A — Relatório de entrega: persistência, parte A
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 26/12/2026
-Branch: `dev/026a-persistencia` | Base: `main` @ `deb60c9`, com a `main` @ `8b3ac1d` (DEV-023+024) e @ `425d496` (DEV-027A) e @ `2e4168a` (DEV-021C) mescladas | Executor: FEM-CCD (Code 1)
+Branch: `dev/026a-persistencia` | Base: `main` @ `deb60c9`, com a `main` @ `8b3ac1d` (DEV-023+024) e @ `425d496` (DEV-027A) e @ `2e4168a` (DEV-021C) mescladas, e @ `37b6da6`, só documentos | Executor: FEM-CCD (Code 1)
 Autorização: criador, 26/12/2026 09:34 | Especificação: [DEV-026A.md](DEV-026A.md) rev. 1.3 (parecer do Code 6), com o ajuste da PEND-021C-02
 Contrato: [SALVAMENTOS.md](../SALVAMENTOS.md) §§1 a 4 e 6, [ESTADO-DA-CARREIRA.md §12.3](../ESTADO-DA-CARREIRA.md), [CONTRATOS-TECNICOS.md](../CONTRATOS-TECNICOS.md)
 
