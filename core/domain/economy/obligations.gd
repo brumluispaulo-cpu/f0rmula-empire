@@ -20,6 +20,9 @@ const PENDING := "pending"
 const OVERDUE := "overdue"
 const NOTICE_PHASE := "notice"
 const NOTICE_KEY := "notice"
+## De quem é e a que se prende a despesa adiada (DEV-021C §4.3).
+const _DEFERRED_REQUESTER := "people"
+const _DEFERRED_KEY := "staff_contract"
 const _ID_PREFIX := NAMESPACE + ":"
 const _SAFE_ID_LENGTH := len(_ID_PREFIX) + 18  # 18 dígitos sempre cabem em int64
 const _MAX_SORT_NUMBER := (1 << 31) - 1
@@ -96,6 +99,24 @@ static func from_request(request: Dictionary, requester: String, new_ids: Array,
 				"dueAt": installment["dueAt"].duplicate(), "phase": installment["phase"],
 				"stopsTurn": installment["stopsTurn"], "status": PENDING})
 	return out
+
+
+# --- Despesa adiada por conta vencida (DEV-021C) ------------------------------
+
+## Quando vence a despesa `kind` cobrada em `today`, se ela é adiada, ou null, se é
+## à vista. Só adia a que tem `deferredPhase`, com ao menos uma conta vencida, de
+## qualquer valor e idade. Cobrança e cotação usam esta mesma resposta.
+static func deferred_until(kind: String, obligations: Array, today: Dictionary) -> Variant:
+	if not LedgerKinds.KINDS[kind].has("deferredPhase") or Delinquency.oldest_due(obligations).is_empty():
+		return null
+	return next_first_day(today)
+
+
+## 0h do dia 1 do mês seguinte ao de `date`; em dezembro, a da temporada seguinte.
+static func next_first_day(date: Dictionary) -> Dictionary:
+	if date["month"] == SimDate.MONTHS:
+		return {"season": date["season"] + 1, "month": 1, "day": 1, "hour": 0}
+	return {"season": date["season"], "month": date["month"] + 1, "day": 1, "hour": 0}
 
 
 # --- Ordem e vencimento -----------------------------------------------------
@@ -218,7 +239,7 @@ static func check_section(data: Dictionary, today: Dictionary, next_entity: int)
 	if data.size() != SECTION_KEYS.size() or not data.has_all(SECTION_KEYS) or typeof(data["obligations"]) != TYPE_ARRAY:
 		return _bad("economy_section_shape", "economy")
 	# O que se repete é conferido uma vez (PERF-019): chaves, datas e tipos.
-	var memo := {"keys": {}, "dates": {}, "kinds": _due_kinds()}
+	var memo := {"keys": {}, "dates": {}, "kinds": _due_kinds(), "deferred": {}}
 	var seen_ids := {}
 	var seen_slots := {}  # requester -> key -> installment
 	for i in (data["obligations"] as Array).size():
@@ -271,12 +292,14 @@ static func removed_since(obligations: Array, before: Array) -> Variant:
 	return out
 
 
-## Tipos de despesa da tabela do razão, os que `LedgerKinds.resolve` aceita.
+## Tipos de despesa da tabela do razão, os que `LedgerKinds.resolve` aceita, com a
+## fase que têm como obrigação.
 static func _due_kinds() -> Dictionary:
 	var out := {}
 	for kind: String in LedgerKinds.KINDS:
 		if LedgerKinds.resolve(kind, LedgerKinds.EXPENSE).is_ok:
-			out[kind] = LedgerKinds.KINDS[kind]
+			var row: Dictionary = LedgerKinds.KINDS[kind]
+			out[kind] = row.merged({"phase": row["deferredPhase"]}, true) if row.has("deferredPhase") else row
 	return out
 
 
@@ -305,17 +328,34 @@ static func _problem(o: Variant, today: Dictionary, next_entity: int, memo: Dict
 		return "obligation_kind_invalid"
 	if o["phase"] != kind["phase"] or o["phase"].is_empty():
 		return "obligation_phase_invalid"
-	if not o["voluntary"] and not kind["canBeMandatory"]:
+	var deferred: bool = kind.has("deferredPhase")
+	if deferred:
+		if not _is_deferred(o, next_entity, memo["deferred"]):
+			return "obligation_deferred_invalid"
+	elif not o["voluntary"] and not kind["canBeMandatory"]:
 		return "obligation_cannot_be_mandatory"
 	if o["amountCents"] <= 0:
 		return "obligation_amount_invalid"
 	var order: Variant = _order_of(o["dueAt"], today, memo["dates"])
-	if order == null:
+	if order == null or (deferred and (o["dueAt"]["day"] != 1 or o["dueAt"]["hour"] != 0)):
 		return "obligation_due_invalid"
 	# Pendente no passado travaria o calendário (`due_in_past`); vencida no futuro não existe.
 	if not (o["status"] == PENDING and order >= 0) and not (o["status"] == OVERDUE and order <= 0):
 		return "obligation_status_invalid"
+	if deferred and order > 0 and not SimInstant.equals(o["dueAt"], next_first_day(today)):
+		return "obligation_status_invalid"  # adiada, vence sempre no próximo dia 1
 	return ""
+
+
+## Obrigatória, do `people`, de um contrato já numerado e uma só por contrato, que
+## fica anotado em `seen` (DEV-021C §4.6).
+static func _is_deferred(o: Dictionary, next_entity: int, seen: Dictionary) -> bool:
+	var contract := Allocator.entity_number(o["key"], _DEFERRED_KEY)
+	if o["voluntary"] or o["stopsTurn"] or o["requester"] != _DEFERRED_REQUESTER or contract < 1 or contract >= next_entity \
+			or seen.has(contract):
+		return false
+	seen[contract] = true
+	return true
 
 
 ## Escrito campo a campo: um laço sobre uma tabela de tipos custa o dobro, e era o
