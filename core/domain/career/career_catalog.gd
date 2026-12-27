@@ -15,7 +15,8 @@ extends RefCounted
 ##  categoryIds, countryIds, symbolIds, liveryIds, initialInvestorIds, investorIds,
 ##  offers {investorId: oferta}, facilities {facilityId: dados + level1CostCents},
 ##  facilityOrder, mandatoryFacilityIds, selectableFacilityIds,
-##  unavailableFacilityIds, creationOptions (DTO de get_creation_options)}.
+##  unavailableFacilityIds, creationOptions (DTO de get_creation_options),
+##  names {código: {namePtBr, nameEn}} (DEV-027A §4.4)}.
 ##
 ## DEV-006 — recorte da compra inicial (029B.06–08, decisão de escopo
 ## aprovada): as quatro obrigatórias em nível 1 mais a escolha explícita dos
@@ -160,7 +161,28 @@ static func _index(catalog_version: String, payloads: Dictionary) -> Result:
 		"selectableFacilityIds": facilities.value["selectable"],
 		"unavailableFacilityIds": facilities.value["unavailable"],
 		"creationOptions": options,
+		"names": names_from(payloads),
 	})
+
+
+## Nome de todo item nomeado dos catálogos, por código (DEV-027A §4.4). O
+## catálogo com um só `name` (patrocinadores) repete o texto nos dois idiomas; os
+## prenomes e sobrenomes de `person_names` não são nome de item e ficam fora.
+## Código repetido nunca impede abrir a carreira: vale o primeiro na ordem de
+## CATALOG_IDS, com erro registrado, que reprova qualquer teste.
+static func names_from(payloads: Dictionary) -> Dictionary:
+	var names: Dictionary = {}
+	for catalog_id: String in S.CATALOG_IDS:
+		for item: Dictionary in payloads.get(catalog_id, {}).get("items", []):
+			var pt_br: Variant = item.get("namePtBr", item.get("name"))
+			if pt_br == null:
+				continue
+			var id: String = item["id"]
+			if names.has(id):
+				push_error("career_catalog: nome repetido para %s em %s; vale o primeiro" % [id, catalog_id])
+				continue
+			names[id] = {"namePtBr": pt_br, "nameEn": item.get("nameEn", pt_br)}
+	return names
 
 
 ## Instalações por ID com custo de nível 1 (base × pontos-base do nível 1 / 10.000,

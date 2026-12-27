@@ -114,7 +114,7 @@ func _pure(team: Dictionary, now: Dictionary, raw: Array) -> RefCounted:
 		"repay":
 			return TeamCredit.repay(team, E.slice(), now, _loan(team, action[1]))
 		"charge_requested":
-			return TeamEconomy.charge(team, E.slice(), now, action[1])
+			return TeamEconomy.charge(team, E.slice(), now, "staff", action[1])
 		"income_requested":
 			return TeamEconomy.receive(team, E.slice(), now, action[1])
 	return TeamEconomy.commit(team, E.slice(), now, "staff", action[1], false)

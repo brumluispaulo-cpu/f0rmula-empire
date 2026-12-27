@@ -198,7 +198,7 @@ Ficam em `APP` os textos do aplicativo (`menu`, `slots`, `save`, `settings`, `io
 ```
 
 - Montada **uma vez**, em `career_catalog.gd`, quando a sessão abre os catálogos, que já são todos lidos ali. Não há leitura de disco a mais.
-- Traz os **156** itens com nome nos dois idiomas (países, instalações, funções, departamentos, atributos e faixas de piloto, categorias, investidores e perfis, setores e espaços de patrocínio, símbolos, pinturas, classes do teto, faixas e eventos de reputação) e os **60 patrocinadores**, cujo catálogo tem um só `name`: os dois idiomas recebem o mesmo texto. Total: **216**.
+- Traz **todos** os itens com nome nos dois idiomas (países, instalações, funções, departamentos, atributos e faixas de piloto, categorias, investidores e perfis, setores e espaços de patrocínio, símbolos, pinturas, classes do teto, faixas e eventos de reputação) e os patrocinadores, cujo catálogo tem um só `name`: os dois idiomas recebem o mesmo texto. A quantidade acompanha o catálogo e não é fixa: eram 216 (156 e 60) quando esta especificação foi escrita e são **217** (157 e 60) no 2.6.0, com a classe do teto das mensalidades da academia.
 - **Código repetido entre catálogos reprova o teste (T08), mas não impede abrir a carreira.** O índice é refeito a cada criação e carga, e um nome não pode bloquear um save. No jogo, vale o primeiro na ordem dos catálogos, com `push_error`. Hoje não há nenhum repetido.
 - Funciona em qualquer fase da carreira, inclusive depois de criada a equipe, encerrada ou em 31/12.
 - **Não traz** nomes de pessoas nem de equipes, que são da carreira e vêm nas consultas dos módulos, nem os prenomes e sobrenomes de `person_names`.
@@ -352,7 +352,7 @@ Só o caminho de acesso muda; **nenhuma verificação é retirada ou afrouxada**
 | A04 | Áreas e abas: recusas, voltar na ordem da VISUAL-020 §5.3, última aba; posição mantida em menu → Configurações → Continuar, com idioma e tamanho trocados; reinício e restauração conforme a tabela da §4.2; só Início habilitado |
 | A05 | Painel novo entra com uma linha de registro, provado com um painel de `tests/` que também pede confirmação, sem mudança no controlador |
 | A06 | Fragmentos: busca nas duas tabelas, prefixo, repetição e paridade verificados; as chaves migradas têm o texto idêntico ao anterior nos dois idiomas |
-| A07 | A consulta devolve nome para todo item nomeado do catálogo (hoje 216); código desconhecido vira "—" e fica registrado |
+| A07 | A consulta devolve nome para todo item nomeado do catálogo, em quantidade contada nos próprios arquivos (217 no 2.6.0); código desconhecido vira "—" e fica registrado |
 | A08 | Os cinco componentes e os oito ícones funcionam por toque e teclado, nos dois idiomas, com texto normal e grande, na vitrine; nenhum aparece no jogo; `ui_table.gd` sem diferença |
 | A09 | Todo motivo classificado; os de jogador, de resposta e defensivos com texto nos dois idiomas; motivo novo sem classificação falha |
 | A10 | Nenhuma tela ou componente importa `core/domain`, `modules/`, `persistence/` ou `localization/` |

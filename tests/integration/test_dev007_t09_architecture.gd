@@ -69,6 +69,9 @@ func test_core_only_gains_the_overview_query(t) -> void:
 	t.eq(commands, ["CMD_SET_DRAFT", "CMD_CLEAR_DRAFT", "CMD_CONFIRM_CREATION"], "nenhum comando novo")
 	t.eq(H.QRY_GET_OVERVIEW, "career:get_overview", "consulta nova")
 	t.is_true(src.contains("register_query(QRY_GET_OVERVIEW"), "consulta registrada")
+	# DEV-027A §4.4: a consulta de nomes é a única acrescentada desde então.
+	t.eq(H.QUERY_TYPES, ["career:get_state", "career:get_creation_options", "career:get_creation_quote",
+			"career:get_overview", "career:get_catalog_names"] as Array[String], "consultas conhecidas")
 
 
 func test_boot_scenes_and_export(t) -> void:
