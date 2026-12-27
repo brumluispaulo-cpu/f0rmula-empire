@@ -13,6 +13,9 @@ extends RefCounted
 ##   career:get_creation_quote     cotação derivada do rascunho (DEV-006).
 ##   career:get_overview           visão geral da equipe criada, com nomes do
 ##                                 catálogo (DEV-007; só em team_created).
+##   career:get_catalog_names      {"names": {código: {namePtBr, nameEn}}} de
+##                                 todo item nomeado dos catálogos, em qualquer
+##                                 fase (DEV-027A §4.4). Sem pessoas nem equipes.
 ## Comando de criação (DEV-006):
 ##   career:confirm_creation payload = {} -> fase team_created, atomicamente.
 ## Depois da criação, comandos de rascunho e consultas de criação devolvem
@@ -46,9 +49,11 @@ const QRY_GET_CREATION_OPTIONS := "career:get_creation_options"
 const QRY_GET_CREATION_QUOTE := "career:get_creation_quote"
 const CMD_CONFIRM_CREATION := "career:confirm_creation"
 const QRY_GET_OVERVIEW := "career:get_overview"
+const QRY_GET_CATALOG_NAMES := "career:get_catalog_names"
 const EVT_TEAM_CREATED := "career.team_created"
 const COMMAND_TYPES: Array[String] = [CMD_SET_DRAFT, CMD_CLEAR_DRAFT, CMD_CONFIRM_CREATION]
-const QUERY_TYPES: Array[String] = [QRY_GET_STATE, QRY_GET_CREATION_OPTIONS, QRY_GET_CREATION_QUOTE, QRY_GET_OVERVIEW]
+const QUERY_TYPES: Array[String] = [QRY_GET_STATE, QRY_GET_CREATION_OPTIONS, QRY_GET_CREATION_QUOTE, QRY_GET_OVERVIEW,
+		QRY_GET_CATALOG_NAMES]
 const EVENT_TYPES: Array[String] = [EVT_TEAM_CREATED]
 const EVENT_SOURCE := "career"
 
@@ -81,6 +86,7 @@ static func build_dispatcher(index: Dictionary) -> CommandDispatcher:
 	d.register_query(QRY_GET_CREATION_QUOTE, _get_creation_quote.bind(index))
 	d.register_command(CMD_CONFIRM_CREATION, _confirm_creation.bind(index))
 	d.register_query(QRY_GET_OVERVIEW, _get_overview.bind(index))
+	d.register_query(QRY_GET_CATALOG_NAMES, _get_catalog_names.bind(index))
 	return d
 
 
@@ -156,6 +162,14 @@ static func _get_overview(state: Dictionary, query: Query, index: Dictionary) ->
 	if not r.is_ok:
 		return r
 	return Result.success((r.value as Dictionary).duplicate(true))
+
+
+## Nomes do catálogo (DEV-027A §4.4): somente leitura, em qualquer fase; cópia
+## defensiva do que foi montado quando a sessão abriu os catálogos.
+static func _get_catalog_names(_state: Dictionary, query: Query, index: Dictionary) -> Result:
+	if not query.params().is_empty():
+		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "params_not_empty", "field": "params"})
+	return Result.success({"names": (index["names"] as Dictionary).duplicate(true)})
 
 
 static func _already_created() -> Result:
