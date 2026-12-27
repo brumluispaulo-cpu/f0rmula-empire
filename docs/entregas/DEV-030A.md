@@ -229,7 +229,7 @@ item: {id, level, kind, args, target: {area, tab, itemId}}
 
 | Peça | Contrato |
 | --- | --- |
-| Sinal `open_area_requested(area, tab, item_id)` | Sempre com os três; `item_id` pode ser `""` |
+| Sinal `open_area_requested(area, tab, item_id)` | Sempre com os três; `item_id` pode ser `""`. **Substitui** o sinal de dois argumentos da DEV-027A §4.2 |
 | `open_item(item_id) -> bool`, no painel | Leva ao item, à seção ou, com `""`, ao começo da aba |
 | `open_tab(id)` | Sem mudança |
 
@@ -240,7 +240,7 @@ item: {id, level, kind, args, target: {area, tab, itemId}}
 
 - É a chamada de `open_item` que distingue o atalho do menu. Quem deixou Finanças em Empréstimos e toca em "Conta vencida" chega ao Resumo.
 - **`item_id` é código de entidade ou destino reservado.** O código tem dois-pontos (`person:12`, `facility:garage`); o destino, não (`offers`). Nunca se confundem. Cada painel declara os seus destinos reservados; destino desconhecido é erro de programação, reprovado em teste.
-- **`false`:** o item não existe mais. O painel já mostra a lista com "Este item não está mais disponível"; a moldura não acrescenta aviso.
+- **`open_item("")` devolve sempre `true`.** `false` tem um só sentido: o item não existe mais. O painel já mostra a lista com "Este item não está mais disponível"; a moldura não acrescenta aviso.
 - **Falha de leitura** não é item inexistente: o painel mostra o erro, devolve `true`, e "Tentar novamente" abre o item pedido.
 - Área ou aba recusada pelo `area_router`: `open_item` não é chamada.
 
@@ -256,7 +256,7 @@ item: {id, level, kind, args, target: {area, tab, itemId}}
 | Piloto no último ano | Pessoas / Pilotos | `personId` |
 | Proposta enviada, resposta recebida | Mercado / Contratações | **`offers`, sempre**, com uma ou com várias |
 
-Destinos reservados do Mercado: `staff`, `drivers` e `offers`. O significado de cada um fica na DEV-028A e na DEV-028B.
+Destinos reservados do Mercado: `staff`, `drivers` e `offers`. Empresa e Pessoas não têm nenhum. O significado de cada um fica na DEV-028A e na DEV-028B.
 
 ### 4.6 Início
 
