@@ -4,6 +4,7 @@ extends RefCounted
 ## errado, corrompido.
 
 const CareerSnapshot := preload("res://core/domain/career/career_snapshot.gd")
+const CatalogContentRules := preload("res://core/domain/catalogs/catalog_content_rules.gd")
 const Composition := preload("res://ui/composition/career_composition.gd")
 const Format := preload("res://persistence/saves/save_file_format.gd")
 const FormatV1 := preload("res://tests/fixtures/saves/format_v1.gd")
@@ -44,6 +45,8 @@ func test_order_of_classification(t) -> void:
 		"esquema futuro": [func(i: Dictionary) -> void: i["schemaVersion"] = 7, "incompatible", "index_unknown_schemaVersion"],
 		"RNG futuro": [func(i: Dictionary) -> void: i["rngVersion"] = "2/novo", "incompatible", "index_unknown_rngVersion"],
 		"modalidade desconhecida": [func(i: Dictionary) -> void: i["modality"] = "stock", "incompatible", "index_unknown_modality"],
+		"catálogo futuro": [func(i: Dictionary) -> void: i["catalogVersion"] = "99.0.0", "incompatible", "index_unknown_catalogVersion"],
+		"catálogo que não é texto": [func(i: Dictionary) -> void: i["catalogVersion"] = 99, "corrupt", "index_invalid"],
 		"módulo desconhecido": [func(i: Dictionary) -> void: i["sectionVersions"]["stranger"] = 1, "incompatible", "index_unknown_sectionVersions"],
 		"seção futura": [func(i: Dictionary) -> void: i["sectionVersions"]["market"] = 99, "incompatible", "index_unknown_sectionVersions"],
 		"campo a menos": [func(i: Dictionary) -> void: i.erase("modality"), "corrupt", "index_invalid"],
@@ -59,6 +62,16 @@ func test_order_of_classification(t) -> void:
 		if name != "índice certo":
 			var p := Format.peek(bytes, 1, known)
 			t.eq([p["kind"], p["reason"]], [cases[name][1], cases[name][2]], name + ", na listagem")
+
+
+## Catálogo anterior que este jogo converte continua valendo nos outros slots.
+func test_convertible_catalog_is_known(t) -> void:
+	var known: Dictionary = Composition.slot_index().call()
+	var e := SF.created_snapshot(2606)
+	var older := CatalogContentRules.compatible_from(known["catalogVersion"])
+	t.is_true(older.size() > 0, "há versões conversíveis")
+	for version: String in older:
+		t.eq(Format.peek(PL.with_index(e, func(i: Dictionary) -> void: i["catalogVersion"] = version), 1, known)["kind"], "ok", version)
 
 
 func test_index_must_match_the_snapshot(t) -> void:

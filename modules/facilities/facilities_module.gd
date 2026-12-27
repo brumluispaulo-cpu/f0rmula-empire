@@ -79,7 +79,9 @@ static func _validate_section(data: Dictionary, view: Dictionary, slice: Diction
 ## Conta global dos níveis (DEV-026A §4.9, 07b) e as obrigações de manutenção, uma
 ## a uma. Manutenção já registrada que seria registrada de novo, o que o `economy`
 ## recusa e trava o turno (PEND-SEC020-02): com o registro inicial ainda por
-## fazer, ou para uma instalação que ainda não existe.
+## fazer, ou para uma instalação que ainda não existe. A vendida pode dever vencidas
+## e, pendente, só a parcela de hoje: à 0h do dia 1 ela sai antes da fase da
+## manutenção (Upkeep.change, R1).
 static func _validate_restored(view: Dictionary) -> Result:
 	var career: Dictionary = view["career"]
 	if career["team"] == null:
@@ -96,7 +98,8 @@ static func _validate_restored(view: Dictionary) -> Result:
 	for o: Dictionary in asked.value:
 		if o["requester"] == ID and (pending or Allocator.entity_number(o["key"], Section.INSTANCE) >= career["nextEntitySequence"]):
 			return Result.failure(Result.INVALID_STATE, {"reason": "maintenance_already_registered", "field": "economy.obligations"})
-		if o["requester"] == ID and not owned.has(o["key"]) and (o["status"] == Obligations.PENDING or not sold.has(o["key"])):
+		if o["requester"] == ID and not owned.has(o["key"]) and not (sold.has(o["key"])
+				and (o["status"] == Obligations.OVERDUE or SimDate.equals(o["dueAt"], career))):
 			return Result.failure(Result.INVALID_STATE, {"reason": "maintenance_of_unknown_instance", "field": "economy.obligations"})
 	return Result.success(null)
 

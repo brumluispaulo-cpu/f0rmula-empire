@@ -19,6 +19,7 @@ const M := preload("res://tests/fixtures/modules/sample_modules.gd")
 const P := preload("res://tests/fixtures/modules/people_lab.gd")
 const PL := preload("res://tests/fixtures/saves/pers_lab.gd")
 const Result := preload("res://core/contracts/result.gd")
+const Snapshots := preload("res://tests/fixtures/modules/legacy_snapshots.gd")
 const T := preload("res://tests/fixtures/saves/tampered_lab.gd")
 
 const OPENS := ["ok", null]
@@ -207,6 +208,10 @@ func test_legit_sold_with_overdue_maintenance(t) -> void:
 	var late: Array = E.section(s)["obligations"].filter(func(o: Dictionary) -> bool: return o["key"] == facility["id"])
 	t.eq([L.of(s, L.AERO), late.map(func(o: Dictionary) -> String: return o["status"])], [{}, ["overdue"]], "cenário: saiu e deve fevereiro")
 	_legit(t, s, L.registry(), "vendida com manutenção vencida")
+	D.turn(s, 30)
+	late = E.section(s)["obligations"].filter(func(o: Dictionary) -> bool: return o["key"] == facility["id"])
+	t.eq([D.now(s)["day"], late.size()], [2, 1], "cenário: no dia seguinte, ainda deve")
+	_legit(t, s, L.registry(), "vendida com manutenção vencida ontem")
 	var e: Dictionary = s.capture_snapshot().value.duplicate(true)
 	for o: Dictionary in T.section(e, "economy")["obligations"]:
 		if o["key"] == facility["id"]:
@@ -275,6 +280,107 @@ func test_legit_penalty_paid_from_the_queue(t) -> void:
 	t.eq(T.answer(e), OPENS, "multa paga como obrigação")
 	T.post(e, "contract_termination", T.state(e)["team"]["id"], -1000)
 	_refused(t, e, "ledger_reference_not_of_kind", "mas não pela equipe")
+
+
+## (8) Vendida à 0h do dia 1, antes da fase da manutenção: a parcela de hoje fica
+## pendente (B1). Paga ou vencida no turno seguinte, também abre.
+func test_legit_sold_before_todays_maintenance(t) -> void:
+	var s := P.career([L.AERO])
+	var id: String = L.of(s, L.AERO)["id"]
+	t.ok(L.sell(s, L.AERO), "vende em 1/1, 0h")
+	var owed: Array = E.section(s)["obligations"].filter(func(o: Dictionary) -> bool: return o["key"] == id)
+	t.eq([L.of(s, L.AERO), owed.map(func(o: Dictionary) -> Array: return [o["status"], o["dueAt"]])], [{}, [["pending", D.at(1, 1)]]], "cenário")
+	_legit(t, s, P.registry(), "vendida com a parcela de hoje")
+	var old := Snapshots.as_v5(s.capture_snapshot().value)
+	t.ok(M.restore(old, P.registry()), "e em save v5")
+	var e: Dictionary = s.capture_snapshot().value.duplicate(true)
+	for o: Dictionary in T.section(e, "economy")["obligations"]:
+		if o["key"] == id:
+			o["dueAt"] = D.at(1, 2)
+	t.eq(L.deep(M.restore(e, P.registry())), "maintenance_of_unknown_instance", "a de amanhã, não")
+	t.ok(D.turn(s, 1), "o turno segue")
+	_legit(t, s, P.registry(), "e depois dele")
+
+
+## Ações sorteadas, com captura depois de cada uma (C5): começa à 0h do dia 1, antes
+## do primeiro turno, e passa por outros dias 1, também à 0h. O que o jogo produz, o jogo salva e abre.
+func test_random_careers_always_save(t) -> void:
+	for career_seed: int in [1, 2, 3, 4]:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = career_seed
+		var s := P.career([L.AERO, "facility:research_body"], [], true, career_seed)
+		var done := {}
+		var log: Array = []
+		for i in 60:
+			var name: String = "next_month" if i % 12 == 11 else _ACTIONS[rng.randi_range(0, _ACTIONS.size() - (4 if i < 8 else 1))]
+			if not _act(s, name, rng):
+				continue
+			done[name] = true
+			log.append("%s %s" % [name, D.now(s)])
+			var saved: Result = s.capture_validated()
+			if not saved.is_ok:
+				t.ok(saved, "carreira %d, depois de %s" % [career_seed, log.slice(-6)])
+				break
+			if i % 6 == 0:
+				var envelope: Dictionary = s.capture_snapshot().value
+				var again := M.restore(envelope, P.registry())
+				t.ok(again, "carreira %d, abre depois de %s" % [career_seed, log.slice(-3)])
+		t.is_true(done.size() >= 8 and D.now(s)["month"] > 3, "carreira %d: variada (%s) e longa" % [career_seed, done.keys()])
+
+
+## "turn" vem no fim: fica fora das primeiras ações.
+const _ACTIONS: Array[String] = ["build", "upgrade", "sell", "cancel", "take", "repay", "accept", "decline", "offer_staff", "offer_driver", "terminate",
+		"fund", "end_funding", "turn", "turn", "turn"]
+
+
+## Tenta a ação com um alvo sorteado. false: não havia alvo ou o jogo recusou.
+func _act(s: RefCounted, name: String, rng: RandomNumberGenerator) -> bool:
+	var pick := func(items: Array) -> Variant: return null if items.is_empty() else items[rng.randi_range(0, items.size() - 1)]
+	var owned: Array = F.state(s)["facilities"].map(func(f: Dictionary) -> String: return f["facilityId"])
+	var target: Variant = null
+	match name:
+		"build":
+			target = pick.call([L.TRAINING, L.AERO, "facility:research_body", "facility:research_chassis"].filter(func(id: String) -> bool: return not owned.has(id)))
+			return target != null and L.build(s, target).is_ok
+		"upgrade":
+			return L.upgrade(s, pick.call(owned)).is_ok
+		"sell":
+			return L.sell(s, pick.call(owned)).is_ok
+		"cancel":
+			target = pick.call(L.section(s)["works"])
+			return target != null and L.cancel(s, target["id"]).is_ok
+		"take":
+			return K.take(s, K.MIN * rng.randi_range(1, 12), pick.call([12, 24, 36])).is_ok
+		"repay":
+			target = pick.call(K.loans(s))
+			return target != null and K.repay(s, target["id"]).is_ok
+		"accept", "decline":
+			target = pick.call(C.section(s)["offers"])
+			return target != null and (C.accept(s, target["id"]) if name == "accept" else C.decline(s, target["id"])).is_ok
+		"offer_staff":
+			target = pick.call(P.available(s, pick.call([P.MECHANIC, P.TECHNICIAN, P.ADMINISTRATIVE, P.ENGINEER])))
+			return target != null and P.offer(s, target["personId"], target["askingMonthlyCents"], rng.randi_range(1, 3)).is_ok
+		"offer_driver":
+			target = pick.call(P.drivers(s, P.ROOKIE))
+			return target != null and P.offer_driver(s, target["personId"], P.RESERVE, target["reserveMonthlyCents"]).is_ok
+		"terminate":
+			target = pick.call(P.people(s)["contracts"])
+			return target != null and P.terminate(s, target["id"]).is_ok
+		"fund":
+			target = pick.call(A.youth_ids(s))
+			return target != null and A.fund(s, target).is_ok
+		"end_funding":
+			target = pick.call(A.section(s)["fundings"])
+			return target != null and A.run(s, "end_funding", {"personId": target["personId"]}).is_ok
+		"next_month":
+			# Para assim que o relógio chega, com as fases do dia ainda por fazer.
+			var first: Dictionary = D.at(mini(D.now(s)["month"] + 1, 12), 1)
+			var before := {}
+			while D.now(s) != first and D.position(s) != before:
+				before = D.position(s)
+				D.step(s, first)
+			return D.now(s) == first
+	return D.turn(s, rng.randi_range(1, 72)).is_ok
 
 
 ## Academia (DEV-023+024): a mensalidade do ato cita o financiamento; as seguintes,

@@ -160,8 +160,7 @@ static func peek(bytes: PackedByteArray, expected_slot: int, known: Dictionary =
 	out[CAREER_ID] = found[CAREER_ID]  # também na incompatível: é o ID de uma carreira que existe
 	if typeof(found["schemaVersion"]) == TYPE_INT and found["schemaVersion"] > CareerSnapshot.SCHEMA_VERSION:
 		return _with(out, "incompatible", "snapshot_unsupported_schema_version")
-	if not known.is_empty() and typeof(found["catalogVersion"]) == TYPE_STRING and found["catalogVersion"] != known["catalogVersion"] \
-			and not CatalogContentRules.compatible_from(known["catalogVersion"]).has(found["catalogVersion"]):
+	if _is_unknown_catalog(found["catalogVersion"], known):
 		return _with(out, "incompatible", "snapshot_catalog_version_mismatch")
 	return _with(out, "ok", "")
 
@@ -206,6 +205,8 @@ static func _index_problem(index: Dictionary, known: Dictionary) -> Array:
 	for key: String in expected:
 		if index.has(key) and typeof(index[key]) == INDEX_KEYS[key] and not expected[key].has(index[key]):
 			return ["incompatible", "index_unknown_" + key]
+	if _is_unknown_catalog(index.get("catalogVersion"), known):
+		return ["incompatible", "index_unknown_catalogVersion"]
 	if not known.is_empty() and typeof(index.get("sectionVersions")) == TYPE_DICTIONARY:
 		for id: String in index["sectionVersions"]:
 			var version: Variant = index["sectionVersions"][id]
@@ -215,6 +216,12 @@ static func _index_problem(index: Dictionary, known: Dictionary) -> Array:
 		if typeof(index.get(key)) != INDEX_KEYS[key]:
 			return ["corrupt", "index_invalid"]
 	return []
+
+
+## Catálogo que este jogo não usa nem sabe converter. A mesma regra nos dois formatos.
+static func _is_unknown_catalog(version: Variant, known: Dictionary) -> bool:
+	return not known.is_empty() and typeof(version) == TYPE_STRING and version != known["catalogVersion"] \
+			and not CatalogContentRules.compatible_from(known["catalogVersion"]).has(version)
 
 
 ## Os bytes do cabeçalho, que levam o SHA-256 do conteúdo: iguais em dois arquivos

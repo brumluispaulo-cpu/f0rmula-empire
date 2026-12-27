@@ -55,7 +55,8 @@ static func check(data: Dictionary, today: Dictionary, next_entity: int, ledger:
 
 ## Ao carregar e ao salvar (DEV-026A §4.9, 07a e 09): a transmissão da temporada
 ## entra uma vez só; todo contrato recebeu a assinatura no ato; nenhum valor da
-## temporada 1 passa do anual.
+## temporada 1 passa do anual. Só vê contratos que estão na seção, de onde hoje
+## nenhum sai: quem os encerrar revê a regra (PEND-026A-06).
 static func check_income(data: Dictionary, ledger: Array) -> Result:
 	var signed := {}
 	for entry: Dictionary in ledger:

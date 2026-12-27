@@ -61,6 +61,14 @@ static func from_the_future(bytes: PackedByteArray) -> PackedByteArray:
 	return out
 
 
+## Um arquivo bom do formato 2 em que só a versão do catálogo é futura (B2).
+static func from_a_future_catalog(bytes: PackedByteArray) -> PackedByteArray:
+	var read := Format.decode(bytes, bytes[8])
+	var e: Dictionary = read["envelope"].duplicate(true)
+	T.state(e)["catalogVersion"] = "99.0.0"
+	return Format.encode(bytes[8], read["generation"], read["commit"], e).value
+
+
 ## Todos os bytes sob `root`: {caminho: conteúdo}.
 static func files(root: String) -> Dictionary:
 	var out := {}

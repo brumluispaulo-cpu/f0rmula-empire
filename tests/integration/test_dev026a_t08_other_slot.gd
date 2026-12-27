@@ -16,13 +16,17 @@ func _file(slot: int, order: int, name: String, id: int = 2680) -> PackedByteArr
 	return Format.encode(slot, order, order, SF.draft_snapshot(id, name)).value
 
 
+## O que há de futuro na cópia: o formato do arquivo ou só o catálogo (B2).
+var _futures := {"formato": PL.from_the_future, "catálogo": PL.from_a_future_catalog}
+
+
 ## Slot 1 com duas cópias boas; `future` ("" = nenhuma) é a de outra versão.
-func _root(future: String = "c", order: int = 3) -> String:
+func _root(future: String = "c", order: int = 3, kind: String = "formato") -> String:
 	var root := SF.new_root()
 	PL.plant(root, 1, "a", _file(1, 1, "Um"))
 	PL.plant(root, 1, "b", _file(1, 2, "Dois"))
 	if not future.is_empty():
-		PL.plant(root, 1, future, PL.from_the_future(_file(1, order, "Futuro")))
+		PL.plant(root, 1, future, _futures[kind].call(_file(1, order, "Futuro")))
 	return root
 
 
@@ -53,7 +57,15 @@ func _name(app) -> Variant:
 
 
 func test_save_goes_to_an_empty_slot(t) -> void:
-	var root := _root()
+	await _save_goes_to_an_empty_slot(t, "formato")
+
+
+func test_save_goes_to_an_empty_slot_with_a_future_catalog(t) -> void:
+	await _save_goes_to_an_empty_slot(t, "catálogo")
+
+
+func _save_goes_to_an_empty_slot(t, kind: String) -> void:
+	var root := _root("c", 3, kind)
 	var first := PL.files(root)
 	var o: Array = await _open(root)
 	var app = o[1].app
@@ -98,7 +110,15 @@ func test_save_goes_to_an_empty_slot(t) -> void:
 
 ## A cópia de outra versão pode ser a mais antiga: a boa mais nova abre como atual.
 func test_newest_copy_is_ours(t) -> void:
-	var root := _root("c", 1)
+	await _newest_copy_is_ours(t, "formato")
+
+
+func test_newest_copy_is_ours_with_a_future_catalog(t) -> void:
+	await _newest_copy_is_ours(t, "catálogo")
+
+
+func _newest_copy_is_ours(t, kind: String) -> void:
+	var root := _root("c", 1, kind)
 	PL.plant(root, 1, "a", _file(1, 4, "Atual"))
 	var st = SF.store(root)
 	var info: Dictionary = st.inspect(LOCKED).value
@@ -119,7 +139,11 @@ func test_newest_copy_is_ours(t) -> void:
 ## Uma sessão do slot destravado só grava nele; a do travado, só se a carreira não
 ## tiver onde salvar.
 func test_where_each_session_may_write(t) -> void:
-	var root := _root()
+	for kind: String in _futures:
+		_where_each_session_may_write(t, _root("c", 3, kind))
+
+
+func _where_each_session_may_write(t, root: String) -> void:
 	PL.plant(root, 2, "a", _file(2, 5, "Dois livre"))
 	var before := PL.files(root)
 	for from: String in ["slot:2", LOCKED]:

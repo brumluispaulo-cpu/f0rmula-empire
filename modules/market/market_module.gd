@@ -80,8 +80,10 @@ static func _validate_section(data: Dictionary, view: Dictionary, slice: Diction
 	return Section.check(data, career, slice)
 
 
-## Proposta, pendente ou respondida, a quem não existe (DEV-026A §4.9): ninguém sai
-## da seção `people`.
+## Proposta, pendente ou respondida, a quem não existe (DEV-026A §4.9). Dentro da
+## temporada ninguém sai da seção `people`. A virada de ano tira os aposentados
+## (season_aging.gd, ainda sem uso): quem a ligar limpa as respostas deles ou muda
+## esta regra, senão o save é recusado (PEND-026A-06).
 static func _validate_restored(view: Dictionary) -> Result:
 	var ids: Array = (view["section"]["offers"] + view["section"]["answers"]).map(func(i: Dictionary) -> String: return i["personId"])
 	if ids.is_empty():

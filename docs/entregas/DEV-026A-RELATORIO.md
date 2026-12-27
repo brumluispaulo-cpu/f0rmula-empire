@@ -1,13 +1,13 @@
 # DEV-026A — Relatório de entrega: persistência, parte A
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 26/12/2026
-Branch: `dev/026a-persistencia` | Base: `main` @ `deb60c9`, com a `main` @ `8b3ac1d` mesclada (DEV-023+024) | Executor: FEM-CCD (Code 1)
-Autorização: criador, 26/12/2026 09:34 | Especificação: [DEV-026A.md](DEV-026A.md) rev. 1.2, com o ajuste da PEND-021C-02
+Branch: `dev/026a-persistencia` | Base: `main` @ `deb60c9`, com a `main` @ `8b3ac1d` (DEV-023+024) e @ `425d496` (DEV-027A) mescladas | Executor: FEM-CCD (Code 1)
+Autorização: criador, 26/12/2026 09:34 | Especificação: [DEV-026A.md](DEV-026A.md) rev. 1.3 (parecer do Code 6), com o ajuste da PEND-021C-02
 Contrato: [SALVAMENTOS.md](../SALVAMENTOS.md) §§1 a 4 e 6, [ESTADO-DA-CARREIRA.md §12.3](../ESTADO-DA-CARREIRA.md), [CONTRATOS-TECNICOS.md](../CONTRATOS-TECNICOS.md)
 
 ## 1. Resultado
 
-Salvar e carregar validam a carreira **uma vez** cada, o save passa ao formato 2 com índice, e as falhas de segurança 06, 07, 08, 09 e 11 estão fechadas. Nenhum save legítimo testado foi recusado: 7 casos nomeados, carreira encerrada e as amostras reais antigas.
+Salvar e carregar validam a carreira **uma vez** cada, o save passa ao formato 2 com índice, e as falhas de segurança 06, 07, 08, 09 e 11 estão fechadas. Nenhum save legítimo testado foi recusado: 8 casos nomeados, 4 carreiras de ações sorteadas, carreira encerrada e as amostras reais antigas.
 
 Medido em contêiner Linux, sem tela, com o mundo sintético de 42 equipes (mediana de 5, em série, já com a academia integrada):
 
@@ -57,7 +57,7 @@ Leve: 11.600 pessoas e 42 equipes em 4 seções. Pesado: 5.000 obrigações e 13
 
 | ID | Situação | Prova |
 | --- | --- | --- |
-| A01 | Atendido | 63 testes novos; adaptações na §5 |
+| A01 | Atendido | 68 testes novos; adaptações na §5 |
 | A02 | Atendido | T01: contador em 1 ao salvar e em 1 ao carregar até a tela; teste estático de criação única |
 | A03 | Atendido | T04: amostras de 0.1.x a DEV-021+022 abrem e viram formato 2, menos a `V4_OVERDUE`, gravada com um cliente fictício de teste, que o aplicativo não tem; slot misto rotaciona |
 | A04 | Atendido | T02, T03 |
@@ -65,11 +65,11 @@ Leve: 11.600 pessoas e 42 equipes em 4 seções. Pesado: 5.000 obrigações e 13
 | A06 | Atendido | T02, T05, T06 |
 | A07 | Atendido | T06 |
 | A08 | Atendido | T08 |
-| A09 | Atendido | T07 e mutações M11 a M17 |
+| A09 | Atendido | T07 e mutações M11 a M17; T02 e T08 com M21 |
 | A10 | **Atendido, menos carregar até a tela no pesado** | §1, T09, PEND-026A-04 |
 | A11 | Atendido | T03 repete os bytes hostis do LEV-026 §3.5; `test_sec020_a` continua, com duas expectativas mais severas (§5). Suíte completa registrada no PR (OPS-CI-02) |
 
-**Mutações:** M1 a M20 em 27 variantes, todas detectadas.
+**Mutações:** M1 a M21 em 32 variantes, todas detectadas.
 
 **Amostras novas,** geradas pelo jogo, a não regravar:
 
@@ -115,7 +115,7 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 
 ## 8. Limitações e pendências
 
-- **Memória com save adulterado (TD-26):** o teto de 32 MiB recusa a bomba conhecida, mas um arquivo feito de propósito abaixo dele ainda pode passar da meta de 600 MB.
+- **Memória com save adulterado (TD-26):** o teto de 32 MiB recusa a bomba conhecida, mas um arquivo feito de propósito abaixo dele passa da meta de 600 MB. Medido pelo Code 6: 4,19 milhões de dicionários vazios, em 49 KB, chegam a **1.061 MB** e 6,4 s; de listas vazias, 805 MB e 5,3 s; 8,38 milhões de nulos, em 33 KB, 452 MB e 1,3 s. A leitura ocorre já no menu, que lista os slots: num aparelho, o sistema pode fechar o jogo antes de a pessoa excluir o arquivo.
 - **Conteúdo inválido sob índice atual** só se revela ao carregar a cópia (D-03, perda aceita).
 
 | ID | Achado | Proposta |
@@ -123,8 +123,23 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 | PEND-026A-01 | Medição no aparelho (D-04) | Autorizar o build de diagnóstico |
 | PEND-026A-02 | Gravação em segundo plano, se o aparelho passar de 2 s | Depende da 01 |
 | PEND-026A-03 | Cópia do formato 1 incompatível só pelo conteúdo não é avisada antes de gravar | Limitação declarada na §4.8 |
-| **PEND-026A-04** | A tela Início escreve o razão inteiro numa lista: carregar até a tela e salvar com ela aberta ficam mais lentos conforme o razão cresce | Mostrar só os lançamentos recentes. Decidir em qual entrega de telas |
-| **PEND-026A-05** | A tabela da 08 confere o **tipo** da referência, não se a entidade existiu. Save adulterado com dinheiro inventado ainda abre: provado com capital repetido do investidor, estorno sem obra, transferência sem contrato e patrocínio de contrato inexistente | Mesma classe da adulteração coerente já aceita (R-DEV006-02). Decidir se vale conferir a existência |
+| **PEND-026A-04** | A tela Início escreve o razão inteiro numa lista: carregar até a tela e salvar com ela aberta ficam mais lentos conforme o razão cresce | Mostrar só os lançamentos recentes. Vai para a DEV-030A |
+| **PEND-026A-05** | A tabela da 08 confere o **tipo** da referência, não se a entidade existiu. Save adulterado com dinheiro inventado ainda abre: provado com capital repetido do investidor, estorno sem obra, transferência sem contrato e patrocínio de contrato inexistente | **Decidida pelo criador (26/12/2026 21:46): opção A**, fechar em parte (toda receita com origem), em entrega própria depois da 0.2.0. Não implementada aqui |
+| **PEND-026A-06** | Duas conferências supõem que ninguém sai das seções. `season_aging.gd`, ainda sem uso, tira os aposentados de `people`, e uma resposta do mercado a um deles faria o save ser recusado. A regra 09 (`check_income`) só confere contratos de patrocínio ainda na seção | **Condição da entrega que ligar a virada de ano** (Q02, PEND-024-01): limpar as respostas junto com os aposentados ou rever a regra; rever a 09 se contratos encerrados saírem |
+| **PEND-026A-07** | O cartão do slot sai sem o nome da categoria se a equipe não estiver na de entrada: o recorte do catálogo só traz essa (`career_snapshot.gd`). Hoje não ocorre | Condição da entrega que permitir mudar de categoria |
 | PEND-026B-01 | Política da Rodada 22 e medição final | DEV-026B |
 | PEND-PERF025-07 | Aviso da cópia incompatível | **Resolvida** (§4.8), salvo o caso da 03 |
 | PEND-SEC020-06, 07, 08, 09, 11 | Falhas de segurança dos saves | **Tratadas** |
+
+## 9. Resposta ao parecer do Code 6 (27/12/2026)
+
+| Item | O que mudou | Prova |
+| --- | --- | --- |
+| **B1** Vendida à 0h do dia 1 | A conferência aceita a parcela pendente de uma instalação vendida só quando ela vence hoje; a de outro dia continua recusada (`facilities_module.gd`) | T07: `test_legit_sold_before_todays_maintenance` salva, reabre e abre o mesmo estado em snapshot v5; M14f e M14g |
+| **B2** Catálogo futuro no índice | `catalogVersion` conferido no passo 3, com a regra do formato 1 numa função só (`save_file_format.gd`). Motivo `index_unknown_catalogVersion` | T02 (futuro, tipo errado, conversíveis) e T08 com catálogo futuro nos três cenários do parecer; M21a a M21c |
+| **C1** Memória no teto | Números e consequência na §8 e no SALVAMENTOS §2 | — |
+| **C2, C3** Quem sai das seções | Comentários corrigidos no código; PEND-026A-06 | — |
+| **C4** Nome da categoria no cartão | PEND-026A-07 | — |
+| **C5** Testes | Além dos casos acima, 4 carreiras com 60 ações sorteadas, capturadas depois de cada uma, desde a 0h de 1/1 e parando à 0h de outros cinco dias 1 | T07: `test_random_careers_always_save` |
+
+Revisão complementar repetida sobre estas mudanças: `code-review`, `godot-gdscript-specialist` e `security-audit` por leitura própria (pacote CCGS indisponível). Um achado, corrigido: com a regra nova, a mutação M14d sobrevivia, porque o caso (1) era capturado no próprio dia do vencimento. O teste agora captura também no dia seguinte.

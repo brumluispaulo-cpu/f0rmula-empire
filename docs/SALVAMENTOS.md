@@ -1,6 +1,6 @@
 # Salvamentos locais (DEV-008)
 
-Revisão 1.7 | 26/12/2026 (1.7: formato físico 2, índice, validação única, carreira em outro slot e snapshot v6, DEV-026A; 1.6: `people` e `market` na versão 3 e seção `academy`, DEV-023+024; 1.5: seções `people` e `market` na versão 2, DEV-021+022; 1.4: seções `people` e `market`, DEV-019+020; 1.3: seção `facilities`, DEV-018; 1.2: snapshot lógico v5, DEV-017; 1.1: snapshot lógico v4, DEV-015) | Contrato do formato físico, do protocolo transacional e da política de salvamento.
+Revisão 1.8 | 27/12/2026 (1.8: catálogo de outra versão reconhecido pelo índice, parcela de hoje da instalação vendida e memória medida sob o teto, parecer do Code 6 na DEV-026A; 1.7: formato físico 2, índice, validação única, carreira em outro slot e snapshot v6, DEV-026A; 1.6: `people` e `market` na versão 3 e seção `academy`, DEV-023+024; 1.5: seções `people` e `market` na versão 2, DEV-021+022; 1.4: seções `people` e `market`, DEV-019+020; 1.3: seção `facilities`, DEV-018; 1.2: snapshot lógico v5, DEV-017; 1.1: snapshot lógico v4, DEV-015) | Contrato do formato físico, do protocolo transacional e da política de salvamento.
 
 ## 1. Componentes
 
@@ -53,7 +53,15 @@ offset  campo                     tipo
 
 **Índice**, exatamente estes campos: `codec` (`"native-1"`), `schemaVersion`, `catalogVersion`, `rngVersion`, `modality`, `sectionVersions` (`{módulo: versão}`) e `careerId`. Diz quem gravou e de que carreira é a cópia sem decodificar o snapshot. Na leitura completa, tem de coincidir com o snapshot.
 
-- **Teto de 32 MiB na versão 2:** o codificador do motor não limita itens antes de alocar. Um arquivo de 91 KiB com 8 milhões de dicionários vazios levava o processo a 1,5 GB. O teto o recusa antes de descomprimir, e fica cerca de 7 vezes acima do save de 42 equipes. Um arquivo adulterado abaixo do teto ainda pode passar da meta de memória (TD-26).
+- **Teto de 32 MiB na versão 2:** o codificador do motor não limita itens antes de alocar. Um arquivo de 91 KiB com 8 milhões de dicionários vazios levava o processo a 1,5 GB. O teto o recusa antes de descomprimir, e fica cerca de 7 vezes acima do save de 42 equipes. **Um arquivo adulterado abaixo do teto ainda passa da meta de 600 MB (TD-26).** Medido em contêiner pela auditoria:
+
+  | Conteúdo | Arquivo | Pico de memória | Tempo |
+  | --- | ---: | ---: | ---: |
+  | 4,19 milhões de dicionários vazios | 49 KB | 1.061 MB | 6,4 s |
+  | 4,19 milhões de listas vazias | 49 KB | 805 MB | 5,3 s |
+  | 8,38 milhões de nulos | 33 KB | 452 MB | 1,3 s |
+
+  A leitura acontece já no menu, que lista os slots. Num aparelho, o sistema pode fechar o jogo antes de a pessoa conseguir excluir o arquivo. Só acontece com arquivo feito de propósito.
 
 - **Versões independentes:** a versão física é independente da `schemaVersion` lógica (v6, aceitando v1 a v5), do `catalogVersion` e da versão do RNG, que viajam dentro do snapshot.
 - **Hashes:** o hash do cabeçalho permite confiar em geração e ordem mesmo com o payload danificado. O hash do payload é conferido **antes** de descomprimir, e a descompressão usa o tamanho declarado como limite de saída real.
@@ -77,7 +85,7 @@ offset  campo                     tipo
 | Índice ilegível, com campo a menos ou de outro tipo (formato 2) | corrompida | `index_invalid` |
 | Índice com `codec` desconhecido, mesmo que falte campo | incompatível | `index_unknown_codec` |
 | Índice com campo a mais | incompatível | `index_unknown_field` |
-| Índice com esquema, RNG, modalidade, módulo ou versão de seção que este jogo não conhece | incompatível | `index_unknown_<campo>` |
+| Índice com esquema, RNG, modalidade, catálogo, módulo ou versão de seção que este jogo não conhece. Catálogo de `compatibleFrom` é conhecido | incompatível | `index_unknown_<campo>` |
 | Codificação inválida | corrompida | `payload_<motivo>` |
 | Índice diferente do snapshot | corrompida | `index_mismatch` |
 | Snapshot recusado com `v1_name_incompatible`, `catalog_version_mismatch` ou `unsupported_phase`, ou com qualquer código que não seja `INVALID_ARGUMENT` nem `INVALID_STATE` (DEV-011: inclui `NOT_IMPLEMENTED` e `INTERNAL_ERROR`) | incompatível | `snapshot_<motivo>` |
@@ -307,7 +315,7 @@ Um módulo novo que precise de mais de 100.000 valores numa seção tem de rever
 | Instalação com custo, fora da abertura (vale também na sessão viva) | `facility_cost_outside_opening` |
 | Níveis atuais e obras em andamento diferentes de abertura + obras pagas − canceladas − vendas | `facility_levels_not_reconciled` |
 | Transmissão agendada na temporada em que já foi recebida | `broadcast_already_received` |
-| Manutenção de instalação que não existe; a vendida só pode ter vencidas | `maintenance_of_unknown_instance` |
+| Manutenção de instalação que não existe; a vendida só pode ter vencidas e a parcela de hoje (venda à 0h do dia 1) | `maintenance_of_unknown_instance` |
 | Obrigação pedida por módulo não registrado | `unknown_requester` |
 | Lançamento do razão com referência de outro tipo de entidade | `ledger_reference_not_of_kind` |
 | Contrato de patrocínio sem o recebimento da assinatura | `sponsor_signature_not_received` |
