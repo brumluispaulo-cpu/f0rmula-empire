@@ -1,6 +1,8 @@
 # DEV-028B — Pilotos
 
-**Revisão 1.1 · 27/12/2026 · FEM-CCD** — aplica o parecer do Code 2 no PR nº 197 (B1, B2, C1 a C10) e passa a partir da DEV-028A rev. 1.1 e da DEV-030A rev. 1.3 (PR nº 200). As D-01 a D-03 continuam com o criador.
+**Revisão 1.2 · 27/12/2026 · FEM-CCD** — registra as decisões do criador de 26/12/2026 22:03: D-01 e D-02 aprovadas como recomendadas; **D-03: o teto do reserva é 150% do pedido de reserva**, e não do de titular. Mudam as §§3, 4.5, 4.8, 5, 6, 7 e 9.
+
+**Revisão 1.1 · 27/12/2026 · FEM-CCD** — aplica o parecer do Code 2 no PR nº 197 (B1, B2, C1 a C10) e passa a partir da DEV-028A rev. 1.1 e da DEV-030A rev. 1.3 (PR nº 200).
 
 **Revisão 1.0 · 27/12/2026 · FEM-CCD · Motorsport Empire · Fórmula Empire (en: Formula Empire)**
 
@@ -14,7 +16,7 @@
 | Código da DEV-021+022 | **Na `main`** |
 | Código da DEV-021C | Não bloqueia (DEV-028A §4.6) |
 | Código da DEV-025A | Só para a §4.7 (pilotos das rivais) |
-| Decisões D-01 a D-03 (§9) | Pendentes, com recomendação |
+| Decisões D-01 a D-03 (§9) | **Decididas** pelo criador em 26/12/2026 22:03 |
 | Autorização do criador para implementar | Pendente |
 
 ## 0. Fontes
@@ -64,6 +66,7 @@ Deixar o jogador **montar o elenco de quatro pilotos**: ver os seus, procurar os
 | Registro das áreas da DEV-027A | Só a linha da aba Pilotos |
 | `core/domain/people/driver_estimate.gd` | **Só** a função dos pontos ganhos (§4.8) |
 | `modules/people/people_queries.gd`, `people_module.gd` | Campo `gain` e consultas `people:roster` e `people:driver_bands` (§4.8) |
+| `modules/market/market_queries.gd` | **Só** a conta de `topMonthlyCents` para a proposta de reserva (§4.8) |
 | `localization/modules/people/`, `localization/modules/market/` | Textos novos, pt-BR e en |
 | `tests/…/test_dev028b_*`, vitrine e fixtures de `tests/`, adaptações da §6 | Testes |
 | `docs/SISTEMA-VISUAL.md`, `docs/NAVEGACAO.md`, `docs/CONTRATOS-TECNICOS.md` §18, `modules/README.md`, `docs/REFERENCIAS-EXTERNAS.md`; relatório e capturas em `docs/entregas/` | Contratos e registro |
@@ -171,7 +174,17 @@ O formulário é o da DEV-028A §4.4. Muda:
 - Em 31/12, o compromisso leva a temporada em que o contrato começa, como na DEV-028A.
 - A reserva pede 40% do titular. O valor vem da consulta; a tela não calcula.
 - Aviso junto ao papel: "O papel vale até o fim do contrato".
-- **Máximo da reserva (D-03).** O escore compara toda oferta com o pedido de **titular** (DEV-021+022, C10). Uma reserva a 150% do próprio pedido fica longe do limite, e pagar mais ainda conta na disputa. O máximo é o `topMonthlyCents` da cotação, que segue a regra do escore. Exemplo: um iniciante pede US$ 10.000 como titular e US$ 4.000 como reserva; o máximo é US$ 15.000 nos dois papéis.
+- **Máximo: 150% do pedido do papel escolhido** (D-03, decisão do criador), a mesma regra da D-01 da DEV-028A. Vem em `topMonthlyCents` (§4.8); trocar de papel troca também o máximo. O limite é da tela: o comando continua aceitando mais.
+
+| Faixa salarial | Titular: pedido → máximo | Reserva: pedido → máximo |
+| --- | --- | --- |
+| Iniciante | US$ 10.000 → 15.000 | US$ 4.000 → 6.000 |
+| Promessa | US$ 25.000 → 37.500 | US$ 10.000 → 15.000 |
+| Experiente | US$ 60.000 → 90.000 | US$ 24.000 → 36.000 |
+| Elite | US$ 150.000 → 225.000 | US$ 60.000 → 90.000 |
+| Excepcional | US$ 350.000 → 525.000 | US$ 140.000 → 210.000 |
+
+- **Efeito no escore, que não muda.** Ele compara toda oferta com o pedido de titular (DEV-021+022, C10). No titular, o máximo é o ponto em que pagar mais deixa de contar. No reserva, o máximo equivale a 60% do pedido de titular: o teto é escolha de projeto, e não o limite do escore. Sem disputa, na 0.2.0, não faz diferença.
 - **Respostas:** a lista da DEV-028A deixa de filtrar funcionários e mostra o papel no lugar da função. Aceita leva à aba Pilotos.
 
 ### 4.6 Comparação lado a lado (T-12)
@@ -225,7 +238,9 @@ gain = estimativa(valor) − estimativa(valor − ganho da temporada)
 - Fica em função própria de `driver_estimate.gd`, o único caminho permitido do valor interno. `DriverEstimate.of` não muda, e por isso `rivals:team` e a academia também não. A DEV-028C liga a mesma função aos jovens.
 - O `modules/README.md` recebe a exceção por escrito.
 
-**Usadas como estão:** `people:drivers`, `people:payroll`, `people:terminate_quote`, `market:list`, `market:offers`; e, da DEV-028A, `market:quote` ampliada e `people:history`, que já aceitam papel e piloto.
+**`topMonthlyCents`,** em `market:quote`: o menor salário que chega a 150% do **pedido do papel cotado**. A DEV-028A §4.8 o define pelo limite do escore, que dá esse mesmo valor para funcionário e titular, mas 150% do pedido de titular para o reserva. Aqui muda só o caso do reserva. O 150% continua lido do catálogo (`offerRatioLimitBp`), sem número novo; escore, resposta e comando não mudam.
+
+**Usadas como estão:** `people:drivers`, `people:payroll`, `people:terminate_quote`, `market:list`, `market:offers`; e, da DEV-028A, `people:history` e, fora o campo acima, `market:quote` ampliada, que já aceitam papel e piloto.
 
 ## 5. Aceite
 
@@ -235,7 +250,7 @@ gain = estimativa(valor) − estimativa(valor − ganho da temporada)
 | A02 | Ciclo completo pela tela: comparar, propor titular e reserva, avançar, ver as respostas, achar os dois no elenco, rescindir um e achá-lo livre |
 | A03 | Elenco, vagas e folha iguais às consultas; terceiro titular e terceiro reserva bloqueados com o motivo certo, por contrato ou por proposta pendente |
 | A04 | Os 16 atributos na ordem do catálogo, sempre como estimativa; nenhum valor interno, desvio, progresso ou ganho bruto em consulta ou tela |
-| A05 | Papel muda pedido, limites e cotação; máximo conforme o escore; nenhum percentual calculado na tela |
+| A05 | Papel muda pedido, limites e cotação; máximo de 150% do pedido do papel, nos dois papéis; nenhum percentual calculado na tela |
 | A06 | Comparação com as quatro combinações de elenco e livre; nenhum dos itens proibidos da §4.6 |
 | A07 | A comparação dos mesmos dois pilotos, em ordem trocada, mostra os mesmos dados, só com as colunas invertidas |
 | A08 | `gain` igual à variação da estimativa em toda a temporada, inclusive encostada em 0 e em 100 |
@@ -254,7 +269,7 @@ gain = estimativa(valor) − estimativa(valor − ganho da temporada)
 | T02 | Unidade e integração | `gain`: zero, ganho comum, valor mais desvio abaixo de 0 e acima de 100, jovem que assina no mesmo ano; soma das variações vistas mês a mês igual ao campo |
 | T03 | Integração | Varredura das consultas e dos textos de tela atrás de `values`, `potentials`, desvios, `progress` e `gainsThisSeason`; `rivals:team` e academia sem campo novo |
 | T04 | Integração | Ciclo do A02, por toque e por teclado, com save no meio. O piloto rescindido volta à faixa dele na lista, e não ao fim; filtro com faixa vazia |
-| T05 | Integração | Formulário: troca de papel, limites nas cinco faixas e nos dois papéis, passo, digitação; papel inicial sem vaga por contrato, por pendente e nos dois papéis; falta de vaga e de caixa juntas mostra a vaga; toque duplo; 31/12 com a temporada do compromisso |
+| T05 | Integração | Formulário: troca de papel, limites iguais à tabela da §4.5, nas cinco faixas e nos dois papéis; trocar de Titular no máximo para Reserva volta ao pedido, com o novo máximo; `topMonthlyCents` com pedido que não divide exato; funcionário e titular com o mesmo valor de antes; passo, com o último toque parando no máximo; digitação; papel inicial sem vaga por contrato, por pendente e nos dois papéis; falta de vaga e de caixa juntas mostra a vaga; toque duplo; 31/12 com a temporada do compromisso |
 | T06 | Componente | `ui_attributes` e `ui_comparison` na vitrine: nomes longos, 0 e 100, iguais e opostos; mesma cor, peso e símbolo em toda célula, conferidos por propriedade e não só por imagem; descrição de acessibilidade |
 | T07 | Integração | Comparação: as quatro combinações, ordem trocada, "Ver" da própria área e da outra, com volta à comparação, "Trocar", voltar passo a passo, um dos dois contratado ou rescindido enquanto a tela está aberta, menos de dois pilotos |
 | T08 | Integração | Rescisão de titular e de reserva: à vista, sem caixa, adiada, na temporada seguinte; telas de funcionário iguais antes e depois da extração |
@@ -266,9 +281,7 @@ gain = estimativa(valor) − estimativa(valor − ganho da temporada)
 
 **Adaptações previstas:** os testes da DEV-028A que esperam Pilotos bloqueado e o seletor oculto; a lista de consultas conhecidas de `test_dev007_t09_architecture.gd` recebe `people:roster` e `people:driver_bands`; os testes que comparam a linha inteira do atributo recebem `gain`. Nenhuma trava é removida: a T02 da DEV-022 continua provando que valor e potencial não saem.
 
-**Mutações,** todas devem ser detectadas: M1 valor interno na linha do atributo; M2 `gain` bruto no lugar do estimado; M3 `gain` incluído em `DriverEstimate.of`; M4 atributos em ordem de valor; M5 média ou soma na comparação; M6 valor maior com cor ou peso diferente; M7 colunas trocadas de dono; M8 potencial de um com o valor do outro; M9 piloto comparado consigo mesmo; M10 rival na lista de comparação; M11 papel trocado sem refazer a cotação; M12 reserva com o pedido de titular; M13 máximo da reserva em 150% do próprio pedido; M14 vaga de reserva conferida no lugar da de titular; M15 margem do teto mostrada para piloto; M16 folha dos funcionários somada à dos pilotos; M17 faixa sem a palavra "salarial"; M18 rescisão sem confirmar; M19 comparação com dado antigo depois de avançar; M20 atalho abre a aba Funcionários; M21 filtro perdido ao voltar; M22 lista na ordem de `market:list`; M23 faixa vazia some do filtro; M24 papel inicial pelas vagas sem as pendentes; M25 `personId` de piloto abre a opção Funcionários; M26 potencial mostrado no piloto rival; M27 nomes da comparação só no topo; M28 "Ver" sai do painel.
-
-A D-03 decide a M13: se o criador preferir 150% do próprio pedido, ela se inverte.
+**Mutações,** todas devem ser detectadas: M1 valor interno na linha do atributo; M2 `gain` bruto no lugar do estimado; M3 `gain` incluído em `DriverEstimate.of`; M4 atributos em ordem de valor; M5 média ou soma na comparação; M6 valor maior com cor ou peso diferente; M7 colunas trocadas de dono; M8 potencial de um com o valor do outro; M9 piloto comparado consigo mesmo; M10 rival na lista de comparação; M11 papel trocado sem refazer a cotação; M12 reserva com o pedido de titular; M13 máximo da reserva em 150% do pedido de titular; M14 vaga de reserva conferida no lugar da de titular; M15 margem do teto mostrada para piloto; M16 folha dos funcionários somada à dos pilotos; M17 faixa sem a palavra "salarial"; M18 rescisão sem confirmar; M19 comparação com dado antigo depois de avançar; M20 atalho abre a aba Funcionários; M21 filtro perdido ao voltar; M22 lista na ordem de `market:list`; M23 faixa vazia some do filtro; M24 papel inicial pelas vagas sem as pendentes; M25 `personId` de piloto abre a opção Funcionários; M26 potencial mostrado no piloto rival; M27 nomes da comparação só no topo; M28 "Ver" sai do painel.
 
 **Capturas** em `docs/entregas/evidencias/DEV-028B/`: elenco vazio e cheio, detalhe de contratado e de livre, livres com filtro, proposta de titular e de reserva, vaga cheia, escolha e comparação, rescisão, perfil de rival, erro e encerrada, em 960 × 540 com texto normal e grande, nos dois idiomas.
 
@@ -281,7 +294,7 @@ A D-03 decide a M13: se o criador preferir 150% do próprio pedido, ela se inver
 | Faixa "Elite" lida como nota | Sempre "Faixa salarial" (M17) |
 | Vazamento do valor real por um campo novo | Uma função só, T02 nos limites e T03 por varredura |
 | 16 linhas em dois lados não cabem na altura | Rola, com os nomes repetidos a cada oito linhas (§4.6); T12 confere |
-| Reserva muito mais cara que o pedido, por engano | O valor começa no pedido e o aviso da DEV-028A diz que pagar mais não traz vantagem sem disputa |
+| Reserva muito mais cara que o pedido, por engano | O valor começa no pedido, o máximo é 150% dele (D-03) e o aviso da DEV-028A diz que pagar mais não traz vantagem sem disputa |
 | DEV-028A mudar na auditoria | Revisão desta especificação |
 
 ## 8. Pendências
@@ -295,13 +308,13 @@ A D-03 decide a M13: se o criador preferir 150% do próprio pedido, ela se inver
 
 ## 9. Decisões do criador e pontos resolvidos
 
-**Pendentes, para o criador.** O Code 2 apoia as três recomendações
+**Decisões do criador,** 26/12/2026 22:03
 
-| ID | Pergunta | Recomendação |
+| ID | Pergunta | Decisão |
 | --- | --- | --- |
 | **D-01** | Comparar um piloto do elenco com um livre, e não só dois da mesma lista? | **Sim.** É a comparação que ajuda a decidir. Rivais ficam fora, porque ainda não se pode contratá-los |
 | **D-02** | Mostrar os pontos ganhos, apesar da regra técnica que os escondia? | **Sim, pela variação da estimativa.** Cumpre a T-13 sem revelar o valor real. A exceção escrita em `modules/README.md` dirá que sai a variação da estimativa e que `gainsThisSeason` continua sem sair |
-| **D-03** | Até quanto oferecer a um reserva? | **Até 150% do pedido de titular dele,** o ponto em que o escore deixa de contar. Vale a regra que já existe. **Na prática, são 375% do pedido de reserva:** quem pede US$ 4.000 pode receber até US$ 15.000. Os 150% aprovados na DEV-028A valem para funcionários |
+| **D-03** | Até quanto oferecer a um reserva? | **Até 150% do próprio pedido de reserva,** a mesma regra da D-01 da DEV-028A. Substitui a recomendação das revisões anteriores, de 150% do pedido de titular |
 
 **Pontos técnicos**, resolvidos com o Code 2
 
