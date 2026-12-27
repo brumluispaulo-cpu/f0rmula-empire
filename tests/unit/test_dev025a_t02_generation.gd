@@ -4,6 +4,8 @@ extends RefCounted
 ## e dinheiro. Alvos das M1, M2, M12, M13 e M21.
 
 const Result := preload("res://core/contracts/result.gd")
+const MarketSection := preload("res://core/domain/market/market_section.gd")
+const RivalsSection := preload("res://core/domain/rivals/rivals_section.gd")
 const Generation := preload("res://core/domain/rivals/rival_generation.gd")
 const RivalLedger := preload("res://core/domain/rivals/rival_ledger.gd")
 const CommercialSection := preload("res://core/domain/commercial/commercial_section.gd")
@@ -137,3 +139,10 @@ func test_same_seed_same_world(t) -> void:
 	t.is_false(Generation.generate(R.slice(), R.now(D.at(1, 1)), 2, R.draws("outra")).value["people"] == again["people"], "outra semente, outro mundo")
 	var exhausted := Generation.generate(R.slice(), R.now(D.at(1, 1)), 9223372036854775000, R.draws())
 	t.is_false(exhausted.is_ok, "sem IDs, nenhuma equipe")
+
+
+## Sorteio próprio: com o do mercado, as rivais repetiriam os números dele (M3).
+func test_own_stream(t) -> void:
+	var rivals: Dictionary = RivalsSection.empty("career:lab")["rng"]
+	t.eq(rivals, R.draws().capture_state(), "propósito `rivals`")
+	t.is_true(rivals != MarketSection.empty("career:lab")["rng"], "outro que não o do mercado")
