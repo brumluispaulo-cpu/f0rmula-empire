@@ -12,6 +12,7 @@ extends RefCounted
 const SF := preload("res://tests/fixtures/saves/save_fixture.gd")
 const Faulty := preload("res://tests/fixtures/saves/faulty_fs.gd")
 const Format := preload("res://persistence/saves/save_file_format.gd")
+const FormatV1 := preload("res://tests/fixtures/saves/format_v1.gd")
 const Codec := preload("res://persistence/saves/plain_codec.gd")
 const Gen := preload("res://ui/composition/career_identity_generator.gd")
 const Coordinator := preload("res://ui/composition/save_coordinator.gd")
@@ -52,7 +53,7 @@ func _rehash(b: PackedByteArray) -> PackedByteArray:
 
 func _make_future(path: String) -> void:
 	var b := SF.read_bytes(path)
-	b.encode_u16(4, 2)
+	b.encode_u16(4, 3)
 	SF.write_bytes(path, _rehash(b))
 
 
@@ -106,7 +107,7 @@ func test_c01_mixed_careers_and_cross_slot_collision(t) -> void:
 	var copy: PackedByteArray = Format.encode(3, 1, 9, SF.draft_snapshot(1202, "B")).value
 	DirAccess.make_dir_recursive_absolute(root + "/slot_3")
 	SF.write_bytes(SF.file(root, 3, "copy_a.f1s"), copy)
-	t.eq(st.load_slot("slot:3").context.get("reason"), "career_in_other_slot", "mesma carreira em dois slots: carga recusada")
+	t.eq(st.load_slot("slot:3").context.get("reason"), "career_in_two_slots", "mesma carreira em dois slots: carga só por escolha (DEV-026A §4.8)")
 	t.eq(SF.read_bytes(SF.file(root, 2, "copy_a.f1s")), b_bytes, "slot original intacto")
 	SF.wipe(root)
 
@@ -148,7 +149,7 @@ func _reads_of_second_save(seed_value: int) -> int:
 	var root := SF.new_root()
 	var fs := Faulty.new()
 	var co := Coordinator.new(SF.store(root, fs))
-	var s = F.session(seed_value)
+	var s = SF.session(seed_value)
 	co.bind_new("slot:1")
 	co.save(s)
 	F.set_draft(s, {"name": "Depois"})
@@ -165,7 +166,7 @@ func test_c02_commit_unverified_is_reconciled(t) -> void:
 		var fs := Faulty.new()
 		var st = SF.store(root, fs)
 		var co := Coordinator.new(st)
-		var s = F.session(1401)
+		var s = SF.session(1401)
 		co.bind_new("slot:1")
 		t.ok(co.save(s), "%s: primeiro salvamento" % case_)
 		F.set_draft(s, {"name": "Depois"})
@@ -194,7 +195,7 @@ func test_c02_commit_unverified_is_reconciled(t) -> void:
 	var root2 := SF.new_root()
 	var fs2 := Faulty.new()
 	var co2 := Coordinator.new(SF.store(root2, fs2))
-	var s2 = F.session(1402)
+	var s2 = SF.session(1402)
 	co2.bind_new("slot:1")
 	co2.save(s2)
 	F.set_draft(s2, {"name": "Sem leitura"})
@@ -210,7 +211,7 @@ func test_c02_commit_unverified_is_reconciled(t) -> void:
 
 func test_c02_indeterminate_status_never_claims_not_published(t) -> void:
 	var co := Coordinator.new(SF.store(SF.new_root()))
-	var s = F.session(1501)
+	var s = SF.session(1501)
 	co.bind_new("slot:1")
 	co.indeterminate = true
 	co.last_error = "commit_unverified"
@@ -267,7 +268,7 @@ func test_c03_continue_target_changed_and_v1_loaded(t) -> void:
 	var st = SF.store(root)
 	var v1 := Legacy.as_v1(SF.draft_snapshot(1601, "Legado"))
 	DirAccess.make_dir_recursive_absolute(root + "/slot_2")
-	var v1_bytes: PackedByteArray = Format.encode(2, 1, 1, v1).value
+	var v1_bytes: PackedByteArray = FormatV1.encode(2, 1, 1, v1).value
 	SF.write_bytes(SF.file(root, 2, "copy_a.f1s"), v1_bytes)
 	var o: Array = await Fx.open(Vector2i(1280, 720), Fx.Tokens.Profile.NORMAL, null, SF.store(root))
 	var h = o[0]
@@ -292,7 +293,7 @@ func test_c03_continue_target_changed_and_v1_loaded(t) -> void:
 	app.screen.save_button.activated.emit()
 	await h.settle(2)
 	t.is_false(app.saves.migrated, "salvar grava no formato atual")
-	t.eq(st.load_slot("slot:2").value["envelope"]["schemaVersion"], 5, "nova cópia v5; a v1 segue como backup")
+	t.eq(st.load_slot("slot:2").value["envelope"]["schemaVersion"], 6, "nova cópia v6; a v1 segue como backup")
 	h.dispose()
 	SF.wipe(root)
 

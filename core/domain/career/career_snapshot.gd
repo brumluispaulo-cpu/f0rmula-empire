@@ -1,10 +1,10 @@
 extends RefCounted
 ## Snapshot lógico da carreira em memória (DEV-005 §5; v3 = DEV-011 §5.8; v4 = DEV-015 §4.2;
-## v5 = DEV-017 §4.6).
+## v5 = DEV-017 §4.6; v6 = DEV-026A §4.6).
 ## NÃO é o formato físico de save (DEV-008): sem JSON, arquivo, slot, hash,
 ## data real ou estado gráfico.
 ##
-## {schemaVersion: 5, payload: {state: <estado corrente>,
+## {schemaVersion: 6, payload: {state: <estado corrente>,
 ##  creation: <prova da criação ou null>,
 ##  modules: {<moduleId>: {sectionVersion: int, data: Dictionary}},
 ##  confirmedSequence: int,
@@ -12,9 +12,9 @@ extends RefCounted
 ## catalogVersion fica dentro de state (corrente) e de creation (histórica).
 ##
 ## Ordem obrigatória de restauração (A3), em `check_header` (1-4) e
-## `validate` (1-10):
+## `validate` (1-10; `validated` acrescenta a conferência entre seções):
 ##   1 dados simples; 2 schemaVersion; 3 raiz e payload exatos; 4 RNG (versão,
-##   algoritmo, forma); 5 migração estrutural; 6 cabeçalho das seções; 7 versão
+##   algoritmo, forma); 5 migração estrutural e modalidade; 6 cabeçalho das seções; 7 versão
 ##   de catálogo, origem da prova e reassociação (CatalogRebind); 8 prova;
 ##   9 estado corrente e, depois, seções iniciais; 10 migração e conteúdo das
 ##   seções.
@@ -35,10 +35,12 @@ const PlainData := preload("res://core/domain/values/plain_data.gd")
 const CareerState := preload("res://core/domain/career/career_state.gd")
 const CatalogRebind := preload("res://core/domain/catalogs/catalog_rebind.gd")
 const SnapshotMigrations := preload("res://core/domain/career/snapshot_migrations.gd")
+const ValidatedSnapshot := preload("res://core/domain/career/validated_snapshot.gd")
+const Shape := preload("res://core/domain/career/career_state_shape.gd")
 const SnapshotLimits := preload("res://core/domain/career/snapshot_limits.gd")
 
 const SCHEMA_VERSION := SnapshotMigrations.CURRENT_VERSION
-const SUPPORTED_SCHEMA_VERSIONS: Array[int] = [1, 2, 3, 4, 5]
+const SUPPORTED_SCHEMA_VERSIONS: Array[int] = [1, 2, 3, 4, 5, 6]
 const RNG_SCHEMA_VERSION := 1
 const RNG_ALGORITHM := "pm48271-v1"
 ## Faixa do estado do pm48271-v1 (contrato; espelha simulation/rng_pm48271.gd,
@@ -54,9 +56,13 @@ const SECTION_KEYS: Array[String] = ["sectionVersion", "data"]
 const MODULES_PATH := "snapshot.payload.modules"
 const NO_MODULES := {"descriptors": [], "baseOwners": {}}
 
+## Validações integrais já feitas neste processo: uma por gravação e uma por carga
+## (DEV-026A A02). Só para testes e medição; nada no jogo a consulta.
+static var validations := 0
+
 
 ## Monta o snapshot a partir da captura verificada da sessão (cópia):
-## `composite` = {career, creation, modules}. Seções em ordem crescente de id.
+## `composite` = {career, creation, modules}, sem cópia: quem valida copia. Seções em ordem crescente de id.
 static func build(composite: Dictionary, confirmed_sequence: int, rng: Dictionary) -> Dictionary:
 	return {"schemaVersion": SCHEMA_VERSION, "payload": {
 		"state": (composite["career"] as Dictionary).duplicate(true),
@@ -101,7 +107,71 @@ static func check_header(snapshot: Variant) -> Result:
 	return shape if not shape.is_ok else rng
 
 
+## Única origem de ValidatedSnapshot (DEV-026A §4.1): `validate` e, depois,
+## `cross_check`, a conferência entre seções da aplicação
+## (ModuleTransaction.first_restore_problem), sobre {career, creation, modules}.
+static func validated(snapshot: Variant, index: Dictionary, modules: Dictionary, cross_check: Callable) -> Result:
+	var checked := _validate(snapshot, index, modules)
+	if not checked.is_ok:
+		return checked
+	var problem: Dictionary = cross_check.call(composite_of(checked.value))
+	if not problem.is_empty():
+		return restored_answer(problem["descriptor"], problem["result"], snapshot, modules["descriptors"])
+	var category: Dictionary = index["creationOptions"]["entryCategory"]
+	if category["id"] != checked.value["payload"]["state"]["categoryId"]:
+		category = {"namePtBr": "", "nameEn": ""}
+	return Result.success(ValidatedSnapshot.new(checked.value, category))
+
+
+## Partes do snapshot no formato da sessão, sem cópia.
+static func composite_of(snapshot: Dictionary) -> Dictionary:
+	var payload: Dictionary = snapshot["payload"]
+	return {"career": payload["state"], "creation": payload["creation"], "modules": payload["modules"]}
+
+
+## O que identifica um snapshot sem o ler por inteiro (DEV-026A §4.3): versões,
+## modalidade e carreira. {} se `snapshot` não tem a forma da versão atual.
+static func index_of(snapshot: Variant) -> Dictionary:
+	if typeof(snapshot) != TYPE_DICTIONARY or typeof(snapshot.get("payload")) != TYPE_DICTIONARY:
+		return {}
+	var payload: Dictionary = snapshot["payload"]
+	for key: String in ["state", "modules", "rng"]:
+		if typeof(payload.get(key)) != TYPE_DICTIONARY:
+			return {}
+	var versions := {}
+	for id: Variant in payload["modules"]:
+		var section: Variant = payload["modules"][id]
+		versions[id] = section.get("sectionVersion") if typeof(section) == TYPE_DICTIONARY else null
+	return _index(snapshot.get("schemaVersion"), payload["state"].get("catalogVersion"), rng_version(payload["rng"]),
+			payload["state"].get(Shape.MODALITY), versions).merged({"careerId": payload["state"].get("careerId")})
+
+
+## O índice do que este jogo grava, sem a carreira.
+static func current_index(catalog_version: String, descriptors: Array) -> Dictionary:
+	var versions := {}
+	for d: Dictionary in descriptors:
+		versions[d["moduleId"]] = d["sectionVersion"]
+	return _index(SCHEMA_VERSION, catalog_version, rng_version({"algorithm": RNG_ALGORITHM, "schemaVersion": RNG_SCHEMA_VERSION}),
+			Shape.MODALITY_FORMULA, versions)
+
+
+static func _index(schema: Variant, catalog: Variant, rng: String, modality: Variant, versions: Dictionary) -> Dictionary:
+	return {"schemaVersion": schema, "catalogVersion": catalog, "rngVersion": rng, Shape.MODALITY: modality, "sectionVersions": versions}
+
+
+static func rng_version(rng: Dictionary) -> String:
+	return "%s/%s" % [rng.get("algorithm"), rng.get("schemaVersion")]
+
+
+## `validated` sem a conferência entre seções, em cópia que se pode alterar.
 static func validate(snapshot: Variant, index: Dictionary, modules: Dictionary = NO_MODULES) -> Result:
+	var checked := _validate(snapshot, index, modules)
+	return checked if not checked.is_ok else Result.success(PlainData.deep_copy(checked.value))
+
+
+## Passos 1 a 10. O resultado é cópia, travada.
+static func _validate(snapshot: Variant, index: Dictionary, modules: Dictionary) -> Result:
+	validations += 1
 	var header := check_header(snapshot)
 	if not header.is_ok:
 		return header
@@ -111,6 +181,11 @@ static func validate(snapshot: Variant, index: Dictionary, modules: Dictionary =
 	if not migrated.is_ok:
 		return migrated
 	var payload: Dictionary = migrated.value["payload"]
+	# Modalidade futura é outro jogo, não save estragado: antes dos tetos e das seções.
+	for part: String in ["state", "creation"]:
+		if typeof(payload[part]) == TYPE_DICTIONARY and typeof(payload[part].get(Shape.MODALITY)) == TYPE_STRING \
+				and payload[part][Shape.MODALITY] != Shape.MODALITY_FORMULA:
+			return _unsupported("modality_unknown", "snapshot.payload.%s.modality" % part)
 	var missing := _check_section_headers(payload["modules"], modules["descriptors"])
 	if not missing.is_ok:
 		return missing
@@ -123,15 +198,24 @@ static func validate(snapshot: Variant, index: Dictionary, modules: Dictionary =
 	if not catalog.is_ok:
 		return catalog
 	payload = payload.duplicate()
-	payload["state"] = catalog.value["state"]
+	payload["state"] = PlainData.deep_copy(catalog.value["state"])
+	payload["creation"] = PlainData.deep_copy(payload["creation"])
+	for part: String in ["state", "creation"]:
+		PlainData.seal(payload[part])  # travado, os validadores o leem sem outra cópia do razão
 	var base := _check_base(payload["state"], payload["creation"], payload["modules"], index, modules)
 	if not base.is_ok:
 		return CatalogRebind.mismatch(base) if catalog.value["rebound"] else base
 	var sections := _load_sections(payload, missing.value, modules["descriptors"])
 	if not sections.is_ok:
 		return CatalogRebind.mismatch(sections) if catalog.value["rebound"] else sections
-	return Result.success(build({"career": payload["state"], "creation": payload["creation"], "modules": sections.value},
-			payload["confirmedSequence"], payload["rng"]))
+	var ids: Array = sections.value.keys()
+	ids.sort()
+	var ordered := {}
+	for id: String in ids:
+		ordered[id] = sections.value[id]
+	var out := {"schemaVersion": SCHEMA_VERSION, "payload": {"state": payload["state"], "creation": payload["creation"], "modules": ordered,
+			"confirmedSequence": payload["confirmedSequence"], "rng": payload["rng"].duplicate(true)}}
+	return Result.success(out) if PlainData.seal(out) else _arg("snapshot_not_plain", "snapshot")
 
 
 ## Validador composto da sessão viva, sobre {career, creation, modules}: aqui

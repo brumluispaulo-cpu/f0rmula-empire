@@ -54,6 +54,7 @@ static func descriptor(slice: Dictionary, reputation_sources: Dictionary = REPUT
 		"sectionVersion": SECTION_VERSION,
 		"sectionMigrations": {},
 		"validateSection": _validate_section.bind(slice),
+		"validateRestored": _validate_restored,
 		"initialSection": _initial_section,
 		"commands": {CMD_ACCEPT: _accept.bind(slice), CMD_DECLINE: _decline},
 		"queries": {QRY_REPUTATION: _reputation.bind(slice), QRY_OFFERS: _offers.bind(slice), QRY_CONTRACTS: _contracts,
@@ -82,6 +83,11 @@ static func _validate_section(data: Dictionary, view: Dictionary, slice: Diction
 				else Result.failure(Result.INVALID_STATE, {"reason": "commercial_before_team", "field": "commercial"})
 	return Section.check(data, SimDate.of(career).value, career["nextEntitySequence"], career["finance"]["ledger"],
 			slice["slots"].map(func(s: Dictionary) -> String: return s["id"]))
+
+
+static func _validate_restored(view: Dictionary) -> Result:
+	var career: Dictionary = view["career"]
+	return Result.success(null) if career["team"] == null else Section.check_income(view["section"], career["finance"]["ledger"])
 
 
 # --- Eventos e comandos --------------------------------------------------------

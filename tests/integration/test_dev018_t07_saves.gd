@@ -3,6 +3,7 @@ extends RefCounted
 ## replay com obras em andamento, app anterior e seção adulterada (§4.1, §4.3;
 ## A10, A11, A12, M11, M14, M16).
 
+const Composition := preload("res://ui/composition/career_composition.gd")
 const Result := preload("res://core/contracts/result.gd")
 const Codec := preload("res://persistence/saves/plain_codec.gd")
 const Coordinator := preload("res://ui/composition/save_coordinator.gd")
@@ -75,7 +76,7 @@ func test_real_saves(t) -> void:
 		lab.plant(1, "a", 1, old)
 		var loaded: Result = lab.store.load_slot("slot:1")
 		t.ok(loaded, name)
-		var s: RefCounted = loaded.value["validated"]
+		var s: RefCounted = Composition.open(loaded.value["validated"]).value
 		var got: Dictionary = s.capture_snapshot().value
 		t.eq([got["payload"]["state"]["catalogVersion"], got["payload"]["modules"]["facilities"]["sectionVersion"], Coordinator.was_converted(old, got)],
 				["2.6.0", 1, true], "%s: convertido" % name)
@@ -117,7 +118,7 @@ func test_save_and_replay(t) -> void:
 	t.eq(L.section(s)["works"].size(), 2, "cenário")
 	var lab := Lab.open(L.registry())
 	t.ok(lab.store.write_snapshot("slot:1", s.capture_snapshot().value), "grava")
-	var again: RefCounted = lab.store.load_slot("slot:1").value["validated"]
+	var again: RefCounted = Composition.open(lab.store.load_slot("slot:1").value["validated"], L.registry()).value
 	lab.close()
 	t.eq(again.capture_snapshot().value, s.capture_snapshot().value, "reabre idêntico")
 	for one: RefCounted in [s, again]:

@@ -198,8 +198,19 @@ func _build() -> Dictionary:
 	var full: Dictionary = s.capture_snapshot().value.duplicate(true)
 	_add_staff(full["payload"]["state"], full["payload"]["modules"]["people"]["data"])
 	_add_drivers(full["payload"]["state"], full["payload"]["modules"]["people"]["data"])
+	_link_payroll(full["payload"]["modules"])
 	_add_fundings(full["payload"]["state"], full["payload"]["modules"])
 	return full
+
+
+## A folha do cliente fictício vira a dos contratos: contrato ativo precisa dela
+## (DEV-026A §4.9). Funcionários e pilotos, na ordem em que entraram.
+func _link_payroll(modules: Dictionary) -> void:
+	var contracts: Array = modules["people"]["data"]["contracts"].map(func(c: Dictionary) -> String: return c["id"])
+	for o: Dictionary in modules["economy"]["data"]["obligations"]:
+		var parts: PackedStringArray = (o["key"] as String).split(":")
+		if parts.size() == 2 and parts[0] in ["folha", "piloto"]:
+			o.merge({"requester": "people", "key": contracts[parts[1].to_int() + (STAFF if parts[0] == "piloto" else 0)]}, true)
 
 
 ## O centro de treinamento está no nível 1: a academia recebe as vagas do nível 4,

@@ -7,6 +7,7 @@ extends RefCounted
 ## isolamento dos temporários, arquitetura (IO só no adaptador, UI sem
 ## persistência, sem rede/exportação).
 
+const Composition := preload("res://ui/composition/career_composition.gd")
 const SavePolicy := preload("res://core/application/career/save_policy.gd")
 const Fx := preload("res://tests/fixtures/app/app_fixture.gd")
 const M := preload("res://tests/fixtures/modules/sample_modules.gd")
@@ -84,7 +85,7 @@ func test_t06_restore_is_deterministic(t) -> void:
 	F.set_draft(a, F.ready_patch(F.options(a), 2, ["facility:research_aero"]))
 	t.ok(st.write_snapshot("slot:1", a.capture_snapshot().value), "salvo")
 	var loaded: Result = st.load_slot("slot:1")
-	var b = loaded.value["validated"]
+	var b = Composition.open(loaded.value["validated"]).value
 	t.is_true(ExactCompare.equals(b.capture_snapshot().value, a.capture_snapshot().value), "estado, sequência e RNG exatos")
 	t.eq(b.last_sequence(), a.last_sequence(), "sequência confirmada")
 	var ra: Result = F.confirm(a)

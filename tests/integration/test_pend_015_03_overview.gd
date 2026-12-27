@@ -11,7 +11,6 @@ const LedgerKinds := preload("res://core/domain/economy/ledger_kinds.gd")
 const H := preload("res://core/application/career/career_handlers.gd")
 const CatalogLoader := preload("res://core/application/career/career_catalog_loader.gd")
 const Composition := preload("res://ui/composition/career_composition.gd")
-const Coordinator := preload("res://ui/composition/save_coordinator.gd")
 const Locale := preload("res://ui/screens/ui_locale.gd")
 const Text := preload("res://ui/screens/app_text.gd")
 const C := preload("res://tests/fixtures/modules/commercial_lab.gd")
@@ -126,7 +125,7 @@ func test_home_screen_and_slot_summary(t) -> void:
 		if language[0] == "pt_BR":
 			t.eq(lines.slice(0, n), opening, "linhas da abertura iguais")
 	Locale.set_language("pt_BR")
-	var summary := Coordinator.summarize(fx.app.session)
+	var summary: Dictionary = fx.app.session.capture_validated().value.summary()
 	t.eq(summary.get("name"), F.state(fx.app.session)["team"]["name"], "cartão do slot continua com o resumo")
 	h.dispose()
 

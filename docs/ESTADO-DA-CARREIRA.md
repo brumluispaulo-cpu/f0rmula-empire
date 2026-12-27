@@ -1,6 +1,6 @@
 # Estado da carreira (DEV-005)
 
-Revisão 2.10 | 27/12/2026 (2.10: multa de rescisão adiada em `economy` e a conferência dela em `people`, sem mudança de forma, DEV-021C; 2.9: jovens em `people` e `market`, versão 3, e seção `academy`, DEV-023+024; 2.8: pilotos, papéis e rescisão nas seções `people` e `market`, versão 2, DEV-021+022; 2.7: seções `people` e `market`, DEV-019+020; 2.6: seção `facilities`, DEV-018; 2.5: fim de carreira, snapshot v5 e seção `economy` versão 2, DEV-017; 2.4: reputação em décimos, snapshot v4 e seção `commercial`, DEV-015; 2.3: snapshot v3, prova da criação e estado corrente, DEV-011; 2.2: consulta de visão geral, DEV-007; 2.1: correções C01–C03 da auditoria do DEV-006; 2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md), [entregas/DEV-011.md](entregas/DEV-011.md)
+Revisão 2.11 | 27/12/2026 (2.11: modalidade e snapshot v6, DEV-026A; 2.10: multa de rescisão adiada em `economy` e a conferência dela em `people`, sem mudança de forma, DEV-021C; 2.9: jovens em `people` e `market`, versão 3, e seção `academy`, DEV-023+024; 2.8: pilotos, papéis e rescisão nas seções `people` e `market`, versão 2, DEV-021+022; 2.7: seções `people` e `market`, DEV-019+020; 2.6: seção `facilities`, DEV-018; 2.5: fim de carreira, snapshot v5 e seção `economy` versão 2, DEV-017; 2.4: reputação em décimos, snapshot v4 e seção `commercial`, DEV-015; 2.3: snapshot v3, prova da criação e estado corrente, DEV-011; 2.2: consulta de visão geral, DEV-007; 2.1: correções C01–C03 da auditoria do DEV-006; 2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md), [entregas/DEV-011.md](entregas/DEV-011.md)
 
 > As seções 1–7 descrevem a fundação do DEV-005. A §8 descreve o que o DEV-006 acrescentou (estado v2, fase `team_created`, cotação, confirmação e tela). A §10 descreve o que a DEV-011 mudou (prova da criação, estado corrente e snapshot v3). Onde houver diferença, prevalece a seção mais recente.
 
@@ -35,7 +35,8 @@ Contratos gerais (Result, Command/Query, ApplicationSession, portas, RNG) em [CO
 | | `career_catalog.gd` | Índice do catálogo (revalida o contrato do DEV-004, monta defaults e opções) |
 | | `entity_id_allocator.gd` | Alocação e leitura puras de IDs de entidades |
 | | `career_snapshot.gd` | Forma e validação do snapshot lógico |
-| | `snapshot_migrations.gd` | Cadeia de migração do snapshot, v1 → v2 → v3 → v4 → v5 (DEV-011, DEV-015, DEV-017) |
+| | `snapshot_migrations.gd` | Cadeia de migração do snapshot, v1 → v2 → v3 → v4 → v5 → v6 (DEV-011, DEV-015, DEV-017, DEV-026A) |
+| | `validated_snapshot.gd` | Snapshot validado e travado; só `career_snapshot.gd` o cria (DEV-026A) |
 | `core/application/career/` | `career_session.gd` | Fachada da sessão: create, restore, execute, query, capture_snapshot |
 | | `career_handlers.gd` | Comandos e consultas da carreira |
 | | `career_catalog_loader.gd` | Leitura dos catálogos pela `CatalogReaderPort` |
@@ -179,22 +180,22 @@ Sequência, conflito, rollback, overflow e adulteração seguem o DEV-002 (CONTR
 ## 6. Snapshot lógico (em memória)
 
 ```
-{schemaVersion: 5, payload: {state: Dictionary, creation: Dictionary | null,
+{schemaVersion: 6, payload: {state: Dictionary, creation: Dictionary | null,
  modules: {<moduleId>: {sectionVersion: int, data: Dictionary}},
  confirmedSequence: int,
  rng: {schemaVersion: 1, algorithm: "pm48271-v1", state: int}}}
 ```
 
-`creation` e `modules` entraram na v3 (§10). As versões 1 e 2 não os têm e continuam aceitas na restauração (§8.5). A v4 tem a forma da v3 e a reputação em décimos (§13.1); a v5 acrescenta `endedAt` ao estado e à prova (§12.2).
+`creation` e `modules` entraram na v3 (§10). As versões 1 e 2 não os têm e continuam aceitas na restauração (§8.5). A v4 tem a forma da v3 e a reputação em décimos (§13.1); a v5 acrescenta `endedAt` ao estado e à prova (§12.2), e a v6, `modality` (§12.3).
 
 **Escopo.** Não é o formato físico de save: não tem JSON, arquivo, slot, hash, data real nem estado gráfico. A representação física de int64 e as cópias ficam em [SALVAMENTOS.md](SALVAMENTOS.md). `catalogVersion` fica dentro de `state` (corrente) e de `creation` (histórica).
 
-**Captura.** `CareerSession.capture_snapshot()` devolve uma cópia defensiva, sempre na v5. Desde a correção C02, o snapshot montado é **revalidado integralmente** antes de sair, inclusive a faixa do RNG, a prova, o estado contra o catálogo e as seções. Se a fonte passar a capturar um estado inválido depois da abertura, o resultado é INTERNAL_ERROR (`snapshot_invalid`), nunca um snapshot normal que depois não restauraria.
+**Captura.** `CareerSession.capture_snapshot()` devolve uma cópia defensiva, sempre na v6. `capture_validated()` devolve o mesmo conteúdo como `ValidatedSnapshot`, que é o que se grava (DEV-026A). Desde a correção C02, o snapshot montado é **revalidado integralmente** antes de sair, inclusive a faixa do RNG, a prova, o estado contra o catálogo e as seções. Se a fonte passar a capturar um estado inválido depois da abertura, o resultado é INTERNAL_ERROR (`snapshot_invalid`), nunca um snapshot normal que depois não restauraria.
 
 - Em sessão **bloqueada** por falha de rollback (DEV-002-C02), devolve INVALID_STATE (`session_blocked`), nunca um snapshot normal enganoso.
 - A recuperação técnica é `recovery_info()`, com `state`, `creation`, `modules`, `confirmedSequence` e `expectedRandomState`, sem auto-save.
 
-**Restauração.** `CareerSession.restore(snapshot, reader, random)` cria uma instância **nova**. O quarto argumento, opcional, é o registro de módulos; sem ele a sessão não tem módulos.
+**Restauração.** `CareerSession.restore(snapshot, reader, random)` cria uma instância **nova**. O quarto argumento, opcional, é o registro de módulos; sem ele a sessão não tem módulos. Os slots separam os dois passos: `CareerSession.validate` devolve um `ValidatedSnapshot`, e `CareerSession.open` monta a sessão sobre ele sem validar de novo (DEV-026A).
 
 1. Carrega o catálogo e valida o snapshot inteiro contra ele, na ordem da §10.4. Entre as conferências:
    - chaves exatas e tipos: erro de forma do envelope gera INVALID_ARGUMENT;
@@ -338,12 +339,12 @@ Em qualquer falha, nada muda (rollback da `ApplicationSession`).
 
 ### 8.5 Snapshots v1 e v2
 
-- O DEV-006 criou a `schemaVersion: 2`, com payload `{state, confirmedSequence, rng}`. A versão atual é a 5 (§6 e §12.2).
-- **v1 (DEV-005) e v2 (DEV-006 até a 0.1.x) são aceitos na restauração**, convertidos em cadeia: v1 → v2 → v3 → v4 → v5. O passo v2 → v3 está na §10.3, o v3 → v4, na §13.1, e o v4 → v5, na §12.2. O passo v1 → v2:
+- O DEV-006 criou a `schemaVersion: 2`, com payload `{state, confirmedSequence, rng}`. A versão atual é a 6 (§6 e §12.3).
+- **v1 (DEV-005) e v2 (DEV-006 até a 0.1.x) são aceitos na restauração**, convertidos em cadeia: v1 → v2 → v3 → v4 → v5 → v6. O passo v2 → v3 está na §10.3, o v3 → v4, na §13.1, o v4 → v5, na §12.2, e o v5 → v6, na §12.3. O passo v1 → v2:
   1. o formato antigo é validado antes de converter: fase `setup_pending` e rascunho com exatamente as sete chaves v1;
   2. a conversão em memória acrescenta só `researchCenterIds: []`;
   3. o resultado segue para o passo v2 → v3 e para a validação completa.
-- **Nova captura** sai sempre v5.
+- **Nova captura** sai sempre v6.
 - **Recusados:** v1 com campo v2, v1 com `team_created` e v2 sem o campo novo. Versão 6 ou outra desconhecida gera NOT_IMPLEMENTED (`unsupported_schema_version`).
 - **Incompatibilidade explícita de v1 (C02).** Um rascunho v1 cujo nome a regra do DEV-005 aceitava e a política atual (§8.2) recusa **não é limpo nem normalizado**. A restauração falha com `INVALID_STATE` e o contexto `{reason: "v1_name_incompatible", field: "state.draft.name", cause: <motivo da política>, action: "keep_snapshot_start_new_career"}`:
   - o snapshot recebido não é alterado;
@@ -410,7 +411,7 @@ Em qualquer falha, nada muda (rollback da `ApplicationSession`).
 
 - cada chamada devolve uma cópia nova (cópia defensiva);
 - estado, sequência e RNG não mudam;
-- a consulta não mudou o esquema do estado nem o do snapshot. O estado segue na v2; o snapshot passou à v3 na DEV-011 (§10), à v4 na DEV-015 (§13) e à v5 na DEV-017 (§12.2).
+- a consulta não mudou o esquema do estado nem o do snapshot. O estado segue na v2; o snapshot passou à v3 na DEV-011 (§10), à v4 na DEV-015 (§13) à v5 na DEV-017 (§12.2) e à v6 na DEV-026A (§12.3).
 
 **Livro-caixa (PEND-015-03):** todo lançamento que o estado aceita aparece. `referenceNamePtBr` e `referenceNameEn` trazem o nome do investidor ou da instalação. Vêm `""` quando a referência não tem nome no catálogo: a equipe (transmissão), um contrato de patrocínio, uma obrigação ou uma instalação que não existe mais. Nesse caso a tela mostra o tipo do lançamento (`home.ledger_<kind>`), e cada tipo novo de `ledger_kinds.gd` precisa do seu texto.
 
@@ -530,6 +531,13 @@ Caixa e razão continuam no estado-base (`finance`). A seção guarda só o que 
 - **Depois do fim**, todo comando de módulo e todo turno são recusados com INVALID_STATE `career_ended`. Consultas e salvamento funcionam.
 - **Migração v4 → v5:** acrescenta `endedAt: null` ao estado e à prova. Save anterior que já traga o campo é recusado.
 
+### 12.3 Modalidade e snapshot v6 (DEV-026A)
+
+- `modality` no estado e na prova: a modalidade da carreira, fixada na criação. O único valor conhecido é `"formula"` (GDD-CONSOLIDADO §13B.1). A prova impede que mude depois.
+- **Valor desconhecido** é de outra versão do jogo: incompatível (`modality_unknown`), conferido antes dos tetos e das seções, e a cópia é preservada.
+- **Migração v5 → v6:** acrescenta `"formula"` ao estado e à prova. Save anterior que já traga o campo é recusado (`modality_unexpected`).
+- O nome vem da localização. O cartão do slot mostra "Fórmula Empire • Empire Bronze".
+
 ## 13. Reputação em décimos e seção `commercial` (DEV-015)
 
 Especificação: [entregas/DEV-015.md](entregas/DEV-015.md). Contratos: [CONTRATOS-TECNICOS.md §15](CONTRATOS-TECNICOS.md).
@@ -617,7 +625,7 @@ Cada proposta tem ainda `bandAtSend`: a faixa que o jovem tinha no envio, `null`
 - **Save da DEV-019+020:** abre sem pilotos. Eles nascem no primeiro vencimento de qualquer módulo, no mais tardar às 0h do dia seguinte. As propostas do mesmo instante são respondidas antes. Com `generatesAt` ainda pendente, todos nascem juntos.
 - **Save da DEV-021+022:** abre sem jovens, que nascem do mesmo modo, no primeiro vencimento. Os pilotos ganham a evolução zerada.
 - **Contrato encerrado:** o salário vencido continua no `economy` com a chave do contrato que já não existe. É um estado válido. A multa adiada também fica lá.
-- **Conferido ao abrir (DEV-021C):** toda multa em aberto tem no histórico a rescisão do mesmo contrato, com `penaltyCents` igual ao valor e vencimento no dia 1 seguinte a ela (`termination_debt_unfounded`); contrato rescindido não tem folha pendente (`terminated_payroll_pending`). Uma multa apagada do arquivo não é detectada: o razão cita a obrigação, e o save é igual ao de quem já pagou.
+- **Conferido ao abrir (DEV-021C) e ao salvar (DEV-026A):** toda multa em aberto tem no histórico a rescisão do mesmo contrato, com `penaltyCents` igual ao valor e vencimento no dia 1 seguinte a ela (`termination_debt_unfounded`); contrato rescindido não tem folha pendente (`terminated_payroll_pending`). Uma multa apagada do arquivo não é detectada: o razão cita a obrigação, e o save é igual ao de quem já pagou.
 - **Limites conhecidos:** cada seção é conferida só com o estado-base. Uma proposta para pessoa que não existe em `people`, ou um contrato sem a folha no `economy`, só apareceria num arquivo editado, e não é recusado na abertura. A proposta é recusada na resposta, com `person_unavailable`.
 - **Aplicativo anterior:** recusa o save novo como incompatível e preserva o arquivo.
 

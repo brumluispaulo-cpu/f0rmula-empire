@@ -169,7 +169,7 @@ func test_incompatible_temp_duplicates_and_wrong_slot(t) -> void:
 		if c["generation"] == 2:
 			newest = SF.file(root, 1, c["file"])
 	var b := SF.read_bytes(newest)
-	b.encode_u16(4, 2)
+	b.encode_u16(4, 3)
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(b.slice(0, 80))
@@ -246,13 +246,15 @@ func test_store_reentrancy(t) -> void:
 	var root := SF.new_root()
 	var holder := {}
 	var inner_results: Array = []
-	var validator := func(env) -> Result:
+	# O serviço não valida mais o que grava (DEV-026A): a reentrada vem da leitura.
+	var snapshot := SF.validated(SF.draft_snapshot(70))
+	var index := func() -> Dictionary:
 		if holder.has("st") and inner_results.is_empty():
-			inner_results.append(holder["st"].write_snapshot("slot:2", env))
-		return SF.Composition.restore(env)
-	var st = SF.Store.new(Faulty.new(), root, validator)
+			inner_results.append(holder["st"].write_snapshot("slot:2", snapshot))
+		return {}
+	var st = SF.Store.new(Faulty.new(), root, SF.Composition.slot_validator(), index)
 	holder["st"] = st
-	t.ok(st.write_snapshot("slot:1", SF.draft_snapshot(70)), "gravação externa conclui")
+	t.ok(st.write_snapshot("slot:1", snapshot), "gravação externa conclui")
 	t.eq(inner_results[0].context.get("reason"), "store_busy", "gravação reentrante recusada")
 	SF.wipe(root)
 

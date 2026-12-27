@@ -3,6 +3,7 @@ extends RefCounted
 ## tentativa de pagamento antes do fim, reputação, recusas depois dele e save
 ## encerrado (§4.6, B2, B6, N1, Q1; A10, A13).
 
+const Composition := preload("res://ui/composition/career_composition.gd")
 const Result := preload("res://core/contracts/result.gd")
 const CareerHandlers := preload("res://core/application/career/career_handlers.gd")
 const C := preload("res://tests/fixtures/modules/commercial_lab.gd")
@@ -64,7 +65,7 @@ func test_after_the_end(t) -> void:
 	# O save abre encerrado, igual.
 	var lab := Lab.open(K.registry())
 	t.ok(lab.store.write_snapshot("slot:1", s.capture_snapshot().value), "grava")
-	var again: RefCounted = lab.store.load_slot("slot:1").value["validated"]
+	var again: RefCounted = Composition.open(lab.store.load_slot("slot:1").value["validated"], K.registry()).value
 	t.eq([again.capture_snapshot().value, K.why(D.turn(again))], [s.capture_snapshot().value, ENDED], "reabre encerrado")
 	lab.close()
 

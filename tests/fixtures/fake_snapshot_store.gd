@@ -9,7 +9,7 @@ var supported_versions: Array[int] = [1]
 var _slots: Dictionary = {}
 
 
-func write_snapshot(slot_id: String, envelope: Dictionary) -> Result:
+func write_snapshot(slot_id: String, envelope: Variant, _origin: String = "") -> Result:
 	if not StableId.is_valid(slot_id):
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "invalid_slot"})
 	var v := SchemaEnvelope.validate(envelope, supported_versions)

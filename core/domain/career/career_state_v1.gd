@@ -7,9 +7,9 @@ const TeamNamePolicy := preload("res://core/domain/career/team_name_policy.gd")
 const Shape := preload("res://core/domain/career/career_state_shape.gd")
 
 
-## O campo `endedAt` só existe a partir da v5 do snapshot.
+## `endedAt` só existe a partir da v5 do snapshot e `modality`, da v6.
 static func _keys_v1() -> Array[String]:
-	return Shape.STATE_KEYS.filter(func(key: String) -> bool: return key != "endedAt")
+	return Shape.STATE_KEYS.filter(func(key: String) -> bool: return not key in ["endedAt", Shape.MODALITY])
 
 
 ## Conversão explícita v1 -> v2 (snapshot do DEV-005). Valida o FORMATO

@@ -246,7 +246,7 @@ func _deviation(ctx: Dictionary, kind: String, n: int) -> Variant:
 				if f["facilityId"] == facility:
 					return M.outcome(s, [], [{"op": "remove_facility", "id": f["id"]}])
 			ops = [{"op": "allocate_id", "namespace": "facility_instance"},
-					{"op": "add_facility", "id": id, "facilityId": facility, "costCents": 100 + n}]
+					{"op": "add_facility", "id": id, "facilityId": facility, "costCents": 100 + n if kind == "build_unpaid" else 0}]
 			if kind == "build":
 				ops.append(_post(id, -100 - n))
 	return M.outcome(s, events, ops)

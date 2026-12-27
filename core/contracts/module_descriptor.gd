@@ -9,8 +9,9 @@ extends RefCounted
 ##
 ## Assinaturas (`data` é o conteúdo da seção; a versão é da transação):
 ##   validateSection(data, view) -> Result          view = {career, approved}
-##   validateRestored(view) -> Result               view = {career, section, ask}; só ao
-##     abrir um save, com todas as seções já válidas: o que depende de outro módulo
+##   validateRestored(view) -> Result               view = {career, section, ask}; ao
+##     abrir e ao capturar um save, com todas as seções já válidas: o que depende de
+##     outro módulo
 ##   initialSection(view) -> Result(data)           pura, sem RNG
 ##   sectionMigrations[k](data) -> Result(data)     passo k -> k+1
 ##   commands[tipo](ctx, command) -> Result({section, events, baseOps?})
