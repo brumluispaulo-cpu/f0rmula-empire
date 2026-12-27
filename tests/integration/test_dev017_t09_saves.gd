@@ -3,6 +3,7 @@ extends RefCounted
 ## saves reais da DEV-014 (v3) e da DEV-015 (v4), recusa pelo app anterior e
 ## seção adulterada (A12, A14).
 
+const Composition := preload("res://ui/composition/career_composition.gd")
 const Result := preload("res://core/contracts/result.gd")
 const Codec := preload("res://persistence/saves/plain_codec.gd")
 const EconomyModule := preload("res://modules/economy/economy_module.gd")
@@ -36,7 +37,7 @@ func test_save_and_replay(t) -> void:
 	t.eq([K.loans(s).map(func(l: Dictionary) -> String: return l["status"]), E.section(s)["nextMilestoneAt"]], [["active", "repaid"], D.at(5, 2)], "cenário")
 	var lab := Lab.open(K.registry())
 	t.ok(lab.store.write_snapshot("slot:1", s.capture_snapshot().value), "grava")
-	var again: RefCounted = lab.store.load_slot("slot:1").value["validated"]
+	var again: RefCounted = Composition.open(lab.store.load_slot("slot:1").value["validated"], K.registry()).value
 	lab.close()
 	t.eq(again.capture_snapshot().value, s.capture_snapshot().value, "reabre idêntico")
 	for one: RefCounted in [s, again]:
@@ -59,10 +60,10 @@ func test_real_saves_open_converted(t) -> void:
 		lab.plant(1, "a", 1, old)
 		var loaded: Result = lab.store.load_slot("slot:1")
 		t.ok(loaded, name)
-		var s: RefCounted = loaded.value["validated"]
+		var s: RefCounted = Composition.open(loaded.value["validated"]).value
 		var got: Dictionary = s.capture_snapshot().value["payload"]
 		t.eq([s.capture_snapshot().value["schemaVersion"], got["state"]["endedAt"], got["modules"]["economy"]["sectionVersion"], got["state"]["catalogVersion"]],
-				[5, null, 2, "2.6.0"], "%s: versões atuais" % name)
+				[6, null, 2, "2.6.0"], "%s: versões atuais" % name)
 		t.eq(got["modules"]["economy"]["data"], {"obligations": [], "overdueSince": null, "noticeAt": null, "loans": [], "nextMilestoneAt": null}, "%s: seção" % name)
 		var was: Dictionary = old["payload"]
 		if was["creation"] != null:
@@ -95,7 +96,7 @@ func test_older_app_refuses(t) -> void:
 	var reg := K.registry()
 	var snapshot: Dictionary = K.opened(5).capture_snapshot().value
 	var newer: Dictionary = snapshot.duplicate(true)
-	newer["schemaVersion"] = 6
+	newer["schemaVersion"] = 7
 	var lab := Lab.open(reg)
 	var got: Dictionary = lab.probe(snapshot, newer)
 	t.eq([got["state"], got["files_same"]], ["incompatible", true], "snapshot de versão futura")

@@ -82,15 +82,20 @@ static func _validate_section(data: Dictionary, view: Dictionary, slice: Diction
 	return Section.check(data, career, slice)
 
 
-## Só ao abrir um save: as multas em aberto no `economy`, contra o histórico (DEV-021C §4.6).
+## As obrigações do `people` contra a seção, ao abrir e ao salvar: as multas em
+## aberto têm rescisão no histórico (DEV-021C §4.6), e nenhum contrato existe sem
+## dinheiro por trás (DEV-026A §4.9), pois a contratação lança o salário no ato e,
+## fora de dezembro, registra a folha até 31/12.
 static func _validate_restored(view: Dictionary) -> Result:
 	if view["career"]["team"] == null:
 		return Result.success(null)
-	var obligations: Result = view["ask"].call(Queries.QRY_OBLIGATIONS, {})
-	if not obligations.is_ok:
-		return obligations
-	var reason := TerminationDebt.restored_problem(view["section"], obligations.value)
-	return Result.success(null) if reason.is_empty() else Result.failure(Result.INVALID_STATE, {"reason": reason, "field": ID})
+	var open: Result = view["ask"].call(Queries.QRY_OBLIGATIONS, {})
+	if not open.is_ok:
+		return open
+	var reason := TerminationDebt.restored_problem(view["section"], open.value)
+	if not reason.is_empty():
+		return Result.failure(Result.INVALID_STATE, {"reason": reason, "field": ID})
+	return Section.check_salaries(view["section"], view["career"]["finance"]["ledger"], open.value, ID)
 
 
 static func _terminate(ctx: Dictionary, command: RefCounted, slice: Dictionary) -> Result:

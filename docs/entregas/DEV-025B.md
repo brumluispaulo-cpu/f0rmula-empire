@@ -1,8 +1,10 @@
 # DEV-025B — Comportamento das 41 equipes rivais
 
-**Revisão 1.1 · 27/12/2026 · Claude Code (FEM-CCD) · Motorsport Empire · Fórmula Empire (en: Formula Empire)**
+**Revisão 1.2 · 27/12/2026 · Claude Code (FEM-CCD) · Motorsport Empire · Fórmula Empire (en: Formula Empire)**
 
-**Especificado, não implementado.** Ordem aprovada: CONT-003 → DEV-026A → DEV-025A → **DEV-025B** → DEV-026B. A implementação depende da DEV-025A integrada em código, da auditoria deste texto, das decisões da §10.2 e de nova autorização.
+**Especificado, não implementado.** Ordem aprovada: CONT-003 → DEV-026A → DEV-025A → **DEV-025B** → DEV-026B. A implementação depende da DEV-025A integrada em código, da auditoria deste texto, da R-16 e da R-17 (§10.2) e de nova autorização.
+
+**Revisão 1.2:** aplica A1 a A3 da conferência do Code 4 (parecer favorável com ajustes): compensação conferível no save (§4.13), potencial de piloto contratado fora das telas e da decisão (§§4.4 e 4.7) e jovem contratado com pedido pendente (§§4.10 e 4.11). Registra a aprovação de R-01 a R-15.
 
 **Revisão 1.1:** aplica o parecer do Code 4 sobre a rev. 1.0 (PR nº 196): B1 a B5 e C1 a C13, todos aceitos. Mudam a troca de eventos (§4.6), a transferência (§4.7), a saída da recuperação (§4.8), a prioridade do jovem e os avisos (§4.10 e §4.11) e o save (§4.13). O patrocínio passou à §4.12 e o desempenho à §4.14. Nenhuma decisão R foi tomada por este texto.
 
@@ -64,7 +66,7 @@ Fazer as 41 rivais administrarem as equipes na 0.2.0 (Q01): disputar profissiona
 | `core/domain/academy/*`, `modules/academy/*` | Prioridade ligada, `academy:release`, dependência do `market`, saída da lista de observação e consulta interna |
 | `core/domain/economy/ledger_kinds.gd` | Tipos novos da §4.9 |
 | **`modules/economy/economy_module.gd`** | Só `people.income_requested` em `REQUESTS`. Sem isso o jogador não recebe multa nem compensação |
-| Conferência do razão do jogador da DEV-026A §4.9 (item 08, referência por tipo) | Referências dos tipos novos e recusa do tipo só de rival (§4.13) |
+| `core/domain/economy/ledger_references.gd` e a conferência do razão do jogador da DEV-026A §4.9 | Referências dos tipos novos e recusa do tipo só de rival (§4.13) |
 | **`ui/composition/production_modules.gd`** | Recortes novos do catálogo para `rivals` e `market` |
 | `core/application/career/career_session.gd` | Mais itens em `INTERNAL_EVENTS` e `INTERNAL_QUERIES` |
 | Textos em `localization/modules/<id>/` (DEV-027A §4.3): propostas e avisos em `market`, academia em `academy`, lançamentos em `economy`. Se a parte 2 da DEV-027A ainda não estiver no código, em `APP`, e ela os leva depois | Motivos e avisos novos, pt-BR e en |
@@ -133,9 +135,11 @@ Tudo marcado [E], para ajuste depois de simulado. O que já existe noutro catál
 | | Avaliação, antes do fator |
 | --- | --- |
 | Funcionário | Peso da faixa dele na categoria (`rival_world_rules`, D13) |
-| Piloto | Peso da faixa × soma dos 16 atributos **estimados**; na formadora, soma também dos potenciais estimados |
+| Piloto | Peso da faixa × soma dos 16 atributos **estimados**; na formadora, soma também dos potenciais estimados, **só entre livres** |
 
-Multiplica-se por um fator sorteado de 0,90 a 1,10 para cada opção, no RNG de `rivals`, em ordem de ID; empate, menor ID (D19). A rival usa as mesmas estimativas que o jogador lê, com o mesmo desvio, e o mesmo salário pedido.
+Multiplica-se por um fator sorteado de 0,90 a 1,10 para cada opção, no RNG de `rivals`, em ordem de ID; empate, menor ID (D19). **Potencial de quem tem contrato (A2).** Nenhuma rival usa o potencial, nem estimado, de piloto contratado por outra equipe, inclusive a do jogador: ele também não o vê (§4.7). A formadora só procura contratados quando nenhum livre serve, então nunca compara uma soma com potencial e outra sem.
+
+A rival usa as mesmas estimativas que o jogador lê, com o mesmo desvio, e o mesmo salário pedido.
 
 **Livre primeiro (R-05).** Só procura quem tem equipe quando nenhum livre atende à vaga. A agressiva é a exceção: compara livres e contratados desde o início.
 
@@ -184,8 +188,8 @@ Sem a condição, a rival constrói todo mês e não consegue ocupar, porque só
 | --- | --- | --- | --- |
 | E1 | `rivals.offers_requested` | `rivals` → `market` | Propostas do mês: equipe, pessoa, papel, salário, duração e, no jovem financiado, quem o financia e a compensação de hoje. O `market` dá os IDs, guarda e agenda o aviso ao jogador, se couber (§4.11) |
 | E2 | `market.answers_due` | `market` → `rivals` | Instante; rivais proponentes, equipes atuais e jovens com financiadora |
-| E3 | `rivals.offer_context` | `rivals` → `market` | Por rival proponente: caixa livre, margem do teto, reputação e vagas. Por **equipe atual rival:** reputação. Por jovem financiado: quem financia, ID do financiamento, compensação devida e, se a financiadora é rival e o quer, os termos dela |
-| E4 | `market.person_moved` | `market` → `people` e `academy` | Uma contratação em que alguma rival participa: pessoa, origem (ou nenhuma), destino, contrato encerrado, papel, salário, duração, faixa no envio, multa e compensação, com o ID do financiamento |
+| E3 | `rivals.offer_context` | `rivals` → `market` | Por rival proponente: caixa livre, margem do teto, reputação e vagas. Por **equipe atual rival:** reputação. Por jovem financiado: quem financia, ID do financiamento, mensalidades pagas, compensação devida e, se a financiadora é rival e o quer, os termos dela |
+| E4 | `market.person_moved` | `market` → `people` e `academy` | Uma contratação em que alguma rival participa: pessoa, origem (ou nenhuma), destino, contrato encerrado, papel, salário, duração, faixa no envio, multa e compensação, com o ID do financiamento e as mensalidades pagas |
 | E5 | `people.move_applied` | `people` → `rivals` | O mesmo, com o ID do contrato novo, já gravado |
 | E6 | `rivals.termination_requested` | `rivals` → `people` | Equipe, contrato e multa. `people` recalcula a multa e recusa se divergir |
 | E7 | `rivals.youth_funded`, `rivals.youth_released` | `rivals` → `people` | Jovem e equipe: preenche ou limpa `rivalFunderId` |
@@ -227,9 +231,9 @@ Sem a condição, a rival constrói todo mês e não consegue ocupar, porque só
 Salário vencido continua devido pela equipe anterior. Se duas propostas do mesmo instante levariam duas pessoas da mesma equipe, vale a primeira por ID; a outra é recusada.
 
 **Do lado do jogador:**
-- `market:targets {teamId}` lista as pessoas de uma rival: nome, função ou papel, faixa, idade, salário pedido e, no piloto, os atributos estimados. São os mesmos campos que `market:list` já mostra dos livres.
+- `market:targets {teamId}` lista as pessoas de uma rival: nome, função ou papel, faixa, idade, salário pedido e, no piloto, a estimativa do valor **atual** dos atributos. São os campos que `market:list` mostra dos livres, **menos o potencial estimado** (A2): a DEV-025A §4.9 proíbe que o potencial de piloto de rival saia, e a R-07 só abriu exceção para faixa e multa. A tela de equipes da DEV-028B §4.7 também o esconde.
 - `market:quote` mostra também a multa que ele pagaria. As rivais usam a mesma cotação.
-- **Exceção expressa à DEV-025A §4.9 (R-07; C13).** Ela proíbe que saiam salário e faixa exata das pessoas de rivais. Saem dois dados: a **faixa**, porque o salário pedido já a revela, e a **multa**, que permite estimar o salário. Continuam sem sair: salário atual, contrato, valor interno, potencial exato e o resto da lista de lá.
+- **Exceção expressa à DEV-025A §4.9 (R-07; C13).** Ela proíbe que saiam salário e faixa exata das pessoas de rivais. Saem dois dados: a **faixa**, porque o salário pedido já a revela, e a **multa**, que permite estimar o salário. Continuam sem sair: salário atual, contrato, valor interno, potencial exato **ou estimado** e o resto da lista de lá.
 - **`people:identify`** (DEV-030A §4.4) passa a responder por **qualquer** pessoa, com nome e função, sem equipe nem salário. O ajuste da DEV-025A, que tratava pessoa de rival como inexistente, perde o motivo, porque `market:targets` mostra esses nomes. Sem isso, quem o jogador disputasse apareceria como "—". Jovem entra também.
 - `market:offer` passa a aceitar essas pessoas. Recusas novas: `team_loss_limit` (a equipe já perdeu alguém no mês) e, na resposta, `stayed_with_team`.
 - Quando perde alguém, recebe um aviso com nome, equipe nova e multa recebida, que para o turno (R-09), pelo mecanismo da §4.11. Não há contraproposta: a regra comum não a tem.
@@ -308,6 +312,9 @@ Em recuperação, a rival só paga, repõe piloto do elenco 2 + 2 e toma as medi
 - **Se a proposta dele falhar na resposta,** por algo que mudou de um dia para o outro, o jovem fica liberado **naquele mesmo instante**, e as pretendentes são resolvidas ali pela regra comum. Se nenhuma puder contratar, ele continua jovem e financiado, sem proposta pendente. O mesmo vale quando a financiadora é rival. `priority.resolve` diz só de quem é a vez: o `market` não a consulta de novo depois da falha.
 - Proposta do jogador depois do prazo, **ou depois de liberar**, disputa pela regra comum. É `answer`, e não a data, que diz isso: entre dois comandos o relógio não anda.
 - **`market:youth_requests`**, consulta nova: jovem, rival, prazo e resposta dada, dos pedidos pendentes ao jogador. A tela a usa, e `academy:release` também: sem pedido, já respondido ou fora do prazo, recusa com `no_pending_request`. Para isso a `academy` passa a depender do `market`, que já vem antes dela na ordem e não a consulta. O `market` ignora E9 sem pedido pendente.
+- **Só conta como resposta a proposta enviada depois do pedido (A3).** Exemplo: o jogador propõe ao jovem em 31/1; em 1/2, à 0h, a rival propõe e, no mesmo instante, a proposta dele é respondida.
+  - **Aceita:** o jovem é piloto. O `market` retira **naquele mesmo instante** todo pedido com `priority` por ele. A rival não recebe resposta nem paga nada, e `market:youth_requests` deixa de mostrá-lo. A regra vale para qualquer contratação do jovem, por qualquer caminho.
+  - **Recusada:** não gasta a resposta única. O pedido continua aberto, com `answer` vazia e o prazo inteiro.
 - Se houver mais de uma pretendente, o prazo é o da primeira. Todas propõem no dia 1, então é o mesmo.
 - **Compensação.** Quem contrata paga 150% das mensalidades efetivamente pagas, junto com a contratação. O valor vem no E3, que `rivals` monta com o próprio registro ou com `academy:funding_terms`, e **entra na conferência de caixa livre** com a multa e a folha. A financiadora recebe na mesma transação. Sem contratação, não há compensação.
 - `rivals:youth_funding {personId}` devolve quem financia e a compensação de hoje, para a tela somar ao custo quando o jogador quiser um jovem de rival.
@@ -325,7 +332,7 @@ O turno só para num item que **já** vem com `mandatory` verdadeiro em `next_du
 | Aviso | Nasce | Vence | Por que é aceito |
 | --- | --- | --- | --- |
 | `person_lost` | Na resposta em que o jogador perde a pessoa, 0h, fase `notice` | **1h do mesmo dia,** fase `notice` | `notice` é a última fase; à 0h o item seria recusado com `schedule_in_past` |
-| `youth_wanted` | Na revisão do dia 1, 0h, fase `monthly_decision` | 0h do mesmo dia, fase `notice` | A fase é posterior à atual |
+| `youth_wanted` | Na revisão do dia 1, 0h, fase `monthly_decision` | 0h do mesmo dia, fase `notice` | A fase é posterior à atual. **Se uma proposta do jogador ao jovem vence nessa mesma 0h,** o aviso espera o resultado: aceita, não nasce; recusada, nasce ali e vence à 1h (A3) |
 
 - Os dois são conferidos por `SimInstant.check_schedule`, entram em `market:next_due` com `mandatory` verdadeiro e chave `<kind>:<personId>`. Ao vencer, `done` fica verdadeiro. Se a pessoa **fica**, nenhum aviso nasce e nada para.
 - `amountCents` é a multa recebida ou a compensação que o jogador receberia hoje.
@@ -342,7 +349,7 @@ Com os sete espaços assinados e contratos de ao menos uma temporada, nenhuma ri
 | --- | --- | --- |
 | `rivals` v2 | Por equipe: `academy`, `keepsYouth`, `recovery {since, regularSince}` ou nulo, `restructuring {principalCents, startedAt, payments}` ou nulo, `removedCostCents` por temporada; na seção: `nextReviewAt` | Vazios e nulos; próxima revisão no dia 1 seguinte; nula depois de 1/12 |
 | `market`, próxima versão | Por proposta: `fromTeamId` e `priority {until, answer}` ou nulo; `offers` de qualquer equipe; `losses [{teamId, personId, at}]`; **`nextReplenishAt`** (C5); `notices` (§4.11) | `fromTeamId` e `priority` nulos, listas vazias; próxima reposição no dia 1 seguinte, nula depois de 1/12 |
-| `people`, próxima versão | `rivalFunderId` no jovem; no histórico, `transferred` e `compensated {at, fundingId, fromTeamId, toTeamId, contractId, amountCents}` | `rivalFunderId` nulo |
+| `people`, próxima versão | `rivalFunderId` no jovem; no histórico, `transferred` e `compensated {at, fundingId, fromTeamId, toTeamId, contractId, paidFeesCents, amountCents}` | `rivalFunderId` nulo |
 
 - **`academy` da rival (C8):** nas formadoras, a mesma subseção que o jogador tem e que `team_academy.gd` lê: `fundings [{id, personId, since, priorities, pendingEntryBp}]`, `lastEvolutionAt` e `nextEvolutionAt`, mais `paidFeesCents` em cada financiamento, porque o razão resumido não diz quanto cada um pagou. `filter` e `watchlist` ficam vazios. Nas outras, nulo.
 - A seção `academy` do jogador **não muda**: a proposta que espera resposta fica no `market`.
@@ -351,11 +358,13 @@ Com os sete espaços assinados e contratos de ao menos uma temporada, nenhuma ri
 Conferências da rival, que somam às da DEV-025A §4.8 e recusam o save como corrompido, com motivo próprio:
 - **Obras:** no máximo uma, dentro dos limites da §4.1, com custo positivo. `costCents` é a soma dos níveis. O pago em obras é a soma dos níveis atuais, da obra em curso, dos níveis vendidos e das obras canceladas. Como o vendido e o cancelado saem da lista, a rival guarda a soma desses custos em `removedCostCents`, por temporada. O recebido por venda e cancelamento não pode passar dela.
 - **Transferências e compensações, rival:** `transfer_fee`, `transfer_income`, multas e compensações por equipe iguais à soma do histórico das pessoas.
-- **Transferências e compensações, jogador (C9):** cada `transfer_income`, `transfer_fee`, `academy_compensation_income` e `academy_compensation_fee` do razão corresponde a uma linha do histórico, com a mesma data, valor e contrato ou financiamento, e nenhuma linha fica sem lançamento. A compensação recebida é 150% dos `academy_fee` daquele financiamento lançados **antes** dela.
+- **Transferências e compensações, jogador (C9):** cada `transfer_income`, `transfer_fee`, `academy_compensation_income` e `academy_compensation_fee` do razão corresponde a uma linha do histórico, com a mesma data, valor e contrato ou financiamento, e nenhuma linha fica sem lançamento.
+- **Valor da compensação, jogador e rival (A1).** O razão não diz de quem é cada mensalidade: só a entrada cita o financiamento; as demais citam a obrigação, que sai da lista ao ser paga. Por isso a linha `compensated` guarda `paidFeesCents`, e conferem-se duas coisas: `amountCents` é 150% dele, com o arredondamento de `compensation`; e a soma dos `paidFeesCents` de todas as compensações recebidas pela equipe até ali não passa do total de `academy_fee` dela. No jogador, conta só o que foi lançado antes da receita; na rival, o total até o mês da compensação, somado ao `paidFeesCents` do financiamento ativo. Os 150% são constante da conferência, e não leitura do catálogo.
+- **Limite aceito:** com dois ou mais financiamentos, trocar valor pago entre eles sem passar do total não é detectado.
 - **Crédito:** desembolsos e parcelas por mês iguais às linhas do razão; dívida da D11 com principal positivo, 12 parcelas e nenhum desembolso.
 - **Recuperação (B2 e C7):** aberta se a vencida mais antiga tem **mais** de 90 dias; com exatamente 90, aberta ou não, porque a fase `notice` do dia pode ainda não ter rodado, como `Delinquency` já aceita. Com 120 dias, vencida só no próprio dia do marco; mais que isso, nunca. Dívida ativa **não** exige recuperação aberta.
 - **Mercado:** equipe conhecida; uma proposta por equipe e pessoa; no máximo uma a funcionário e uma a piloto por rival; nenhuma equipe duas vezes em `losses` no mesmo mês; `fromTeamId` diferente do proponente.
-- **Vencimento da proposta:** 0h do dia seguinte ao envio. Com `priority` sem resposta, 0h do dia seguinte ao prazo; com resposta, 0h de um dia entre o seguinte ao envio e o seguinte ao prazo, os dois incluídos. `priority` só em proposta de rival a jovem de 18 anos ou mais com `until` 168 horas depois do envio, e igual em todas as propostas pelo mesmo jovem.
+- **Vencimento da proposta:** 0h do dia seguinte ao envio. Com `priority` sem resposta, 0h do dia seguinte ao prazo; com resposta, 0h de um dia entre o seguinte ao envio e o seguinte ao prazo, os dois incluídos. `priority` só em proposta de rival a jovem de 18 anos ou mais com `until` 168 horas depois do envio, e igual em todas as propostas pelo mesmo jovem. Pedido com `priority` por quem já não é jovem é recusado: a retirada da §4.10 garante que o save legítimo nunca o tenha.
 - **Avisos:** posição da §4.11; no máximo um `person_lost` por mês, com a perda correspondente em `losses`; não vencido, nunca em data passada.
 - **Reposição:** `nextReplenishAt` é o próximo dia 1, ou hoje se for dia 1; nulo depois de 1/12.
 - **Jovens:** financiadora única; em rival, só formadora e um por equipe; mensalidade pendente correspondente; `paidFeesCents` não passa do `academy_fee` da equipe.
@@ -403,17 +412,17 @@ A categoria do elenco continua a do catálogo (PEND-025A-05, até a Q02). Snapsh
 | T06 | Integração | Transferência rival→rival, rival→jogador e jogador→rival: multa no instante, folha dos dois lados, no dia 1 e fora dele, com salário vencido; limite de perdas no mesmo instante e na virada do mês; **jogador propõe a pessoa de rival sem outra rival na disputa**; caixa do jogador conferido nas duas pontas; casos da J6 na forma nova; E1 a E9 com conteúdo e ordem |
 | T07 | Integração | Um ano com 41 rivais e um jogador ativo, duas vezes, com o mesmo hash; quantas pessoas cada equipe perde; propostas, obras e turnos parados |
 | T08 | Integração | Equivalência entre jogador e rival para cada ordem: obra, venda, crédito, contratação, rescisão e jovem |
-| T09 | Integração | Informação: troca de cada dado oculto sem mudar a decisão; consultas e eventos públicos sem valor interno nem salário de rival; `people:bidding` e `academy:funding_terms` recusadas de fora; `people:identify` de livre, contratado, jovem e pessoa de rival |
+| T09 | Integração | Informação: troca de cada dado oculto sem mudar a decisão; consultas e eventos públicos sem valor interno nem salário de rival; `people:bidding` e `academy:funding_terms` recusadas de fora; `market:targets` sem potencial, e trocar o potencial estimado de um contratado sem mudar a decisão da formadora; `people:identify` de livre, contratado, jovem e pessoa de rival |
 | T10 | Integração | Recuperação com equipe sintética nas três categorias: vencimento em 1/2 e em 1/3; cada medida isolada e em sequência; pagamento aos 89 dias; 120 dias; multa vencida e multa pendente; segunda insolvência; 89 e 90 dias regulares; **saída com parcelas da dívida em aberto, salva e reaberta no mês**; empréstimo recusado depois da saída; save no dia dos 90 e dos 120 antes e depois de `notice`; rescisão retira o contrato de `people`; vencimento depois de 2/9 |
-| T11 | Integração | Academia: 12 jovens disputados; resposta em 167, 168 e 169 h; sem resposta, contratação à 0h do dia 9; financiadora rival com e sem vaga; jogador assina, libera, **libera e propõe em seguida**, encerra o financiamento e não responde; **resposta que falha por salário, elenco e caixa, no envio e na resposta**, com pretendente que pode e que não pode; compensação que não cabe no caixa; compensação com mensalidade vencida; lista de observação |
+| T11 | Integração | Academia: 12 jovens disputados; resposta em 167, 168 e 169 h; sem resposta, contratação à 0h do dia 9; financiadora rival com e sem vaga; jogador assina, libera, **libera e propõe em seguida**, **propõe em 31/1 e é aceito ou recusado em 1/2, com o pedido da rival no mesmo instante**, encerra o financiamento e não responde; **resposta que falha por salário, elenco e caixa, no envio e na resposta**, com pretendente que pode e que não pode; compensação que não cabe no caixa; compensação com mensalidade vencida; lista de observação |
 | T12 | Integração | Reposição: nada a repor, faixa vazia, faixa cheia por rescisões com o total no limite; uma vez só no dia 1, salvando antes e depois; com respostas no mesmo instante; pessoa nova invisível à revisão do mesmo dia |
-| T13 | Integração | Migração de cada seção; salvar e abrir nos 12 meses e entre a proposta e a resposta; uma adulteração por regra, inclusive as do razão do jogador e `restructured_installment` nele |
+| T13 | Integração | Migração de cada seção; salvar e abrir nos 12 meses e entre a proposta e a resposta; uma adulteração por regra, inclusive as do razão do jogador e `restructured_installment` nele; save depois de 1/2 nos dois casos do A3; compensação com dois jovens financiados, um deles com mensalidade vencida, e `paidFeesCents` acima do total pago |
 | T14 | Integração | Tetos de valores no pior mundo da §4.1, crescido por um ano de política |
 | T15 | Desempenho | Metas da §4.14, composição de produção |
 | T16 | Regressão | Contra uma cópia congelada: de 1/1 até a véspera da primeira revisão, mesmo dinheiro, pessoas e sorteio; um ano com revisão e reposição desligadas no catálogo de teste, idem |
 | T17 | Integração | Avisos: perda para o turno à 1h, uma vez; pessoa que fica não para nem deixa rastro; pedido de jovem para na 0h do dia 1; save entre o fato e o aviso; dois avisos no mês; `market:notices` antes e depois do vencimento |
 
-**Mutações**, todas detectadas: M1 reserva ignorada; M2 receita futura contada; M3 segunda obra ou segunda proposta aceita; M4 quinto centro; M5 terceiro nível acima do mínimo; M6 obra com quadro incompleto; M7 decisão lendo potencial exato; M8 decisão vendo a proposta do jogador; M9 fator fixo em 1,0; M10 sorteio das rivais no RNG do mercado; M11 desempate pelo número de `team:<n>`; M12 contrato atual fora da disputa; M13 multa calculada no envio; M14 multa paga e não recebida; M15 `replace` esquecido na equipe de origem; M16 multa antes da troca da folha; M17 duas perdas no mês; M18 perda do jogador sem aviso; M19 reposição antes da revisão; M20 dinheiro novo na reestruturação; M21 multa pendente levada à dívida; M22 empréstimo aceito com dívida ativa; M23 saída com 89 dias; M24 reputação não reduzida; M25 dois financiadores; M26 prioridade vencida um instante antes; M27 compensação sobre mensalidade não paga; M28 evento interno exposto; M29 rival parando o turno; M30 crédito tomado na execução, sem ordem; M31 `market` responde sozinho com a equipe atual rival; M32 `people.income_requested` fora de `REQUESTS`; M33 rescisão que não retira o contrato; M34 dívida ativa exige recuperação; M35 reserva aplicada ao elenco 2 + 2; M36 proposta vencendo no instante do prazo; M37 jovem preso depois de resposta que falha; M38 compensação fora da conferência de caixa; M39 proposta marcada como obrigatória; M40 aviso à 0h; M41 pessoa contratada na véspera levada com multa; M42 `person_hired` publicado para rival; M43 reposição acima do total; M44 reposição repetida no mesmo dia; M45 `costCents` sem o nível novo; M46 parcela da D11 aceita no razão do jogador; M47 proposta feita depois de liberar ainda com prioridade; M48 proposta de rival visível em `market:offers`.
+**Mutações**, todas detectadas: M1 reserva ignorada; M2 receita futura contada; M3 segunda obra ou segunda proposta aceita; M4 quinto centro; M5 terceiro nível acima do mínimo; M6 obra com quadro incompleto; M7 decisão lendo potencial exato; M8 decisão vendo a proposta do jogador; M9 fator fixo em 1,0; M10 sorteio das rivais no RNG do mercado; M11 desempate pelo número de `team:<n>`; M12 contrato atual fora da disputa; M13 multa calculada no envio; M14 multa paga e não recebida; M15 `replace` esquecido na equipe de origem; M16 multa antes da troca da folha; M17 duas perdas no mês; M18 perda do jogador sem aviso; M19 reposição antes da revisão; M20 dinheiro novo na reestruturação; M21 multa pendente levada à dívida; M22 empréstimo aceito com dívida ativa; M23 saída com 89 dias; M24 reputação não reduzida; M25 dois financiadores; M26 prioridade vencida um instante antes; M27 compensação sobre mensalidade não paga; M28 evento interno exposto; M29 rival parando o turno; M30 crédito tomado na execução, sem ordem; M31 `market` responde sozinho com a equipe atual rival; M32 `people.income_requested` fora de `REQUESTS`; M33 rescisão que não retira o contrato; M34 dívida ativa exige recuperação; M35 reserva aplicada ao elenco 2 + 2; M36 proposta vencendo no instante do prazo; M37 jovem preso depois de resposta que falha; M38 compensação fora da conferência de caixa; M39 proposta marcada como obrigatória; M40 aviso à 0h; M41 pessoa contratada na véspera levada com multa; M42 `person_hired` publicado para rival; M43 reposição acima do total; M44 reposição repetida no mesmo dia; M45 `costCents` sem o nível novo; M46 parcela da D11 aceita no razão do jogador; M47 proposta feita depois de liberar ainda com prioridade; M48 proposta de rival visível em `market:offers`; M49 pedido da rival pendente depois de o jovem assinar; M50 proposta anterior ao pedido gastando a resposta única; M51 `paidFeesCents` sem conferência; M52 potencial estimado em `market:targets` ou na avaliação de contratado.
 
 ### 6.1 Testes existentes que mudam
 
@@ -446,7 +455,7 @@ A categoria do elenco continua a do catálogo (PEND-025A-05, até a Q02). Snapsh
 
 ## 9. Revisão complementar
 
-Revisão documental por FEM-CCD. A rev. 1.0 foi conferida contra a `main` em `c296537`; a 1.1, contra `2e4168a`. Sem alteração de código: `code-review` não se aplica, e a suíte não foi executada. Pacote CCGS 1.3.0 não lido (zip indisponível nesta sessão; limitação registrada).
+Revisão documental por FEM-CCD. A rev. 1.0 foi conferida contra a `main` em `c296537`; a 1.1, contra `2e4168a`; a 1.2, contra `762e878`, já com a DEV-026A. Sem alteração de código: `code-review` não se aplica, e a suíte não foi executada. Pacote CCGS 1.3.0 não lido (zip indisponível nesta sessão; limitação registrada).
 
 Conferidos por conta descartável, com os catálogos da `main`: caixa e custo fixo por perfil (§4.3), obras e contratações do ano (§4.5) e datas da crise (§4.8). A simulação é simplificada, fora do Godot, e não prova o comportamento do código. As contas usam capital do investidor conservador, competitivo e elite, reputação 20, 50 e 70, sete patrocínios e folha pela média das faixas.
 
@@ -460,7 +469,9 @@ A auditoria deve ser feita por outra pessoa que não o FEM-CCD, autor deste text
 
 D05, D11, D16 a D19 e D21 (LEV-025, 25/12/2026); E-01, E-06 e E-07 (DEV-025A, 26/12/2026); opção A da PEND-021-02 (DEV-021C); Q01.
 
-### 10.2 As que faltam
+### 10.2 Desta entrega
+
+**R-01 a R-15: aprovadas pelo criador como recomendadas, em 26/12/2026 às 23:22,** conforme o registro no PR nº 196. A R-11 altera expressamente a letra da D11. **R-16 e R-17: sem decisão registrada até esta revisão.**
 
 | ID | Pergunta | Recomendação |
 | --- | --- | --- |

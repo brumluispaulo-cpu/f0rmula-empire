@@ -140,6 +140,8 @@ const DEV004_ALLOWED: Dictionary = {
 		"res://persistence/saves/local_slot_store.gd",
 		"res://persistence/saves/plain_codec.gd",
 		"res://persistence/saves/save_file_format.gd",
+		# DEV-026A §3: codificador do formato 2.
+		"res://persistence/saves/native_codec.gd",
 		# DEV-009: arquivo de preferências do aplicativo.
 		"res://persistence/preferences/preferences_store.gd",
 	],

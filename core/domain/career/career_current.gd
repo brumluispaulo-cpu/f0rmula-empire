@@ -65,7 +65,7 @@ static func _check_identity_kept(s: Dictionary, creation: Dictionary) -> Result:
 	var shape := Shape.check_created_shapes(s)
 	if not shape.is_ok:
 		return shape
-	for k in ["careerId", "team"]:
+	for k in ["careerId", Shape.MODALITY, "team"]:
 		if not ExactCompare.equals(s[k], creation[k]):
 			return Shape.bad("opening_changed", "state." + k)
 	for k in ["capitalReceivedCents", "infrastructureCostCents"]:
@@ -154,6 +154,10 @@ static func _check_facility(f: Dictionary, opening: Dictionary, s: Dictionary, c
 		return Shape.bad("entity_id_not_allocated", path + ".id")
 	if typeof(f["costCents"]) != TYPE_INT or f["costCents"] < 0:
 		return Shape.bad("invalid_cost", path + ".costCents")
+	# A obra é paga no pedido e entra na base com custo zero: só a abertura, que
+	# vem da prova, tem custo (PEND-SEC020-06). Vale também na sessão viva.
+	if f["costCents"] > 0:
+		return Shape.bad("facility_cost_outside_opening", path + ".costCents")
 	var acquired := SimDate.validate({"season": f["acquiredSeason"], "month": f["acquiredMonth"], "day": f["acquiredDay"]})
 	if not acquired.is_ok or SimDate.is_before(acquired.value, SimDate.of(creation).value) \
 			or SimDate.is_before(SimDate.of(s).value, acquired.value):

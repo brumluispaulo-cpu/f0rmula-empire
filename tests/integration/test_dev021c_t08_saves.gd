@@ -2,6 +2,7 @@ extends RefCounted
 ## DEV-021C T08 e T09 — salvar, reabrir e repetir com a multa pendente, vencida e
 ## paga; adulterações do save, cada uma pelo próprio motivo (§4.6). Alvo da M16.
 
+const Composition := preload("res://ui/composition/career_composition.gd")
 const Codec := preload("res://persistence/saves/plain_codec.gd")
 const EconomyModule := preload("res://modules/economy/economy_module.gd")
 const PeopleModule := preload("res://modules/people/people_module.gd")
@@ -25,8 +26,9 @@ func _reopened(t, s: RefCounted, name: String) -> RefCounted:
 	var loaded: Result = lab.store.load_slot("slot:1")
 	lab.close()
 	t.ok(loaded, "%s: abre" % name)
-	t.eq(loaded.value["validated"].capture_snapshot().value, s.capture_snapshot().value, "%s: idêntico" % name)
-	return loaded.value["validated"]
+	var opened: RefCounted = Composition.open(loaded.value["validated"], P.registry()).value
+	t.eq(opened.capture_snapshot().value, s.capture_snapshot().value, "%s: idêntico" % name)
+	return opened
 
 
 func _ended() -> RefCounted:

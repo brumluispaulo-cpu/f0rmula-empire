@@ -22,6 +22,8 @@ const Obligations := preload("res://core/domain/economy/obligations.gd")
 const NAMESPACE := "loan"
 const REQUESTER := "economy"
 const ACTIVE := "active"
+const MAX_ACTIVE_SAVED := 20
+const SAVED_TERMS: Array[int] = [12, 24, 36]
 const REPAID := "repaid"
 const DISBURSEMENT := "loan_disbursement"
 const INSTALLMENT := "loan_installment"
@@ -86,6 +88,17 @@ static func mark_repaid(loans: Array, id: String, entry: int) -> Array:
 
 
 # --- Validação do que foi guardado --------------------------------------------
+
+## Limites que um save respeita (DEV-026A §4.9, 11). São do código e só crescem: se
+## o catálogo baixar os dele, a carreira antiga continua abrindo.
+static func check_limits(loans: Array) -> Result:
+	if active_count(loans) > MAX_ACTIVE_SAVED:
+		return _bad("too_many_active_loans", "economy.loans")
+	for i in loans.size():
+		if not SAVED_TERMS.has(loans[i]["termMonths"]):
+			return _bad("loan_term_unknown", "economy.loans[%d]" % i)
+	return Result.success(null)
+
 
 ## Empréstimos contra o razão e as obrigações, já validados, nos dois sentidos
 ## (C2). O saldo mês a mês só é percorrido para a última parcela e a quitação (P2).

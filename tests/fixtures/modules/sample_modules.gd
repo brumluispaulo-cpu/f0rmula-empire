@@ -152,12 +152,14 @@ static func facilities(overrides: Dictionary = {}) -> Dictionary:
 	return d
 
 
+## `costCents` vai no evento, que o `economy` cobra; na base a instalação entra com
+## custo zero, como em produção (DEV-026A §4.9). `baseCostCents` força outro valor.
 static func _build(ctx: Dictionary, c) -> Result:
 	var p: Dictionary = c.payload()
 	var id: String = Allocator.allocate(ctx["career"]["nextEntitySequence"], "facility_instance").value["id"]
 	return outcome(ctx["section"], [event("facilities.work_ordered", {"id": id, "costCents": p["costCents"]})],
 			[{"op": "allocate_id", "namespace": "facility_instance"},
-			{"op": "add_facility", "id": id, "facilityId": p["facilityId"], "costCents": p["costCents"]}])
+			{"op": "add_facility", "id": id, "facilityId": p["facilityId"], "costCents": p.get("baseCostCents", 0)}])
 
 
 static func _upgrade(ctx: Dictionary, c) -> Result:

@@ -2,6 +2,7 @@ extends RefCounted
 ## DEV-019+020 T08 — saves: carreiras que já existiam (B2, B3), arquivos reais
 ## da DEV-018, salvar e reabrir, replay e adulterações. Alvos das M6, M13 e M14.
 
+const Composition := preload("res://ui/composition/career_composition.gd")
 const Result := preload("res://core/contracts/result.gd")
 const Codec := preload("res://persistence/saves/plain_codec.gd")
 const Coordinator := preload("res://ui/composition/save_coordinator.gd")
@@ -58,7 +59,7 @@ func test_real_saves(t) -> void:
 		lab.plant(1, "a", 1, old)
 		var loaded: Result = lab.store.load_slot("slot:1")
 		t.ok(loaded, name)
-		var s: RefCounted = loaded.value["validated"]
+		var s: RefCounted = Composition.open(loaded.value["validated"]).value
 		var got: Dictionary = s.capture_snapshot().value
 		t.eq([got["payload"]["state"]["catalogVersion"], got["payload"]["modules"]["people"]["sectionVersion"], got["payload"]["modules"]["market"]["sectionVersion"],
 				Coordinator.was_converted(old, got)], ["2.6.0", 3, 3, true], "%s: convertido" % name)
@@ -102,7 +103,7 @@ func test_save_and_replay(t) -> void:
 			func(a: Dictionary) -> String: return a["reason"])], [3, 2, 4, ["below_asking"]], "cenário")
 	var lab := Lab.open(P.registry())
 	t.ok(lab.store.write_snapshot("slot:1", s.capture_snapshot().value), "grava")
-	var again: RefCounted = lab.store.load_slot("slot:1").value["validated"]
+	var again: RefCounted = Composition.open(lab.store.load_slot("slot:1").value["validated"], P.registry()).value
 	lab.close()
 	t.eq([again.capture_snapshot().value, P.ask(again, "market:offers").value], [s.capture_snapshot().value, before], "reabre idêntico, com as respostas")
 	for one: RefCounted in [s, again]:

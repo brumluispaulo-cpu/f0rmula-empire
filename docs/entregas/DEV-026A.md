@@ -1,5 +1,7 @@
 # DEV-026A — Persistência, parte A: validação única, formato 2 nativo, índice, modalidade e correções de segurança
 
+**Revisão 1.3 · 27/12/2026 · FEM-CCD (Code 1)** — aplica o parecer do Code 6 no #193: parcela de hoje da instalação vendida (§4.9, 08; oitavo caso legítimo) e `catalogVersion` na classificação pelo índice (§4.4, passo 3).
+
 **Revisão 1.2 · 26/12/2026 (T1, T2) · Claude Chat (FEM-CCH)** — também: regra 3 da §4.8 para dois destravados haja ou não travados; pilotos no razão.
 
 **Revisão 1.2 · 25/12/2026 · Claude Chat (FEM-CCH)** — aplica a conferência do FEM-CCD no #177 (R1–R3, S1–S4): tabela de referências do razão pelo código real; mesma carreira em dois slots sem contradição; listagem decodifica só a candidata de cada slot.
@@ -113,7 +115,7 @@ offset 4+n snapshot           var_to_bytes(Dictionary)   snapshot lógico v6
 **Ordem de classificação na leitura do formato 2 (C01):**
 1. Cabeçalho e hashes, como no v1 (tabela de `SALVAMENTOS.md` §2).
 2. Descomprimir com o tamanho declarado (O-01). Ler `indexSize` e o **índice**, com as conferências acima. Índice ilegível ou fora dos tipos → **corrompida** `index_invalid`.
-3. **Primeiro o `codec`**: desconhecido → incompatível, mesmo que falte campo. Depois, índice com `schemaVersion`, `rngVersion`, `modality`, módulo ou versão de seção **que este jogo não conhece**, ou com **campo a mais** → **incompatível** `index_unknown_<campo>`, **sem** decodificar o snapshot. Campo a menos → corrompida.
+3. **Primeiro o `codec`**: desconhecido → incompatível, mesmo que falte campo. Depois, índice com `schemaVersion`, `rngVersion`, `modality`, `catalogVersion`, módulo ou versão de seção **que este jogo não conhece**, ou com **campo a mais** → **incompatível** `index_unknown_<campo>`, **sem** decodificar o snapshot. Catálogo conhecido é o do jogo ou um de `compatibleFrom`, a mesma regra do `peek` do formato 1. Campo a menos → corrompida.
 4. Só então: decodificar o snapshot, conferir tipos, recodificar e comparar, conferir contra o índice. Falha aqui → **corrompida** (`payload_decode_failed`, `payload_type_<motivo>`, `payload_not_canonical`, `index_mismatch`).
 5. Validação de domínio (§4.6 para a modalidade, depois o resto).
 
@@ -171,14 +173,14 @@ Valem ao carregar e ao salvar. **Regra de ouro:** nenhuma regra nova recusa save
 | --- | --- | --- | --- |
 | 06 Instalação inventada | Instalação com custo de construção maior que zero fora da abertura é recusada (toda instalação construída entra com custo 0; as da abertura vêm da prova) (C1) | `career_current.gd`, que já recebe a prova | Não mudar o contrato do `validateRestored` só para isso |
 | 07 Receita repetida | (a) Transmissão agendada recusada se o razão já tem a da temporada. (b) **Conta global de níveis:** instalações da abertura + obras pagas e não canceladas − vendas = soma dos níveis atuais + obras em andamento | `commercial`; `facilities` | Não conferir por instalação (o razão não liga obra vendida à instalação) |
-| 08 Instalação na obrigação | A chave de instalação de uma obrigação é uma instalação **atual** ou tem `facility_sale` no razão; obrigação **pendente** exige instalação atual; **vencida** aceita a vendida | `facilities` | Não exigir manutenção futura |
+| 08 Instalação na obrigação | A chave de instalação de uma obrigação é uma instalação **atual** ou tem `facility_sale` no razão; obrigação **pendente** exige instalação atual, salvo a **de hoje** de uma vendida: a venda à 0h do dia 1, antes da fase da manutenção, deixa essa parcela a pagar de propósito (DEV-018, R1); **vencida** aceita a vendida | `facilities` | Não exigir manutenção futura |
 | 08 Requisitante | Requisitante de obrigação é um módulo registrado | Núcleo (`module_transaction.gd`), que conhece o registro | `economy` não depende de `facilities` |
 | 08 Referência no razão | Referência aceita por tipo de lançamento (pelo código: pagamento de obrigação sai com o ID da obrigação): `investor_capital` → investidor; `sponsor_income` → contrato de patrocínio; `broadcast_income` → a própria equipe; `facility_purchase` → instalação da abertura ou obra; `facility_sale` → instalação; `facility_cancel_refund` → obra; `facility_maintenance` → obrigação; `salary_*` → contrato de funcionário ou piloto, ou obrigação; `contract_termination` → contrato ou obrigação (multa paga pela fila das vencidas, DEV-021C, PEND-021C-02); `transfer_fee` → contrato novo; `transfer_income` → contrato encerrado; `loan_disbursement`, `loan_prepayment` → empréstimo; `loan_installment` → obrigação. Entidade encerrada continua válida. `development` e `marketing`: regra atual, sem recusa nova. Tipos futuros (academia) ganham linha na entrega que os criar | `economy` (razão) | Não aplicar às obrigações, que não têm referência |
 | 09 Ofertas e contratos | Contrato sem o lançamento do recebimento da assinatura é recusado; oferta **e contrato** com temporada 1 acima do valor anual são recusados (C2) | `commercial` | Não comparar obra com o catálogo |
 | 11 Empréstimos | Mais de 20 ativos, ou prazo fora da lista, recusados. O máximo (20) e a lista de prazos são **constantes no código**, que só crescem, separadas do catálogo; se o catálogo baixar o limite, save antigo continua abrindo | `economy` | Não ler do catálogo |
 | Pessoas e mercado | Proposta para pessoa inexistente recusada; contrato ativo exige **lançamento de salário no razão ou obrigação** do contrato | `market`; `people` | Não exigir só a obrigação (contratação em dezembro não gera folha futura) |
 
-**Casos legítimos nomeados (T07, devem abrir):** (1) instalação vendida com manutenção **vencida** ainda na seção; (2) funcionário contratado em dezembro, sem obrigação futura e com um lançamento no razão; (3) carreira em 31/12 depois de vendas e cancelamento (conta global da 07 fecha); (4) save anterior à DEV-015 aberto em 31/12 (PEND-SEC020-13 aceita); (5) carreira com manutenção, folha mensal e parcela de empréstimo já pagas (referências por obrigação); (6) contrato rescindido, com salário e multa no razão; (7) multa de rescisão paga pela fila das vencidas (referência por obrigação).
+**Casos legítimos nomeados (T07, devem abrir):** (1) instalação vendida com manutenção **vencida** ainda na seção; (2) funcionário contratado em dezembro, sem obrigação futura e com um lançamento no razão; (3) carreira em 31/12 depois de vendas e cancelamento (conta global da 07 fecha); (4) save anterior à DEV-015 aberto em 31/12 (PEND-SEC020-13 aceita); (5) carreira com manutenção, folha mensal e parcela de empréstimo já pagas (referências por obrigação); (6) contrato rescindido, com salário e multa no razão; (7) multa de rescisão paga pela fila das vencidas (referência por obrigação); (8) instalação vendida à 0h do dia 1, com a parcela de hoje pendente.
 
 Cada correção: save adulterado recusado como **corrompido** com motivo próprio (o save adulterado da SEC-020 para a 07b — 4 contra 5 — passa a ser recusado), e mutação que a desliga detectada.
 
@@ -202,7 +204,7 @@ Preparar, sem gerar, um modo de teste que cria um mundo sintético de 42 equipes
 | A06 | Codec futuro, campo extra, versão ou modalidade desconhecida = incompatível preservada, sem decodificar o snapshot; demais falhas de conteúdo = corrompida |
 | A07 | `modality` v6 no estado e na prova; v5 → v6; adulteração em v5 = corrompida |
 | A08 | Outro slot: carregar os dois slots, Continuar, segundo salvamento, destravamento — conforme a §4.8; nada apagado |
-| A09 | Correções da §4.9 com save adulterado e mutação; os sete casos legítimos nomeados abrem |
+| A09 | Correções da §4.9 com save adulterado e mutação; os oito casos legítimos nomeados abrem |
 | A10 | Metas no contêiner: salvar ≤ 2 s (inclusive o primeiro após carregar com índice atual) e carregar ≤ 3 s com 42 equipes sintéticas; caso de transição medido à parte |
 | A11 | Nada do LEV §3.5 ou da SEC-020 reaberto; suíte completa local registrada (OPS-CI-02) |
 
@@ -216,13 +218,13 @@ Preparar, sem gerar, um modo de teste que cria um mundo sintético de 42 equipes
 | T04 | Integração | Amostras reais v1–v5 (0.1.x, DEV-014, 015, 017, 018) e nova amostra DEV-019+020; gravação em formato 2; slot misto |
 | T05 | Integração | Índice: igual, diferente, ilegível, formato 1; codec futuro e campo extra incompatíveis |
 | T06 | Integração | Modalidade: v5 → v6, desconhecida (antes dos tetos), adulteração |
-| T07 | Integração | Correções da §4.9 com saves adulterados; os sete casos legítimos nomeados |
+| T07 | Integração | Correções da §4.9 com saves adulterados; os oito casos legítimos nomeados; captura depois de ações sorteadas, inclusive à 0h do dia 1 |
 | T08 | Integração | Outro slot: carregar os dois, Continuar, segundo salvamento, cópia antiga sem salvar, carreira em três slots (um travado, dois destravados), destravamento (sessão grava no slot de origem), carreira copiada por fora, `foreign`, sem slot vazio |
 | T09 | Desempenho | §4.10 |
 
 **Amostras novas** (nunca regravadas depois): save real da DEV-021+022 (formato 1, v5, `people` e `market` v2 com piloto contratado; a da DEV-019+020 já existe em `legacy_saves.gd`) e save do formato 2 (v6), gerados pelo jogo em `tests/fixtures/saves/`.
 
-Mutações: M1 restaurar para conferir; M2 sem `Array[int]` na conferência; M3 sem recodificar; M4 índice não conferido contra o snapshot; M5 cópia de índice diferente sem validação; M6 codec desconhecido como corrompida; M7 campo extra aceito; M8 modalidade conferida depois dos tetos; M9 cópia pelo índice em `_approved`; M10 carga do outro slot sem a regra nova; M11 a M17, cada correção da §4.9 desligada; M18 teto de 32 MiB removido; M19 gravar em outro slot sem o de origem travado; M20 sessão destravada gravando em slot diferente do de origem.
+Mutações: M1 restaurar para conferir; M2 sem `Array[int]` na conferência; M3 sem recodificar; M4 índice não conferido contra o snapshot; M5 cópia de índice diferente sem validação; M6 codec desconhecido como corrompida; M7 campo extra aceito; M8 modalidade conferida depois dos tetos; M9 cópia pelo índice em `_approved`; M10 carga do outro slot sem a regra nova; M11 a M17, cada correção da §4.9 desligada; M18 teto de 32 MiB removido; M19 gravar em outro slot sem o de origem travado; M20 sessão destravada gravando em slot diferente do de origem; M21 índice sem conferir `catalogVersion`.
 
 ## 7. Riscos
 

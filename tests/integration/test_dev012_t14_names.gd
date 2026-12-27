@@ -10,7 +10,7 @@ const Faulty := preload("res://tests/fixtures/saves/faulty_fs.gd")
 const Spy := preload("res://tests/fixtures/prefs/spy_effects.gd")
 const Store := preload("res://persistence/preferences/preferences_store.gd")
 const Prefs := preload("res://core/contracts/preferences.gd")
-const Format := preload("res://persistence/saves/save_file_format.gd")
+const FormatV1 := preload("res://tests/fixtures/saves/format_v1.gd")
 const Saves := preload("res://tests/fixtures/modules/legacy_saves.gd")
 const Brand := preload("res://tests/integration/test_dev010m_brand.gd")
 const Harness := preload("res://tests/support/ui_harness.gd")
@@ -61,7 +61,7 @@ func test_labels_on_real_screens_with_old_saves(t) -> void:
 			DirAccess.make_dir_recursive_absolute("%s/slot_%d" % [root, slot])
 		var team_file := SF.file(root, 1, "copy_a.f1s")
 		SF.write_bytes(team_file, Saves.bytes("V2_TEAM"))  # bytes reais da 0.1.x
-		SF.write_bytes(SF.file(root, 2, "copy_a.f1s"), Format.encode(2, 1, 2, Saves.envelope("V2_DRAFT")).value)
+		SF.write_bytes(SF.file(root, 2, "copy_a.f1s"), FormatV1.encode(2, 1, 2, Saves.envelope("V2_DRAFT")).value)
 		var p: Dictionary = Prefs.defaults()
 		p["language"] = lang
 		p["textSize"] = case[1]
