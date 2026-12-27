@@ -213,8 +213,10 @@ func test_t12_previous_saves_and_notice(t) -> void:
 				"economy": {"sectionVersion": 2, "data": {"obligations": [], "overdueSince": null, "noticeAt": null,
 					"loans": [], "nextMilestoneAt": null}},
 				"facilities": {"sectionVersion": 1, "data": {"levelCosts": level_costs, "works": [], "maintenanceFrom": tomorrow}},
-				"people": {"sectionVersion": 2, "data": {"persons": [], "staff": [], "drivers": [], "contracts": []}},
-				"market": {"sectionVersion": 2, "data": MarketSection.empty(normalized["payload"]["state"]["careerId"]).merged({"generatesAt": tomorrow}, true)}},
+				"people": {"sectionVersion": 3, "data": {"persons": [], "staff": [], "drivers": [], "youths": [], "contracts": []}},
+				"market": {"sectionVersion": 3, "data": MarketSection.empty(normalized["payload"]["state"]["careerId"]).merged({"generatesAt": tomorrow}, true)},
+				"academy": {"sectionVersion": 1, "data": {"fundings": [], "lastEvolutionAt": null, "nextEvolutionAt": {"season": 1, "month": 1 if tomorrow == null else 2,
+					"day": 1}, "filter": {"minimums": []}, "watchlist": []}}},
 				"seções iniciais")
 		t.is_true(Coordinator.was_converted(loaded.value["envelope"], normalized), "aviso de conversão")
 		t.eq(lab._files(), files, "nada gravado sem salvar")

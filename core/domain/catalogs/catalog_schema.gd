@@ -88,7 +88,7 @@ const CATALOG_IDS: Array[String] = [
 
 ## Versão de esquema de cada catálogo que não está em DEFAULT_SCHEMA_VERSION.
 const SCHEMA_VERSIONS: Dictionary = {FACILITY_LEVELS: 2, COMMERCIAL_REFERENCES: 2, CREDIT: 2, FACILITY_POLICY: 2,
-		STAFF_SALARY_REFERENCES: 2, MARKET_RULES: 2, PERSON_NAMES: 2}
+		STAFF_SALARY_REFERENCES: 2, MARKET_RULES: 3, PERSON_NAMES: 2, DRIVER_DEVELOPMENT: 2, ACADEMY: 2}
 
 const COLOR_SLOTS: Array[String] = ["primary", "secondary"]
 const GEOMETRY_KEYS: Array[String] = ["chevron", "diamond", "hexagon", "orbit", "wing", "bolt", "shield", "apex"]
@@ -587,6 +587,13 @@ const SCHEMAS: Dictionary = {
 					"declineMinPoints": _POINTS,
 					"declineMaxPoints": _POINTS,
 					"retirementLikelyFromAge": _GATED_AGE,
+					"retirementCurve": {"type": "object", "fields": {"fromAge": _AGE, "startBp": _BP, "stepBp": _BP, "maxBp": _BP}},
+					"trainingWeightPriorityBp": _BP,
+					"trainingWeightOtherBp": _BP,
+					"learningFactorBaseBp": _BP,
+					"learningFactorSlopeBp": _BP,
+					"nearPotentialFloorBp": _BP,
+					"nearPotentialFullDistance": _COUNT,
 					"minimumAgeMainCategories": _AGE,
 					"status": _STATUS,
 					"blockedBy": _BLOCKED_BY,
@@ -641,6 +648,8 @@ const SCHEMAS: Dictionary = {
 			"transferCompensationBp": _BP,
 			"compensationBase": {"type": "enum", "values": ["fees_effectively_paid"]},
 			"maxPriorityAttributes": _COUNT,
+			"maxWatchedYouths": _COUNT,
+			"maxFilterMinimums": _COUNT,
 			"financingEndsAtAge": _AGE,
 			"status": _STATUS,
 			"blockedBy": _BLOCKED_BY,
@@ -731,6 +740,23 @@ const SCHEMAS: Dictionary = {
 					},
 					"maxPotentialGain": _POINTS,
 					"maxAge": _AGE,
+					"status": _STATUS,
+					"blockedBy": _BLOCKED_BY,
+					"sources": _SOURCES,
+				},
+			},
+			"youth_market_rules": {
+				"exact_items": 1,
+				"unique": [],
+				"fields": {
+					"id": {"type": "id"},
+					"youths": _COUNT,
+					"minAge": _AGE,
+					"maxAge": _AGE,
+					"minValue": _POINTS,
+					"maxValue": _POINTS,
+					"minPotentialGain": _POINTS,
+					"maxPotentialGain": _POINTS,
 					"status": _STATUS,
 					"blockedBy": _BLOCKED_BY,
 					"sources": _SOURCES,

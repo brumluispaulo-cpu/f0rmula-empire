@@ -31,7 +31,7 @@ func _teams() -> Array:
 		var mine := func(id: String) -> bool: return int(id.get_slice(":", 1)) % 2 != side
 		out.append(team.merged({"teamId": "team:%d" % (side + 1), "nextEntityId": 100 + 100 * side, "section": {"persons": all["persons"].filter(
 				func(p: Dictionary) -> bool: return mine.call(p["id"])), "staff": all["staff"].filter(func(x: Dictionary) -> bool: return mine.call(x["personId"])),
-				"drivers": all["drivers"].filter(func(x: Dictionary) -> bool: return mine.call(x["personId"])), "contracts": []}}, true))
+				"drivers": all["drivers"].filter(func(x: Dictionary) -> bool: return mine.call(x["personId"])), "youths": [], "contracts": []}}, true))
 	return out
 
 

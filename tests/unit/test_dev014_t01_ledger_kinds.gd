@@ -23,6 +23,7 @@ const EXPECTED := {
 	"salary_other": [-1, "payroll", false, true],
 	"development": [-1, "monthly_decision", true, false],
 	"marketing": [-1, "monthly_decision", false, false],
+	"academy_fee": [-1, "payroll", false, true],  # DEV-023 §4.3
 	"facility_sale": [1, "income", false, false],  # DEV-018 §4.4
 	"facility_cancel_refund": [1, "income", false, false],
 	"loan_disbursement": [1, "", false, false],  # DEV-017 §4.4; "" = só imediato
@@ -66,7 +67,7 @@ func test_blocked_and_unknown(t) -> void:
 func test_slice(t) -> void:
 	var slice := E.slice()
 	t.eq(slice["capByCategory"], {"category:f3000": 2500000000, "category:f2000": 7500000000, "category:f1000": 20000000000}, "três tetos")
-	t.eq(slice["insideCap"].size(), 8, "oito classes")
+	t.eq(slice["insideCap"].size(), 9, "nove classes")
 	t.is_true(slice.is_read_only() and slice["capByCategory"].is_read_only() and slice["insideCap"].is_read_only(), "imutável")
 	var reader: RefCounted = F.reader()
 	var categories: Dictionary = reader.read_catalog(CatalogSchema.CATEGORIES).value["payload"]
