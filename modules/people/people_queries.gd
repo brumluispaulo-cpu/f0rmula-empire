@@ -116,7 +116,8 @@ static func available(view: Dictionary, query: RefCounted, slice: Dictionary) ->
 ## {groupId: livres}}. Piloto traz, no lugar de `groupId`, `roles: {papel:
 ## {askingCents, groupId}}`, e `askingCents` é o de titular, a referência do escore
 ## (C10). Jovem é como piloto, com `band`, a faixa de hoje, e `underage`: antes dos
-## 18 não há faixa nem papel (§4.5). Pessoa que não existe fica de fora.
+## 18 não há faixa nem papel (§4.5). Pessoa que não existe fica de fora, e a contratada
+## por uma rival também: função e pedido dizem a faixa e o salário dela (DEV-025A §4.9).
 static func hiring(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
 	var params: Dictionary = query.params()
 	var ready := _ready(view, params.keys() == ["personIds"] and typeof(params["personIds"]) == TYPE_ARRAY)
@@ -125,6 +126,9 @@ static func hiring(view: Dictionary, query: RefCounted, slice: Dictionary) -> Re
 	var section: Dictionary = view["section"]
 	var people := {}
 	for id: Variant in params["personIds"]:
+		var contract := Section.find(section["contracts"], "personId", str(id))
+		if not contract.is_empty() and contract["teamId"] != view["career"]["team"]["id"]:
+			continue
 		var driver := Section.find(section["drivers"], "personId", str(id))
 		if not driver.is_empty():
 			people[id] = _driver_candidate(section, driver, slice)

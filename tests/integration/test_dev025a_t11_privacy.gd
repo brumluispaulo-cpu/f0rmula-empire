@@ -67,6 +67,23 @@ func test_internal_query_and_event(t) -> void:
 		t.eq([r.code, r.context.keys()], [Result.INVALID_ARGUMENT, ["reason", "field"]], "erro sem dado de equipe")
 
 
+## Função e pedido de uma pessoa dizem a faixa e o salário dela: contratada por rival,
+## ela responde como quem não existe.
+func test_rival_people_answer_as_unknown(t) -> void:
+	var s := R.career()
+	var hired: Array = P.people(s)["contracts"].map(func(c: Dictionary) -> String: return c["personId"])
+	t.eq(P.ask(s, "people:hiring", {"personIds": hired}).value["people"], {}, "nenhuma das 2.236")
+	for id: String in [hired[0], hired[-1]]:
+		var params := {"personId": id}
+		if id == hired[-1]:
+			params["role"] = "titular"
+		var quoted := P.ask(s, "market:quote", params)
+		var unknown := P.ask(s, "market:quote", params.merged({"personId": "person:999999"}, true))
+		t.eq([quoted.context.get("reason"), quoted.code, quoted.context], ["person_not_found", unknown.code, unknown.context], "a resposta de quem não existe")
+	var free: String = P.ask(s, "market:list").value[0]["personId"]
+	t.eq(P.ask(s, "people:hiring", {"personIds": [free]}).value["people"].keys(), [free], "livre continua respondendo")
+
+
 ## Nada das rivais sai nos eventos dos turnos.
 func test_turn_events(t) -> void:
 	var s := R.career()

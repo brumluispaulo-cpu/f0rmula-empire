@@ -35,7 +35,7 @@ func _refused(t, catalog_id: String, i: int, edit: Callable, label: String, reas
 
 func test_nineteen_new_catalogs_decode(t) -> void:
 	t.eq(NEW_IDS.size(), 19, "dezenove catálogos novos")
-	t.eq(S.CATALOG_IDS.slice(9), NEW_IDS + SPONSOR_IDS + PEOPLE_IDS, "na ordem canônica, depois dos nove; os da CONT-001 e os da DEV-019+020 no fim")
+	t.eq(S.CATALOG_IDS.slice(9), NEW_IDS + SPONSOR_IDS + PEOPLE_IDS + [S.MANAGEMENT_PROFILES, S.RIVAL_TEAMS, S.RIVAL_WORLD_RULES], "na ordem canônica, depois dos nove; os da CONT-001, da DEV-019+020 e da DEV-025A no fim")
 	for id: String in NEW_IDS + SPONSOR_IDS + PEOPLE_IDS:
 		t.ok(S.decode_payload(id, physical(id)), id)
 		var version := 3 if id == S.MARKET_RULES else 2 if id in [S.COMMERCIAL_REFERENCES, S.CREDIT, S.FACILITY_POLICY, S.STAFF_SALARY_REFERENCES, S.PERSON_NAMES, S.ACADEMY, S.DRIVER_DEVELOPMENT] else 1

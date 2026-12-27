@@ -81,7 +81,7 @@ func test_facility_of_an_obligation(t) -> void:
 
 
 func test_requester_must_be_a_module(t) -> void:
-	for requester: String in ["rivals", "career", "stranger"]:
+	for requester: String in ["competition", "career", "stranger"]:
 		var e := T.busy()
 		T.owe(e, {"requester": requester, "key": "k", "dueAt": D.at(12, 1)})
 		_refused(t, e, "unknown_requester", requester)

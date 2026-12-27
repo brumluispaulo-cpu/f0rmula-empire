@@ -99,6 +99,6 @@ func test_immutable_and_independent(t) -> void:
 
 ## A lista cresce uma linha por entrega: `calendar` (DEV-013), `economy` (DEV-014) e `commercial` (DEV-015).
 func test_production_list(t) -> void:
-	t.eq(Production.descriptors(F.reader()).value.map(func(d: Dictionary) -> String: return d["moduleId"]), ["commercial", "economy", "facilities", "people", "market", "academy", "calendar"], "lista de produção")
-	t.eq(DirAccess.get_directories_at("res://modules"), PackedStringArray(["academy", "calendar", "commercial", "economy", "facilities", "market", "people"]), "pastas de módulos de produção")
+	t.eq(Production.descriptors(F.reader()).value.map(func(d: Dictionary) -> String: return d["moduleId"]), ["commercial", "economy", "facilities", "people", "market", "academy", "rivals", "calendar"], "lista de produção")
+	t.eq(DirAccess.get_directories_at("res://modules"), PackedStringArray(["academy", "calendar", "commercial", "economy", "facilities", "market", "people", "rivals"]), "pastas de módulos de produção")
 	t.eq(F.session().capture_snapshot().value["payload"]["modules"], {}, "sessão sem registro grava modules = {}")

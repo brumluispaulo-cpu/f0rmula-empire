@@ -12,6 +12,7 @@ const D := preload("res://tests/fixtures/modules/due_modules.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
 const L := preload("res://tests/fixtures/modules/facilities_lab.gd")
 const Legacy := preload("res://tests/fixtures/modules/legacy_saves.gd")
+const World := preload("res://tools/diagnostics/save_world.gd")
 const M := preload("res://tests/fixtures/modules/sample_modules.gd")
 const T := preload("res://tests/fixtures/saves/tampered_lab.gd")
 
@@ -218,6 +219,7 @@ func _insolvent(ended: bool) -> Dictionary:
 	if ended:  # o que venceria no instante do fim fica por processar
 		T.state(e)["endedAt"] = D.at(7, 1)
 		T.owe(e, {"key": "facility_instance:3", "dueAt": D.at(7, 1), "status": "pending"})
+	World.before_rivals(T.state(e), e["payload"]["modules"])  # a data mudou à mão: as parcelas das rivais ficariam em março (DEV-025A)
 	return e
 
 

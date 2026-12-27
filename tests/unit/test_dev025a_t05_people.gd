@@ -131,7 +131,7 @@ func test_rival_people_are_out_of_reach(t) -> void:
 	t.is_false(P.drivers(s).any(func(p: Dictionary) -> bool: return hired.has(p["personId"])), "nem pilotos")
 	var staff: Dictionary = people["contracts"][0]
 	var refused := P.offer(s, staff["personId"], 10000000)
-	t.eq([refused.is_ok, refused.context.get("reason")], [false, "person_unavailable"], "proposta recusada")
+	t.eq([refused.is_ok, refused.context.get("reason")], [false, "person_not_found"], "proposta recusada, como a quem não existe")
 	var ended := P.terminate(s, staff["id"])
 	t.eq([ended.is_ok, ended.context.get("reason")], [false, "contract_not_found"], "rescisão recusada")
 	var quoted := P.ask(s, "people:terminate_quote", {"contractId": staff["id"]})
