@@ -133,7 +133,7 @@ func _essence(entry: Dictionary) -> Array:
 func _request(team: Dictionary, now: Dictionary, action: Array) -> RefCounted:
 	match action[0]:
 		"charge_requested":
-			return TeamEconomy.charge(team, E.slice(), now, action[1])
+			return TeamEconomy.charge(team, E.slice(), now, "staff", action[1])
 		"income_requested":
 			return TeamEconomy.receive(team, E.slice(), now, action[1])
 		"obligation_cancelled":

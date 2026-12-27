@@ -17,6 +17,7 @@ extends RefCounted
 const Result := preload("res://core/contracts/result.gd")
 const Section := preload("res://core/domain/people/people_section.gd")
 const TeamPeople := preload("res://core/domain/people/team_people.gd")
+const TerminationDebt := preload("res://core/domain/people/termination_debt.gd")
 const Queries := preload("res://modules/people/people_queries.gd")
 
 const ID := "people"
@@ -45,6 +46,7 @@ static func descriptor(slice: Dictionary) -> Dictionary:
 		"sectionVersion": SECTION_VERSION,
 		"sectionMigrations": {1: _migrate_v1, 2: _migrate_v2},
 		"validateSection": _validate_section.bind(slice),
+		"validateRestored": _validate_restored,
 		"initialSection": _initial_section,
 		"commands": {CMD_TERMINATE: _terminate.bind(slice)},
 		"queries": {QRY_STAFF: Queries.staff.bind(slice), QRY_CAPACITY: Queries.capacity.bind(slice), QRY_PAYROLL: Queries.payroll.bind(slice),
@@ -78,6 +80,17 @@ static func _validate_section(data: Dictionary, view: Dictionary, slice: Diction
 		return Result.success(null) if data == Section.empty() \
 				else Result.failure(Result.INVALID_STATE, {"reason": "people_before_team", "field": ID})
 	return Section.check(data, career, slice)
+
+
+## Só ao abrir um save: as multas em aberto no `economy`, contra o histórico (DEV-021C §4.6).
+static func _validate_restored(view: Dictionary) -> Result:
+	if view["career"]["team"] == null:
+		return Result.success(null)
+	var obligations: Result = view["ask"].call(Queries.QRY_OBLIGATIONS, {})
+	if not obligations.is_ok:
+		return obligations
+	var reason := TerminationDebt.restored_problem(view["section"], obligations.value)
+	return Result.success(null) if reason.is_empty() else Result.failure(Result.INVALID_STATE, {"reason": reason, "field": ID})
 
 
 static func _terminate(ctx: Dictionary, command: RefCounted, slice: Dictionary) -> Result:
