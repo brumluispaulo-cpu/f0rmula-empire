@@ -1,7 +1,8 @@
 extends Control
 ## UI09 — Estrutura responsiva genérica em paisagem (027.08/09).
 ## Slots: `header`, `navigation`, `fixed` (acima do conteúdo, não rola; oculto e sem
-## altura até o chamador mostrar), `content` (com rolagem vertical) e `footer` (ações). Sem menu ou rota reais: o chamador preenche os slots.
+## altura até o chamador mostrar), `content` (com rolagem vertical) e `footer`
+## (ações). Sem menu ou rota reais: o chamador preenche os slots.
 ##  - Margens seguras aplicadas antes do cálculo (área útil em unidades lógicas).
 ##  - Modo LARGO quando largura útil >= Tokens.WIDE_MIN_WIDTH e altura útil
 ##    >= Tokens.WIDE_MIN_HEIGHT; COMPACTO abaixo. Área dos itens de navegação
