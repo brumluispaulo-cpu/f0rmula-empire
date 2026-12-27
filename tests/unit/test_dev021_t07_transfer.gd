@@ -51,7 +51,7 @@ func _settle(economy: Dictionary, events: Array, at: Dictionary = AT) -> Array:
 		var done: Result
 		match e["name"]:
 			"charge_requested":
-				done = TeamEconomy.charge(economy, E.slice(), now, e["payload"])
+				done = TeamEconomy.charge(economy, E.slice(), now, "people", e["payload"])
 			"income_requested":
 				done = TeamEconomy.receive(economy, E.slice(), now, e["payload"])
 			"obligation_requested":
