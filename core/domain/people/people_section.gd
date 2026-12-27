@@ -1,5 +1,5 @@
 extends RefCounted
-## Seção `people` do save (DEV-019 §4.1, DEV-022 §4.1, DEV-023 §4.1): forma, ordem e coerência. Puro.
+## Seção `people` do save (DEV-019 §4.1, DEV-022 §4.1, DEV-023 §4.1, DEV-025A §4.3): forma, ordem e coerência. Puro.
 ##
 ## {persons: [...], staff: [...], drivers: [...], youths: [...], contracts: [...]}.
 ## Toda pessoa existe uma vez só, livre ou contratada, e é funcionário, piloto ou
@@ -11,8 +11,9 @@ extends RefCounted
 ##             potentialOffsets, progress, gainsThisSeason, reserved}; listas na ordem de
 ##             `driver_attributes`; `progress` em unidades de evolution.gd
 ##   youth     o mesmo, sem `band` nem `reserved`; nunca tem contrato nem histórico
-##   contract  {id, personId, functionId, role, monthlyCents, startDate, endSeason};
-##             funcionário tem `functionId` e `role` "", piloto o contrário
+##   contract  {id, teamId, personId, functionId, role, monthlyCents, startDate, endSeason};
+##             funcionário tem `functionId` e `role` "", piloto o contrário; `teamId` é a
+##             equipe do jogador ou uma rival do catálogo
 ## Valor interno, potencial e desvios nunca saem daqui: ver driver_estimate.gd.
 
 const Result := preload("res://core/contracts/result.gd")
@@ -46,7 +47,7 @@ const YOUTH_KEYS := {"personId": TYPE_STRING, "values": TYPE_ARRAY, "potentials"
 		"potentialOffsets": TYPE_ARRAY, "progress": TYPE_ARRAY, "gainsThisSeason": TYPE_ARRAY}
 const DRIVER_KEYS := {"personId": TYPE_STRING, "band": TYPE_STRING, "values": TYPE_ARRAY, "potentials": TYPE_ARRAY,
 		"valueOffsets": TYPE_ARRAY, "potentialOffsets": TYPE_ARRAY, "progress": TYPE_ARRAY, "gainsThisSeason": TYPE_ARRAY, "reserved": TYPE_DICTIONARY}
-const CONTRACT_KEYS := {"id": TYPE_STRING, "personId": TYPE_STRING, "functionId": TYPE_STRING, "role": TYPE_STRING, "monthlyCents": TYPE_INT,
+const CONTRACT_KEYS := {"id": TYPE_STRING, "teamId": TYPE_STRING, "personId": TYPE_STRING, "functionId": TYPE_STRING, "role": TYPE_STRING, "monthlyCents": TYPE_INT,
 		"startDate": TYPE_DICTIONARY, "endSeason": TYPE_INT}
 const KEYS := {"persons": TYPE_ARRAY, "staff": TYPE_ARRAY, "drivers": TYPE_ARRAY, "youths": TYPE_ARRAY,
 		"contracts": TYPE_ARRAY}
@@ -78,6 +79,22 @@ static func migrate_v2(data: Dictionary) -> Dictionary:
 	return next
 
 
+## Seção da DEV-023+024, de uma equipe só: o contrato ganha a equipe que o
+## histórico da pessoa diz ter contratado (DEV-025A §4.3).
+static func migrate_v3(data: Dictionary) -> Dictionary:
+	if typeof(data.get("contracts")) != TYPE_ARRAY or typeof(data.get("persons")) != TYPE_ARRAY:
+		return data
+	var team_of := {}
+	for p: Variant in data["persons"]:
+		if typeof(p) == TYPE_DICTIONARY and typeof(p.get("history")) == TYPE_ARRAY:
+			for entry: Variant in p["history"]:
+				if typeof(entry) == TYPE_DICTIONARY and entry.get("kind") is String and entry["kind"] == HIRED \
+						and typeof(entry.get("data")) == TYPE_DICTIONARY and entry["data"].has("teamId"):
+					team_of[p.get("id")] = entry["data"]["teamId"]
+	return data.merged({"contracts": data["contracts"].map(func(c: Variant) -> Variant:
+		return c.merged({"teamId": team_of[c.get("personId")]}) if typeof(c) == TYPE_DICTIONARY and team_of.has(c.get("personId")) else c)}, true)
+
+
 ## `progress` e `gainsThisSeason` de quem nunca treinou.
 static func no_evolution(attributes: int) -> Dictionary:
 	var zeros: Array = []
@@ -96,10 +113,15 @@ static func age(person: Dictionary, today: Dictionary) -> int:
 	return (SimDate.days_from_origin(today) - person["bornDay"]) / DAYS_PER_YEAR
 
 
-## {functionId: quantos funcionários contratados}.
-static func employed(section: Dictionary) -> Dictionary:
+## Os contratos da equipe, na ordem da seção.
+static func contracts_of(section: Dictionary, team_id: String) -> Array:
+	return section["contracts"].filter(func(c: Dictionary) -> bool: return c["teamId"] == team_id)
+
+
+## {functionId: quantos funcionários} entre os `contracts` de uma equipe.
+static func employed(contracts: Array) -> Dictionary:
 	var out := {}
-	for c: Dictionary in section["contracts"]:
+	for c: Dictionary in contracts:
 		if c["role"] == "":
 			out[c["functionId"]] = out.get(c["functionId"], 0) + 1
 	return out
@@ -128,7 +150,8 @@ static func transferred_entry(at: Dictionary, from_id: String, to_id: String, co
 	return {"at": at.duplicate(), "kind": TRANSFERRED, "data": {"teamId": from_id, "toTeamId": to_id, "contractId": contract_id, "feeCents": fee}}
 
 
-## `career` é o estado-base, com a equipe criada.
+## `career` é o estado-base, com a equipe criada. As vagas das rivais são conferidas
+## por `rivals`, que tem as instalações delas.
 static func check(data: Dictionary, career: Dictionary, slice: Dictionary) -> Result:
 	if not _has_types(data, KEYS):
 		return _bad("people_section_shape")
@@ -139,17 +162,30 @@ static func check(data: Dictionary, career: Dictionary, slice: Dictionary) -> Re
 		reason = _roles_problem(data, today, slice)
 	if reason.is_empty():
 		reason = _contracts_problem(data, today, next, slice)
+	var category_of: Dictionary = slice["rivalCategories"].merged({career["team"]["id"]: career["categoryId"]}, true)
 	if reason.is_empty():
-		reason = _history_problem(data, career["team"]["id"], today, next, slice)
-	if reason.is_empty() and not StaffVacancies.fits(StaffVacancies.summary(slice, career["facilities"], employed(data))):
-		reason = "staff_above_capacity"
-	if reason.is_empty() and not Roster.fits(slice, career["categoryId"], data["contracts"]):
-		reason = "drivers_above_roster"
+		reason = _history_problem(data, category_of, today, next, slice)
+	if reason.is_empty():
+		reason = _teams_problem(data["contracts"], career, category_of, slice)
 	return Result.success(null) if reason.is_empty() else _bad(reason)
 
 
-## Todo contrato tem salário lançado no razão ou obrigação pedida por `requester`.
-static func check_salaries(data: Dictionary, ledger: Array, obligations: Array, requester: String) -> Result:
+## Vagas da equipe do jogador e elenco de cada equipe, na categoria dela.
+static func _teams_problem(contracts: Array, career: Dictionary, category_of: Dictionary, slice: Dictionary) -> String:
+	var by_team := {}
+	for c: Dictionary in contracts:
+		by_team.get_or_add(c["teamId"], []).append(c)
+	if not StaffVacancies.fits(StaffVacancies.summary(slice, career["facilities"], employed(by_team.get(career["team"]["id"], [])))):
+		return "staff_above_capacity"
+	for id: String in by_team:
+		if not Roster.fits(slice, category_of[id], by_team[id]):
+			return "drivers_above_roster"
+	return ""
+
+
+## Todo contrato da equipe do jogador tem salário lançado no razão ou obrigação
+## pedida por `requester`. As rivais pagam por classe: a conta é de `rivals`.
+static func check_salaries(data: Dictionary, team_id: String, ledger: Array, obligations: Array, requester: String) -> Result:
 	var paid := {}
 	for entry: Dictionary in ledger:
 		if SALARY_KINDS.has(entry["kind"]):
@@ -157,7 +193,7 @@ static func check_salaries(data: Dictionary, ledger: Array, obligations: Array, 
 	for o: Dictionary in obligations:
 		if o["requester"] == requester and SALARY_KINDS.has(o["kind"]):
 			paid[o["key"]] = true
-	for c: Dictionary in data["contracts"]:
+	for c: Dictionary in contracts_of(data, team_id):
 		if not paid.has(c["id"]):
 			return _bad("contract_without_salary")
 	return Result.success(null)
@@ -310,10 +346,10 @@ static func _is_duration(first_season: int, last_season: int, slice: Dictionary)
 	return seasons >= slice["minSeasons"] and seasons <= slice["maxSeasons"]
 
 
-## O histórico alterna contratação e rescisão, sempre da equipe da carreira.
+## O histórico alterna contratação e rescisão, esta sempre da equipe que contratou.
 ## Quem tem contrato termina na contratação dele; quem está livre, numa rescisão
 ## ou sem nada. A rescisão não prova o vencido que ficou: isso é do `economy` (C4).
-static func _history_problem(data: Dictionary, team_id: String, today: Dictionary, next_entity: int, slice: Dictionary) -> String:
+static func _history_problem(data: Dictionary, teams: Dictionary, today: Dictionary, next_entity: int, slice: Dictionary) -> String:
 	var contract_of := {}
 	for c: Dictionary in data["contracts"]:
 		contract_of[c["personId"]] = c
@@ -330,23 +366,23 @@ static func _history_problem(data: Dictionary, team_id: String, today: Dictionar
 		var last := {}
 		for i in history.size():
 			var entry: Variant = history[i]
-			if not _is_entry(entry, team_id, today, last):
+			if not _is_entry(entry, teams, today, last):
 				return "person_history_invalid"
 			if i % 2 == 0 and not _is_past_hire(entry, last, function_of.get(p["id"], ""), next_entity, slice):
 				return "person_history_invalid"
 			if i % 2 == 1 and not _is_termination_of(entry, last):
 				return "person_history_invalid"
 			last = entry
-		if not contract.is_empty() and (not SimDate.equals(last["at"], contract["startDate"]) or last != hired_entry(last["at"], team_id, contract)):
+		if not contract.is_empty() and (not SimDate.equals(last["at"], contract["startDate"]) or last != hired_entry(last["at"], contract["teamId"], contract)):
 			return "person_history_invalid"
 	return ""
 
 
-## Forma comum: instante válido, não depois de hoje nem antes do registro anterior.
-static func _is_entry(entry: Variant, team_id: String, today: Dictionary, previous: Dictionary) -> bool:
+## Forma comum: equipe conhecida, instante válido, não depois de hoje nem antes do registro anterior.
+static func _is_entry(entry: Variant, teams: Dictionary, today: Dictionary, previous: Dictionary) -> bool:
 	if not _has_types(entry, _ENTRY_KEYS) or not SimInstant.validate(entry["at"]).is_ok or typeof(entry["data"].get("teamId")) != TYPE_STRING:
 		return false
-	return entry["data"]["teamId"] == team_id and not SimDate.is_before(today, entry["at"]) \
+	return teams.has(entry["data"]["teamId"]) and not SimDate.is_before(today, entry["at"]) \
 			and (previous.is_empty() or not SimInstant.is_before(entry["at"], previous["at"]))
 
 
@@ -364,6 +400,7 @@ static func _is_past_hire(entry: Dictionary, previous: Dictionary, function_id: 
 
 static func _is_termination_of(entry: Dictionary, hire: Dictionary) -> bool:
 	return entry["kind"] == TERMINATED and _has_types(entry["data"], _TERMINATED_KEYS) \
+			and entry["data"]["teamId"] == hire["data"]["teamId"] \
 			and entry["data"]["contractId"] == hire["data"]["contractId"] and entry["data"]["penaltyCents"] >= 0
 
 

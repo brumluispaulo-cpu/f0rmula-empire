@@ -34,8 +34,10 @@ const OPENING_LEVEL := 1
 # --- Início -----------------------------------------------------------------
 
 ## Equipe recém-criada: custos da abertura e manutenção desde o dia 1 (B6, C1).
-static func open(team: Dictionary, slice: Dictionary, now: Dictionary) -> Result:
-	return _register_all(team, slice, now, Section.for_opening(team["facilities"]))
+## `level_costs`: {instanceId: [centavos por nível]} de quem nasce acima do nível 1
+## (DEV-025A §4.4); sem ele, vale o custo que está na base.
+static func open(team: Dictionary, slice: Dictionary, now: Dictionary, level_costs: Dictionary = {}) -> Result:
+	return _register_all(team, slice, now, Section.for_opening(team["facilities"]) if level_costs.is_empty() else Section.for_levels(level_costs))
 
 
 ## Item `maintenance` de um save anterior ao módulo: registra pelo nível de agora (B4).

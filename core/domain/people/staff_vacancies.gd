@@ -24,6 +24,11 @@ static func summary(slice: Dictionary, facilities: Array, employed: Dictionary) 
 				"occupied": occupied, "free": maxi(capacity - occupied, 0)})
 
 
+## Grupo que ocupa as vagas de uma instalação.
+static func group_of(facility_id: String) -> String:
+	return RESEARCH if facility_id.begins_with(FacilityCapacity.RESEARCH_PREFIX) else facility_id
+
+
 static func fits(vacancies: Array) -> bool:
 	return vacancies.all(func(g: Dictionary) -> bool: return g["occupied"] <= g["capacity"])
 

@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:rival_world_rules",
+    "items": [
+      {
+        "id": "rival_world_rules:standard",
+        "occupancyByProfile": [
+          {
+            "managementProfileId": "management_profile:conservative",
+            "occupancyBp": 5000
+          },
+          {
+            "managementProfileId": "management_profile:balanced",
+            "occupancyBp": 7000
+          },
+          {
+            "managementProfileId": "management_profile:commercial",
+            "occupancyBp": 7000
+          },
+          {
+            "managementProfileId": "management_profile:developer",
+            "occupancyBp": 7000
+          },
+          {
+            "managementProfileId": "management_profile:innovative",
+            "occupancyBp": 8000
+          },
+          {
+            "managementProfileId": "management_profile:aggressive",
+            "occupancyBp": 10000
+          }
+        ],
+        "initialFacilityIds": [
+          "facility:research_aero",
+          "facility:research_power"
+        ],
+        "trainingCenterProfileIds": [
+          "management_profile:developer"
+        ],
+        "bandWeights": [
+          {
+            "categoryId": "category:f3000",
+            "staffBp": [
+              4000,
+              3000,
+              2000,
+              800,
+              200
+            ],
+            "titularBp": [
+              {
+                "bandId": "driver_salary_band:rookie",
+                "weightBp": 4000
+              },
+              {
+                "bandId": "driver_salary_band:prospect",
+                "weightBp": 4000
+              },
+              {
+                "bandId": "driver_salary_band:experienced",
+                "weightBp": 2000
+              },
+              {
+                "bandId": "driver_salary_band:elite",
+                "weightBp": 0
+              },
+              {
+                "bandId": "driver_salary_band:exceptional",
+                "weightBp": 0
+              }
+            ]
+          },
+          {
+            "categoryId": "category:f2000",
+            "staffBp": [
+              1500,
+              3000,
+              3000,
+              1800,
+              700
+            ],
+            "titularBp": [
+              {
+                "bandId": "driver_salary_band:rookie",
+                "weightBp": 0
+              },
+              {
+                "bandId": "driver_salary_band:prospect",
+                "weightBp": 3000
+              },
+              {
+                "bandId": "driver_salary_band:experienced",
+                "weightBp": 5000
+              },
+              {
+                "bandId": "driver_salary_band:elite",
+                "weightBp": 2000
+              },
+              {
+                "bandId": "driver_salary_band:exceptional",
+                "weightBp": 0
+              }
+            ]
+          },
+          {
+            "categoryId": "category:f1000",
+            "staffBp": [
+              500,
+              1500,
+              3500,
+              3000,
+              1500
+            ],
+            "titularBp": [
+              {
+                "bandId": "driver_salary_band:rookie",
+                "weightBp": 0
+              },
+              {
+                "bandId": "driver_salary_band:prospect",
+                "weightBp": 0
+              },
+              {
+                "bandId": "driver_salary_band:experienced",
+                "weightBp": 4000
+              },
+              {
+                "bandId": "driver_salary_band:elite",
+                "weightBp": 4500
+              },
+              {
+                "bandId": "driver_salary_band:exceptional",
+                "weightBp": 1500
+              }
+            ]
+          }
+        ],
+        "reserveBandsBelow": 1,
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "Q01",
+          "030.06",
+          "LEV-025-D03",
+          "LEV-025-D13"
+        ]
+      }
+    ]
+  }
+}

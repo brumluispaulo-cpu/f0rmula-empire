@@ -60,6 +60,33 @@ static func receive(team: Dictionary, slice: Dictionary, staff: Array, drivers: 
 			"drivers": section["drivers"] + new_drivers, "youths": section["youths"] + new_youths}, true), "newIds": _namespaces(Section.PERSON, everyone.size()), "events": []})
 
 
+## As pessoas de um mundo de rivais, já contratadas (DEV-025A §4.3): `staff` e
+## `drivers` como em `receive`, cada um com {teamId, role, monthlyCents, endSeason}.
+## O contrato começa em `at`. O dinheiro é das rivais: nenhum pedido sai daqui.
+static func receive_rivals(team: Dictionary, slice: Dictionary, at: Dictionary, staff: Array, drivers: Array) -> Result:
+	var section: Dictionary = team["section"]
+	if section["contracts"].any(func(c: Dictionary) -> bool: return c["teamId"] != team["teamId"]):
+		return _refuse("rivals_already_generated", "people")
+	var received := receive({"nextEntityId": team["nextEntityId"], "section": Section.empty()}, slice, staff, drivers)
+	if not received.is_ok:
+		return received
+	var made: Dictionary = received.value["section"]
+	var ids := Allocator.allocate_many(team["nextEntityId"] + made["persons"].size(), _namespaces(Section.CONTRACT, made["persons"].size()))
+	if not ids.is_ok:
+		return ids
+	var terms := staff + drivers
+	var contracts: Array = []
+	for i in terms.size():
+		var t: Dictionary = terms[i]
+		contracts.append({"id": ids.value["ids"][i], "teamId": t["teamId"], "personId": made["persons"][i]["id"],
+				"functionId": t.get("functionId", ""), "role": t["role"], "monthlyCents": t["monthlyCents"],
+				"startDate": SimInstant.date_of(at), "endSeason": t["endSeason"]})
+		made["persons"][i]["history"].append(Section.hired_entry(at, t["teamId"], contracts[i]))
+	return Result.success({"section": section.merged({"persons": section["persons"] + made["persons"], "staff": section["staff"] + made["staff"],
+			"drivers": section["drivers"] + made["drivers"], "contracts": section["contracts"] + contracts}, true),
+			"newIds": received.value["newIds"] + _namespaces(Section.CONTRACT, contracts.size()), "events": []})
+
+
 ## `request` = {personId, role: papel do piloto ou "", monthlyCents,
 ## durationSeasons, bandAtSend: faixa do envio, só de jovem}, a partir de `at`. O
 ## jovem vira piloto aqui mesmo, com a evolução que tinha (B1, C9). Os pedidos ao `economy` vão sem
@@ -78,7 +105,7 @@ static func hire(team: Dictionary, slice: Dictionary, at: Dictionary, request: D
 	var id := Allocator.allocate(team["nextEntityId"], Section.CONTRACT)
 	if not id.is_ok:
 		return id
-	var contract := {"id": id.value["id"], "personId": id_of, "functionId": staff.get("functionId", ""), "role": request["role"],
+	var contract := {"id": id.value["id"], "teamId": team["teamId"], "personId": id_of, "functionId": staff.get("functionId", ""), "role": request["role"],
 			"monthlyCents": request["monthlyCents"], "startDate": SimInstant.date_of(at), "endSeason": at["season"] + request["durationSeasons"] - 1}
 	var kind := PeopleSlice.kind_of(slice, contract)
 	var schedule := PayrollSchedule.of(kind, request["monthlyCents"], at)
@@ -88,9 +115,9 @@ static func hire(team: Dictionary, slice: Dictionary, at: Dictionary, request: D
 	next["contracts"] = section["contracts"] + [contract]
 	if not youth.is_empty():
 		next = turn_professional(next, youth, request.get("bandAtSend"), slice)
-	if not Roster.fits(slice, team["categoryId"], next["contracts"]):
+	if not Roster.fits(slice, team["categoryId"], Section.contracts_of(next, team["teamId"])):
 		return _refuse(Roster.FULL, "people")
-	var room := check_vacancies(team["facilities"], next, slice, "capacity_exceeded")
+	var room := check_vacancies(team, next, slice, "capacity_exceeded")
 	if not room.is_ok:
 		return room
 	return Result.success({"section": next, "newIds": [Section.CONTRACT], "events": _requests(contract["id"], kind, schedule.value)})
@@ -134,7 +161,7 @@ static func _as_driver(youth: Dictionary, band: String) -> Dictionary:
 ## aqui nada muda, e `penaltyCents` é a multa devida, paga ou não.
 static func terminate(team: Dictionary, slice: Dictionary, at: Dictionary, contract_id: String) -> Result:
 	var section: Dictionary = team["section"]
-	var contract := Section.find(section["contracts"], "id", contract_id)
+	var contract := Section.find(Section.contracts_of(section, team["teamId"]), "id", contract_id)
 	if contract.is_empty():
 		return contract_not_found("payload.contractId")
 	var penalty := Termination.penalty(contract, at, slice["terminationPenaltyBp"])
@@ -148,9 +175,11 @@ static func terminate(team: Dictionary, slice: Dictionary, at: Dictionary, contr
 	return Result.success({"section": next, "newIds": [], "events": events})
 
 
-## Os funcionários cabem nas vagas de `facilities`? `reason` é o da recusa.
-static func check_vacancies(facilities: Array, section: Dictionary, slice: Dictionary, reason: String) -> Result:
-	return Result.success(null) if StaffVacancies.fits(StaffVacancies.summary(slice, facilities, Section.employed(section))) \
+## Os funcionários da equipe, segundo `section`, cabem nas vagas dela? `reason` é o
+## da recusa.
+static func check_vacancies(team: Dictionary, section: Dictionary, slice: Dictionary, reason: String) -> Result:
+	return Result.success(null) if StaffVacancies.fits(StaffVacancies.summary(slice, team["facilities"],
+			Section.employed(Section.contracts_of(section, team["teamId"])))) \
 			else _refuse(reason, "people")
 
 

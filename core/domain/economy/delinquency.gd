@@ -77,18 +77,20 @@ static func milestone_at(oldest: Dictionary, days: int) -> Dictionary:
 
 ## Marco e fim de carreira guardados, contra as vencidas (Q1). A fase não chega
 ## aqui: o marco de hoje pode ainda não ter sido processado, e é aceito.
-static func check(section: Dictionary, today: Dictionary, category_id: String, ended_at: Variant, rules: Dictionary) -> Result:
+## `can_end` falso = equipe cuja insolvência não encerra carreira alguma: a rival,
+## em qualquer categoria (DEV-025A §4.6).
+static func check(section: Dictionary, today: Dictionary, category_id: String, ended_at: Variant, rules: Dictionary, can_end: bool = true) -> Result:
 	var oldest := oldest_due(section["obligations"])
 	var stored: Variant = section["nextMilestoneAt"]
 	if stored != null and not SimInstant.validate(stored).is_ok:
 		return _bad("milestone_invalid", "economy.nextMilestoneAt")
-	if ended_at != null and not ends_career(category_id, section["obligations"], today, rules):
+	if ended_at != null and not (can_end and ends_career(category_id, section["obligations"], today, rules)):
 		return _bad("career_end_unfounded", "state.endedAt")
-	var allowed: Array = [null] if oldest.is_empty() else _allowed(oldest, today, category_id, ended_at, rules)
+	var allowed: Array = [null] if oldest.is_empty() else _allowed(oldest, today, can_end and category_id == CAREER_ENDING_CATEGORY, ended_at, rules)
 	return Result.success(null) if allowed.has(stored) else _bad("milestone_invalid", "economy.nextMilestoneAt")
 
 
-static func _allowed(oldest: Dictionary, today: Dictionary, category_id: String, ended_at: Variant, rules: Dictionary) -> Array:
+static func _allowed(oldest: Dictionary, today: Dictionary, ends_here: bool, ended_at: Variant, rules: Dictionary) -> Array:
 	var days := days_late(oldest, today)
 	if days < rules["insolvencyDays"]:
 		var out: Array = []
@@ -100,7 +102,7 @@ static func _allowed(oldest: Dictionary, today: Dictionary, category_id: String,
 	if ended_at != null:
 		return [null]
 	var pending: Array = [milestone_at(oldest, days)] if days == rules["insolvencyDays"] else []
-	return pending if category_id == CAREER_ENDING_CATEGORY else pending + [null]
+	return pending if ends_here else pending + [null]
 
 
 static func _bad(reason: String, field: String) -> Result:
