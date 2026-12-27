@@ -1,8 +1,8 @@
 # DEV-021C — Relatório de entrega: rescisão com conta vencida
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 27/12/2026
-Branch: `dev/021c-rescisao-crise` | Partiu da `main` @ `c296537` | Executor: FEM-CCD (Claude Code)
-Especificação: [DEV-021C](DEV-021C.md) rev. 1.0
+Branch: `dev/021c-rescisao-crise` | Partiu da `main` @ `c296537`; tem mesclada a `425d496` (DEV-027A parte 1), sem conflito | Executor: FEM-CCD (Claude Code)
+Especificação: [DEV-021C](DEV-021C.md) rev. 1.0, autorizada pelo criador em 26/12/2026 17:59
 
 > CI do GitHub suspenso por custo (OPS-CI-02). A suíte completa local é rodada no último commit; o SHA e a linha RESUMO ficam em comentário no PR.
 
@@ -14,7 +14,7 @@ O exemplo da §1 da especificação sai igual no jogo, com funcionário e com pi
 
 Não há catálogo, tela, migração nem versão de seção nova.
 
-| Verificação | `main` | Com a entrega |
+| Verificação (antes da mescla) | `main` @ `c296537` | Com a entrega |
 | --- | --- | --- |
 | Arquivos de teste | 191 | 198 |
 | Testes | 1.099 | 1.130 |
