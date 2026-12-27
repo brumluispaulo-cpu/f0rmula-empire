@@ -188,7 +188,7 @@ func test_real_screens_fully_translated(t) -> void:
 		_check_texts(t, home, lang, "Início")
 		var category := "Empire Bronze"  # NOME-001: igual nos dois idiomas
 		t.is_true(home.any(func(s: String) -> bool: return s.contains(category)), "%s: categoria do catálogo no idioma (%s)" % [lang, category])
-		t.is_true(home.any(func(s: String) -> bool: return s.contains("US$ 1" + ("," if lang == "en" else "."))), "%s: moeda no formato do idioma" % lang)
+		t.is_true(home.any(func(s: String) -> bool: return RegEx.create_from_string("US\\$ \\d+\\%s\\d{3}" % ("," if lang == "en" else ".")).search(s) != null), "%s: moeda no formato do idioma" % lang)
 		app.navigate(app.Router.Route.MAIN_MENU)
 		await h.settle(3)
 		await fx.menu_press(h, "settings")

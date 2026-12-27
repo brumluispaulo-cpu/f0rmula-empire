@@ -8,9 +8,9 @@ const AppRoot := preload("res://ui/composition/app_root.gd")
 const T10 := preload("res://tests/integration/test_dev003_t10_scope.gd")
 
 const DIR := "res://ui/composition/"
-const PARTS := ["app_context.gd", "career_flow.gd", "slots_flow.gd", "settings_flow.gd", "confirmations.gd", "screen_factory.gd"]
+const PARTS := ["app_context.gd", "career_flow.gd", "slots_flow.gd", "settings_flow.gd", "time_flow.gd", "confirmations.gd", "screen_factory.gd"]
 ## Estado que só o contexto guarda, e os nomes que ele tinha no controlador.
-const SHARED := ["session", "career_id", "saves", "prefs", "router", "area_router", "areas", "slots_mode", "creating", "mount_serial", "settings_draft",
+const SHARED := ["session", "career_id", "saves", "prefs", "router", "area_router", "areas", "slots_mode", "creating", "advancing", "last_advance", "mount_serial", "settings_draft",
 		"settings_focus", "_creating", "_mount_serial", "_settings_draft", "_session_career_id", "_slots_mode"]
 
 
@@ -39,6 +39,7 @@ func test_single_owner(t) -> void:
 		if name != "app_context.gd":
 			t.is_false(_found("_ctx\\.(session|career_id)\\s*=(?!=)", code[name]), "%s não troca a sessão por fora do contexto" % name)
 			t.is_false(_found("area_router\\.(reset|restore)\\(", code[name]), "%s não reinicia a posição por fora do contexto" % name)
+	t.eq(code.keys().filter(func(n: String) -> bool: return _found("_ctx\\.(advancing|last_advance)\\s*=(?!=)", code[n])), ["time_flow.gd"], "só o fluxo do tempo liga a trava e grava o resultado")
 	for call: Array in [["swap_session", ["career_flow.gd"]], ["restore_session", ["career_flow.gd"]], ["end_session", ["slots_flow.gd"]]]:
 		t.eq(code.keys().filter(func(n: String) -> bool: return (code[n] as String).contains("_ctx.%s(" % call[0])), call[1], "quem chama %s" % call[0])
 

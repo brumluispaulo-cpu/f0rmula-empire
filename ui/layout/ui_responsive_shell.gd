@@ -1,7 +1,7 @@
 extends Control
 ## UI09 — Estrutura responsiva genérica em paisagem (027.08/09).
-## Slots: `header`, `navigation`, `content` (com rolagem vertical) e `footer`
-## (ações). Sem menu ou rota reais: o chamador preenche os slots.
+## Slots: `header`, `navigation`, `fixed` (acima do conteúdo, não rola; oculto e sem
+## altura até o chamador mostrar), `content` (com rolagem vertical) e `footer` (ações). Sem menu ou rota reais: o chamador preenche os slots.
 ##  - Margens seguras aplicadas antes do cálculo (área útil em unidades lógicas).
 ##  - Modo LARGO quando largura útil >= Tokens.WIDE_MIN_WIDTH e altura útil
 ##    >= Tokens.WIDE_MIN_HEIGHT; COMPACTO abaixo. Área dos itens de navegação
@@ -22,6 +22,7 @@ var safe_margin: MarginContainer
 var header: VBoxContainer
 var navigation: VBoxContainer
 var nav_scroll: ScrollContainer
+var fixed: VBoxContainer
 var content_scroll: ScrollContainer
 var content: VBoxContainer
 var footer: HFlowContainer
@@ -73,6 +74,16 @@ func _init() -> void:
 	# Conteúdo de navegação adicionado depois recebe o modo atual imediatamente.
 	navigation.child_entered_tree.connect(_apply_nav_mode)
 	nav_scroll.add_child(navigation)
+	var main := VBoxContainer.new()
+	main.name = "Main"
+	main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main.add_theme_constant_override(&"separation", Tokens.SPACE_S)
+	body.add_child(main)
+	fixed = VBoxContainer.new()
+	fixed.name = "Fixed"
+	fixed.add_theme_constant_override(&"separation", Tokens.SPACE_S)
+	fixed.visible = false
+	main.add_child(fixed)
 	content_scroll = ScrollContainer.new()
 	content_scroll.name = "ContentScroll"
 	content_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -82,7 +93,7 @@ func _init() -> void:
 	# usam o shell). A rolagem por arraste no conteúdo é a do ScrollContainer,
 	# sem alteração.
 	content_scroll.get_v_scroll_bar().theme_type_variation = ThemeFactory.SCROLLBAR_TOUCH
-	body.add_child(content_scroll)
+	main.add_child(content_scroll)
 	content = VBoxContainer.new()
 	content.name = "Content"
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL

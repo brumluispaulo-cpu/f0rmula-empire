@@ -116,18 +116,19 @@ func test_dashboard_shows_real_values_and_unavailable_sections(t) -> void:
 	for l in Fx.Harness.find_all(home, "Label"):
 		text_all += (l as Label).text + "\n"
 	for expected in [ov["team"]["name"], ov["team"]["country"]["namePtBr"], ov["category"]["namePtBr"], ov["investor"]["namePtBr"],
-			"Temporada 1 · dia 01/01", "Reputação: 10,0 · Desconhecida",
+			"1 jan · temporada 1", "Reputação: 10,0 · Desconhecida",
 			"Caixa: " + home.Text.currency(ov["finance"]["cashCents"]),
-			home.Text.currency(ov["finance"]["capitalReceivedCents"]), home.Text.currency(ov["finance"]["infrastructureCostCents"]),
-			"%dº lugar" % ov["investor"]["targetConstructorsPosition"]]:
+			"%dº lugar" % ov["investor"]["targetConstructorsPosition"], "Instalações (%d)" % ov["facilities"].size()]:
 		t.is_true(text_all.contains(expected), "painel mostra '%s'" % expected)
-	for f: Dictionary in ov["facilities"]:
-		t.is_true(text_all.contains("%s — nível 1 de %d" % [f["namePtBr"], f["maxLevel"]]), "instalação %s" % f["namePtBr"])
+	# DEV-030A: só os cinco últimos lançamentos; a lista inteira vai para Finanças (0.2.0).
+	var ledger: Array = ov["finance"]["ledger"]
+	var shown := Fx.Harness.find_all(home.panel.find_child("LedgerCard", true, false), "Label").map(func(l): return (l as Label).text)
+	shown.reverse()  # find_all vem do último ao primeiro
+	t.eq(shown.slice(1), range(5).map(func(i: int) -> String:
+		var e: Dictionary = ledger[ledger.size() - 1 - i]
+		return "%s: %s, em 1 jan" % [e["referenceNamePtBr"], home.Text.currency(e["amountCents"])]), "cinco lançamentos, do mais novo ao mais antigo")
 	t.is_false(text_all.contains("facility:") or text_all.contains("investor:") or text_all.contains("country:"), "nenhum ID técnico como nome")
-	for sec in ["Future_championship", "Future_next_event", "Future_notifications"]:
-		var card = home.panel.find_child(sec, false, false)
-		var labels := Fx.Harness.find_all(card, "Label").map(func(l): return (l as Label).text)
-		t.is_true(labels.has("Ainda indisponível."), "%s: ainda indisponível" % sec)
-		for fake in ["0 pts", "1º", "Etapa", "/20"]:
-			t.is_false(" ".join(labels).contains(fake), "%s sem valor inventado (%s)" % [sec, fake])
+	t.is_true(text_all.contains("Campeonato, próximo evento e pontos de acesso chegam na versão 0.4.0."), "o que ainda falta, numa linha")
+	for fake in ["0 pts", "1º", "Etapa", "/20"]:
+		t.is_false(text_all.contains(fake), "sem valor inventado (%s)" % fake)
 	h.dispose()

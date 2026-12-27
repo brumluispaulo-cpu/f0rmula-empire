@@ -75,10 +75,10 @@ func test_new_save_restart_continue(t) -> void:
 	await o2[1].confirm_current(h)
 	t.eq(app.current_route_id(), "manager_home", "equipe criada")
 	var home = app.screen
-	t.is_true(home.save_status_label.text.contains("alterações não salvas") and not home.save_button.disabled, "Salvar no shell")
+	t.is_true(home.save_status_label.text == "Não salvo desde 1 jan" and not home.save_button.disabled, "Salvar no shell")
 	home.save_button.activated.emit()
 	await h.settle(2)
-	t.is_true(home.save_status_label.text.contains("salvo (cópia nº 3)"), "equipe salva")
+	t.eq([home.save_status_label.text, app.saves.status(app.session)["text"].contains("salvo (cópia nº 3)")], ["Salvo em 1 jan", true], "equipe salva")
 	h.dispose()
 	var o3: Array = await _open(root)
 	h = o3[0]
@@ -86,7 +86,7 @@ func test_new_save_restart_continue(t) -> void:
 	await o3[1].menu_press(h, "continue")
 	t.eq(app.current_route_id(), "manager_home", "restart: Início")
 	t.is_true(_labels(app.screen).contains("Equipe Fixture") and not _labels(app.screen).contains("facility:"), "painel com nomes reais")
-	t.is_true(app.screen.save_status_label.text.contains("salvo (cópia nº 3)"), "estado fiel após carregar (sem alterações)")
+	t.eq([app.screen.save_status_label.text, app.saves.status(app.session)["text"].contains("salvo (cópia nº 3)")], ["Salvo em 1 jan", true], "estado fiel após carregar (sem alterações)")
 	h.dispose()
 	SF.wipe(root)
 
