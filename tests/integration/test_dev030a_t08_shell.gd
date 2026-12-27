@@ -11,6 +11,7 @@ const View := preload("res://ui/screens/manager_home/notifications_view.gd")
 const CatalogNames := preload("res://ui/screens/catalog_names.gd")
 const UiIcon := preload("res://ui/components/ui_icon.gd")
 const Locale := preload("res://ui/screens/ui_locale.gd")
+const LocalizationSetup := preload("res://ui/composition/localization_setup.gd")
 const Text := preload("res://ui/screens/app_text.gd")
 const Router := preload("res://ui/navigation/app_router.gd")
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
@@ -171,6 +172,17 @@ func test_fixed_region_and_bands(t) -> void:
 	home.set_save_status(a.app.saves.status(a.app.session))
 	t.eq(shown.call(), [false, false, false], "nenhuma")
 	a.close()
+
+
+## Uma tabela só para o Início, sem os textos vencidos (§4.6).
+func test_texts_moved_to_the_fragment(t) -> void:
+	var tables := LocalizationSetup.tables()
+	for language: String in tables:
+		var app: Dictionary = tables[language]["APP"]
+		t.eq(app.keys().filter(func(k: String) -> bool: return k.begins_with("home.") or k.begins_with("shell.future")), [], "%s: nada em APP" % language)
+		t.is_true(tables[language]["MODULES"].keys().filter(func(k: String) -> bool: return k.begins_with("home.")).size() > 100, "%s: no fragmento" % language)
+		for old in ["Nenhum tempo passa", "Livro-caixa inicial", "Finanças iniciais", "Áreas em desenvolvimento", "esta versão não salva"]:
+			t.is_false((str(app) + str(tables[language]["MODULES"])).contains(old), "%s: sem '%s'" % [language, old])
 
 
 ## Sem painel que use a região fixa, ela não ocupa altura nem separação: as telas de fora

@@ -5,6 +5,7 @@ extends RefCounted
 const App := preload("res://tests/fixtures/time/time_app.gd")
 const D := preload("res://tests/fixtures/modules/due_modules.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
+const Text := preload("res://ui/screens/app_text.gd")
 
 
 func test_failed_step_keeps_the_progress(t) -> void:
@@ -36,7 +37,7 @@ func test_failed_reading_after_the_advance(t) -> void:
 		await a.resume()
 		var home = a.app.screen
 		t.eq([home.refresh_failed, home.panel.is_visible_in_tree(), home.error_badge.is_visible_in_tree()], [true, false, true], "%s: erro na faixa" % query)
-		t.eq([home.header.date_label.text, home.header.cash_label.text, home.title_label.text], ["", "", Text.t("app.title")], "%s: nenhum dado antigo no cabeçalho" % query)
+		t.eq([home.header.date_label.text, home.header.cash_label.text, home.title_label.text], ["", "", Text.t("app.name")], "%s: nenhum dado antigo no cabeçalho" % query)
 		t.eq([home.turn_button.disabled, home.month_button.disabled, home.save_button.disabled, home.menu_button.disabled], [true, true, true, false], "%s: só o menu" % query)
 		t.is_true(home.retry_button.button.has_focus(), "%s: foco em tentar novamente" % query)
 		s.heal()

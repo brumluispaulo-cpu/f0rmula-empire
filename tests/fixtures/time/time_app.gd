@@ -9,6 +9,7 @@ const Prefs := preload("res://core/contracts/preferences.gd")
 const FaultyFs := preload("res://tests/fixtures/saves/faulty_fs.gd")
 const D := preload("res://tests/fixtures/modules/due_modules.gd")
 const SF := preload("res://tests/fixtures/saves/save_fixture.gd")
+const UiBadge := preload("res://ui/components/ui_badge.gd")
 const UiLoading := preload("res://ui/components/ui_loading.gd")
 const Router := preload("res://ui/navigation/app_router.gd")
 
@@ -21,6 +22,7 @@ class Breaking:
 	var break_at := 0
 	var failing_queries: Array[String] = []
 	var before_step := Callable()
+	var blocked := false
 
 	func _init(real: RefCounted) -> void:
 		_app = real._app
@@ -28,6 +30,9 @@ class Breaking:
 		_index = real._index
 		_modules = real._modules
 		_cross_check = real._cross_check
+
+	func is_blocked() -> bool:
+		return blocked or super()
 
 	func heal() -> void:
 		failing_queries.clear()

@@ -113,12 +113,14 @@ func _render() -> void:
 		view.shortcut.connect(open_area_requested.emit)
 		add_child(view)
 		return
+	# Linha curta e junta, para caixa e teto caberem na primeira dobra.
+	add_theme_constant_override(&"separation", Tokens.SPACE_S if data["pending"].is_empty() else Tokens.SPACE_L)
 	_add_notice()
 	var grid := CardGrid.new()
 	if not last_advance.is_empty():
 		grid.add_child(_advance_card())
 	if data["pending"].is_empty():
-		add_child(View.label_of(Text.t("home.no_pending"), ThemeFactory.LABEL_BODY))
+		add_child(View.label_of(Text.t("home.no_pending"), ThemeFactory.LABEL_AUX))
 	else:
 		grid.add_child(_pending_card())
 	for card: UiCard in [_balance_card(), _cap_card(), _due_card(), _movements_card(), _team_card()]:
