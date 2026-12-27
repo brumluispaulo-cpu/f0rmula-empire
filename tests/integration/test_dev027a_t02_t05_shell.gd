@@ -12,6 +12,7 @@ const Flaky := preload("res://tests/fixtures/career/flaky_session.gd")
 const Probe := preload("res://tests/fixtures/ui/probe_panel.gd")
 const AreaPanels := preload("res://ui/composition/area_panels.gd")
 const PrefStore := preload("res://persistence/preferences/preferences_store.gd")
+const CatalogNames := preload("res://ui/screens/catalog_names.gd")
 const Locale := preload("res://ui/screens/ui_locale.gd")
 const Text := preload("res://ui/screens/app_text.gd")
 const Router := preload("res://ui/navigation/app_router.gd")
@@ -222,6 +223,27 @@ func test_read_failure(t) -> void:
 	home.open_area("start")
 	await h.settle(2)
 	t.eq([home.refresh_failed, home._item("company").disabled], [false, false], "sair para outra área desfaz o erro")
+	h.dispose()
+
+
+## Nomes que não puderam ser lidos ao montar voltam em "Tentar novamente".
+func test_names_recover_on_retry(t) -> void:
+	var o: Array = await Fx.open()
+	var h = o[0]
+	var fx = o[1]
+	var app = fx.app
+	fx.wrap = func(s) -> RefCounted: return Flaky.new(s)
+	app.configure_areas(_registry())
+	await fx.create_team(h)
+	await _menu(h, app)
+	app._ctx.names = CatalogNames.new()
+	app.session.failing_queries = ["career:get_catalog_names", Probe.QUERY] as Array[String]
+	await fx.menu_press(h, "continue")
+	app.screen.open_area("company")
+	t.eq([app.screen.refresh_failed, app._ctx.names.name_of("facility:garage")], [true, CatalogNames.NO_NAME], "sem leitura, sem nome")
+	app.session.heal()
+	app.screen.retry_button.activated.emit()
+	t.eq([app.screen.refresh_failed, app.screen.panel.names.name_of("facility:garage")], [false, "Garagem"], "leu de novo, com os nomes")
 	h.dispose()
 
 

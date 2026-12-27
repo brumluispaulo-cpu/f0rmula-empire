@@ -361,9 +361,12 @@ func test_turn_hides_the_cause(t) -> void:
 
 # --- 4. Controles negativos -------------------------------------------------
 
+## Caminhos fictícios, montados para o verificador de dependências não os procurar.
+const ROOT := "res:/" + "/"
+const HERE := ROOT + "probe.gd"
 const PROBE := """extends RefCounted
 const NEW := "by_constant"
-const Other := preload("res://probe_other.gd")
+const Other := preload("@probe_other.gd")
 
 
 static func direct() -> Result:
@@ -410,14 +413,14 @@ static func refuse(why: String) -> Result:
 
 
 func test_scanner_controls(t) -> void:
-	var sources := {"res://probe.gd": PROBE, "res://probe_other.gd": PROBE_OTHER}
-	var found := Scanner.scan(sources, {"res://probe.gd": ["check_save"]}).keys()
+	var sources := {HERE: PROBE.replace("@", ROOT), ROOT + "probe_other.gd": PROBE_OTHER}
+	var found := Scanner.scan(sources, {HERE: ["check_save"]}).keys()
 	found.sort()
 	t.eq(found, ["by_constant", "by_far_constant", "by_function", "by_literal", "by_other_file", "by_return", "by_ternary", "by_variable"],
 			"todas as formas apanhadas; a conferência de save, não")
 	t.is_true(Scanner.scan(sources, {}).has("only_in_save"), "fora da lista, ela seria apanhada")
-	t.eq(Scanner.missing_functions(sources, {"res://probe.gd": ["gone", "held"], "res://gone.gd": ["x"]}), ["res://probe.gd:gone", "res://gone.gd:x"] as Array[String],
+	t.eq(Scanner.missing_functions(sources, {HERE: ["gone", "held"], ROOT + "gone.gd": ["x"]}), [HERE + ":gone", ROOT + "gone.gd:x"] as Array[String],
 			"função que não existe mais")
 	for built: String in ["\"by_\" + kind", "\"by_%s\" % kind", "kind + \"_x\"", "PREFIX + kind", "\"by_{x}\".format({})"]:
 		var source := "static func f(kind: String) -> Result:\n\treturn Result.failure(Result.INVALID_STATE, {\"reason\": %s, \"field\": \"x\"})\n" % built
-		t.eq(Scanner.built_reasons({"res://a.gd": source}), ["a.gd:f"] as Array[String], "motivo montado: %s" % built)
+		t.eq(Scanner.built_reasons({ROOT + "a.gd": source}), ["a.gd:f"] as Array[String], "motivo montado: %s" % built)

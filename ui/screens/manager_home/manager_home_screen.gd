@@ -55,7 +55,6 @@ func setup(career_session: RefCounted, areas: Array, area_router: AreaRouter, na
 	_areas = areas
 	_router = area_router
 	_names = names
-	_names.use(session)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build()
 	_show_place(_router.place())
@@ -161,6 +160,7 @@ func is_destination_enabled(id: String) -> bool:
 
 ## Relê o painel. Falha: ele fica vazio, e a área aberta sai do menu até voltar.
 func reload() -> bool:
+	_names.use(session)  # só consulta se a sessão mudou ou a última leitura falhou
 	refresh_failed = not panel.reload()
 	title_label.text = Text.t("app.name") if refresh_failed else _team_name()
 	error_badge.visible = refresh_failed
