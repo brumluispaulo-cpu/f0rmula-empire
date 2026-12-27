@@ -113,6 +113,9 @@ O roteiro da DEV-027A percorreu a `main` de partida e a branch, em dois idiomas 
 | PEND-030A-02 | Aberta: tempo do turno no aparelho com rivais, DEV-030B |
 | PEND-030A-03 | Aberta: pendências da academia (DEV-028C) e das rivais (DEV-030B) |
 | PEND-030A-04 | Aberta: aviso de contrato "uma vez", quando houver notificação lida |
+| **PEND-030A-05** | **Nova, para decisão do criador:** a suíte está perto do limite de 1.200 s da etapa de testes |
+
+**PEND-030A-05.** Medidas lado a lado, a etapa de testes leva 1.021 s na `main` e 1.137 s nesta branch. Os testes que já existiam custam o mesmo nas duas (1.021 s e 1.024 s); a diferença são os 74 novos. Uma rodada oficial desta entrega foi cortada aos 1.200 s, sem nenhum teste reprovado. As próximas entregas vão estourar o limite. Saídas: aumentar `RUN_TIMEOUT_TESTS` no script ou rodar a etapa em partes paralelas. O script não foi alterado aqui, por estar fora da §3.
 
 ## 9. Revisão complementar
 
