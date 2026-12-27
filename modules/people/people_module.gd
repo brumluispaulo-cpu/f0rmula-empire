@@ -87,7 +87,7 @@ static func _validate_section(data: Dictionary, view: Dictionary, slice: Diction
 	if career["team"] == null:
 		return Result.success(null) if data == Section.empty() \
 				else Result.failure(Result.INVALID_STATE, {"reason": "people_before_team", "field": ID})
-	return Section.check(data, career, slice)
+	return Result.success(null) if Section.still_valid(data, career, view.get("approved")) else Section.check(data, career, slice)
 
 
 ## As obrigações do `people` contra a seção, ao abrir e ao salvar: as multas em

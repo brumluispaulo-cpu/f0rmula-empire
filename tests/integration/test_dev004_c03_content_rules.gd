@@ -68,17 +68,29 @@ func test_c03_profile_and_offer_removed_together(t) -> void:
 			if it["initialOfferProfileId"] == "investor_profile:elite":
 				it["initialOfferProfileId"] = null)
 	_edit(s, "investor_profile_eligibility.json", func(p: Dictionary) -> void: _remove(p, "investor_profile_eligibility:elite"))
+	_edit_rivals(s, "investorProfileId", "investor_profile:elite", "investor_profile:ambitious")
 	_reject(t, s, "content_count_mismatch", "perfil e oferta removidos juntos", "investor_profiles.json")
+
+
+## As rivais também usam símbolos, pinturas e perfis (DEV-025A): sem a troca, a
+## recusa seria a da referência.
+func _edit_rivals(source: RefCounted, field: String, from: String, to: String) -> void:
+	_edit(source, "rival_teams.json", func(p: Dictionary) -> void:
+		for it: Dictionary in p["items"]:
+			if it[field] == from:
+				it[field] = to)
 
 
 func test_c03_counts_per_catalog(t) -> void:
 	var cases := [
-		["identity_symbols.json", "symbol:apex", "símbolo removido"],
-		["livery_templates.json", "livery:split", "pintura removida"],
+		["identity_symbols.json", "symbol:apex", "símbolo removido", "symbolId", "symbol:chevron"],
+		["livery_templates.json", "livery:split", "pintura removida", "liveryId", "livery:solid"],
 	]
 	for c in cases:
 		var s = Cases.real_source()
 		_edit(s, c[0], func(p: Dictionary) -> void: _remove(p, c[1]))
+		_reject(t, s, "reference_not_found", c[2] + ", ainda de uma rival", "rival_teams.json")
+		_edit_rivals(s, c[3], c[1], c[4])
 		_reject(t, s, "content_count_mismatch", c[2], c[0])
 	# Todo país é sede de patrocinador (CONT-001): sem a troca da sede, a recusa seria a da referência.
 	var s2 = Cases.real_source()
@@ -91,6 +103,8 @@ func test_c03_counts_per_catalog(t) -> void:
 	# E todo país tem nomes (CONT-002).
 	_reject(t, s2, "reference_not_found", "país removido, ainda com nomes", "person_names.json")
 	_edit(s2, "person_names.json", func(p: Dictionary) -> void: _remove(p, "person_names:br"))
+	_reject(t, s2, "reference_not_found", "país removido, ainda de uma rival", "rival_teams.json")
+	_edit_rivals(s2, "countryId", "country:br", "country:ar")
 	_reject(t, s2, "content_count_mismatch", "país removido", "countries.json")
 
 
@@ -105,8 +119,8 @@ func test_c03_entry_category_moved_coherently(t) -> void:
 
 
 func test_c03_unvalidated_content_version_rejected(t) -> void:
-	for version in ["2.6.1", "2.0.0", "1.0.0", "0.9.0"]:
-		var s = Cases.mutated(t, "manifest.json", '"catalogVersion": "2.6.0"', '"catalogVersion": "%s"' % version)
+	for version in ["2.7.1", "2.0.0", "1.0.0", "0.9.0"]:
+		var s = Cases.mutated(t, "manifest.json", '"catalogVersion": "2.7.0"', '"catalogVersion": "%s"' % version)
 		var r := Cases.open(s)
 		t.fails(r, Result.NOT_IMPLEMENTED, "versão de conteúdo %s sem invariantes registradas" % version)
 		if not r.is_ok:
@@ -116,7 +130,7 @@ func test_c03_unvalidated_content_version_rejected(t) -> void:
 	# mutação incoerente continua a única aceita, e a mutação é reprovada.
 	var s2 = Cases.real_source()
 	_edit(s2, "facilities.json", func(p: Dictionary) -> void: _item(p, "facility:warehouse")["maxLevel"] = 6)
-	t.is_true(s2.replace_once("manifest.json", '"catalogVersion": "2.6.0"', '"catalogVersion": "2.6.1"'), "fixture versão")
+	t.is_true(s2.replace_once("manifest.json", '"catalogVersion": "2.7.0"', '"catalogVersion": "2.7.1"'), "fixture versão")
 	t.fails(Cases.open(s2), Result.NOT_IMPLEMENTED, "trocar a versão não publica conjunto incoerente")
 
 

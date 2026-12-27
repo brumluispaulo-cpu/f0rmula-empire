@@ -170,6 +170,24 @@ static func check(data: Dictionary, career: Dictionary, slice: Dictionary) -> Re
 	return Result.success(null) if reason.is_empty() else _bad(reason)
 
 
+## A mesma seção já aprovada (`approved`, PERF-025) continua válida com a base de
+## hoje? Só quando nada do que ela lê da base mudou para pior: a mesma equipe, com as
+## mesmas instalações, na mesma temporada, sem voltar no tempo nem nos números de ID, e
+## ninguém passou da idade máxima. false = conferir tudo.
+static func still_valid(data: Dictionary, career: Dictionary, approved: Variant) -> bool:
+	if approved == null or not is_same(approved["section"], data):
+		return false
+	var before: Dictionary = approved["career"]
+	if before["team"] == null or before["team"]["id"] != career["team"]["id"] or before["categoryId"] != career["categoryId"] \
+			or before["season"] != career["season"] or before["nextEntitySequence"] > career["nextEntitySequence"] or before["facilities"] != career["facilities"]:
+		return false
+	var today: Dictionary = SimDate.of(career).value
+	if SimDate.is_before(today, SimDate.of(before).value):
+		return false
+	var oldest := SimDate.days_from_origin(today) - CatalogSchema.MAX_AGE * DAYS_PER_YEAR
+	return data["persons"].all(func(p: Dictionary) -> bool: return p["bornDay"] >= oldest)
+
+
 ## Vagas da equipe do jogador e elenco de cada equipe, na categoria dela.
 static func _teams_problem(contracts: Array, career: Dictionary, category_of: Dictionary, slice: Dictionary) -> String:
 	var by_team := {}

@@ -14,6 +14,7 @@ const Probe := preload("res://tests/fixtures/career/probe_random_source.gd")
 const CareerSession := preload("res://core/application/career/career_session.gd")
 const Lab := preload("res://tests/fixtures/modules/slot_lab.gd")
 const Saves := preload("res://tests/fixtures/modules/legacy_saves.gd")
+const RivalsSection := preload("res://core/domain/rivals/rivals_section.gd")
 const MarketSection := preload("res://core/domain/market/market_section.gd")
 
 
@@ -214,10 +215,11 @@ func test_t12_previous_saves_and_notice(t) -> void:
 				"economy": {"sectionVersion": 2, "data": {"obligations": [], "overdueSince": null, "noticeAt": null,
 					"loans": [], "nextMilestoneAt": null}},
 				"facilities": {"sectionVersion": 1, "data": {"levelCosts": level_costs, "works": [], "maintenanceFrom": tomorrow}},
-				"people": {"sectionVersion": 3, "data": {"persons": [], "staff": [], "drivers": [], "youths": [], "contracts": []}},
+				"people": {"sectionVersion": 4, "data": {"persons": [], "staff": [], "drivers": [], "youths": [], "contracts": []}},
 				"market": {"sectionVersion": 3, "data": MarketSection.empty(normalized["payload"]["state"]["careerId"]).merged({"generatesAt": tomorrow}, true)},
 				"academy": {"sectionVersion": 1, "data": {"fundings": [], "lastEvolutionAt": null, "nextEvolutionAt": {"season": 1, "month": 1 if tomorrow == null else 2,
-					"day": 1}, "filter": {"minimums": []}, "watchlist": []}}},
+					"day": 1}, "filter": {"minimums": []}, "watchlist": []}},
+				"rivals": {"sectionVersion": 1, "data": RivalsSection.empty(normalized["payload"]["state"]["careerId"]).merged({"bornsAt": tomorrow}, true)}},
 				"seções iniciais")
 		t.is_true(Coordinator.was_converted(loaded.value["envelope"], normalized), "aviso de conversão")
 		t.eq(lab._files(), files, "nada gravado sem salvar")

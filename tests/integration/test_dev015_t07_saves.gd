@@ -12,6 +12,7 @@ const PeopleSection := preload("res://core/domain/people/people_section.gd")
 const AcademySection := preload("res://core/domain/academy/academy_section.gd")
 const MarketSection := preload("res://core/domain/market/market_section.gd")
 const FacilitiesSection := preload("res://core/domain/facilities/facilities_section.gd")
+const RivalsSection := preload("res://core/domain/rivals/rivals_section.gd")
 const Section := preload("res://core/domain/commercial/commercial_section.gd")
 const Legacy := preload("res://tests/fixtures/modules/legacy_snapshots.gd")
 const Lab := preload("res://tests/fixtures/modules/slot_lab.gd")
@@ -54,9 +55,11 @@ func test_save_of_dev014_opens_converted(t) -> void:
 		expected["payload"]["modules"]["commercial"]["data"] = {"offers": [], "contracts": [], "nextBroadcastAt": tomorrow, "nextOffersAt": tomorrow}
 		var facilities := FacilitiesSection.empty() if tomorrow == null else FacilitiesSection.for_existing(native["payload"]["state"]["facilities"], D.at(3, 4))
 		expected["payload"]["modules"]["facilities"] = {"sectionVersion": 1, "data": facilities}  # DEV-018
-		expected["payload"]["modules"]["people"] = {"sectionVersion": 3, "data": PeopleSection.empty()}  # DEV-019+020
+		expected["payload"]["modules"]["people"] = {"sectionVersion": 4, "data": PeopleSection.empty()}  # DEV-019+020
 		expected["payload"]["modules"]["market"] = {"sectionVersion": 3, "data": MarketSection.empty(F.CAREER_ID).merged({"generatesAt": tomorrow}, true)}
 		expected["payload"]["modules"]["academy"] = {"sectionVersion": 1, "data": AcademySection.empty(D.at(1, 1)) if tomorrow == null else AcademySection.for_existing(D.at(3, 4))}
+		var rivals := RivalsSection.empty(F.CAREER_ID).merged({"bornsAt": tomorrow}, true)
+		expected["payload"]["modules"]["rivals"] = {"sectionVersion": 1, "data": rivals}  # DEV-025A
 		if native["payload"]["creation"] != null:
 			expected["payload"]["creation"]["catalogVersion"] = "2.0.0"
 			t.eq([got["payload"]["state"]["reputation"], got["payload"]["creation"]["reputation"]], [100, 100], "estado e prova em décimos")

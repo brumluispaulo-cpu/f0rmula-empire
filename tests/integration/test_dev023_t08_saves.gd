@@ -34,9 +34,13 @@ func test_real_saves(t) -> void:
 		var before: Dictionary = old["payload"]["modules"]
 		t.eq([before["people"]["sectionVersion"], got["payload"]["modules"]["people"]["sectionVersion"], got["payload"]["modules"]["market"]["sectionVersion"],
 				got["payload"]["modules"]["academy"]["sectionVersion"], got["payload"]["state"]["catalogVersion"], Coordinator.was_converted(old, got)],
-				[2, 3, 3, 1, "2.6.0", true], "%s: convertido" % name)
+				[2, 4, 3, 1, "2.7.0", true], "%s: convertido" % name)
 		for key: String in ["persons", "staff", "contracts"]:
-			t.eq(P.people(s)[key], before["people"]["data"][key], "%s: %s intactos" % [name, key])
+			var now: Array = P.people(s)[key]
+			if key == "contracts":  # DEV-025A: cada um ganhou a equipe, que é a do jogador
+				t.is_true(now.all(func(c: Dictionary) -> bool: return c["teamId"] == F.state(s)["team"]["id"]), "%s: contratos do jogador" % name)
+				now = now.map(func(c: Dictionary) -> Dictionary: return _without(c, "teamId"))
+			t.eq(now, before["people"]["data"][key], "%s: %s intactos" % [name, key])
 		t.eq(P.people(s)["drivers"].map(func(d: Dictionary) -> Dictionary: return _without_evolution(d)), before["people"]["data"]["drivers"], "%s: pilotos intactos" % name)
 		if name == "D22_DRAFT":
 			t.eq(A.section(s), Section.empty(D.at(1, 1)), "rascunho: academia vazia")
@@ -56,6 +60,12 @@ func test_real_saves(t) -> void:
 		t.ok(lab.store.write_snapshot("slot:1", A.snapshot(s)), "%s: salva" % name)
 		t.eq(A.snapshot(Composition.open(lab.store.load_slot("slot:1").value["validated"]).value), A.snapshot(s), "%s: reabre idêntico" % name)
 		lab.close()
+
+
+func _without(item: Dictionary, key: String) -> Dictionary:
+	var out := item.duplicate()
+	out.erase(key)
+	return out
 
 
 func _without_evolution(driver: Dictionary) -> Dictionary:
