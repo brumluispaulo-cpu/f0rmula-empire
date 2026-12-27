@@ -424,7 +424,7 @@ Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega q
 | --- | --- |
 | `economy.charged`, `economy.received` | `{key, entry, amountCents}` |
 | `economy.charge_declined` | `{key, reason}` |
-| `economy.obligation_registered` | `{key, ids}` |
+| `economy.obligation_registered` | `{key, ids}`; também a multa de rescisão adiada, no lugar de `economy.charged` |
 | `economy.due_processed` | `{at, phase, paid, overdue}`, listas de IDs; um por fase |
 | `economy.overdue_settled` | `{paid}` |
 | `economy.recovered` | `{at}`: não resta vencida |
@@ -441,6 +441,7 @@ Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega q
 - **Caixa livre** = caixa − obrigações em aberto (pendentes e vencidas) até 31/12 da temporada atual. Pode ficar negativo por compromisso obrigatório; o caixa, nunca.
 - **Margem livre** = teto da categoria − gasto − reserva, por temporada. Vencida conta na temporada corrente.
 - **Tipos:** tabela fechada em `ledger_kinds.gd`: sinal, classe do teto, fase e se pode ser obrigatório. Tipo novo entra com a entrega que o usa. `contract_termination`, `transfer_fee` e `transfer_income` são só imediatos e ficam fora do teto: pedidos como parcela, são recusados com `unknown_phase`.
+- **Multa adiada (DEV-021C):** com ao menos uma conta vencida, de qualquer valor, tipo ou módulo, a cobrança de `contract_termination` não exige caixa livre nem lança no razão. O `economy` registra uma obrigação não voluntária, na fase `payroll` (`deferredPhase` da tabela), que vence à 0h do dia 1 do mês seguinte e segue as regras comuns de vencimento e atraso. A parcela é uma a mais que a maior ainda aberta do contrato. O pagamento cita o ID da obrigação; à vista, o do contrato. A decisão é só de `Obligations.deferred_until`, usada pela cobrança e pela consulta. Nenhum outro tipo é adiado.
 - **No vencimento:** paga na ordem vencimento, fase e número do ID; a que não cabe vira vencida, grava o aviso que para o turno e não impede as menores.
 - **Quitação das vencidas:** depois de entrada de dinheiro e depois de cada fase, da mais antiga, integral, guardando antes o dinheiro das que vencem no mesmo instante.
 - **Referência no razão:** investidor, equipe ou ID já alocado de `EntityIdAllocator.LEDGER_NAMESPACES`.
@@ -453,7 +454,7 @@ Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega q
 | `economy:cap` | teto, gasto, reservado e margem livre da temporada atual |
 | `economy:obligations` | lista em ordem de pagamento |
 | `economy:projection {until}` | §16.2 |
-| `economy:can_charge {kind, amountCents, totalUntilSeasonEndCents?}` | `{allowed, reason, freeCashCents, freeMarginCents}` |
+| `economy:can_charge {kind, amountCents, totalUntilSeasonEndCents?}` | `{allowed, reason, freeCashCents, freeMarginCents, deferredUntil}`; `deferredUntil` é o vencimento da multa de rescisão que seria adiada, com `allowed: true`; `null` = à vista, e sempre nos outros tipos |
 | `economy:next_due` | §13.2 |
 
 ### 14.4 Recorte do catálogo
@@ -645,11 +646,13 @@ Especificações: [DEV-019+020](entregas/DEV-019-020.md), [DEV-021+022](entregas
 
 `people:terminate {contractId}`: rescinde o contrato de um funcionário ou piloto. A multa é 25% do que falta pagar até 31/12 da última temporada, com o dia da rescisão e o mês parcial incluídos e um só arredondamento. Na mesma transação, o `people` cancela a folha pendente e depois pede a cobrança da multa; por isso o caixa preso na folha pode pagá-la. Se o `economy` recusar, nada muda. O salário vencido continua devido. A pessoa fica livre.
 
+**Com conta vencida (DEV-021C)**, a multa não exige caixa livre: vira obrigação do próximo dia 1 (§14.2). O pedido e o histórico são os mesmos, e `penaltyCents` é a multa devida, paga ou não. Rescindir não quita nem reinicia o atraso.
+
 | Recusa | Código e motivo |
 | --- | --- |
 | Payload fora da forma; antes da equipe | INVALID_ARGUMENT `invalid_payload`; INVALID_STATE `career_not_created` |
 | Contrato que não existe | INVALID_ARGUMENT `contract_not_found` |
-| Caixa livre menor que a multa, já com a folha liberada | `insufficient_free_cash`, na causa |
+| Sem conta vencida, caixa livre menor que a multa, já com a folha liberada | `insufficient_free_cash`, na causa |
 
 ### 18.2 Resposta
 
@@ -680,7 +683,7 @@ A recusa não tem evento: fica em `market:offers`. O `people` assina `facilities
 | `people:capacity` | `[{groupId, functionIds, capacity, occupied, free}]`. Grupos: `research_centers`, fábrica, garagem, sede e centro de treinamento |
 | `people:payroll` | `{monthlyCents, byKind, departments: [{departmentId, kind, monthlyCents}]}`; `kind` diz se conta no teto. Os pilotos são a linha `salary_driver` de `byKind` |
 | `people:drivers` | elenco, titulares antes: a pessoa, `role`, `band`, `contractId`, `monthlyCents`, `startDate`, `endSeason` e `attributes: [{attributeId, value, potential}]`, só **estimativas** |
-| `people:terminate_quote {contractId}` | `{contractId, personId, penaltyCents, cancelledPayrollCents, overdueCents, freeCashCents, freeCashAfterCents, blockedBy}`; null = cabe |
+| `people:terminate_quote {contractId}` | `{contractId, personId, penaltyCents, cancelledPayrollCents, overdueCents, freeCashCents, freeCashAfterCents, blockedBy, dueAt}`. `blockedBy` null = aceita; `dueAt` null = multa à vista, senão o vencimento dela. `freeCashAfterCents` é o `freeCashCents` de `economy:balance` depois da rescisão: a multa que vence em 1/1 não entra nele |
 | `people:free {functionId?}`, `people:hiring {personIds}` | internas, para o `market` |
 | `people:youths` | interna, para a `academy`: `[{personId, name, age, countryId, attributes, band, titularMonthlyCents, reserveMonthlyCents}]`; as três últimas são `null` antes dos 18 |
 | `market:list {functionId?}` | profissionais livres, com faixa, salário pedido e `offerPending` |

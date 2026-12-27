@@ -33,7 +33,8 @@ static func _odd() -> Dictionary:
 		"key": ["", "a|b", "k1", "Chave", "facility_instance:3"],
 		"installment": [-1, 0, 1, 2, Int64.MAX],
 		"requester": ["", "staff|k1", "economy", "facilities"],
-		"kind": LedgerKinds.KINDS.keys() + LedgerKinds.BLOCKED + ["", "synthetic"],
+		# Sem a multa de rescisão, que esta cópia não conhece adiada: DEV-021C T09.
+		"kind": LedgerKinds.KINDS.keys().filter(func(k: String) -> bool: return k != LedgerKinds.CONTRACT_TERMINATION) + LedgerKinds.BLOCKED + ["", "synthetic"],
 		"voluntary": [true, false],
 		"amountCents": [0, -1, 1, Int64.MAX, Int64.MAX - 100, Int64.MIN],
 		"dueAt": [{}, _at(2, 29), _at(3, 10), _at(3, 9, 23), _at(13, 1), _at(3, 11, 24), _at(12, 31, 23), _at(0, 1), {"season": 1, "month": 3, "day": 11},

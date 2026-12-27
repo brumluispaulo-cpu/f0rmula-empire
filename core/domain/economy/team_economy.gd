@@ -42,12 +42,17 @@ const _NONE := ""
 
 # --- Cobrança e recebimento (§4.4) ------------------------------------------
 
-static func charge(team: Dictionary, slice: Dictionary, now: Dictionary, request: Dictionary) -> Result:
+## À vista, com a trava de caixa livre. Com conta vencida, a multa de rescisão vira
+## obrigação do próximo dia 1, sem trava e sem lançamento agora (DEV-021C).
+static func charge(team: Dictionary, slice: Dictionary, now: Dictionary, requester: String, request: Dictionary) -> Result:
 	var checked := Requests.check_charge(request)
 	if checked.is_ok:
 		checked = LedgerKinds.resolve_request(request["kind"], LedgerKinds.EXPENSE)
 	if not checked.is_ok:
 		return checked
+	var due: Variant = Obligations.deferred_until(request["kind"], team["section"]["obligations"], now["instant"])
+	if due != null:
+		return _defer(team, requester, request, due)
 	var barrier := _barrier_for_spending(team, slice, now["instant"], request["kind"], request["amountCents"])
 	if not barrier.is_ok:
 		return barrier
@@ -56,6 +61,26 @@ static func charge(team: Dictionary, slice: Dictionary, now: Dictionary, request
 	var effect := Effect.start(team)
 	Effect.post(effect, request["kind"], -request["amountCents"], request["referenceId"])
 	Effect.emit(effect, CHARGED, {"key": request["key"], "entry": team["ledger"].size() + 1, "amountCents": request["amountCents"]})
+	return Result.success(effect)
+
+
+## Uma obrigação a mais no mesmo contrato, ao lado do salário vencido dele: por isso
+## não passa por `commit`, que recusaria a chave repetida (DEV-021C §4.3).
+static func _defer(team: Dictionary, requester: String, request: Dictionary, due: Dictionary) -> Result:
+	var ids := Allocator.allocate_many(team["nextEntityId"], Obligations.namespaces(1))
+	if not ids.is_ok:
+		return ids
+	var open: Array = team["section"]["obligations"]
+	var installment := {"amountCents": request["amountCents"], "dueAt": due, "phase": LedgerKinds.KINDS[request["kind"]]["deferredPhase"],
+			"stopsTurn": false}
+	var added := Obligations.from_request({"kind": request["kind"], "key": request["key"], "voluntary": false, "installments": [installment]},
+			requester, ids.value["ids"], 1 + _last_installment(Obligations.of_commitment(open, requester, request["key"])))
+	var fits := Obligations.total(open + added)
+	if not fits.is_ok:
+		return fits
+	var effect := Effect.start(team, open + added)
+	effect["newIds"] = Obligations.namespaces(1)
+	Effect.emit(effect, REGISTERED, {"key": request["key"], "ids": ids.value["ids"]})
 	return Result.success(effect)
 
 
@@ -75,8 +100,9 @@ static func receive(team: Dictionary, slice: Dictionary, now: Dictionary, reques
 	return Result.success(effect)
 
 
-## {allowed, reason, freeCashCents, freeMarginCents}. Compromisso responde pelo
-## total até 31/12, cobrança imediata pelo valor (T2). Só a data importa.
+## {allowed, reason, freeCashCents, freeMarginCents, deferredUntil}. Compromisso
+## responde pelo total até 31/12, cobrança imediata pelo valor (T2). Só a data
+## importa. `deferredUntil`: vencimento da despesa que seria adiada; null = à vista.
 static func preview(team: Dictionary, slice: Dictionary, today: Dictionary, request: Dictionary) -> Result:
 	var checked := Requests.check_preview(request)
 	if checked.is_ok:
@@ -91,8 +117,10 @@ static func preview(team: Dictionary, slice: Dictionary, today: Dictionary, requ
 	for r: Result in [free, cap, barrier]:
 		if not r.is_ok:
 			return r
-	return Result.success({"allowed": barrier.value == _NONE, "reason": null if barrier.value == _NONE else barrier.value,
-			"freeCashCents": free.value, "freeMarginCents": cap.value["marginCents"]})
+	var due: Variant = Obligations.deferred_until(request["kind"], team["section"]["obligations"], today)
+	var allowed: bool = due != null or barrier.value == _NONE
+	return Result.success({"allowed": allowed, "reason": null if allowed else barrier.value, "freeCashCents": free.value,
+			"freeMarginCents": cap.value["marginCents"], "deferredUntil": due})
 
 
 static func cap_summary(team: Dictionary, slice: Dictionary, season: int, current: int) -> Result:

@@ -5,7 +5,9 @@ extends RefCounted
 ## multas de contrato, da DEV-021 §4.5, a mensalidade da academia, da DEV-023 §4.3. Tipo novo só entra por uma entrega que revise a tabela da especificação.
 ##
 ## `capClass` é o ID em `catalog:cost_cap_scope`; "" = entrada ou crédito, sem
-## classe. `phase` "" = só imediato, nunca vira obrigação. Se a classe está dentro do teto quem diz é o catálogo (cost_cap.gd), nunca aqui.
+## classe. `phase` "" = só imediato: pedido de compromisso é recusado. `deferredPhase`,
+## só na multa de rescisão, é a fase da obrigação que o próprio `economy` registra
+## no lugar da cobrança quando há conta vencida (DEV-021C §4.3). Se a classe está dentro do teto quem diz é o catálogo (cost_cap.gd), nunca aqui.
 
 const Result := preload("res://core/contracts/result.gd")
 
@@ -40,7 +42,8 @@ const KINDS := {
 	ACADEMY_FEE: {"sign": EXPENSE, "capClass": _CLASS + "driver_development_fees", "phase": "payroll", "canBeMandatory": true},
 	FACILITY_SALE: {"sign": INCOME, "capClass": "", "phase": "income", "canBeMandatory": false},
 	FACILITY_CANCEL_REFUND: {"sign": INCOME, "capClass": "", "phase": "income", "canBeMandatory": false},
-	CONTRACT_TERMINATION: {"sign": EXPENSE, "capClass": _CLASS + "contract_termination_fees", "phase": "", "canBeMandatory": false},
+	CONTRACT_TERMINATION: {"sign": EXPENSE, "capClass": _CLASS + "contract_termination_fees", "phase": "", "canBeMandatory": false,
+			"deferredPhase": "payroll"},
 	TRANSFER_FEE: {"sign": EXPENSE, "capClass": _CLASS + "contract_termination_fees", "phase": "", "canBeMandatory": false},
 	TRANSFER_INCOME: {"sign": INCOME, "capClass": "", "phase": "", "canBeMandatory": false},
 	"loan_disbursement": {"sign": INCOME, "capClass": "", "phase": "", "canBeMandatory": false},
