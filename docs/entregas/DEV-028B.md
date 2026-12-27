@@ -1,14 +1,16 @@
 # DEV-028B — Pilotos
 
+**Revisão 1.1 · 27/12/2026 · FEM-CCD** — aplica o parecer do Code 2 no PR nº 197 (B1, B2, C1 a C10) e passa a partir da DEV-028A rev. 1.1 e da DEV-030A rev. 1.3 (PR nº 200). As D-01 a D-03 continuam com o criador.
+
 **Revisão 1.0 · 27/12/2026 · FEM-CCD · Motorsport Empire · Fórmula Empire (en: Formula Empire)**
 
-**Especificado, não implementado.** Entrega 4 da ordem do [`LEV-027-030.md`](../analises/LEV-027-030.md) §7. Pela T-02, absorve a parte de pilotos da antiga DEV-029. Parte da [`DEV-027A`](DEV-027A.md) rev. 1.1, da [`DEV-030A`](DEV-030A.md) rev. 1.2 e da **DEV-028A** rev. 1.0 (PR nº 194, `91da86f`) e não repete o que é delas: painéis, voltar, proposta, cotação com pendentes, respostas, rescisão, histórico e motivos.
+**Especificado, não implementado.** Entrega 4 da ordem do [`LEV-027-030.md`](../analises/LEV-027-030.md) §7. Pela T-02, absorve a parte de pilotos da antiga DEV-029. Parte da [`DEV-027A`](DEV-027A.md) rev. 1.1, da [`DEV-030A`](DEV-030A.md) rev. 1.3 (PR nº 200) e da **DEV-028A** rev. 1.1 (PR nº 194) e não repete o que é delas: painéis, voltar, proposta, cotação com pendentes, respostas, rescisão, histórico e motivos.
 
 | Condição para virar código | Situação em 27/12/2026 |
 | --- | --- |
-| Auditoria desta especificação | Pendente |
-| DEV-028A aprovada e integrada, com as decisões D-01 a D-04 dela | **Pendente.** A especificação está em PR aberto (nº 194). Se mudar um contrato usado aqui, esta recebe revisão |
-| Código da DEV-026A, DEV-027A, DEV-030A e DEV-028A na `main` | **Pendente** |
+| Auditoria desta especificação | Parecer do Code 2 aplicado na rev. 1.1; falta a conferência |
+| DEV-028A e DEV-030A rev. 1.3 integradas | **Pendente.** Em PR aberto (nº 194 e nº 200); as D-01 a D-04 da DEV-028A já foram aprovadas pelo criador. Se mudar um contrato usado aqui, esta recebe revisão |
+| Código da DEV-026A, DEV-027A, DEV-030A e DEV-028A na `main` | **Pendente.** Só a parte 1 da DEV-027A já está (PR nº 192) |
 | Código da DEV-021+022 | **Na `main`** |
 | Código da DEV-021C | Não bloqueia (DEV-028A §4.6) |
 | Código da DEV-025A | Só para a §4.7 (pilotos das rivais) |
@@ -26,7 +28,7 @@
 | [`DEV-021C.md`](DEV-021C.md) §4.5 e PEND-021C-01 | Multa adiada |
 | [`DEV-023-024.md`](DEV-023-024.md) §4 | `gainsThisSeason`; pilotos contratados não evoluem na 0.2.0 |
 | [`DEV-025A.md`](DEV-025A.md) §4.9; DEV-025B rev. 1.0 (PR nº 196) | Perfil das rivais; contratação de quem tem equipe, que fica fora |
-| Código da `main` `c296537`: `modules/people/`, `modules/market/`, `core/domain/people/`, `core/domain/market/` | Lido e, no ensaio da §10, executado em cópia descartável |
+| Código da `main` `425d496` (com a parte 1 da DEV-027A) para componentes; `c296537` para os módulos: `modules/people/`, `modules/market/`, `core/domain/people/`, `core/domain/market/` | Lido e, no ensaio da §10, executado em cópia descartável |
 
 ## 1. Objetivo
 
@@ -61,7 +63,7 @@ Deixar o jogador **montar o elenco de quatro pilotos**: ver os seus, procurar os
 | `ui/screens/market/market_panel.gd`, `hiring_view.gd`, `offer_form.gd`, `offers_view.gd`, `rival_view.gd` | Seletor funcionários/pilotos, papel, respostas e pilotos das rivais |
 | Registro das áreas da DEV-027A | Só a linha da aba Pilotos |
 | `core/domain/people/driver_estimate.gd` | **Só** a função dos pontos ganhos (§4.8) |
-| `modules/people/people_queries.gd`, `people_module.gd` | Campo `gain` e consulta `people:roster` (§4.8) |
+| `modules/people/people_queries.gd`, `people_module.gd` | Campo `gain` e consultas `people:roster` e `people:driver_bands` (§4.8) |
 | `localization/modules/people/`, `localization/modules/market/` | Textos novos, pt-BR e en |
 | `tests/…/test_dev028b_*`, vitrine e fixtures de `tests/`, adaptações da §6 | Testes |
 | `docs/SISTEMA-VISUAL.md`, `docs/NAVEGACAO.md`, `docs/CONTRATOS-TECNICOS.md` §18, `modules/README.md`, `docs/REFERENCIAS-EXTERNAS.md`; relatório e capturas em `docs/entregas/` | Contratos e registro |
@@ -90,18 +92,38 @@ A aba abre; Academia continua bloqueada até a DEV-028C. Seletor de seção: **E
 | Vagas | "Titulares: 1 de 2" e "Reservas: 0 de 2" | `people:roster` (§4.8) |
 | Folha dos pilotos | Total por mês, "fora do teto" | `people:payroll`, `byKind.salary_driver` |
 | Titulares e Reservas | Dois grupos de linhas tocáveis: nome; idade e salário por mês; fim do contrato, com o aviso de 90 e 30 dias da DEV-028A | `people:drivers` |
-| Vaga aberta | Uma linha por vaga: "Vaga de titular aberta". Leva a Mercado / Pilotos | `people:roster` |
+| Vaga aberta | Uma linha por vaga: "Vaga de titular aberta". Leva a Mercado / Contratações, `drivers` | `people:roster` |
 
 - **Vazio:** "Você ainda não tem pilotos." [Ir ao Mercado]. É a situação de toda carreira nova.
 - **Histórico:** `people:history {kind: "driver"}`, como na DEV-028A, com o papel no lugar da função.
-- **Atalho de contrato vencendo** (T-11): abre esta aba, na pessoa. O código dela chega como resolvido na O-01.
+- **Dias e nível do vencimento** (T-11): `contract_notice` da DEV-030A rev. 1.3, como na DEV-028A.
+
+**Atalhos.** Contrato único da DEV-030A rev. 1.3 §4.5: menu e toque na aba chamam só `open_tab`; o atalho chama sempre `open_item`.
+
+| `open_item` | Em Pessoas / Pilotos | Em Mercado / Contratações |
+| --- | --- | --- |
+| `""` | Elenco, na lista | Funcionários, como na DEV-028A |
+| `drivers` | — | Pilotos, na lista, com o filtro em Todas |
+| `staff`, `offers` | — | Como na DEV-028A |
+| `personId` de piloto | Detalhe no elenco | **Passa o seletor para Pilotos** e abre o detalhe do livre |
+| `personId` de funcionário | `false` | Passa o seletor para Funcionários e abre o detalhe |
+| Pessoa que não está ali | `false`: elenco, com o aviso | `false`: lista da opção que estava aberta, com o aviso |
+
+| Atalho | Destino |
+| --- | --- |
+| Vaga aberta; "Ir ao Mercado" do elenco vazio | Mercado / Contratações, `drivers` |
+| Resposta aceita, piloto ainda na equipe | Pessoas / Pilotos, `personId` |
+| Resposta recusada, piloto ainda livre | O próprio painel do Mercado, no detalhe dele |
+| Contrato vencendo, um piloto / vários | Pessoas / Pilotos, `personId` / `""` |
+| Proposta enviada ou resposta recebida | Mercado / Contratações, `offers` |
+| "Ver", na comparação | Nenhum: abre no próprio painel (§4.6) |
 
 ### 4.3 Detalhe do piloto
 
 O mesmo para contratado, livre e, só leitura, rival:
 
 1. Nome, idade e país.
-2. **Contratado:** papel, salário, início e fim. "Para mudar de papel é preciso rescindir e contratar de novo" (K1). **Livre:** faixa salarial e os dois pedidos, titular e reserva.
+2. **Contratado:** papel, salário, início e fim. "Para mudar de papel é preciso rescindir e contratar de novo" (K1). Vencendo: "A renovação chega com a virada de temporada, em versão futura", como na DEV-028A. **Livre:** faixa salarial e os dois pedidos, titular e reserva.
 3. **Atributos:** os 16, com estimativa e potencial (abaixo).
 4. **Comparar** (§4.6).
 5. Histórico na equipe, se houver.
@@ -110,24 +132,28 @@ O mesmo para contratado, livre e, só leitura, rival:
 
 Em 960 × 540, a primeira dobra mostra identificação, contrato ou pedido e o botão da ação, que leva ao bloco dela mais abaixo.
 
-**`ui_attributes.gd`:** uma linha por atributo: nome, "72" e "potencial 80", números à direita. Na largura de 772, dois blocos de oito com texto normal, lidos de cima para baixo e depois ao lado; um bloco de dezesseis se não couber. Barra opcional, sempre com o número. A mesma cor para todos: valor alto não fica verde, nem baixo, vermelho.
+**`ui_attributes.gd`:** uma linha por atributo: nome, "72" e "potencial 80", números à direita. Na largura de 772, dois blocos de oito com texto normal, lidos de cima para baixo e depois ao lado; um bloco de dezesseis se não couber. Conta do Code 2: a linha sem ganho usa 338 dos cerca de 378 de cada bloco. O componente aceita linha **sem potencial** (§4.7): o espaço fica vazio, sem "—". Barra opcional, sempre com o número. A mesma cor para todos: valor alto não fica verde, nem baixo, vermelho.
 
-**Pontos ganhos** (T-13): "+2 nesta temporada" ao lado do atributo que ganhou; quem não ganhou não mostra nada. Na 0.2.0, piloto contratado não evolui (DEV-023+024 §2). Só aparece em quem ganhou como jovem e assinou no mesmo ano. A tela diz "Pilotos contratados não evoluem nesta versão".
+**Pontos ganhos** (T-13): "+2 nesta temporada" numa **segunda linha, embaixo** do atributo que ganhou, porque ao lado não cabe (156 de largura); quem não ganhou não mostra nada. Na 0.2.0, piloto contratado não evolui (DEV-023+024 §2). Só aparece em quem ganhou como jovem e assinou no mesmo ano. A tela diz "Pilotos contratados não evoluem nesta versão".
 
 **Rescisão:** o bloco e o diálogo da DEV-028A §4.6, com a mesma cotação, inclusive a multa adiada. Ficar sem titular é permitido, e o diálogo avisa: "A equipe fica com 1 titular".
 
 ### 4.4 Mercado / Contratações
 
-O **seletor funcionários/pilotos** passa a aparecer no topo, dentro do conteúdo. A escolha fica guardada enquanto o painel existir. Propostas e Equipes da categoria valem para as duas opções.
+O seletor da DEV-028A ganha a opção do meio: **Funcionários, Pilotos, Propostas (n)**. A escolha fica guardada enquanto o painel existir. Equipes da categoria continua no fim da opção Funcionários.
 
-**Pilotos**, numa tela só:
-1. vagas de titular e de reserva;
-2. filtro por **faixa salarial**: Todas e as cinco faixas;
-3. lista dos livres: nome; idade e "pede US$ 25.000 como titular"; estado "Proposta enviada", se houver.
+**Pilotos**, nesta ordem:
+1. o seletor;
+2. vagas numa linha só: "Vagas: 1 de titular, 2 de reserva";
+3. filtro por **faixa salarial**: Todas e as cinco faixas;
+4. lista dos livres: nome; idade e "pede US$ 25.000 como titular"; estado "Proposta enviada", se houver.
 
-- Ordem: faixa, da menor para a maior; dentro dela, código da pessoa. É a que `market:list` já traz, e a tela não inventa outra.
+**Altura no pior caso**, 960 × 540 com texto grande, 281 úteis: seletor 50, vagas 34, filtro 108 em duas linhas e três espaços de 8 somam **216**. Sobra 65, a primeira linha da lista. Propostas não ocupa mais uma linha própria (eram 77). Seletor e filtro medidos com o componente da `main`; a linha de vagas é medida do Code 2.
+
+- **Ordem, feita na tela:** faixa, da menor para a maior; dentro dela, código da pessoa. `market:list` vem só em ordem de código: os 30 iniciais parecem agrupados por faixa, mas um piloto rescindido volta no fim, depois dos excepcionais.
+- **As cinco faixas e a ordem delas** vêm de `people:driver_bands` (§4.8), inclusive a que está sem ninguém. A tela não monta o filtro pelas linhas da lista nem deduz ordem pelo salário.
 - O pedido de reserva fica no detalhe: a linha aceita só dois dados.
-- São 30 pilotos, seis por faixa; por isso não se repete o nível de funções da DEV-028A.
+- São 30 pilotos no começo, seis por faixa; por isso não se repete o nível de funções da DEV-028A.
 - **Elenco cheio** não bloqueia a consulta nem a comparação.
 - **Vazio:** "Nenhum piloto livre nesta faixa agora". Num save antigo, sem piloto nenhum: "Os pilotos chegam no próximo avanço".
 
@@ -137,11 +163,12 @@ O formulário é o da DEV-028A §4.4. Muda:
 
 | Campo | Comportamento |
 | --- | --- |
-| **Papel**, primeiro | Titular ou Reserva. Começa em Titular; se só houver vaga de reserva, nela. Cada opção mostra as vagas livres e o pedido |
+| **Papel**, primeiro | Titular ou Reserva. Começa em Titular se `freeVacanciesWithPending` dele for maior que zero; senão, em Reserva, se o dela for; com os dois cheios, em Titular, bloqueado com o motivo. Contar as pendentes importa: com duas propostas de titular enviadas, `freeVacancies` ainda diz 2. Cada opção mostra as vagas livres e o pedido |
 | Salário | Começa no pedido **do papel**. Trocar de papel volta ao pedido do novo papel, com o aviso "Salário ajustado ao papel" |
 | Passo dos botões | US$ 100 com pedido abaixo de US$ 10.000; US$ 1.000 a partir dele. Digitação livre |
 
-- Papel sem vaga continua à vista e bloqueia o envio com `roster_full`. Se são as propostas pendentes que ocupam a vaga, o texto diz isso.
+- Papel sem vaga continua à vista e bloqueia o envio. Vale a ordem de motivos da DEV-028A §4.4, com "Não há vaga de titular" (ou de reserva) no lugar de falta de vaga na função: a **vaga antes do caixa**, e depois as pendentes.
+- Em 31/12, o compromisso leva a temporada em que o contrato começa, como na DEV-028A.
 - A reserva pede 40% do titular. O valor vem da consulta; a tela não calcula.
 - Aviso junto ao papel: "O papel vale até o fim do contrato".
 - **Máximo da reserva (D-03).** O escore compara toda oferta com o pedido de **titular** (DEV-021+022, C10). Uma reserva a 150% do próprio pedido fica longe do limite, e pagar mais ainda conta na disputa. O máximo é o `topMonthlyCents` da cotação, que segue a regra do escore. Exemplo: um iniciante pede US$ 10.000 como titular e US$ 4.000 como reserva; o máximo é US$ 15.000 nos dois papéis.
@@ -155,33 +182,37 @@ O formulário é o da DEV-028A §4.4. Muda:
 
 | Parte | Conteúdo |
 | --- | --- |
-| Cabeçalho, sempre visível | Os dois nomes, na ordem em que foram escolhidos, cada um com "Ver" e "Trocar" |
+| Topo | Os dois nomes, na ordem em que foram escolhidos, cada um com "Ver" e "Trocar" |
 | Situação | Idade; papel ou "Livre"; faixa salarial; fim do contrato |
 | Dinheiro | Contratado: salário por mês. Livre: pedido de titular e de reserva. Sem diferença calculada |
 | Atributos | 16 linhas: nome à esquerda, e a estimativa e o potencial de cada um |
 
-**Não há:** vencedor, cor, seta, negrito ou símbolo de "melhor"; coluna de diferença; soma, média ou contagem; ordem por diferença; frase de conclusão ou sugestão. Dois valores iguais ou muito diferentes têm a mesma aparência. O texto fixo diz: "Diferenças de poucos pontos podem não ser reais", porque cada lado tem erro próprio de até 5.
+**Os nomes rolam com o conteúdo.** A região fixa da moldura só tem abas e faixa, e a moldura está fora do escopo. Para nunca haver coluna sem dono, a linha com os dois nomes **se repete** no começo de Situação, Dinheiro e Atributos e no meio dos 16, antes do nono. São no máximo oito linhas entre uma repetição e outra.
 
-- **`ui_comparison.gd`** recebe os dois títulos e as linhas prontas, em três colunas, e não conhece piloto: a DEV-028C o usa para dois jovens. Leitor de tela lê a linha inteira, com os dois nomes.
+**Não há:** vencedor, cor, seta, negrito ou símbolo de "melhor"; coluna de diferença; soma, média ou contagem; ordem por diferença; frase de conclusão ou sugestão. Dois valores iguais ou muito diferentes têm a mesma aparência. O texto fixo diz: "Diferenças de até 10 pontos podem não ser reais", porque cada lado tem erro próprio de até 5. O número é o dobro do erro do catálogo, conferido em teste.
+
+- **`ui_comparison.gd`** recebe os dois títulos e as linhas prontas, em três colunas, com as posições em que repetir os títulos, e não conhece piloto: a DEV-028C o usa para dois jovens. Leitor de tela lê a linha inteira, com os dois nomes.
 - **Dados:** as linhas de `people:drivers` e `market:list {kind: "driver"}`. Nenhuma consulta nova; nada fica no save.
-- **Voltar:** comparação → escolha → detalhe de onde se partiu, na mesma posição. "Ver" abre o detalhe do outro; se ele é da outra área, usa o atalho com o código da pessoa.
+- **Voltar:** comparação → escolha → detalhe de onde se partiu, na mesma posição. "Ver" abre o detalhe de qualquer um dos dois **no próprio painel, só para leitura**, mesmo que ele seja da outra área, e voltar leva à comparação, na mesma posição. Rescindir e propor continuam na área de cada um.
 - **Depois de avançar ou de um comando,** a tela relê os dois. Se um deles saiu do elenco e dos livres, volta à escolha com "Este item não está mais disponível".
 - Com menos de dois pilotos à vista, o botão fica bloqueado com o motivo.
 
 ### 4.7 Pilotos das rivais (T-17)
 
 **Só com a DEV-025A no código.**
-- Se a DEV-028A já fez o perfil curto, os quatro pilotos passam a abrir o detalhe, só leitura, com idade, papel e atributos estimados de `rivals:team`.
+- Se a DEV-028A já fez o perfil curto, os quatro pilotos passam a abrir o detalhe, só leitura, com idade, papel e a **estimativa** dos atributos, de `rivals:team`. **Sem potencial:** a DEV-025A §4.9 proíbe que ele saia.
 - Se a DEV-028A saiu sem ele, a §4.7 dela é feita inteira aqui.
 - Sem a DEV-025A também agora, a parte passa à DEV-030B, que a tem como dependência (PEND-028B-03).
 
-Salário, fim de contrato, faixa e pontos ganhos de piloto rival **não** aparecem: `rivals:team` não os traz. Sem botão de proposta nem de comparar.
+Potencial, salário, fim de contrato, faixa salarial e pontos ganhos de piloto rival **não** aparecem: `rivals:team` não os traz. Sem botão de proposta nem de comparar.
 
 ### 4.8 Consultas
 
 Só leitura; nenhum comando novo.
 
 **`people:roster`**, sem parâmetros: `[{role, capacity, occupied, free}]`, titulares primeiro, só da equipe do jogador. É o `Roster.summary` que já existe. Hoje as vagas de piloto só saem por `people:hiring`, que é de uso entre módulos, ou pela cotação de uma pessoa. Não entra em `people:capacity`, porque lá cada linha é vaga de instalação, e a DEV-028A as mostra assim.
+
+**`people:driver_bands`**, sem parâmetros: `[{bandId, order}]`, as cinco faixas na ordem do catálogo, já lida em `slice.drivers.bandIds`. Não depende da carreira nem diz quantos livres há. O nome vem da fachada da DEV-027A. Serve ao filtro e à ordem da §4.4.
 
 **Campo `gain`** em cada atributo de `people:drivers` e de `market:list {kind: "driver"}`: pontos que a **estimativa** subiu na temporada:
 
@@ -200,7 +231,7 @@ gain = estimativa(valor) − estimativa(valor − ganho da temporada)
 
 | ID | Critério |
 | --- | --- |
-| A01 | Aba Pilotos e seletor funcionários/pilotos abertos; Academia continua bloqueada com motivo e versão |
+| A01 | Aba Pilotos e opção Pilotos do seletor de Contratações abertas; Academia continua bloqueada com motivo e versão |
 | A02 | Ciclo completo pela tela: comparar, propor titular e reserva, avançar, ver as respostas, achar os dois no elenco, rescindir um e achá-lo livre |
 | A03 | Elenco, vagas e folha iguais às consultas; terceiro titular e terceiro reserva bloqueados com o motivo certo, por contrato ou por proposta pendente |
 | A04 | Os 16 atributos na ordem do catálogo, sempre como estimativa; nenhum valor interno, desvio, progresso ou ganho bruto em consulta ou tela |
@@ -219,23 +250,23 @@ gain = estimativa(valor) − estimativa(valor − ganho da temporada)
 
 | ID | Tipo | Conteúdo |
 | --- | --- | --- |
-| T01 | Integração | `people:roster`: vazio, 1 + 0, 2 + 2, depois de rescindir, parâmetro errado; funcionários não contam |
+| T01 | Integração | `people:roster`: vazio, 1 + 0, 2 + 2, depois de rescindir, parâmetro errado; funcionários não contam; **com equipes rivais e os pilotos delas**, só os do jogador (se a DEV-025A estiver no código). `people:driver_bands`: as cinco em ordem, também com uma faixa sem livres |
 | T02 | Unidade e integração | `gain`: zero, ganho comum, valor mais desvio abaixo de 0 e acima de 100, jovem que assina no mesmo ano; soma das variações vistas mês a mês igual ao campo |
 | T03 | Integração | Varredura das consultas e dos textos de tela atrás de `values`, `potentials`, desvios, `progress` e `gainsThisSeason`; `rivals:team` e academia sem campo novo |
-| T04 | Integração | Ciclo do A02, por toque e por teclado, com save no meio |
-| T05 | Integração | Formulário: troca de papel, limites nas cinco faixas e nos dois papéis, passo, digitação; vaga cheia por contrato, por pendente e pelos dois; toque duplo; 31/12 |
+| T04 | Integração | Ciclo do A02, por toque e por teclado, com save no meio. O piloto rescindido volta à faixa dele na lista, e não ao fim; filtro com faixa vazia |
+| T05 | Integração | Formulário: troca de papel, limites nas cinco faixas e nos dois papéis, passo, digitação; papel inicial sem vaga por contrato, por pendente e nos dois papéis; falta de vaga e de caixa juntas mostra a vaga; toque duplo; 31/12 com a temporada do compromisso |
 | T06 | Componente | `ui_attributes` e `ui_comparison` na vitrine: nomes longos, 0 e 100, iguais e opostos; mesma cor, peso e símbolo em toda célula, conferidos por propriedade e não só por imagem; descrição de acessibilidade |
-| T07 | Integração | Comparação: as quatro combinações, ordem trocada, "Ver", "Trocar", voltar passo a passo, um dos dois contratado ou rescindido enquanto a tela está aberta, menos de dois pilotos |
+| T07 | Integração | Comparação: as quatro combinações, ordem trocada, "Ver" da própria área e da outra, com volta à comparação, "Trocar", voltar passo a passo, um dos dois contratado ou rescindido enquanto a tela está aberta, menos de dois pilotos |
 | T08 | Integração | Rescisão de titular e de reserva: à vista, sem caixa, adiada, na temporada seguinte; telas de funcionário iguais antes e depois da extração |
-| T09 | Integração | Elenco: vazio, parcial, cheio; 31, 30, 91 e 90 dias; histórico de quem saiu; respostas com papel |
+| T09 | Integração | Elenco: vazio, parcial, cheio; 31, 30, 91 e 90 dias; cada linha das tabelas de atalho da §4.2, com o seletor do Mercado antes em outra opção; histórico de quem saiu; respostas com papel |
 | T10 | Integração | Rivais: perfil com os quatro pilotos, sem proposta nem comparação; sem a DEV-025A, nada aparece |
 | T11 | Integração | Falha injetada em cada consulta e comando: sem dado antigo como atual; na comparação, falha de uma das duas consultas não mostra metade; carreira encerrada; save sem pilotos |
-| T12 | Layout | Tamanhos, idiomas, margens e nomes longos da VISUAL-020 §8; cabeçalho da comparação visível ao rolar; alvos de 48 e 64; `missing()` vazio |
+| T12 | Layout | Tamanhos, idiomas, margens e nomes longos da VISUAL-020 §8; na comparação, uma linha com os dois nomes sempre à vista ou a no máximo oito linhas acima; em 960 × 540 com texto grande, a primeira linha de livres dentro da tela; `ui_attributes` com e sem ganho e sem potencial; alvos de 48 e 64; `missing()` vazio |
 | T13 | Desempenho | Abrir elenco, lista de 30, detalhe e comparação até 100 ms cada, no contêiner, menor de até 5. Referência atual, sem rivais: `people:drivers` com quatro pilotos 0,3 ms; `market:list` de pilotos 2,4 ms |
 
-**Adaptações previstas:** os testes da DEV-028A que esperam Pilotos bloqueado e o seletor oculto; a lista de consultas conhecidas de `test_dev007_t09_architecture.gd` recebe `people:roster`; os testes que comparam a linha inteira do atributo recebem `gain`. Nenhuma trava é removida: a T02 da DEV-022 continua provando que valor e potencial não saem.
+**Adaptações previstas:** os testes da DEV-028A que esperam Pilotos bloqueado e o seletor oculto; a lista de consultas conhecidas de `test_dev007_t09_architecture.gd` recebe `people:roster` e `people:driver_bands`; os testes que comparam a linha inteira do atributo recebem `gain`. Nenhuma trava é removida: a T02 da DEV-022 continua provando que valor e potencial não saem.
 
-**Mutações,** todas devem ser detectadas: M1 valor interno na linha do atributo; M2 `gain` bruto no lugar do estimado; M3 `gain` incluído em `DriverEstimate.of`; M4 atributos em ordem de valor; M5 média ou soma na comparação; M6 valor maior com cor ou peso diferente; M7 colunas trocadas de dono; M8 potencial de um com o valor do outro; M9 piloto comparado consigo mesmo; M10 rival na lista de comparação; M11 papel trocado sem refazer a cotação; M12 reserva com o pedido de titular; M13 máximo da reserva em 150% do próprio pedido; M14 vaga de reserva conferida no lugar da de titular; M15 margem do teto mostrada para piloto; M16 folha dos funcionários somada à dos pilotos; M17 faixa sem a palavra "salarial"; M18 rescisão sem confirmar; M19 comparação com dado antigo depois de avançar; M20 atalho abre a aba Funcionários; M21 filtro perdido ao voltar.
+**Mutações,** todas devem ser detectadas: M1 valor interno na linha do atributo; M2 `gain` bruto no lugar do estimado; M3 `gain` incluído em `DriverEstimate.of`; M4 atributos em ordem de valor; M5 média ou soma na comparação; M6 valor maior com cor ou peso diferente; M7 colunas trocadas de dono; M8 potencial de um com o valor do outro; M9 piloto comparado consigo mesmo; M10 rival na lista de comparação; M11 papel trocado sem refazer a cotação; M12 reserva com o pedido de titular; M13 máximo da reserva em 150% do próprio pedido; M14 vaga de reserva conferida no lugar da de titular; M15 margem do teto mostrada para piloto; M16 folha dos funcionários somada à dos pilotos; M17 faixa sem a palavra "salarial"; M18 rescisão sem confirmar; M19 comparação com dado antigo depois de avançar; M20 atalho abre a aba Funcionários; M21 filtro perdido ao voltar; M22 lista na ordem de `market:list`; M23 faixa vazia some do filtro; M24 papel inicial pelas vagas sem as pendentes; M25 `personId` de piloto abre a opção Funcionários; M26 potencial mostrado no piloto rival; M27 nomes da comparação só no topo; M28 "Ver" sai do painel.
 
 A D-03 decide a M13: se o criador preferir 150% do próprio pedido, ela se inverte.
 
@@ -249,7 +280,7 @@ A D-03 decide a M13: se o criador preferir 150% do próprio pedido, ela se inver
 | Jogador ler diferença pequena como certa | Aviso fixo do erro de até 5 pontos |
 | Faixa "Elite" lida como nota | Sempre "Faixa salarial" (M17) |
 | Vazamento do valor real por um campo novo | Uma função só, T02 nos limites e T03 por varredura |
-| 16 linhas em dois lados não cabem na altura | Rola com o cabeçalho visível; a largura é o que o T12 garante |
+| 16 linhas em dois lados não cabem na altura | Rola, com os nomes repetidos a cada oito linhas (§4.6); T12 confere |
 | Reserva muito mais cara que o pedido, por engano | O valor começa no pedido e o aviso da DEV-028A diz que pagar mais não traz vantagem sem disputa |
 | DEV-028A mudar na auditoria | Revisão desta especificação |
 
@@ -262,26 +293,27 @@ A D-03 decide a M13: se o criador preferir 150% do próprio pedido, ela se inver
 - **PEND-028B-05:** ordenar ou filtrar livres por atributo. A T-12 não pede e esbarra em "sem sugestão"; só com decisão do criador.
 - **PEND-021C-01:** resolvida por completo com esta entrega.
 
-## 9. Pontos em aberto
+## 9. Decisões do criador e pontos resolvidos
 
-**Para o criador**
+**Pendentes, para o criador.** O Code 2 apoia as três recomendações
 
 | ID | Pergunta | Recomendação |
 | --- | --- | --- |
 | **D-01** | Comparar um piloto do elenco com um livre, e não só dois da mesma lista? | **Sim.** É a comparação que ajuda a decidir. Rivais ficam fora, porque ainda não se pode contratá-los |
-| **D-02** | Mostrar os pontos ganhos, apesar da regra técnica que os escondia? | **Sim, pela variação da estimativa.** Cumpre a T-13 sem revelar o valor real |
-| **D-03** | Até quanto oferecer a um reserva? | **Até 150% do pedido de titular dele,** o ponto em que o escore deixa de contar. Vale a regra que já existe |
+| **D-02** | Mostrar os pontos ganhos, apesar da regra técnica que os escondia? | **Sim, pela variação da estimativa.** Cumpre a T-13 sem revelar o valor real. A exceção escrita em `modules/README.md` dirá que sai a variação da estimativa e que `gainsThisSeason` continua sem sair |
+| **D-03** | Até quanto oferecer a um reserva? | **Até 150% do pedido de titular dele,** o ponto em que o escore deixa de contar. Vale a regra que já existe. **Na prática, são 375% do pedido de reserva:** quem pede US$ 4.000 pode receber até US$ 15.000. Os 150% aprovados na DEV-028A valem para funcionários |
 
-**Para a auditoria**
+**Pontos técnicos**, resolvidos com o Code 2
 
-| ID | Pergunta | Proposta |
+| ID | Pergunta | Resultado |
 | --- | --- | --- |
-| **O-01** | Como o código da pessoa chega ao painel? A DEV-028A (O-01) propõe `open_item(item_id)`; a DEV-027B (DIV-27B-01, PR nº 195), `open_tab(id, item_id = "")` | **A forma da DEV-027B,** para os três painéis: aba e pessoa chegam juntas, o que aqui é necessário para distinguir piloto de funcionário. Alinho a DEV-028A na próxima revisão dela |
-| **O-02** | `people:roster` ou mais linhas em `people:capacity`? | **Consulta própria** (§4.8) |
+| **O-01** | Como o código da pessoa chega ao painel? | **`open_item(item_id)`,** contrato único da DEV-030A rev. 1.3 §4.5. A minha proposta da rev. 1.0, `open_tab(id, item_id)`, foi recusada: não distinguia o atalho sem item da entrada pelo menu |
+| **O-02** | `people:roster` ou mais linhas em `people:capacity`? | **Consulta própria** (§4.8). Aceita |
 
 ## 10. Revisão
 
 - **Revisão documental** por FEM-CCD. `code-review` não aplicado, por não haver alteração de código. Suíte não executada, pelo mesmo motivo; CI não disparado (OPS-CI-02).
 - **CCGS 1.3.0:** nenhum arquivo do pacote lido, porque o zip está indisponível nesta sessão (limitação registrada).
 - **Ensaio:** um script em cópia descartável da `main` `c296537`, Godot 4.7.2-stable, em contêiner, sem rivais. Conferiu os 30 livres e a ordem deles, os pedidos por papel, a cotação com e sem papel, três titulares e três reservas propostos no mesmo dia (dois de cada aceitos, o resto `roster_full`), a rescisão e os tempos do T13. A cópia foi removida.
+- **Medidas da rev. 1.1:** larguras do seletor e do filtro com o componente da `main` `425d496`, em cópia descartável. As demais alturas e larguras citadas são do parecer do Code 2.
 - **Não ensaiados:** a fórmula do `gain` e as telas. A primeira é conta sobre a regra lida; larguras e primeira dobra são metas, não medidas.
