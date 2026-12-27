@@ -63,11 +63,26 @@ Contêiner, em série; vale a menor de até cinco medições.
 
 ## 5. Comparação das telas
 
-@@COMPARA@@
+O roteiro da DEV-027A percorreu a `main` de partida e a branch, em dois idiomas e cinco combinações de tamanho e texto: 120 telas. Compara posição, tamanho, textos, acessibilidade, ordem do foco e imagem.
+
+- **100 telas iguais, sem nenhuma diferença:** menu (com e sem carreira), créditos, slots, quatro passos da criação e configurações.
+- **20 diferentes, todas do Início,** que é a mudança pedida.
+- Diferença interna, sem efeito na tela: a moldura comum tem dois contêineres novos para a região fixa.
 
 ## 6. Testes
 
-@@TESTES@@
+74 testes novos, em 12 arquivos `test_dev030a_*`.
+
+**Mutações, em cópias descartáveis: 54, todas detectadas.** Cobrem os 44 itens da especificação, alguns com mais de uma variante, e as duas correções da revisão. Na primeira rodada, oito passaram, e os testes foram reforçados:
+
+| Item | O que faltava |
+| --- | --- |
+| M8, salvar durante o avanço | O teste lia um arquivo de save que não existe, e a comparação era vazia. Agora lê as duas cópias |
+| M8, carregar durante o avanço | A navegação também recusava, e a troca desfeita não aparecia. Agora o teste vê a troca |
+| M8, navegar durante o avanço | O defeito travava o teste em vez de reprovar |
+| M12, M17 e M28 | Nada conferia na tela o motivo da recusa, caixa e teto separados e todos os motivos da parada |
+| M35 | O teste não olhava nenhum item, porque nenhum estava desabilitado naquele passo |
+| M30 | A mutação estava mal escrita; refeita, foi detectada sem mudar teste |
 
 **Testes adaptados,** só no que a tela deixou de mostrar ou mudou de lugar:
 
@@ -101,4 +116,18 @@ Contêiner, em série; vale a menor de até cinco medições.
 
 ## 9. Revisão complementar
 
-CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nesta sessão (limitação registrada). @@REVISAO@@
+CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nesta sessão (limitação registrada). Usado o `code-review` próprio do Claude Code sobre a diferença inteira, que apontou dois problemas, **os dois corrigidos,** com teste:
+
+| Achado | Correção |
+| --- | --- |
+| "Ver tudo" abria Notificações só com linhas bloqueadas, e o foco do teclado sumia | O foco vai para a aba aberta ou, sem abas, para o menu |
+| Com a carreira bloqueada e o último save incerto, a pergunta de saída escondia a incerteza | A pergunta lê a incerteza direto, e não a situação mais forte |
+
+| Eixo (revisão própria) | Resultado |
+| --- | --- |
+| `code-review` | Diferença relida contra as §§4.1 a 4.10; dono único da trava conferido por teste |
+| `ux-review` | 36 capturas vistas; em 960 × 540 a pendência passou à forma compacta |
+| `localize` | Paridade e dono único do fragmento `home` conferidos na montagem e por teste |
+| `perf-profile` | §4 |
+| `godot-gdscript-specialist` | Tipos nos campos novos; a espera do quadro só em `time_flow.gd` |
+| `engine-reference/godot` | Comportamento conferido por teste no 4.7.2-stable |

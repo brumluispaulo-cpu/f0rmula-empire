@@ -132,11 +132,11 @@ func test_creation_menu_does_not_answer(t) -> void:
 	var rail = o[1].app.screen.rail
 	var asked: Array = []
 	rail.blocked_pressed.connect(func(id: String) -> void: asked.append(id))
+	o[1].app.screen._set_interaction_blocked(true)
 	for item in rail.items():
-		if item.disabled:
-			t.eq(item.focus_mode, Control.FOCUS_NONE, "%s desabilitado" % item.item_id)
-			item.pressed.emit()
-	t.eq(asked, [], "nenhum responde")
+		t.eq([item.disabled, item.toggle_mode, item.mark], [true, true, null], "%s: desabilitado, sem a marca de bloqueado" % item.item_id)
+		item.pressed.emit()
+	t.eq([rail.items().size(), asked], [4, []], "nenhum responde")
 	t.is_false(o[1].app.screen.shell.fixed.visible, "região fixa oculta")
 	o[0].dispose()
 
@@ -187,6 +187,17 @@ func test_texts_moved_to_the_fragment(t) -> void:
 
 ## Sem painel que use a região fixa, ela não ocupa altura nem separação: as telas de fora
 ## do menu gerencial ficam como estavam (comparação com a base no relatório).
+## Notificações só com linhas bloqueadas: o foco vai para a aba, e não some.
+func test_shortcut_never_loses_focus(t) -> void:
+	var a = await App.created()
+	await a.advance()
+	var home = a.app.screen
+	home._open_shortcut("start", "notifications", "")
+	await a.h.settle(2)
+	t.eq([a.app._ctx.area_router.place()["tab"], a.h.viewport.gui_get_focus_owner()], ["notifications", home.tabs.tabs()[1]], "foco na aba aberta")
+	a.close()
+
+
 func test_empty_fixed_region_takes_no_space(t) -> void:
 	var o: Array = await Fx.open()
 	for route: String in ["", "credits"]:

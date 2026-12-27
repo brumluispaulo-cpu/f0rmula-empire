@@ -111,3 +111,28 @@ func test_first_fold(t) -> void:
 					t.eq(_in_first_fold(home, wanted), [], "%s, %d, %s, %s" % [language, profile, "sem avanço nem pendência" if empty else "com os dois", band[0]])
 				home.save_note_label.text = ""
 			a.close()
+
+
+## O que cada bloco diz: caixa e teto separados, todos os motivos da parada, o mais forte
+## antes, e o da recusa.
+func test_what_each_block_says(t) -> void:
+	var a = await App.created()
+	var home = a.app.screen
+	Extreme.fill(home)
+	home.panel.data["balance"] = {"cashCents": 700, "freeCashCents": 300, "overdueCents": 0}
+	home.panel.data["notices"]["cap"] = {"marginCents": 5000, "spentCents": 2000, "reservedCents": 3000, "capCents": 10000}
+	home.panel._render()
+	t.eq(_lines(home, "BalanceCard"), ["Caixa", "US$ 7", "Livre até 31/12: US$ 3"], "caixa")
+	t.eq(_lines(home, "CapCard"), ["Teto da temporada", "Gasto: US$ 20 de US$ 100", "Comprometido: US$ 30", "Margem: US$ 50"], "teto")
+	home.open_area("start", "notifications")
+	var summary := _lines(home, "SummaryCard")
+	var stops: Array = ["overdue", "work", "payment", "answer", "offers", "stopped"].map(func(w: String) -> String: return home.Text.t("home.stop_" + w))
+	t.eq(summary[1], "Parou por: " + " · ".join(stops), "todos os motivos, na ordem")
+	t.is_true(summary.any(func(l: String) -> bool: return l == "Maximiliano Alexandre Albuquerque Vasconcelos não aceitou. O profissional recusou: o salário é menor que o pedido."), "recusa com o motivo: %s" % [summary])
+	a.close()
+
+
+static func _lines(home: Control, card: String) -> Array:
+	var out: Array = Harness.find_all(home.panel.find_child(card, true, false), "Label").filter(func(l: Label) -> bool: return l.is_visible_in_tree()).map(func(l: Label) -> String: return l.text)
+	out.reverse()
+	return out

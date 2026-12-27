@@ -127,7 +127,7 @@ func _open_shortcut(id: String, tab: String, item_id: String) -> void:
 		return
 	panel.open_item(item_id)
 	if not refresh_failed:
-		panel.focus_first()
+		_focus_panel()
 
 
 ## Mostra o fim do avanço: Início, primeira aba, com tudo relido uma vez.
@@ -153,7 +153,20 @@ func focus_result() -> void:
 	if refresh_failed:
 		retry_button.button.grab_focus()
 	else:
-		panel.focus_first()
+		_focus_panel()
+
+
+## Painel sem nada que receba foco (só linhas bloqueadas): o foco fica na aba ou,
+## sem abas, no menu. Nunca some.
+func _focus_panel() -> void:
+	panel.focus_first()
+	if get_viewport().gui_get_focus_owner() != null:
+		return
+	for b in tabs.tabs():
+		if b.button_pressed and b.is_visible_in_tree():
+			b.grab_focus()
+			return
+	_item(_shown).grab_focus()
 
 
 ## Mostra a posição. Na mesma área, só troca a aba; em outra, troca o painel.

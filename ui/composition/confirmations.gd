@@ -76,7 +76,7 @@ func open_text(action: String, title: String, message: String, confirm: String, 
 ## §4.8). `savedOn` só guarda save confirmado.
 func open_quit() -> void:
 	var status := _ctx.saves.status(_ctx.session)
-	var uncertain: bool = status["state"] == "uncertain"
+	var uncertain := _ctx.saves.indeterminate  # `state` mostra só a situação mais forte
 	var message := Text.t("menu.quit_uncertain" if uncertain else "menu.quit_never")
 	if status["savedOn"] != null:
 		var career: Result = _ctx.session.query(Query.create(H.QRY_GET_STATE).value)

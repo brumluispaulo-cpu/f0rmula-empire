@@ -98,6 +98,11 @@ func test_quit_confirmation(t) -> void:
 	t.eq(ask.call()[0], "O que mudou desde o último save será perdido. Agora: 4 jan. Último save: 1 jan.", "duas datas do jogo")
 	a.app.saves.indeterminate = true
 	t.eq(ask.call()[0], "O que mudou desde o último save será perdido. Agora: 4 jan. Último save confirmado: 1 jan.", "incerto")
+	var real = a.app.session
+	var stuck = a.break_step(0)
+	stuck.blocked = true
+	t.eq([a.app.saves.status(stuck)["state"], ask.call()[0].ends_with("Último save confirmado: 1 jan.")], ["blocked", true], "bloqueada e incerta: a pergunta não esconde a incerteza")
+	a.app._ctx.session = real
 	a.app.saves.saved = null
 	t.eq(ask.call(), ["Não foi possível confirmar o último save.", "Sair sem salvar"], "incerto, sem data")
 	a.app.saves.indeterminate = false
