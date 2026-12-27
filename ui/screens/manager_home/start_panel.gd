@@ -94,7 +94,7 @@ func _render() -> void:
 	for e: Dictionary in fin["ledger"]:
 		var label := Text.catalog_name(e, "referenceName")
 		if label.is_empty():  # equipe, contrato ou obrigação: vale o tipo do lançamento
-			label = Text.t("home.ledger_" + e["kind"])
+			label = Text.t("economy.ledger." + e["kind"])
 		ledger.append("%d. %s — %s" % [e["entry"], label, Text.currency(e["amountCents"])])
 	add_child(_card("home.ledger", "LedgerCard", ledger))
 	for key: String in FUTURE_SECTIONS:

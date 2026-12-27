@@ -96,7 +96,7 @@ func test_overview_shows_the_loan_entries(t) -> void:
 	for language: Array in [["pt_BR", "Empréstimo recebido", "Parcela de empréstimo", "Quitação antecipada de empréstimo"],
 			["en", "Loan received", "Loan installment", "Early loan repayment"]]:
 		Locale.set_language(language[0])
-		t.eq(shown.map(func(e: Dictionary) -> String: return Text.t("home.ledger_" + e["kind"])), language.slice(1), language[0])
+		t.eq(shown.map(func(e: Dictionary) -> String: return Text.t("economy.ledger." + e["kind"])), language.slice(1), language[0])
 	Locale.set_language("pt_BR")
 
 

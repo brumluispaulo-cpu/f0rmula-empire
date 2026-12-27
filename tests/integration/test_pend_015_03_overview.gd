@@ -134,5 +134,5 @@ func test_every_kind_has_a_label(t) -> void:
 	for language in Locale.languages():
 		Locale.set_language(language)
 		for kind: String in LedgerKinds.KINDS:
-			t.is_true(not Text.t("home.ledger_" + kind).is_empty(), "%s: %s" % [language, kind])
+			t.is_true(not Text.t("economy.ledger." + kind).is_empty(), "%s: %s" % [language, kind])
 	Locale.set_language("pt_BR")
