@@ -35,7 +35,7 @@ func _open(root: String) -> Array:
 
 
 func _press_slot(o: Array, action: String, slot: String) -> void:
-	o[1].app._on_slot_action(action, slot)
+	o[1].app.slots.on_slot_action(action, slot)
 	await o[0].settle(3)
 
 
@@ -75,13 +75,13 @@ func _save_goes_to_an_empty_slot(t, kind: String) -> void:
 	await _confirm(o)
 	t.eq(_name(app), "Dois", "abre a melhor cópia deste jogo")
 	F.set_draft(app.session, {"name": "Seguiu"})
-	app._save_now()
+	app.slots.save_now()
 	await o[0].settle(2)
 	t.eq([app.dialog.is_open(), PL.files(root)], [true, first], "oferece o vazio; nada gravado ainda")
 	await _confirm(o)
 	t.eq([app.saves.slot, app.saves.is_dirty(app.session)], ["slot:2", false], "gravado, e a sessão passa a ser do slot 2")
 	F.set_draft(app.session, {"name": "Segundo salvamento"})
-	app._save_now()
+	app.slots.save_now()
 	await o[0].settle(2)
 	t.eq([app.dialog.is_open(), app.saves.is_dirty(app.session), app.saves.saved_generation], [false, false, 2], "o segundo salvamento vai direto")
 	t.eq(PL.files(root).keys().filter(func(f: String) -> bool: return f.begins_with("slot_1/")).map(func(f: String) -> bool: return PL.files(root)[f] == first[f]),
@@ -101,7 +101,7 @@ func _save_goes_to_an_empty_slot(t, kind: String) -> void:
 	t.eq([_name(app), app.saves.slot, app.saves.free_slot()], ["Dois", LOCKED, ""], "abre a do slot travado")
 	var before := PL.files(root)
 	F.set_draft(app.session, {"name": "Não se salva"})
-	app._save_now()
+	app.slots.save_now()
 	await o[0].settle(2)
 	t.eq([app.dialog.is_open(), app.saves.is_dirty(app.session), PL.files(root)], [false, true, before], "e não se salva em lugar nenhum")
 	o[0].dispose()
@@ -201,7 +201,7 @@ func test_unlocked_again(t) -> void:
 	t.is_true(app.dialog.is_open(), "com a escolha explícita")
 	await _confirm(o)
 	F.set_draft(app.session, {"name": "Volta a gravar"})
-	app._save_now()
+	app.slots.save_now()
 	await o[0].settle(2)
 	t.eq([app.saves.slot, app.saves.is_dirty(app.session), app.dialog.is_open()], [LOCKED, false, false], "a sessão grava no slot de onde veio")
 	o[0].dispose()
@@ -239,7 +239,7 @@ func test_no_empty_slot(t) -> void:
 	var app = o[1].app
 	await _load_locked(o)
 	F.set_draft(app.session, {"name": "Sem lugar"})
-	app._save_now()
+	app.slots.save_now()
 	await o[0].settle(2)
 	t.eq([app.dialog.is_open(), app.saves.free_slot(), app.saves.is_dirty(app.session)], [false, "", true], "nada a oferecer; continua por salvar")
 	t.eq(PL.files(root), before, "e nada é apagado nem escrito")

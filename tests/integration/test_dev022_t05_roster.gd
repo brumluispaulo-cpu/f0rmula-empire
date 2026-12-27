@@ -3,8 +3,7 @@ extends RefCounted
 ## escore entre papéis (C10). Alvos das M4 e M5.
 
 const Result := preload("res://core/contracts/result.gd")
-const PtBr := preload("res://localization/pt_br.gd")
-const En := preload("res://localization/en.gd")
+const LocalizationSetup := preload("res://ui/composition/localization_setup.gd")
 const Resolution := preload("res://core/domain/market/offer_resolution.gd")
 const Roster := preload("res://core/domain/people/driver_roster.gd")
 const C := preload("res://tests/fixtures/modules/commercial_lab.gd")
@@ -109,7 +108,7 @@ func test_score_across_roles(t) -> void:
 
 
 func test_texts(t) -> void:
-	for table: Dictionary in [PtBr.APP, En.APP]:
-		for key: String in ["reason.roster_full", "reason.invalid_role", "reason.contract_not_found", "reason.contract_expired", "driver.role_titular", "driver.role_reserve",
-				"staff.history_terminated", "staff.history_transferred", "home.ledger_contract_termination", "home.ledger_transfer_fee", "home.ledger_transfer_income"]:
-			t.is_true(not (table.get(key, "") as String).is_empty(), key)
+	for table: Dictionary in LocalizationSetup.tables().values():
+		for key: String in ["people.reason.roster_full", "people.reason.invalid_role", "people.reason.contract_not_found", "people.reason.contract_expired", "people.driver.role_titular", "people.driver.role_reserve",
+				"people.staff.history_terminated", "people.staff.history_transferred", "economy.ledger.contract_termination", "economy.ledger.transfer_fee", "economy.ledger.transfer_income"]:
+			t.is_true(not (table["MODULES"].get(key, "") as String).is_empty(), key)

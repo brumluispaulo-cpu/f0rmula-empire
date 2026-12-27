@@ -68,7 +68,7 @@ func test_settings_matrix(t) -> void:
 		var label := "%s/%s/%s" % [spec[0], spec[1], spec[2]]
 		await fx.menu_press(h, "settings")
 		var s = fx.app.screen
-		t.eq(fx.app.ThemeFactory.profile_of(s), fx.app.PROFILE_OF[spec[1]], "%s: perfil aplicado" % label)
+		t.eq(fx.app.ThemeFactory.profile_of(s), fx.app.SettingsFlow.PROFILE_OF[spec[1]], "%s: perfil aplicado" % label)
 		t.is_true(s.buttons["language|" + spec[2]].button.has_focus(), "%s: foco inicial no idioma atual" % label)
 		t.is_true(s.status_badges.size() >= 1 and s.status_badges[0].visible, "%s: situação visível" % label)
 		_check(t, s, label)

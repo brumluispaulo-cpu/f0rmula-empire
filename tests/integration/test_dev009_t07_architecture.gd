@@ -16,6 +16,7 @@ const NEW_UI_FILES := [
 ]
 const EFFECTS_FILE := "res://ui/composition/platform_effects.gd"
 const TABLES := ["res://localization/pt_br.gd", "res://localization/en.gd"]
+const FRAGMENTS_DIR := "res://localization/modules"
 
 
 func _runtime(sources: Dictionary) -> Array:
@@ -38,7 +39,14 @@ func test_ui_layers_and_forbidden_apis(t) -> void:
 
 func test_tables_are_data_only(t) -> void:
 	var sources := Checker.collect_project_sources()
-	for f: String in TABLES:
+	var tables := TABLES.duplicate()
+	for id in DirAccess.get_directories_at(FRAGMENTS_DIR):
+		tables.append_array(["pt_br.gd", "en.gd"].map(func(f: String) -> String: return "%s/%s/%s" % [FRAGMENTS_DIR, id, f]))
+	var found := sources.keys().filter(func(p: String) -> bool: return p.begins_with("res://localization/"))
+	found.sort()
+	tables.sort()
+	t.eq(found, tables, "só tabelas em localization/, duas por fragmento")
+	for f: String in tables:
 		t.eq(Checker.layer_of(f), "resources", "%s na camada de recursos" % f)
 		var code := Checker.strip_strings(Checker.strip_comments(sources[f]))
 		t.is_false(code.contains("func ") or code.contains("var ") or code.contains("res://"), "%s só com constantes" % f)
