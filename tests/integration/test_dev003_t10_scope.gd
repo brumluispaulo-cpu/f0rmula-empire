@@ -56,6 +56,7 @@ const AUTHORIZED_COMPOSITION_FILES: Array[String] = [
 	"res://ui/composition/app_context.gd",  # DEV-027A: estado compartilhado do controlador raiz
 	"res://ui/composition/app_root.gd",
 	"res://ui/composition/app_root.tscn",
+	"res://ui/composition/area_panels.gd",  # DEV-027A: registro das áreas do menu gerencial
 	AUTHORIZED_COMPOSITION,
 	"res://ui/composition/career_flow.gd",  # DEV-027A: partes do controlador raiz
 	"res://ui/composition/career_identity_generator.gd",

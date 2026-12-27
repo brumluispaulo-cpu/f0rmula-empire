@@ -11,19 +11,22 @@ const ManagerHome := preload("res://ui/screens/manager_home/manager_home_screen.
 const Slots := preload("res://ui/screens/slots/slots_screen.gd")
 const Settings := preload("res://ui/screens/settings/settings_screen.gd")
 const Context := preload("res://ui/composition/app_context.gd")
+const Confirmations := preload("res://ui/composition/confirmations.gd")
 const CareerFlow := preload("res://ui/composition/career_flow.gd")
 const SlotsFlow := preload("res://ui/composition/slots_flow.gd")
 const SettingsFlow := preload("res://ui/composition/settings_flow.gd")
 
 var _ctx: Context
+var _confirmations: Confirmations
 var _career: CareerFlow
 var _slots: SlotsFlow
 var _settings: SettingsFlow
 var _back_to_menu: Callable
 
 
-func _init(context: Context, career: CareerFlow, slots: SlotsFlow, settings: SettingsFlow, back_to_menu: Callable) -> void:
+func _init(context: Context, confirmations: Confirmations, career: CareerFlow, slots: SlotsFlow, settings: SettingsFlow, back_to_menu: Callable) -> void:
 	_ctx = context
+	_confirmations = confirmations
 	_career = career
 	_slots = slots
 	_settings = settings
@@ -59,9 +62,11 @@ func build(route: int) -> Control:
 			if _ctx.session == null:
 				return null
 			var hm := ManagerHome.new()
-			hm.setup(_ctx.session)
+			hm.setup(_ctx.session, _ctx.areas, _ctx.area_router, _ctx.names)
 			hm.main_menu_requested.connect(_back_to_menu)
 			hm.save_requested.connect(_slots.save_now)
+			hm.state_changed.connect(_slots.push_save_status)
+			hm.confirm_requested.connect(_confirmations.open_for_panel)
 			hm.set_save_status(_ctx.saves.status(_ctx.session))
 			return hm
 		Router.Route.SLOTS:

@@ -20,7 +20,8 @@ extends Control
 ##   um sinal da tela não substitui essa leitura. Menu e créditos não exigem
 ##   leitura (voltar ao menu nunca é bloqueado).
 ## - Voltar do sistema/Escape: o diálogo aberto intercepta primeiro; na
-##   criação volta um passo; no Início e nos créditos volta ao menu; no menu
+##   criação volta um passo; no menu gerencial, primeiro o painel e as áreas;
+##   do Início e dos créditos volta ao menu; no menu
 ##   pede confirmação de saída se houver carreira em memória.
 ## - Navegar não envia comandos, não muda o estado, a sequência nem o RNG da
 ##   carreira. Idioma e tamanho do texto refazem só a tela montada.
@@ -63,7 +64,7 @@ var confirmations: Confirmations = Confirmations.new(_ctx)
 var career: CareerFlow = CareerFlow.new(_ctx, confirmations, navigate, _screen_error)
 var slots: SlotsFlow = SlotsFlow.new(_ctx, confirmations, career, navigate, _screen_error)
 var settings: SettingsFlow = SettingsFlow.new(_ctx, confirmations, self, navigate, _rebuild_current)
-var _factory: ScreenFactory = ScreenFactory.new(_ctx, career, slots, settings, _back_to_menu)
+var _factory: ScreenFactory = ScreenFactory.new(_ctx, confirmations, career, slots, settings, _back_to_menu)
 
 ## Só leitura: o dono é o contexto (`dialog`, as confirmações).
 var router: Router:
@@ -113,6 +114,11 @@ func configure_preferences(pref_store: RefCounted, effects: RefCounted) -> void:
 	_ctx.prefs = PreferencesCoordinator.new(pref_store)
 	settings.effects = effects
 	_prefs_configured = true
+
+
+## Registro de áreas do menu gerencial; sem isso, o de produção (area_panels.gd).
+func configure_areas(registry: Array) -> void:
+	_ctx.use_areas(registry)
 
 
 func _ready() -> void:
@@ -203,7 +209,7 @@ func handle_back() -> void:
 	match _ctx.router.current:
 		Router.Route.MAIN_MENU:
 			request_quit()
-		Router.Route.TEAM_CREATION:
+		Router.Route.TEAM_CREATION, Router.Route.MANAGER_HOME:
 			if not _ctx.screen.handle_back():
 				navigate(Router.Route.MAIN_MENU)
 		Router.Route.SETTINGS:
