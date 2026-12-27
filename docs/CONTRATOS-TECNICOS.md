@@ -1,6 +1,6 @@
 # Contratos técnicos
 
-Revisão 1.1 | 26/12/2026 (1.1: porta de salvamento e `validateRestored`, DEV-026A) | Origem: DEV-002 | Fonte normativa: ARQUITETURA-TECNICA.md, 032A.04–14, 029E.2.03, 029F.17–19, 031B.01.
+Revisão 1.2 | 27/12/2026 (1.2: consultas internas e módulo `rivals`, DEV-025A; 1.1: porta de salvamento e `validateRestored`, DEV-026A) | Origem: DEV-002 | Fonte normativa: ARQUITETURA-TECNICA.md, 032A.04–14, 029E.2.03, 029F.17–19, 031B.01.
 Este documento descreve contratos técnicos. Ele não cria regras de jogo, econômicas ou esportivas.
 
 ## 1. Camadas e direção das dependências
@@ -124,7 +124,7 @@ As implementações de produção são o leitor de catálogo (DEV-004, abaixo) e
 
 **Leitor de catálogo de produção (DEV-004)**: `persistence/catalogs/catalog_file_reader.gd`, que estende `CatalogReaderPort` sem alterar a assinatura da porta, de `Result`, de `SchemaEnvelope`, de `StableId` nem de `Money`.
 
-- **Abertura:** `open_default() -> Result` lê o manifest e os 32 catálogos da allowlist em `res://data/catalogs/v2/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
+- **Abertura:** `open_default() -> Result` lê o manifest e os 35 catálogos da allowlist em `res://data/catalogs/v2/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
 - **Falhas na abertura:** `INVALID_STATE` (arquivo ausente, corrompido ou grande demais, tipo, faixa, referência ou manifest incoerente) ou `NOT_IMPLEMENTED` (versão de esquema positiva desconhecida). Nunca há leitor parcial, e um leitor já publicado é imutável.
 - **Fonte de teste:** `open_with_source(source)` aceita uma fonte com `read_bytes(file_name, max_bytes) -> Result`. Fontes alternativas existem só em `tests/fixtures/catalogs/`, e a UI não recebe caminhos.
 - **`read_catalog(catalog_id)`:** contrato da porta, com cópia profunda própria. `INVALID_ARGUMENT` para ID inválido e `NOT_FOUND` para catálogo inexistente.
@@ -766,3 +766,35 @@ Assina `market.person_hired`: quem assinou perde o financiamento, sem compensaç
 
 - `priority.gd`: proposta de um rival abre um prazo único de 7 dias para a financiadora. Contraproposta dentro do prazo fica com ela; recusa ou prazo vencido libera o rival. O último instante ainda vale.
 - `academy_fees.gd::compensation`: 150% das mensalidades efetivamente pagas.
+
+## 20. Rivais (DEV-025A)
+
+Especificação: [DEV-025A](entregas/DEV-025A.md). Código: `modules/rivals/` e `core/domain/rivals/`. Seção: [ESTADO-DA-CARREIRA.md §17](ESTADO-DA-CARREIRA.md). O módulo não tem comandos: as rivais nascem e pagam, mas ainda não decidem (DEV-025B).
+
+### 20.1 Regras
+
+- Assina `career.team_created` e gera as 41 equipes na mesma transação. Num save anterior, gera no primeiro vencimento próprio, à 0h do dia seguinte.
+- Em `calendar.due`, processa as rivais que têm algo vencido na posição, em ordem de catálogo. Nenhum vencimento delas para o turno.
+- `core/domain/rivals/rival_team.gd` liga uma equipe às regras puras `team_economy.gd`, `team_commercial.gd` e `team_facilities.gd`. Não existe fórmula econômica em `rivals`.
+- `rival_payroll.gd::replace(at, rules, contracts, now)` troca a folha pendente depois de uma entrada ou saída, sem perder nem repetir a parcela do dia 1. Quem rescinde troca a folha **antes** de cobrar a multa.
+
+### 20.2 Evento
+
+| Evento | Payload |
+| --- | --- |
+| `rivals.people_generated` | `{people, drivers}`, com equipe, papel, salário e valores internos. **Interno** (`INTERNAL_EVENTS`). O `people` aloca os IDs; segunda geração é recusada com `rivals_already_generated` |
+
+### 20.3 Consultas
+
+| Consulta | Saída |
+| --- | --- |
+| `rivals:teams {categoryId}` | `[{teamId, name, categoryId, managementProfileId, reputationTenths, countryId, primaryColor, secondaryColor, symbolId, liveryId}]`; vazia antes do nascimento |
+| `rivals:team {teamId}` | o mesmo, `foundedYear`, `historyPtBr`, `historyEn`, `drivers: [{name, age, role, attributes: [{attributeId, value}]}]`, só **estimativas** e sem potencial, e `financialStatus`: `healthy`, `attention` ou `crisis`, e `null` fora da categoria do jogador. Antes do nascimento, `rivals_not_born` |
+| `rivals:next_due` | §13.2, com um item só, `rivals` |
+| `people:team_rosters {teamIds}` | **interna**, para o `rivals`: contratos e linhas de piloto com estimativas |
+
+**Consulta interna.** `CareerSession.INTERNAL_QUERIES` lista as que só outro módulo pode fazer, por `ask`. De fora, a resposta é a de um tipo que não existe (`unknown_query`).
+
+### 20.4 Nome da equipe do jogador
+
+A cotação e a confirmação recusam com `team_name_taken` (campo `draft.name`) o nome de uma rival, sem distinguir maiúsculas de minúsculas. A regra vale só ao criar: um save com nome igual continua abrindo.
