@@ -1,7 +1,7 @@
 # DEV-026A — Relatório de entrega: persistência, parte A
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 26/12/2026
-Branch: `dev/026a-persistencia` | Base: `main` @ `deb60c9`, com a `main` @ `8b3ac1d` (DEV-023+024) e @ `425d496` (DEV-027A) mescladas | Executor: FEM-CCD (Code 1)
+Branch: `dev/026a-persistencia` | Base: `main` @ `deb60c9`, com a `main` @ `8b3ac1d` (DEV-023+024) e @ `425d496` (DEV-027A) e @ `2e4168a` (DEV-021C) mescladas | Executor: FEM-CCD (Code 1)
 Autorização: criador, 26/12/2026 09:34 | Especificação: [DEV-026A.md](DEV-026A.md) rev. 1.3 (parecer do Code 6), com o ajuste da PEND-021C-02
 Contrato: [SALVAMENTOS.md](../SALVAMENTOS.md) §§1 a 4 e 6, [ESTADO-DA-CARREIRA.md §12.3](../ESTADO-DA-CARREIRA.md), [CONTRATOS-TECNICOS.md](../CONTRATOS-TECNICOS.md)
 
@@ -57,7 +57,7 @@ Leve: 11.600 pessoas e 42 equipes em 4 seções. Pesado: 5.000 obrigações e 13
 
 | ID | Situação | Prova |
 | --- | --- | --- |
-| A01 | Atendido | 68 testes novos; adaptações na §5 |
+| A01 | Atendido | 69 testes novos; adaptações na §5 |
 | A02 | Atendido | T01: contador em 1 ao salvar e em 1 ao carregar até a tela; teste estático de criação única |
 | A03 | Atendido | T04: amostras de 0.1.x a DEV-021+022 abrem e viram formato 2, menos a `V4_OVERDUE`, gravada com um cliente fictício de teste, que o aplicativo não tem; slot misto rotaciona |
 | A04 | Atendido | T02, T03 |
@@ -69,7 +69,7 @@ Leve: 11.600 pessoas e 42 equipes em 4 seções. Pesado: 5.000 obrigações e 13
 | A10 | **Atendido, menos carregar até a tela no pesado** | §1, T09, PEND-026A-04 |
 | A11 | Atendido | T03 repete os bytes hostis do LEV-026 §3.5; `test_sec020_a` continua, com duas expectativas mais severas (§5). Suíte completa registrada no PR (OPS-CI-02) |
 
-**Mutações:** M1 a M21 em 32 variantes, todas detectadas.
+**Mutações:** M1 a M22 em 35 variantes, todas detectadas.
 
 **Amostras novas,** geradas pelo jogo, a não regravar:
 
@@ -143,3 +143,11 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 | **C5** Testes | Além dos casos acima, 4 carreiras com 60 ações sorteadas, capturadas depois de cada uma, desde a 0h de 1/1 e parando à 0h de outros cinco dias 1 | T07: `test_random_careers_always_save` |
 
 Revisão complementar repetida sobre estas mudanças: `code-review`, `godot-gdscript-specialist` e `security-audit` por leitura própria (pacote CCGS indisponível). Um achado, corrigido: com a regra nova, a mutação M14d sobrevivia, porque o caso (1) era capturado no próprio dia do vencimento. O teste agora captura também no dia seguinte.
+
+## 10. Mescla da DEV-021C (27/12/2026)
+
+- **`people_module.gd`:** as duas entregas criaram um `_validate_restored`. Ficou um só, com as duas conferências: primeiro a multa adiada contra o histórico (DEV-021C), depois o salário por trás de cada contrato (DEV-026A). A saída antecipada sem contratos caiu, porque a multa pode existir sem nenhum.
+- **Efeito:** a conferência da multa, que valia só ao abrir, passa a valer também ao salvar, como as demais desta entrega.
+- **Testes:** `test_dev021c_t08_saves` abre pelo `ValidatedSnapshot`, com as mesmas verificações. O T07 ganhou uma carreira com multa adiada e outro contrato ativo, que salva, abre e é recusada pelo motivo certo em cada adulteração.
+- **Mutações novas:** M22a (sem a da multa), M22b (sem a do salário) e M22c (com a saída antecipada), detectadas.
+- **Documentos:** `SALVAMENTOS.md` rev. 1.9 e `ESTADO-DA-CARREIRA.md` rev. 2.11 juntam o histórico das duas.

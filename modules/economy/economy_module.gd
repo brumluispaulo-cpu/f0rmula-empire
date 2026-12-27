@@ -169,7 +169,7 @@ static func _invalid(reason: String, field: String) -> Result:
 # --- Pedidos e vencimentos ------------------------------------------------------
 
 static func _on_charge(ctx: Dictionary, event: Dictionary, slice: Dictionary) -> Result:
-	return _outcome(TeamEconomy.charge(_team(ctx), slice, _now(ctx), event["payload"]))
+	return _outcome(TeamEconomy.charge(_team(ctx), slice, _now(ctx), event["source"], event["payload"]))
 
 
 static func _on_income(ctx: Dictionary, event: Dictionary, slice: Dictionary) -> Result:

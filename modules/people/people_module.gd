@@ -17,6 +17,7 @@ extends RefCounted
 const Result := preload("res://core/contracts/result.gd")
 const Section := preload("res://core/domain/people/people_section.gd")
 const TeamPeople := preload("res://core/domain/people/team_people.gd")
+const TerminationDebt := preload("res://core/domain/people/termination_debt.gd")
 const Queries := preload("res://modules/people/people_queries.gd")
 
 const ID := "people"
@@ -81,13 +82,20 @@ static func _validate_section(data: Dictionary, view: Dictionary, slice: Diction
 	return Section.check(data, career, slice)
 
 
-## Contrato sem dinheiro por trás (DEV-026A §4.9): a contratação lança o salário
-## no ato e, fora de dezembro, registra a folha até 31/12.
+## As obrigações do `people` contra a seção, ao abrir e ao salvar: as multas em
+## aberto têm rescisão no histórico (DEV-021C §4.6), e nenhum contrato existe sem
+## dinheiro por trás (DEV-026A §4.9), pois a contratação lança o salário no ato e,
+## fora de dezembro, registra a folha até 31/12.
 static func _validate_restored(view: Dictionary) -> Result:
-	if view["section"]["contracts"].is_empty():
+	if view["career"]["team"] == null:
 		return Result.success(null)
 	var open: Result = view["ask"].call(Queries.QRY_OBLIGATIONS, {})
-	return open if not open.is_ok else Section.check_salaries(view["section"], view["career"]["finance"]["ledger"], open.value, ID)
+	if not open.is_ok:
+		return open
+	var reason := TerminationDebt.restored_problem(view["section"], open.value)
+	if not reason.is_empty():
+		return Result.failure(Result.INVALID_STATE, {"reason": reason, "field": ID})
+	return Section.check_salaries(view["section"], view["career"]["finance"]["ledger"], open.value, ID)
 
 
 static func _terminate(ctx: Dictionary, command: RefCounted, slice: Dictionary) -> Result:

@@ -21,6 +21,7 @@ const PL := preload("res://tests/fixtures/saves/pers_lab.gd")
 const Result := preload("res://core/contracts/result.gd")
 const Snapshots := preload("res://tests/fixtures/modules/legacy_snapshots.gd")
 const T := preload("res://tests/fixtures/saves/tampered_lab.gd")
+const TL := preload("res://tests/fixtures/modules/termination_lab.gd")
 
 const OPENS := ["ok", null]
 
@@ -381,6 +382,30 @@ func _act(s: RefCounted, name: String, rng: RandomNumberGenerator) -> bool:
 				D.step(s, first)
 			return D.now(s) == first
 	return D.turn(s, rng.randi_range(1, 72)).is_ok
+
+
+## As duas conferências do `people` juntas: multa adiada (DEV-021C) de um contrato e
+## salário de outro, ainda ativo. Cada adulteração sai pelo próprio motivo.
+func test_legit_deferred_penalty_beside_an_active_contract(t) -> void:
+	var s := P.career()
+	P.hire_driver(s, "titular", 2)
+	var contracts: Array = P.people(s)["contracts"]
+	t.eq(contracts.size(), 2, "dois pilotos")
+	TL.spend_all(s, 1)
+	C.go_to(s, D.at(2, 3))
+	t.ok(P.terminate(s, contracts[0]["id"]), "rescinde com conta vencida")
+	t.eq([TL.debts(s).size(), P.people(s)["contracts"].size()], [1, 1], "cenário: uma multa a pagar, um contrato")
+	_legit(t, s, P.registry(), "multa adiada e contrato ativo")
+	var good: Dictionary = s.capture_snapshot().value
+	var e := good.duplicate(true)
+	T.section(e, "economy")["obligations"].filter(func(o: Dictionary) -> bool: return o["kind"] == TL.KIND)[0]["amountCents"] -= 1
+	t.eq(L.deep(M.restore(e, P.registry())), "termination_debt_unfounded", "multa de outro valor")
+	e = good.duplicate(true)
+	var active: String = contracts[1]["id"]
+	PL.drop(e, func(x: Dictionary) -> bool: return x["referenceId"] == active)
+	var economy := T.section(e, "economy")
+	economy["obligations"] = economy["obligations"].filter(func(o: Dictionary) -> bool: return o["key"] != active)
+	t.eq(L.deep(M.restore(e, P.registry())), "contract_without_salary", "contrato sem salário")
 
 
 ## Academia (DEV-023+024): a mensalidade do ato cita o financiamento; as seguintes,
