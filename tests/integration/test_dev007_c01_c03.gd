@@ -79,14 +79,14 @@ func test_c02_collision_checked_against_owned_identity(t) -> void:
 	var app = fx.app
 	await fx.new_career(h)
 	var live := "career:" + "11".repeat(16)
-	t.eq([app._session_career_id, F.state(app.session.inner)["careerId"]], [live, live], "identidade registrada na composição")
+	t.eq([app._ctx.career_id, F.state(app.session.inner)["careerId"]], [live, live], "identidade registrada na composição")
 	app.navigate(Router.Route.MAIN_MENU)
 	await h.settle(2)
 	app.session.failing_queries = [H.QRY_GET_STATE] as Array[String]
 	await fx.new_career(h)
 	t.eq(fx.compose_calls.size(), 2, "nova carreira composta com a leitura falhando")
 	t.eq(fx.compose_calls[1][0], "career:" + "22".repeat(16), "colisão com a carreira viva detectada sem ler a sessão")
-	t.eq(app._session_career_id, fx.compose_calls[1][0], "identidade atualizada só após sucesso")
+	t.eq(app._ctx.career_id, fx.compose_calls[1][0], "identidade atualizada só após sucesso")
 	h.dispose()
 
 
@@ -131,26 +131,26 @@ func test_c03_root_dialog_bound_to_screen_and_session(t) -> void:
 	t.is_false(app.dialog.is_open(), "troca de tela fecha o diálogo")
 	app.navigate(Router.Route.MAIN_MENU)
 	await h.settle(2)
-	app._dialog_action = "discard"
-	app._on_dialog_confirmed()
+	app.confirmations._dialog_action = "discard"
+	app.confirmations._on_dialog_confirmed()
 	await h.settle(2)
 	t.eq([fx.compose_calls.size(), app.current_route_id()], [1, "main_menu"], "confirmação atrasada após ida e volta: ignorada")
 	app.request_quit()
 	await h.settle(1)
-	var stale: Dictionary = app._dialog_binding.duplicate()
+	var stale: Dictionary = app.confirmations._dialog_binding.duplicate()
 	app.navigate(Router.Route.CREDITS)
 	await h.settle(1)
 	app.navigate(Router.Route.MAIN_MENU)
 	await h.settle(1)
-	app._dialog_action = "quit"
-	app._dialog_binding = stale
-	app._on_dialog_confirmed()
+	app.confirmations._dialog_action = "quit"
+	app.confirmations._dialog_binding = stale
+	app.confirmations._on_dialog_confirmed()
 	t.eq(fx.quit_calls, 0, "saída atrasada de outra tela: ignorada")
 	await fx.menu_press(h, "new")
 	app.dialog.cancel_button.activated.emit()
 	await h.settle(1)
-	app._dialog_action = "discard"
-	app._on_dialog_confirmed()
+	app.confirmations._dialog_action = "discard"
+	app.confirmations._on_dialog_confirmed()
 	await h.settle(2)
 	t.eq(fx.compose_calls.size(), 1, "cancelar invalida a confirmação")
 	await fx.menu_press(h, "new")

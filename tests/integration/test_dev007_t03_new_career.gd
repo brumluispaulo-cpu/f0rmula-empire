@@ -80,7 +80,7 @@ func test_new_career_success_cancel_failure_and_double_click(t) -> void:
 	var new_button = fx.app.screen.buttons["new"]
 	new_button.activated.emit()
 	new_button.activated.emit()
-	fx.app._on_menu_action("new")
+	fx.app.career.on_menu_action("new")
 	await h.settle(4)
 	t.eq([fx.compose_calls.size(), fx.app.current_route_id()], [1, "team_creation"], "uma composição mesmo com cliques repetidos")
 	var first = fx.app.session
@@ -90,7 +90,7 @@ func test_new_career_success_cancel_failure_and_double_click(t) -> void:
 	await h.settle(3)
 	await fx.menu_press(h, "new")
 	t.is_true(fx.app.dialog.is_open(), "sessão viva: confirmação de perda")
-	fx.app._on_menu_action("new")
+	fx.app.career.on_menu_action("new")
 	t.eq(fx.compose_calls.size(), 1, "nada composto antes da confirmação")
 	fx.app.dialog.cancel_button.activated.emit()
 	await h.settle(3)

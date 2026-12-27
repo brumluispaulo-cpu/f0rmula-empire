@@ -61,7 +61,7 @@ func test_blocked_options_do_nothing(t) -> void:
 		fx.app.screen.buttons[id].activated.emit()
 		fx.app.screen.buttons[id].button.pressed.emit()
 		fx.app.screen._on_activated(id)
-		fx.app._on_menu_action(id)
+		fx.app.career.on_menu_action(id)
 		await h.settle(2)
 	t.eq(events, [], "nenhuma navegação")
 	t.eq([fx.app.session, fx.compose_calls.size(), fx.entropy.calls], [null, 0, 0], "nenhuma sessão, composição ou entropia")
