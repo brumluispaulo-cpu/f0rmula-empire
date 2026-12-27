@@ -130,7 +130,8 @@ static func _as_driver(youth: Dictionary, band: String) -> Dictionary:
 
 ## Rescinde: a pessoa fica livre. A folha pendente é cancelada antes da cobrança
 ## da multa, para o caixa preso nela poder pagá-la (B3); o salário vencido
-## continua devido (C4).
+## continua devido (C4). Se há conta vencida, o `economy` adia a multa (DEV-021C):
+## aqui nada muda, e `penaltyCents` é a multa devida, paga ou não.
 static func terminate(team: Dictionary, slice: Dictionary, at: Dictionary, contract_id: String) -> Result:
 	var section: Dictionary = team["section"]
 	var contract := Section.find(section["contracts"], "id", contract_id)
