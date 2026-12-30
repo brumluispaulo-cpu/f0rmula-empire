@@ -1,5 +1,7 @@
 # DEV-030A — Início e avanço do tempo
 
+**Revisão 1.4 · 30/12/2026 · FEM-CCD** — três acertos de texto, pedidos pelo parecer do Code 6 no PR nº 199 (DEV-028C): `people:identify` cita jovem, como o código já faz (§4.4); Pessoas ganha destinos reservados na aba Academia (§4.5); o financiamento de jovem segue a D-01 da DEV-028C, e não o texto comum (§4.9). O código desta entrega não muda.
+
 **Revisão 1.3 · 27/12/2026 · FEM-CCD** — aplica B1, B2 e C6 do parecer do Code 4 no PR nº 194 (DEV-028A), autorizada pelo criador em 26/12/2026 21:49: dias até o fim do contrato numa função comum (§4.5), destino explícito dos atalhos (§4.5) e aviso próprio de proposta em 31/12 (§4.9). O contrato do atalho resolve também a DIV-27B-01, da DEV-027B (PR nº 195), e o B1 do parecer do Code 2 no PR nº 197 (DEV-028B). Nada mais muda.
 
 **Revisão 1.2 · 26/12/2026 · FEM-CCD** — aplica os quatro pontos do Code 6 no PR nº 188, a pedido do criador: obra em andamento, ensaio sem caixa, confirmação de saída com datas e destino das chaves `home.*`.
@@ -169,7 +171,7 @@ Depois do fim, avançar devolve `career_ended`, e a captura para salvar continua
 | Obras concluídas | Itens de obra dos passos, com tipo e nível lidos na fotografia de antes. A linha tem **atalho para Empresa / Instalações**, com o `facilityId` se for uma só |
 
 - Bloco vazio não aparece. Sem nada: "Nada de novo entre {data} e {data}".
-- **Nome da pessoa:** `market:offers` só traz o código. A consulta nova **`people:identify {personIds}`** devolve `[{personId, name, functionId}]`, com `functionId` vazio para piloto, contratado ou livre. Sem estimativas nem valor interno. Código desconhecido fica de fora da resposta, e a tela mostra "—".
+- **Nome da pessoa:** `market:offers` só traz o código. A consulta nova **`people:identify {personIds}`** devolve `[{personId, name, functionId}]`, com `functionId` vazio para piloto, contratado ou livre, e para jovem (rev. 1.4). Sem estimativas nem valor interno. Código desconhecido fica de fora da resposta, e a tela mostra "—".
 - O resumo é entregue como dados; os textos ficam na tela, nos dois idiomas.
 - **Obra concluída** aparece só aqui, e não nas pendências, por **decisão do criador** (26/12/2026). O atalho segue a regra da §4.5 para área ainda bloqueada: até a DEV-027B abrir Empresa, a linha não é tocável e diz a versão.
 - **Vida do resumo:** fica **só na memória**, no `app_context`, junto da posição das áreas (DEV-027A §4.2), e segue as mesmas regras:
@@ -256,7 +258,7 @@ item: {id, level, kind, args, target: {area, tab, itemId}}
 | Piloto no último ano | Pessoas / Pilotos | `personId` |
 | Proposta enviada, resposta recebida | Mercado / Contratações | **`offers`, sempre**, com uma ou com várias |
 
-Destinos reservados do Mercado: `staff`, `drivers` e `offers`. Empresa e Pessoas não têm nenhum. O significado de cada um fica na DEV-028A e na DEV-028B.
+Destinos reservados do Mercado: `staff`, `drivers` e `offers`. Destinos reservados de Pessoas, só na aba Academia: `youths`, `funded` e `watched` (rev. 1.4). Empresa não tem nenhum. O significado de cada um fica na DEV-028A, na DEV-028B e na DEV-028C.
 
 ### 4.6 Início
 
@@ -363,7 +365,7 @@ O salvamento continua **só manual**. `SaveCoordinator.status` ganha dois campos
 - Encerrada em 31/12, vale o aviso de carreira encerrada.
 - O bloqueio vem de `calendar:now` e `career:get_state`, sem tentar avançar.
 
-**Compra que passa de 31/12.** `season_notice.gd` responde se um instante cai depois do fim da temporada atual. A DEV-027B, a DEV-028A, a DEV-028B e a DEV-028C usam essa função. **Obra e financiamento** usam o texto comum: "Termina em {data}; esta versão para em 31/12. Continuar?". **Proposta a pessoa** não termina, é respondida; usa texto próprio, da DEV-028A: "A resposta chega em {data}; esta versão para em 31/12. Enviar mesmo assim?" (rev. 1.3). Avisa e confirma, sem proibir. Aqui entram só a função, o texto comum e o teste, porque nenhuma compra tem tela ainda.
+**Compra que passa de 31/12.** `season_notice.gd` responde se um instante cai depois do fim da temporada atual. A DEV-027B, a DEV-028A, a DEV-028B e a DEV-028C usam essa função. **Obra** usa o texto comum: "Termina em {data}; esta versão para em 31/12. Continuar?". **Financiamento de jovem** não tem data de fim: confirma só quando não há mais treino na temporada, com texto próprio (D-01 da DEV-028C, decisão do criador; rev. 1.4). **Proposta a pessoa** não termina, é respondida; usa texto próprio, da DEV-028A: "A resposta chega em {data}; esta versão para em 31/12. Enviar mesmo assim?" (rev. 1.3). Avisa e confirma, sem proibir. Aqui entram só a função, o texto comum e o teste, porque nenhuma compra tem tela ainda.
 
 ### 4.10 Convivência com outras entregas
 
