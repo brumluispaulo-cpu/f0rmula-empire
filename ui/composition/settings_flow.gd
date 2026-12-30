@@ -35,7 +35,7 @@ func _init(context: Context, confirmations: Confirmations, host: Control, naviga
 
 
 func confirmed(action: String, payload: Dictionary) -> void:
-	if _ctx.router.current != Router.Route.SETTINGS:
+	if _ctx.advancing or _ctx.router.current != Router.Route.SETTINGS:
 		return
 	match action:
 		"settings_discard":
@@ -73,7 +73,7 @@ func status_lines() -> Array:
 
 
 func apply_requested(draft: Dictionary) -> void:
-	if _confirmations.is_open() or _ctx.router.current != Router.Route.SETTINGS or _ctx.router.is_busy():
+	if _ctx.advancing or _confirmations.is_open() or _ctx.router.current != Router.Route.SETTINGS or _ctx.router.is_busy():
 		return
 	if not _ctx.prefs.available():
 		_confirmations.open_text("settings_temp", Text.t("settings.temp_title"), Text.t("settings.temp_message"),
@@ -115,7 +115,7 @@ func _apply_effective() -> void:
 
 
 func back() -> void:
-	if _confirmations.is_open() or _ctx.router.current != Router.Route.SETTINGS:
+	if _ctx.advancing or _confirmations.is_open() or _ctx.router.current != Router.Route.SETTINGS:
 		return
 	if _ctx.screen is Settings and (_ctx.screen as Settings).is_edited():
 		_confirmations.open("settings_discard", "settings.discard_title", "settings.discard_message", "settings.discard_confirm")

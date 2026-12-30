@@ -70,6 +70,7 @@ const AUTHORIZED_COMPOSITION_FILES: Array[String] = [
 	"res://ui/composition/screen_factory.gd",
 	"res://ui/composition/settings_flow.gd",
 	"res://ui/composition/slots_flow.gd",
+	"res://ui/composition/time_flow.gd",  # DEV-030A: avanço do tempo
 ]
 
 

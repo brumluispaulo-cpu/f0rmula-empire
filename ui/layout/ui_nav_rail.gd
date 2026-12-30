@@ -6,12 +6,19 @@ extends VBoxContainer
 ## rótulo curto visível abaixo (sem depender de hover); o rótulo completo é o
 ## nome acessível do item. Mudanças de tamanho sem mudança de modo não alteram a
 ## árvore; mudança de modo preserva nós, seleção e foco (DEV-003-C04).
+##
+## Item com `"blocked": true` (DEV-030A §4.7; desligado por padrão): responde ao toque
+## e ao teclado com `blocked_pressed(id)`, mas nunca fica selecionado. Leva o ✕ ao lado
+## do ícone. `marks_active`: o item ativo leva um ponto, além da borda.
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
 const UiIcon := preload("res://ui/components/ui_icon.gd")
 
 signal item_selected(id: String)
+signal blocked_pressed(id: String)
+
+const MARK_SIDE := 10
 
 
 ## Item: Button nativo (foco, toque, estados do Theme) com conteúdo composto.
@@ -25,6 +32,7 @@ class NavItem extends Button:
 	var short_label: String = ""
 	var icon_view: UiIcon
 	var caption: Label
+	var mark: UiIcon = null
 	var _box: BoxContainer
 	var _margin: MarginContainer
 	var _mode_applied: bool = false
@@ -59,6 +67,16 @@ class NavItem extends Button:
 		_box.add_child(caption)
 		_margin.minimum_size_changed.connect(_fit)
 
+	## Símbolo pequeno à direita do ícone, sem ocupar lugar no layout.
+	func set_mark(kind: UiIcon.Kind, color: Color) -> void:
+		if mark == null:
+			mark = UiIcon.new(kind, color, MARK_SIDE)
+			mark.position = Vector2(icon_view.custom_minimum_size.x, 0)
+			mark.size = mark.custom_minimum_size
+			icon_view.add_child(mark)
+		mark.kind = kind
+		mark.color = color
+
 	func is_compact() -> bool:
 		return _compact
 
@@ -89,6 +107,8 @@ var compact: bool = false:
 		compact = value
 		_apply_mode()
 
+## Antes de `set_items`.
+var marks_active := false
 var _items: Array[NavItem] = []
 var _group := ButtonGroup.new()
 
@@ -97,7 +117,8 @@ func _init() -> void:
 	add_theme_constant_override(&"separation", Tokens.SPACE_XS)
 
 
-## items: Array de {"id", "label", "short_label", "icon" (UiIcon.Kind)}.
+## items: Array de {"id", "label", "short_label", "icon" (UiIcon.Kind),
+## "blocked" (opcional)}.
 func set_items(items: Array) -> void:
 	for b in _items:
 		remove_child(b)
@@ -106,8 +127,18 @@ func set_items(items: Array) -> void:
 	for item: Dictionary in items:
 		var b := NavItem.new(item.get("id", ""), item.get("label", ""), item.get("short_label", ""),
 				item.get("icon", UiIcon.Kind.SLOT))
-		b.button_group = _group
-		b.pressed.connect(func() -> void: item_selected.emit(b.item_id))
+		if item.get("blocked", false):
+			b.toggle_mode = false
+			b.icon_view.color = Tokens.MUTED_TEXT
+			b.caption.add_theme_color_override(&"font_color", Tokens.MUTED_TEXT)
+			b.set_mark(UiIcon.Kind.CROSS, Tokens.MUTED_TEXT)
+			b.pressed.connect(func() -> void: blocked_pressed.emit(b.item_id))
+		else:
+			b.button_group = _group
+			b.pressed.connect(func() -> void: item_selected.emit(b.item_id))
+			if marks_active:
+				b.set_mark(UiIcon.Kind.NONE, Tokens.TEXT)
+				b.toggled.connect(func(on: bool) -> void: b.set_mark(UiIcon.Kind.DOT if on else UiIcon.Kind.NONE, Tokens.TEXT))
 		_items.append(b)
 		add_child(b)
 	_apply_mode()

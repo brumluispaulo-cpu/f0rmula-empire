@@ -5,7 +5,7 @@ extends VBoxContainer
 
 signal state_changed
 signal confirm_requested(texts: Dictionary, on_confirm: Callable)
-signal open_area_requested(area: String, tab: String)
+signal open_area_requested(area: String, tab: String, item_id: String)
 
 const Command := preload("res://core/contracts/command.gd")
 const Query := preload("res://core/contracts/query.gd")
@@ -17,6 +17,9 @@ var session: RefCounted
 var names: RefCounted
 var tab := ""
 var detail := false
+## Itens pedidos por atalho, na ordem; `missing`: o item não existe mais.
+var opened: Array = []
+var missing := false
 var offers: Array = []
 var label := Label.new()
 var button := Button.new()
@@ -45,6 +48,11 @@ func reload() -> bool:
 func open_tab(id: String) -> void:
 	tab = id
 	detail = false
+
+
+func open_item(item_id: String) -> bool:
+	opened.append(item_id)
+	return item_id.is_empty() or not missing
 
 
 func focus_first() -> void:
