@@ -1,7 +1,9 @@
 name: tests
 
-# OPS-CI-01: só disparo manual, por custo (criador, 24/12/2026). A suíte
-# completa roda localmente (tools/run_tests.sh) e é registrada no PR.
+# OPS-CI-03 (criador, 30/12/2026): o GitHub volta a ser o lugar dos testes. A suíte
+# completa roda aqui, por disparo manual (workflow_dispatch) na branch do PR, no
+# último commit; o executor dispara e registra o link no PR. Sem disparo automático,
+# para controlar o custo.
 on:
   workflow_dispatch:
 
@@ -27,7 +29,7 @@ env:
 jobs:
   smoke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 120
     steps:
       # P1-2 (#107): branches de experimento versionam GB de dados em
       # tests/experiments/ (com .gdignore; fora da suíte, que só lê tests/unit e
@@ -56,6 +58,8 @@ jobs:
 
       - name: Importação headless + smoke DEV-001 + testes DEV-002
         run: tools/run_tests.sh
+        env:
+          RUN_TIMEOUT_TESTS: "5400"
 
       # TD-18: testes das ferramentas, sem SDK Android. No mesmo job, para que
       # uma falha aqui reprove o check `smoke`. O `!cancelled()` faz cada grupo
