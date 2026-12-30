@@ -19,7 +19,7 @@ const Router := preload("res://ui/navigation/app_router.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 const Result := preload("res://core/contracts/result.gd")
 
-const HOME := {"area": "start", "tab": ""}
+const HOME := {"area": "start", "tab": "panel"}
 const DEALS := {"area": "company", "tab": "deals"}
 
 var _root := ""
@@ -158,7 +158,7 @@ func test_open_tab_and_command(t) -> void:
 	t.is_true(app.screen == home and home.rail == rail, "o menu lateral não é remontado")
 	t.is_true(is_same(home.panel.session, app.session) and is_same(home.panel.names, app._ctx.names), "o painel recebe a sessão e os nomes")
 	var panel = home.panel
-	panel.open_area_requested.emit("company", "deals")
+	panel.open_area_requested.emit("company", "deals", "")
 	await h.settle(2)
 	t.eq([app._ctx.area_router.place(), home.panel == panel, panel.tab], [DEALS, true, "deals"], "aba pedida pelo painel: o mesmo painel")
 	t.is_true(panel.button.has_focus(), "atalho do painel: o foco vai ao conteúdo")
@@ -168,7 +168,7 @@ func test_open_tab_and_command(t) -> void:
 	home.save_button.activated.emit()
 	await h.settle(2)
 	t.is_false(app.saves.is_dirty(app.session), "e salva")
-	panel.open_area_requested.emit("market", "")
+	panel.open_area_requested.emit("market", "", "")
 	await h.settle(2)
 	t.eq([app._ctx.area_router.place(), home.panel == panel], [{"area": "market", "tab": ""}, false], "outra área: outro painel")
 	_close(h)
@@ -220,6 +220,7 @@ func test_read_failure(t) -> void:
 	t.eq([home.refresh_failed, home.retry_button.visible, home._item("company").disabled], [false, false, false], "leu de novo")
 	app.session.failing_queries = [Probe.QUERY] as Array[String]
 	home.reload()
+	app.session.heal()  # o Início também lê as ofertas (DEV-030A)
 	home.open_area("start")
 	await h.settle(2)
 	t.eq([home.refresh_failed, home._item("company").disabled], [false, false], "sair para outra área desfaz o erro")

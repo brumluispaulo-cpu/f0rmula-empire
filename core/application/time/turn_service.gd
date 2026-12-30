@@ -7,6 +7,8 @@ extends RefCounted
 ##   advance(hours) -> Result({from, to, stoppedBy, steps})
 ##     stoppedBy   "limit" | "mandatory" | "season_end" | "career_ended"
 ##     steps       payloads de `calendar.stepped` com fase, na ordem
+##   begin(hours) -> Result(Turn), o mesmo turno, um passo por chamada de `step`
+##     (DEV-030A §4.2); `advance` é começar e repetir.
 ##
 ## Falha antes do primeiro passo (horas inválidas, sessão bloqueada, carreira
 ## sem equipe): o erro original. Falha num passo: os anteriores continuam
@@ -45,37 +47,88 @@ func _init(session: CareerSession) -> void:
 	_session = session
 
 
+## Turno em curso. `step` faz um passo e devolve true quando não há outro; só então
+## `result` tem o resultado de `advance`. Entre dois passos a sessão está íntegra.
+class Turn extends RefCounted:
+	var _session: CareerSession
+	var _limit: Dictionary
+	var _season_end: Dictionary
+	var _turn: Dictionary
+	var _result: Result = null
+
+	func _init(session: CareerSession, from: Dictionary, hours: int) -> void:
+		_session = session
+		_season_end = SimInstant.season_end(from["season"])
+		_limit = SimInstant.add_hours(from, hours)
+		if SimInstant.is_before(_season_end, _limit):
+			_limit = _season_end
+		_turn = {"from": from, "to": from, "stoppedBy": BY_LIMIT, "steps": []}
+
+	func step() -> bool:
+		if _result == null:
+			_result = _next()
+		return _result != null
+
+	func result() -> Result:
+		return _result
+
+	## Até onde o turno já chegou.
+	func reached() -> Dictionary:
+		return _turn["to"]
+
+	## O resultado, se este foi o último passo; null se há outro.
+	func _next() -> Result:
+		var done := _session.execute(Command.create(CMD_STEP, {"limit": _limit}).value)
+		if not done.is_ok:
+			return _failed(done, _turn)
+		var step := _stepped(done.value["events"])
+		_turn["to"] = step["reached"]
+		if step["phase"] == null:
+			if SimInstant.equals(_turn["to"], _season_end):
+				_turn["stoppedBy"] = BY_SEASON_END
+			return Result.success(_turn)
+		(_turn["steps"] as Array).append(step)
+		if done.value["state"]["endedAt"] != null:
+			_turn["stoppedBy"] = BY_CAREER_ENDED
+			return Result.success(_turn)
+		if step["mandatoryHit"]:
+			# Conclui as fases que faltam neste instante; a próxima parada é aqui.
+			_limit = step["reached"]
+			_turn["stoppedBy"] = BY_MANDATORY
+		return null
+
+	static func _stepped(events: Array) -> Dictionary:
+		for event: Dictionary in events:
+			if event["type"] == EVT_STEPPED:
+				return event["payload"]
+		return {}
+
+	static func _failed(failure: Result, turn: Dictionary) -> Result:
+		turn["stoppedBy"] = BY_ERROR
+		var context := failure.context.duplicate(true)
+		var code := failure.code
+		if code != Result.INTERNAL_ERROR and context.get("reason") != SEQUENCE_OVERFLOW:
+			context = {"reason": "due_processing_refused", "cause": {"code": code, "context": context}}
+			code = Result.INTERNAL_ERROR
+		context["turn"] = turn
+		return Result.failure(code, context)
+
+
 func advance(hours: Variant = MAX_HOURS) -> Result:
+	var begun := begin(hours)
+	if not begun.is_ok:
+		return begun
+	var turn: Turn = begun.value
+	while not turn.step():
+		pass
+	return turn.result()
+
+
+func begin(hours: Variant = MAX_HOURS) -> Result:
 	if typeof(hours) != TYPE_INT or hours < 1 or hours > MAX_HOURS:
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "invalid_hours", "field": "hours"})
 	var start := _start()
-	if not start.is_ok:
-		return start
-	var from: Dictionary = start.value
-	var season_end := SimInstant.season_end(from["season"])
-	var limit := SimInstant.add_hours(from, hours)
-	if SimInstant.is_before(season_end, limit):
-		limit = season_end
-	var turn := {"from": from, "to": from, "stoppedBy": BY_LIMIT, "steps": []}
-	while true:
-		var done := _session.execute(Command.create(CMD_STEP, {"limit": limit}).value)
-		if not done.is_ok:
-			return _failed(done, turn)
-		var step := _stepped(done.value["events"])
-		turn["to"] = step["reached"]
-		if step["phase"] == null:
-			break
-		(turn["steps"] as Array).append(step)
-		if done.value["state"]["endedAt"] != null:
-			turn["stoppedBy"] = BY_CAREER_ENDED
-			return Result.success(turn)
-		if step["mandatoryHit"]:
-			# Conclui as fases que faltam neste instante; a próxima parada é aqui.
-			limit = step["reached"]
-			turn["stoppedBy"] = BY_MANDATORY
-	if SimInstant.equals(turn["to"], season_end):
-		turn["stoppedBy"] = BY_SEASON_END
-	return Result.success(turn)
+	return start if not start.is_ok else Result.success(Turn.new(_session, start.value, hours))
 
 
 ## Instante atual, se a carreira pode avançar.
@@ -89,21 +142,3 @@ func _start() -> Result:
 		return Result.failure(Result.INVALID_STATE, {"reason": "career_ended", "field": "state.endedAt"})
 	var now := _session.query(Query.create(QRY_NOW).value)
 	return Result.success(now.value["instant"]) if now.is_ok else now
-
-
-static func _stepped(events: Array) -> Dictionary:
-	for event: Dictionary in events:
-		if event["type"] == EVT_STEPPED:
-			return event["payload"]
-	return {}
-
-
-static func _failed(failure: Result, turn: Dictionary) -> Result:
-	turn["stoppedBy"] = BY_ERROR
-	var context := failure.context.duplicate(true)
-	var code := failure.code
-	if code != Result.INTERNAL_ERROR and context.get("reason") != SEQUENCE_OVERFLOW:
-		context = {"reason": "due_processing_refused", "cause": {"code": code, "context": context}}
-		code = Result.INTERNAL_ERROR
-	context["turn"] = turn
-	return Result.failure(code, context)

@@ -76,7 +76,7 @@ const DEFENSIVE := {
 ## Sem texto: cai no genérico. [por quê, códigos].
 const TECHNICAL := [
 	["Forma do pedido: a tela monta sempre o mesmo formato.", ["invalid_payload", "unexpected_params", "params_not_empty", "payload_not_empty", "wrong_type",
-			"unexpected_field", "missing_field", "request_not_dictionary", "filter_shape", "empty_patch", "unknown_draft_field", "invalid_hours",
+			"unexpected_field", "missing_field", "unknown_mode", "request_not_dictionary", "filter_shape", "empty_patch", "unknown_draft_field", "invalid_hours",
 			"until_out_of_range", "month_not_available", "season_not_available"]],
 	["Código que só existe no catálogo ou inventado: a tela usa os que as consultas devolvem.", ["unknown_facility", "unknown_staff_function", "unknown_reference"]],
 	["Fase: as telas gerenciais só abrem com a equipe criada.", ["career_not_created"]],

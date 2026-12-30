@@ -9,6 +9,7 @@ extends Control
 ## - `career_flow.gd`: menu, nova carreira, continuar, carregar;
 ## - `slots_flow.gd`: tela de slots e salvar;
 ## - `settings_flow.gd`: configurações;
+## - `time_flow.gd`: avançar o tempo;
 ## - `confirmations.gd`: confirmação presa à tela e à sessão;
 ## - `screen_factory.gd`: monta a tela de cada rota.
 ##
@@ -45,6 +46,7 @@ const Confirmations := preload("res://ui/composition/confirmations.gd")
 const CareerFlow := preload("res://ui/composition/career_flow.gd")
 const SlotsFlow := preload("res://ui/composition/slots_flow.gd")
 const SettingsFlow := preload("res://ui/composition/settings_flow.gd")
+const TimeFlow := preload("res://ui/composition/time_flow.gd")
 const ScreenFactory := preload("res://ui/composition/screen_factory.gd")
 const CareerComposition := preload("res://ui/composition/career_composition.gd")
 const OsEntropySource := preload("res://ui/composition/os_entropy_source.gd")
@@ -64,7 +66,8 @@ var confirmations: Confirmations = Confirmations.new(_ctx)
 var career: CareerFlow = CareerFlow.new(_ctx, confirmations, navigate, _screen_error)
 var slots: SlotsFlow = SlotsFlow.new(_ctx, confirmations, career, navigate, _screen_error)
 var settings: SettingsFlow = SettingsFlow.new(_ctx, confirmations, self, navigate, _rebuild_current)
-var _factory: ScreenFactory = ScreenFactory.new(_ctx, confirmations, career, slots, settings, _back_to_menu)
+var time: TimeFlow = TimeFlow.new(_ctx, confirmations, self, slots.push_save_status, request_quit)
+var _factory: ScreenFactory = ScreenFactory.new(_ctx, confirmations, career, slots, settings, time, _back_to_menu)
 
 ## Só leitura: o dono é o contexto (`dialog`, as confirmações).
 var router: Router:
@@ -154,6 +157,7 @@ func set_insets(insets: Dictionary) -> void:
 	_ctx.insets = insets
 	if dialog != null:
 		dialog.set_insets(insets)
+	time.set_insets(insets)
 	if _ctx.screen != null:
 		_ctx.screen.set_insets(insets)
 
@@ -164,6 +168,8 @@ func current_route_id() -> String:
 
 ## Navegação validada pelo AppRouter. Falha: rota e tela inalteradas.
 func navigate(to: int) -> Result:
+	if _ctx.advancing:
+		return _route_refused("advancing", to)
 	var guard := _guard(to)
 	if not guard.is_ok:
 		return guard
@@ -201,6 +207,9 @@ func _route_refused(reason: String, to: int) -> Result:
 
 ## Voltar do sistema (Android) ou Escape.
 func handle_back() -> void:
+	if _ctx.advancing:
+		time.handle_back()
+		return
 	if dialog.is_open():
 		confirmations.close()
 		return
@@ -220,15 +229,21 @@ func handle_back() -> void:
 
 ## Saída pedida pelo jogador ou pelo sistema: confirma perda se houver sessão.
 func request_quit() -> void:
+	if _ctx.advancing:
+		time.quit_when_done()
+		return
 	if dialog.is_open():
 		return
 	if not _ctx.saves.is_dirty(_ctx.session):
 		_quit.call()  # nada a perder: sem sessão ou sessão salva e intacta
 		return
-	confirmations.open("quit", "menu.quit_title", "menu.quit_message", "menu.quit_confirm")
+	confirmations.open_quit()
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
+		time.set_paused(what == NOTIFICATION_APPLICATION_PAUSED)
+		return
 	if not _system_exit:
 		return
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:

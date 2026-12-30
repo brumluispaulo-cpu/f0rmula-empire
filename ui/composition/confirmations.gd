@@ -6,6 +6,9 @@ extends RefCounted
 
 const UiDialog := preload("res://ui/components/ui_confirm_dialog.gd")
 const Text := preload("res://ui/screens/app_text.gd")
+const Query := preload("res://core/contracts/query.gd")
+const Result := preload("res://core/contracts/result.gd")
+const H := preload("res://core/application/career/career_handlers.gd")
 const Context := preload("res://ui/composition/app_context.gd")
 
 ## Confirmação pedida pelo painel de uma área: o próprio pedido traz o que executar.
@@ -58,6 +61,8 @@ func open(action: String, title: String, message: String, confirm: String) -> vo
 
 
 func open_text(action: String, title: String, message: String, confirm: String, payload: Dictionary) -> void:
+	if _ctx.advancing:
+		return  # nada se confirma no meio de um avanço
 	if not _owners.has(action):
 		push_error("Confirmação sem dono: %s" % action)
 		return
@@ -65,6 +70,19 @@ func open_text(action: String, title: String, message: String, confirm: String, 
 	_dialog_payload = payload
 	_dialog_binding = {"mount": _ctx.mount_serial, "session": _ctx.session, "place": _ctx.area_router.serial}
 	dialog.open(title, message, confirm, Text.t("app.cancel"), true)
+
+
+## Saída com progresso não salvo: diz o que se perde, com as datas do jogo (DEV-030A
+## §4.8). `savedOn` só guarda save confirmado.
+func open_quit() -> void:
+	var status := _ctx.saves.status(_ctx.session)
+	var uncertain := _ctx.saves.indeterminate  # `state` mostra só a situação mais forte
+	var message := Text.t("menu.quit_uncertain" if uncertain else "menu.quit_never")
+	if status["savedOn"] != null:
+		var career: Result = _ctx.session.query(Query.create(H.QRY_GET_STATE).value)
+		message = Text.t("menu.quit_changed_uncertain" if uncertain else "menu.quit_changed") % [
+				Text.date_short(career.value) if career.is_ok else "—", Text.date_short(status["savedOn"])]
+	open_text("quit", Text.t("menu.quit_title"), message, Text.t("menu.quit_confirm"), {})
 
 
 ## Pedido de painel. `texts`: {"title", "message", "confirm"}, já traduzidos.
@@ -85,7 +103,7 @@ func close() -> void:
 
 
 func _dialog_valid() -> bool:
-	return not _dialog_binding.is_empty() and _dialog_binding["mount"] == _ctx.mount_serial \
+	return not _ctx.advancing and not _dialog_binding.is_empty() and _dialog_binding["mount"] == _ctx.mount_serial \
 			and is_same(_dialog_binding["session"], _ctx.session) \
 			and _dialog_binding["place"] == _ctx.area_router.serial
 

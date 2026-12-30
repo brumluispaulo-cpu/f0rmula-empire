@@ -41,12 +41,11 @@ static func _receive(s: RefCounted) -> void:
 	D.turn(s)
 
 
-## Linhas do cartão do livro-caixa, na ordem dos lançamentos, sem o título.
+## Linhas do cartão das últimas movimentações, do mais novo ao mais antigo, sem o título.
 static func _card_lines(home: Control) -> Array:
-	var lines := Fx.Harness.find_all(home.panel.find_child("LedgerCard", false, false), "Label").map(
-			func(l: Label) -> String: return l.text).filter(func(text: String) -> bool: return text.contains(" — "))
-	lines.sort_custom(func(a: String, b: String) -> bool: return a.to_int() < b.to_int())
-	return lines
+	var lines := Fx.Harness.find_all(home.panel.find_child("LedgerCard", true, false), "Label").map(func(l: Label) -> String: return l.text)
+	lines.reverse()  # find_all vem do último ao primeiro
+	return lines.slice(1)
 
 
 func test_overview_after_the_first_receipts(t) -> void:
@@ -105,25 +104,21 @@ func test_home_screen_and_slot_summary(t) -> void:
 	var fx = o[1]
 	await fx.create_team(h)
 	var home = fx.app.screen
-	var opening := _card_lines(home)
+	t.eq(_card_lines(home).size(), 5, "cinco lançamentos da abertura")
 	_receive(fx.app.session)
 	t.is_true(home.reload(), "Início relê")
 	await h.settle(2)
 	t.eq([home.refresh_failed, home.error_badge.visible, home.retry_button.visible], [false, false, false], "sem erro na tela")
-	var n := opening.size()
-	t.eq(n, F.state(fx.app.session)["finance"]["ledger"].size() - 2 - UPKEEP.size(), "uma linha por lançamento da abertura")
-	for language: Array in [["pt_BR", "Patrocínio", "Receita de transmissão"], ["en", "Sponsorship", "Broadcast income"]]:
+	var ledger: Array = F.state(fx.app.session)["finance"]["ledger"]
+	for language: Array in [["pt_BR", "Manutenção de instalações: %s, em 1 jan", "Receita de transmissão: %s, em 1 jan"],
+			["en", "Facility maintenance: %s, on 1 Jan", "Broadcast income: %s, on 1 Jan"]]:
 		Locale.set_language(language[0])
-		var amounts: Array = F.state(fx.app.session)["finance"]["ledger"].slice(n, n + 2).map(
-				func(e: Dictionary) -> String: return Text.currency(e["amountCents"]))
 		home.reload()
 		await h.settle(2)
-		var lines := _card_lines(home)
-		t.eq(lines.slice(n, n + 2), ["%d. %s — %s" % [n + 1, language[1], amounts[0]], "%d. %s — %s" % [n + 2, language[2], amounts[1]]],
-				"%s: tipo no lugar do nome" % language[0])
-		t.eq(lines.size(), n + 2 + UPKEEP.size(), "%s: abertura, os dois e a manutenção" % language[0])
-		if language[0] == "pt_BR":
-			t.eq(lines.slice(0, n), opening, "linhas da abertura iguais")
+		var expected: Array = range(5).map(func(i: int) -> String:
+			var e: Dictionary = ledger[ledger.size() - 1 - i]
+			return language[1 if e["kind"] == "facility_maintenance" else 2] % Text.currency(e["amountCents"]))
+		t.eq(_card_lines(home), expected, "%s: os cinco últimos, com o tipo no lugar do nome" % language[0])
 	Locale.set_language("pt_BR")
 	var summary: Dictionary = fx.app.session.capture_validated().value.summary()
 	t.eq(summary.get("name"), F.state(fx.app.session)["team"]["name"], "cartão do slot continua com o resumo")

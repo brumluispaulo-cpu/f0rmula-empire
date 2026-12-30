@@ -1,6 +1,6 @@
 # Navegação do aplicativo (DEV-007)
 
-Revisão 1.5 | 27/12/2026 (1.5: controlador em partes, áreas e abas, DEV-027A; 1.4: rota de configurações, DEV-009; 1.3: rota de slots, DEV-008; 1.2: resíduo C04; 1.1: correções C01–C03 da auditoria) | Resolve R-DEV003-04 (contrato de navegação) e R-DEV003-02 (foco explícito).
+Revisão 1.6 | 27/12/2026 (1.6: avanço do tempo, atalhos, região fixa e abas do Início, DEV-030A; 1.5: controlador em partes, áreas e abas, DEV-027A; 1.4: rota de configurações, DEV-009; 1.3: rota de slots, DEV-008; 1.2: resíduo C04; 1.1: correções C01–C03 da auditoria) | Resolve R-DEV003-04 (contrato de navegação) e R-DEV003-02 (foco explícito).
 
 **Código:**
 
@@ -17,10 +17,12 @@ Revisão 1.5 | 27/12/2026 (1.5: controlador em partes, áreas e abas, DEV-027A; 
 | `career_flow.gd` | Menu, nova carreira, continuar, carregar |
 | `slots_flow.gd` | Tela de slots, salvar, estado do salvamento |
 | `settings_flow.gd` | Rascunho, aplicação e efeitos das configurações |
-| `confirmations.gd` | Diálogo de confirmação e o vínculo dele |
+| `time_flow.gd` | Avanço do tempo: painel de carregamento, um passo por quadro, trava e fim (DEV-030A) |
+| `confirmations.gd` | Diálogo de confirmação, o vínculo dele e o texto da saída |
 | `screen_factory.gd` | Monta a tela de cada rota e liga os sinais |
 
-- A sessão só muda por `swap_session`, `restore_session` e `end_session`, do contexto, que cuidam junto do `careerId`, do vínculo com o slot e da posição.
+- A sessão só muda por `swap_session`, `restore_session` e `end_session`, do contexto, que cuidam junto do `careerId`, do vínculo com o slot, da posição e do último avanço.
+- **Trava do avanço (DEV-030A):** `advancing`, no contexto. Só `time_flow.gd` a muda. Enquanto ligada, navegar, salvar, carregar, criar, configurar e confirmar são recusados; voltar vai para o painel de carregamento, e fechar o aplicativo espera o turno terminar.
 - Nenhuma parte importa o `app_root.gd`; navegar e mostrar erro chegam como chamadas.
 - Confirmação nova: a parte acrescenta a ação à própria lista `ACTIONS`. Cada ação tem um só dono.
 
@@ -100,7 +102,9 @@ A ordem de prioridade é:
 3. **Menu gerencial:** primeiro o painel (do detalhe à lista); depois, de outra área ao Início; de outra aba do Início à primeira; dali, ao menu principal. Trocar de aba não cria passo. **Créditos** vão ao menu principal.
 4. **Menu:**
    - sem sessão, sai do aplicativo;
-   - com sessão, pede confirmação explícita de perda ("Sair e perder a carreira").
+   - com progresso não salvo, pede confirmação ("Sair sem salvar"), com a data atual do jogo e a do último save.
+
+**Durante um avanço do tempo,** o painel de carregamento trata o voltar antes de todos: até o fim do mês, vale como "Parar"; num turno só, não faz nada.
 
 O fechamento da janela (desktop) segue a regra do menu. O voltar do Android chega como `NOTIFICATION_WM_GO_BACK_REQUEST`; em tempo de execução, o controlador desliga `quit_on_go_back` e `auto_accept_quit` sem mudar o `project.godot`. Um encerramento forçado pelo sistema não pode ser impedido. A lógica está testada; o aparelho físico continua pendente.
 
@@ -108,36 +112,52 @@ O fechamento da janela (desktop) segue a regra do menu. O voltar do Android cheg
 
 - **Menu:** cadeia explícita (`focus_next`/`focus_previous` e vizinhos de cima e de baixo), circular, só entre opções habilitadas. O foco inicial vai para a primeira opção habilitada.
 - **Opções bloqueadas:** ficam fora da ordem de foco e mostram o motivo em texto com ícone, também na descrição acessível.
-- **Shell:** o foco inicial vai para "Início". Se a leitura do painel falha, "Início" fica desabilitado e o foco vai para "Tentar novamente" (C03). Destinos bloqueados ficam fora da ordem de foco, com a descrição acessível "Indisponível nesta versão. Previsto: …".
+- **Shell:** o foco inicial vai para "Início". Se a leitura do painel falha, "Início" fica desabilitado e o foco vai para "Tentar novamente", na faixa (C03). Destinos bloqueados recebem foco e respondem com o motivo na faixa, sem serem selecionados (DEV-030A).
 - **Diálogos:** prendem o foco (DEV-003).
 
 ## 6. Shell gerencial
 
 | Destino | Situação | Subáreas previstas |
 | --- | --- | --- |
-| Início | Funcional (painel) | painel, calendário, notificações |
-| Empresa | Bloqueado | finanças, instalações, contratos |
-| Pessoas | Bloqueado | funcionários, pilotos, jovens pilotos |
-| Engenharia | Bloqueado | desenvolvimento, testes, fabricação, almoxarifado |
-| Garagem | Bloqueado | montagem, acertos, manutenção |
-| Mercado | Bloqueado | materiais, componentes, contratações |
-| Competição | Bloqueado | sessões, campeonato |
-| Análises | Bloqueado | relatórios, histórico |
+| Início | Painel e Notificações; Calendário na 0.4.0 | painel, notificações, calendário |
+| Empresa | Bloqueado até a 0.2.0 | finanças, instalações, contratos |
+| Pessoas | Bloqueado até a 0.2.0 | funcionários, pilotos, jovens pilotos |
+| Mercado | Bloqueado até a 0.2.0 | materiais, componentes, contratações |
+| Engenharia | Bloqueado até a 0.3.0 | desenvolvimento, testes, fabricação, almoxarifado |
+| Garagem | Bloqueado até a 0.3.0 | montagem, acertos, manutenção |
+| Competição | Bloqueado até a 0.4.0 | sessões, campeonato |
+| Análises | Bloqueado até a 0.4.0 | relatórios, histórico |
+
+A ordem é a do registro: as áreas da 0.2.0 primeiro (V-03). A do GDD volta quando as quatro últimas abrirem.
 
 **Áreas e abas (DEV-027A).** Ficam dentro da rota `manager_home`: trocar de área não remonta o menu lateral nem o estado do salvamento.
 
 - `area_router.gd` decide a posição (`area`, `tab`) e recusa com `unknown_area`, `area_blocked`, `unknown_tab`, `tab_blocked`, `same_place` ou `navigation_in_progress`.
 - A última aba de cada área volta ao reabri-la, só na memória.
 - **A posição sobrevive ao menu principal:** Continuar, com a sessão viva, volta à mesma área e aba. Ela recomeça no Início quando a sessão troca (carreira nova, carregada ou slot ativo excluído). Se a troca falha e a sessão anterior volta, a posição volta junto.
-- A moldura (`manager_home_screen.gd`) tem cabeçalho, menu lateral, estado do salvamento, rodapé e erro de leitura. O conteúdo é o painel da área; o do Início é `start_panel.gd`.
+- A moldura (`manager_home_screen.gd`) tem cabeçalho (`manager_header.gd`), menu lateral, abas, faixas e rodapé. O conteúdo é o painel da área; o do Início é `start_panel.gd`.
 
-**Para ligar uma área:** escrever o painel e preencher a linha dela em `ui/composition/area_panels.gd`, que descreve o contrato. O controlador não muda. A barra de abas é do painel. Hoje só o Início tem painel, sem abas.
+**Para ligar uma área:** escrever o painel e preencher a linha dela em `ui/composition/area_panels.gd`, que descreve o contrato. O controlador não muda. A barra de abas é desenhada pela moldura, a partir da linha: `id`, `label` (chave do texto) e, se bloqueada, `blockedReason` e `version`.
+
+**Região fixa (DEV-030A).** Fica acima do conteúdo e não rola: as abas e, embaixo, **uma faixa** por vez. Da mais forte para a mais fraca: erro de leitura com "Tentar novamente"; motivo do menu ou da aba bloqueada; situação do save que pede atenção. A mais fraca volta quando a mais forte sai.
+
+**Rodapé,** igual em todas as áreas: Menu principal, Salvar, Até o fim do mês e Avançar 3 dias. Com falha de leitura, só o primeiro responde. Em 31/12 às 23h e com a carreira encerrada, os dois de avançar ficam bloqueados.
+
+**Atalho entre áreas (DEV-030A §4.5):** sinal `open_area_requested(area, tab, item_id)`. A moldura chama `open_tab` e, sempre, `open_item(item_id)`, também com `""`; menu e aba só chamam `open_tab`. `item_id` é código de entidade (`person:12`) ou destino reservado do painel (`offers`). `open_item` devolve `false` só se o item não existe mais, e o painel é quem avisa.
+
+| Área | Abas usadas pelos atalhos |
+| --- | --- |
+| `company` | `finances`, `contracts`, `facilities` |
+| `people` | `staff`, `drivers` |
+| `market` | `hiring` |
+
+As entregas que abrirem essas áreas usam estes códigos de aba.
 
 **Confirmação pedida por painel:** sinal `confirm_requested(textos, ao_confirmar)`. O diálogo é o do controlador e vale só enquanto o jogador não trocar de tela, sessão, área ou aba, mesmo que volte ao mesmo lugar.
 
 - "Menu principal" é uma ação separada dos destinos.
-- "Salvar (indisponível)" fica desabilitado até o DEV-008.
-- Os dados do painel vêm de `career:get_overview` ([ESTADO-DA-CARREIRA.md](ESTADO-DA-CARREIRA.md) §9).
+- Os dados do Painel vêm de `career:get_overview` ([ESTADO-DA-CARREIRA.md](ESTADO-DA-CARREIRA.md) §9), `economy:balance`, `economy:obligations` e das pendências ([CONTRATOS-TECNICOS.md](CONTRATOS-TECNICOS.md)).
+- **Último avanço:** fica no contexto, só na memória, e segue a sessão: dura até outro avanço ou até a carreira trocar.
 
 ## 7. Salvamentos (DEV-008)
 
