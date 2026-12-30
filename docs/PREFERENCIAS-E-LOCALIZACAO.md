@@ -125,6 +125,17 @@ A tela edita um **rascunho**; nada vale até "Aplicar":
 
 **Tabelas:** [localization/pt_br.gd](../localization/pt_br.gd) e [localization/en.gd](../localization/en.gd) são só constantes. A seção `APP` atende menu, créditos, slots, salvamentos, shell, Início, configurações e motivos `io.*`; a seção `CREATION` atende a criação da equipe. As chaves são estáveis, e os marcadores (`%s`, `%d`, `%02d`, `%%`) são os mesmos e na mesma ordem nos dois idiomas, conferidos por teste.
 
+**Fragmentos (DEV-027A):** os textos de cada módulo ou área ficam em [localization/modules/](../localization/modules/README.md), com chaves que começam pelo nome do dono (`economy.ledger.loan_principal`). A composição junta tudo e confere prefixo, repetição, paridade entre os idiomas, marcadores e dono único de cada motivo. Fragmento com erro fica de fora inteiro e registra um erro; o jogo abre.
+
+- `Text.t(chave)` procura em `APP` e nos fragmentos, primeiro no idioma atual e depois em pt-BR. O prefixo não decide onde procurar.
+- Texto novo de módulo ou área vai para o fragmento, não para `pt_br.gd` e `en.gd`.
+
+**Motivos de recusa:** `ui/screens/reason_text.gd` traduz o código de um comando, de uma cotação ou de uma resposta, sem que a tela saiba o dono: `Reason.text(codigo)`. No fragmento, a chave é `<id>.reason.<código>`. Sem texto próprio, cai no genérico, e o código nunca aparece.
+
+- Todo motivo do código está classificado em `tests/fixtures/ui/reason_table.gd`. Motivo novo sem linha ali reprova a suíte.
+- Classes: do jogador, de resposta e defensivo exigem texto nos dois idiomas; técnico não leva texto, e a tabela diz por quê.
+- Motivo não se monta com texto somado ou formatado: o teste não conseguiria lê-lo, e reprova.
+
 **Fachadas:** `ui/screens/app_text.gd` e `team_creation_text.gd` continuam sendo a única porta das telas, sem fonte concorrente. O idioma atual fica em `ui/screens/ui_locale.gd`. As tabelas são instaladas pela composição (`ui/composition/localization_setup.gd`); a UI não carrega `localization/`, não lê arquivo e não usa o locale do sistema nem o TranslationServer. Os testes reinstalam o pt-BR antes e depois de cada teste.
 
 **Fallback:**

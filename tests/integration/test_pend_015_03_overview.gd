@@ -43,7 +43,7 @@ static func _receive(s: RefCounted) -> void:
 
 ## Linhas do cartão do livro-caixa, na ordem dos lançamentos, sem o título.
 static func _card_lines(home: Control) -> Array:
-	var lines := Fx.Harness.find_all(home.body.find_child("LedgerCard", false, false), "Label").map(
+	var lines := Fx.Harness.find_all(home.panel.find_child("LedgerCard", false, false), "Label").map(
 			func(l: Label) -> String: return l.text).filter(func(text: String) -> bool: return text.contains(" — "))
 	lines.sort_custom(func(a: String, b: String) -> bool: return a.to_int() < b.to_int())
 	return lines
@@ -134,5 +134,5 @@ func test_every_kind_has_a_label(t) -> void:
 	for language in Locale.languages():
 		Locale.set_language(language)
 		for kind: String in LedgerKinds.KINDS:
-			t.is_true(not Text.t("home.ledger_" + kind).is_empty(), "%s: %s" % [language, kind])
+			t.is_true(not Text.t("economy.ledger." + kind).is_empty(), "%s: %s" % [language, kind])
 	Locale.set_language("pt_BR")

@@ -3,6 +3,7 @@ extends RefCounted
 ## numa pasta própria. `begin` recusa a pasta das carreiras do jogador, e `finish`
 ## apaga só o que a medição gravou.
 
+const AppContext := preload("res://ui/composition/app_context.gd")
 const CareerComposition := preload("res://ui/composition/career_composition.gd")
 const Command := preload("res://core/contracts/command.gd")
 const Format := preload("res://persistence/saves/save_file_format.gd")
@@ -73,7 +74,8 @@ func measure(host: Node, transition: bool = true, screen: bool = true) -> Dictio
 	var home: ManagerHome = null
 	if screen:
 		home = ManagerHome.new()
-		home.setup(s)
+		var app := AppContext.new()
+		home.setup(s, app.areas, app.area_router, app.names)
 		home.set_save_status(co.status(s))
 		host.add_child(home)
 		await host.get_tree().process_frame

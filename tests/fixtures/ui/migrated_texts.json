@@ -1,0 +1,402 @@
+{
+ "home.ledger_investor_capital": {
+  "new": "economy.ledger.investor_capital",
+  "pt_br": "Capital do investidor",
+  "en": "Investor capital"
+ },
+ "home.ledger_sponsor_income": {
+  "new": "economy.ledger.sponsor_income",
+  "pt_br": "Patrocínio",
+  "en": "Sponsorship"
+ },
+ "home.ledger_broadcast_income": {
+  "new": "economy.ledger.broadcast_income",
+  "pt_br": "Receita de transmissão",
+  "en": "Broadcast income"
+ },
+ "home.ledger_facility_purchase": {
+  "new": "economy.ledger.facility_purchase",
+  "pt_br": "Compra de instalação",
+  "en": "Facility purchase"
+ },
+ "home.ledger_facility_maintenance": {
+  "new": "economy.ledger.facility_maintenance",
+  "pt_br": "Manutenção de instalações",
+  "en": "Facility maintenance"
+ },
+ "home.ledger_facility_sale": {
+  "new": "economy.ledger.facility_sale",
+  "pt_br": "Venda de instalação",
+  "en": "Facility sale"
+ },
+ "home.ledger_facility_cancel_refund": {
+  "new": "economy.ledger.facility_cancel_refund",
+  "pt_br": "Devolução por obra cancelada",
+  "en": "Refund for cancelled construction"
+ },
+ "home.ledger_salary_capped": {
+  "new": "economy.ledger.salary_capped",
+  "pt_br": "Salários de engenharia, fabricação e operação esportiva",
+  "en": "Engineering, manufacturing and sporting operations salaries"
+ },
+ "home.ledger_salary_driver": {
+  "new": "economy.ledger.salary_driver",
+  "pt_br": "Salários de pilotos",
+  "en": "Driver salaries"
+ },
+ "home.ledger_salary_other": {
+  "new": "economy.ledger.salary_other",
+  "pt_br": "Salários dos demais departamentos",
+  "en": "Other department salaries"
+ },
+ "home.ledger_development": {
+  "new": "economy.ledger.development",
+  "pt_br": "Desenvolvimento",
+  "en": "Development"
+ },
+ "home.ledger_marketing": {
+  "new": "economy.ledger.marketing",
+  "pt_br": "Marketing",
+  "en": "Marketing"
+ },
+ "home.ledger_loan_disbursement": {
+  "new": "economy.ledger.loan_disbursement",
+  "pt_br": "Empréstimo recebido",
+  "en": "Loan received"
+ },
+ "home.ledger_loan_installment": {
+  "new": "economy.ledger.loan_installment",
+  "pt_br": "Parcela de empréstimo",
+  "en": "Loan installment"
+ },
+ "home.ledger_loan_prepayment": {
+  "new": "economy.ledger.loan_prepayment",
+  "pt_br": "Quitação antecipada de empréstimo",
+  "en": "Early loan repayment"
+ },
+ "home.ledger_contract_termination": {
+  "new": "economy.ledger.contract_termination",
+  "pt_br": "Multas de rescisão de contratos",
+  "en": "Contract termination fees"
+ },
+ "home.ledger_transfer_fee": {
+  "new": "economy.ledger.transfer_fee",
+  "pt_br": "Multas pagas por transferência",
+  "en": "Transfer fees paid"
+ },
+ "home.ledger_transfer_income": {
+  "new": "economy.ledger.transfer_income",
+  "pt_br": "Multas recebidas por transferência",
+  "en": "Transfer fees received"
+ },
+ "home.ledger_academy_fee": {
+  "new": "economy.ledger.academy_fee",
+  "pt_br": "Mensalidades da academia",
+  "en": "Academy fees"
+ },
+ "finance.stage.alert": {
+  "new": "economy.stage.alert",
+  "pt_br": "Em atraso: há contas vencidas. Pague a mais antiga para não entrar em crise.",
+  "en": "Overdue: there are unpaid bills. Pay the oldest one to avoid a crisis."
+ },
+ "finance.stage.crisis": {
+  "new": "economy.stage.crisis",
+  "pt_br": "Crise financeira: há contas vencidas há 90 dias ou mais. Desenvolvimento, marketing e obras voluntários estão bloqueados.",
+  "en": "Financial crisis: there are bills 90 or more days overdue. Voluntary development, marketing and construction are blocked."
+ },
+ "finance.stage.insolvent": {
+  "new": "economy.stage.insolvent",
+  "pt_br": "Insolvência: há contas vencidas há 120 dias ou mais.",
+  "en": "Insolvency: there are bills 120 or more days overdue."
+ },
+ "finance.career_ended": {
+  "new": "economy.career_ended",
+  "pt_br": "A equipe não pagou as dívidas a tempo e a carreira terminou. Você ainda pode consultar e salvar os dados.",
+  "en": "The team did not pay its debts in time and the career has ended. You can still view and save the data."
+ },
+ "reason.financial_crisis": {
+  "new": "economy.reason.financial_crisis",
+  "pt_br": "A equipe está em crise financeira. Pague as contas vencidas antes deste gasto.",
+  "en": "The team is in a financial crisis. Pay the overdue bills before this expense."
+ },
+ "reason.below_minimum_principal": {
+  "new": "economy.reason.below_minimum_principal",
+  "pt_br": "O valor é menor que o empréstimo mínimo.",
+  "en": "The amount is below the minimum loan."
+ },
+ "reason.term_not_available": {
+  "new": "economy.reason.term_not_available",
+  "pt_br": "Este prazo não está disponível.",
+  "en": "This term is not available."
+ },
+ "reason.loan_limit_reached": {
+  "new": "economy.reason.loan_limit_reached",
+  "pt_br": "A equipe já tem o máximo de empréstimos ativos.",
+  "en": "The team already has the maximum number of active loans."
+ },
+ "reason.debt_limit_exceeded": {
+  "new": "economy.reason.debt_limit_exceeded",
+  "pt_br": "O empréstimo passa do limite de dívida da equipe.",
+  "en": "The loan exceeds the team's debt limit."
+ },
+ "reason.insufficient_free_cash": {
+  "new": "economy.reason.insufficient_free_cash",
+  "pt_br": "O caixa livre não cobre este valor.",
+  "en": "The free cash does not cover this amount."
+ },
+ "reason.overdue_installments": {
+  "new": "economy.reason.overdue_installments",
+  "pt_br": "Pague as parcelas vencidas antes de quitar o empréstimo.",
+  "en": "Pay the overdue installments before paying off the loan."
+ },
+ "reason.loan_already_repaid": {
+  "new": "economy.reason.loan_already_repaid",
+  "pt_br": "Este empréstimo já foi quitado.",
+  "en": "This loan has already been paid off."
+ },
+ "reason.facility_owned": {
+  "new": "facilities.reason.facility_owned",
+  "pt_br": "A equipe já tem esta instalação.",
+  "en": "The team already owns this facility."
+ },
+ "reason.max_level": {
+  "new": "facilities.reason.max_level",
+  "pt_br": "Esta instalação já está no nível máximo.",
+  "en": "This facility is already at its maximum level."
+ },
+ "reason.work_in_progress": {
+  "new": "facilities.reason.work_in_progress",
+  "pt_br": "Já há uma obra em andamento nesta instalação.",
+  "en": "Construction is already under way at this facility."
+ },
+ "reason.activity_in_progress": {
+  "new": "facilities.reason.activity_in_progress",
+  "pt_br": "Há uma obra em andamento. Conclua ou cancele a obra antes de vender.",
+  "en": "Construction is under way. Finish or cancel it before selling."
+ },
+ "reason.below_category_minimum": {
+  "new": "facilities.reason.below_category_minimum",
+  "pt_br": "A categoria exige este nível. A instalação não pode ficar abaixo dele.",
+  "en": "The category requires this level. The facility cannot go below it."
+ },
+ "reason.capacity_occupied": {
+  "new": "people.reason.capacity_occupied",
+  "pt_br": "As vagas deste nível estão ocupadas. Libere as vagas antes de vender.",
+  "en": "The places at this level are occupied. Free them before selling."
+ },
+ "reason.person_not_found": {
+  "new": "market.reason.person_not_found",
+  "pt_br": "Este profissional não foi encontrado.",
+  "en": "This professional was not found."
+ },
+ "reason.person_unavailable": {
+  "new": "people.reason.person_unavailable",
+  "pt_br": "Este profissional já tem contrato.",
+  "en": "This professional is already under contract."
+ },
+ "reason.offer_already_pending": {
+  "new": "market.reason.offer_already_pending",
+  "pt_br": "Já há uma proposta pendente para este profissional.",
+  "en": "There is already a pending offer for this professional."
+ },
+ "reason.invalid_duration": {
+  "new": "market.reason.invalid_duration",
+  "pt_br": "O contrato pode durar de 1 a 5 temporadas.",
+  "en": "A contract can last from 1 to 5 seasons."
+ },
+ "reason.amount_not_positive": {
+  "new": "market.reason.amount_not_positive",
+  "pt_br": "O valor precisa ser maior que zero.",
+  "en": "The amount must be greater than zero."
+ },
+ "reason.salary_out_of_range": {
+  "new": "people.reason.salary_out_of_range",
+  "pt_br": "O salário oferecido é alto demais para ser calculado.",
+  "en": "The salary offered is too high to be calculated."
+ },
+ "reason.capacity_exceeded": {
+  "new": "market.reason.capacity_exceeded",
+  "pt_br": "Não há vaga para esta função. Melhore ou construa a instalação que a oferece.",
+  "en": "There is no opening for this role. Upgrade or build the facility that provides it."
+ },
+ "reason.below_asking": {
+  "new": "market.reason.below_asking",
+  "pt_br": "O profissional recusou: o salário é menor que o pedido.",
+  "en": "The professional declined: the salary is below the asking salary."
+ },
+ "reason.outbid": {
+  "new": "market.reason.outbid",
+  "pt_br": "O profissional escolheu a proposta de outra equipe.",
+  "en": "The professional chose another team's offer."
+ },
+ "reason.cap_margin_exceeded": {
+  "new": "economy.reason.cap_margin_exceeded",
+  "pt_br": "A margem do teto de gastos não cobre este valor.",
+  "en": "The cost cap margin does not cover this amount."
+ },
+ "reason.calculation_failed": {
+  "new": "market.reason.calculation_failed",
+  "pt_br": "A proposta não pôde ser calculada e foi recusada.",
+  "en": "The offer could not be calculated and was declined."
+ },
+ "reason.roster_full": {
+  "new": "people.reason.roster_full",
+  "pt_br": "O elenco já tem todos os pilotos deste papel.",
+  "en": "The roster already has all the drivers for this role."
+ },
+ "reason.invalid_role": {
+  "new": "people.reason.invalid_role",
+  "pt_br": "Escolha se o piloto será titular ou reserva. Funcionário não tem papel.",
+  "en": "Choose whether the driver will be a race or a reserve driver. Staff have no role."
+ },
+ "reason.contract_not_found": {
+  "new": "people.reason.contract_not_found",
+  "pt_br": "Este contrato não foi encontrado.",
+  "en": "This contract was not found."
+ },
+ "reason.contract_expired": {
+  "new": "people.reason.contract_expired",
+  "pt_br": "Este contrato já terminou.",
+  "en": "This contract has already ended."
+ },
+ "reason.cash_unavailable": {
+  "new": "academy.reason.cash_unavailable",
+  "pt_br": "O caixa livre não cobre a entrada e as mensalidades até o fim da temporada.",
+  "en": "Free cash does not cover the first payment and the fees until the end of the season."
+ },
+ "reason.not_youth": {
+  "new": "academy.reason.not_youth",
+  "pt_br": "Esta pessoa não é um jovem da academia.",
+  "en": "This person is not an academy youth."
+ },
+ "reason.out_of_age": {
+  "new": "academy.reason.out_of_age",
+  "pt_br": "A academia financia jovens de 16 a 23 anos.",
+  "en": "The academy funds youths from 16 to 23 years old."
+ },
+ "reason.already_funded": {
+  "new": "academy.reason.already_funded",
+  "pt_br": "Este jovem já é financiado pela equipe.",
+  "en": "The team already funds this youth."
+ },
+ "reason.no_vacancy": {
+  "new": "academy.reason.no_vacancy",
+  "pt_br": "O centro de treinamento não tem vaga para mais um jovem.",
+  "en": "The training centre has no place for another youth."
+ },
+ "reason.not_funded": {
+  "new": "academy.reason.not_funded",
+  "pt_br": "A equipe não financia este jovem.",
+  "en": "The team does not fund this youth."
+ },
+ "reason.too_many_priorities": {
+  "new": "academy.reason.too_many_priorities",
+  "pt_br": "Escolha no máximo três atributos prioritários.",
+  "en": "Choose at most three priority attributes."
+ },
+ "reason.priority_unknown": {
+  "new": "academy.reason.priority_unknown",
+  "pt_br": "Um dos atributos escolhidos não existe.",
+  "en": "One of the chosen attributes does not exist."
+ },
+ "reason.priority_repeated": {
+  "new": "academy.reason.priority_repeated",
+  "pt_br": "Um atributo prioritário foi escolhido mais de uma vez.",
+  "en": "A priority attribute was chosen more than once."
+ },
+ "reason.underage": {
+  "new": "academy.reason.underage",
+  "pt_br": "O jovem só pode assinar contrato profissional a partir dos 18 anos.",
+  "en": "A youth can only sign a professional contract from the age of 18."
+ },
+ "reason.filter_too_many": {
+  "new": "academy.reason.filter_too_many",
+  "pt_br": "O filtro aceita no máximo três atributos.",
+  "en": "The filter accepts at most three attributes."
+ },
+ "reason.filter_attribute_unknown": {
+  "new": "academy.reason.filter_attribute_unknown",
+  "pt_br": "Um dos atributos do filtro não existe.",
+  "en": "One of the filter attributes does not exist."
+ },
+ "reason.filter_attribute_repeated": {
+  "new": "academy.reason.filter_attribute_repeated",
+  "pt_br": "Um atributo do filtro foi escolhido mais de uma vez.",
+  "en": "A filter attribute was chosen more than once."
+ },
+ "reason.filter_value_out_of_range": {
+  "new": "academy.reason.filter_value_out_of_range",
+  "pt_br": "O mínimo do filtro deve ficar entre 0 e 100.",
+  "en": "The filter minimum must be between 0 and 100."
+ },
+ "reason.already_watched": {
+  "new": "academy.reason.already_watched",
+  "pt_br": "Este jovem já está na lista de observação.",
+  "en": "This youth is already on the watchlist."
+ },
+ "reason.not_watched": {
+  "new": "academy.reason.not_watched",
+  "pt_br": "Este jovem não está na lista de observação.",
+  "en": "This youth is not on the watchlist."
+ },
+ "reason.watchlist_full": {
+  "new": "academy.reason.watchlist_full",
+  "pt_br": "A lista de observação está cheia.",
+  "en": "The watchlist is full."
+ },
+ "staff.band_1": {
+  "new": "people.staff.band_1",
+  "pt_br": "Faixa 1 (inicial)",
+  "en": "Band 1 (initial)"
+ },
+ "staff.band_2": {
+  "new": "people.staff.band_2",
+  "pt_br": "Faixa 2",
+  "en": "Band 2"
+ },
+ "staff.band_3": {
+  "new": "people.staff.band_3",
+  "pt_br": "Faixa 3 (intermediária)",
+  "en": "Band 3 (intermediate)"
+ },
+ "staff.band_4": {
+  "new": "people.staff.band_4",
+  "pt_br": "Faixa 4",
+  "en": "Band 4"
+ },
+ "staff.band_5": {
+  "new": "people.staff.band_5",
+  "pt_br": "Faixa 5 (especialista)",
+  "en": "Band 5 (specialist)"
+ },
+ "staff.attributes_blocked": {
+  "new": "people.staff.attributes_blocked",
+  "pt_br": "Os atributos dos funcionários chegam numa versão futura.",
+  "en": "Staff attributes will arrive in a future version."
+ },
+ "staff.history_hired": {
+  "new": "people.staff.history_hired",
+  "pt_br": "Contratação",
+  "en": "Hiring"
+ },
+ "staff.history_terminated": {
+  "new": "people.staff.history_terminated",
+  "pt_br": "Rescisão",
+  "en": "Termination"
+ },
+ "staff.history_transferred": {
+  "new": "people.staff.history_transferred",
+  "pt_br": "Transferência",
+  "en": "Transfer"
+ },
+ "driver.role_titular": {
+  "new": "people.driver.role_titular",
+  "pt_br": "Titular",
+  "en": "Race driver"
+ },
+ "driver.role_reserve": {
+  "new": "people.driver.role_reserve",
+  "pt_br": "Reserva",
+  "en": "Reserve driver"
+ }
+}

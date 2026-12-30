@@ -78,13 +78,13 @@ func test_c05_reread_failure_is_explicit_and_recovers(t) -> void:
 	var app = fx.app
 	t.is_true(app.screen.is_enabled("continue"), "Continuar disponível")
 	fs.fail_on = ["read", fs.count("read") + 2]
-	app._refresh_menu()
+	app.career.refresh_menu()
 	await h.settle(2)
 	fs.fail_on = []
 	t.eq(app.current_route_id(), "main_menu", "menu sem erro de execução")
 	t.is_false(app.screen.is_enabled("continue"), "slot com releitura falha: Continuar indisponível")
 	t.is_true(app.screen._reason("continue").contains("slot 1"), "motivo explícito: %s" % app.screen._reason("continue"))
-	app._refresh_menu()
+	app.career.refresh_menu()
 	await h.settle(2)
 	await fx.menu_press(h, "continue")
 	t.eq([app.current_route_id(), F.state(app.session)["draft"]["name"]], ["team_creation", "Único"], "recuperação: carrega")

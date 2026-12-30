@@ -2,8 +2,7 @@ extends RefCounted
 ## DEV-023+024 T06 e T08, T-14 — filtro, lista de observação e o que as consultas
 ## mostram (§4.1, §4.8, A10). Alvos das M8, M16 e M17.
 
-const PtBr := preload("res://localization/pt_br.gd")
-const En := preload("res://localization/en.gd")
+const LocalizationSetup := preload("res://ui/composition/localization_setup.gd")
 const TeamAcademy := preload("res://core/domain/academy/team_academy.gd")
 const Section := preload("res://core/domain/academy/academy_section.gd")
 const A := preload("res://tests/fixtures/modules/academy_lab.gd")
@@ -141,8 +140,8 @@ func test_capacity(t) -> void:
 
 
 func test_texts(t) -> void:
-	for table: Dictionary in [PtBr.APP, En.APP]:
+	for table: Dictionary in LocalizationSetup.tables().values():
 		for reason: String in ["not_youth", "out_of_age", "already_funded", "no_vacancy", "cash_unavailable", "not_funded", "too_many_priorities", "priority_unknown", "priority_repeated",
 				"capacity_occupied", "underage", "filter_too_many", "filter_attribute_unknown", "filter_attribute_repeated", "filter_value_out_of_range", "already_watched", "not_watched",
 				"watchlist_full"]:
-			t.is_true(table.has("reason." + reason), reason)
+			t.is_true(table["REASONS"].has(reason), reason)
