@@ -313,7 +313,7 @@ Um empréstimo tomado em 31/12 não paga nenhuma parcela **nesta versão**, porq
 | A06 | Contratos: o que a oferta promete ao assinar e por mês é o que o razão recebe; a parte final aparece como não paga; não há contraproposta nem rescisão |
 | A07 | Confirmações conforme a §4.5: V-06, 028.25 e T-08; Cancelar com foco; um diálogo por ação; toque duplo envia um comando |
 | A08 | T-11: nada em 1/10, aviso em 2/10, reforço em 1/12, com o texto da renovação; contrato que não acaba na temporada não avisa |
-| A09 | Atraso, crise, 31/12 e carreira encerrada conforme a §4.6, na sessão e depois de carregar; nenhum texto manda o jogador pagar uma conta; as outras 59 chaves migradas não mudam; nenhum percentual, prazo ou marco escrito na tela ou nos textos |
+| A09 | Atraso, crise, 31/12 e carreira encerrada conforme a §4.6, na sessão e depois de carregar; nenhum texto manda o jogador pagar uma conta; as outras 59 chaves migradas não mudam; nenhum percentual, prazo ou marco escrito na tela ou nos textos **novos ou alterados por esta entrega** (as chaves migradas `economy.stage.crisis` e `economy.stage.insolvent` mantêm os 90 e 120 dias) (N1); carreira encerrada mostra só "Sem ofertas", sem a data de `nextOffersAt` (N2) |
 | A10 | Voltar, atalhos pelo contrato da DEV-030A §4.5 e pela tabela da §4.7, item inexistente, vazio, erro e bloqueado conforme a §4.7 |
 | A11 | Tamanhos, idiomas, margens e dados extremos da VISUAL-020 §8, sem corte nem rolagem horizontal; nenhum código na tela |
 | A12 | Telas não importam `core/domain`, `modules/` nem `persistence/`; arquivos proibidos sem diferença; save, sequência e RNG iguais aos dos mesmos comandos sem a tela; consultas não mudam o estado |
