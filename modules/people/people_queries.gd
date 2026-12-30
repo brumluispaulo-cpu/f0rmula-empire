@@ -126,8 +126,7 @@ static func hiring(view: Dictionary, query: RefCounted, slice: Dictionary) -> Re
 	var section: Dictionary = view["section"]
 	var people := {}
 	for id: Variant in params["personIds"]:
-		var contract := Section.find(section["contracts"], "personId", str(id))
-		if not contract.is_empty() and contract["teamId"] != view["career"]["team"]["id"]:
+		if _works_for_a_rival(view, str(id)):
 			continue
 		var driver := Section.find(section["drivers"], "personId", str(id))
 		if not driver.is_empty():
@@ -190,6 +189,25 @@ static func terminate_quote(view: Dictionary, query: RefCounted, slice: Dictiona
 	return Result.success({"contractId": contract["id"], "personId": contract["personId"], "penaltyCents": penalty.value,
 			"cancelledPayrollCents": released, "overdueCents": overdue, "freeCashCents": charge.value["freeCashCents"],
 			"freeCashAfterCents": after, "blockedBy": reason, "dueAt": due})
+
+
+## {personIds} -> quem são, para as telas que só têm o código (DEV-030A §4.4):
+## [{personId, name, functionId}], na ordem pedida; `functionId` vazio para piloto e
+## jovem. Contratados e livres. Código desconhecido fica de fora, e a pessoa
+## contratada por uma rival também (DEV-025A).
+static func identify(view: Dictionary, query: RefCounted) -> Result:
+	var params: Dictionary = query.params()
+	var ready := _ready(view, params.keys() == ["personIds"] and typeof(params["personIds"]) == TYPE_ARRAY
+			and params["personIds"].all(func(id: Variant) -> bool: return typeof(id) == TYPE_STRING))
+	if not ready.is_ok:
+		return ready
+	var out: Array = []
+	for id: String in params["personIds"]:
+		var person := Section.find(view["section"]["persons"], "id", id)
+		if not person.is_empty() and not _works_for_a_rival(view, id):
+			out.append({"personId": id, "name": person["name"].duplicate(),
+					"functionId": Section.find(view["section"]["staff"], "personId", id).get("functionId", "")})
+	return Result.success(out)
 
 
 ## Jovens, financiados ou não, em ordem de ID: a pessoa e as estimativas. A partir
@@ -272,6 +290,11 @@ static func _free_drivers(view: Dictionary, slice: Dictionary) -> Array:
 		var asking: Dictionary = slice["drivers"]["asking"][d["band"]]
 		return _driver_row(person_of[d["personId"]], d, view, slice).merged(
 				{"titularMonthlyCents": asking[Roster.TITULAR], "reserveMonthlyCents": asking[Roster.RESERVE]}))
+
+
+static func _works_for_a_rival(view: Dictionary, person_id: String) -> bool:
+	var contract := Section.find(view["section"]["contracts"], "personId", person_id)
+	return not contract.is_empty() and contract["teamId"] != view["career"]["team"]["id"]
 
 
 static func _hired(section: Dictionary) -> Dictionary:

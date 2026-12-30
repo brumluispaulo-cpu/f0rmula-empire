@@ -649,7 +649,7 @@ Especificação: [DEV-023+024](entregas/DEV-023-024.md). Versão 1. Contrato: [C
 
 ## 17. Rivais e seção `rivals` (DEV-025A)
 
-Especificação: [DEV-025A](entregas/DEV-025A.md). Versão 1. Contrato: [CONTRATOS-TECNICOS.md §20](CONTRATOS-TECNICOS.md). As pessoas e os contratos das rivais são do `people`; aqui ficam o dinheiro, as obrigações, os patrocínios e as instalações.
+Especificação: [DEV-025A](entregas/DEV-025A.md). Versão 1. Contrato: [CONTRATOS-TECNICOS.md §21](CONTRATOS-TECNICOS.md). As pessoas e os contratos das rivais são do `people`; aqui ficam o dinheiro, as obrigações, os patrocínios e as instalações.
 
 | Campo | Regra |
 | --- | --- |

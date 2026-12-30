@@ -3,9 +3,8 @@ extends RefCounted
 ## 42 equipes, pelo mesmo código da tela de diagnóstico da D-04. Vale a menor de até
 ## SAMPLES medições (PERF-TESTS-01). O caso de transição, sem meta, fica no relatório.
 ##
-## No save pesado, a tela Início escreve os 13.000 lançamentos do razão numa lista, e
-## aberta ainda atrasa o salvamento (PEND-026A-04). Aqui ele é medido sem ela; os
-## tempos com ela estão no relatório.
+## O Início mostra só os cinco últimos dos 13.000 lançamentos do save pesado e abre
+## dentro da mesma meta da carga (PEND-026A-04, DEV-030A).
 
 const SaveProbe := preload("res://tools/diagnostics/save_probe.gd")
 const SlotStore := preload("res://persistence/saves/local_slot_store.gd")
@@ -40,7 +39,7 @@ func test_light(t) -> void:
 
 
 func test_heavy(t) -> void:
-	await _check(t, "heavy", ["save", "first_save", "load"])
+	await _check(t, "heavy", ["save", "first_save", "load", "load_screen"])
 
 
 ## A medição nunca escreve na pasta das carreiras do jogador.

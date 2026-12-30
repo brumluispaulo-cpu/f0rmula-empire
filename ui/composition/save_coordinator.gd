@@ -148,30 +148,47 @@ func _prove(session) -> void:
 	_proof = {"session": weakref(session), "saved": saved}
 
 
-## {visible, text, canSave} para as telas de criação e Início.
+## {visible, text, canSave, state, savedOn} para as telas de criação e Início. `state`
+## (DEV-030A §4.8), do mais forte ao mais fraco: unavailable, blocked, uncertain, failed,
+## never, dirty, migrated, clean. `savedOn`: data do jogo no último save confirmado, ou null.
 func status(session) -> Dictionary:
 	if session == null:
 		return {"visible": false}
 	if store == null or slot.is_empty():
-		return {"visible": true, "text": Text.t("save.unavailable"), "canSave": false, "storage": false}
+		return {"visible": true, "text": Text.t("save.unavailable"), "canSave": false, "storage": false, "state": "unavailable", "savedOn": null}
 	var n := Store.slot_index(slot)
 	var policy := SavePolicy.manual_allowed(_context(session))
+	var state: String
 	var text: String
 	if indeterminate:
+		state = "uncertain"
 		text = Text.t("save.indeterminate")
 	elif not last_error.is_empty():
+		state = "failed"
 		text = Text.t("save.failed") % Text.reason(last_error)
 	elif saved == null:
+		state = "never"
 		text = Text.t("save.never") % n
 	elif is_dirty(session):
+		state = "dirty"
 		text = Text.t("save.dirty") % n
 	elif migrated:
+		state = "migrated"
 		text = Text.t("save.migrated") % n
 	else:
+		state = "clean"
 		text = Text.t("save.clean") % [n, saved_generation]
 	if not policy.is_ok:
+		state = "blocked"
 		text = Text.t("save.blocked") % Text.reason(policy.context["reason"])
-	return {"visible": true, "text": text, "canSave": policy.is_ok and not _saving}
+	return {"visible": true, "text": text, "canSave": policy.is_ok and not _saving, "state": state, "savedOn": _saved_on()}
+
+
+func _saved_on() -> Variant:
+	if saved == null:
+		return null
+	var at := saved.summary()
+	return {"season": at["season"], "month": at["month"], "day": at["day"]}
 
 
 ## Salvamento manual. Falha: o último salvamento íntegro continua. `target`: outro

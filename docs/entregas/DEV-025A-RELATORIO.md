@@ -1,9 +1,9 @@
 # DEV-025A — Relatório de entrega: 41 equipes rivais
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 27/12/2026
-Branch: `dev/025a-rivais` | Base: `main` @ `762e878`, com a `main` @ `17943c8` (DEV-027A parte 2) mesclada | Executor: FEM-CCD (Code 1)
+Branch: `dev/025a-rivais` | Base: `main` @ `762e878`, com a `main` @ `17943c8` (DEV-027A parte 2) e @ `bdbc3cd` (DEV-030A) mescladas | Executor: FEM-CCD (Code 1)
 Autorização: criador, 26/12/2026 23:22 | Especificação: [DEV-025A.md](DEV-025A.md) rev. 1.1
-Contratos: [CONTRATOS-TECNICOS.md §20](../CONTRATOS-TECNICOS.md), [ESTADO-DA-CARREIRA.md §17](../ESTADO-DA-CARREIRA.md), [SALVAMENTOS.md §6](../SALVAMENTOS.md), [CATALOGOS.md §4.5](../CATALOGOS.md)
+Contratos: [CONTRATOS-TECNICOS.md §21](../CONTRATOS-TECNICOS.md), [ESTADO-DA-CARREIRA.md §17](../ESTADO-DA-CARREIRA.md), [SALVAMENTOS.md §6](../SALVAMENTOS.md), [CATALOGOS.md §4.5](../CATALOGOS.md)
 
 ## 1. Resultado
 
@@ -128,6 +128,7 @@ As duas rodaram ao mesmo tempo, no mesmo contêiner. O tempo **passa do limite d
 - **PEND-025A-02 a 08:** continuam, para a DEV-025B ou a virada (Q02).
 - **PEND-025A-09 (nova):** o `market` guarda a última resposta por pessoa e, ao abrir, exige que ela exista em `people:hiring`. Quando a DEV-025B deixar uma rival contratar quem já respondeu ao jogador, essa pessoa some da consulta, e o save seria recusado. A DEV-025B precisa tratar isso.
 - **PEND-025A-10 (nova):** dividir a etapa de testes em processos (§6). O limite padrão já é de 3.600 s.
+- **PEND-025A-11 (nova):** criar a equipe tem pouca folga para a meta de 3 s numa máquina lenta (§9). Reduzir exige mexer no núcleo; medir em aparelho na DEV-026B antes.
 - **PEND-PERF025-05** resolvida pelos tetos por seção.
 
 ## 9. Resposta ao parecer do Code 4 (PR nº 202, 30/12/2026)
@@ -139,5 +140,9 @@ As duas rodaram ao mesmo tempo, no mesmo contêiner. O tempo **passa do limite d
 | **C2** | `RUN_TIMEOUT_TESTS` passa a 3.600 s por padrão | `tools/run_tests.sh`, `CONTRATOS-TECNICOS.md` |
 
 **Mescla da `main` @ `17943c8`:** conflito só no registro de uso, com todas as linhas mantidas. A tabela de motivos da DEV-027A ganhou os códigos desta entrega. São todos técnicos, sem texto para o jogador.
+
+**Mescla da `main` @ `bdbc3cd`:** conflitos em `people_module.gd`, `CONTRATOS-TECNICOS.md` (as rivais passaram a §21) e no registro de uso, mantendo os dois lados. A consulta `people:identify`, que veio com a DEV-030A, também passa a omitir pessoa contratada por rival, como a DEV-025B §4 supõe; conferido no T11.
+
+**Meta de criar a equipe, com pouca folga.** Na primeira suíte depois do parecer (`9c3633b`), `test_goals` foi o único reprovado: criar levou 3,9 s, para a meta de 3 s. Isolado, o mesmo commit fez 2,8 s. O commit já auditado (`ef562b2`), medido na mesma máquina e na mesma hora, fez de 2,7 a 4,0 s; em 27/12 tinha feito 2,0 s. A diferença é da máquina, e não desta correção. Meta e teste não mudaram. Da criação, cerca de 0,8 s é a geração das rivais, e o resto são conferências e cópias do núcleo, boa parte em `module_transaction.gd`, que a especificação proíbe alterar. Fica como **PEND-025A-11**.
 
 **Mutações:** 4 novas (tipo de `loans`, pedinte, instalação e chave da folha), todas detectadas no T10.

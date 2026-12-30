@@ -1,6 +1,6 @@
 # Sistema visual — Motorsport Empire
 
-Revisão 1.0 | 06/12/2026 | Origem: DEV-003 | Normas: 027.01–09, 027.20/26–28, 028.17–22, 028.25, 032A.17/18. Código: `ui/theme/`, `ui/components/`, `ui/layout/`.
+Revisão 1.1 | 27/12/2026 (1.1: selo da categoria, região fixa e menu bloqueado que responde, DEV-030A) | Origem: DEV-003 | Normas: 027.01–09, 027.20/26–28, 028.17–22, 028.25, 032A.17/18. Código: `ui/theme/`, `ui/components/`, `ui/layout/`.
 Este documento descreve a implementação técnica. Não cria regra de jogo nem cor normativa nova.
 
 ## 1. Tokens
@@ -30,6 +30,8 @@ Todos os valores ficam em `ui/theme/ui_tokens.gd`. O Theme é gerado uma única 
 | `CRITICAL_TEXT` | #FCA5A5 | Texto de erro/crítico |
 | `WARNING` | #FBBF24 | Atenção |
 | `FOCUS` | #93C5FD | Anel de foco |
+
+**Selo da categoria (V-08, DEV-030A),** `CATEGORY_COLORS`, só no cabeçalho gerencial e sempre com o nome escrito: Bronze #B68A5F, Silver #B8C5D8, Gold #D6B75B.
 
 Estados derivados: hover/pressed de `ACCENT` (#1D4ED8/#1E40AF), de `CRITICAL` (#B91C1C/#991B1B) e `SURFACE_HOVER` (#334155).
 
@@ -76,6 +78,7 @@ A fonte é única: a fonte padrão embutida do Godot, sem arquivo externo. Ela t
 | POSITIVE_TEXT / BACKGROUND, SURFACE | 12,63 / 10,45 | Positivo |
 | CRITICAL_TEXT / BACKGROUND, SURFACE | 9,35 / 7,73 | Erro |
 | WARNING / BACKGROUND, SURFACE | 10,63 / 8,79 | Atenção |
+| Bronze, Silver, Gold / BACKGROUND | 5,74 / 10,15 / 9,11 | Selo da categoria |
 
 Não usado: TEXT / ACCENT = 4,19 (abaixo de 4,5). No botão principal, o texto é branco.
 
@@ -113,7 +116,7 @@ Esses cálculos não constituem certificação de acessibilidade.
 
 - **Área útil:** tamanho lógico menos as margens seguras e as margens externas (16 por lado).
 - **Modo largo:** área útil ≥ 1440 de largura e ≥ 640 de altura, com área de itens de navegação de 232. **Modo compacto:** abaixo disso, com área de itens de 80 (ícone + rótulo curto). Nos dois modos há mais 12 reservados para a barra de rolagem da navegação, para que a largura dos itens não mude quando ela aparece (DEV-003-C04). Exemplo: o viewport 1440x720 é compacto (área útil 1408).
-- **Regiões:** cabeçalho e rodapé (ações) fixos; conteúdo com rolagem vertical. A tabela rola horizontal e verticalmente dentro de si.
+- **Regiões:** cabeçalho e rodapé (ações) fixos; conteúdo com rolagem vertical. Acima dele, a região `fixed` não rola (abas e faixa de aviso do menu gerencial); vazia, fica oculta e não ocupa lugar (DEV-030A). A tabela rola horizontal e verticalmente dentro de si.
 - **Cards:** 1 a 3 colunas (`ui_card_grid.gd`, mínimo de 320 por coluna).
 - **Margens seguras (`ui/layout/safe_area.gd`):**
   - Conversão: px → unidades lógicas, dividindo pela escala uniforme `min(janela/1280, janela/720)` (stretch `canvas_items` + `expand`).
@@ -132,7 +135,7 @@ Esses cálculos não constituem certificação de acessibilidade.
 | UI06 `UiField` | Entrada de texto curto | Escolha entre opções fixas | Normal, foco, erro, desabilitado | Rótulo persistente; erro com ícone e texto |
 | UI07 `UiTable` | Itens × atributos | Poucos valores (usar card) | Com linhas, vazia, ordenada ↑/↓ | Cabeçalho ordenável focável; números à direita |
 | UI08 `UiConfirmDialog` | Vendas, demissões, cancelamentos, exclusões (028.25) | Informação sem decisão (usar UI10) | Aberto/fechado | Foco inicial em Cancelar; foco preso no diálogo; Escape cancela; toque fora não confirma; foco restaurado |
-| UI09 `UiResponsiveShell` + `UiNavRail` | Estrutura de cada tela | — | Largo/compacto | Rótulo curto visível no compacto; nome completo acessível |
+| UI09 `UiResponsiveShell` + `UiNavRail` | Estrutura de cada tela | — | Largo/compacto; item bloqueado que responde (`"blocked"`, opcional); marca no ativo (`marks_active`) | Rótulo curto visível no compacto; nome completo acessível |
 | UI10 `UiContentState` | Vazio, indisponível, erro, informação | Carregamento fictício | 4 tipos; ação opcional | Ícone + título + mensagem |
 | UI11 `UiSimpleChart` | Uma série (linha ou barras) | Indicadores derivados (026.02–03), relatórios completos | Válido, vazio, inválido | Alternativa textual "rótulo: valor unidade" |
 

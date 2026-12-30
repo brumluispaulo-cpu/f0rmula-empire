@@ -4,7 +4,7 @@ extends RefCounted
 ## preferências, da rota, da posição nas áreas e das travas. Sem autoload; o AppRoot cria um só.
 ##
 ## A sessão só muda por `swap_session`, `restore_session` e `end_session`, que
-## cuidam junto do careerId, do vínculo com o slot e da posição nas áreas.
+## cuidam junto do careerId, do vínculo com o slot, da posição nas áreas e do último avanço.
 
 const Router := preload("res://ui/navigation/app_router.gd")
 const AreaRouter := preload("res://ui/navigation/area_router.gd")
@@ -32,6 +32,11 @@ var insets: Dictionary = SafeArea.zero()
 var slots_mode := "load"
 ## Uma carreira está sendo criada: menu, slots e voltar não respondem.
 var creating := false
+## O tempo está avançando: nada mais responde. Só time_flow.gd liga e desliga.
+var advancing := false
+## Resultado do último avanço desta sessão (AdvanceRun.result()), ou vazio. Só na
+## memória; segue a sessão, como a posição nas áreas.
+var last_advance: Dictionary = {}
 ## Contador de telas montadas: invalida confirmações abertas em outra tela.
 var mount_serial := 0
 ## Rascunho e foco da tela de Configurações, preservados ao reconstruí-la.
@@ -47,10 +52,12 @@ func use_areas(registry: Array) -> void:
 
 ## Troca a sessão viva e devolve o que `restore_session` precisa para desfazer.
 func swap_session(next: RefCounted, next_career_id: Variant) -> Dictionary:
-	var held := {"session": session, "careerId": career_id, "binding": saves.binding(), "place": area_router.state()}
+	var held := {"session": session, "careerId": career_id, "binding": saves.binding(), "place": area_router.state(),
+			"lastAdvance": last_advance}
 	session = next
 	career_id = next_career_id
 	area_router.reset()
+	last_advance = {}
 	return held
 
 
@@ -59,6 +66,7 @@ func restore_session(held: Dictionary) -> void:
 	career_id = held["careerId"]
 	saves.restore_binding(held["binding"])
 	area_router.restore(held["place"])
+	last_advance = held["lastAdvance"]
 
 
 func end_session() -> void:
@@ -66,3 +74,4 @@ func end_session() -> void:
 	career_id = null
 	saves.clear()
 	area_router.reset()
+	last_advance = {}

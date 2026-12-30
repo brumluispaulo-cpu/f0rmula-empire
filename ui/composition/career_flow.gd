@@ -81,7 +81,7 @@ func state() -> Result:
 
 
 func on_menu_action(id: String) -> void:
-	if _ctx.creating or _confirmations.is_open() or _ctx.router.current != Router.Route.MAIN_MENU or _ctx.router.is_busy():
+	if _ctx.creating or _ctx.advancing or _confirmations.is_open() or _ctx.router.current != Router.Route.MAIN_MENU or _ctx.router.is_busy():
 		return
 	match id:
 		"continue":
@@ -152,7 +152,7 @@ func go_home_from_creation() -> void:
 
 ## Prepara a sessão nova; só depois descarta a antiga. Falha: mantém tudo.
 func start_new(slot_id: String = "") -> void:
-	if _ctx.creating:
+	if _ctx.creating or _ctx.advancing:
 		return
 	_ctx.creating = true
 	new_career_requests += 1
@@ -223,6 +223,8 @@ func _continue_from_saves() -> Dictionary:
 ## Carrega e valida a candidata ANTES de substituir a sessão viva. Qualquer
 ## falha (leitura, validação, navegação) mantém a sessão e o slot anteriores.
 func load_from_slot(slot_id: String, generation: int, chosen: bool = false) -> void:
+	if _ctx.advancing:
+		return
 	var r: Result = _ctx.saves.store.load_slot(slot_id, generation, chosen)
 	var opened := CareerComposition.open(r.value["validated"]) if r.is_ok else r
 	r = r if opened.is_ok else opened

@@ -49,7 +49,7 @@ func test_dashboard_read_failure_and_retry(t) -> void:
 	flaky.failing_queries = [H.QRY_GET_OVERVIEW] as Array[String]
 	home.reload()
 	await h.settle(2)
-	t.is_true(home.refresh_failed and home.panel.get_child_count() == 0 and home.panel.overview.is_empty(),
+	t.is_true(home.refresh_failed and home.panel.get_child_count() == 0 and home.panel.data.is_empty(),
 			"falha depois de dados exibidos: painel limpo, nada antigo como atual")
 	t.is_false(_labels(home).contains("Equipe Fixture"), "nome anterior removido do título")
 	flaky.heal()

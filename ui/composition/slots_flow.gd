@@ -48,7 +48,7 @@ func confirmed(action: String, payload: Dictionary) -> void:
 
 
 func save_now() -> void:
-	if _ctx.session == null or not _ctx.saves.available():
+	if _ctx.advancing or _ctx.session == null or not _ctx.saves.available():
 		return
 	var r := _ctx.saves.save(_ctx.session)
 	push_save_status()
@@ -73,7 +73,7 @@ func push_save_status() -> void:
 
 
 func on_slot_action(action: String, slot_id: String) -> void:
-	if _ctx.creating or _confirmations.is_open() or _ctx.router.current != Router.Route.SLOTS or _ctx.router.is_busy():
+	if _ctx.creating or _ctx.advancing or _confirmations.is_open() or _ctx.router.current != Router.Route.SLOTS or _ctx.router.is_busy():
 		return
 	var info := _ctx.saves.slot_info(slot_id)
 	if info.is_empty():

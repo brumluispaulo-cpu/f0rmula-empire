@@ -166,6 +166,8 @@ const DEV004_ALLOWED: Dictionary = {
 		"res://localization/modules/economy/pt_br.gd",
 		"res://localization/modules/facilities/en.gd",
 		"res://localization/modules/facilities/pt_br.gd",
+		"res://localization/modules/home/en.gd",
+		"res://localization/modules/home/pt_br.gd",
 		"res://localization/modules/market/en.gd",
 		"res://localization/modules/market/pt_br.gd",
 		"res://localization/modules/people/en.gd",

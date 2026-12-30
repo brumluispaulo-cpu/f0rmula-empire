@@ -1,6 +1,6 @@
 # Contratos técnicos
 
-Revisão 1.2 | 27/12/2026 (1.2: consultas internas e módulo `rivals`, DEV-025A; 1.1: porta de salvamento e `validateRestored`, DEV-026A) | Origem: DEV-002 | Fonte normativa: ARQUITETURA-TECNICA.md, 032A.04–14, 029E.2.03, 029F.17–19, 031B.01.
+Revisão 1.3 | 30/12/2026 (1.3: consultas internas e módulo `rivals`, DEV-025A; 1.2: turno em passos, avanço, resumo, pendências e `people:identify`, DEV-030A; 1.1: porta de salvamento e `validateRestored`, DEV-026A) | Origem: DEV-002 | Fonte normativa: ARQUITETURA-TECNICA.md, 032A.04–14, 029E.2.03, 029F.17–19, 031B.01.
 Este documento descreve contratos técnicos. Ele não cria regras de jogo, econômicas ou esportivas.
 
 ## 1. Camadas e direção das dependências
@@ -409,6 +409,8 @@ Sucesso: `{from, to, stoppedBy, steps}`.
 
 Falha antes do primeiro passo (horas inválidas, carreira sem equipe, sessão bloqueada, chamada reentrante): o erro original. Falha num passo: os anteriores continuam valendo, e o contexto traz `turn`, com `stoppedBy: "error"`. Se um assinante recusou o vencimento, a falha vira INTERNAL_ERROR `due_processing_refused`, com `{code, context}` em `cause`: uma regra de negócio que recusa um vencimento prenderia a carreira naquele instante.
 
+**Em passos (DEV-030A).** `begin(hours) -> Result(Turn)` e, no `Turn`: `step() -> bool` (um passo; true no fim), `reached()` e `result()`, o mesmo de `advance`, que só repete `step`. Entre dois passos a sessão está íntegra.
+
 ## 14. Economia (DEV-014)
 
 Especificação: [DEV-014](entregas/DEV-014.md). Código: `modules/economy/economy_module.gd` e as regras puras de `core/domain/economy/`, que recebem os dados de **uma** equipe e servem ao jogador e à IA.
@@ -696,6 +698,7 @@ A recusa não tem evento: fica em `market:offers`. O `people` assina `facilities
 | `people:drivers` | elenco, titulares antes: a pessoa, `role`, `band`, `contractId`, `monthlyCents`, `startDate`, `endSeason` e `attributes: [{attributeId, value, potential}]`, só **estimativas** |
 | `people:terminate_quote {contractId}` | `{contractId, personId, penaltyCents, cancelledPayrollCents, overdueCents, freeCashCents, freeCashAfterCents, blockedBy, dueAt}`. `blockedBy` null = aceita; `dueAt` null = multa à vista, senão o vencimento dela. `freeCashAfterCents` é o `freeCashCents` de `economy:balance` depois da rescisão: a multa que vence em 1/1 não entra nele |
 | `people:free {functionId?}`, `people:hiring {personIds}` | internas, para o `market`; `hiring` omite a pessoa contratada por rival, como quem não existe (DEV-025A) |
+| `people:identify {personIds}` | `[{personId, name, functionId}]`, na ordem pedida; `functionId` vazio para piloto e jovem. Contratados e livres. Código desconhecido fica de fora, e pessoa contratada por rival também (DEV-025A). Nenhum valor interno nem estimativa (DEV-030A) |
 | `people:youths` | interna, para a `academy`: `[{personId, name, age, countryId, attributes, band, titularMonthlyCents, reserveMonthlyCents}]`; as três últimas são `null` antes dos 18 |
 | `market:list {functionId?}` | profissionais livres, com faixa, salário pedido e `offerPending` |
 | `market:list {kind: "driver"}` | pilotos livres, com faixa, `titularMonthlyCents`, `reserveMonthlyCents`, estimativas e `offerPending` |
@@ -778,24 +781,43 @@ Assina `market.person_hired`: quem assinou perde o financiamento, sem compensaç
 - `priority.gd`: proposta de um rival abre um prazo único de 7 dias para a financiadora. Contraproposta dentro do prazo fica com ela; recusa ou prazo vencido libera o rival. O último instante ainda vale.
 - `academy_fees.gd::compensation`: 150% das mensalidades efetivamente pagas.
 
-## 20. Rivais (DEV-025A)
+## 20. Avanço, resumo e pendências (DEV-030A)
+
+Especificação: [DEV-030A](entregas/DEV-030A.md). Código em `core/application/`, sem tela e sem gravar em disco.
+
+**`time/advance_run.gd`.** `AdvanceRun.open(session, "turn" | "month") -> Result(AdvanceRun)`; `step() -> bool` (true no fim), `request_stop()`, `position()` e `result()`:
+
+`{from, to, stoppedBy, reasons, steps, summary}`
+
+- A decisão é só no fim de cada turno. `reasons` traz todos os motivos dele, do mais forte ao mais fraco, e `stoppedBy` é o primeiro: `error`, `career_ended`, `season_end`, `mandatory`, `answer`, `offers`, `stopped`, `limit`.
+- `month` termina às 23h do último dia do mês; já nele, do mês seguinte.
+- `request_stop` nunca corta o turno em curso.
+- `summary` é `null` se a leitura falhou depois do último passo. O avanço continua valendo.
+
+**`time/turn_summary.gd`.** Compara duas fotografias, antes e depois do avanço inteiro, só com consultas: `cash` (com `income` e `expense` por tipo), `overdue`, `answers`, `offers`, `works` e `mandatory`.
+
+**`notices/pending_items.gd`.** `read(session) -> Result(dados)` e `list(dados) -> [{id, level, kind, args, target: {area, tab, itemId}}]`, calculadas na hora, sem guardar nada. Assunto novo: uma função em `_subjects`. `contract_notice(today, end_season) -> {days, level}` é a única conta de dias até o fim de um contrato; as telas de contrato a usam.
+
+**`time/season_notice.gd`.** `is_over(now)` e `passes_end(at, now)`: 31/12 às 23h ainda está dentro da temporada.
+
+## 21. Rivais (DEV-025A)
 
 Especificação: [DEV-025A](entregas/DEV-025A.md). Código: `modules/rivals/` e `core/domain/rivals/`. Seção: [ESTADO-DA-CARREIRA.md §17](ESTADO-DA-CARREIRA.md). O módulo não tem comandos: as rivais nascem e pagam, mas ainda não decidem (DEV-025B).
 
-### 20.1 Regras
+### 21.1 Regras
 
 - Assina `career.team_created` e gera as 41 equipes na mesma transação. Num save anterior, gera no primeiro vencimento próprio, à 0h do dia seguinte.
 - Em `calendar.due`, processa as rivais que têm algo vencido na posição, em ordem de catálogo. Nenhum vencimento delas para o turno.
 - `core/domain/rivals/rival_team.gd` liga uma equipe às regras puras `team_economy.gd`, `team_commercial.gd` e `team_facilities.gd`. Não existe fórmula econômica em `rivals`.
 - `rival_payroll.gd::replace(at, rules, contracts, now)` troca a folha pendente depois de uma entrada ou saída, sem perder nem repetir a parcela do dia 1. Quem rescinde troca a folha **antes** de cobrar a multa.
 
-### 20.2 Evento
+### 21.2 Evento
 
 | Evento | Payload |
 | --- | --- |
 | `rivals.people_generated` | `{people, drivers}`, com equipe, papel, salário e valores internos. **Interno** (`INTERNAL_EVENTS`). O `people` aloca os IDs; segunda geração é recusada com `rivals_already_generated` |
 
-### 20.3 Consultas
+### 21.3 Consultas
 
 | Consulta | Saída |
 | --- | --- |
@@ -806,6 +828,6 @@ Especificação: [DEV-025A](entregas/DEV-025A.md). Código: `modules/rivals/` e 
 
 **Consulta interna.** `CareerSession.INTERNAL_QUERIES` lista as que só outro módulo pode fazer, por `ask`. De fora, a resposta é a de um tipo que não existe (`unknown_query`).
 
-### 20.4 Nome da equipe do jogador
+### 21.4 Nome da equipe do jogador
 
 A cotação e a confirmação recusam com `team_name_taken` (campo `draft.name`) o nome de uma rival, sem distinguir maiúsculas de minúsculas. A regra vale só ao criar: um save com nome igual continua abrindo.

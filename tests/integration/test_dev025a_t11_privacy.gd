@@ -73,6 +73,7 @@ func test_rival_people_answer_as_unknown(t) -> void:
 	var s := R.career()
 	var hired: Array = P.people(s)["contracts"].map(func(c: Dictionary) -> String: return c["personId"])
 	t.eq(P.ask(s, "people:hiring", {"personIds": hired}).value["people"], {}, "nenhuma das 2.236")
+	t.eq(P.ask(s, "people:identify", {"personIds": hired}).value, [], "nem pelo nome (DEV-030A)")
 	for id: String in [hired[0], hired[-1]]:
 		var params := {"personId": id}
 		if id == hired[-1]:

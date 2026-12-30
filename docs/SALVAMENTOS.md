@@ -260,7 +260,9 @@ Com o marcador presente, o slot está excluído: não ressuscita, não carrega e
 - "Não foi possível confirmar se o último salvamento foi gravado" (indeterminado, C02);
 - "versão anterior carregada" (v1 migrado em memória, C03).
 
-**Confirmações:** criar, carregar ou sair só pedem confirmação se houver progresso não salvo, e cancelar preserva a sessão e o slot.
+**No menu gerencial (DEV-030A):** o cabeçalho mostra a forma curta, com a data do jogo: "Salvo em 10 jan", "Não salvo desde 10 jan", "Ainda não salvo" ou "Convertido, falta salvar". Falha, incerteza, bloqueio e conversão mostram também o texto completo na faixa. `SaveCoordinator.status` traz `state` (do mais forte ao mais fraco: `unavailable`, `blocked`, `uncertain`, `failed`, `never`, `dirty`, `migrated`, `clean`) e `savedOn`, a data do último save confirmado, ou `null`.
+
+**Confirmações:** criar, carregar ou sair só pedem confirmação se houver progresso não salvo, e cancelar preserva a sessão e o slot. A de sair mostra a data atual do jogo e a do último save.
 
 **Nova carreira (C03/C06):** o `careerId` evita os IDs de todos os slots legíveis e o da sessão viva. Ao confirmar, o slot escolhido é inspecionado de novo; se deixou de estar vazio, nada é criado, a lista se atualiza e o motivo aparece. Falhas de identidade ou de composição aparecem na tela atual (menu ou slots), com a sessão e o progresso preservados.
 
