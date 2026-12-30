@@ -1,15 +1,16 @@
 extends RefCounted
-## Fachada dos textos do menu, créditos, slots, salvamentos, shell, Início e
-## configurações (DEV-007/008/009). Os textos ficam em localization/
-## (pt_br.gd, en.gd, seção APP); o idioma vem de ui_locale.gd. Chaves estáveis
-## (`menu.*`, `credits.*`, `shell.*`, `home.*`, `settings.*`, `io.*`...).
+## Fachada dos textos das telas (DEV-007/008/009; DEV-027A §4.3). Os do aplicativo
+## ficam em localization/pt_br.gd e en.gd (seção APP: `menu.*`, `slots.*`, `shell.*`,
+## `dest.*`...); os de cada módulo ou área, em localization/modules/<id>/
+## (`economy.*`, `people.*`...). O idioma vem de ui_locale.gd. Chaves estáveis.
 ## Nenhum texto do jogador passa por aqui.
 
 const Locale := preload("res://ui/screens/ui_locale.gd")
+const SECTIONS: Array[String] = ["APP", "MODULES"]
 
 
 static func t(key: String) -> String:
-	return Locale.lookup("APP", key)
+	return Locale.lookup_any(SECTIONS, key)
 
 
 ## Motivo técnico de IO/salvamento em texto do jogador; código desconhecido
@@ -25,6 +26,16 @@ static func tenths(value: int) -> String:
 
 static func currency(cents: int) -> String:
 	return Locale.currency(cents)
+
+
+## Dia e mês do jogo: "10 jan" (pt-BR), "10 Jan" (en).
+static func date_short(date: Dictionary) -> String:
+	return t("fmt.day_month") % [str(date["day"]), t("fmt.months").split(",")[date["month"] - 1]]
+
+
+## Com a temporada: "10 jan · temporada 1".
+static func date_long(date: Dictionary) -> String:
+	return t("fmt.date_season") % [date_short(date), date["season"]]
 
 
 static func catalog_name(item: Dictionary, base: String = "name") -> String:

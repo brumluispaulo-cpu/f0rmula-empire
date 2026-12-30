@@ -30,6 +30,12 @@ const ACCENT_PRESSED := Color("#1E40AF")
 const CRITICAL_HOVER := Color("#B91C1C")
 const CRITICAL_PRESSED := Color("#991B1B")
 const SURFACE_HOVER := Color("#334155")
+## Selo da categoria (VISUAL-020 §3.3): só nele e sempre com o nome escrito.
+const CATEGORY_COLORS := {
+	"category:f3000": Color("#B68A5F"),  # Empire Bronze
+	"category:f2000": Color("#B8C5D8"),  # Empire Silver
+	"category:f1000": Color("#D6B75B"),  # Empire Gold
+}
 const DISABLED_BG := Color("#1F2937")
 const DISABLED_TEXT := Color("#94A3B8")
 const OVERLAY_DIM := Color(0.0, 0.0, 0.0, 0.6)

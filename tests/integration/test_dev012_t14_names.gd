@@ -73,7 +73,7 @@ func test_labels_on_real_screens_with_old_saves(t) -> void:
 		await o[1].menu_press(h, "load")
 		t.eq(app.current_route_id(), "slots", "%s: slots" % where)
 		_check(t, app.screen, lang, "%s, cartões" % where)
-		app._on_slot_action("load", "slot:1")
+		app.slots.on_slot_action("load", "slot:1")
 		await h.settle(4)
 		t.eq(app.current_route_id(), "manager_home", "%s: Início" % where)
 		_check(t, app.screen, lang, "%s, Início" % where)
@@ -82,7 +82,7 @@ func test_labels_on_real_screens_with_old_saves(t) -> void:
 		app.navigate(app.Router.Route.MAIN_MENU)
 		await h.settle(3)
 		await o[1].menu_press(h, "load")
-		app._on_slot_action("load", "slot:2")
+		app.slots.on_slot_action("load", "slot:2")
 		await h.settle(4)
 		if app.dialog.is_open():
 			app.dialog.confirm_button.activated.emit()

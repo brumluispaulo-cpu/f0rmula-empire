@@ -40,8 +40,19 @@ func test_t05_autosave_only_once_per_confirmed_race(t) -> void:
 	for kind in ["session_paused", "race_started", "app_background", "app_close", "navigation", ""]:
 		t.is_false(SavePolicy.autosave_due({"kind": kind, "eventId": "e", "consequencesApplied": true}, null), "sem autosave em %s" % kind)
 	t.is_false(SavePolicy.autosave_due({"kind": "race_result_confirmed", "eventId": "", "consequencesApplied": true}, null), "evento sem ID")
-	var src := FileAccess.get_file_as_string("res://ui/composition/app_root.gd") + FileAccess.get_file_as_string("res://ui/composition/save_coordinator.gd")
-	t.is_false(src.contains("autosave_due"), "o app não dispara autosave nesta entrega (sem corridas)")
+	# DEV-027A: toda a composição, para nenhuma parte do controlador ficar de fora.
+	var files := Array(DirAccess.get_files_at("res://ui/composition")).filter(func(f: String) -> bool: return f.ends_with(".gd"))
+	for name in ["app_root.gd", "app_context.gd", "career_flow.gd", "slots_flow.gd", "settings_flow.gd", "confirmations.gd",
+			"time_flow.gd", "screen_factory.gd", "save_coordinator.gd"]:
+		t.is_true(files.has(name), "%s na varredura" % name)
+	for f: String in files:
+		t.is_false(FileAccess.get_file_as_string("res://ui/composition/" + f).contains("autosave_due"),
+				"%s não dispara autosave nesta entrega (sem corridas)" % f)
+	# DEV-030A: avançar o tempo não salva.
+	for path in ["res://ui/composition/time_flow.gd", "res://core/application/time/advance_run.gd"]:
+		var src := FileAccess.get_file_as_string(path)
+		for word in ["autosave", "saves.", "save_now", "write_snapshot", "persistence"]:
+			t.is_false(src.contains(word), "%s não chama %s" % [path, word])
 
 
 func test_t05_no_write_without_manual_save(t) -> void:

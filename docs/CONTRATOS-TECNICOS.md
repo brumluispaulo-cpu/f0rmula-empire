@@ -1,6 +1,6 @@
 # Contratos técnicos
 
-Revisão 1.1 | 26/12/2026 (1.1: porta de salvamento e `validateRestored`, DEV-026A) | Origem: DEV-002 | Fonte normativa: ARQUITETURA-TECNICA.md, 032A.04–14, 029E.2.03, 029F.17–19, 031B.01.
+Revisão 1.2 | 27/12/2026 (1.2: turno em passos, avanço, resumo, pendências e `people:identify`, DEV-030A; 1.1: porta de salvamento e `validateRestored`, DEV-026A) | Origem: DEV-002 | Fonte normativa: ARQUITETURA-TECNICA.md, 032A.04–14, 029E.2.03, 029F.17–19, 031B.01.
 Este documento descreve contratos técnicos. Ele não cria regras de jogo, econômicas ou esportivas.
 
 ## 1. Camadas e direção das dependências
@@ -233,6 +233,17 @@ O formato abaixo é provado em fixture (`tests/fixtures/replay_fixture.gd`, test
 
 O estado lógico (v2 desde o DEV-006), o rascunho, a criação da equipe (`career:get_creation_quote` e `career:confirm_creation`), os comandos `career:set_draft` e `career:clear_draft`, as consultas `career:get_state` e `career:get_creation_options`, os IDs de entidades, o snapshot lógico em memória e a composição estão em [ESTADO-DA-CARREIRA.md](ESTADO-DA-CARREIRA.md).
 
+**`career:get_catalog_names` (DEV-027A).** Sem parâmetros, só leitura, em qualquer fase:
+
+```
+{"names": {"<código>": {"namePtBr": "…", "nameEn": "…"}, …}}
+```
+
+- Todo item nomeado do catálogo; patrocinador tem um só nome, repetido nos dois idiomas. Não traz pessoas, equipes nem os prenomes e sobrenomes de `person_names`.
+- Montada uma vez, quando a sessão abre os catálogos; devolve cópia. Parâmetro enviado: `INVALID_ARGUMENT`.
+- Código repetido: vale o primeiro na ordem dos catálogos, com `push_error`.
+- As telas não a chamam direto: usam `ui/screens/catalog_names.gd`, que mostra "—" para código sem nome.
+
 **Runner (DEV-005 / R-DEV004-07).** `tools/run_tests.sh` executa cada etapa Godot por `tools/run_stage.sh`:
 
 - **Timeouts configuráveis:**
@@ -397,6 +408,8 @@ Sucesso: `{from, to, stoppedBy, steps}`.
 - `steps`: os `calendar.stepped` com fase, na ordem.
 
 Falha antes do primeiro passo (horas inválidas, carreira sem equipe, sessão bloqueada, chamada reentrante): o erro original. Falha num passo: os anteriores continuam valendo, e o contexto traz `turn`, com `stoppedBy: "error"`. Se um assinante recusou o vencimento, a falha vira INTERNAL_ERROR `due_processing_refused`, com `{code, context}` em `cause`: uma regra de negócio que recusa um vencimento prenderia a carreira naquele instante.
+
+**Em passos (DEV-030A).** `begin(hours) -> Result(Turn)` e, no `Turn`: `step() -> bool` (um passo; true no fim), `reached()` e `result()`, o mesmo de `advance`, que só repete `step`. Entre dois passos a sessão está íntegra.
 
 ## 14. Economia (DEV-014)
 
@@ -685,6 +698,7 @@ A recusa não tem evento: fica em `market:offers`. O `people` assina `facilities
 | `people:drivers` | elenco, titulares antes: a pessoa, `role`, `band`, `contractId`, `monthlyCents`, `startDate`, `endSeason` e `attributes: [{attributeId, value, potential}]`, só **estimativas** |
 | `people:terminate_quote {contractId}` | `{contractId, personId, penaltyCents, cancelledPayrollCents, overdueCents, freeCashCents, freeCashAfterCents, blockedBy, dueAt}`. `blockedBy` null = aceita; `dueAt` null = multa à vista, senão o vencimento dela. `freeCashAfterCents` é o `freeCashCents` de `economy:balance` depois da rescisão: a multa que vence em 1/1 não entra nele |
 | `people:free {functionId?}`, `people:hiring {personIds}` | internas, para o `market` |
+| `people:identify {personIds}` | `[{personId, name, functionId}]`, na ordem pedida; `functionId` vazio para piloto e jovem. Contratados e livres. Código desconhecido fica de fora. Nenhum valor interno nem estimativa (DEV-030A) |
 | `people:youths` | interna, para a `academy`: `[{personId, name, age, countryId, attributes, band, titularMonthlyCents, reserveMonthlyCents}]`; as três últimas são `null` antes dos 18 |
 | `market:list {functionId?}` | profissionais livres, com faixa, salário pedido e `offerPending` |
 | `market:list {kind: "driver"}` | pilotos livres, com faixa, `titularMonthlyCents`, `reserveMonthlyCents`, estimativas e `offerPending` |
@@ -766,3 +780,22 @@ Assina `market.person_hired`: quem assinou perde o financiamento, sem compensaç
 
 - `priority.gd`: proposta de um rival abre um prazo único de 7 dias para a financiadora. Contraproposta dentro do prazo fica com ela; recusa ou prazo vencido libera o rival. O último instante ainda vale.
 - `academy_fees.gd::compensation`: 150% das mensalidades efetivamente pagas.
+
+## 20. Avanço, resumo e pendências (DEV-030A)
+
+Especificação: [DEV-030A](entregas/DEV-030A.md). Código em `core/application/`, sem tela e sem gravar em disco.
+
+**`time/advance_run.gd`.** `AdvanceRun.open(session, "turn" | "month") -> Result(AdvanceRun)`; `step() -> bool` (true no fim), `request_stop()`, `position()` e `result()`:
+
+`{from, to, stoppedBy, reasons, steps, summary}`
+
+- A decisão é só no fim de cada turno. `reasons` traz todos os motivos dele, do mais forte ao mais fraco, e `stoppedBy` é o primeiro: `error`, `career_ended`, `season_end`, `mandatory`, `answer`, `offers`, `stopped`, `limit`.
+- `month` termina às 23h do último dia do mês; já nele, do mês seguinte.
+- `request_stop` nunca corta o turno em curso.
+- `summary` é `null` se a leitura falhou depois do último passo. O avanço continua valendo.
+
+**`time/turn_summary.gd`.** Compara duas fotografias, antes e depois do avanço inteiro, só com consultas: `cash` (com `income` e `expense` por tipo), `overdue`, `answers`, `offers`, `works` e `mandatory`.
+
+**`notices/pending_items.gd`.** `read(session) -> Result(dados)` e `list(dados) -> [{id, level, kind, args, target: {area, tab, itemId}}]`, calculadas na hora, sem guardar nada. Assunto novo: uma função em `_subjects`. `contract_notice(today, end_season) -> {days, level}` é a única conta de dias até o fim de um contrato; as telas de contrato a usam.
+
+**`time/season_notice.gd`.** `is_over(now)` e `passes_end(at, now)`: 31/12 às 23h ainda está dentro da temporada.

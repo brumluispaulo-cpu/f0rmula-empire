@@ -105,7 +105,7 @@ func _frames(n: int) -> void:
 
 
 func _create_team() -> void:
-	app._on_menu_action("new")
+	app.career.on_menu_action("new")
 	await _frames(3)
 	var s = app.session.inner if app.session is Flaky else app.session
 	F.set_draft(s, F.ready_patch(F.options(s), 2, ["facility:research_aero", "facility:research_power"]))
@@ -122,7 +122,7 @@ func _run(scenario: String) -> void:
 	await _frames(3)
 	match scenario:
 		"creation_typed":
-			app._on_menu_action("new")
+			app.career.on_menu_action("new")
 			await _frames(4)
 			app.screen.name_field.input.grab_focus()
 			await _frames(1)
@@ -140,17 +140,17 @@ func _run(scenario: String) -> void:
 			app.navigate(app.Router.Route.MAIN_MENU)
 			await _frames(3)
 			if scenario == "discard_modal":
-				app._on_menu_action("new")
+				app.career.on_menu_action("new")
 		"home_failure":
 			await _create_team()
 			app.navigate(app.Router.Route.MAIN_MENU)
 			await _frames(2)
 			app.session.failing_queries = [H.QRY_GET_OVERVIEW] as Array[String]
-			app._on_menu_action("continue")
+			app.career.on_menu_action("continue")
 		"credits":
-			app._on_menu_action("credits")
+			app.career.on_menu_action("credits")
 		"settings_unknown_temporary":
-			app._on_menu_action("settings")
+			app.career.on_menu_action("settings")
 			await _frames(3)
 			app.screen.buttons["maxFps|60"].activated.emit()
 			await _frames(2)
@@ -164,7 +164,7 @@ func _run(scenario: String) -> void:
 			app.dialog.confirm_button.activated.emit()
 			await _frames(3)
 		"settings", "settings_edited", "settings_failed", "settings_discard_modal", "settings_recovered":
-			app._on_menu_action("settings")
+			app.career.on_menu_action("settings")
 			await _frames(3)
 			if scenario != "settings" and scenario != "settings_recovered":
 				app.screen.buttons["maxFps|60"].activated.emit()
@@ -181,27 +181,27 @@ func _run(scenario: String) -> void:
 					app.screen.back_button.activated.emit()
 
 		"slots_new", "slots_full":
-			app._on_menu_action("new")
+			app.career.on_menu_action("new")
 		"slots_mixed":
-			app._on_menu_action("load")
+			app.career.on_menu_action("load")
 		"recover_modal":
-			app._on_menu_action("load")
+			app.career.on_menu_action("load")
 			await _frames(3)
-			app._on_slot_action("recover", "slot:2")
+			app.slots.on_slot_action("recover", "slot:2")
 		"delete_active_modal":
-			app._on_menu_action("load")
+			app.career.on_menu_action("load")
 			await _frames(3)
-			app._on_slot_action("load", "slot:1")
+			app.slots.on_slot_action("load", "slot:1")
 			await _frames(4)
 			app.navigate(app.Router.Route.MAIN_MENU)
 			await _frames(2)
-			app._on_menu_action("load")
+			app.career.on_menu_action("load")
 			await _frames(3)
-			app._on_slot_action("delete", "slot:1")
+			app.slots.on_slot_action("delete", "slot:1")
 		"creation_saved", "save_failed", "home_saved":
-			app._on_menu_action("new")
+			app.career.on_menu_action("new")
 			await _frames(3)
-			app._on_slot_action("use", "slot:2")
+			app.slots.on_slot_action("use", "slot:2")
 			await _frames(3)
 			F.set_draft(app.session, {"name": "Brum Racing", "countryId": "country:br"})
 			app.screen._reload()

@@ -187,6 +187,24 @@ static func terminate_quote(view: Dictionary, query: RefCounted, slice: Dictiona
 			"freeCashAfterCents": after, "blockedBy": reason, "dueAt": due})
 
 
+## {personIds} -> quem são, para as telas que só têm o código (DEV-030A §4.4):
+## [{personId, name, functionId}], na ordem pedida; `functionId` vazio para piloto e
+## jovem. Contratados e livres. Código desconhecido fica de fora.
+static func identify(view: Dictionary, query: RefCounted) -> Result:
+	var params: Dictionary = query.params()
+	var ready := _ready(view, params.keys() == ["personIds"] and typeof(params["personIds"]) == TYPE_ARRAY
+			and params["personIds"].all(func(id: Variant) -> bool: return typeof(id) == TYPE_STRING))
+	if not ready.is_ok:
+		return ready
+	var out: Array = []
+	for id: String in params["personIds"]:
+		var person := Section.find(view["section"]["persons"], "id", id)
+		if not person.is_empty():
+			out.append({"personId": id, "name": person["name"].duplicate(),
+					"functionId": Section.find(view["section"]["staff"], "personId", id).get("functionId", "")})
+	return Result.success(out)
+
+
 ## Jovens, financiados ou não, em ordem de ID: a pessoa e as estimativas. A partir
 ## dos 18 anos, também a faixa e o que ele pede em cada papel; antes, null.
 static func youths(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
