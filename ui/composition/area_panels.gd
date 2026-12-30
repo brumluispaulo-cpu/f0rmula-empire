@@ -29,13 +29,17 @@ extends RefCounted
 ## em que abre, "" se já está aberta), entregues antes de reload().
 
 const StartPanel := preload("res://ui/screens/manager_home/start_panel.gd")
+const CompanyPanel := preload("res://ui/screens/company/company_panel.gd")
 
 const AREAS: Array[Dictionary] = [
 	{"id": "start", "panel": StartPanel, "blockedReason": "", "version": "", "tabs": [
 		{"id": "panel", "label": "home.tab_panel"},
 		{"id": "notifications", "label": "home.tab_notifications"},
 		{"id": "calendar", "label": "home.tab_calendar", "blockedReason": "shell.blocked", "version": "0.4.0"}]},
-	{"id": "company", "panel": null, "blockedReason": "shell.blocked", "version": "0.2.0", "tabs": []},
+	{"id": "company", "panel": CompanyPanel, "blockedReason": "", "version": "", "tabs": [
+		{"id": "finances", "label": "company.tab_finances"},
+		{"id": "facilities", "label": "company.tab_facilities"},
+		{"id": "contracts", "label": "company.tab_contracts"}]},
 	{"id": "people", "panel": null, "blockedReason": "shell.blocked", "version": "0.2.0", "tabs": []},
 	{"id": "market", "panel": null, "blockedReason": "shell.blocked", "version": "0.2.0", "tabs": []},
 	{"id": "engineering", "panel": null, "blockedReason": "shell.blocked", "version": "0.3.0", "tabs": []},

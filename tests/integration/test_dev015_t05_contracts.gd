@@ -123,7 +123,7 @@ func test_queries(t) -> void:
 	var offers: Dictionary = C.ask(s, "offers").value
 	t.eq([offers["catalogMissing"], offers["slots"].map(func(x: Dictionary) -> Array: return [x["slotId"], x["offers"].size()])],
 			[false, C.SLOTS.map(func(id: String) -> Array: return [id, 0 if id == C.SLOTS[0] else 2])], "ofertas por espaço")
-	t.eq(C.ask(s, "contracts").value, [contract], "contratos")
+	t.eq(C.ask(s, "contracts").value, [contract.merged({"endSeason": contract["durationSeasons"], "remainingCents": C.total(contract["schedule"])})], "contratos")
 	t.eq(C.ask(s, "reputation").value, {"tenths": 100, "points": 10.0, "multiplierBp": 8000, "activeEventIds": [C.INSOLVENCY],
 			"band": {"id": "reputation_band:unknown", "namePtBr": "Desconhecida", "nameEn": "Little-known"}}, "reputação")
 	var investor: Dictionary = F.state(s)["team"]["initialInvestor"]

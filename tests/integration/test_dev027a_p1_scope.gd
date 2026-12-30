@@ -26,13 +26,16 @@ func test_components_know_nothing_of_the_game(t) -> void:
 		t.is_true(T10._ref_allowed(ref), "fachada de nomes não depende de %s" % ref)
 
 
-## Vale para esta parte: as próximas entregas tiram daqui o que passarem a usar.
+## Vale para esta parte: as próximas entregas tiram daqui o que passarem a usar. O seletor
+## de seções e o de quantidade são só de Empresa, desde a DEV-027B.
 func test_nothing_new_is_used_by_the_game(t) -> void:
 	var sources := Checker.collect_project_sources()
 	# A fachada de nomes saiu daqui na parte 2: a moldura a entrega aos painéis. As abas,
 	# a lista, o painel de carregamento e os ícones saíram na DEV-030A: Início e avanço.
 	var new_files: Array = ["ui_section_picker", "ui_stepper"].map(_path)
 	for path: String in sources:
+		if path.begins_with("res://ui/screens/company/"):
+			continue
 		if not path.begins_with("res://ui/") or new_files.has(path) or path == "res://ui/components/ui_icon.gd":
 			continue
 		for ref: String in Checker.references(sources[path]):

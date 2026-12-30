@@ -92,7 +92,7 @@ func test_no_overdue_no_stage(t) -> void:
 	var s := K.opened(0)
 	C.go_to(s, D.at(12, 30))
 	t.eq(K.ask(s, "delinquency").value, {"stage": null, "days": null, "oldestDueAt": null, "nextMilestoneAt": null, "overdueCents": 0,
-			"overdue": [], "endedAt": null}, "um ano sem caixa")
+			"overdue": [], "endedAt": null, "nextStage": null, "daysToNextStage": null, "nextEndsCareer": false}, "um ano sem caixa")
 
 
 func test_query_lists_the_overdue(t) -> void:

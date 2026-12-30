@@ -157,6 +157,8 @@ const DEV004_ALLOWED: Dictionary = {
 		"res://localization/modules/calendar/pt_br.gd",
 		"res://localization/modules/commercial/en.gd",
 		"res://localization/modules/commercial/pt_br.gd",
+		"res://localization/modules/company/en.gd",
+		"res://localization/modules/company/pt_br.gd",
 		"res://localization/modules/economy/en.gd",
 		"res://localization/modules/economy/pt_br.gd",
 		"res://localization/modules/facilities/en.gd",

@@ -15,12 +15,12 @@ Por isso, a proteção automática da `main` está indisponível. Até isso muda
 
 1. Ninguém faz commit nem push direto na `main`, nem o executor nem os auditores. Toda mudança entra por uma branch própria (`dev/NNN-...` para entregas, `docs/...` para documentação) e por um Pull Request.
 2. O merge na `main` só acontece quando três condições estão cumpridas, nesta ordem:
-   1. **suíte completa local** (`tools/run_tests.sh` com o Godot 4.7.2 oficial) aprovada no último commit do PR, com o log resumido e o SHA registrados no PR pelo executor, **e** repetida de forma independente pelo auditor (FEM-CCH) no SHA auditado (OPS-CI-02, criador, 24/12/2026 22:51). O CI do GitHub (`tests`) fica manual (`workflow_dispatch`) e é **obrigatório antes de cada APK**;
+   1. **CI do GitHub (`tests`) aprovado no último commit do PR** (OPS-CI-03, criador, 30/12/2026 17:58): o executor dispara o workflow manual (`workflow_dispatch`) na branch do PR e registra no PR o link da execução e o SHA. Testes, simulações e medições que dependem da suíte são feitos pelo GitHub. A suíte local continua permitida para trabalho em andamento, mas não substitui o CI. O auditor (FEM-CCH) confere a execução do CI no SHA auditado e faz mutação e testes da entrega; não repete a suíte completa localmente. *(Substitui a OPS-CI-02, de 24/12/2026.)*
    2. parecer de auditoria técnica registrado em `docs/entregas/DEV-NNN-AUDITORIA.md`, com o SHA auditado;
    3. autorização operacional expressa do criador na conversa ou no PR.
 3. Se houver commit novo depois do SHA auditado, ele precisa ser apenas documental ou ser auditado de novo. O relatório de merge informa isso.
 4. O merge é feito pelo botão do PR, com *merge commit*, sem squash e sem rebase, para preservar o histórico auditado. Não se usa force-push na `main`, e ela nunca é apagada.
-5. Depois do merge, o executor confere que a `main` aponta para o SHA do merge e informa SHA, suíte local, documentos e pendências. O CI do GitHub na `main` só é exigido antes de APK (OPS-CI-02).
+5. Depois do merge, o executor confere que a `main` aponta para o SHA do merge e informa SHA, suíte local, documentos e pendências. Antes de APK, o CI do GitHub roda também na `main` (OPS-CI-03).
 6. Se acontecer um push direto ou um merge indevido, ele é registrado no PR ou numa issue e corrigido com um *revert* em nova branch e PR. A história não é reescrita.
 7. Ninguém altera as permissões nem o acesso do criador ao repositório.
 
