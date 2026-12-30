@@ -17,6 +17,7 @@ extends RefCounted
 const Result := preload("res://core/contracts/result.gd")
 const Section := preload("res://core/domain/people/people_section.gd")
 const TeamPeople := preload("res://core/domain/people/team_people.gd")
+const TerminationDebt := preload("res://core/domain/people/termination_debt.gd")
 const Queries := preload("res://modules/people/people_queries.gd")
 
 const ID := "people"
@@ -35,6 +36,7 @@ const QRY_PAYROLL := "people:payroll"
 const QRY_FREE := "people:free"
 const QRY_HIRING := "people:hiring"
 const QRY_YOUTHS := "people:youths"
+const QRY_IDENTIFY := "people:identify"
 const DEPENDS_ON: Array[String] = ["economy", "facilities"]
 
 
@@ -45,12 +47,13 @@ static func descriptor(slice: Dictionary) -> Dictionary:
 		"sectionVersion": SECTION_VERSION,
 		"sectionMigrations": {1: _migrate_v1, 2: _migrate_v2},
 		"validateSection": _validate_section.bind(slice),
+		"validateRestored": _validate_restored,
 		"initialSection": _initial_section,
 		"commands": {CMD_TERMINATE: _terminate.bind(slice)},
 		"queries": {QRY_STAFF: Queries.staff.bind(slice), QRY_CAPACITY: Queries.capacity.bind(slice), QRY_PAYROLL: Queries.payroll.bind(slice),
 				QRY_FREE: Queries.available.bind(slice), QRY_HIRING: Queries.hiring.bind(slice),
 				QRY_DRIVERS: Queries.drivers.bind(slice), QRY_TERMINATE_QUOTE: Queries.terminate_quote.bind(slice),
-				QRY_YOUTHS: Queries.youths.bind(slice)},
+				QRY_YOUTHS: Queries.youths.bind(slice), QRY_IDENTIFY: Queries.identify},
 		"publishes": TeamPeople.EVENTS.map(func(name: String) -> String: return PREFIX + name),
 		"subscribes": {EVT_GENERATED: _on_generated.bind(slice), EVT_HIRED: _on_hired.bind(slice), EVT_TRAINING: _on_training.bind(slice),
 				EVT_CAPACITY: _on_capacity_reduced.bind(slice)},
@@ -78,6 +81,22 @@ static func _validate_section(data: Dictionary, view: Dictionary, slice: Diction
 		return Result.success(null) if data == Section.empty() \
 				else Result.failure(Result.INVALID_STATE, {"reason": "people_before_team", "field": ID})
 	return Section.check(data, career, slice)
+
+
+## As obrigações do `people` contra a seção, ao abrir e ao salvar: as multas em
+## aberto têm rescisão no histórico (DEV-021C §4.6), e nenhum contrato existe sem
+## dinheiro por trás (DEV-026A §4.9), pois a contratação lança o salário no ato e,
+## fora de dezembro, registra a folha até 31/12.
+static func _validate_restored(view: Dictionary) -> Result:
+	if view["career"]["team"] == null:
+		return Result.success(null)
+	var open: Result = view["ask"].call(Queries.QRY_OBLIGATIONS, {})
+	if not open.is_ok:
+		return open
+	var reason := TerminationDebt.restored_problem(view["section"], open.value)
+	if not reason.is_empty():
+		return Result.failure(Result.INVALID_STATE, {"reason": reason, "field": ID})
+	return Section.check_salaries(view["section"], view["career"]["finance"]["ledger"], open.value, ID)
 
 
 static func _terminate(ctx: Dictionary, command: RefCounted, slice: Dictionary) -> Result:

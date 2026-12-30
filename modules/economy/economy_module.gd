@@ -24,6 +24,7 @@ const LedgerKinds := preload("res://core/domain/economy/ledger_kinds.gd")
 const Obligations := preload("res://core/domain/economy/obligations.gd")
 const TeamEconomy := preload("res://core/domain/economy/team_economy.gd")
 const Loans := preload("res://core/domain/economy/loans.gd")
+const LedgerReferences := preload("res://core/domain/economy/ledger_references.gd")
 const Delinquency := preload("res://core/domain/economy/delinquency.gd")
 const CashflowQueries := preload("res://modules/economy/cashflow/cashflow_queries.gd")
 const CreditHandlers := preload("res://modules/economy/credit/credit_handlers.gd")
@@ -67,6 +68,7 @@ static func descriptor(slice: Dictionary, requests: Array[String] = REQUESTS) ->
 		"sectionVersion": SECTION_VERSION,
 		"sectionMigrations": {1: _migrate_v1.bind(slice)},
 		"validateSection": _validate_section.bind(slice),
+		"validateRestored": _validate_restored,
 		"initialSection": _initial_section,
 		"commands": {CMD_TAKE_LOAN: _take_loan.bind(slice), CMD_REPAY_LOAN: _repay_loan.bind(slice)},
 		"queries": {QRY_BALANCE: _balance, QRY_CAP: _cap.bind(slice), QRY_OBLIGATIONS: _obligations,
@@ -148,6 +150,18 @@ static func _validate_section(data: Dictionary, view: Dictionary, slice: Diction
 			career["endedAt"], slice["credit"])
 
 
+## Ao carregar e ao salvar (DEV-026A §4.9, 08 e 11): referência de cada lançamento
+## conforme o tipo e limites fixos dos empréstimos.
+static func _validate_restored(view: Dictionary) -> Result:
+	var finance: Variant = view["career"]["finance"]
+	if finance == null:
+		return Result.success(null)
+	var unexpected := LedgerReferences.first_unexpected(finance["ledger"], finance["infrastructureCostCents"])
+	if unexpected >= 0:
+		return _invalid("ledger_reference_not_of_kind", "state.finance.ledger[%d].referenceId" % unexpected)
+	return Loans.check_limits(view["section"]["loans"])
+
+
 static func _invalid(reason: String, field: String) -> Result:
 	return Result.failure(Result.INVALID_STATE, {"reason": reason, "field": field})
 
@@ -155,7 +169,7 @@ static func _invalid(reason: String, field: String) -> Result:
 # --- Pedidos e vencimentos ------------------------------------------------------
 
 static func _on_charge(ctx: Dictionary, event: Dictionary, slice: Dictionary) -> Result:
-	return _outcome(TeamEconomy.charge(_team(ctx), slice, _now(ctx), event["payload"]))
+	return _outcome(TeamEconomy.charge(_team(ctx), slice, _now(ctx), event["source"], event["payload"]))
 
 
 static func _on_income(ctx: Dictionary, event: Dictionary, slice: Dictionary) -> Result:

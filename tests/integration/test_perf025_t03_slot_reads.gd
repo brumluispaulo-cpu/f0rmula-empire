@@ -6,11 +6,10 @@ extends RefCounted
 
 const Result := preload("res://core/contracts/result.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
-const Store := preload("res://persistence/saves/local_slot_store.gd")
+const Store := preload("res://tests/fixtures/saves/envelope_store.gd")
 const Format := preload("res://persistence/saves/save_file_format.gd")
 const Codec := preload("res://persistence/saves/plain_codec.gd")
 const Composition := preload("res://ui/composition/career_composition.gd")
-const Coordinator := preload("res://ui/composition/save_coordinator.gd")
 const Faulty := preload("res://tests/fixtures/saves/faulty_fs.gd")
 const SF := preload("res://tests/fixtures/saves/save_fixture.gd")
 
@@ -40,7 +39,7 @@ func _store(root: String, calls: Array, refuse: Dictionary = {}, fs = null) -> R
 	return Store.new(fs if fs != null else Faulty.new(), root, func(snapshot: Dictionary) -> Result:
 		var name: String = snapshot["payload"]["state"]["draft"]["name"]
 		calls.append(name)
-		return refuse[name] if refuse.has(name) else real.call(snapshot), Coordinator.summarize)
+		return refuse[name] if refuse.has(name) else real.call(snapshot))
 
 
 func _three_copies(root: String) -> void:
@@ -70,7 +69,7 @@ func test_each_operation_validates_only_what_it_uses(t) -> void:
 	t.ok(st.write_snapshot("slot:1", SF.draft_snapshot(9001, "G5")), "gravar de novo")
 	t.eq(calls, ["G5"], "só a nova")
 	t.eq([st.inspect("slot:1").value["summary"]["name"], calls], ["G5", ["G5"]], "o cartão da recém-gravada não a valida")
-	t.eq(st.load_slot("slot:1").value["validated"].is_blocked(), false, "carregar sempre devolve uma sessão nova")
+	t.eq(Composition.open(st.load_slot("slot:1").value["validated"]).value.is_blocked(), false, "carregar sempre devolve uma sessão nova")
 	SF.wipe(root)
 
 
@@ -225,14 +224,15 @@ func test_codec_find(t) -> void:
 func test_validator_opens_the_app_once(t) -> void:
 	var one := SF.draft_snapshot(9004, "A")
 	var validator := Composition.slot_validator()
-	var a: Result = validator.call(one)
-	var b: Result = validator.call(one)
-	t.is_true(a.is_ok and b.is_ok and a.value != b.value, "uma sessão nova por chamada")
+	var checked: Result = validator.call(one)
+	var a := Composition.open(checked.value)
+	var b := Composition.open(checked.value)
+	t.is_true(a.is_ok and b.is_ok and a.value != b.value, "uma sessão nova por abertura")
 	t.is_true(is_same(_catalog_slice(a.value), _catalog_slice(b.value)), "com o mesmo recorte do catálogo")
 	t.is_false(is_same(_catalog_slice(a.value), _catalog_slice(Composition.restore(one).value)), "a avulsa abre o seu")
 	SF.F.set_draft(a.value, {"name": "Outro"})
 	t.is_true(ExactCompare.equals(b.value.capture_snapshot().value, one), "mexer numa não altera a outra")
-	t.is_true(ExactCompare.equals(validator.call(one).value.capture_snapshot().value, Composition.restore(one).value.capture_snapshot().value),
+	t.is_true(ExactCompare.equals(Composition.open(validator.call(one).value).value.capture_snapshot().value, Composition.restore(one).value.capture_snapshot().value),
 			"igual à restauração avulsa")
 	t.eq(validator.call({}).code, Composition.restore({}).code, "mesma recusa")
 

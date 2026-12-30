@@ -40,7 +40,7 @@ func test_frees_the_payroll_before_charging(t) -> void:
 		t.eq(P.payroll(s, contract["id"]), L.months(7, 1000000), "60.000 de folha em aberto")
 		var quote := _quote(s, contract["id"])
 		t.eq(quote, {"contractId": contract["id"], "personId": contract["personId"], "penaltyCents": 1633333, "cancelledPayrollCents": 6000000, "overdueCents": 0,
-				"freeCashCents": 500000, "freeCashAfterCents": 4866667, "blockedBy": null}, "cotação")
+				"freeCashCents": 500000, "freeCashAfterCents": 4866667, "blockedBy": null, "dueAt": null}, "cotação")
 		var cash: int = E.balance(s)["cashCents"]
 		var done := P.terminate(s, contract["id"])
 		t.ok(done, "aceita")
@@ -99,18 +99,10 @@ func test_overdue_salary_stays(t) -> void:
 	E.emit(s, [["obligation_requested", E.commitment("tudo", [E.due(E.balance(s)["cashCents"], D.at(1, 20))])]])
 	C.go_to(s, D.at(2, 3))
 	t.is_true(E.open(s, "overdue").has(id + "#0"), "a folha de fevereiro venceu")
-	t.eq([_quote(s, id)["overdueCents"], _quote(s, id)["blockedBy"]], [1000000, "insufficient_free_cash"], "sem caixa para a multa")
-	var before := M.fingerprint(s)
-	t.eq([P.terminate(s, id).is_ok, M.fingerprint(s) == before], [false, true], "recusada inteira")
-	# O mesmo save com o contrato já encerrado e a folha vencida ainda em aberto.
-	var ended := (s.capture_snapshot().value as Dictionary).duplicate(true)
-	var people: Dictionary = ended["payload"]["modules"]["people"]["data"]
-	people["persons"].filter(func(p: Dictionary) -> bool: return p["id"] == made[1]["personId"])[0]["history"].append(
-			{"at": D.at(2, 2), "kind": "terminated", "data": {"teamId": "team:1", "contractId": id, "penaltyCents": 2741935}})
-	people["contracts"] = []
-	var economy: Dictionary = ended["payload"]["modules"]["economy"]["data"]
-	economy["obligations"] = economy["obligations"].filter(func(o: Dictionary) -> bool: return o["key"] != id or o["status"] == "overdue")
-	var opened := M.restore(ended, P.registry())
+	t.eq([_quote(s, id)["overdueCents"], _quote(s, id)["blockedBy"]], [1000000, null], "com conta vencida, a multa não exige caixa (DEV-021C)")
+	t.ok(P.terminate(s, id), "rescinde")
+	t.eq([P.people(s)["contracts"], P.payroll(s, id)], [[], [[2, 1000000], [3, 2732143]]], "sem contrato: ficam o salário vencido e a multa")
+	var opened := M.restore(s.capture_snapshot().value, P.registry())
 	t.ok(opened, "contrato encerrado com salário vencido é um save válido")
 	t.is_true(E.open(opened.value, "overdue").has(id + "#0"), "e continua devido")
 
@@ -139,8 +131,8 @@ func test_refusals_and_draft(t) -> void:
 	t.eq(P.terminate(s, made[1]["id"]).context.get("reason"), "contract_not_found", "duas vezes, não")
 
 
-## E8: a crise não trava a rescisão. Mas toda vencida é maior que o caixa, e aí o
-## caixa livre não paga a multa nem com a folha liberada (PEND-021-02).
+## E8: a crise não trava a rescisão, e com conta vencida o caixa também não: a
+## multa é adiada (PEND-021-02, resolvida pela DEV-021C).
 func test_crisis_is_not_the_reason(t) -> void:
 	var made := _hired("titular")
 	var s: RefCounted = made[0]
@@ -148,7 +140,8 @@ func test_crisis_is_not_the_reason(t) -> void:
 	E.emit(s, [["obligation_requested", E.commitment("enorme", [E.due(free * 2, D.at(1, 5))])]])
 	C.go_to(s, D.at(5, 1))
 	t.eq(P.ask(s, "economy:can_charge", {"kind": "marketing", "amountCents": 1}).value["reason"], "financial_crisis", "em crise")
-	t.eq([_quote(s, made[1]["id"])["blockedBy"], L.deep(P.terminate(s, made[1]["id"]))], ["insufficient_free_cash", "insufficient_free_cash"], "o motivo é o caixa")
+	t.eq(_quote(s, made[1]["id"])["blockedBy"], null, "nada a impede")
+	t.eq(P.terminate(s, made[1]["id"]).value["events"].back()["type"], "economy.obligation_registered", "aceita, com a multa adiada")
 
 
 ## A multa e as taxas de transferência são só imediatas: não viram parcela.

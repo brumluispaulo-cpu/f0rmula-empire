@@ -11,6 +11,7 @@ const Result := preload("res://core/contracts/result.gd")
 const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
 const CostCap := preload("res://core/domain/economy/cost_cap.gd")
 const CreditRules := preload("res://core/domain/economy/credit_rules.gd")
+const LedgerReferences := preload("res://core/domain/economy/ledger_references.gd")
 const TeamEconomy := preload("res://core/domain/economy/team_economy.gd")
 const EconomyModule := preload("res://modules/economy/economy_module.gd")
 const D := preload("res://tests/fixtures/modules/due_modules.gd")
@@ -80,8 +81,16 @@ static func emit(s: RefCounted, requests: Array, id: String = "staff") -> Result
 	return s.execute(F.cmd(id + ":emit", {"events": requests}))
 
 
+## Referência aceita pelo tipo (DEV-026A §4.9, 08): o número 1 já foi alocado, a
+## entidade não existe mais. Tipo sem regra cita a equipe.
+static func reference_of(kind: String) -> String:
+	if kind == "investor_capital":
+		return "investor:alveriq"
+	return "%s:1" % LedgerReferences.ACCEPTED.get(kind, ["team"])[0]
+
+
 static func charge(kind: String, amount: int, key: String, extra: Dictionary = {}) -> Dictionary:
-	return {"kind": kind, "amountCents": amount, "referenceId": "team:1", "key": key}.merged(extra)
+	return {"kind": kind, "amountCents": amount, "referenceId": reference_of(kind), "key": key}.merged(extra)
 
 
 static func due(amount: int, when: Dictionary, phase: String = "payroll", stops: bool = false) -> Dictionary:

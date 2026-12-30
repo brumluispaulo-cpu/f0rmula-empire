@@ -55,7 +55,7 @@ func test_settlement(t) -> void:
 	var owed := [_late(5, 60, D.at(2, 5)), _late(4, 100, D.at(1, 5)), _late(6, 30, D.at(2, 9)), _owed(7, 1, D.at(9, 1))]
 	var got: Dictionary = TeamEconomy.receive(_team(0, owed, since), E.slice(), now, _income(135)).value
 	t.eq(got["postings"].map(func(p: Dictionary) -> Array: return [p["referenceId"], p["amountCents"]]),
-			[["team:1", 135], ["obligation:4", -100], ["obligation:6", -30]], "da mais antiga, integral; pula a que não cabe")
+			[["sponsor_contract:1", 135], ["obligation:4", -100], ["obligation:6", -30]], "da mais antiga, integral; pula a que não cabe")
 	t.eq([_names(got), got["section"]["overdueSince"]], [["received", "overdue_settled"], since], "resta vencida: o início do atraso não avança")
 	got = TeamEconomy.receive(_team(0, owed, since), E.slice(), now, _income(190)).value
 	t.eq([_names(got), got["section"]["overdueSince"], got["section"]["obligations"].size()],

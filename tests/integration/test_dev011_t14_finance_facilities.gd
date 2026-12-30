@@ -8,6 +8,7 @@ const M := preload("res://tests/fixtures/modules/sample_modules.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
 
 const BUILD := {"facilityId": "facility:research_power", "costCents": 700}
+const PRICED := {"facilityId": "facility:research_power", "costCents": 700, "baseCostCents": 700}
 
 
 func test_debit_and_ledger(t) -> void:
@@ -44,7 +45,7 @@ func test_work_paid_in_the_same_transaction(t) -> void:
 	var st := F.state(s)
 	var facility: Dictionary = st["facilities"].back()
 	t.eq([facility["id"], facility["facilityId"], facility["level"], facility["costCents"]],
-			["facility_instance:%d" % opening["nextEntitySequence"], BUILD["facilityId"], 1, 700], "instalação nova")
+			["facility_instance:%d" % opening["nextEntitySequence"], BUILD["facilityId"], 1, 0], "instalação nova, com custo zero na base")
 	t.eq([st["nextEntitySequence"], st["finance"]["cashCents"]], [opening["nextEntitySequence"] + 1, opening["finance"]["cashCents"] - 700],
 			"um ID e um débito")
 	t.eq(st["finance"]["ledger"].back()["referenceId"], facility["id"], "lançamento aponta para a obra")
@@ -61,13 +62,13 @@ func test_work_paid_in_the_same_transaction(t) -> void:
 func test_work_without_responsible_is_not_confirmed(t) -> void:
 	var s := M.created(M.registry([M.facilities()]))
 	var before := M.fingerprint(s)
-	var r: Result = s.execute(F.cmd("facilities:build", BUILD))
+	var r: Result = s.execute(F.cmd("facilities:build", PRICED))
 	t.eq([r.code, r.context.get("reason")], [Result.INVALID_STATE, "cost_without_debit"], "sem economy registrado")
 	t.eq(M.fingerprint(s), before, "nada confirmado")
 	var short := func(ctx: Dictionary, e: Dictionary) -> Result:
 		return M.outcome(ctx["section"], [], [{"op": "post_ledger", "kind": "synthetic", "referenceId": e["payload"]["id"], "amountCents": -699}])
 	s = M.created(M.registry([M.descriptor("economy", {"subscribes": {"facilities.work_ordered": short}}), M.facilities()]))
-	t.eq(s.execute(F.cmd("facilities:build", BUILD)).context.get("reason"), "cost_without_debit", "débito de valor diferente")
+	t.eq(s.execute(F.cmd("facilities:build", PRICED)).context.get("reason"), "cost_without_debit", "débito de valor diferente")
 
 
 func test_facility_rules(t) -> void:
@@ -79,7 +80,7 @@ func test_facility_rules(t) -> void:
 	var cases := [
 		["facilities:build", BUILD, "duplicate_facility"],
 		["facilities:build", {"facilityId": "facility:none", "costCents": 1}, "unknown_reference"],
-		["facilities:build", {"facilityId": "facility:research_hybrid", "costCents": -1}, "invalid_cost"],
+		["facilities:build", {"facilityId": "facility:research_hybrid", "costCents": 1, "baseCostCents": -1}, "invalid_cost"],
 		["facilities:upgrade", {"id": first, "level": 0, "costCents": 1}, "facility_level_out_of_range"],
 		["facilities:upgrade", {"id": first, "level": 11, "costCents": 1}, "facility_level_out_of_range"],
 		["facilities:upgrade", {"id": "facility_instance:999", "level": 2, "costCents": 1}, "unknown_reference"],

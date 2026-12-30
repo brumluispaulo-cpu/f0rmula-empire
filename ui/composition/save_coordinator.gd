@@ -4,20 +4,22 @@ extends RefCounted
 ## persistência e a sessão viva, mas não navega nem monta telas.
 ##
 ## - Vínculo da sessão: slot reservado só em memória ao criar; snapshot e
-##   cópia do último salvamento/carregamento para o estado "alterações não
-##   salvas" (comparação exata do snapshot lógico; navegar não suja).
+##   ValidatedSnapshot do último salvamento/carregamento para o estado "alterações
+##   não salvas" (comparação exata do snapshot lógico; navegar não suja).
 ## - Salvar: política de momento seguro (SavePolicy) + captura da sessão +
 ##   gravação transacional; reentrância recusada; falha preserva o último
 ##   salvamento íntegro e fica visível no estado.
-## - Cartões dos slots e resumos: derivados de snapshots validados
-##   (restauração completa), nunca de metadados soltos.
+##   Captura e gravação usam o mesmo ValidatedSnapshot: uma validação só.
+## - Cartões dos slots e resumos: derivados de snapshots validados, nunca de
+##   metadados soltos.
+## - Slot com cópia de outra versão ou carreira em mais de um slot (DEV-026A §4.8):
+##   avisos antes de abrir e troca para um slot vazio; quem decide é o serviço.
 ## Sem armazenamento (`store == null`), tudo fica indisponível e o app segue
 ## o comportamento do DEV-007 (carreira só em memória).
 
 const Result := preload("res://core/contracts/result.gd")
-const Query := preload("res://core/contracts/query.gd")
-const H := preload("res://core/application/career/career_handlers.gd")
 const SavePolicy := preload("res://core/application/career/save_policy.gd")
+const ValidatedSnapshot := preload("res://core/domain/career/validated_snapshot.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 const Store := preload("res://persistence/saves/local_slot_store.gd")
 const Text := preload("res://ui/screens/app_text.gd")
@@ -27,7 +29,7 @@ const STATE_STATUS := {"empty": "neutral", "ok": "success", "recoverable": "warn
 
 var store = null
 var slot := ""
-var saved: Variant = null
+var saved: ValidatedSnapshot = null
 var saved_generation := 0
 var last_error := ""
 ## C02: o rename aconteceu, mas a releitura falhou e a reconciliação não
@@ -62,17 +64,19 @@ func bind_new(slot_id: String) -> void:
 	migrated = false
 
 
-## `normalized` = snapshot da sessão logo após a restauração (versão atual).
-## Para um arquivo convertido, a comparação de "alterações não salvas" usa o normalizado, e
+## `validated` = o que a carga validou, na versão atual; `session`, se dada, foi
+## aberta sobre ele e portanto é igual a ele, sem capturar nem comparar. Para um arquivo convertido, a comparação de "alterações não salvas" usa o convertido, e
 ## o estado diz que a versão anterior foi convertida só em memória; nada é
 ## gravado até o jogador salvar (C03).
-func bind_loaded(slot_id: String, envelope: Dictionary, generation: int, normalized: Dictionary) -> void:
+func bind_loaded(slot_id: String, envelope: Dictionary, generation: int, validated: ValidatedSnapshot, session = null) -> void:
 	slot = slot_id
-	saved = normalized.duplicate(true)
+	saved = validated
 	saved_generation = generation
 	last_error = ""
 	_clear_pending()  # vínculo novo com o que está de fato no disco
-	migrated = was_converted(envelope, normalized)
+	migrated = was_converted(envelope, validated.envelope())
+	if session != null:
+		_prove(session)
 
 
 ## Houve conversão na carga? Compara só os eixos de versão: schema, catálogo
@@ -96,7 +100,7 @@ func clear() -> void:
 
 func binding() -> Dictionary:
 	return {"slot": slot, "saved": saved, "gen": saved_generation, "error": last_error, "ind": indeterminate,
-			"mig": migrated, "pending": _pending.duplicate(true)}
+			"mig": migrated, "pending": _pending.duplicate()}
 
 
 func restore_binding(b: Dictionary) -> void:
@@ -122,12 +126,12 @@ func is_dirty(session) -> bool:
 		return true
 	if indeterminate:
 		return true  # R-DEV008-02: incerteza exige confirmação mesmo com snapshot igual
-	if session.is_blocked() or session.last_sequence() != saved["payload"]["confirmedSequence"]:
+	if session.is_blocked() or session.last_sequence() != saved.confirmed_sequence():
 		return true  # a sequência faz parte do snapshot
 	if _is_proven(session):
 		return false
 	var cap: Result = session.capture_snapshot()
-	if not cap.is_ok or not ExactCompare.equals(cap.value, saved):
+	if not cap.is_ok or not ExactCompare.equals(cap.value, saved.envelope()):
 		return true
 	_prove(session)
 	return false
@@ -144,34 +148,52 @@ func _prove(session) -> void:
 	_proof = {"session": weakref(session), "saved": saved}
 
 
-## {visible, text, canSave} para as telas de criação e Início.
+## {visible, text, canSave, state, savedOn} para as telas de criação e Início. `state`
+## (DEV-030A §4.8), do mais forte ao mais fraco: unavailable, blocked, uncertain, failed,
+## never, dirty, migrated, clean. `savedOn`: data do jogo no último save confirmado, ou null.
 func status(session) -> Dictionary:
 	if session == null:
 		return {"visible": false}
 	if store == null or slot.is_empty():
-		return {"visible": true, "text": Text.t("save.unavailable"), "canSave": false, "storage": false}
+		return {"visible": true, "text": Text.t("save.unavailable"), "canSave": false, "storage": false, "state": "unavailable", "savedOn": null}
 	var n := Store.slot_index(slot)
 	var policy := SavePolicy.manual_allowed(_context(session))
+	var state: String
 	var text: String
 	if indeterminate:
+		state = "uncertain"
 		text = Text.t("save.indeterminate")
 	elif not last_error.is_empty():
+		state = "failed"
 		text = Text.t("save.failed") % Text.reason(last_error)
 	elif saved == null:
+		state = "never"
 		text = Text.t("save.never") % n
 	elif is_dirty(session):
+		state = "dirty"
 		text = Text.t("save.dirty") % n
 	elif migrated:
+		state = "migrated"
 		text = Text.t("save.migrated") % n
 	else:
+		state = "clean"
 		text = Text.t("save.clean") % [n, saved_generation]
 	if not policy.is_ok:
+		state = "blocked"
 		text = Text.t("save.blocked") % Text.reason(policy.context["reason"])
-	return {"visible": true, "text": text, "canSave": policy.is_ok and not _saving}
+	return {"visible": true, "text": text, "canSave": policy.is_ok and not _saving, "state": state, "savedOn": _saved_on()}
 
 
-## Salvamento manual. Falha: o último salvamento íntegro continua.
-func save(session) -> Result:
+func _saved_on() -> Variant:
+	if saved == null:
+		return null
+	var at := saved.summary()
+	return {"season": at["season"], "month": at["month"], "day": at["day"]}
+
+
+## Salvamento manual. Falha: o último salvamento íntegro continua. `target`: outro
+## slot, vazio, que o jogador aceitou (free_slot); gravado, a sessão passa a ser dele.
+func save(session, target: String = "") -> Result:
 	if store == null or slot.is_empty() or session == null:
 		return Result.failure(Result.INVALID_STATE, {"reason": "no_slot"})
 	if _saving:
@@ -182,18 +204,21 @@ func save(session) -> Result:
 	_saving = true
 	if indeterminate:
 		_resolve_pending()  # C06: confirma a gravação incerta antes de seguir
-	var cap: Result = session.capture_snapshot()
+	var cap: Result = session.capture_validated()
 	var r: Result = cap
+	var to := slot if target.is_empty() else target
 	if cap.is_ok:
-		r = store.write_snapshot(slot, cap.value)
+		r = store.write_snapshot(to, cap.value, "" if saved == null else slot)
 	_saving = false
+	if r.is_ok or r.context.get("indeterminate") == true:
+		slot = to
 	if not r.is_ok and r.context.get("indeterminate") == true:
-		_pending = {"snapshot": (cap.value as Dictionary).duplicate(true), "generation": r.context.get("generation")}
+		_pending = {"snapshot": cap.value, "generation": r.context.get("generation")}
 		r = _reconcile(cap.value, r)
 		if not r.is_ok:
 			indeterminate = true
 	if r.is_ok:
-		saved = (cap.value as Dictionary).duplicate(true)
+		saved = cap.value
 		saved_generation = r.value["generation"]
 		last_error = ""
 		migrated = false
@@ -226,12 +251,54 @@ func _clear_pending() -> void:
 ## C02: após `commit_unverified`, relê o slot. Se a cópia principal é
 ## exatamente o que se gravou, o salvamento está confirmado; senão o
 ## resultado continua indeterminado (sem prometer que não foi publicado).
-func _reconcile(snapshot: Dictionary, failed: Result) -> Result:
-	var again: Result = store.load_slot(slot)
+func _reconcile(snapshot: ValidatedSnapshot, failed: Result) -> Result:
+	var again: Result = store.load_slot(slot, 0, true)
 	if again.is_ok and again.value["generation"] == failed.context.get("generation") \
-			and ExactCompare.equals(again.value["envelope"], snapshot):
+			and ExactCompare.equals(again.value["envelope"], snapshot.envelope()):
 		return Result.success({"generation": again.value["generation"], "commit": again.value["commit"]})
 	return failed
+
+
+## Slot vazio que pode receber a sessão quando o dela tem uma cópia de outra versão;
+## "" se não é o caso, se não há vazio, ou se a carreira está em outro slot que ainda
+## recebe gravações (a sessão não teria onde ser salva).
+func free_slot() -> String:
+	if store == null or slot.is_empty():
+		return ""
+	var infos: Array = store.list_slots()
+	var mine: Dictionary = infos[Store.slot_index(slot) - 1]
+	if not mine["locked"] or infos.any(func(i: Dictionary) -> bool:
+			return saved != null and i["slot"] != slot and not i["locked"] and i["careerId"] == saved.career_id()):
+		return ""
+	for info: Dictionary in infos:
+		if info["state"] == "empty":
+			return info["slot"]
+	return ""
+
+
+## O slot como na listagem, com `sharedWith`; {} se não existe.
+func slot_info(slot_id: String) -> Dictionary:
+	var n := Store.slot_index(slot_id)
+	return store.list_slots()[n - 1] if store != null and n > 0 else {}
+
+
+## O que o jogador precisa saber antes de abrir o slot (DEV-026A §4.8); [] se nada.
+func load_notices(info: Dictionary) -> Array:
+	var others: Array = info["sharedWith"]
+	if info["locked"]:
+		return [Text.t("slots.locked_load") if others.is_empty() else Text.t("slots.locked_unsavable") % _numbers(others)]
+	if others.is_empty():
+		return []
+	var lines: Array = [Text.t("slots.shared_choice")]
+	for one: Dictionary in [info] + others.map(slot_info):
+		var summary: Array = summary_lines(one["summary"])
+		lines.append(Text.t("slots.shared_line") % [Store.slot_index(one["slot"]), summary[-1] if not summary.is_empty() else "—",
+				one["loadCommit"]])
+	return ["\n".join(lines)]
+
+
+static func _numbers(slots: Array) -> String:
+	return ", ".join(slots.map(func(id: String) -> String: return str(Store.slot_index(id))))
 
 
 func _context(session) -> Dictionary:
@@ -255,13 +322,18 @@ func _card(info: Dictionary, mode: String, session) -> Dictionary:
 	var n := Store.slot_index(info["slot"])
 	var lines: Array = []
 	lines.append_array(summary_lines(info["summary"]))
-	if info["loadGeneration"] > 0 and info["state"] == "ok":
+	var newest: bool = info["state"] == "ok" or (info["locked"] and info["newestLoads"])
+	if info["loadGeneration"] > 0 and newest:
 		lines.append(Text.t("slots.copy") % info["loadGeneration"])
-	if info["olderValid"]:
+	if info["olderValid"] and not newest:
 		lines.append(Text.t("slots.older_copy") % info["loadGeneration"])
+	if info["locked"]:
+		lines.append(Text.t("slots.locked"))
+	if not (info["sharedWith"] as Array).is_empty():
+		lines.append(Text.t("slots.shared") % _numbers(info["sharedWith"]))
 	if info["slot"] == slot and session != null:
 		lines.append(Text.t("slots.in_use_dirty") if is_dirty(session) else Text.t("slots.in_use"))
-	return {"slot": info["slot"], "number": n, "stateText": Text.t("slots.state_" + info["state"]),
+	return {"slot": info["slot"], "number": n, "stateText": Text.t("slots.state_" + (info["state"] if info["state"] == "ok" or not newest else "locked")),
 			"stateStatus": STATE_STATUS.get(info["state"], "neutral"), "lines": lines,
 			"actions": _actions(info, mode)}
 
@@ -280,41 +352,14 @@ func _actions(info: Dictionary, mode: String) -> Array:
 			if mode == "load":
 				out.append({"id": "recover", "label": Text.t("slots.recover") % gen})
 		"incompatible":
-			if mode == "load" and info["olderValid"]:
+			if mode == "load" and info["newestLoads"]:
+				out.append({"id": "load", "label": Text.t("slots.load")})
+			elif mode == "load" and info["olderValid"]:
 				out.append({"id": "load_older", "label": Text.t("slots.load_older") % gen})
 	if info["state"] == "deleting":
 		out.append({"id": "delete", "label": Text.t("slots.finish_delete"), "critical": true})
 	elif info["state"] != "empty":
 		out.append({"id": "delete", "label": Text.t("slots.delete"), "critical": true})
-	return out
-
-
-## Resumo compacto e defensivo de uma sessão validada (C05): nome do
-## rascunho ou da equipe, fase, categoria e data; {} se algo falhar. A
-## listagem guarda só isto e descarta a sessão.
-static func summarize(session: Variant) -> Dictionary:
-	if typeof(session) != TYPE_OBJECT or session == null or not session.has_method("query"):
-		return {}
-	var st: Result = session.query(Query.create(H.QRY_GET_STATE).value)
-	if not st.is_ok:
-		return {}
-	var state: Dictionary = st.value
-	var out := {"phase": str(state.get("phase", "")), "season": int(state.get("season", 0)),
-			"day": int(state.get("day", 0)), "month": int(state.get("month", 0)), "name": null, "categoryPtBr": "", "categoryEn": ""}
-	if out["phase"] == "team_created":
-		var o: Result = session.query(Query.create(H.QRY_GET_OVERVIEW).value)
-		if not o.is_ok:
-			return {}
-		out["name"] = str(o.value["team"]["name"])
-		out["categoryPtBr"] = str(o.value["category"]["namePtBr"])
-		out["categoryEn"] = str(o.value["category"]["nameEn"])
-	else:
-		var opts: Result = session.query(Query.create(H.QRY_GET_CREATION_OPTIONS).value)
-		if opts.is_ok:
-			out["categoryPtBr"] = str(opts.value["entryCategory"]["namePtBr"])
-			out["categoryEn"] = str(opts.value["entryCategory"]["nameEn"])
-		var name: Variant = (state.get("draft", {}) as Dictionary).get("name")
-		out["name"] = str(name) if name != null else null
 	return out
 
 
@@ -325,10 +370,10 @@ static func summary_lines(summary: Variant) -> Array:
 		return []
 	var d: Dictionary = summary
 	var date := Text.t("home.date") % [d["season"], d["day"], d["month"]]
+	var where := "%s • %s · %s" % [Text.t("modality." + d["modality"]), Text.catalog_name(d, "category"), date]
 	if d["phase"] == "team_created":
-		return [d["name"], Text.t("slots.phase_created"), "%s · %s" % [Text.catalog_name(d, "category"), date]]
-	return [d["name"] if d["name"] != null else Text.t("slots.draft_unnamed"), Text.t("slots.phase_draft"),
-			"%s · %s" % [Text.catalog_name(d, "category"), date]]
+		return [d["name"], Text.t("slots.phase_created"), where]
+	return [d["name"] if d["name"] != null else Text.t("slots.draft_unnamed"), Text.t("slots.phase_draft"), where]
 
 
 ## Alvo de "Continuar" (C02): {state: none | uncertain | found, info}.

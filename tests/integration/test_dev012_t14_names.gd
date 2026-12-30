@@ -10,7 +10,7 @@ const Faulty := preload("res://tests/fixtures/saves/faulty_fs.gd")
 const Spy := preload("res://tests/fixtures/prefs/spy_effects.gd")
 const Store := preload("res://persistence/preferences/preferences_store.gd")
 const Prefs := preload("res://core/contracts/preferences.gd")
-const Format := preload("res://persistence/saves/save_file_format.gd")
+const FormatV1 := preload("res://tests/fixtures/saves/format_v1.gd")
 const Saves := preload("res://tests/fixtures/modules/legacy_saves.gd")
 const Brand := preload("res://tests/integration/test_dev010m_brand.gd")
 const Harness := preload("res://tests/support/ui_harness.gd")
@@ -61,7 +61,7 @@ func test_labels_on_real_screens_with_old_saves(t) -> void:
 			DirAccess.make_dir_recursive_absolute("%s/slot_%d" % [root, slot])
 		var team_file := SF.file(root, 1, "copy_a.f1s")
 		SF.write_bytes(team_file, Saves.bytes("V2_TEAM"))  # bytes reais da 0.1.x
-		SF.write_bytes(SF.file(root, 2, "copy_a.f1s"), Format.encode(2, 1, 2, Saves.envelope("V2_DRAFT")).value)
+		SF.write_bytes(SF.file(root, 2, "copy_a.f1s"), FormatV1.encode(2, 1, 2, Saves.envelope("V2_DRAFT")).value)
 		var p: Dictionary = Prefs.defaults()
 		p["language"] = lang
 		p["textSize"] = case[1]
@@ -73,7 +73,7 @@ func test_labels_on_real_screens_with_old_saves(t) -> void:
 		await o[1].menu_press(h, "load")
 		t.eq(app.current_route_id(), "slots", "%s: slots" % where)
 		_check(t, app.screen, lang, "%s, cartões" % where)
-		app._on_slot_action("load", "slot:1")
+		app.slots.on_slot_action("load", "slot:1")
 		await h.settle(4)
 		t.eq(app.current_route_id(), "manager_home", "%s: Início" % where)
 		_check(t, app.screen, lang, "%s, Início" % where)
@@ -82,7 +82,7 @@ func test_labels_on_real_screens_with_old_saves(t) -> void:
 		app.navigate(app.Router.Route.MAIN_MENU)
 		await h.settle(3)
 		await o[1].menu_press(h, "load")
-		app._on_slot_action("load", "slot:2")
+		app.slots.on_slot_action("load", "slot:2")
 		await h.settle(4)
 		if app.dialog.is_open():
 			app.dialog.confirm_button.activated.emit()

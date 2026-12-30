@@ -11,7 +11,7 @@ const F := preload("res://tests/fixtures/career/career_fixtures.gd")
 const Router := preload("res://ui/navigation/app_router.gd")
 const Result := preload("res://core/contracts/result.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
-const DEST := ["Início", "Empresa", "Pessoas", "Engenharia", "Garagem", "Mercado", "Competição", "Análises"]
+const DEST := ["Início", "Empresa", "Pessoas", "Mercado", "Engenharia", "Garagem", "Competição", "Análises"]
 
 
 func _user_files() -> Array:
@@ -81,18 +81,19 @@ func test_shell_destinations_and_actions(t) -> void:
 	var home = fx.app.screen
 	var snap := _snap(fx.app)
 	var items: Array = home.rail.items()
-	t.eq(items.map(func(i): return i.full_label), DEST, "oito destinos na ordem do GDD")
+	t.eq(items.map(func(i): return i.full_label), DEST, "oito destinos, os abertos primeiro (V-03)")
 	t.is_false(items[0].disabled, "Início funcional")
 	for i in range(1, 8):
-		t.is_true(items[i].disabled and items[i].focus_mode == Control.FOCUS_NONE, "%s bloqueado" % DEST[i])
-		t.is_true(items[i].accessibility_description.begins_with("Indisponível nesta versão. Previsto:"), "%s: motivo e subáreas acessíveis" % DEST[i])
+		t.is_true(not items[i].toggle_mode and items[i].focus_mode == Control.FOCUS_ALL, "%s bloqueado, e responde ao toque" % DEST[i])
+		t.is_true(items[i].accessibility_description.begins_with("%s: chega na versão 0." % DEST[i])
+				and items[i].accessibility_description.contains("Previsto:"), "%s: motivo e subáreas acessíveis" % DEST[i])
 		items[i].pressed.emit()
+		t.eq([home.blocked_label.text, home.blocked_label.is_visible_in_tree()], [items[i].accessibility_description, true], "%s: motivo na faixa" % DEST[i])
 		home.rail.item_selected.emit(items[i].item_id)
 	await h.settle(2)
 	t.eq(fx.app.current_route_id(), "manager_home", "destinos bloqueados não navegam")
 	t.is_true(fx.app.screen == home, "mesma tela")
-	var future = home.body.find_child("FutureAreasCard", false, false)
-	t.eq(Fx.Harness.find_all(future, "Label").size() - 1, 7, "sete áreas futuras explicadas em texto")
+	t.is_true(items[0].button_pressed, "Início continua selecionado")
 	t.is_true(home.save_button.disabled and home.save_button.text == "Salvar (indisponível)"
 			and home.save_button.button.accessibility_description.begins_with("Indisponível"), "Salvar indisponível com motivo em texto")
 	home.save_button.activated.emit()

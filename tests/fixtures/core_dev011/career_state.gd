@@ -1,6 +1,8 @@
 extends RefCounted
 ## FIXTURE DE TESTE (PERF-011): cópia congelada do núcleo em 78ebf9d, referência
-## do teste de equivalência. Não corrigir nem evoluir.
+## do teste de equivalência. Não corrigir nem evoluir; só os
+## campos novos do estado (endedAt, DEV-017; modality, DEV-026A) e a recusa de
+## instalação paga fora da abertura (DEV-026A §4.9, 06) entram aqui.
 ##
 ## Estado lógico da carreira, versão 2 (DEV-006; v1 = DEV-005). Puro: sem IO.
 ##
@@ -51,7 +53,7 @@ const INITIAL_ENTITY_SEQUENCE := 1
 const NAME_MAX_LENGTH := TeamNamePolicy.MAX_LENGTH
 const DAYS_IN_MONTH := SimDate.DAYS_IN_MONTH  # fonte única: SimDate (DEV-011)
 
-const STATE_KEYS: Array[String] = ["careerId", "catalogVersion", "phase", "season", "month", "day", "categoryId",
+const STATE_KEYS: Array[String] = ["careerId", "modality", "catalogVersion", "phase", "season", "month", "day", "categoryId",
 		"reputation", "nextEntitySequence", "draft", "team", "finance", "facilities", "endedAt"]
 const DRAFT_KEYS: Array[String] = ["name", "countryId", "primaryColor", "secondaryColor", "symbolId", "liveryId",
 		"investorId", "researchCenterIds"]
@@ -97,6 +99,7 @@ static func initial_state(career_id: String, index: Dictionary) -> Dictionary:
 	var defaults: Dictionary = index["defaults"]
 	return {
 		"careerId": career_id,
+		"modality": "formula",
 		"catalogVersion": index["catalogVersion"],
 		"phase": PHASE_SETUP_PENDING,
 		"season": defaults["season"],
@@ -201,7 +204,7 @@ static func _check_identity_kept(s: Dictionary, creation: Dictionary) -> Result:
 	var shape := _check_created_shapes(s)
 	if not shape.is_ok:
 		return shape
-	for k in ["careerId", "team"]:
+	for k in ["careerId", "modality", "team"]:
 		if not ExactCompare.equals(s[k], creation[k]):
 			return _bad("opening_changed", "state." + k)
 	for k in ["capitalReceivedCents", "infrastructureCostCents"]:
@@ -362,6 +365,8 @@ static func _check_facility(f: Dictionary, opening: Dictionary, s: Dictionary, c
 		return _bad("entity_id_not_allocated", path + ".id")
 	if typeof(f["costCents"]) != TYPE_INT or f["costCents"] < 0:
 		return _bad("invalid_cost", path + ".costCents")
+	if f["costCents"] > 0:
+		return _bad("facility_cost_outside_opening", path + ".costCents")
 	var acquired := SimDate.validate({"season": f["acquiredSeason"], "month": f["acquiredMonth"], "day": f["acquiredDay"]})
 	if not acquired.is_ok or SimDate.is_before(acquired.value, SimDate.of(creation).value) \
 			or SimDate.is_before(SimDate.of(s).value, acquired.value):
@@ -386,6 +391,10 @@ static func _check_draft(draft: Variant, index: Dictionary, path: String) -> Res
 static func _check_scalars(s: Dictionary, index: Dictionary) -> Result:
 	if not validate_career_id(s["careerId"]).is_ok:
 		return _bad("invalid_career_id", "state.careerId")
+	if typeof(s["modality"]) != TYPE_STRING:
+		return _bad("wrong_type", "state.modality")
+	if s["modality"] != "formula":
+		return _bad("modality_unknown", "state.modality")
 	if typeof(s["catalogVersion"]) != TYPE_STRING:
 		return _bad("wrong_type", "state.catalogVersion")
 	if s["catalogVersion"] != index["catalogVersion"]:
@@ -592,7 +601,7 @@ static func _arg(reason: String) -> Result:
 static func upgrade_v1_state(state: Variant) -> Result:
 	if typeof(state) != TYPE_DICTIONARY or not PlainData.validate(state).is_ok:
 		return _bad("state_not_plain", "state")
-	var shape := _exact_keys(state, STATE_KEYS.filter(func(key: String) -> bool: return key != "endedAt"), "state")
+	var shape := _exact_keys(state, STATE_KEYS.filter(func(key: String) -> bool: return not key in ["endedAt", "modality"]), "state")
 	if not shape.is_ok:
 		return shape
 	if state["phase"] != PHASE_SETUP_PENDING:

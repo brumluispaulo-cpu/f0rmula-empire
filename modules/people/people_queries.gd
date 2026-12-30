@@ -148,6 +148,9 @@ static func hiring(view: Dictionary, query: RefCounted, slice: Dictionary) -> Re
 
 ## {contractId} -> quanto custa rescindir agora, na ordem do comando: a folha
 ## pendente volta ao caixa livre antes da multa (B3). `blockedBy` null = cabe.
+## O que a rescisão custaria hoje. `dueAt`: null = multa à vista; com conta vencida,
+## o vencimento dela (DEV-021C §4.5). `freeCashAfterCents` é o caixa livre de depois,
+## que só conta o que vence até 31/12: a multa de janeiro fica de fora.
 static func terminate_quote(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
 	var params: Dictionary = query.params()
 	var ready := _ready(view, params.keys() == ["contractId"] and typeof(params["contractId"]) == TYPE_STRING)
@@ -170,13 +173,36 @@ static func terminate_quote(view: Dictionary, query: RefCounted, slice: Dictiona
 		if o["requester"] == REQUESTER and o["key"] == contract["id"]:
 			released += o["amountCents"] if o["status"] == PENDING else 0
 			overdue += o["amountCents"] if o["status"] != PENDING else 0
-	var after: int = charge.value["freeCashCents"] + released - penalty.value
+	var due: Variant = charge.value["deferredUntil"]
+	var counted: int = 0 if due != null and due["season"] > view["career"]["season"] else penalty.value
+	var free := Int64.subtract(charge.value["freeCashCents"] + released, counted)
+	if not free.is_ok:
+		return free
+	var after: int = free.value
 	var reason: Variant = charge.value["reason"]
-	if reason in [null, NO_CASH]:
+	if due == null and reason in [null, NO_CASH]:
 		reason = NO_CASH if after < 0 else null
 	return Result.success({"contractId": contract["id"], "personId": contract["personId"], "penaltyCents": penalty.value,
 			"cancelledPayrollCents": released, "overdueCents": overdue, "freeCashCents": charge.value["freeCashCents"],
-			"freeCashAfterCents": after, "blockedBy": reason})
+			"freeCashAfterCents": after, "blockedBy": reason, "dueAt": due})
+
+
+## {personIds} -> quem são, para as telas que só têm o código (DEV-030A §4.4):
+## [{personId, name, functionId}], na ordem pedida; `functionId` vazio para piloto e
+## jovem. Contratados e livres. Código desconhecido fica de fora.
+static func identify(view: Dictionary, query: RefCounted) -> Result:
+	var params: Dictionary = query.params()
+	var ready := _ready(view, params.keys() == ["personIds"] and typeof(params["personIds"]) == TYPE_ARRAY
+			and params["personIds"].all(func(id: Variant) -> bool: return typeof(id) == TYPE_STRING))
+	if not ready.is_ok:
+		return ready
+	var out: Array = []
+	for id: String in params["personIds"]:
+		var person := Section.find(view["section"]["persons"], "id", id)
+		if not person.is_empty():
+			out.append({"personId": id, "name": person["name"].duplicate(),
+					"functionId": Section.find(view["section"]["staff"], "personId", id).get("functionId", "")})
+	return Result.success(out)
 
 
 ## Jovens, financiados ou não, em ordem de ID: a pessoa e as estimativas. A partir

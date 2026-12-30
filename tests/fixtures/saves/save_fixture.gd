@@ -3,10 +3,9 @@ extends RefCounted
 ## teste usa user://_test_saves/<id único>/ e o remove ao fim. Nunca toca
 ## user://careers (produção).
 
-const Store := preload("res://persistence/saves/local_slot_store.gd")
+const Store := preload("res://tests/fixtures/saves/envelope_store.gd")
 const Faulty := preload("res://tests/fixtures/saves/faulty_fs.gd")
 const Composition := preload("res://ui/composition/career_composition.gd")
-const Coordinator := preload("res://ui/composition/save_coordinator.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
 
 const BASE := "user://_test_saves"
@@ -22,7 +21,17 @@ static func new_root() -> String:
 
 
 static func store(root: String, fs = null) -> RefCounted:
-	return Store.new(fs if fs != null else Faulty.new(), root, Composition.restore, Coordinator.summarize)
+	return Store.new(fs if fs != null else Faulty.new(), root, Composition.slot_validator(), Composition.slot_index())
+
+
+## Sessão nova de produção: a que se grava em slot tem as seções dos módulos.
+static func session(seed_value: int) -> RefCounted:
+	return Composition.create_new("career:" + ("%032x" % seed_value), seed_value).value
+
+
+## Snapshot em Dictionary -> ValidatedSnapshot, pelo caminho de produção.
+static func validated(envelope: Dictionary) -> RefCounted:
+	return Composition.slot_validator().call(envelope).value
 
 
 static func wipe(root: String) -> void:

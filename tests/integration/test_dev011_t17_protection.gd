@@ -26,12 +26,12 @@ func _probe(good: Dictionary, bad: Dictionary, reg: RefCounted = null, validator
 
 func test_future_schema_and_rng(t) -> void:
 	var good := SF.created_snapshot(11)
-	var future := func(x: Dictionary) -> void: x["schemaVersion"] = 6
+	var future := func(x: Dictionary) -> void: x["schemaVersion"] = 7
 	var cases := {
-		"v6": [future, "unsupported_schema_version"],
-		"v6 com chave na raiz": [func(x: Dictionary) -> void: future.call(x); x["metadata"] = {}, "unsupported_schema_version"],
-		"v6 sem rng": [func(x: Dictionary) -> void: future.call(x); x["payload"].erase("rng"), "unsupported_schema_version"],
-		"v6 com payload lista": [func(x: Dictionary) -> void: future.call(x); x["payload"] = [], "unsupported_schema_version"],
+		"v7": [future, "unsupported_schema_version"],
+		"v7 com chave na raiz": [func(x: Dictionary) -> void: future.call(x); x["metadata"] = {}, "unsupported_schema_version"],
+		"v7 sem rng": [func(x: Dictionary) -> void: future.call(x); x["payload"].erase("rng"), "unsupported_schema_version"],
+		"v7 com payload lista": [func(x: Dictionary) -> void: future.call(x); x["payload"] = [], "unsupported_schema_version"],
 		"RNG v2, state lista": [func(x: Dictionary) -> void:
 			x["payload"]["rng"] = {"schemaVersion": 2, "algorithm": "novo-v2", "state": [1, 2]}, "unsupported_rng_schema_version"],
 		"RNG v2, streams": [func(x: Dictionary) -> void:
@@ -98,13 +98,13 @@ func test_internal_errors_never_corrupt(t) -> void:
 	var good := SF.created_snapshot(14)
 	for code in [Result.INTERNAL_ERROR, Result.OVERFLOW, Result.CONFLICT, Result.NOT_FOUND, Result.NOT_IMPLEMENTED]:
 		var fail_marked := func(env: Variant) -> Result:
-			return Result.failure(code, {"reason": "synthetic"}) if env.get("mark") == true else Composition.restore(env)
+			return Result.failure(code, {"reason": "synthetic"}) if env.get("mark") == true else Composition.slot_validator().call(env)
 		var marked := good.duplicate(true)
 		marked["mark"] = true
 		t.eq(_probe(good, marked, null, fail_marked), [PRESERVED, "snapshot_synthetic"], "código %s não prova corrupção" % code)
 	for reason in ["v1_name_incompatible", "catalog_version_mismatch", "unsupported_phase"]:
 		var known := func(env: Variant) -> Result:
-			return Result.failure(Result.INVALID_STATE, {"reason": reason}) if env.get("mark") == true else Composition.restore(env)
+			return Result.failure(Result.INVALID_STATE, {"reason": reason}) if env.get("mark") == true else Composition.slot_validator().call(env)
 		var marked := good.duplicate(true)
 		marked["mark"] = true
 		t.eq(_probe(good, marked, null, known), [PRESERVED, "snapshot_" + reason], "motivo conhecido tem precedência: %s" % reason)
@@ -114,7 +114,7 @@ func test_internal_errors_never_corrupt(t) -> void:
 func test_broken_app_catalog_preserves_save(t) -> void:
 	var good := SF.created_snapshot(16)
 	var broken := func(env: Variant) -> Result:
-		return CareerSession.restore(env, CatalogReaderPort.new(), F.rng(1)) if env.get("mark") == true else Composition.restore(env)
+		return CareerSession.restore(env, CatalogReaderPort.new(), F.rng(1)) if env.get("mark") == true else Composition.slot_validator().call(env)
 	var direct := CareerSession.restore(good, CatalogReaderPort.new(), F.rng(1))
 	t.eq([direct.code, direct.context.get("reason")], [Result.INTERNAL_ERROR, "catalog_unavailable"], "porta sem catálogo")
 	t.fails(CareerSession.restore(good, null, F.rng(1)), Result.INVALID_ARGUMENT, "sem leitor: erro de quem chama")

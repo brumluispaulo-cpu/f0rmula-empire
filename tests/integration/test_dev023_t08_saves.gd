@@ -2,6 +2,7 @@ extends RefCounted
 ## DEV-023+024 T08 — saves reais da DEV-021+022, migração, dezembro, dia 1,
 ## replay e adulterações (A10). Alvo da M14, com o T06.
 
+const Composition := preload("res://ui/composition/career_composition.gd")
 const Result := preload("res://core/contracts/result.gd")
 const Codec := preload("res://persistence/saves/plain_codec.gd")
 const Coordinator := preload("res://ui/composition/save_coordinator.gd")
@@ -28,7 +29,7 @@ func test_real_saves(t) -> void:
 		lab.plant(1, "a", 1, old)
 		var loaded: Result = lab.store.load_slot("slot:1")
 		t.ok(loaded, name)
-		var s: RefCounted = loaded.value["validated"]
+		var s: RefCounted = Composition.open(loaded.value["validated"]).value
 		var got := A.snapshot(s)
 		var before: Dictionary = old["payload"]["modules"]
 		t.eq([before["people"]["sectionVersion"], got["payload"]["modules"]["people"]["sectionVersion"], got["payload"]["modules"]["market"]["sectionVersion"],
@@ -53,7 +54,7 @@ func test_real_saves(t) -> void:
 		if name == "D22_AFTER":
 			t.eq(P.ask(s, "people:drivers").value.size(), 2, "a proposta que esperava foi aceita, sem faixa de jovem")
 		t.ok(lab.store.write_snapshot("slot:1", A.snapshot(s)), "%s: salva" % name)
-		t.eq(A.snapshot(lab.store.load_slot("slot:1").value["validated"]), A.snapshot(s), "%s: reabre idêntico" % name)
+		t.eq(A.snapshot(Composition.open(lab.store.load_slot("slot:1").value["validated"]).value), A.snapshot(s), "%s: reabre idêntico" % name)
 		lab.close()
 
 
@@ -151,7 +152,7 @@ func test_save_and_replay(t) -> void:
 	var s := _busy()
 	var lab := Lab.open(A.registry())
 	t.ok(lab.store.write_snapshot("slot:1", A.snapshot(s)), "grava")
-	var again: RefCounted = lab.store.load_slot("slot:1").value["validated"]
+	var again: RefCounted = Composition.open(lab.store.load_slot("slot:1").value["validated"], A.registry()).value
 	lab.close()
 	t.eq([A.snapshot(again), A.ask(again, "list").value], [A.snapshot(s), A.ask(s, "list").value], "reabre idêntico, com a academia")
 	for one: RefCounted in [s, again]:

@@ -44,6 +44,8 @@ const Int64 := preload("res://core/domain/values/int64.gd")
 const DrawScope := preload("res://core/application/draw_scope.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 const ModuleTransaction := preload("res://core/application/module_transaction.gd")
+const CareerSnapshot := preload("res://core/domain/career/career_snapshot.gd")
+const ValidatedSnapshot := preload("res://core/domain/career/validated_snapshot.gd")
 
 var _state: Dictionary = {}
 var _last_sequence: int = 0
@@ -79,16 +81,35 @@ static func create(initial_state: Variant, dispatcher: CommandDispatcher, random
 		var checked := _run_validator(validator, PlainData.deep_copy(initial_state))
 		if not checked.is_ok:
 			return checked
-	var s := new()
-	s._validator = validator
-	s._transaction = transaction
-	s._last_sequence = confirmed_sequence
+	var s := _started(dispatcher, random, confirmed_sequence, validator, transaction)
 	s._state = PlainData.deep_copy(initial_state)
 	if transaction != null:
 		PlainData.seal(s._state)
+	return Result.success(s)
+
+
+## Sessão de módulos sobre um snapshot já validado por inteiro (DEV-026A §4.1): sem
+## validar nem copiar de novo. O estado do snapshot é travado, como o confirmado
+## de uma sessão, e as duas partes o compartilham.
+static func resume(snapshot: ValidatedSnapshot, dispatcher: CommandDispatcher, random: RandomSourcePort,
+		validator: Callable, transaction: ModuleTransaction) -> Result:
+	if snapshot == null or dispatcher == null or random == null or transaction == null or not validator.is_valid():
+		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "missing_dependency"})
+	var s := _started(dispatcher, random, snapshot.confirmed_sequence(), validator, transaction)
+	s._state = CareerSnapshot.composite_of(snapshot.envelope())
+	PlainData.seal(s._state)
+	return Result.success(s)
+
+
+static func _started(dispatcher: CommandDispatcher, random: RandomSourcePort, sequence: int, validator: Callable,
+		transaction: ModuleTransaction) -> RefCounted:
+	var s := new()
+	s._validator = validator
+	s._transaction = transaction
+	s._last_sequence = sequence
 	s._dispatcher = dispatcher
 	s._random = random
-	return Result.success(s)
+	return s
 
 
 func last_sequence() -> int:
@@ -269,22 +290,32 @@ func _run_query_handler(handler: Callable, q: Query) -> Variant:
 ## cópias. Sessão bloqueada ou chamada reentrante: INVALID_STATE, nunca um
 ## snapshot "normal" enganoso. Captura de RNG inválida: INTERNAL_ERROR.
 func capture_snapshot() -> Result:
+	return _capture(true)
+
+
+## Como `capture_snapshot`, mas `state` é o próprio estado confirmado, travado, sem
+## cópia: só para quem vai validá-lo e copiá-lo (CareerSession). Exige transação.
+func capture_locked() -> Result:
+	return _capture(_transaction == null)
+
+
+func _capture(copied: bool) -> Result:
 	if _busy:
 		return _reentrant_failure()
 	if _blocked:
 		return _blocked_failure()
 	_busy = true  # DEV-005-C01: callbacks da porta durante a captura não reentram
-	var r: Variant = _capture_guarded()
+	var r: Variant = _capture_guarded(copied)
 	_busy = false
 	return _guarded_result(r)
 
 
-func _capture_guarded() -> Result:
+func _capture_guarded(copied: bool) -> Result:
 	var rng: Variant = _random.capture_state()
 	if typeof(rng) != TYPE_DICTIONARY or not PlainData.validate(rng).is_ok:
 		return Result.failure(Result.INTERNAL_ERROR, {"reason": "random_capture_invalid"})
 	return Result.success({
-		"state": _state.duplicate(true),
+		"state": _state.duplicate(true) if copied else _state,
 		"confirmedSequence": _last_sequence,
 		"rng": (rng as Dictionary).duplicate(true),
 	})

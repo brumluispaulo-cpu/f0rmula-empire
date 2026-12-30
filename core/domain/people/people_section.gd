@@ -28,6 +28,7 @@ const Evolution := preload("res://core/domain/drivers/evolution.gd")
 
 const PERSON := "person"
 const CONTRACT := "staff_contract"
+const SALARY_KINDS: Array[String] = ["salary_capped", "salary_driver", "salary_other"]
 const HIRED := "hired"
 const TERMINATED := "terminated"
 ## Só nas regras puras até a DEV-025 ligar a transferência: um save não a tem.
@@ -145,6 +146,21 @@ static func check(data: Dictionary, career: Dictionary, slice: Dictionary) -> Re
 	if reason.is_empty() and not Roster.fits(slice, career["categoryId"], data["contracts"]):
 		reason = "drivers_above_roster"
 	return Result.success(null) if reason.is_empty() else _bad(reason)
+
+
+## Todo contrato tem salário lançado no razão ou obrigação pedida por `requester`.
+static func check_salaries(data: Dictionary, ledger: Array, obligations: Array, requester: String) -> Result:
+	var paid := {}
+	for entry: Dictionary in ledger:
+		if SALARY_KINDS.has(entry["kind"]):
+			paid[entry["referenceId"]] = true
+	for o: Dictionary in obligations:
+		if o["requester"] == requester and SALARY_KINDS.has(o["kind"]):
+			paid[o["key"]] = true
+	for c: Dictionary in data["contracts"]:
+		if not paid.has(c["id"]):
+			return _bad("contract_without_salary")
+	return Result.success(null)
 
 
 static func _persons_problem(persons: Array, today: Dictionary, next_entity: int, slice: Dictionary) -> String:

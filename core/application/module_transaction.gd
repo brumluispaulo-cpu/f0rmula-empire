@@ -36,6 +36,7 @@ const SimInstant := preload("res://core/domain/time/sim_instant.gd")
 const MAX_EVENTS_PER_COMMAND := 1024
 ## Módulo e consulta que informam a hora e a última fase processada (DEV-013 §4.2).
 const CALENDAR := "calendar"
+const ECONOMY := "economy"
 const CALENDAR_NOW := "calendar:now"
 const OUTCOME_KEYS: Array[String] = ["section", "events", "baseOps"]
 
@@ -258,6 +259,9 @@ func run_query(handler: Callable, composite: Dictionary, query: Query) -> Varian
 ## Conferência entre seções de um save aberto, na ordem canônica (SEC-020-A).
 ## {descriptor, result} da primeira recusa, ou {}.
 func first_restore_problem(composite: Dictionary) -> Dictionary:
+	var unknown := _unknown_requester(composite["modules"])
+	if not unknown.is_empty():
+		return unknown
 	var tx := {"open": true, "work": composite}
 	for d: Dictionary in _modules["descriptors"]:
 		if (d["validateRestored"] as Callable).is_null():
@@ -267,6 +271,21 @@ func first_restore_problem(composite: Dictionary) -> Dictionary:
 			tx["open"] = false
 			return {"descriptor": d, "result": r}
 	tx["open"] = false
+	return {}
+
+
+## Obrigação pedida por quem não é módulo registrado (DEV-026A §4.9, 08): ninguém a
+## teria registrado. Só aqui, porque o `economy` não conhece os outros módulos.
+func _unknown_requester(sections: Dictionary) -> Dictionary:
+	var ids := (_modules["descriptors"] as Array).map(func(d: Dictionary) -> String: return d["moduleId"])
+	var at := ids.find(ECONOMY)
+	if at < 0:
+		return {}
+	var obligations: Variant = sections[ECONOMY]["data"].get("obligations")
+	if typeof(obligations) == TYPE_ARRAY and obligations.any(func(o: Variant) -> bool:
+			return typeof(o) == TYPE_DICTIONARY and o.has("requester") and not ids.has(o["requester"])):
+		return {"descriptor": _modules["descriptors"][at], "result": Result.failure(Result.INVALID_STATE,
+				{"reason": "unknown_requester", "field": "economy.obligations"})}
 	return {}
 
 

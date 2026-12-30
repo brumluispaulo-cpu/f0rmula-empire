@@ -7,8 +7,7 @@ const Result := preload("res://core/contracts/result.gd")
 const CareerHandlers := preload("res://core/application/career/career_handlers.gd")
 const Overview := CareerHandlers.QRY_GET_OVERVIEW
 const Section := preload("res://core/domain/facilities/facilities_section.gd")
-const PtBr := preload("res://localization/pt_br.gd")
-const En := preload("res://localization/en.gd")
+const LocalizationSetup := preload("res://ui/composition/localization_setup.gd")
 const C := preload("res://tests/fixtures/modules/commercial_lab.gd")
 const D := preload("res://tests/fixtures/modules/due_modules.gd")
 const E := preload("res://tests/fixtures/modules/economy_lab.gd")
@@ -185,10 +184,10 @@ func test_queries(t) -> void:
 
 ## Toda recusa e todo lançamento novo têm texto nos dois idiomas.
 func test_texts(t) -> void:
-	for table: Dictionary in [PtBr.APP, En.APP]:
-		for key: String in ["home.ledger_facility_sale", "home.ledger_facility_cancel_refund", "reason.facility_owned", "reason.max_level", "reason.work_in_progress",
-				"reason.activity_in_progress", "reason.below_category_minimum", "reason.capacity_occupied"]:
-			t.is_true(not (table.get(key, "") as String).is_empty(), key)
+	for table: Dictionary in LocalizationSetup.tables().values():
+		for key: String in ["economy.ledger.facility_sale", "economy.ledger.facility_cancel_refund", "facilities.reason.facility_owned", "facilities.reason.max_level", "facilities.reason.work_in_progress",
+				"facilities.reason.activity_in_progress", "facilities.reason.below_category_minimum", "people.reason.capacity_occupied"]:
+			t.is_true(not (table["MODULES"].get(key, "") as String).is_empty(), key)
 
 
 ## Vários no mesmo instante: chaves em ordem de texto (contrato do calendário).

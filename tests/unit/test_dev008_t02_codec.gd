@@ -5,6 +5,7 @@ extends RefCounted
 ## indevidos; migração v1 válida e incompatível sem alterar bytes.
 
 const Codec := preload("res://persistence/saves/plain_codec.gd")
+const FormatV1 := preload("res://tests/fixtures/saves/format_v1.gd")
 const Format := preload("res://persistence/saves/save_file_format.gd")
 const SF := preload("res://tests/fixtures/saves/save_fixture.gd")
 const Result := preload("res://core/contracts/result.gd")
@@ -110,18 +111,18 @@ func test_format_corruption_versions_and_limits(t) -> void:
 	t.eq(Format.decode(good + PackedByteArray([1]), 2)["reason"], "size_mismatch", "bytes extras")
 	t.eq(Format.decode(good.slice(0, 50), 2)["reason"], "truncated_header", "cabeçalho truncado")
 	t.eq(Format.decode(good, 4)["reason"], "wrong_slot", "slot do cabeçalho diferente do diretório")
-	var v2 := good.duplicate()
-	v2.encode_u16(4, 2)
-	var dv := Format.decode(_rehash(v2), 2)
+	var future := good.duplicate()
+	future.encode_u16(4, 3)
+	var dv := Format.decode(_rehash(future), 2)
 	t.eq([dv["kind"], dv["reason"]], ["incompatible", "unsupported_format_version"], "versão física futura")
 	var big := good.duplicate()
-	big.encode_s64(32, Format.MAX_UNCOMPRESSED + 1)
+	big.encode_s64(32, Format.MAX_UNCOMPRESSED[2] + 1)
 	t.eq(Format.decode(_rehash(big), 2)["reason"], "exceeds_limit", "tamanho declarado acima do limite, antes de descomprimir")
 	var flags := good.duplicate()
 	flags.encode_u32(12, 1)
 	t.eq(Format.decode(_rehash(flags), 2)["reason"], "header_invalid", "campo reservado")
-	t.eq(Format.encode(6, 1, 1, {}).context.get("reason"), "invalid_header_values", "slot fora da faixa")
-	t.eq(Format.encode(1, 0, 1, {}).context.get("reason"), "invalid_header_values", "geração zero")
+	t.eq(Format.encode(6, 1, 1, SF.draft_snapshot()).context.get("reason"), "invalid_header_values", "slot fora da faixa")
+	t.eq(Format.encode(1, 0, 1, SF.draft_snapshot()).context.get("reason"), "invalid_header_values", "geração zero")
 
 
 func test_v1_migration_without_touching_bytes(t) -> void:
@@ -129,7 +130,7 @@ func test_v1_migration_without_touching_bytes(t) -> void:
 	var st = SF.store(root)
 	var v1 := Legacy.as_v1(SF.draft_snapshot(55, "Legado"))
 	DirAccess.make_dir_recursive_absolute(root + "/slot_1")
-	var bytes: PackedByteArray = Format.encode(1, 1, 1, v1).value
+	var bytes: PackedByteArray = FormatV1.encode(1, 1, 1, v1).value
 	SF.write_bytes(SF.file(root, 1, "copy_a.f1s"), bytes)
 	var l: Result = st.load_slot("slot:1")
 	t.ok(l, "v1 válido carrega (convertido em memória)")
@@ -138,7 +139,7 @@ func test_v1_migration_without_touching_bytes(t) -> void:
 	var bad: Dictionary = v1.duplicate(true)
 	bad["payload"]["state"]["draft"]["name"] = " Legado"
 	DirAccess.make_dir_recursive_absolute(root + "/slot_2")
-	var bad_bytes: PackedByteArray = Format.encode(2, 1, 2, bad).value
+	var bad_bytes: PackedByteArray = FormatV1.encode(2, 1, 2, bad).value
 	SF.write_bytes(SF.file(root, 2, "copy_a.f1s"), bad_bytes)
 	var info: Dictionary = st.inspect("slot:2").value
 	t.eq([info["state"], info["reason"]], ["incompatible", "snapshot_v1_name_incompatible"], "v1 incompatível explícito (R-DEV006-03)")

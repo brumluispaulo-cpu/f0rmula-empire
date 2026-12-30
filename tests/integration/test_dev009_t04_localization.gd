@@ -32,7 +32,11 @@ static func _placeholders(s: String) -> Array:
 
 
 func test_key_and_placeholder_parity(t) -> void:
-	for pair in [["APP", PtBr.APP, En.APP], ["CREATION", PtBr.CREATION, En.CREATION]]:
+	t.eq(LocalizationSetup.problems(), [] as Array[String], "montagem sem erro")
+	var pairs := [["APP", PtBr.APP, En.APP], ["CREATION", PtBr.CREATION, En.CREATION]]
+	for id: String in LocalizationSetup.FRAGMENTS["pt_BR"]:
+		pairs.append([id, LocalizationSetup.FRAGMENTS["pt_BR"][id], LocalizationSetup.FRAGMENTS["en"][id]])
+	for pair: Array in pairs:
 		var section: String = pair[0]
 		var pt: Dictionary = pair[1]
 		var en: Dictionary = pair[2]
@@ -184,7 +188,7 @@ func test_real_screens_fully_translated(t) -> void:
 		_check_texts(t, home, lang, "Início")
 		var category := "Empire Bronze"  # NOME-001: igual nos dois idiomas
 		t.is_true(home.any(func(s: String) -> bool: return s.contains(category)), "%s: categoria do catálogo no idioma (%s)" % [lang, category])
-		t.is_true(home.any(func(s: String) -> bool: return s.contains("US$ 1" + ("," if lang == "en" else "."))), "%s: moeda no formato do idioma" % lang)
+		t.is_true(home.any(func(s: String) -> bool: return RegEx.create_from_string("US\\$ \\d+\\%s\\d{3}" % ("," if lang == "en" else ".")).search(s) != null), "%s: moeda no formato do idioma" % lang)
 		app.navigate(app.Router.Route.MAIN_MENU)
 		await h.settle(3)
 		await fx.menu_press(h, "settings")

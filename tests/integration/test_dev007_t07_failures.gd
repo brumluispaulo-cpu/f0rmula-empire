@@ -37,7 +37,7 @@ func test_dashboard_read_failure_and_retry(t) -> void:
 	var home = fx.app.screen
 	t.eq(fx.app.current_route_id(), "manager_home", "Início aberto")
 	t.is_true(home.refresh_failed and home.retry_button.visible and home.error_badge.visible, "erro e Tentar novamente")
-	t.eq(home.body.get_child_count(), 0, "nenhum dado antigo exibido como atual")
+	t.eq(home.panel.get_child_count(), 0, "nenhum dado antigo exibido como atual")
 	t.is_false(_labels(home).contains("Equipe Fixture"), "nome antigo não aparece")
 	home.retry_button.activated.emit()
 	await h.settle(2)
@@ -49,7 +49,7 @@ func test_dashboard_read_failure_and_retry(t) -> void:
 	flaky.failing_queries = [H.QRY_GET_OVERVIEW] as Array[String]
 	home.reload()
 	await h.settle(2)
-	t.is_true(home.refresh_failed and home.body.get_child_count() == 0 and home.overview.is_empty(),
+	t.is_true(home.refresh_failed and home.panel.get_child_count() == 0 and home.panel.data.is_empty(),
 			"falha depois de dados exibidos: painel limpo, nada antigo como atual")
 	t.is_false(_labels(home).contains("Equipe Fixture"), "nome anterior removido do título")
 	flaky.heal()
@@ -76,7 +76,7 @@ func test_menu_state_read_failure(t) -> void:
 	var m = fx.app.screen
 	t.is_false(m.is_enabled("continue"), "estado ilegível: Continuar bloqueado")
 	t.eq(m.buttons["continue"].reason_text(), "A carreira em memória não pôde ser lida agora.", "motivo textual")
-	fx.app._continue()
+	fx.app.career.continue_career()
 	await h.settle(2)
 	t.eq(fx.app.current_route_id(), "main_menu", "continuar com leitura falha não navega")
 	t.is_true(m.error_badge.visible, "erro visível")
@@ -133,9 +133,9 @@ func test_late_modal_and_repeated_navigation(t) -> void:
 	t.is_true(fx.app.dialog.is_open(), "confirmação de descarte aberta")
 	fx.app.navigate(Router.Route.CREDITS)
 	await h.settle(2)
-	fx.app._on_dialog_confirmed()
-	fx.app._dialog_action = "discard"
-	fx.app._on_dialog_confirmed()
+	fx.app.confirmations._on_dialog_confirmed()
+	fx.app.confirmations._dialog_action = "discard"
+	fx.app.confirmations._on_dialog_confirmed()
 	await h.settle(2)
 	t.is_true(fx.app.session == session and fx.compose_calls.size() == 1, "confirmação atrasada fora do menu não descarta")
 	fx.app.dialog.cancel()

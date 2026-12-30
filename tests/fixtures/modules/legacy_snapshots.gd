@@ -1,12 +1,22 @@
 extends RefCounted
-## FIXTURE DE TESTE (DEV-011, DEV-015, DEV-017) — converte a captura atual (v5) nos
-## envelopes anteriores: v4 (DEV-015), v3 (0.2.0) e os que a 0.1.x gravava. Só vale para sessões sem módulos e sem evolução, como as da
+## FIXTURE DE TESTE (DEV-011, DEV-015, DEV-017) — converte a captura atual (v6) nos
+## envelopes anteriores: v5 (DEV-017), v4 (DEV-015), v3 (0.2.0) e os que a 0.1.x gravava. Só vale para sessões sem módulos e sem evolução, como as da
 ## 0.1.x. Saves de fato gravados pela 0.1.x: legacy_saves.gd.
+
+
+## v5 (DEV-017): sem `modality`.
+static func as_v5(snapshot: Dictionary) -> Dictionary:
+	var out := snapshot.duplicate(true)
+	out["schemaVersion"] = 5
+	for part: String in ["state", "creation"]:
+		if out["payload"][part] != null:
+			out["payload"][part].erase("modality")
+	return out
 
 
 ## v4 (DEV-015): sem `endedAt`.
 static func as_v4(snapshot: Dictionary) -> Dictionary:
-	var out := snapshot.duplicate(true)
+	var out := as_v5(snapshot)
 	out["schemaVersion"] = 4
 	for part: String in ["state", "creation"]:
 		if out["payload"][part] != null:

@@ -21,11 +21,14 @@ const CareerSession := preload("res://core/application/career/career_session.gd"
 const CatalogFileReader := preload("res://persistence/catalogs/catalog_file_reader.gd")
 const Rng := preload("res://simulation/rng_pm48271.gd")
 const CareerSnapshot := preload("res://core/domain/career/career_snapshot.gd")
+const ValidatedSnapshot := preload("res://core/domain/career/validated_snapshot.gd")
 const ModuleRegistry := preload("res://core/application/module_registry.gd")
 const ProductionModules := preload("res://ui/composition/production_modules.gd")
 
 
 static var _catalog: Result = null
+## {reader, modules} de produção para os slots, aberto uma vez (PERF-025).
+static var _slots_app := {}
 
 
 static func create_new(career_id: Variant, rng_seed: Variant, registry: ModuleRegistry = null) -> Result:
@@ -48,29 +51,55 @@ static func create_new(career_id: Variant, rng_seed: Variant, registry: ModuleRe
 ## nasce no estado do snapshot (que também é uma seed válida do contrato) e a
 ## sessão revalida o snapshot inteiro antes de existir.
 ##
-## É o validador dos slots: falha que não vem do save (registro de módulos,
-## catálogo do aplicativo) sai como INTERNAL_ERROR, para nunca classificar uma
-## cópia íntegra como corrompida.
+## Falha que não vem do save (registro de módulos,
+## catálogo do aplicativo) sai como INTERNAL_ERROR, para os slots nunca
+## classificarem uma cópia íntegra como corrompida.
 static func restore(snapshot: Variant, registry: ModuleRegistry = null) -> Result:
-	return _restore(snapshot, _open_app.bind(registry))
+	return _with_rng(snapshot, _open_app.bind(registry), func(rng: Rng, app: Dictionary) -> Result:
+		return CareerSession.restore(snapshot, app["reader"], rng, app["modules"]))
 
 
-## `restore` para os slots (PERF-025): os módulos são do aplicativo e não mudam
-## enquanto ele roda, então são montados uma vez, no primeiro uso, sobre o catálogo
-## de `_open_catalog`. Uma falha não é guardada.
+## Validador dos slots (DEV-026A §4.1): snapshot -> Result(ValidatedSnapshot), sem
+## montar sessão. Os módulos são do aplicativo e não mudam enquanto ele roda, então
+## são montados uma vez, no primeiro uso (PERF-025). Uma falha não é guardada.
 static func slot_validator(registry: ModuleRegistry = null) -> Callable:
-	var opened := {}
-	var open_once := func() -> Result:
+	var open_once := _slots_opener(registry)
+	return func(snapshot: Variant) -> Result: return _with_rng(snapshot, open_once, func(rng: Rng, app: Dictionary) -> Result:
+		return CareerSession.validate(snapshot, app["reader"], rng, app["modules"]))
+
+
+## Índice do que este jogo grava (DEV-026A §4.7), para os slots; {} se o aplicativo
+## não abriu: aí nenhuma cópia é aceita só pelo índice.
+static func slot_index(registry: ModuleRegistry = null) -> Callable:
+	var open_once := _slots_opener(registry)
+	var known := {}
+	return func() -> Dictionary:
+		var app: Result = open_once.call() if known.is_empty() else null
+		if app != null and app.is_ok:
+			known.merge(CareerSnapshot.current_index(app.value["reader"].catalog_version(), app.value["modules"].restore_context()["descriptors"]))
+		return known
+
+
+## Sessão sobre um snapshot já validado, sem validar de novo.
+static func open(validated: ValidatedSnapshot, registry: ModuleRegistry = null) -> Result:
+	if validated == null:
+		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "missing_dependency", "field": "snapshot"})
+	return _with_rng(validated.envelope(), _slots_opener(registry), func(rng: Rng, app: Dictionary) -> Result:
+		return CareerSession.open(validated, app["reader"], rng, app["modules"]))
+
+
+static func _slots_opener(registry: ModuleRegistry) -> Callable:
+	var opened := _slots_app if registry == null else {}
+	return func() -> Result:
 		if opened.is_empty():
 			var app := _open_app(registry)
 			if not app.is_ok:
 				return app
 			opened.merge(app.value)
 		return Result.success(opened)
-	return func(snapshot: Variant) -> Result: return _restore(snapshot, open_once)
 
 
-static func _restore(snapshot: Variant, open_app: Callable) -> Result:
+static func _with_rng(snapshot: Variant, open_app: Callable, use: Callable) -> Result:
 	var header := CareerSnapshot.check_header(snapshot)
 	if not header.is_ok:
 		return header
@@ -78,7 +107,7 @@ static func _restore(snapshot: Variant, open_app: Callable) -> Result:
 	if not rng.is_ok:
 		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "invalid_rng_snapshot", "field": "snapshot.payload.rng.state"})
 	var app: Result = open_app.call()
-	return app if not app.is_ok else CareerSession.restore(snapshot, app.value["reader"], rng.value, app.value["modules"])
+	return app if not app.is_ok else use.call(rng.value, app.value)
 
 
 ## {reader, modules} do aplicativo.

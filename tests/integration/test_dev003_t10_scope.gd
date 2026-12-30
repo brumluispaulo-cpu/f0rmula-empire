@@ -53,16 +53,24 @@ const AUTHORIZED_COMPOSITION := "res://ui/composition/career_composition.gd"
 ## carreira do DEV-005. Qualquer outro arquivo em ui/composition/ segue as
 ## regras de componente de UI.
 const AUTHORIZED_COMPOSITION_FILES: Array[String] = [
+	"res://ui/composition/app_context.gd",  # DEV-027A: estado compartilhado do controlador raiz
 	"res://ui/composition/app_root.gd",
 	"res://ui/composition/app_root.tscn",
+	"res://ui/composition/area_panels.gd",  # DEV-027A: registro das áreas do menu gerencial
 	AUTHORIZED_COMPOSITION,
+	"res://ui/composition/career_flow.gd",  # DEV-027A: partes do controlador raiz
 	"res://ui/composition/career_identity_generator.gd",
+	"res://ui/composition/confirmations.gd",
 	"res://ui/composition/localization_setup.gd",  # DEV-009: instala as tabelas de localization/
 	"res://ui/composition/os_entropy_source.gd",
 	"res://ui/composition/platform_effects.gd",  # DEV-009: Engine.max_fps e barramentos de áudio
 	"res://ui/composition/preferences_coordinator.gd",  # DEV-009: preferências efetivas e arquivo
 	"res://ui/composition/production_modules.gd",  # DEV-011: lista de módulos de produção
 	"res://ui/composition/save_coordinator.gd",  # DEV-008: slot e estado de salvamento da sessão
+	"res://ui/composition/screen_factory.gd",
+	"res://ui/composition/settings_flow.gd",
+	"res://ui/composition/slots_flow.gd",
+	"res://ui/composition/time_flow.gd",  # DEV-030A: avanço do tempo
 ]
 
 
