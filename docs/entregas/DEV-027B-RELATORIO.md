@@ -76,6 +76,7 @@ Instalações no save pesado ficou no que a especificação previa (§7: cerca d
 | `dev007_t04_t06`, `dev030a_t08`, `dev030a_t11` | Empresa aberta. O teste do foco sem aba aberta passa a montar a área bloqueada |
 | `dev015_t05`, `dev017_t03`, `dev017_t07` | Campos novos das consultas |
 | `dev027a_t06_t07` | Os três textos da §4.6, letra por letra; os outros continuam iguais à cópia |
+| `t11_scope_regression` | Os dois arquivos de texto de Empresa entram na lista exata. Faltavam na primeira rodada da suíte (`85f0e99`: 1.388 de 1.389), que apontou só isso |
 | `dev027a_p1_scope` | Empresa pode usar o seletor de seções e o de quantidade |
 
 ## 6. Capturas
