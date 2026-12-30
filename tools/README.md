@@ -8,6 +8,9 @@ Ferramentas de desenvolvimento (fora do APK; nunca referenciadas pelo runtime).
   - O teste T12 do DEV-005 prova essas proteções com o Godot falso `tests/fixtures/runner/fake_godot.sh`.
 - `benchmark/` — benchmark R01 do DEV-005: `session_benchmark.gd` (cenários) e `run_session_benchmark.gd` (entrada).
   - Uso: `godot --headless --path . --script res://tools/benchmark/run_session_benchmark.gd -- 100`.
+- `diagnostics/` — medição de salvar e carregar com saves sintéticos do tamanho do mundo de 42 equipes (DEV-026A). Grava em pasta própria, nunca em `user://careers`.
+  - `run_save_benchmark.gd`: mediana de 5 no terminal. Uso: `godot --headless --path . --script res://tools/diagnostics/run_save_benchmark.gd -- [light|heavy] [repetições]`.
+  - `prepare_d04.sh DIR_NOVO`: prepara numa cópia o aplicativo de diagnóstico da D-04 (`d04_screen.tscn`, com nome e pacote próprios) e confere só o PCK. **Não gera APK**; compilar e instalar exigem autorização do criador.
 - `run_smoke.sh` — importação + smoke DEV-001 (mantido).
 - `dependency_checker.gd` — verificador de camadas, APIs proibidas, construção/carregamento dinâmico no runtime (DEV-005 / R05), referências inexistentes e ciclos (usado pelos testes T02 e DEV-005-T10).
 - `capture_ui_preview.sh` — capturas reais da vitrine DEV-003 (OpenGL/Compatibility; usa `xvfb-run` sem tela).

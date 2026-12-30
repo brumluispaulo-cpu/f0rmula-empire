@@ -11,7 +11,7 @@ extends RefCounted
 
 const FALLBACK := "pt_BR"
 
-static var _tables: Dictionary = {}  # idioma -> {"APP": {...}, "CREATION": {...}}
+static var _tables: Dictionary = {}  # idioma -> {"APP", "CREATION", "MODULES", "REASONS"}
 static var _language := FALLBACK
 
 
@@ -46,6 +46,18 @@ static func lookup(section: String, key: String) -> String:
 		return own[key]
 	var base: Dictionary = _tables.get(FALLBACK, {}).get(section, {})
 	return base.get(key, "")
+
+
+## Procura a chave em mais de uma seção: primeiro em todas no idioma atual, depois
+## em todas em pt-BR. O prefixo não decide a seção; a montagem garante que uma chave
+## só existe em uma delas.
+static func lookup_any(sections: Array[String], key: String) -> String:
+	for language in [_language, FALLBACK]:
+		for section in sections:
+			var texts: Dictionary = _tables.get(language, {}).get(section, {})
+			if texts.has(key):
+				return texts[key]
+	return ""
 
 
 static func has_key(section: String, key: String) -> bool:

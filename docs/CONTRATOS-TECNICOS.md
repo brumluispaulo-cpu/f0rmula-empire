@@ -1,6 +1,6 @@
 # Contratos técnicos
 
-Revisão 1.0 | 06/12/2026 | Origem: DEV-002 | Fonte normativa: ARQUITETURA-TECNICA.md, 032A.04–14, 029E.2.03, 029F.17–19, 031B.01.
+Revisão 1.1 | 26/12/2026 (1.1: porta de salvamento e `validateRestored`, DEV-026A) | Origem: DEV-002 | Fonte normativa: ARQUITETURA-TECNICA.md, 032A.04–14, 029E.2.03, 029F.17–19, 031B.01.
 Este documento descreve contratos técnicos. Ele não cria regras de jogo, econômicas ou esportivas.
 
 ## 1. Camadas e direção das dependências
@@ -115,7 +115,7 @@ São definidas em `core/contracts/ports/`. Adaptadores são injetados e nunca in
 | Porta | Assinatura | Sucesso | Erros | Propriedade dos dados |
 | --- | --- | --- | --- | --- |
 | CatalogReaderPort | `read_catalog(catalog_id: String) -> Result`; `catalog_version() -> String` (DEV-005; base `""`, que não é versão válida) | envelope `{schemaVersion, payload}` validado | INVALID_ARGUMENT, NOT_FOUND, INVALID_STATE, NOT_IMPLEMENTED | o chamador recebe uma cópia própria |
-| SnapshotStorePort | `write_snapshot(slot_id: String, envelope: Dictionary) -> Result` | `slot_id` | INVALID_ARGUMENT, INTERNAL_ERROR, NOT_IMPLEMENTED; escrita tudo-ou-nada | a porta guarda uma cópia |
+| SnapshotStorePort | `write_snapshot(slot_id: String, snapshot: Variant, origin: String = "") -> Result` (DEV-026A; antes, um Dictionary) | `{generation, commit}` | INVALID_ARGUMENT (`snapshot_not_validated` se não é um `ValidatedSnapshot`), INVALID_STATE, INTERNAL_ERROR, NOT_IMPLEMENTED; escrita tudo-ou-nada. `origin`: slot de onde a sessão veio | o conteúdo já é travado; a porta não o altera |
 | SnapshotStorePort | `read_snapshot(slot_id: String) -> Result` | cópia do envelope | INVALID_ARGUMENT, NOT_FOUND, INVALID_STATE, NOT_IMPLEMENTED | o chamador recebe uma cópia própria |
 | TimePort (DEV-011, DEV-013) | `now() -> Result`; `now_instant() -> Result`; `position() -> Result` | `{season, month, day}`; o mesmo com `hour`; `{instant, phase}` | NOT_IMPLEMENTED (base), INVALID_ARGUMENT | cópia |
 | RandomSourcePort | `capture_state() -> Dictionary`, `restore_state(Dictionary) -> Result`, `next_int(bound) -> Result`, `next_unit_float() -> Result` (DEV-005 / R03; antes `float`) | ver §7 | INVALID_ARGUMENT, NOT_IMPLEMENTED (a base devolve NOT_IMPLEMENTED, nunca um 0 falso) | o estado capturado é uma cópia |
@@ -233,6 +233,17 @@ O formato abaixo é provado em fixture (`tests/fixtures/replay_fixture.gd`, test
 
 O estado lógico (v2 desde o DEV-006), o rascunho, a criação da equipe (`career:get_creation_quote` e `career:confirm_creation`), os comandos `career:set_draft` e `career:clear_draft`, as consultas `career:get_state` e `career:get_creation_options`, os IDs de entidades, o snapshot lógico em memória e a composição estão em [ESTADO-DA-CARREIRA.md](ESTADO-DA-CARREIRA.md).
 
+**`career:get_catalog_names` (DEV-027A).** Sem parâmetros, só leitura, em qualquer fase:
+
+```
+{"names": {"<código>": {"namePtBr": "…", "nameEn": "…"}, …}}
+```
+
+- Todo item nomeado do catálogo; patrocinador tem um só nome, repetido nos dois idiomas. Não traz pessoas, equipes nem os prenomes e sobrenomes de `person_names`.
+- Montada uma vez, quando a sessão abre os catálogos; devolve cópia. Parâmetro enviado: `INVALID_ARGUMENT`.
+- Código repetido: vale o primeiro na ordem dos catálogos, com `push_error`.
+- As telas não a chamam direto: usam `ui/screens/catalog_names.gd`, que mostra "—" para código sem nome.
+
 **Runner (DEV-005 / R-DEV004-07).** `tools/run_tests.sh` executa cada etapa Godot por `tools/run_stage.sh`:
 
 - **Timeouts configuráveis:**
@@ -269,7 +280,7 @@ Contratos da [DEV-011 §5](entregas/DEV-011.md). Os módulos de produção são 
 
 A ordem canônica é a da lista. É ela que decide a entrega dos eventos.
 
-`validateRestored(view)` (SEC-020-A) confere, só ao abrir um save, o que uma seção não consegue provar sozinha. Recebe a mesma visão de uma consulta (`career`, `section`, `ask`), depois que todas as seções passaram em `validateSection`, e não roda a cada comando. Recusa por INVALID_STATE deixa a cópia corrompida; se alguma seção foi gerada ou convertida por este build, sai INTERNAL_ERROR `section_conversion_invalid` e a cópia é preservada.
+`validateRestored(view)` (SEC-020-A) confere, ao abrir um save e ao capturar um, o que uma seção não consegue provar sozinha. Recebe a mesma visão de uma consulta (`career`, `section`, `ask`), depois que todas as seções passaram em `validateSection`, e não roda a cada comando. Recusa por INVALID_STATE deixa a cópia corrompida; se alguma seção foi gerada ou convertida por este build, sai INTERNAL_ERROR `section_conversion_invalid` e a cópia é preservada. Antes das conferências dos módulos, o núcleo recusa obrigação cujo `requester` não é módulo registrado (`unknown_requester`, DEV-026A).
 
 `ModuleRegistry.build(descriptors, base_owners)`: o segundo argumento diz qual módulo responde por cada grupo de campos do estado-base. O padrão é `CareerState.BASE_OWNERS`: `date` → `calendar`, `reputation` → `commercial`, `finance` → `economy`, `facilities` → `facilities` e `categoryId` → ninguém. Só testes informam outro valor.
 

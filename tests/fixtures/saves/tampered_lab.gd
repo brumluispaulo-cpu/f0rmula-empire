@@ -6,6 +6,7 @@ extends RefCounted
 
 const Result := preload("res://core/contracts/result.gd")
 const Format := preload("res://persistence/saves/save_file_format.gd")
+const FormatV1 := preload("res://tests/fixtures/saves/format_v1.gd")
 const Composition := preload("res://ui/composition/career_composition.gd")
 const C := preload("res://tests/fixtures/modules/commercial_lab.gd")
 const D := preload("res://tests/fixtures/modules/due_modules.gd")
@@ -51,7 +52,7 @@ static func busy() -> Dictionary:
 
 
 static func open(envelope: Dictionary) -> Result:
-	var bytes := Format.encode(1, 1, 1, envelope)
+	var bytes := FormatV1.encode(1, 1, 1, envelope)
 	return bytes if not bytes.is_ok else Composition.restore(Format.decode(bytes.value, 1)["envelope"])
 
 

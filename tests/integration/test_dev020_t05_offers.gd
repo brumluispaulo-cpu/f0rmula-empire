@@ -4,8 +4,7 @@ extends RefCounted
 
 const Result := preload("res://core/contracts/result.gd")
 const Int64 := preload("res://core/domain/values/int64.gd")
-const PtBr := preload("res://localization/pt_br.gd")
-const En := preload("res://localization/en.gd")
+const LocalizationSetup := preload("res://ui/composition/localization_setup.gd")
 const Resolution := preload("res://core/domain/market/offer_resolution.gd")
 const Production := preload("res://ui/composition/production_modules.gd")
 const C := preload("res://tests/fixtures/modules/commercial_lab.gd")
@@ -231,9 +230,10 @@ func test_quote_and_queries(t) -> void:
 
 ## Toda recusa e todo rótulo novo têm texto nos dois idiomas.
 func test_texts(t) -> void:
-	var keys: Array = (Resolution.REASONS + ["person_not_found", "offer_already_pending", "invalid_duration", "amount_not_positive", "salary_out_of_range"]).map(
-			func(r: String) -> String: return "reason." + r)
-	keys += range(1, 6).map(func(b: int) -> String: return "staff.band_%d" % b) + ["staff.attributes_blocked", "staff.history_hired"]
-	for table: Dictionary in [PtBr.APP, En.APP]:
+	var reasons := Resolution.REASONS + ["person_not_found", "offer_already_pending", "invalid_duration", "amount_not_positive", "salary_out_of_range"]
+	var keys := range(1, 6).map(func(b: int) -> String: return "people.staff.band_%d" % b) + ["people.staff.attributes_blocked", "people.staff.history_hired"]
+	for table: Dictionary in LocalizationSetup.tables().values():
+		for reason: String in reasons:
+			t.is_true(not (table["REASONS"].get(reason, "") as String).is_empty(), reason)
 		for key: String in keys:
-			t.is_true(not (table.get(key, "") as String).is_empty(), key)
+			t.is_true(not (table["MODULES"].get(key, "") as String).is_empty(), key)

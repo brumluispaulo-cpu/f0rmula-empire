@@ -140,13 +140,31 @@ const DEV004_ALLOWED: Dictionary = {
 		"res://persistence/saves/local_slot_store.gd",
 		"res://persistence/saves/plain_codec.gd",
 		"res://persistence/saves/save_file_format.gd",
+		# DEV-026A §3: codificador do formato 2.
+		"res://persistence/saves/native_codec.gd",
 		# DEV-009: arquivo de preferências do aplicativo.
 		"res://persistence/preferences/preferences_store.gd",
 	],
-	# DEV-009 §3: tabelas de texto PT-BR/EN (só dados, sem lógica).
+	# DEV-009 §3: tabelas de texto PT-BR/EN (só dados, sem lógica); DEV-027A §4.3:
+	# fragmentos por módulo, também só dados.
 	"res://localization": [
 		"res://localization/README.md",
 		"res://localization/en.gd",
+		"res://localization/modules/README.md",
+		"res://localization/modules/academy/en.gd",
+		"res://localization/modules/academy/pt_br.gd",
+		"res://localization/modules/calendar/en.gd",
+		"res://localization/modules/calendar/pt_br.gd",
+		"res://localization/modules/commercial/en.gd",
+		"res://localization/modules/commercial/pt_br.gd",
+		"res://localization/modules/economy/en.gd",
+		"res://localization/modules/economy/pt_br.gd",
+		"res://localization/modules/facilities/en.gd",
+		"res://localization/modules/facilities/pt_br.gd",
+		"res://localization/modules/market/en.gd",
+		"res://localization/modules/market/pt_br.gd",
+		"res://localization/modules/people/en.gd",
+		"res://localization/modules/people/pt_br.gd",
 		"res://localization/pt_br.gd",
 	],
 }

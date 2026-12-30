@@ -23,7 +23,7 @@ func test_charge(t) -> void:
 	var s := E.career([E.client("staff")], 1000)
 	var entries: int = F.state(s)["finance"]["ledger"].size()
 	t.ok(E.emit(s, [["charge_requested", E.charge("facility_purchase", 400, "obra")]]), "aceita")
-	t.eq(F.state(s)["finance"]["ledger"][-1], {"entry": entries + 1, "kind": "facility_purchase", "referenceId": "team:1",
+	t.eq(F.state(s)["finance"]["ledger"][-1], {"entry": entries + 1, "kind": "facility_purchase", "referenceId": "facility_work:1",
 			"amountCents": -400, "season": 1, "month": 1, "day": 1}, "lançamento negativo")
 	t.eq(E.log_of(s)[-1], ["charged", {"key": "obra", "entry": entries + 1, "amountCents": 400}], "evento com o número do lançamento")
 	t.eq([E.balance(s)["cashCents"], E.balance(s)["freeCashCents"], E.ledger_sum(s)], [600, 600, 600], "caixa, livre e soma do razão")

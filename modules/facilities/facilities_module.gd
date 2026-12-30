@@ -16,6 +16,7 @@ extends RefCounted
 const Result := preload("res://core/contracts/result.gd")
 const SimDate := preload("res://core/domain/time/sim_date.gd")
 const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
+const Obligations := preload("res://core/domain/economy/obligations.gd")
 const Section := preload("res://core/domain/facilities/facilities_section.gd")
 const TeamFacilities := preload("res://core/domain/facilities/team_facilities.gd")
 const Upkeep := preload("res://core/domain/facilities/upkeep.gd")
@@ -75,9 +76,12 @@ static func _validate_section(data: Dictionary, view: Dictionary, slice: Diction
 	return Section.check(data, career, slice)
 
 
-## Manutenção já registrada que seria registrada de novo, o que o `economy`
+## Conta global dos níveis (DEV-026A §4.9, 07b) e as obrigações de manutenção, uma
+## a uma. Manutenção já registrada que seria registrada de novo, o que o `economy`
 ## recusa e trava o turno (PEND-SEC020-02): com o registro inicial ainda por
-## fazer, ou para uma instalação que ainda não existe.
+## fazer, ou para uma instalação que ainda não existe. A vendida pode dever vencidas
+## e, pendente, só a parcela de hoje: à 0h do dia 1 ela sai antes da fase da
+## manutenção (Upkeep.change, R1).
 static func _validate_restored(view: Dictionary) -> Result:
 	var career: Dictionary = view["career"]
 	if career["team"] == null:
@@ -85,10 +89,18 @@ static func _validate_restored(view: Dictionary) -> Result:
 	var asked: Result = view["ask"].call(QRY_OBLIGATIONS, {})
 	if not asked.is_ok:
 		return asked
+	var ledger: Array = career["finance"]["ledger"]
+	if not Section.levels_reconciled(view["section"], career["facilities"], ledger):
+		return Result.failure(Result.INVALID_STATE, {"reason": "facility_levels_not_reconciled", "field": "state.facilities"})
 	var pending: bool = view["section"]["maintenanceFrom"] != null
+	var owned: Array = career["facilities"].map(func(f: Dictionary) -> String: return f["id"])
+	var sold := Section.sold_instances(ledger)
 	for o: Dictionary in asked.value:
 		if o["requester"] == ID and (pending or Allocator.entity_number(o["key"], Section.INSTANCE) >= career["nextEntitySequence"]):
 			return Result.failure(Result.INVALID_STATE, {"reason": "maintenance_already_registered", "field": "economy.obligations"})
+		if o["requester"] == ID and not owned.has(o["key"]) and not (sold.has(o["key"])
+				and (o["status"] == Obligations.OVERDUE or SimDate.equals(o["dueAt"], career))):
+			return Result.failure(Result.INVALID_STATE, {"reason": "maintenance_of_unknown_instance", "field": "economy.obligations"})
 	return Result.success(null)
 
 

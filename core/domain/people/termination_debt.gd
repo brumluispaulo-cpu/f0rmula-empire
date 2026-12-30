@@ -1,7 +1,7 @@
 extends RefCounted
 ## Multas de rescisão em aberto contra o histórico das pessoas (DEV-021C §4.6): o
-## `economy` as guarda, e só o `people` sabe da rescisão. Pura; usada na abertura do
-## save. Uma multa apagada do arquivo é indistinguível de uma já paga.
+## `economy` as guarda, e só o `people` sabe da rescisão. Pura; usada ao abrir e
+## ao salvar. Uma multa apagada do arquivo é indistinguível de uma já paga.
 
 const LedgerKinds := preload("res://core/domain/economy/ledger_kinds.gd")
 const Obligations := preload("res://core/domain/economy/obligations.gd")

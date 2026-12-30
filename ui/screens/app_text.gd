@@ -1,15 +1,16 @@
 extends RefCounted
-## Fachada dos textos do menu, créditos, slots, salvamentos, shell, Início e
-## configurações (DEV-007/008/009). Os textos ficam em localization/
-## (pt_br.gd, en.gd, seção APP); o idioma vem de ui_locale.gd. Chaves estáveis
-## (`menu.*`, `credits.*`, `shell.*`, `home.*`, `settings.*`, `io.*`...).
+## Fachada dos textos das telas (DEV-007/008/009; DEV-027A §4.3). Os do aplicativo
+## ficam em localization/pt_br.gd e en.gd (seção APP: `menu.*`, `slots.*`, `shell.*`,
+## `home.*`...); os de cada módulo ou área, em localization/modules/<id>/
+## (`economy.*`, `people.*`...). O idioma vem de ui_locale.gd. Chaves estáveis.
 ## Nenhum texto do jogador passa por aqui.
 
 const Locale := preload("res://ui/screens/ui_locale.gd")
+const SECTIONS: Array[String] = ["APP", "MODULES"]
 
 
 static func t(key: String) -> String:
-	return Locale.lookup("APP", key)
+	return Locale.lookup_any(SECTIONS, key)
 
 
 ## Motivo técnico de IO/salvamento em texto do jogador; código desconhecido

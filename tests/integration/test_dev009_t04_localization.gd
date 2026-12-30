@@ -32,7 +32,11 @@ static func _placeholders(s: String) -> Array:
 
 
 func test_key_and_placeholder_parity(t) -> void:
-	for pair in [["APP", PtBr.APP, En.APP], ["CREATION", PtBr.CREATION, En.CREATION]]:
+	t.eq(LocalizationSetup.problems(), [] as Array[String], "montagem sem erro")
+	var pairs := [["APP", PtBr.APP, En.APP], ["CREATION", PtBr.CREATION, En.CREATION]]
+	for id: String in LocalizationSetup.FRAGMENTS["pt_BR"]:
+		pairs.append([id, LocalizationSetup.FRAGMENTS["pt_BR"][id], LocalizationSetup.FRAGMENTS["en"][id]])
+	for pair: Array in pairs:
 		var section: String = pair[0]
 		var pt: Dictionary = pair[1]
 		var en: Dictionary = pair[2]

@@ -11,7 +11,6 @@ const LedgerKinds := preload("res://core/domain/economy/ledger_kinds.gd")
 const H := preload("res://core/application/career/career_handlers.gd")
 const CatalogLoader := preload("res://core/application/career/career_catalog_loader.gd")
 const Composition := preload("res://ui/composition/career_composition.gd")
-const Coordinator := preload("res://ui/composition/save_coordinator.gd")
 const Locale := preload("res://ui/screens/ui_locale.gd")
 const Text := preload("res://ui/screens/app_text.gd")
 const C := preload("res://tests/fixtures/modules/commercial_lab.gd")
@@ -44,7 +43,7 @@ static func _receive(s: RefCounted) -> void:
 
 ## Linhas do cartão do livro-caixa, na ordem dos lançamentos, sem o título.
 static func _card_lines(home: Control) -> Array:
-	var lines := Fx.Harness.find_all(home.body.find_child("LedgerCard", false, false), "Label").map(
+	var lines := Fx.Harness.find_all(home.panel.find_child("LedgerCard", false, false), "Label").map(
 			func(l: Label) -> String: return l.text).filter(func(text: String) -> bool: return text.contains(" — "))
 	lines.sort_custom(func(a: String, b: String) -> bool: return a.to_int() < b.to_int())
 	return lines
@@ -126,7 +125,7 @@ func test_home_screen_and_slot_summary(t) -> void:
 		if language[0] == "pt_BR":
 			t.eq(lines.slice(0, n), opening, "linhas da abertura iguais")
 	Locale.set_language("pt_BR")
-	var summary := Coordinator.summarize(fx.app.session)
+	var summary: Dictionary = fx.app.session.capture_validated().value.summary()
 	t.eq(summary.get("name"), F.state(fx.app.session)["team"]["name"], "cartão do slot continua com o resumo")
 	h.dispose()
 
@@ -135,5 +134,5 @@ func test_every_kind_has_a_label(t) -> void:
 	for language in Locale.languages():
 		Locale.set_language(language)
 		for kind: String in LedgerKinds.KINDS:
-			t.is_true(not Text.t("home.ledger_" + kind).is_empty(), "%s: %s" % [language, kind])
+			t.is_true(not Text.t("economy.ledger." + kind).is_empty(), "%s: %s" % [language, kind])
 	Locale.set_language("pt_BR")

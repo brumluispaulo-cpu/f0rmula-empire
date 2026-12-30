@@ -7,6 +7,7 @@ extends RefCounted
 ## isolamento dos temporários, arquitetura (IO só no adaptador, UI sem
 ## persistência, sem rede/exportação).
 
+const Composition := preload("res://ui/composition/career_composition.gd")
 const SavePolicy := preload("res://core/application/career/save_policy.gd")
 const Fx := preload("res://tests/fixtures/app/app_fixture.gd")
 const M := preload("res://tests/fixtures/modules/sample_modules.gd")
@@ -39,8 +40,14 @@ func test_t05_autosave_only_once_per_confirmed_race(t) -> void:
 	for kind in ["session_paused", "race_started", "app_background", "app_close", "navigation", ""]:
 		t.is_false(SavePolicy.autosave_due({"kind": kind, "eventId": "e", "consequencesApplied": true}, null), "sem autosave em %s" % kind)
 	t.is_false(SavePolicy.autosave_due({"kind": "race_result_confirmed", "eventId": "", "consequencesApplied": true}, null), "evento sem ID")
-	var src := FileAccess.get_file_as_string("res://ui/composition/app_root.gd") + FileAccess.get_file_as_string("res://ui/composition/save_coordinator.gd")
-	t.is_false(src.contains("autosave_due"), "o app não dispara autosave nesta entrega (sem corridas)")
+	# DEV-027A: toda a composição, para nenhuma parte do controlador ficar de fora.
+	var files := Array(DirAccess.get_files_at("res://ui/composition")).filter(func(f: String) -> bool: return f.ends_with(".gd"))
+	for name in ["app_root.gd", "app_context.gd", "career_flow.gd", "slots_flow.gd", "settings_flow.gd", "confirmations.gd",
+			"screen_factory.gd", "save_coordinator.gd"]:
+		t.is_true(files.has(name), "%s na varredura" % name)
+	for f: String in files:
+		t.is_false(FileAccess.get_file_as_string("res://ui/composition/" + f).contains("autosave_due"),
+				"%s não dispara autosave nesta entrega (sem corridas)" % f)
 
 
 func test_t05_no_write_without_manual_save(t) -> void:
@@ -84,7 +91,7 @@ func test_t06_restore_is_deterministic(t) -> void:
 	F.set_draft(a, F.ready_patch(F.options(a), 2, ["facility:research_aero"]))
 	t.ok(st.write_snapshot("slot:1", a.capture_snapshot().value), "salvo")
 	var loaded: Result = st.load_slot("slot:1")
-	var b = loaded.value["validated"]
+	var b = Composition.open(loaded.value["validated"]).value
 	t.is_true(ExactCompare.equals(b.capture_snapshot().value, a.capture_snapshot().value), "estado, sequência e RNG exatos")
 	t.eq(b.last_sequence(), a.last_sequence(), "sequência confirmada")
 	var ra: Result = F.confirm(a)

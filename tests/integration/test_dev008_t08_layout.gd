@@ -35,7 +35,7 @@ static func populate(root: String) -> void:
 		if c["generation"] == 2:
 			var p := SF.file(root, 3, c["file"])
 			var b := SF.read_bytes(p)
-			b.encode_u16(4, 2)
+			b.encode_u16(4, 3)
 			var ctx := HashingContext.new()
 			ctx.start(HashingContext.HASH_SHA256)
 			ctx.update(b.slice(0, 80))
