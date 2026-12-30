@@ -83,7 +83,8 @@ func test_shell_destinations_and_actions(t) -> void:
 	var items: Array = home.rail.items()
 	t.eq(items.map(func(i): return i.full_label), DEST, "oito destinos, os abertos primeiro (V-03)")
 	t.is_false(items[0].disabled, "Início funcional")
-	for i in range(1, 8):
+	t.is_true(items[1].toggle_mode and not items[1].disabled, "Empresa aberta (DEV-027B)")
+	for i in range(2, 8):
 		t.is_true(not items[i].toggle_mode and items[i].focus_mode == Control.FOCUS_ALL, "%s bloqueado, e responde ao toque" % DEST[i])
 		t.is_true(items[i].accessibility_description.begins_with("%s: chega na versão 0." % DEST[i])
 				and items[i].accessibility_description.contains("Previsto:"), "%s: motivo e subáreas acessíveis" % DEST[i])

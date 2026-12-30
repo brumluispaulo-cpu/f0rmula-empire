@@ -35,6 +35,7 @@ const QRY_LIST := "facilities:list"
 const QRY_QUOTE := "facilities:quote"
 const QRY_WORKS := "facilities:works"
 const QRY_CAPACITY := "facilities:capacity"
+const QRY_OVERVIEW := "facilities:overview"
 const QRY_NEXT_DUE := "facilities:next_due"
 const QRY_OBLIGATIONS := "economy:obligations"
 const DEPENDS_ON: Array[String] = ["economy"]
@@ -52,7 +53,7 @@ static func descriptor(slice: Dictionary) -> Dictionary:
 		"commands": {CMD_BUILD: _order_build.bind(slice), CMD_UPGRADE: _order_upgrade.bind(slice), CMD_SELL: _sell_level.bind(slice),
 				CMD_CANCEL: _cancel_work.bind(slice)},
 		"queries": {QRY_LIST: _list.bind(slice), QRY_QUOTE: _quote.bind(slice), QRY_WORKS: _works.bind(slice),
-				QRY_CAPACITY: _capacity.bind(slice), QRY_NEXT_DUE: _next_due},
+				QRY_CAPACITY: _capacity.bind(slice), QRY_NEXT_DUE: _next_due, QRY_OVERVIEW: _overview.bind(slice)},
 		"publishes": TeamFacilities.EVENTS.map(func(name: String) -> String: return PREFIX + name),
 		"subscribes": {EVT_TEAM_CREATED: _on_team_created.bind(slice), EVT_DUE: _on_due.bind(slice)},
 		"dependsOn": DEPENDS_ON.duplicate(),
@@ -198,6 +199,11 @@ static func _works(view: Dictionary, query: RefCounted, slice: Dictionary) -> Re
 static func _capacity(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
 	var ready := Queries.ready(view, query)
 	return ready if not ready.is_ok else Queries.capacity(_team(view), slice)
+
+
+static func _overview(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
+	var ready := Queries.ready(view, query)
+	return ready if not ready.is_ok else Queries.overview(view, _team(view), slice)
 
 
 static func _quote(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:

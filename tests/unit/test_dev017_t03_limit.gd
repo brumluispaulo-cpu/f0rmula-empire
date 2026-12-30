@@ -56,7 +56,8 @@ func test_base_in_the_career(t) -> void:
 	C.accept(s, C.offer(s, C.SLOTS[0])["id"])
 	var with_sponsor: int = K.BROADCAST + 240000000 - 36000000
 	t.eq(K.ask(s, "debt_limit").value, {"baseCents": with_sponsor, "limitCents": with_sponsor * 3 / 10, "debtCents": 0,
-			"availableCents": with_sponsor * 3 / 10}, "com o patrocínio, sem a parte final de 15%")
+			"availableCents": with_sponsor * 3 / 10, "debtLimitBp": 3000, "minimumPrincipalCents": K.MIN, "termsMonths": [12, 24, 36],
+			"monthlyInterestBp": 100, "activeLoans": 0, "maxActiveLoans": 20}, "com o patrocínio, sem a parte final de 15%")
 	var capital: int = F.state(s)["finance"]["capitalReceivedCents"]
 	t.is_true(capital > 0, "há capital do investidor, fora da base")
 	t.ok(K.take(s, 50000000), "empréstimo")

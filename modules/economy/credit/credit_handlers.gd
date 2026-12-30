@@ -37,22 +37,39 @@ static func loan_quote(view: Dictionary, team: Dictionary, slice: Dictionary, pa
 			params["amountCents"], params["termMonths"])
 
 
+## O limite de hoje e as regras do crédito, para a tela não as repetir (DEV-027B).
 static func debt_limit(view: Dictionary, team: Dictionary, slice: Dictionary) -> Result:
 	var base := _base(view)
-	return base if not base.is_ok else TeamCredit.limit(team, slice, base.value)
+	if not base.is_ok:
+		return base
+	var limit := TeamCredit.limit(team, slice, base.value)
+	if not limit.is_ok:
+		return limit
+	var rules: Dictionary = slice["credit"]
+	return Result.success(limit.value.merged({"debtLimitBp": rules["debtLimitBp"], "minimumPrincipalCents": rules["minimumPrincipalCents"],
+			"termsMonths": rules["termsMonths"].duplicate(), "monthlyInterestBp": rules["monthlyInterestBp"],
+			"activeLoans": Loans.active_count(team["section"]["loans"]), "maxActiveLoans": rules["maxActiveLoans"]}))
 
 
-## Um por empréstimo, com as parcelas ainda por pagar e os juros pagos e futuros.
-static func loans(team: Dictionary, slice: Dictionary) -> Result:
-	return Result.success(team["section"]["loans"].map(func(loan: Dictionary) -> Dictionary:
+## Um por empréstimo, com as parcelas ainda por pagar, os juros pagos e futuros e por
+## que a quitação seria recusada hoje (null = seria aceita).
+static func loans(view: Dictionary, team: Dictionary, slice: Dictionary) -> Result:
+	var now := {"instant": SimDate.of(view["career"]).value}
+	var out: Array = []
+	for loan: Dictionary in team["section"]["loans"]:
+		var repaid := TeamCredit.repay(team, slice, now, loan["id"])
+		if not repaid.is_ok and repaid.code != Result.INVALID_STATE:
+			return repaid
 		var schedule := Loans.schedule_of(loan, slice["credit"])
 		var paid := schedule.filter(func(i: Dictionary) -> bool: return loan["payments"][i["installment"]] != null)
 		var ahead := schedule.filter(func(i: Dictionary) -> bool: return loan["payments"][i["installment"]] == null) \
 				if loan["status"] == Loans.ACTIVE else []
-		return {"id": loan["id"], "principalCents": loan["principalCents"], "termMonths": loan["termMonths"],
+		out.append({"id": loan["id"], "principalCents": loan["principalCents"], "termMonths": loan["termMonths"],
 				"takenAt": loan["takenAt"], "status": loan["status"], "installmentCents": schedule[0]["amountCents"],
 				"balanceCents": Loans.balance(loan, slice["credit"]), "paidInstallments": paid.size(),
-				"interestPaidCents": _interest(paid), "futureInterestCents": _interest(ahead), "nextInstallments": ahead}))
+				"interestPaidCents": _interest(paid), "futureInterestCents": _interest(ahead), "nextInstallments": ahead,
+				"repayReason": null if repaid.is_ok else repaid.context["reason"]})
+	return Result.success(out)
 
 
 static func _interest(items: Array) -> int:
@@ -60,13 +77,26 @@ static func _interest(items: Array) -> int:
 
 
 ## Estágio pela data de hoje; sem vencida, `stage`, `days` e os marcos são null.
+## `nextStage` e `daysToNextStage`: o que vem se nada for pago; null sem vencida ou já
+## na insolvência. `nextEndsCareer`: o próximo estágio encerra a carreira (DEV-027B).
 static func delinquency(career: Dictionary, team: Dictionary, slice: Dictionary) -> Result:
 	var overdue := Obligations.sorted(Obligations.with_status(team["section"]["obligations"], Obligations.OVERDUE))
 	var oldest := Delinquency.oldest_due(overdue)
 	var days: Variant = null if oldest.is_empty() else Delinquency.days_late(oldest, career)
-	return Result.success({"stage": null if oldest.is_empty() else Delinquency.stage(days, slice["credit"]), "days": days,
+	var stage: Variant = null if oldest.is_empty() else Delinquency.stage(days, slice["credit"])
+	return Result.success(_next_stage(stage, days, career["categoryId"], slice["credit"]).merged({"stage": stage, "days": days,
 			"oldestDueAt": null if oldest.is_empty() else oldest, "nextMilestoneAt": team["section"]["nextMilestoneAt"],
-			"overdueCents": Obligations.total(overdue).value, "overdue": overdue, "endedAt": career["endedAt"]})
+			"overdueCents": Obligations.total(overdue).value, "overdue": overdue, "endedAt": career["endedAt"]}))
+
+
+static func _next_stage(stage: Variant, days: Variant, category_id: String, rules: Dictionary) -> Dictionary:
+	match stage:
+		Delinquency.ALERT:
+			return {"nextStage": Delinquency.CRISIS, "daysToNextStage": rules["crisisDays"] - days, "nextEndsCareer": false}
+		Delinquency.CRISIS:
+			return {"nextStage": Delinquency.INSOLVENT, "daysToNextStage": rules["insolvencyDays"] - days,
+					"nextEndsCareer": category_id == Delinquency.CAREER_ENDING_CATEGORY}
+	return {"nextStage": null, "daysToNextStage": null, "nextEndsCareer": false}
 
 
 ## Transmissão mais patrocínios assinados na temporada, sem a parte final (E6).

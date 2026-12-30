@@ -40,6 +40,7 @@ const QRY_PROJECTION := "economy:projection"
 const QRY_CAN_CHARGE := "economy:can_charge"
 const QRY_NEXT_DUE := "economy:next_due"
 const QRY_MONTHLY_REPORT := "economy:monthly_report"
+const QRY_MOVEMENTS := "economy:movements"
 const QRY_LOANS := "economy:loans"
 const QRY_LOAN_QUOTE := "economy:loan_quote"
 const QRY_DEBT_LIMIT := "economy:debt_limit"
@@ -75,7 +76,7 @@ static func descriptor(slice: Dictionary, requests: Array[String] = REQUESTS) ->
 				QRY_PROJECTION: _projection, QRY_CAN_CHARGE: _can_charge.bind(slice), QRY_NEXT_DUE: _next_due,
 				QRY_MONTHLY_REPORT: _monthly_report.bind(slice), QRY_LOANS: _loans.bind(slice),
 				QRY_LOAN_QUOTE: _loan_quote.bind(slice), QRY_DEBT_LIMIT: _debt_limit.bind(slice),
-				QRY_DELINQUENCY: _delinquency.bind(slice)},
+				QRY_DELINQUENCY: _delinquency.bind(slice), QRY_MOVEMENTS: _movements},
 		"publishes": TeamEconomy.EVENTS.map(func(name: String) -> String: return PREFIX + name),
 		"subscribes": subscribes,
 		"dependsOn": DEPENDS_ON.duplicate(),
@@ -268,9 +269,14 @@ static func _monthly_report(view: Dictionary, query: RefCounted, slice: Dictiona
 	return ready if not ready.is_ok else CashflowQueries.monthly_report(view, _team(view), slice, query.params())
 
 
+static func _movements(view: Dictionary, query: RefCounted) -> Result:
+	var ready := _ready(view, query, ["season", "month"])
+	return ready if not ready.is_ok else CashflowQueries.movements(view, _team(view), query.params())
+
+
 static func _loans(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
 	var ready := _ready(view, query, [])
-	return ready if not ready.is_ok else CreditHandlers.loans(_team(view), slice)
+	return ready if not ready.is_ok else CreditHandlers.loans(view, _team(view), slice)
 
 
 static func _loan_quote(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:

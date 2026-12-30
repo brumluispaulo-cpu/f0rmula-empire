@@ -69,14 +69,27 @@ func test_repeated_between_fragments(t) -> void:
 	t.eq(built["tables"]["pt_BR"]["MODULES"], {"a.x": "um"}, "vale só o dono")
 
 
+## Três textos mandavam pagar o que o jogo paga sozinho: mudaram na DEV-027B §4.6. Os
+## outros continuam iguais à cópia, que não é regravada.
+const CHANGED := {
+	"economy.stage.alert": {"pt_br": "Em atraso: há contas vencidas. Elas são pagas sozinhas, da mais antiga para a mais nova, quando houver caixa.",
+			"en": "Overdue: there are unpaid bills. They are paid automatically, oldest first, as soon as there is cash."},
+	"economy.reason.financial_crisis": {"pt_br": "A equipe está em crise financeira. Este gasto volta quando as contas vencidas forem pagas.",
+			"en": "The team is in financial crisis. This spending returns once the overdue bills are paid."},
+	"economy.reason.overdue_installments": {"pt_br": "Este empréstimo tem parcela vencida. Dá para quitar depois que ela for paga.",
+			"en": "This loan has an overdue installment. You can repay it once that is paid."},
+}
+
+
 func test_migrated_texts_are_identical(t) -> void:
 	var frozen: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MIGRATED))
 	t.eq(frozen.size(), 80, "chaves migradas")
+	t.eq(CHANGED.keys().filter(func(key: String) -> bool: return not frozen.values().any(func(e: Dictionary) -> bool: return e["new"] == key)), [], "as mudadas são migradas")
 	var tables := LocalizationSetup.tables()
 	for old: String in frozen:
 		var entry: Dictionary = frozen[old]
 		for pair: Array in [["pt_BR", "pt_br"], ["en", "en"]]:
-			t.eq(tables[pair[0]]["MODULES"].get(entry["new"]), entry[pair[1]], "%s (%s)" % [entry["new"], pair[0]])
+			t.eq(tables[pair[0]]["MODULES"].get(entry["new"]), CHANGED.get(entry["new"], entry)[pair[1]], "%s (%s)" % [entry["new"], pair[0]])
 			t.is_false(tables[pair[0]]["APP"].has(old), "%s saiu de APP (%s)" % [old, pair[0]])
 	var kept: Array = tables["pt_BR"]["APP"].keys().filter(func(k: String) -> bool: return k.begins_with("reason."))
 	kept.sort()

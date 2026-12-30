@@ -97,7 +97,7 @@ func test_first_fold(t) -> void:
 				home.panel._render()
 				var wanted: Array = [home.Text.t("home.balance"), home.Text.t("home.cap"), home.Text.t("home.cap_spent") % [home.Text.currency(0), home.Text.currency(2500000000)]] if empty else [reason, first]
 				var bands: Array = [["sem faixa", func() -> void: home._set_blocked("")]]
-				for id in ["company", "people", "market", "engineering", "garage", "competition", "analysis"]:
+				for id in ["people", "market", "engineering", "garage", "competition", "analysis"]:
 					bands.append([id, func() -> void: home._item(id).pressed.emit()])
 				for state in ["migrated", "failed", "uncertain", "blocked"]:
 					bands.append([state, func() -> void:
