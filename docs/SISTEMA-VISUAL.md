@@ -137,6 +137,8 @@ Esses cálculos não constituem certificação de acessibilidade.
 | UI08 `UiConfirmDialog` | Vendas, demissões, cancelamentos, exclusões (028.25) | Informação sem decisão (usar UI10) | Aberto/fechado | Foco inicial em Cancelar; foco preso no diálogo; Escape cancela; toque fora não confirma; foco restaurado |
 | UI09 `UiResponsiveShell` + `UiNavRail` | Estrutura de cada tela | — | Largo/compacto; item bloqueado que responde (`"blocked"`, opcional); marca no ativo (`marks_active`) | Rótulo curto visível no compacto; nome completo acessível |
 | UI10 `UiContentState` | Vazio, indisponível, erro, informação | Carregamento fictício | 4 tipos; ação opcional | Ícone + título + mensagem |
+| `UiAttributes` (DEV-028B) | Atributos com estimativa e potencial, na ordem recebida | Radar, média ou nota geral | Com e sem potencial, ganho e barra; um ou dois blocos | Cada linha lida inteira; mesma aparência para todo valor |
+| `UiComparison` (DEV-028B) | Dois itens lado a lado, em três colunas | Mostrar vencedor, diferença ou soma | Títulos repetidos nas posições pedidas | Cada dado lido com o nome do dono; mesma aparência para todo valor |
 | UI11 `UiSimpleChart` | Uma série (linha ou barras) | Indicadores derivados (026.02–03), relatórios completos | Válido, vazio, inválido | Alternativa textual "rótulo: valor unidade" |
 
 Fora do escopo do DEV-003, sem componente criado: slider, dropdown, abas, toast e tooltip. Animação e sons de interface ficam para entregas próprias.

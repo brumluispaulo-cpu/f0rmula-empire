@@ -697,13 +697,15 @@ A recusa não tem evento: fica em `market:offers`. O `people` assina `facilities
 | `people:staff` | funcionários contratados por departamento, com contrato e `attributes` bloqueados |
 | `people:capacity` | `[{groupId, functionIds, capacity, occupied, free}]`. Grupos: `research_centers`, fábrica, garagem, sede e centro de treinamento |
 | `people:payroll` | `{monthlyCents, byKind, departments: [{departmentId, kind, monthlyCents}]}`; `kind` diz se conta no teto. Os pilotos são a linha `salary_driver` de `byKind` |
-| `people:drivers` | elenco, titulares antes: a pessoa, `role`, `band`, `contractId`, `monthlyCents`, `startDate`, `endSeason` e `attributes: [{attributeId, value, potential}]`, só **estimativas** |
+| `people:drivers` | elenco, titulares antes: a pessoa, `role`, `band`, `contractId`, `monthlyCents`, `startDate`, `endSeason` e `attributes: [{attributeId, value, potential, gain}]`, só **estimativas**; `gain` é quanto a estimativa do valor subiu na temporada (DEV-028B) |
+| `people:roster` | `[{role, capacity, occupied, free}]`, titulares antes: as vagas de piloto da equipe do jogador (DEV-028B) |
+| `people:driver_bands` | `[{bandId, order}]`: as faixas salariais de piloto na ordem do catálogo. Não depende da carreira (DEV-028B) |
 | `people:terminate_quote {contractId}` | `{contractId, personId, penaltyCents, cancelledPayrollCents, overdueCents, freeCashCents, freeCashAfterCents, blockedBy, dueAt}`. `blockedBy` null = aceita; `dueAt` null = multa à vista, senão o vencimento dela. `freeCashAfterCents` é o `freeCashCents` de `economy:balance` depois da rescisão: a multa que vence em 1/1 não entra nele |
 | `people:free {functionId?}`, `people:hiring {personIds}` | internas, para o `market` |
 | `people:identify {personIds}` | `[{personId, name, functionId}]`, na ordem pedida; `functionId` vazio para piloto e jovem. Contratados e livres. Código desconhecido fica de fora. Nenhum valor interno nem estimativa (DEV-030A) |
 | `people:youths` | interna, para a `academy`: `[{personId, name, age, countryId, attributes, band, titularMonthlyCents, reserveMonthlyCents}]`; as três últimas são `null` antes dos 18 |
 | `market:list {functionId?}` | profissionais livres, com faixa, salário pedido e `offerPending` |
-| `market:list {kind: "driver"}` | pilotos livres, com faixa, `titularMonthlyCents`, `reserveMonthlyCents`, estimativas e `offerPending` |
+| `market:list {kind: "driver"}` | pilotos livres, com faixa, `titularMonthlyCents`, `reserveMonthlyCents`, `attributes` como em `people:drivers` e `offerPending` |
 | `market:offers` | `{pending, answers}`, com `role`; cada resposta com `accepted` e `reason` (null se aceita) |
 | `market:quote {personId, role?}` | `role` só para piloto; custo de contratar pelo pedido a partir de amanhã, vagas ou lugares no elenco, folha antes e depois, caixa livre, margem e `blockedBy` |
 | `market:next_due` | §13.2 |

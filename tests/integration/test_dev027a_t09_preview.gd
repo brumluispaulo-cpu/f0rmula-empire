@@ -39,7 +39,7 @@ func test_components_fit_every_size_and_language(t) -> void:
 			t.eq(p.shell.footer.get_line_count(), 1, "%s: rodapé em uma linha" % where)
 			for b: UiTabs.ChoiceButton in p.tabs.tabs() + p.picker.options():
 				t.is_true(b.size.x + 0.5 >= b.word_width() and Harness.contains(Harness.rect(b), Harness.rect(b.caption)), "%s: %s sem corte" % [where, b.item_id])
-			for c: Control in [p.picker, p.amount, p.term, p.list]:
+			for c: Control in [p.picker, p.amount, p.term, p.list, p.attributes, p.comparison]:
 				t.is_true(c.get_combined_minimum_size().x <= width.size.x, "%s: cabe na largura" % where)
 			for label: Label in Harness.find_all(p.content_scroll, "Label"):
 				t.is_true(label.get_visible_line_count() == label.get_line_count(), "%s: texto inteiro: %s" % [where, label.text])

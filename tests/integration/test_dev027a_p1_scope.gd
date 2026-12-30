@@ -5,7 +5,8 @@ extends RefCounted
 const Checker := preload("res://tools/dependency_checker.gd")
 const T10 := preload("res://tests/integration/test_dev003_t10_scope.gd")
 
-const COMPONENTS: Array[String] = ["ui_tabs", "ui_touch_list", "ui_section_picker", "ui_stepper", "ui_loading"]
+const COMPONENTS: Array[String] = ["ui_tabs", "ui_touch_list", "ui_section_picker", "ui_stepper", "ui_loading",
+		"ui_attributes", "ui_comparison"]
 const NAMES_FACADE := "res://ui/screens/catalog_names.gd"
 const ALLOWED_REFS: Array[String] = ["res://ui/theme/", "res://ui/components/", "res://ui/layout/safe_area.gd"]
 

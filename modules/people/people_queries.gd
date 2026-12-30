@@ -41,7 +41,7 @@ static func staff(view: Dictionary, query: RefCounted, slice: Dictionary) -> Res
 
 
 ## Pilotos contratados, titulares antes: a pessoa, papel, faixa, salário, fim do
-## contrato e as estimativas dos atributos.
+## contrato e as estimativas dos atributos, com os pontos ganhos na temporada.
 static func drivers(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
 	var ready := _ready(view, query.params().is_empty())
 	if not ready.is_ok:
@@ -59,6 +59,22 @@ static func drivers(view: Dictionary, query: RefCounted, slice: Dictionary) -> R
 static func capacity(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
 	var ready := _ready(view, query.params().is_empty())
 	return ready if not ready.is_ok else Result.success(_vacancies(view, slice))
+
+
+## Vagas de piloto da equipe do jogador: [{role, capacity, occupied, free}], titulares
+## antes (DEV-028B §4.8). `capacity` só traz as vagas que vêm de instalação.
+static func roster(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
+	var ready := _ready(view, query.params().is_empty())
+	return ready if not ready.is_ok else Result.success(Roster.summary(slice, view["career"]["categoryId"], view["section"]["contracts"]))
+
+
+## As faixas salariais de piloto, na ordem do catálogo: [{bandId, order}]. Não depende
+## da carreira nem diz quantos livres há em cada uma.
+static func driver_bands(_view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
+	if not query.params().is_empty():
+		return _unexpected()
+	var ids: Array = slice["drivers"]["bandIds"]
+	return Result.success(range(ids.size()).map(func(i: int) -> Dictionary: return {"bandId": ids[i], "order": i + 1}))
 
 
 ## {monthlyCents, departments: [{departmentId, kind, monthlyCents}], byKind: {tipo: centavos}}.
@@ -282,9 +298,14 @@ static func _row(person: Dictionary, role: Dictionary, view: Dictionary) -> Dict
 	return _identity(person, view).merged({"functionId": role["functionId"], "departmentId": role["departmentId"], "band": role["band"]})
 
 
-## Só estimativas: nenhum campo interno do piloto (A03).
+## Só estimativas: nenhum campo interno do piloto (A03). `gain` é a variação da
+## estimativa na temporada.
 static func _driver_row(person: Dictionary, driver: Dictionary, view: Dictionary, slice: Dictionary) -> Dictionary:
-	return _identity(person, view).merged({"band": driver["band"], "attributes": DriverEstimate.of(driver, slice["drivers"]["attributeIds"])})
+	var attributes := DriverEstimate.of(driver, slice["drivers"]["attributeIds"])
+	var gains := DriverEstimate.gains(driver)
+	for i in attributes.size():
+		attributes[i]["gain"] = gains[i]
+	return _identity(person, view).merged({"band": driver["band"], "attributes": attributes})
 
 
 static func _identity(person: Dictionary, view: Dictionary) -> Dictionary:
@@ -293,8 +314,12 @@ static func _identity(person: Dictionary, view: Dictionary) -> Dictionary:
 
 static func _ready(view: Dictionary, params_ok: bool) -> Result:
 	if not params_ok:
-		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "unexpected_params", "field": "params"})
+		return _unexpected()
 	return Result.success(null) if view["career"]["team"] != null else not_created()
+
+
+static func _unexpected() -> Result:
+	return Result.failure(Result.INVALID_ARGUMENT, {"reason": "unexpected_params", "field": "params"})
 
 
 static func not_created() -> Result:

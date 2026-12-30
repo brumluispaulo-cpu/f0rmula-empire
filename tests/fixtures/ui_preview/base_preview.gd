@@ -1,5 +1,5 @@
 extends Control
-## FIXTURE DE TESTE — vitrine dos componentes da DEV-027A (§4.5), montados como a
+## FIXTURE DE TESTE — vitrine dos componentes da DEV-027A (§4.5) e da DEV-028B, montados como a
 ## VISUAL-020 §5.2 desenha uma área: cabeçalho em duas linhas, menu com os oito
 ## ícones, abas fixas, conteúdo que rola e rodapé. Fora do runtime e dos APKs.
 ## Todo texto e valor é de demonstração.
@@ -7,7 +7,7 @@ extends Control
 ##   godot --path . --resolution 1280x720 res://tests/fixtures/ui_preview/base_preview.tscn
 ##   argumentos opcionais após "--":
 ##     --profile=normal|large   --lang=pt|en   --base=LxA   --insets=E,T,D,B
-##     --show=controls|blocked|loading   --capture=/caminho.png
+##     --show=controls|blocked|loading|attributes|comparison   --capture=/caminho.png
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
@@ -22,6 +22,8 @@ const UiTouchList := preload("res://ui/components/ui_touch_list.gd")
 const UiSectionPicker := preload("res://ui/components/ui_section_picker.gd")
 const UiStepper := preload("res://ui/components/ui_stepper.gd")
 const UiLoading := preload("res://ui/components/ui_loading.gd")
+const UiAttributes := preload("res://ui/components/ui_attributes.gd")
+const UiComparison := preload("res://ui/components/ui_comparison.gd")
 
 const TERMS: Array[int] = [6, 12, 24, 36]
 const MENU_ICONS: Array[UiIcon.Kind] = [UiIcon.Kind.HOME, UiIcon.Kind.COMPANY, UiIcon.Kind.PEOPLE, UiIcon.Kind.MARKET,
@@ -43,6 +45,9 @@ const TEXT := {
 		"stepper": {"decrease": "Diminuir", "increase": "Aumentar", "min": "Mínimo %s", "max": "Máximo %s",
 				"invalid": "Digite só o valor em dólares."},
 		"loading": "Avançando… 13 jan", "stop": "Parar",
+		"attributes": ["Velocidade", "Classificação", "Consistência", "Ultrapassagem", "Defesa", "Frenagem", "Reflexos", "Controle de pneus",
+				"Gestão de combustível", "Gestão de energia", "Chuva", "Resistência física", "Concentração", "Feedback técnico", "Adaptabilidade", "Aprendizado"],
+		"potential": "potencial %d", "gain": "+%d nesta temporada", "versus": ["Piloto de demonstração A", "Piloto de demonstração B"],
 	},
 	"en": {
 		"team": "Demonstration racing team", "category": "Empire Bronze",
@@ -60,6 +65,9 @@ const TEXT := {
 		"stepper": {"decrease": "Decrease", "increase": "Increase", "min": "Minimum %s", "max": "Maximum %s",
 				"invalid": "Type only the amount in dollars."},
 		"loading": "Advancing… Jan 13", "stop": "Stop",
+		"attributes": ["Speed", "Qualifying", "Consistency", "Overtaking", "Defending", "Braking", "Reflexes", "Tire management",
+				"Fuel management", "Energy management", "Wet weather", "Stamina", "Concentration", "Technical feedback", "Adaptability", "Learning"],
+		"potential": "potential %d", "gain": "+%d this season", "versus": ["Demonstration driver A", "Demonstration driver B"],
 	},
 }
 
@@ -76,6 +84,8 @@ var amount: UiStepper
 var term: UiStepper
 var list: UiTouchList
 var loading: UiLoading
+var attributes: UiAttributes
+var comparison: UiComparison
 
 
 func _ready() -> void:
@@ -199,6 +209,15 @@ func _build_area() -> void:
 	list = UiTouchList.new()
 	list.set_items(list_items(people))
 	column.add_child(list)
+	attributes = UiAttributes.new()
+	comparison = UiComparison.new()
+	column.add_child(attributes)
+	column.add_child(comparison)
+	var names: Array = t("attributes")
+	attributes.set_items(range(names.size()).map(func(i: int) -> Dictionary:
+		return {"name": names[i], "value": str(40 + i), "potential": t("potential") % (70 + i), "gain": t("gain") % 2 if i % 5 == 1 else ""}))
+	comparison.set_data(t("versus"), range(names.size()).map(func(i: int) -> Dictionary:
+		return {"name": names[i], "values": ["%d · %s" % [40 + i, t("potential") % (70 + i)], "%d · %s" % [60 - i, t("potential") % (90 - i)]]}), [0, 8])
 
 
 func _stepper(parent: Control, title: String, config: Dictionary) -> UiStepper:
@@ -232,6 +251,10 @@ func _capture(path: String, show: String) -> void:
 		"controls":
 			content_scroll.scroll_vertical = int(amount.position.y) - Tokens.TOUCH_TARGET_SECONDARY
 			term.more_button.grab_focus()
+		"attributes":
+			content_scroll.scroll_vertical = int(attributes.position.y)
+		"comparison":
+			content_scroll.scroll_vertical = int(comparison.position.y)
 		"loading":
 			loading.open(t("loading"), t("stop"))
 	for i in 8:
