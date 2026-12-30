@@ -13,6 +13,7 @@ const UiBadge := preload("res://ui/components/ui_badge.gd")
 const UiButton := preload("res://ui/components/ui_button.gd")
 const UiCard := preload("res://ui/components/ui_card.gd")
 const UiContentState := preload("res://ui/components/ui_content_state.gd")
+const SectionPicker := preload("res://ui/components/ui_section_picker.gd")
 const UiTouchList := preload("res://ui/components/ui_touch_list.gd")
 const Query := preload("res://core/contracts/query.gd")
 const Result := preload("res://core/contracts/result.gd")
@@ -193,8 +194,14 @@ static func history_card(rows: Array, title: String, names: CatalogNames, with_n
 	return card
 
 
-## O primeiro botão que responde, na ordem da tela; sem nenhum, o foco fica onde está.
-static func focus_first(root: Control) -> void:
+## A seção aberta, se há seletor; senão, o primeiro botão que responde, na ordem da
+## tela. Sem nenhum, o foco fica onde está.
+static func focus_first(root: Control, picker: SectionPicker = null) -> void:
+	if picker != null:
+		for option in picker.options():
+			if option.item_id == picker.selected():
+				option.grab_focus()
+		return
 	var queue: Array[Node] = [root]
 	while not queue.is_empty():
 		var node: Node = queue.pop_front()

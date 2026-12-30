@@ -50,7 +50,7 @@ func _every_state(t, language: String, sizes: Array) -> void:
 		home.open_area("start", "notifications")
 		await a.h.settle(6)
 		_check(t, home, label + ", notificações")
-		home._item("market").pressed.emit()
+		home._item("garage").pressed.emit()
 		await a.h.settle(4)
 		_check(t, home, label + ", bloqueado")
 		var s = a.break_step(0)
@@ -97,7 +97,7 @@ func test_first_fold(t) -> void:
 				home.panel._render()
 				var wanted: Array = [home.Text.t("home.balance"), home.Text.t("home.cap"), home.Text.t("home.cap_spent") % [home.Text.currency(0), home.Text.currency(2500000000)]] if empty else [reason, first]
 				var bands: Array = [["sem faixa", func() -> void: home._set_blocked("")]]
-				for id in ["company", "people", "market", "engineering", "garage", "competition", "analysis"]:
+				for id in ["company", "engineering", "garage", "competition", "analysis"]:
 					bands.append([id, func() -> void: home._item(id).pressed.emit()])
 				for state in ["migrated", "failed", "uncertain", "blocked"]:
 					bands.append([state, func() -> void:

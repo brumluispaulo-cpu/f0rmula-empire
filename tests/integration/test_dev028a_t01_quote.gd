@@ -8,7 +8,6 @@ const Scoring := preload("res://core/domain/market/offer_scoring.gd")
 const Queries := preload("res://modules/market/market_queries.gd")
 const C := preload("res://tests/fixtures/modules/commercial_lab.gd")
 const D := preload("res://tests/fixtures/modules/due_modules.gd")
-const L := preload("res://tests/fixtures/modules/facilities_lab.gd")
 const P := preload("res://tests/fixtures/modules/people_lab.gd")
 
 ## Os campos que a consulta já tinha, na ordem.

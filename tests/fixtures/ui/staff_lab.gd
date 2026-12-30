@@ -156,3 +156,44 @@ static func ended() -> RefCounted:
 	while turn.is_ok and turn.value["stoppedBy"] != "career_ended":
 		turn = D.turn(s)
 	return s
+
+
+# --- Por toque e por teclado, como uma pessoa ------------------------------------
+
+## A mesma tela numa carreira criada e gravada no slot 1, sem dublê.
+static func open_saved(seed_value: int) -> RefCounted:
+	var lab := new()
+	lab.app = await App.created(seed_value)
+	lab.h = lab.app.h
+	lab.home = lab.app.app.screen
+	return lab
+
+
+## Rola até o controle e o aciona: toque no centro ou, com `keyboard`, Tab até ele e Enter.
+func use(control: Control, keyboard: bool = false) -> void:
+	if keyboard:
+		for i in 400:
+			if control.has_focus():
+				break
+			h.key_action(&"ui_focus_next")
+			await h.settle(1)
+		h.key_action(&"ui_accept")
+	else:
+		var scroll: ScrollContainer = home.shell.content_scroll
+		if scroll.is_ancestor_of(control):
+			scroll.ensure_control_visible(control)
+			await h.settle(2)
+		h.click(control)
+	await h.settle(8)
+
+
+func use_row(id: String, keyboard: bool = false) -> void:
+	await use(row(id), keyboard)
+
+
+func use_button(node_name: String, keyboard: bool = false) -> void:
+	await use((node(node_name) as Variant).button, keyboard)
+
+
+func session() -> RefCounted:
+	return app.app.session

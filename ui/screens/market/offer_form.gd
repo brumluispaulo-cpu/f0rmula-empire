@@ -17,7 +17,6 @@ const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
 const CardGrid := preload("res://ui/layout/ui_card_grid.gd")
 const UiBadge := preload("res://ui/components/ui_badge.gd")
 const UiButton := preload("res://ui/components/ui_button.gd")
-const UiCard := preload("res://ui/components/ui_card.gd")
 const UiStepper := preload("res://ui/components/ui_stepper.gd")
 const SeasonNotice := preload("res://core/application/time/season_notice.gd")
 const Text := preload("res://ui/screens/app_text.gd")
@@ -51,7 +50,7 @@ func _init(first: Dictionary, now: Dictionary, ended: bool, ask: Callable) -> vo
 	_now = now
 	_ended = ended
 	add_theme_constant_override(&"separation", Tokens.SPACE_S)
-	add_child(View.label_of(Text.t("market.salary"), ThemeFactory.LABEL_AUX))
+	# Sem título: os limites do seletor já dizem o que é, e a altura é pouca.
 	salary = UiStepper.new()
 	salary.name = "Salary"
 	add_child(salary)

@@ -76,7 +76,7 @@ func open_item(item_id: String) -> bool:
 
 
 func focus_first() -> void:
-	StaffView.focus_first(self)
+	StaffView.focus_first(self, picker)
 
 
 func handle_back() -> bool:
@@ -139,9 +139,7 @@ func _return_to_roster(message: String) -> void:
 
 func _on_section(id: String) -> void:
 	_show(id, "")
-	for option in picker.options() if picker != null else []:
-		if option.item_id == id:
-			option.grab_focus()
+	focus_first()
 
 
 # --- Rescisão -------------------------------------------------------------------
@@ -174,7 +172,7 @@ func _render() -> void:
 		add_child(StaffView.error_state(_retry))
 		return
 	if not person_id.is_empty():
-		detail = StaffDetail.new(data["person"], data["quote"], data["history"], data["now"], _refused, _names)
+		detail = StaffDetail.new(data["person"], data["quote"], data["history"], data["now"], _refused, _is_ended(), _names)
 		detail.back_requested.connect(handle_back)
 		detail.terminate_requested.connect(_ask_termination)
 		add_child(detail)
@@ -184,7 +182,7 @@ func _render() -> void:
 	picker.select(section)
 	picker.section_selected.connect(_on_section)
 	add_child(picker)
-	StaffView.add_notices(self, _message, data["now"], data["delinquency"]["endedAt"] != null)
+	StaffView.add_notices(self, _message, data["now"], _is_ended())
 	var view := StaffView.new(_names)
 	if section == HISTORY:
 		view.show_history(data["history"])
@@ -194,6 +192,10 @@ func _render() -> void:
 	view.market_requested.connect(open_area_requested.emit.bind("market", "hiring", "staff"))
 	lists = view.lists
 	add_child(view)
+
+
+func _is_ended() -> bool:
+	return data["delinquency"]["endedAt"] != null
 
 
 func _retry() -> void:

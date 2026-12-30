@@ -34,7 +34,7 @@ const TEXTS := {
 	"market.salary": "Salário por mês",
 	"market.salary_less": "Diminuir o salário",
 	"market.salary_more": "Aumentar o salário",
-	"market.salary_min": "Pedido: %s",
+	"market.salary_min": "Salário pedido, por mês: %s",
 	"market.salary_max": "Máximo: %s",
 	"market.salary_invalid": "Digite o salário em dólares inteiros. O valor anterior foi mantido.",
 	"market.duration": "Duração do contrato",

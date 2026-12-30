@@ -30,7 +30,7 @@ static func _registry() -> Array:
 	return AreaPanels.AREAS.map(func(row: Dictionary) -> Dictionary:
 		if row["id"] == "company":
 			return row.merged({"panel": Probe, "tabs": [{"id": "money"}, {"id": "deals"}, {"id": "soon", "blockedReason": "shell.blocked", "version": "0.4.0"}]}, true)
-		return row.merged({"panel": Probe}, true) if row["id"] == "market" else row)
+		return row.merged({"panel": Probe, "tabs": []}, true) if row["id"] == "market" else row)
 
 
 ## Slots 1 e 2 com equipe criada, 3 com rascunho; aberta a carreira do slot 1.

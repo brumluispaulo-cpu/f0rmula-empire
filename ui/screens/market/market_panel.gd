@@ -97,7 +97,7 @@ func open_item(item_id: String) -> bool:
 
 
 func focus_first() -> void:
-	Common.focus_first(self)
+	Common.focus_first(self, picker)
 
 
 func handle_back() -> bool:
@@ -187,9 +187,7 @@ func _open(new_place: String, id: String) -> void:
 func _on_section(id: String) -> void:
 	_from_offers = false
 	_show(id)
-	for option in picker.options() if picker != null else []:
-		if option.item_id == id:
-			option.grab_focus()
+	focus_first()
 
 
 # --- Proposta -------------------------------------------------------------------

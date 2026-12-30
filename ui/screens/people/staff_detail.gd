@@ -9,7 +9,6 @@ signal terminate_requested
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
-const CardGrid := preload("res://ui/layout/ui_card_grid.gd")
 const UiBadge := preload("res://ui/components/ui_badge.gd")
 const UiButton := preload("res://ui/components/ui_button.gd")
 const UiCard := preload("res://ui/components/ui_card.gd")
@@ -23,31 +22,30 @@ const Common := preload("res://ui/screens/people/staff_view.gd")
 var terminate_button: UiButton
 
 
-## `person`: linha de `people:staff`; `refused`: motivo da última recusa, ou "".
-func _init(person: Dictionary, quote: Dictionary, history: Array, now: Dictionary, refused: String, names: CatalogNames) -> void:
+## `person`: linha de `people:staff`; `refused`: motivo da última recusa, ou "";
+## `ended`: a carreira terminou, o que a cotação não diz.
+func _init(person: Dictionary, quote: Dictionary, history: Array, now: Dictionary, refused: String, ended: bool, names: CatalogNames) -> void:
 	add_theme_constant_override(&"separation", Tokens.SPACE_L)
 	add_child(identity(person, names, back_requested.emit))
 	add_child(_contract_card(person, now))
-	add_child(_termination_card(quote, now, refused))
+	add_child(_termination_card(quote, now, refused, ended))
 	for card: UiCard in extra_cards(person, history, names):
 		add_child(card)
 
 
-## Nome, com o botão de voltar ao lado, e função e faixa salarial numa linha.
-static func identity(person: Dictionary, names: CatalogNames, back: Callable) -> VBoxContainer:
-	var box := VBoxContainer.new()
-	box.name = "Identity"
-	box.add_theme_constant_override(&"separation", 0)
+## Nome, função e faixa salarial, com o botão de voltar ao lado.
+static func identity(person: Dictionary, names: CatalogNames, back: Callable) -> HBoxContainer:
 	var row := HBoxContainer.new()
+	row.name = "Identity"
 	row.add_theme_constant_override(&"separation", Tokens.SPACE_S)
-	var title := View.label_of(View.person_name(person["name"]), ThemeFactory.LABEL_SECTION)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(title)
+	var texts := VBoxContainer.new()
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.add_theme_constant_override(&"separation", 0)
+	texts.add_child(View.label_of(View.person_name(person["name"]), ThemeFactory.LABEL_SECTION))
+	texts.add_child(View.label_of(View.SEPARATOR.join([names.name_of(person["functionId"]), Text.t("people.staff.band_%d" % person["band"])]), ThemeFactory.LABEL_BODY))
+	row.add_child(texts)
 	row.add_child(Common.button("Back", Text.t("people.back"), back))
-	box.add_child(row)
-	box.add_child(View.label_of(View.SEPARATOR.join([names.name_of(person["functionId"]), Text.t("people.staff.band_%d" % person["band"])]), ThemeFactory.LABEL_BODY))
-	return box
+	return row
 
 
 ## O que vem depois do contrato ou da proposta: pessoa, faixa, atributos e histórico.
@@ -68,13 +66,13 @@ static func _contract_card(person: Dictionary, now: Dictionary) -> UiCard:
 	return card
 
 
-func _termination_card(quote: Dictionary, now: Dictionary, refused: String) -> UiCard:
+func _termination_card(quote: Dictionary, now: Dictionary, refused: String, ended: bool) -> UiCard:
 	var card := View.card_of("TerminationCard", Text.t("people.termination"), quote_lines(quote, now))
 	if not refused.is_empty():
 		card.content.add_child(Common.badge("Refused", UiBadge.Status.CRITICAL, "%s %s" % [refused, Text.t("people.nothing_charged")]))
 	terminate_button = Common.button("Terminate", Text.t("people.terminate"), terminate_requested.emit, UiButton.Variant.CRITICAL)
-	if quote["blockedBy"] != null:
-		terminate_button.disabled_reason = Reason.text(quote["blockedBy"])
+	if ended or quote["blockedBy"] != null:
+		terminate_button.disabled_reason = Text.t("people.career_ended") if ended else Reason.text(quote["blockedBy"])
 		terminate_button.disabled = true
 	card.content.add_child(terminate_button)
 	return card

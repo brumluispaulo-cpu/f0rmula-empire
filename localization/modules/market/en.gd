@@ -34,7 +34,7 @@ const TEXTS := {
 	"market.salary": "Salary per month",
 	"market.salary_less": "Lower the salary",
 	"market.salary_more": "Raise the salary",
-	"market.salary_min": "Asking: %s",
+	"market.salary_min": "Asking salary, per month: %s",
 	"market.salary_max": "Maximum: %s",
 	"market.salary_invalid": "Enter the salary in whole dollars. The previous amount was kept.",
 	"market.duration": "Contract length",

@@ -18,7 +18,7 @@ const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const Checker := preload("res://tools/dependency_checker.gd")
 
 const ORDER := ["start", "company", "people", "market", "engineering", "garage", "competition", "analysis"]
-const VERSIONS := {"company": "0.2.0", "people": "0.2.0", "market": "0.2.0", "engineering": "0.3.0", "garage": "0.3.0", "competition": "0.4.0", "analysis": "0.4.0"}
+const VERSIONS := {"company": "0.2.0", "engineering": "0.3.0", "garage": "0.3.0", "competition": "0.4.0", "analysis": "0.4.0"}
 
 
 ## Carreira aberta com Empresa ligada ao painel dublê: Finanças, Contratos e uma aba
@@ -52,7 +52,7 @@ func test_shortcut_contract(t) -> void:
 	home._open_shortcut("company", "", "")
 	t.eq([a.app._ctx.area_router.place()["tab"], panel.opened], ["contracts", ["offers", "slot:main", "", ""]], "atalho chama sempre, também na mesma aba e sem item")
 	home._open_shortcut("company", "facilities", "facility:garage")
-	home._open_shortcut("market", "hiring", "offers")
+	home._open_shortcut("garage", "hiring", "offers")
 	home._open_shortcut("company", "nothing", "x")
 	t.eq([panel.opened.size(), a.app._ctx.area_router.place()["tab"]], [4, "contracts"], "aba ou área bloqueada e desconhecida: nada se abre")
 	home.open_area("start", "panel")
@@ -97,8 +97,7 @@ func test_menu_order_blocked_and_icons(t) -> void:
 	t.eq(items.map(func(i) -> String: return i.item_id), ORDER, "abertas primeiro")
 	t.eq(AreaPanels.AREAS.map(func(r: Dictionary) -> String: return r["id"]), ORDER, "ordem do registro")
 	var place: Dictionary = a.app._ctx.area_router.place()
-	for i in range(1, items.size()):
-		var item = items[i]
+	for item in items.filter(func(i) -> bool: return VERSIONS.has(i.item_id)):
 		item.grab_focus()
 		var key := InputEventAction.new()
 		key.action = &"ui_accept"
