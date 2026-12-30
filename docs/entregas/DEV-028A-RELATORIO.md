@@ -37,6 +37,7 @@ Pessoas e Mercado estão abertos. O jogador vê a equipe, a folha e as vagas, pr
 | Atalho para `""` com o Histórico aberto | Vai ao Quadro; menu e aba voltam à última seção | Tabela da §4.1 |
 | "Este item não está mais disponível" no Mercado, sem atalho | Volta à lista da função da pessoa; por atalho, às funções | §4.1 define só o caso do atalho |
 | Faixas 2 e 4 | "Faixa salarial 2", sem adjetivo | Só três tinham nome |
+| Textos de faixa e atributos | Chaves novas `people.band_*` e `people.attributes_blocked`; as seis `people.staff.*` antigas ficam iguais e sem uso | A especificação pede "faixa salarial" e a versão 0.3.0, mas a DEV-027A trava os textos migrados |
 | Funções comuns às duas áreas | Ficam em `staff_view.gd`, e Mercado as usa | A §3 fecha a lista de arquivos |
 
 **Divergência da especificação:** a §6 prevê acrescentar `people:history` à lista de consultas conhecidas de `test_dev007_t09_architecture.gd`. Essa lista só tem consultas `career:*`; não havia linha a acrescentar, e o teste passa sem mudança.
@@ -72,6 +73,8 @@ Contêiner; vale a menor de até cinco medições, com dez funcionários e 12 pr
 | `dev027a_p1_scope` | Sai a trava "ainda não usado": o seletor de seções e o de valor eram os últimos da lista |
 | `dev027a_t10`, `reason_table.gd` | **Reforçado:** `amount_not_positive` e `salary_out_of_range` também provocados pela cotação |
 
+**Suíte completa:** a primeira rodada, no commit `046d2b1`, teve 1 reprovação em 1.388 testes. Esta entrega havia reescrito os seis textos acima. Os originais voltaram, e a trava não mudou. O SHA e o RESUMO da rodada final estão no PR.
+
 ## 6. Capturas
 
 [`evidencias/DEV-028A/`](evidencias/DEV-028A/): 16 imagens por combinação, em 960 × 540, com texto normal e grande, nos dois idiomas (64 no total). Carreiras sintéticas dos testes. O perfil de rival não tem captura, porque não existe.
@@ -85,6 +88,7 @@ Contêiner; vale a menor de até cinco medições, com dez funcionários e 12 pr
 | PEND-028A-02 | Aberta: aviso "nenhuma outra equipe disputa esta pessoa" sai com a DEV-025B |
 | PEND-028A-03 | Aberta: troca de uma pessoa por outra numa confirmação só |
 | PEND-028A-04 | Aberta: o comando aceita mais propostas do que vagas; a tela evita o caso |
+| **PEND-028A-05** | **Nova:** seis textos `people.staff.*` ficaram sem uso; retirá-los muda a trava de `test_dev027a_t06_t07_fragments.gd`, e isso pede autorização |
 | §4.7, equipes rivais | Passa à DEV-028B |
 
 ## 8. Revisão complementar

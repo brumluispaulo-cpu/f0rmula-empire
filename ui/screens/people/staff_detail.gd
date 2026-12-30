@@ -42,7 +42,7 @@ static func identity(person: Dictionary, names: CatalogNames, back: Callable) ->
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texts.add_theme_constant_override(&"separation", 0)
 	texts.add_child(View.label_of(View.person_name(person["name"]), ThemeFactory.LABEL_SECTION))
-	texts.add_child(View.label_of(View.SEPARATOR.join([names.name_of(person["functionId"]), Text.t("people.staff.band_%d" % person["band"])]), ThemeFactory.LABEL_BODY))
+	texts.add_child(View.label_of(View.SEPARATOR.join([names.name_of(person["functionId"]), Text.t("people.band_%d" % person["band"])]), ThemeFactory.LABEL_BODY))
 	row.add_child(texts)
 	row.add_child(Common.button("Back", Text.t("people.back"), back))
 	return row
@@ -52,7 +52,7 @@ static func identity(person: Dictionary, names: CatalogNames, back: Callable) ->
 static func extra_cards(person: Dictionary, history: Array, names: CatalogNames) -> Array:
 	return [View.card_of("PersonCard", Text.t("people.person"), [Text.t("people.age") % person["age"], Text.t("people.country") % names.name_of(person["countryId"]),
 			Text.t("people.department") % names.name_of(person["departmentId"])]),
-			View.card_of("BandCard", Text.t("people.staff.band_%d" % person["band"]), [Text.t("people.band_note"), Text.t("people.staff.attributes_blocked")]),
+			View.card_of("BandCard", Text.t("people.band_%d" % person["band"]), [Text.t("people.band_note"), Text.t("people.attributes_blocked")]),
 			Common.history_card(history, Text.t("people.history_here"), names, false)]
 
 

@@ -118,7 +118,7 @@ func _facility_link(group_id: String, version: String) -> UiTouchList:
 
 
 func _person_item(p: Dictionary) -> Dictionary:
-	var item := {"id": p["personId"], "title": View.person_name(p["name"]), "details": [Text.t("people.staff.band_%d" % p["band"]),
+	var item := {"id": p["personId"], "title": View.person_name(p["name"]), "details": [Text.t("people.band_%d" % p["band"]),
 			Text.t("market.asks") % Text.currency(p["askingMonthlyCents"])]}
 	if p["offerPending"]:
 		item["status"] = {"kind": UiBadge.Status.NEUTRAL, "text": Text.t("market.offer_sent")}
