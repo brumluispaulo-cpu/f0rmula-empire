@@ -38,7 +38,7 @@ func test_one_per_load_until_the_screen(t) -> void:
 		var fresh = SF.store(root)
 		app.saves.store = fresh
 		var before := CareerSnapshot.validations
-		app._load_from_slot("slot:1", 0)
+		app.career.load_from_slot("slot:1", 0)
 		await o[0].settle(4)
 		t.eq([app.current_route_id(), CareerSnapshot.validations - before], ["manager_home" if created else "team_creation", 1],
 				"carregar até a tela pronta: uma validação")

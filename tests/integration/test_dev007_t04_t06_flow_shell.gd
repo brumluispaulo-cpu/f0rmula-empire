@@ -91,7 +91,7 @@ func test_shell_destinations_and_actions(t) -> void:
 	await h.settle(2)
 	t.eq(fx.app.current_route_id(), "manager_home", "destinos bloqueados não navegam")
 	t.is_true(fx.app.screen == home, "mesma tela")
-	var future = home.body.find_child("FutureAreasCard", false, false)
+	var future = home.panel.find_child("FutureAreasCard", false, false)
 	t.eq(Fx.Harness.find_all(future, "Label").size() - 1, 7, "sete áreas futuras explicadas em texto")
 	t.is_true(home.save_button.disabled and home.save_button.text == "Salvar (indisponível)"
 			and home.save_button.button.accessibility_description.begins_with("Indisponível"), "Salvar indisponível com motivo em texto")

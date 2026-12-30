@@ -233,6 +233,17 @@ O formato abaixo é provado em fixture (`tests/fixtures/replay_fixture.gd`, test
 
 O estado lógico (v2 desde o DEV-006), o rascunho, a criação da equipe (`career:get_creation_quote` e `career:confirm_creation`), os comandos `career:set_draft` e `career:clear_draft`, as consultas `career:get_state` e `career:get_creation_options`, os IDs de entidades, o snapshot lógico em memória e a composição estão em [ESTADO-DA-CARREIRA.md](ESTADO-DA-CARREIRA.md).
 
+**`career:get_catalog_names` (DEV-027A).** Sem parâmetros, só leitura, em qualquer fase:
+
+```
+{"names": {"<código>": {"namePtBr": "…", "nameEn": "…"}, …}}
+```
+
+- Todo item nomeado do catálogo; patrocinador tem um só nome, repetido nos dois idiomas. Não traz pessoas, equipes nem os prenomes e sobrenomes de `person_names`.
+- Montada uma vez, quando a sessão abre os catálogos; devolve cópia. Parâmetro enviado: `INVALID_ARGUMENT`.
+- Código repetido: vale o primeiro na ordem dos catálogos, com `push_error`.
+- As telas não a chamam direto: usam `ui/screens/catalog_names.gd`, que mostra "—" para código sem nome.
+
 **Runner (DEV-005 / R-DEV004-07).** `tools/run_tests.sh` executa cada etapa Godot por `tools/run_stage.sh`:
 
 - **Timeouts configuráveis:**

@@ -125,7 +125,7 @@ func test_dashboard_shows_real_values_and_unavailable_sections(t) -> void:
 		t.is_true(text_all.contains("%s — nível 1 de %d" % [f["namePtBr"], f["maxLevel"]]), "instalação %s" % f["namePtBr"])
 	t.is_false(text_all.contains("facility:") or text_all.contains("investor:") or text_all.contains("country:"), "nenhum ID técnico como nome")
 	for sec in ["Future_championship", "Future_next_event", "Future_notifications"]:
-		var card = home.body.find_child(sec, false, false)
+		var card = home.panel.find_child(sec, false, false)
 		var labels := Fx.Harness.find_all(card, "Label").map(func(l): return (l as Label).text)
 		t.is_true(labels.has("Ainda indisponível."), "%s: ainda indisponível" % sec)
 		for fake in ["0 pts", "1º", "Etapa", "/20"]:

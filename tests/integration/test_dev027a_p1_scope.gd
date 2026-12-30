@@ -30,7 +30,8 @@ func test_components_know_nothing_of_the_game(t) -> void:
 ## Vale para esta parte: as próximas entregas tiram daqui o que passarem a usar.
 func test_nothing_new_is_used_by_the_game(t) -> void:
 	var sources := Checker.collect_project_sources()
-	var new_files: Array = COMPONENTS.map(_path) + [NAMES_FACADE]
+	# A fachada de nomes saiu daqui na parte 2: a moldura a entrega aos painéis.
+	var new_files: Array = COMPONENTS.map(_path)
 	for path: String in sources:
 		if not path.begins_with("res://ui/") or new_files.has(path) or path == "res://ui/components/ui_icon.gd":
 			continue

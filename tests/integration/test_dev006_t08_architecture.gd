@@ -49,9 +49,9 @@ func test_no_new_exceptions_and_boot_untouched(t) -> void:
 	var sources := Checker.collect_project_sources()
 	for path: String in sources:
 		if path.begins_with("res://tests/") or path.begins_with("res://tools/") or path.begins_with(SCREEN_DIR) \
-				or path == "res://ui/composition/app_root.gd":
+				or path in ["res://ui/composition/screen_factory.gd", "res://ui/composition/career_flow.gd"]:
 			continue
-		t.is_false((sources[path] as String).contains("team_creation_screen"), "%s não abre a tela (só o controlador raiz do DEV-007)" % path)
+		t.is_false((sources[path] as String).contains("team_creation_screen"), "%s não abre a tela (só a fábrica de telas e, para o tipo, o fluxo da carreira)" % path)
 
 
 func test_preview_outside_runtime_and_data_untouched(t) -> void:

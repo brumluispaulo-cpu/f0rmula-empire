@@ -68,4 +68,5 @@ Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV
 
 1. Criar `modules/<id>/` com uma função que devolve o descritor.
 2. Acrescentar uma linha em `ui/composition/production_modules.gd`, depois dos módulos de que ele depende e antes do `calendar`. Se o módulo usa o catálogo, ler ali o recorte e passá-lo ao descritor.
-3. Definir `initialSection` se saves anteriores ao módulo devem continuar abrindo. Sem ela, um save sem a seção é incompatível.
+3. Textos do módulo, inclusive os dos motivos de recusa: fragmento em `localization/modules/<id>/`, com uma linha por idioma em `ui/composition/localization_setup.gd`. Classificar cada motivo em `tests/fixtures/ui/reason_table.gd` ([PREFERENCIAS-E-LOCALIZACAO](../docs/PREFERENCIAS-E-LOCALIZACAO.md) §4).
+4. Definir `initialSection` se saves anteriores ao módulo devem continuar abrindo. Sem ela, um save sem a seção é incompatível.

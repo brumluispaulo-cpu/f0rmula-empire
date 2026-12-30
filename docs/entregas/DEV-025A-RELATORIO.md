@@ -1,7 +1,7 @@
 # DEV-025A — Relatório de entrega: 41 equipes rivais
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 27/12/2026
-Branch: `dev/025a-rivais` | Base: `main` @ `762e878` | Executor: FEM-CCD (Code 1)
+Branch: `dev/025a-rivais` | Base: `main` @ `762e878`, com a `main` @ `17943c8` (DEV-027A parte 2) mesclada | Executor: FEM-CCD (Code 1)
 Autorização: criador, 26/12/2026 23:22 | Especificação: [DEV-025A.md](DEV-025A.md) rev. 1.1
 Contratos: [CONTRATOS-TECNICOS.md §20](../CONTRATOS-TECNICOS.md), [ESTADO-DA-CARREIRA.md §17](../ESTADO-DA-CARREIRA.md), [SALVAMENTOS.md §6](../SALVAMENTOS.md), [CATALOGOS.md §4.5](../CATALOGOS.md)
 
@@ -110,7 +110,7 @@ Suíte completa em `51a3356` (Godot 4.7.2 oficial, um processo). Depois dele só
 
 As duas rodaram ao mesmo tempo, no mesmo contêiner. O tempo **passa do limite de 1.200 s** da etapa de testes: com o limite padrão, `tools/run_tests.sh` é cortado antes do fim. Aqui rodou com `RUN_TIMEOUT_TESTS=5400`, sem reduzir verificação nem mudar o padrão. O aumento vem sobretudo de testes antigos que gravam e abrem muitas carreiras, agora com o mundo inteiro: `test_dev011_t17` foi de 30 para 276 s, `test_dev026a_t07` de 42 para 141 s, `test_refac011_t02` de 23 para 91 s e `test_sec020_a` de 23 para 79 s.
 
-**Proposta, para decisão (PEND-025A-10):** dividir a etapa de testes em quatro processos. Já rodei assim durante a entrega, e coube em menos de 30 minutos no contêiner de 4 núcleos, mas os testes de tempo precisam rodar sozinhos, porque falham sob carga. Até lá, subir o limite padrão para 3.600 s.
+**PEND-025A-10:** o limite padrão de `RUN_TIMEOUT_TESTS` passou a 3.600 s, pelo parecer do PR nº 202 (C2, §9). Fica para depois dividir a etapa em quatro processos, com os testes de tempo sozinhos, porque falham sob carga.
 
 ## 7. Revisão complementar
 
@@ -127,5 +127,17 @@ As duas rodaram ao mesmo tempo, no mesmo contêiner. O tempo **passa do limite d
 - **PEND-025A-01** encerrada: a DEV-023+024 entrou antes, e a migração partiu dela.
 - **PEND-025A-02 a 08:** continuam, para a DEV-025B ou a virada (Q02).
 - **PEND-025A-09 (nova):** o `market` guarda a última resposta por pessoa e, ao abrir, exige que ela exista em `people:hiring`. Quando a DEV-025B deixar uma rival contratar quem já respondeu ao jogador, essa pessoa some da consulta, e o save seria recusado. A DEV-025B precisa tratar isso.
-- **PEND-025A-10 (nova):** a suíte completa passa do limite padrão de 1.200 s (§6).
+- **PEND-025A-10 (nova):** dividir a etapa de testes em processos (§6). O limite padrão já é de 3.600 s.
 - **PEND-PERF025-05** resolvida pelos tetos por seção.
+
+## 9. Resposta ao parecer do Code 4 (PR nº 202, 30/12/2026)
+
+| Item | O que mudou | Prova |
+| --- | --- | --- |
+| **B1** | `loans` que não seja uma lista vazia é recusado com `rival_loans_not_supported`. Antes, `null` ou número interrompia a conferência, e o resto dela não rodava | T10: lista com item, `null`, número, `true` e `{}`; e, abrindo o save, `null` junto com `nextOffersAt` marcado |
+| **C1** | Obrigação de rival só com os pedintes da §4.6: a folha da própria equipe, por classe, ou a manutenção de uma instalação dela. O resto é recusado com `rival_obligation_unknown`. A DEV-025B amplia a lista quando houver multa de rescisão | T10: pedinte inexistente ou trocado, instalação inexistente ou de outra rival, chave de outra equipe e tipo que a rival não usa; e abrindo o save |
+| **C2** | `RUN_TIMEOUT_TESTS` passa a 3.600 s por padrão | `tools/run_tests.sh`, `CONTRATOS-TECNICOS.md` |
+
+**Mescla da `main` @ `17943c8`:** conflito só no registro de uso, com todas as linhas mantidas. A tabela de motivos da DEV-027A ganhou os códigos desta entrega. São todos técnicos, sem texto para o jogador.
+
+**Mutações:** 4 novas (tipo de `loans`, pedinte, instalação e chave da folha), todas detectadas no T10.

@@ -1,11 +1,28 @@
 # Navegação do aplicativo (DEV-007)
 
-Revisão 1.4 | 08/12/2026 (1.4: rota de configurações, DEV-009; 1.3: rota de slots, DEV-008; 1.2: resíduo C04; 1.1: correções C01–C03 da auditoria) | Resolve R-DEV003-04 (contrato de navegação) e R-DEV003-02 (foco explícito).
+Revisão 1.5 | 27/12/2026 (1.5: controlador em partes, áreas e abas, DEV-027A; 1.4: rota de configurações, DEV-009; 1.3: rota de slots, DEV-008; 1.2: resíduo C04; 1.1: correções C01–C03 da auditoria) | Resolve R-DEV003-04 (contrato de navegação) e R-DEV003-02 (foco explícito).
 
 **Código:**
 
 - `ui/navigation/app_router.gd`: rotas e transições;
+- `ui/navigation/area_router.gd`: áreas do menu gerencial e abas dentro delas (§6);
 - `ui/composition/app_root.gd`: controlador raiz, cena principal `ui/composition/app_root.tscn`.
+
+**Partes do controlador raiz (DEV-027A),** todas em `ui/composition/`:
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `app_root.gd` | Entrada na árvore, dependências, guarda de fase, troca de tela, voltar e sair |
+| `app_context.gd` | **Único dono** do estado compartilhado: sessão, `careerId`, salvamentos, preferências, rotas, posição nas áreas e travas |
+| `career_flow.gd` | Menu, nova carreira, continuar, carregar |
+| `slots_flow.gd` | Tela de slots, salvar, estado do salvamento |
+| `settings_flow.gd` | Rascunho, aplicação e efeitos das configurações |
+| `confirmations.gd` | Diálogo de confirmação e o vínculo dele |
+| `screen_factory.gd` | Monta a tela de cada rota e liga os sinais |
+
+- A sessão só muda por `swap_session`, `restore_session` e `end_session`, do contexto, que cuidam junto do `careerId`, do vínculo com o slot e da posição.
+- Nenhuma parte importa o `app_root.gd`; navegar e mostrar erro chegam como chamadas.
+- Confirmação nova: a parte acrescenta a ação à própria lista `ACTIONS`. Cada ação tem um só dono.
 
 ## 1. Rotas e transições
 
@@ -35,7 +52,7 @@ Revisão 1.4 | 08/12/2026 (1.4: rota de configurações, DEV-009; 1.3: rota de s
 
 ## 2. Sessão em memória
 
-O controlador raiz é o **único dono** da sessão de carreira, sem autoload ou serviço global, e mantém uma sessão por processo.
+O controlador raiz, no seu contexto, é o **único dono** da sessão de carreira, sem autoload ou serviço global, e mantém uma sessão por processo.
 
 **Nova carreira:**
 
@@ -80,7 +97,7 @@ A ordem de prioridade é:
 
 1. **Diálogo aberto:** fecha o diálogo. Nada é confirmado.
 2. **Criação:** volta um passo e conserva o rascunho. No primeiro passo, ou com a tela bloqueada por falha de leitura, vai ao menu principal e preserva a sessão.
-3. **Início e créditos:** vão ao menu principal.
+3. **Menu gerencial:** primeiro o painel (do detalhe à lista); depois, de outra área ao Início; de outra aba do Início à primeira; dali, ao menu principal. Trocar de aba não cria passo. **Créditos** vão ao menu principal.
 4. **Menu:**
    - sem sessão, sai do aplicativo;
    - com sessão, pede confirmação explícita de perda ("Sair e perder a carreira").
@@ -106,6 +123,17 @@ O fechamento da janela (desktop) segue a regra do menu. O voltar do Android cheg
 | Mercado | Bloqueado | materiais, componentes, contratações |
 | Competição | Bloqueado | sessões, campeonato |
 | Análises | Bloqueado | relatórios, histórico |
+
+**Áreas e abas (DEV-027A).** Ficam dentro da rota `manager_home`: trocar de área não remonta o menu lateral nem o estado do salvamento.
+
+- `area_router.gd` decide a posição (`area`, `tab`) e recusa com `unknown_area`, `area_blocked`, `unknown_tab`, `tab_blocked`, `same_place` ou `navigation_in_progress`.
+- A última aba de cada área volta ao reabri-la, só na memória.
+- **A posição sobrevive ao menu principal:** Continuar, com a sessão viva, volta à mesma área e aba. Ela recomeça no Início quando a sessão troca (carreira nova, carregada ou slot ativo excluído). Se a troca falha e a sessão anterior volta, a posição volta junto.
+- A moldura (`manager_home_screen.gd`) tem cabeçalho, menu lateral, estado do salvamento, rodapé e erro de leitura. O conteúdo é o painel da área; o do Início é `start_panel.gd`.
+
+**Para ligar uma área:** escrever o painel e preencher a linha dela em `ui/composition/area_panels.gd`, que descreve o contrato. O controlador não muda. A barra de abas é do painel. Hoje só o Início tem painel, sem abas.
+
+**Confirmação pedida por painel:** sinal `confirm_requested(textos, ao_confirmar)`. O diálogo é o do controlador e vale só enquanto o jogador não trocar de tela, sessão, área ou aba, mesmo que volte ao mesmo lugar.
 
 - "Menu principal" é uma ação separada dos destinos.
 - "Salvar (indisponível)" fica desabilitado até o DEV-008.

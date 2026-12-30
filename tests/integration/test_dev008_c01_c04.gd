@@ -283,7 +283,7 @@ func test_c03_continue_target_changed_and_v1_loaded(t) -> void:
 	t.eq([app.current_route_id(), app.session], ["main_menu", null], "alvo mudou: nada carregado")
 	t.is_true(app.screen.error_badge.visible and not app.screen.is_enabled("continue"), "erro visível e menu atualizado")
 	SF.write_bytes(p, v1_bytes)
-	app._refresh_menu()
+	app.career.refresh_menu()
 	await h.settle(2)
 	await fx.menu_press(h, "continue")
 	t.eq(app.current_route_id(), "team_creation", "v1 carregado")

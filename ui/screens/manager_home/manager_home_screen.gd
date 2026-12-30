@@ -1,21 +1,22 @@
 extends Control
-## Shell gerencial com o painel Início (DEV-007 §4–5).
+## Moldura do menu gerencial (DEV-007 §4–5; separada dos painéis na DEV-027A §4.2):
+## cabeçalho, menu lateral, estado do salvamento, rodapé e erro de leitura. O
+## conteúdo é o painel da área aberta, escolhido pelo registro injetado
+## (contrato em ui/composition/area_panels.gd); esta tela não conhece os painéis.
 ##
-## - Oito destinos na ordem do GDD. Só "Início" funciona; os outros sete
-##   ficam visíveis e desabilitados, com motivo e subáreas previstas em texto
-##   (sem telas ou dados fictícios, sem ações).
-## - "Menu principal" é uma ação separada dos oito destinos; "Salvar" fica
-##   indisponível até o DEV-008.
-## - Todo dado exibido vem da consulta somente leitura `career:get_overview`
-##   (nomes do catálogo, valores reais). Campeonato, próximo evento e
-##   notificações aparecem como "Ainda indisponível" — nunca zero, data ou
-##   alerta inventado. A tela não envia comandos.
-## - Falha de leitura: nenhum dado antigo é mostrado como atual; só "Tentar
-##   novamente" (relê) e "Menu principal" (preserva a sessão) ficam ativos.
+## - A posição fica no `area_router` do contexto e sobrevive à troca de rota.
+## - Destino bloqueado fica visível e desabilitado, com motivo e subáreas
+##   previstas em texto.
+## - "Menu principal" é uma ação separada dos destinos.
+## - Falha de leitura do painel: só "Tentar novamente" (relê), "Menu principal"
+##   (preserva a sessão) e as outras áreas ficam ativos.
 
 signal main_menu_requested
 ## DEV-008: pedido de salvamento manual (o controlador raiz decide e grava).
 signal save_requested
+## Pedidos do painel aberto; quem responde é o controlador raiz.
+signal state_changed
+signal confirm_requested(texts: Dictionary, on_confirm: Callable)
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
@@ -23,27 +24,19 @@ const Shell := preload("res://ui/layout/ui_responsive_shell.gd")
 const NavRail := preload("res://ui/layout/ui_nav_rail.gd")
 const UiIcon := preload("res://ui/components/ui_icon.gd")
 const UiButton := preload("res://ui/components/ui_button.gd")
-const UiCard := preload("res://ui/components/ui_card.gd")
 const UiBadge := preload("res://ui/components/ui_badge.gd")
 const Query := preload("res://core/contracts/query.gd")
 const Result := preload("res://core/contracts/result.gd")
 const H := preload("res://core/application/career/career_handlers.gd")
 const Text := preload("res://ui/screens/app_text.gd")
-const Preview := preload("res://ui/screens/team_creation/identity_preview.gd")
+const CatalogNames := preload("res://ui/screens/catalog_names.gd")
+const AreaRouter := preload("res://ui/navigation/area_router.gd")
 
-const DESTINATIONS := ["start", "company", "people", "engineering", "garage", "market", "competition", "analysis"]
-## Início com marca de disponível; destinos bloqueados com X (símbolo além da
-## cor), e o motivo em texto no cartão "Áreas em desenvolvimento".
-const ICONS := [UiIcon.Kind.CHECK, UiIcon.Kind.CROSS, UiIcon.Kind.CROSS, UiIcon.Kind.CROSS, UiIcon.Kind.CROSS,
-		UiIcon.Kind.CROSS, UiIcon.Kind.CROSS, UiIcon.Kind.CROSS]
-const FUTURE_SECTIONS := ["home.championship", "home.next_event", "home.notifications"]
-
-var session = null  # CareerSession (fachada); só consultas
-var overview: Dictionary = {}
+var session: RefCounted = null  # CareerSession (fachada); só consultas
+var panel: Control = null  # painel da área aberta
 var shell: Shell
 var rail: NavRail
 var title_label: Label
-var body: VBoxContainer
 var error_badge: UiBadge
 var retry_button: UiButton
 var menu_button: UiButton
@@ -51,13 +44,20 @@ var save_button: UiButton
 var save_status_label: Label
 var refresh_failed := false
 var _insets: Dictionary = {}
+var _areas: Array = []
+var _shown := ""  # área do painel montado
+var _router: AreaRouter
+var _names: CatalogNames
 
 
-func setup(career_session) -> void:
+func setup(career_session: RefCounted, areas: Array, area_router: AreaRouter, names: CatalogNames) -> void:
 	session = career_session
+	_areas = areas
+	_router = area_router
+	_names = names
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build()
-	reload()
+	_show_place(_router.place())
 
 
 func set_insets(insets: Dictionary) -> void:
@@ -66,8 +66,72 @@ func set_insets(insets: Dictionary) -> void:
 		shell.set_insets(insets)
 
 
+## Voltar (VISUAL-020 §5.3), depois do diálogo: do detalhe à lista, no painel;
+## de outra área ao Início; da outra aba do Início à primeira.
 func handle_back() -> bool:
-	return false
+	if not refresh_failed and panel.handle_back():
+		return true
+	var target := _router.back()
+	if target.is_empty():
+		return false
+	_show_place(target)
+	_router.finish(true)
+	_item(target["area"]).grab_focus()
+	return true
+
+
+## Abre a área (e a aba, se dada). Recusada: nada muda.
+func open_area(id: String, tab: String = "") -> bool:
+	var r := _router.open(id, tab)
+	if not r.is_ok:
+		return false
+	_show_place(r.value)
+	_router.finish(true)
+	return true
+
+
+## Atalho pedido pelo painel: o foco vai para o conteúdo aberto.
+func _open_from_panel(id: String, tab: String) -> void:
+	if open_area(id, tab) and not refresh_failed:
+		panel.focus_first()
+
+
+## Mostra a posição. Na mesma área, só troca a aba; em outra, troca o painel.
+func _show_place(place: Dictionary) -> void:
+	var id: String = place["area"]
+	if panel == null or id != _shown:
+		if panel != null:
+			_set_item_enabled(_shown, true)
+			shell.content.remove_child(panel)
+			panel.queue_free()
+		panel = _row(id)["panel"].new()
+		panel.setup(session, _names)
+		panel.connect(&"state_changed", state_changed.emit)
+		panel.connect(&"confirm_requested", confirm_requested.emit)
+		panel.connect(&"open_area_requested", _open_from_panel)
+		shell.content.add_child(panel)
+		shell.content_scroll.scroll_vertical = 0
+		_shown = id
+		_item(id).button_pressed = true
+		if not (place["tab"] as String).is_empty():
+			panel.open_tab(place["tab"])
+		reload()
+		return
+	panel.open_tab(place["tab"])
+
+
+func _row(id: String) -> Dictionary:
+	for row: Dictionary in _areas:
+		if row["id"] == id:
+			return row
+	return {}
+
+
+func _item(id: String) -> NavRail.NavItem:
+	for item in rail.items():
+		if item.item_id == id:
+			return item
+	return null
 
 
 ## DEV-008: {visible: bool, text: String, canSave: bool}. Só apresentação.
@@ -82,49 +146,47 @@ func set_save_status(status: Dictionary) -> void:
 
 
 ## Falha de leitura: foco em "Tentar novamente" (Início não é ação
-## disponível nesse estado); senão, no destino Início.
+## disponível nesse estado); senão, no destino da área aberta.
 func focus_first() -> void:
 	if refresh_failed:
 		retry_button.button.grab_focus()
 	else:
-		rail.items()[0].grab_focus()
+		_item(_shown).grab_focus()
 
 
 func is_destination_enabled(id: String) -> bool:
-	return id == "start"
+	return _row(id).get("panel") != null
 
 
-## Relê a visão geral. Falha: limpa o painel (nada antigo como atual).
+## Relê o painel. Falha: ele fica vazio, e a área aberta sai do menu até voltar.
 func reload() -> bool:
-	var q := Query.create(H.QRY_GET_OVERVIEW)
-	var r: Result = session.query(q.value) if q.is_ok else q
-	if not r.is_ok or typeof(r.value) != TYPE_DICTIONARY:
-		overview = {}
-		refresh_failed = true
-		_clear_body()
-		title_label.text = Text.t("app.name")
+	_names.use(session)  # só consulta se a sessão mudou ou a última leitura falhou
+	refresh_failed = not panel.reload()
+	title_label.text = Text.t("app.name") if refresh_failed else _team_name()
+	error_badge.visible = refresh_failed
+	retry_button.visible = refresh_failed
+	_set_item_enabled(_shown, not refresh_failed)
+	if refresh_failed:
 		error_badge.text = "%s: %s" % [Text.t("app.error"), Text.t("reason.refresh_failed")]
-		error_badge.visible = true
-		retry_button.visible = true
-		_set_start_enabled(false)
 		if retry_button.is_inside_tree():
 			retry_button.button.grab_focus()
-		return false
-	overview = r.value
-	refresh_failed = false
-	error_badge.visible = false
-	retry_button.visible = false
-	_set_start_enabled(true)
-	_render()
-	return true
+	return not refresh_failed
 
 
-## Início desabilitado enquanto não há dado lido (C03); destinos futuros
-## seguem sempre bloqueados.
-func _set_start_enabled(enabled: bool) -> void:
-	var start = rail.items()[0]
-	start.disabled = not enabled
-	start.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
+func _team_name() -> String:
+	var q := Query.create(H.QRY_GET_STATE)
+	var r: Result = session.query(q.value) if q.is_ok else q
+	if r.is_ok and typeof(r.value) == TYPE_DICTIONARY and typeof(r.value.get("team")) == TYPE_DICTIONARY:
+		return r.value["team"]["name"]
+	return Text.t("app.name")
+
+
+## A área aberta fica desabilitada enquanto não há dado lido (C03); as
+## bloqueadas seguem sempre assim.
+func _set_item_enabled(id: String, enabled: bool) -> void:
+	var item := _item(id)
+	item.disabled = not enabled
+	item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 
 func _build() -> void:
@@ -139,24 +201,22 @@ func _build() -> void:
 	shell.header.add_child(save_status_label)
 	rail = NavRail.new()
 	var items: Array = []
-	for i in DESTINATIONS.size():
-		var id: String = DESTINATIONS[i]
-		items.append({"id": id, "label": Text.t("dest." + id), "short_label": Text.t("dest.%s_short" % id), "icon": ICONS[i]})
+	for row: Dictionary in _areas:
+		var id: String = row["id"]
+		# Marca de disponível ou X: símbolo além da cor.
+		items.append({"id": id, "label": Text.t("dest." + id), "short_label": Text.t("dest.%s_short" % id),
+				"icon": UiIcon.Kind.CHECK if is_destination_enabled(id) else UiIcon.Kind.CROSS})
 	rail.set_items(items)
 	for item in rail.items():
 		if not is_destination_enabled(item.item_id):
-			item.disabled = true
-			item.focus_mode = Control.FOCUS_NONE
-			item.accessibility_description = Text.t("shell.blocked") % Text.t("dest.%s_areas" % item.item_id)
-	rail.items()[0].button_pressed = true
+			_set_item_enabled(item.item_id, false)
+			item.accessibility_description = Text.t(_row(item.item_id)["blockedReason"]) % Text.t("dest.%s_areas" % item.item_id)
+	rail.item_selected.connect(open_area)
 	shell.navigation.add_child(rail)
 	error_badge = UiBadge.new()
 	error_badge.status = UiBadge.Status.CRITICAL
 	error_badge.visible = false
 	shell.content.add_child(error_badge)
-	body = VBoxContainer.new()
-	body.add_theme_constant_override(&"separation", Tokens.SPACE_L)
-	shell.content.add_child(body)
 	retry_button = _footer("app.retry", UiButton.Variant.PRIMARY, func() -> void: reload())
 	retry_button.visible = false
 	menu_button = _footer("shell.main_menu", UiButton.Variant.SECONDARY, func() -> void: main_menu_requested.emit())
@@ -176,79 +236,6 @@ func _footer(key: String, variant: UiButton.Variant, action: Callable) -> UiButt
 	b.activated.connect(action)
 	shell.footer.add_child(b)
 	return b
-
-
-func _clear_body() -> void:
-	for c in body.get_children():
-		body.remove_child(c)
-		c.queue_free()
-
-
-func _render() -> void:
-	_clear_body()
-	var o := overview
-	title_label.text = o["team"]["name"]
-	var notice := UiBadge.new()
-	notice.status = UiBadge.Status.NEUTRAL
-	notice.text = Text.t("home.foundation")
-	body.add_child(notice)
-	body.add_child(_identity_card(o["team"]))
-	body.add_child(_card("home.category", "CategoryCard", [Text.catalog_name(o["category"]),
-			Text.t("home.date") % [o["date"]["season"], o["date"]["day"], o["date"]["month"]],
-			Text.t("home.reputation") % [Text.tenths(o["reputation"]), Text.catalog_name(o["reputationBand"])]]))
-	var inv: Dictionary = o["investor"]
-	body.add_child(_card("home.investor", "InvestorCard", [Text.catalog_name(inv), Text.t("home.profile") % Text.catalog_name(inv, "profileName"),
-			Text.t("home.capital") % Text.currency(inv["capitalCents"]),
-			Text.t("home.target") % inv["targetConstructorsPosition"]]))
-	var fin: Dictionary = o["finance"]
-	var cash := _card("home.finance", "FinanceCard", [Text.t("home.capital_received") % Text.currency(fin["capitalReceivedCents"]),
-			Text.t("home.infrastructure") % Text.currency(fin["infrastructureCostCents"])])
-	cash.value_text = Text.t("home.cash") % Text.currency(fin["cashCents"])
-	body.add_child(cash)
-	var fac_lines: Array = []
-	for f: Dictionary in o["facilities"]:
-		fac_lines.append("%s — %s" % [Text.catalog_name(f), Text.t("home.level") % [f["level"], f["maxLevel"]]])
-	body.add_child(_card("", "FacilitiesCard", fac_lines, Text.t("home.facilities") % fac_lines.size()))
-	var ledger: Array = []
-	for e: Dictionary in fin["ledger"]:
-		var label := Text.catalog_name(e, "referenceName")
-		if label.is_empty():  # equipe, contrato ou obrigação: vale o tipo do lançamento
-			label = Text.t("home.ledger_" + e["kind"])
-		ledger.append("%d. %s — %s" % [e["entry"], label, Text.currency(e["amountCents"])])
-	body.add_child(_card("home.ledger", "LedgerCard", ledger))
-	for key: String in FUTURE_SECTIONS:
-		var c := _card(key, "Future_" + key.get_slice(".", 1), [Text.t("home.unavailable")])
-		body.add_child(c)
-	var future: Array = []
-	for id: String in DESTINATIONS.slice(1):
-		future.append(Text.t("shell.future_line") % [Text.t("dest." + id), Text.t("dest.%s_areas" % id)])
-	body.add_child(_card("shell.future_title", "FutureAreasCard", future))
-
-
-func _identity_card(team: Dictionary) -> UiCard:
-	var c := _card("home.identity", "IdentityCard", [Text.t("home.headquarters") % Text.catalog_name(team["country"]),
-			Text.t("home.symbol") % Text.catalog_name(team["symbol"]), Text.t("home.livery") % Text.catalog_name(team["livery"]),
-			Text.t("home.colors") % [team["primaryColor"], team["secondaryColor"]]])
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", Tokens.SPACE_L)
-	for spec in [[Preview.Mode.SYMBOL, team["symbol"]["geometryKey"], Vector2(72, 72)],
-			[Preview.Mode.LIVERY, team["livery"]["patternKey"], Vector2(144, 72)]]:
-		var p := Preview.new(spec[0], spec[2])
-		p.key = spec[1]
-		p.primary = Preview.color_or(team["primaryColor"], Tokens.MUTED_TEXT)
-		p.secondary = Preview.color_or(team["secondaryColor"], Tokens.SURFACE_ELEVATED)
-		row.add_child(p)
-	c.content.add_child(row)
-	return c
-
-
-func _card(title_key: String, node_name: String, lines: Array, title_text: String = "") -> UiCard:
-	var c := UiCard.new()
-	c.name = node_name
-	c.title = title_text if not title_text.is_empty() else Text.t(title_key)
-	for line: String in lines:
-		c.content.add_child(_label(line, ThemeFactory.LABEL_BODY))
-	return c
 
 
 func _label(text: String, variation: StringName) -> Label:
