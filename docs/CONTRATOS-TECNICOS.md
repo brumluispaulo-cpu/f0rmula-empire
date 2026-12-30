@@ -236,7 +236,7 @@ O estado lógico (v2 desde o DEV-006), o rascunho, a criação da equipe (`caree
 **Runner (DEV-005 / R-DEV004-07).** `tools/run_tests.sh` executa cada etapa Godot por `tools/run_stage.sh`:
 
 - **Timeouts configuráveis:**
-  - `RUN_TIMEOUT_IMPORT` 600 s, `RUN_TIMEOUT_SMOKE` 180 s, `RUN_TIMEOUT_TESTS` 1200 s e `RUN_TIMEOUT_CATALOGS` 180 s;
+  - `RUN_TIMEOUT_IMPORT` 600 s, `RUN_TIMEOUT_SMOKE` 180 s, `RUN_TIMEOUT_TESTS` 3600 s e `RUN_TIMEOUT_CATALOGS` 180 s;
   - a etapa 5 mantém o `PCK_STEP_TIMEOUT`.
 - **Critério de aprovação** de cada etapa:
   - código 0;

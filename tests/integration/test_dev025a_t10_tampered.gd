@@ -27,6 +27,10 @@ static func _add(team: Dictionary, kind: String, cents: int) -> void:
 	team["cashCents"] += cents
 
 
+static func _owed(team: Dictionary, kind: String) -> Dictionary:
+	return team["economy"]["obligations"].filter(func(o: Dictionary) -> bool: return o["kind"] == kind)[0]
+
+
 ## {motivo: [adulterações]}; cada uma recebe a primeira rival, a seção e o save.
 func _cases() -> Dictionary:
 	return {
@@ -72,6 +76,18 @@ func _cases() -> Dictionary:
 			func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: r["commercial"]["contracts"][0]["schedule"][0]["amountCents"] -= 1,
 			func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: _add(r, "sponsor_income", 1)],
 		"rival_offers_not_supported": [func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: r["commercial"]["nextOffersAt"] = D.at(2, 1)],
+		"rival_loans_not_supported": [[{}], null, 1, true, {}].map(func(loans: Variant) -> Callable:
+			return func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: r["economy"]["loans"] = loans),
+		"rival_obligation_unknown": [
+			func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: _owed(r, "facility_maintenance")["requester"] = "nobody",
+			func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: _owed(r, "facility_maintenance")["requester"] = "people",
+			func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: _owed(r, "facility_maintenance")["key"] = "facility_instance:999999",
+			func(r: Dictionary, s: Dictionary, _e: Dictionary) -> void:
+				_owed(r, "facility_maintenance")["key"] = s["teams"][1]["facilities"][0]["id"],
+			func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: _owed(r, "salary_capped")["requester"] = "facilities",
+			func(r: Dictionary, s: Dictionary, _e: Dictionary) -> void:
+				_owed(r, "salary_capped")["key"] = "%s:salary_capped" % s["teams"][1]["teamId"],
+			func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: _owed(r, "salary_capped")["kind"] = "academy_fee"],
 		"rival_id_repeated": [func(r: Dictionary, s: Dictionary, _e: Dictionary) -> void:
 			s["teams"][1]["economy"]["obligations"][0]["id"] = r["economy"]["obligations"][0]["id"]],
 		"overdue_since_incoherent": [func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: r["economy"]["overdueSince"] = D.at(1, 1)],
@@ -94,6 +110,10 @@ func test_refused_when_opening(t) -> void:
 	for case: Array in [["rival_cash_not_reconciled", func(e: Dictionary) -> void: R.rival(e, 40)["cashCents"] += 1],
 			["rival_payroll_not_reconciled", func(e: Dictionary) -> void: _salary(e)["amountCents"] += 1],
 			["rival_payroll_not_reconciled", func(e: Dictionary) -> void: R.rival(e)["economy"]["obligations"].erase(_salary(e))],
+			["rival_loans_not_supported", func(e: Dictionary) -> void:  # com `null`, o resto da conferência deixava de rodar
+				R.rival(e)["economy"]["loans"] = null
+				R.rival(e)["commercial"]["nextOffersAt"] = D.at(2, 1)],
+			["rival_obligation_unknown", func(e: Dictionary) -> void: _owed(R.rival(e), "facility_maintenance")["requester"] = "nobody"],
 			["rival_staff_above_capacity", _move_mechanic],
 			["rival_people_before_birth", func(e: Dictionary) -> void:
 				T.section(e, "rivals").merge({"teams": [], "bornAt": null, "bornsAt": D.at(1, 2)}, true)]]:

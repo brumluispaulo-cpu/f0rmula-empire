@@ -21,10 +21,12 @@ const Delinquency := preload("res://core/domain/economy/delinquency.gd")
 const CommercialSection := preload("res://core/domain/commercial/commercial_section.gd")
 const Reputation := preload("res://core/domain/commercial/reputation.gd")
 const FacilitiesSection := preload("res://core/domain/facilities/facilities_section.gd")
+const Upkeep := preload("res://core/domain/facilities/upkeep.gd")
 const PeopleSection := preload("res://core/domain/people/people_section.gd")
 const StaffVacancies := preload("res://core/domain/people/staff_vacancies.gd")
 const PeopleSlice := preload("res://core/domain/people/people_slice.gd")
 const Stream := preload("res://core/domain/market/market_stream.gd")
+const Generation := preload("res://core/domain/rivals/rival_generation.gd")
 const RivalLedger := preload("res://core/domain/rivals/rival_ledger.gd")
 const RivalPayroll := preload("res://core/domain/rivals/rival_payroll.gd")
 const RivalTeam := preload("res://core/domain/rivals/rival_team.gd")
@@ -143,7 +145,8 @@ static func _team_problem(team: Dictionary, born_at: Dictionary, today: Dictiona
 			Obligations.check_section(team["economy"], today, next_entity)]:
 		if not checked.is_ok:
 			return checked.context["reason"]
-	return _unsupported_problem(team, today, slice)
+	problem = _requesters_problem(team)
+	return problem if not problem.is_empty() else _unsupported_problem(team, today, slice)
 
 
 static func _identity_problem(team: Dictionary, slice: Dictionary) -> String:
@@ -188,10 +191,25 @@ static func _facilities_problem(facilities: Array, today: Dictionary, next_entit
 	return ""
 
 
+## As obrigações de uma rival só têm dois pedintes (§4.6): a folha, por classe, e a
+## manutenção de uma instalação dela.
+static func _requesters_problem(team: Dictionary) -> String:
+	var owned := {}
+	for f: Dictionary in team["facilities"]:
+		owned[f["id"]] = true
+	for o: Dictionary in team["economy"]["obligations"]:
+		var expected: bool = o["requester"] == Generation.MAINTENANCE_REQUESTER and owned.has(o["key"]) if o["kind"] == Upkeep.KIND \
+				else RivalPayroll.KINDS.has(o["kind"]) and o["requester"] == RivalPayroll.REQUESTER \
+				and o["key"] == RivalPayroll.key_of(team["teamId"], o["kind"])
+		if not expected:
+			return "rival_obligation_unknown"
+	return ""
+
+
 ## O que esta versão não processa, e o marco do atraso. A rival nunca encerra a
 ## carreira: o fim dela, se houve, é do jogador e não entra na conta.
 static func _unsupported_problem(team: Dictionary, today: Dictionary, slice: Dictionary) -> String:
-	if not team["economy"]["loans"].is_empty():
+	if typeof(team["economy"]["loans"]) != TYPE_ARRAY or not team["economy"]["loans"].is_empty():
 		return "rival_loans_not_supported"
 	if not team["commercial"]["offers"].is_empty() or team["commercial"]["nextOffersAt"] != null:
 		return "rival_offers_not_supported"
