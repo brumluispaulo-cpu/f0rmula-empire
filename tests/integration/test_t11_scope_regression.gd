@@ -61,7 +61,7 @@ func test_no_network_or_secrets_in_sources(t) -> void:
 	t.eq(hits, [] as Array[String], "sem rede/segredos no runtime")
 
 
-## Módulos de produção entregues, em lista exata (DEV-013 a DEV-023+024).
+## Módulos de produção entregues, em lista exata (DEV-013 a DEV-025A).
 const MODULES_ALLOWED: Array[String] = [
 	"res://modules/README.md",
 	"res://modules/academy/academy_module.gd",
@@ -77,6 +77,8 @@ const MODULES_ALLOWED: Array[String] = [
 	"res://modules/market/market_queries.gd",
 	"res://modules/people/people_module.gd",
 	"res://modules/people/people_queries.gd",
+	"res://modules/rivals/rivals_module.gd",
+	"res://modules/rivals/rivals_queries.gd",
 ]
 
 ## Exceções autorizadas pelo DEV-004 §1–2, em allowlist exata: catálogos JSON
@@ -117,12 +119,15 @@ const DEV004_ALLOWED: Dictionary = {
 		"res://data/catalogs/v2/investor_settlement.json",
 		"res://data/catalogs/v2/investors.json",
 		"res://data/catalogs/v2/livery_templates.json",
+		"res://data/catalogs/v2/management_profiles.json",
 		"res://data/catalogs/v2/manifest.json",
 		"res://data/catalogs/v2/market_rules.json",
 		"res://data/catalogs/v2/person_names.json",
 		"res://data/catalogs/v2/promotion_rules.json",
 		"res://data/catalogs/v2/race_economy.json",
 		"res://data/catalogs/v2/reputation.json",
+		"res://data/catalogs/v2/rival_teams.json",
+		"res://data/catalogs/v2/rival_world_rules.json",
 		"res://data/catalogs/v2/sponsor_sectors.json",
 		"res://data/catalogs/v2/sponsor_slots.json",
 		"res://data/catalogs/v2/sponsors.json",

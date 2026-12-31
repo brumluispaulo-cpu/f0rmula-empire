@@ -4,8 +4,8 @@ extends RefCounted
 ## por pessoa. O total de cada mês é o mesmo. O que muda é o atraso: passa a ser
 ## da classe inteira, não de uma pessoa.
 ##
-## Puro e ainda sem uso em jogo: quem o liga é a DEV-025. A folha do jogador
-## continua por contrato.
+## Puro. Quem o usa é rival_payroll.gd (DEV-025A); a folha do jogador continua por
+## contrato.
 
 const Result := preload("res://core/contracts/result.gd")
 const Int64 := preload("res://core/domain/values/int64.gd")

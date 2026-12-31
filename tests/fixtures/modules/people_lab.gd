@@ -80,6 +80,13 @@ static func _slices() -> Dictionary:
 	return _others
 
 
+## O descritor de `people` num registro sem o `rivals`, que publica o evento das
+## pessoas das rivais (DEV-025A).
+static func alone(people_descriptor: Dictionary) -> Dictionary:
+	people_descriptor["subscribes"].erase(PeopleModule.EVT_RIVALS)
+	return people_descriptor
+
+
 ## `with_people` false = o app da DEV-018; `academy`, outro recorte da academia.
 static func registry(others: Array = [], with_people: bool = true, random: Callable = Production.random_source, academy: Dictionary = academy_slice()) -> RefCounted:
 	if not with_people:
@@ -90,7 +97,7 @@ static func registry(others: Array = [], with_people: bool = true, random: Calla
 	requests.assign(requests + staff["publishes"])
 	var slices := _slices()
 	return D.registry([CommercialModule.descriptor(slices["commercial"], CommercialModule.REPUTATION_SOURCES), EconomyModule.descriptor(slices["economy"], requests),
-			FacilitiesModule.descriptor(slices["facilities"]), PeopleModule.descriptor(people_slice()), MarketModule.descriptor(market_slice(), random),
+			FacilitiesModule.descriptor(slices["facilities"]), alone(PeopleModule.descriptor(people_slice())), MarketModule.descriptor(market_slice(), random),
 			AcademyModule.descriptor(academy), staff] + others)
 
 

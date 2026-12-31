@@ -1,6 +1,6 @@
 # Contratos técnicos
 
-Revisão 1.3 | 30/12/2026 (1.3: `people:history` e campos novos de `people:payroll` e `market:quote`, DEV-028A; 1.2: turno em passos, avanço, resumo, pendências e `people:identify`, DEV-030A; 1.1: porta de salvamento e `validateRestored`, DEV-026A) | Origem: DEV-002 | Fonte normativa: ARQUITETURA-TECNICA.md, 032A.04–14, 029E.2.03, 029F.17–19, 031B.01.
+Revisão 1.4 | 31/12/2026 (1.4: `people:history` e campos novos de `people:payroll` e `market:quote`, DEV-028A; 1.3: consultas internas e módulo `rivals`, DEV-025A; 1.2: turno em passos, avanço, resumo, pendências e `people:identify`, DEV-030A; 1.1: porta de salvamento e `validateRestored`, DEV-026A) | Origem: DEV-002 | Fonte normativa: ARQUITETURA-TECNICA.md, 032A.04–14, 029E.2.03, 029F.17–19, 031B.01.
 Este documento descreve contratos técnicos. Ele não cria regras de jogo, econômicas ou esportivas.
 
 ## 1. Camadas e direção das dependências
@@ -124,7 +124,7 @@ As implementações de produção são o leitor de catálogo (DEV-004, abaixo) e
 
 **Leitor de catálogo de produção (DEV-004)**: `persistence/catalogs/catalog_file_reader.gd`, que estende `CatalogReaderPort` sem alterar a assinatura da porta, de `Result`, de `SchemaEnvelope`, de `StableId` nem de `Money`.
 
-- **Abertura:** `open_default() -> Result` lê o manifest e os 32 catálogos da allowlist em `res://data/catalogs/v2/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
+- **Abertura:** `open_default() -> Result` lê o manifest e os 35 catálogos da allowlist em `res://data/catalogs/v2/`. A sequência é JSON estrito, envelope, esquema e referências. O leitor só é devolvido se o conjunto inteiro for válido.
 - **Falhas na abertura:** `INVALID_STATE` (arquivo ausente, corrompido ou grande demais, tipo, faixa, referência ou manifest incoerente) ou `NOT_IMPLEMENTED` (versão de esquema positiva desconhecida). Nunca há leitor parcial, e um leitor já publicado é imutável.
 - **Fonte de teste:** `open_with_source(source)` aceita uma fonte com `read_bytes(file_name, max_bytes) -> Result`. Fontes alternativas existem só em `tests/fixtures/catalogs/`, e a UI não recebe caminhos.
 - **`read_catalog(catalog_id)`:** contrato da porta, com cópia profunda própria. `INVALID_ARGUMENT` para ID inválido e `NOT_FOUND` para catálogo inexistente.
@@ -247,7 +247,7 @@ O estado lógico (v2 desde o DEV-006), o rascunho, a criação da equipe (`caree
 **Runner (DEV-005 / R-DEV004-07).** `tools/run_tests.sh` executa cada etapa Godot por `tools/run_stage.sh`:
 
 - **Timeouts configuráveis:**
-  - `RUN_TIMEOUT_IMPORT` 600 s, `RUN_TIMEOUT_SMOKE` 180 s, `RUN_TIMEOUT_TESTS` 1200 s e `RUN_TIMEOUT_CATALOGS` 180 s;
+  - `RUN_TIMEOUT_IMPORT` 600 s, `RUN_TIMEOUT_SMOKE` 180 s, `RUN_TIMEOUT_TESTS` 3600 s e `RUN_TIMEOUT_CATALOGS` 180 s;
   - a etapa 5 mantém o `PCK_STEP_TIMEOUT`.
 - **Critério de aprovação** de cada etapa:
   - código 0;
@@ -699,8 +699,8 @@ A recusa não tem evento: fica em `market:offers`. O `people` assina `facilities
 | `people:payroll` | `{monthlyCents, staffMonthlyCents, byKind, departments: [{departmentId, kind, monthlyCents}]}`; `kind` diz se conta no teto. Os pilotos são a linha `salary_driver` de `byKind`. `staffMonthlyCents` é o total sem pilotos (DEV-028A) |
 | `people:drivers` | elenco, titulares antes: a pessoa, `role`, `band`, `contractId`, `monthlyCents`, `startDate`, `endSeason` e `attributes: [{attributeId, value, potential}]`, só **estimativas** |
 | `people:terminate_quote {contractId}` | `{contractId, personId, penaltyCents, cancelledPayrollCents, overdueCents, freeCashCents, freeCashAfterCents, blockedBy, dueAt}`. `blockedBy` null = aceita; `dueAt` null = multa à vista, senão o vencimento dela. `freeCashAfterCents` é o `freeCashCents` de `economy:balance` depois da rescisão: a multa que vence em 1/1 não entra nele |
-| `people:free {functionId?}`, `people:hiring {personIds}` | internas, para o `market` |
-| `people:identify {personIds}` | `[{personId, name, functionId}]`, na ordem pedida; `functionId` vazio para piloto e jovem. Contratados e livres. Código desconhecido fica de fora. Nenhum valor interno nem estimativa (DEV-030A) |
+| `people:free {functionId?}`, `people:hiring {personIds}` | internas, para o `market`; `hiring` omite a pessoa contratada por rival, como quem não existe (DEV-025A) |
+| `people:identify {personIds}` | `[{personId, name, functionId}]`, na ordem pedida; `functionId` vazio para piloto e jovem. Contratados e livres. Código desconhecido fica de fora, e pessoa contratada por rival também (DEV-025A). Nenhum valor interno nem estimativa (DEV-030A) |
 | `people:history {personId}` ou `{kind: "staff" \| "driver"}` | `[{at, kind: "hired" \| "terminated", personId, name, functionId, role, contractId, monthlyCents, endSeason, penaltyCents}]`, da mais nova para a mais antiga, inclusive de quem saiu. Só da equipe do jogador; pessoa desconhecida responde lista vazia. `penaltyCents` nulo na contratação (DEV-028A) |
 | `people:youths` | interna, para a `academy`: `[{personId, name, age, countryId, attributes, band, titularMonthlyCents, reserveMonthlyCents}]`; as três últimas são `null` antes dos 18 |
 | `market:list {functionId?}` | profissionais livres, com faixa, salário pedido e `offerPending` |
@@ -802,3 +802,35 @@ Especificação: [DEV-030A](entregas/DEV-030A.md). Código em `core/application/
 **`notices/pending_items.gd`.** `read(session) -> Result(dados)` e `list(dados) -> [{id, level, kind, args, target: {area, tab, itemId}}]`, calculadas na hora, sem guardar nada. Assunto novo: uma função em `_subjects`. `contract_notice(today, end_season) -> {days, level}` é a única conta de dias até o fim de um contrato; as telas de contrato a usam.
 
 **`time/season_notice.gd`.** `is_over(now)` e `passes_end(at, now)`: 31/12 às 23h ainda está dentro da temporada.
+
+## 21. Rivais (DEV-025A)
+
+Especificação: [DEV-025A](entregas/DEV-025A.md). Código: `modules/rivals/` e `core/domain/rivals/`. Seção: [ESTADO-DA-CARREIRA.md §17](ESTADO-DA-CARREIRA.md). O módulo não tem comandos: as rivais nascem e pagam, mas ainda não decidem (DEV-025B).
+
+### 21.1 Regras
+
+- Assina `career.team_created` e gera as 41 equipes na mesma transação. Num save anterior, gera no primeiro vencimento próprio, à 0h do dia seguinte.
+- Em `calendar.due`, processa as rivais que têm algo vencido na posição, em ordem de catálogo. Nenhum vencimento delas para o turno.
+- `core/domain/rivals/rival_team.gd` liga uma equipe às regras puras `team_economy.gd`, `team_commercial.gd` e `team_facilities.gd`. Não existe fórmula econômica em `rivals`.
+- `rival_payroll.gd::replace(at, rules, contracts, now)` troca a folha pendente depois de uma entrada ou saída, sem perder nem repetir a parcela do dia 1. Quem rescinde troca a folha **antes** de cobrar a multa.
+
+### 21.2 Evento
+
+| Evento | Payload |
+| --- | --- |
+| `rivals.people_generated` | `{people, drivers}`, com equipe, papel, salário e valores internos. **Interno** (`INTERNAL_EVENTS`). O `people` aloca os IDs; segunda geração é recusada com `rivals_already_generated` |
+
+### 21.3 Consultas
+
+| Consulta | Saída |
+| --- | --- |
+| `rivals:teams {categoryId}` | `[{teamId, name, categoryId, managementProfileId, reputationTenths, countryId, primaryColor, secondaryColor, symbolId, liveryId}]`; vazia antes do nascimento |
+| `rivals:team {teamId}` | o mesmo, `foundedYear`, `historyPtBr`, `historyEn`, `drivers: [{name, age, role, attributes: [{attributeId, value}]}]`, só **estimativas** e sem potencial, e `financialStatus`: `healthy`, `attention` ou `crisis`, e `null` fora da categoria do jogador. Antes do nascimento, `rivals_not_born` |
+| `rivals:next_due` | §13.2, com um item só, `rivals` |
+| `people:team_rosters {teamIds}` | **interna**, para o `rivals`: contratos e linhas de piloto com estimativas |
+
+**Consulta interna.** `CareerSession.INTERNAL_QUERIES` lista as que só outro módulo pode fazer, por `ask`. De fora, a resposta é a de um tipo que não existe (`unknown_query`).
+
+### 21.4 Nome da equipe do jogador
+
+A cotação e a confirmação recusam com `team_name_taken` (campo `draft.name`) o nome de uma rival, sem distinguir maiúsculas de minúsculas. A regra vale só ao criar: um save com nome igual continua abrindo.

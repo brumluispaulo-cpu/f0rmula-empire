@@ -1,6 +1,6 @@
 # Catálogos de dados
 
-Revisão 2.6 | 26/12/2026 (2.6: regras do treino, da aposentadoria, da geração dos jovens e classe das mensalidades da academia, DEV-023+024; 2.5: regras dos pilotos, classe das multas de contrato e sobrenomes femininos da CONT-002 rev. 2.1, DEV-021+022; 2.4: faixas salariais 2 e 4, regras do mercado de profissionais e nomes de pessoas da CONT-002, DEV-019+020; 2.3: venda e cancelamento de instalações ativos em `facility_policy`, DEV-018; 2.2: mínimo do empréstimo e marcos do atraso em `credit`, DEV-017; 2.1: patrocinadores da CONT-001 e divisão do pagamento ativa, DEV-015) | Origem: DEV-004 ([especificação](entregas/DEV-004.md)) e DEV-012 ([especificação](entregas/DEV-012.md)) | Conjunto `catalogVersion` 2.6.0
+Revisão 2.7 | 27/12/2026 (2.7: as 41 equipes rivais, os seis perfis de administração e as regras do mundo das rivais, da CONT-003, DEV-025A; 2.6: regras do treino, da aposentadoria, da geração dos jovens e classe das mensalidades da academia, DEV-023+024; 2.5: regras dos pilotos, classe das multas de contrato e sobrenomes femininos da CONT-002 rev. 2.1, DEV-021+022; 2.4: faixas salariais 2 e 4, regras do mercado de profissionais e nomes de pessoas da CONT-002, DEV-019+020; 2.3: venda e cancelamento de instalações ativos em `facility_policy`, DEV-018; 2.2: mínimo do empréstimo e marcos do atraso em `credit`, DEV-017; 2.1: patrocinadores da CONT-001 e divisão do pagamento ativa, DEV-015) | Origem: DEV-004 ([especificação](entregas/DEV-004.md)) e DEV-012 ([especificação](entregas/DEV-012.md)) | Conjunto `catalogVersion` 2.6.0
 
 Este documento descreve o formato e o conteúdo dos catálogos estáticos versionados. Ele não cria regra de jogo: os valores vêm do [`GDD-CONSOLIDADO.md`](GDD-CONSOLIDADO.md) e das especificações DEV-004 e DEV-012, e os nomes de exibição inéditos são conteúdo autoral delegado ao ChatGPT.
 
@@ -8,8 +8,8 @@ Este documento descreve o formato e o conteúdo dos catálogos estáticos versio
 
 | Item | Valor |
 | --- | --- |
-| Pasta | `data/catalogs/v2/`: manifesto e 32 catálogos (allowlist verificada pelo teste DEV-002 T11). `data/catalogs/v1/` fica só como histórico no repositório: nenhum código de produção a lê e ela está fora do pacote exportado (DEV-012 D4) |
-| Manifest | `manifest.json`: versão do conjunto e as 30 entradas `{catalogId, file, schemaVersion}`. Não se registra a si mesmo |
+| Pasta | `data/catalogs/v2/`: manifesto e 35 catálogos (allowlist verificada pelo teste DEV-002 T11). `data/catalogs/v1/` fica só como histórico no repositório: nenhum código de produção a lê e ela está fora do pacote exportado (DEV-012 D4) |
+| Manifest | `manifest.json`: versão do conjunto e as 35 entradas `{catalogId, file, schemaVersion}`. Não se registra a si mesmo |
 | Leitor | `persistence/catalogs/catalog_file_reader.gd` (`open_default()`), implementa `CatalogReaderPort` |
 | Validação pura | `core/domain/catalogs/catalog_schema.gd` (esquemas e decodificação) e `catalog_set_validator.gd` (referências e regras do conjunto) |
 | Reassociação de saves | `core/domain/catalogs/catalog_rebind.gd` (§1.1) |
@@ -18,15 +18,16 @@ Este documento descreve o formato e o conteúdo dos catálogos estáticos versio
 
 ### Versões
 
-- **`catalogVersion`** (`"2.6.0"`, SemVer técnica, no manifest): versão do conteúdo do conjunto. É independente da versão do app, do GDD e do `schemaVersion`. Não substitui a identidade estável dos registros.
-- **Invariantes por versão de conteúdo** (`core/domain/catalogs/catalog_content_rules.gd`): só é publicada uma `catalogVersion` com invariantes registradas. Para a 2.6.0, elas são:
-  - contagens por catálogo da §4 (306 registros);
+- **`catalogVersion`** (`"2.7.0"`, SemVer técnica, no manifest): versão do conteúdo do conjunto. É independente da versão do app, do GDD e do `schemaVersion`. Não substitui a identidade estável dos registros.
+- **Invariantes por versão de conteúdo** (`core/domain/catalogs/catalog_content_rules.gd`): só é publicada uma `catalogVersion` com invariantes registradas. Para a 2.7.0, elas são:
+  - contagens por catálogo da §4 (354 registros);
   - exatamente as quatro instalações obrigatórias (`headquarters`, `factory`, `garage`, `warehouse`), sem extras;
   - `maxLevel` 5 no almoxarifado e 10 nas demais;
   - entrada `category:f3000`;
   - cinco ofertas iniciais, uma por perfil;
   - cinco patrocinadores por setor, nenhum com nome de investidor;
-  - insolvência depois da crise em `credit`.
+  - insolvência depois da crise em `credit`;
+  - 41 rivais: 15 na Bronze, 14 na Silver e 12 na Gold, com nomes diferentes entre si, sem nome de patrocinador ou investidor, e o capital de cada uma cobrindo as instalações da abertura (`rival_capital_below_opening`).
 
   Uma versão sem invariantes registradas gera `NOT_IMPLEMENTED` (`unsupported_catalog_version`), então trocar o texto do manifest não contorna a validação. O esquema genérico continua separado e reutilizável. Nomes e preços não são repetidos no código: eles ficam nos testes golden.
 - **`schemaVersion`** (inteiro, em cada arquivo e em cada entrada do manifest): versão do formato **de cada catálogo** (TD-13). As duas precisam coincidir. Hoje `catalog:facility_levels`, `catalog:commercial_references`, `catalog:credit`, `catalog:facility_policy`, `catalog:staff_salary_references`, `catalog:person_names`, `catalog:driver_development` e `catalog:academy` estão na 2; `catalog:market_rules`, na 3; os demais, na 1. Versão positiva desconhecida gera `NOT_IMPLEMENTED`. Ausente, zero, negativa, fracionária ou de tipo errado gera `INVALID_STATE`. Não há migração de catálogo: o dado incompatível é preservado e o erro é devolvido.
@@ -35,10 +36,10 @@ Este documento descreve o formato e o conteúdo dos catálogos estáticos versio
 
 `catalog_content_rules.gd` guarda duas listas por versão, separadas porque respondem a perguntas diferentes:
 
-| Lista | 2.6.0 | Pergunta |
+| Lista | 2.7.0 | Pergunta |
 | --- | --- | --- |
-| `compatibleFrom` | `1.0.0`, `2.0.0`, `2.1.0`, `2.2.0`, `2.3.0`, `2.4.0`, `2.5.0` | De qual versão corrente do save dá para passar para esta? |
-| `recognizedOrigins` | `1.0.0`, `2.0.0`, `2.1.0`, `2.2.0`, `2.3.0`, `2.4.0`, `2.5.0`, `2.6.0` | Com qual catálogo a carreira pode ter sido criada? (prova `creation`) |
+| `compatibleFrom` | `1.0.0`, `2.0.0`, `2.1.0`, `2.2.0`, `2.3.0`, `2.4.0`, `2.5.0`, `2.6.0` | De qual versão corrente do save dá para passar para esta? |
+| `recognizedOrigins` | `1.0.0`, `2.0.0`, `2.1.0`, `2.2.0`, `2.3.0`, `2.4.0`, `2.5.0`, `2.6.0`, `2.7.0` | Com qual catálogo a carreira pode ter sido criada? (prova `creation`) |
 
 Ao carregar, depois da migração do snapshot e da conferência das seções desconhecidas (gancho R1):
 
@@ -47,11 +48,11 @@ Ao carregar, depois da migração do snapshot e da conferência das seções des
 3. numa cópia, só `state.catalogVersion` passa à vigente. A prova mantém a origem para sempre;
 4. prova, estado e seções são conferidos contra o conjunto vigente. Divergência depois da reassociação é `NOT_IMPLEMENTED` `catalog_rebind_mismatch`, com `field` e `cause`.
 
-As três recusas deixam o slot incompatível: os bytes ficam no disco e a escrita sobre eles é negada. A consequência do passo 4 é que um save de versão anterior com valor adulterado também fica incompatível, e não corrompido, porque não dá para distinguir adulteração de catálogo mudado. Num save já 2.6.0, o mesmo defeito continua sendo corrupção.
+As três recusas deixam o slot incompatível: os bytes ficam no disco e a escrita sobre eles é negada. A consequência do passo 4 é que um save de versão anterior com valor adulterado também fica incompatível, e não corrompido, porque não dá para distinguir adulteração de catálogo mudado. Num save já 2.7.0, o mesmo defeito continua sendo corrupção.
 
 **Os valores que incidem na abertura estão congelados** entre versões compatíveis: preço do nível 1, capital e meta da oferta, padrões da carreira, IDs e a regra de criação, que fica vinculada ao `catalogVersion` da prova (DEV-012 D2). Mudar qualquer um deles exige uma versão de catálogo nova, com regra própria por origem.
 
-O aviso de "versão anterior carregada" aparece quando o envelope no disco difere do restaurado, inclusive quando só o catálogo mudou. Carregar e listar não gravam; o arquivo passa à 2.6.0 no primeiro salvamento.
+O aviso de "versão anterior carregada" aparece quando o envelope no disco difere do restaurado, inclusive quando só o catálogo mudou. Carregar e listar não gravam; o arquivo passa à 2.7.0 no primeiro salvamento.
 
 ## 2. Formato físico e formato lógico
 
@@ -195,7 +196,7 @@ Só patrocinador `active` recebe oferta. O nome é igual nos dois idiomas.
 
 **Formato x conteúdo.** Campos `*FormulaId`, `*Base` e `terminationRounding` são identificadores: dizem qual regra vale, e a fórmula fica no código da entrega que a usa.
 
-## 4. Conteúdo (catalogVersion 2.6.0)
+## 4. Conteúdo (catalogVersion 2.7.0)
 
 Origem: [DEV-004.md](entregas/DEV-004.md) §4 e [DEV-012.md](entregas/DEV-012.md) §4 e §5.1. Os testes golden (`test_dev004_t07_golden.gd` e `test_dev012_t04_golden.gd`) conferem cada valor.
 
@@ -270,7 +271,17 @@ Os valores de capital e meta são referências do perfil, não ofertas automáti
 | `market_rules` | 3 | `market_rules:standard`, dos funcionários: pesos do escore 60/25/15 (029F.24), limite de 1,5 vez o pedido, fator de 0,9 a 1,1 (031B.17), 15 livres por função (3 por faixa) e idade de 22 a 60 anos. Os pesos têm de somar 100%, e as três divisões do escore, dar exatas: um valor que deixe resto é recusado com `score_not_exact`. `driver_market_rules:standard`, dos pilotos (DEV-022): 30 livres, 6 por faixa salarial, intervalo dos atributos de cada faixa (30–50, 40–60, 50–70, 60–80 e 70–90), ganho de até 15 pontos até o potencial e idade até 36 anos. A idade mínima e a incerteza vêm de `driver_development`. `youth_market_rules:standard`, dos jovens (DEV-023): 12, de 16 ou 17 anos, atributos de 25 a 45 e ganho de 10 a 40 pontos até o potencial |
 | `person_names` | 32 | Um por país (`person_names:<país>`): 30 prenomes e 30 sobrenomes, sem repetição na lista, e as combinações proibidas em `forbiddenCombinations`, como pares `{given, family}` (1.494 ao todo). São recusados: lista vazia (`wrong_item_count`), par com nome fora das listas (`name_not_in_library`), par repetido (`duplicate_value`) e prenome sem nenhum sobrenome permitido (`given_name_without_family`). Polônia e República Tcheca têm também `familyNamesFeminine`, 30 formas na mesma ordem de `familyNames`: valem para os 15 últimos prenomes, e os pares proibidos desses prenomes usam a forma feminina. Conteúdo da [CONT-002](entregas/CONT-002.md) rev. 2.1 |
 
-**Total: 306 registros.**
+### 4.5 Rivais (DEV-025A)
+
+Conteúdo da [CONT-003](entregas/CONT-003.md), sem alteração de valor. Regras em [DEV-025A §4.1](entregas/DEV-025A.md).
+
+| Catálogo | Registros | Conteúdo |
+| --- | ---: | --- |
+| `rival_teams` | 41 | Uma por equipe (`rival_team:<slug>`): nome, igual nos dois idiomas, categoria, perfil de administração, investidor, reputação inicial, país, cores, símbolo, pintura, ano de fundação e histórico em pt-BR e inglês |
+| `management_profiles` | 6 | Formadora, comercial, conservadora, agressiva, inovadora e equilibrada, com nome nos dois idiomas |
+| `rival_world_rules` | 1 | `rival_world_rules:standard`: ocupação das vagas por perfil (50% a 100%, em pontos-base), centros de pesquisa iniciais, perfis com centro de treinamento, pesos das faixas de funcionários e titulares por categoria e quantas faixas abaixo fica o reserva. Cada linha de pesos soma 100% |
+
+**Total: 354 registros.**
 
 **Fora do conjunto de propósito** (nem como zero, nulo ou provisório): os itens da DEV-012 §6 e os retirados da §5.1, entre eles operação por GP, juros de mora, preço de pneu, quadro iniciante, pesos de atributos e os arredondamentos de inflação, juros e parcelas. Entram na versão de catálogo que a decisão indicar.
 

@@ -106,7 +106,7 @@ static func _check_team_created(s: Dictionary, index: Dictionary) -> Result:
 	base["finance"] = null
 	base["facilities"] = []
 	base["nextEntitySequence"] = Shape.INITIAL_ENTITY_SEQUENCE
-	var rebuilt := CareerCreation.build_team_state(base, index, false)  # UX-INV-01: exigência só na criação
+	var rebuilt := CareerCreation.build_team_state(base, index, false)  # exigências só na criação
 	if not rebuilt.is_ok:
 		return Result.failure(Result.INVALID_STATE, {"reason": "team_state_unbuildable", "field": "state.team",
 				"cause": rebuilt.context.get("reason", "")})

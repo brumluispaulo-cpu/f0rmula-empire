@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:management_profiles",
+    "items": [
+      {
+        "id": "management_profile:conservative",
+        "order": 1,
+        "namePtBr": "Conservadora",
+        "nameEn": "Conservative"
+      },
+      {
+        "id": "management_profile:balanced",
+        "order": 2,
+        "namePtBr": "Equilibrada",
+        "nameEn": "Balanced"
+      },
+      {
+        "id": "management_profile:commercial",
+        "order": 3,
+        "namePtBr": "Comercial",
+        "nameEn": "Commercial"
+      },
+      {
+        "id": "management_profile:developer",
+        "order": 4,
+        "namePtBr": "Formadora",
+        "nameEn": "Developer"
+      },
+      {
+        "id": "management_profile:innovative",
+        "order": 5,
+        "namePtBr": "Inovadora",
+        "nameEn": "Innovative"
+      },
+      {
+        "id": "management_profile:aggressive",
+        "order": 6,
+        "namePtBr": "Agressiva",
+        "nameEn": "Aggressive"
+      }
+    ]
+  }
+}

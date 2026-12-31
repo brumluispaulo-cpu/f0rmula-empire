@@ -1,14 +1,14 @@
 # DEV-028A — Relatório: funcionários e contratação
 
 Status: **aguarda auditoria** | Alvo: v0.2.0 | Data: 31/12/2026
-Branch: `dev/028a-funcionarios` | Base: `main` @ `bdbc3cd`, com a `main` @ `4397127` mesclada em 31/12/2026 | Executor: FEM-CCD (Claude Code)
+Branch: `dev/028a-funcionarios` | Base: `main` @ `bdbc3cd`, com a `main` @ `4397127` e depois @ `a9c1b88` mescladas em 31/12/2026 | Executor: FEM-CCD (Claude Code)
 Autorização: criador, 30/12/2026 14:00 | Especificação: [`DEV-028A.md`](DEV-028A.md)
 
 ## 1. Resultado
 
 Pessoas e Mercado estão abertos. O jogador vê a equipe, a folha e as vagas, procura por função, propõe salário e duração, acompanha as respostas e rescinde. Saves, versões de seção e catálogos não mudam.
 
-**Fora desta entrega:** as equipes rivais (§4.7, T10, M23), porque a DEV-025A não está na `main`. Como a especificação prevê, essa parte passa inteira à DEV-028B, sem linha vazia na tela.
+**Fora desta entrega:** as equipes rivais (§4.7, T10, M23), porque a DEV-025A não estava na `main` quando ela foi feita; entrou depois. Como a especificação prevê, essa parte passa inteira à DEV-028B, sem linha vazia na tela.
 
 | Critério | Situação | Prova |
 | --- | --- | --- |
@@ -58,9 +58,11 @@ Contêiner; vale a menor de até cinco medições, com dez funcionários e 12 pr
 | Abrir Pessoas | 23 ms | 100 ms |
 | Abrir Mercado | 39 ms | 100 ms |
 
+Com as 41 rivais, na carreira de produção (medição à parte, sem teste próprio): cotação 11,3 ms, Pessoas 36 ms e Mercado 58 ms. Na mesma hora, sem elas: 3,3, 30 e 54 ms.
+
 ## 5. Testes
 
-59 testes novos, em 12 arquivos `test_dev028a_*`, e a fixture `tests/fixtures/ui/staff_lab.gd`.
+62 testes novos, em 13 arquivos `test_dev028a_*`, e a fixture `tests/fixtures/ui/staff_lab.gd`.
 
 **Mutações, em cópias descartáveis: 35, todas detectadas.** Cobrem M1 a M29, algumas com duas variantes; a M23 não se aplica, porque não há perfil de rival. Uma (M18, em Pessoas) estava mal escrita na primeira rodada; refeita, foi detectada sem mudar teste.
 
@@ -80,7 +82,15 @@ Contêiner; vale a menor de até cinco medições, com dez funcionários e 12 pr
 | `dev030a_t08`, faixa de área bloqueada | Usa Garagem, que continua fechada, no lugar de Pessoas |
 | `dev028a_t08`, função sem vaga | **Reforçado:** o atalho agora é seguido até Empresa / Instalações, e abre a instalação certa; o caso de destino fechado continua coberto |
 
-**Suíte completa local, antes da mescla:** a primeira rodada, no commit `046d2b1`, teve 1 reprovação em 1.388 testes. Esta entrega havia reescrito os seis textos acima. Os originais voltaram, e a trava não mudou. A rodada depois da mescla é a do CI do GitHub, no PR.
+**Mescla da `main` com a DEV-025A, 31/12/2026:** três arquivos em conflito, com as duas partes mantidas. A seção `people` passou a guardar também os contratos das 41 rivais, e por isso `people:payroll` percorre só `_own(view)`. O teste novo `test_dev028a_t14_rivals.gd`, com a produção inteira e as rivais nascidas, prova:
+
+- `monthlyCents`, `staffMonthlyCents`, `byKind` e departamentos só com os contratos do jogador;
+- `people:history` sem linha das rivais, por tipo e por pessoa contratada por elas;
+- pessoa de rival fora dos livres e da cotação.
+
+Duas mutações, ambas detectadas: a folha percorrendo a seção inteira e o histórico sem o filtro de equipe. As montagens de teste desta entrega usam `people_lab.gd`, que já traz `P.alone(...)` da `main`; não havia outra a trocar.
+
+**Suíte completa local, antes das mesclas:** a primeira rodada, no commit `046d2b1`, teve 1 reprovação em 1.388 testes. Esta entrega havia reescrito os seis textos acima. Os originais voltaram, e a trava não mudou. A rodada depois das mesclas é a do CI do GitHub, no PR.
 
 ## 6. Capturas
 

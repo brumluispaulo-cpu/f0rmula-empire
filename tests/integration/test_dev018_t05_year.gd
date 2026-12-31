@@ -209,7 +209,7 @@ func test_next_due_order(t) -> void:
 
 func test_production_registry(t) -> void:
 	var s := M.created(M.production())
-	t.eq(M.production().ids(), ["commercial", "economy", "facilities", "people", "market", "academy", "calendar"], "ordem canônica")
+	t.eq(M.production().ids(), ["commercial", "economy", "facilities", "people", "market", "academy", "rivals", "calendar"], "ordem canônica")
 	t.ok(L.build(s, L.TRAINING), "obra na composição de produção")
 	for _turn in 9:
 		if D.now(s) != D.at(1, 16):

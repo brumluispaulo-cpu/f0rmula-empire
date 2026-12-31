@@ -4,6 +4,7 @@ extends RefCounted
 ## adulterado, rascunho incompleto, orçamento insuficiente, falha de alocação
 ## e de validação pós-comando com rollback sem alterações.
 
+const CareerCatalog := preload("res://core/domain/career/career_catalog.gd")
 const Result := preload("res://core/contracts/result.gd")
 const Int64 := preload("res://core/domain/values/int64.gd")
 const Creation := preload("res://core/domain/career/career_creation.gd")
@@ -95,12 +96,15 @@ func test_incomplete_draft_rolls_back(t) -> void:
 
 func test_insufficient_budget_via_injected_catalog(t) -> void:
 	var w := F.wrapped()
+	# US$ 2,6 mi cobrem a abertura das rivais (DEV-025A), não a do jogador com os sete
+	# centros, de US$ 3,9 mi (fixture; catálogo oficial intacto).
 	w.edits["catalog:investor_profiles"] = func(p: Dictionary) -> void:
 		for prof: Dictionary in p["items"]:
 			for ref: Dictionary in prof["categoryReferences"]:
-				ref["capitalCents"] = 100000000  # US$ 1 mi < US$ 1,4 mi obrigatórios (fixture; catálogo oficial intacto)
+				if ref["categoryId"] == "category:f3000":
+					ref["capitalCents"] = 260000000
 	var s = F.CareerSession.create(w, F.rng(), F.CAREER_ID).value
-	F.set_draft(s, F.ready_patch(F.options(s), 0))
+	F.set_draft(s, F.ready_patch(F.options(s), 0, CareerCatalog.INITIAL_SELECTABLE_FACILITY_IDS))
 	t.is_false(F.quote(s)["canConfirm"], "cotação bloqueia")
 	var r := F.confirm(s)
 	t.fails(r, Result.INVALID_STATE, "orçamento insuficiente")

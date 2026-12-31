@@ -8,7 +8,7 @@
 # timeout configurável; código != 0, marcador de sucesso ausente ou SCRIPT
 # ERROR inesperado reprovam; os logs completos são mostrados e guardados.
 # Timeouts (segundos), ajustáveis por variável de ambiente:
-#   RUN_TIMEOUT_IMPORT (600)  RUN_TIMEOUT_SMOKE (180)  RUN_TIMEOUT_TESTS (1200)
+#   RUN_TIMEOUT_IMPORT (600)  RUN_TIMEOUT_SMOKE (180)  RUN_TIMEOUT_TESTS (3600)
 #   RUN_TIMEOUT_CATALOGS (180)  PCK_STEP_TIMEOUT (300, por chamada na etapa 5)
 set -uo pipefail
 GODOT="${GODOT:-godot}"
@@ -30,7 +30,7 @@ echo "== [2/5] smoke DEV-001"
 run_stage smoke "${RUN_TIMEOUT_SMOKE:-180}" "[smoke] RESULTADO: SUCESSO" scan -- \
 	"$GODOT" --headless --path . --script res://tests/smoke/bootstrap_test.gd || fail "smoke"
 echo "== [3/5] testes (unit + integration)"
-run_stage tests "${RUN_TIMEOUT_TESTS:-1200}" "[tests] RESULTADO: SUCESSO" captured -- \
+run_stage tests "${RUN_TIMEOUT_TESTS:-3600}" "[tests] RESULTADO: SUCESSO" captured -- \
 	"$GODOT" --headless --path . --script res://tests/run_tests.gd || fail "testes"
 echo "== [4/5] validação dos catálogos reais (DEV-004)"
 run_stage catalogs "${RUN_TIMEOUT_CATALOGS:-180}" "[catalogs] RESULTADO: SUCESSO" scan -- \

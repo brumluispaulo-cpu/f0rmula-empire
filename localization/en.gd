@@ -394,6 +394,7 @@ const CREATION := {
 	"reason.color_length": "The code needs 7 characters, # and 6 digits; it has %d.",
 	"reason.insufficient_funds": "The cost of the facilities exceeds the investor's capital.",
 	"reason.investor_reputation_required": "The chosen investor requires a higher reputation than the current one. Choose another.",
+	"reason.team_name_taken": "A rival team already has this name. Choose another.",
 	"reason.cost_overflow": "The total cost could not be calculated.",
 	"reason.colors_identical": "Warning: the two colors are the same.",
 	"reason.colors_low_contrast": "Warning: the two colors have little contrast between them.",

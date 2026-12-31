@@ -9,7 +9,8 @@ extends RefCounted
 ##  minSeasons, maxSeasons, terminationPenaltyBp,
 ##  drivers: {attributeIds: em `order`, bandIds: em `order`, asking: {bandId: {titular, reserve}},
 ##   uncertainty: pontos de desvio, minAge, slots: {categoryId: {titular, reserve}},
-##   centres: de driver_band.gd, youth: {minAge, maxAge}, development: regras de evolution.gd}}
+##   centres: de driver_band.gd, youth: {minAge, maxAge}, development: regras de evolution.gd},
+##  rivalCategories: {teamId: categoryId}, das rivais do catálogo}
 
 const Result := preload("res://core/contracts/result.gd")
 const PlainData := preload("res://core/domain/values/plain_data.gd")
@@ -38,9 +39,10 @@ const _BAND_FIELDS: Array[String] = ["initialMonthlyCents", "band2MonthlyCents",
 
 ## Recebe os payloads lógicos dos catálogos, já validados pelo leitor, e o
 ## recorte das instalações. `driver_catalogs`: {attributes, bands, development,
-## categories, market, academy}.
+## categories, market, academy}. `rival_teams`: sem ele, só a equipe do jogador
+## pode ter contratos.
 static func build(functions: Dictionary, salaries: Dictionary, contracts: Dictionary, capacities: Dictionary, countries: Dictionary,
-		facility_slice: Dictionary, driver_catalogs: Dictionary) -> Result:
+		facility_slice: Dictionary, driver_catalogs: Dictionary, rival_teams: Dictionary = {"items": []}) -> Result:
 	var staffing: Dictionary = (capacities["items"] as Array).filter(func(i: Dictionary) -> bool: return i.has("garageDepartmentId"))[0]
 	var terms: Dictionary = contracts["items"][0]
 	for rule: Dictionary in [staffing, terms]:
@@ -70,6 +72,9 @@ static func build(functions: Dictionary, salaries: Dictionary, contracts: Dictio
 	var country_ids := {}
 	for c: Dictionary in countries["items"]:
 		country_ids[c["id"]] = true
+	var rival_categories := {}
+	for t: Dictionary in rival_teams["items"]:
+		rival_categories[t["id"]] = t["categoryId"]
 	var slice := {
 		"functionIds": rows.keys(),
 		"departmentIds": _ordered(functions["items"], true).map(func(d: Dictionary) -> String: return d["id"]),
@@ -81,6 +86,7 @@ static func build(functions: Dictionary, salaries: Dictionary, contracts: Dictio
 		"maxSeasons": terms["maxSeasons"],
 		"terminationPenaltyBp": terms["terminationPenaltyBp"],
 		"drivers": drivers.value,
+		"rivalCategories": rival_categories,
 	}
 	PlainData.seal(slice)
 	return Result.success(slice)

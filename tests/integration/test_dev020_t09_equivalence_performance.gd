@@ -117,7 +117,7 @@ func _candidate(section: Dictionary, role: Dictionary) -> Dictionary:
 
 func _seats(team: Dictionary) -> Dictionary:
 	var out := {}
-	for g: Dictionary in Vacancies.summary(P.people_slice(), team["facilities"], PeopleSection.employed(team["section"])):
+	for g: Dictionary in Vacancies.summary(P.people_slice(), team["facilities"], PeopleSection.employed(team["section"]["contracts"])):
 		out[g["groupId"]] = g["free"]
 	return out
 
@@ -242,7 +242,7 @@ func _add_staff(state: Dictionary, people: Dictionary) -> void:
 	state["nextEntitySequence"] = number + 2 * STAFF
 	for i in STAFF:
 		var function_id := P.ENGINEER if i < 35 else (P.TECHNICIAN if i < 38 else P.ADMINISTRATIVE)
-		var contract := {"id": "staff_contract:%d" % (number + STAFF + i), "personId": "person:%d" % (number + i), "functionId": function_id, "role": "", "monthlyCents": 400000,
+		var contract := {"id": "staff_contract:%d" % (number + STAFF + i), "teamId": state["team"]["id"], "personId": "person:%d" % (number + i), "functionId": function_id, "role": "", "monthlyCents": 400000,
 				"startDate": {"season": 1, "month": 1, "day": 16}, "endSeason": 3}
 		people["persons"].append({"id": contract["personId"], "name": {"given": "Ana", "family": "Teste"}, "bornDay": -9000 - i, "countryId": "country:br",
 				"history": [PeopleSection.hired_entry(D.at(1, 16), state["team"]["id"], contract)]})
@@ -256,7 +256,7 @@ func _add_drivers(state: Dictionary, people: Dictionary) -> void:
 	var number: int = state["nextEntitySequence"]
 	state["nextEntitySequence"] = number + 2 * DRIVERS
 	for i in DRIVERS:
-		var contract := {"id": "staff_contract:%d" % (number + DRIVERS + i), "personId": "person:%d" % (number + i), "functionId": "",
+		var contract := {"id": "staff_contract:%d" % (number + DRIVERS + i), "teamId": state["team"]["id"], "personId": "person:%d" % (number + i), "functionId": "",
 				"role": "titular" if i < 2 else "reserve", "monthlyCents": 400000, "startDate": {"season": 1, "month": 1, "day": 16}, "endSeason": 3}
 		people["persons"].append({"id": contract["personId"], "name": {"given": "Ana", "family": "Teste"}, "bornDay": -9000 - i, "countryId": "country:br",
 				"history": [PeopleSection.hired_entry(D.at(1, 16), state["team"]["id"], contract)]})
