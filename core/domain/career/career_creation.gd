@@ -27,8 +27,10 @@ const LEDGER_FACILITY := "facility_purchase"
 ## e `canConfirm`. Valores monetários em int64; `projectedCashCents` só com
 ## investidor escolhido (sem fabricar oferta). `reputation` é a reputação
 ## atual da carreira (UX-INV-01): investidor acima dela vira problema
-## `investor_reputation_required` e bloqueia a confirmação.
-static func quote(draft: Dictionary, index: Dictionary, reputation: int) -> Dictionary:
+## `investor_reputation_required` e bloqueia a confirmação. Nome igual ao de uma
+## rival, sem diferenciar maiúsculas, é o problema `team_name_taken` (DEV-025A §4.4).
+## `check_entry` falso: sem essas duas exigências, que só valem ao criar.
+static func quote(draft: Dictionary, index: Dictionary, reputation: int, check_entry: bool = true) -> Dictionary:
 	var pending: Array = []
 	for k in REQUIRED_FIELDS:
 		if draft.get(k) == null:
@@ -41,7 +43,9 @@ static func quote(draft: Dictionary, index: Dictionary, reputation: int) -> Dict
 	var investor: Variant = null
 	var projected: Variant = null
 	var offers: Array = index["creationOptions"]["initialInvestors"]
-	var locked := InvestorAccess.locked_ids(offers, reputation)
+	var locked := InvestorAccess.locked_ids(offers, reputation if check_entry else InvestorAccess.MAX_REPUTATION)
+	if check_entry and draft.get("name") != null and index["rivalNames"].has(draft["name"].to_lower()):
+		problems.append({"reason": "team_name_taken", "field": "draft.name"})
 	if draft.get("investorId") != null:
 		investor = (index["offers"][draft["investorId"]] as Dictionary).duplicate(true)
 		if locked.has(draft["investorId"]):
@@ -83,15 +87,16 @@ static func quote(draft: Dictionary, index: Dictionary, reputation: int) -> Dict
 ## fase errada INVALID_STATE (`career_already_created`), rascunho incompleto
 ## INVALID_STATE (`creation_incomplete`), orçamento INVALID_STATE
 ## (`insufficient_funds`), investidor acima da reputação INVALID_STATE
-## (`investor_reputation_required`), estouro OVERFLOW. Nada é alterado em
-## `state`. `check_reputation` falso só na revalidação por reconstrução de
-## um estado já criado (CareerState): a exigência vale no momento da criação,
-## e carreiras criadas na 0.1.0 com Ambicioso ou Elite continuam abrindo.
-static func build_team_state(state: Dictionary, index: Dictionary, check_reputation: bool = true) -> Result:
+## (`investor_reputation_required`), nome de rival INVALID_STATE
+## (`team_name_taken`), estouro OVERFLOW. Nada é alterado em `state`.
+## `check_entry` falso só na revalidação por reconstrução de um estado já criado
+## (CareerState): a reputação e o nome são exigidos no momento da criação, e
+## carreiras anteriores às duas exigências continuam abrindo.
+static func build_team_state(state: Dictionary, index: Dictionary, check_entry: bool = true) -> Result:
 	if state.get("phase") != PHASE_SETUP_PENDING:
 		return _fail(Result.INVALID_STATE, "career_already_created", "state.phase")
 	var draft: Dictionary = state["draft"]
-	var q := quote(draft, index, state["reputation"] if check_reputation else InvestorAccess.MAX_REPUTATION)
+	var q := quote(draft, index, state["reputation"], check_entry)
 	if not (q["pending"] as Array).is_empty():
 		return _fail(Result.INVALID_STATE, "creation_incomplete", "draft." + str(q["pending"][0]))
 	if not (q["problems"] as Array).is_empty():

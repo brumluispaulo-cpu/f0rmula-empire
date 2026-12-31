@@ -78,8 +78,10 @@ const TECHNICAL := [
 	["Forma do pedido: a tela monta sempre o mesmo formato.", ["invalid_payload", "unexpected_params", "params_not_empty", "payload_not_empty", "wrong_type",
 			"unexpected_field", "missing_field", "unknown_mode", "request_not_dictionary", "filter_shape", "empty_patch", "unknown_draft_field", "invalid_hours",
 			"until_out_of_range", "month_not_available", "season_not_available"]],
-	["Código que só existe no catálogo ou inventado: a tela usa os que as consultas devolvem.", ["unknown_facility", "unknown_staff_function", "unknown_reference"]],
+	["Código que só existe no catálogo ou inventado: a tela usa os que as consultas devolvem.", ["unknown_facility", "unknown_staff_function", "unknown_reference",
+			"unknown_category", "unknown_rival_team"]],
 	["Fase: as telas gerenciais só abrem com a equipe criada.", ["career_not_created"]],
+	["Rivais ainda por nascer num save antigo: a tela usa a lista, que vem vazia.", ["rivals_not_born"]],
 	["Criação da equipe: o texto é o da fachada da criação (team_creation_text.gd).", ["career_already_created"]],
 	["Salvamento: o texto é o da fachada de salvamento (Text.reason).", ["session_blocked", "sporting_session_active", "sporting_session_paused"]],
 	["Embrulho do turno: o motivo original vai em `cause`, e a tela mostra o genérico.", ["due_processing_refused"]],
@@ -88,7 +90,7 @@ const TECHNICAL := [
 			"reentrant_call", "sequence_overflow", "session_internal_failure", "session_not_blocked", "state_not_dictionary", "state_not_plain",
 			"unexpected_sequence", "unknown_command", "unknown_query", "validator_malformed_result", "random_port_invalid", "random_port_malformed_result",
 			"random_port_value_out_of_range", "random_restore_mismatch", "invalid_rng_snapshot", "snapshot_invalid", "snapshot_of_other_app",
-			"draw_scope_closed", "invalid_bound", "market_random_unavailable"]],
+			"draw_scope_closed", "invalid_bound", "market_random_unavailable", "rivals_random_unavailable"]],
 	["Catálogo ausente, inválido ou com regra que esta versão não conhece: a carreira nem abre.", ["catalog_port_malformed_result", "catalog_read_failed", "catalog_unavailable",
 			"catalog_version_missing", "academy_rules_unsupported", "cost_cap_class_missing", "cost_cap_policy_unsupported", "credit_interest_not_positive",
 			"credit_policy_unsupported", "department_without_vacancies", "facility_policy_unsupported", "market_rules_unsupported", "multiplier_not_exact",
@@ -102,7 +104,7 @@ const TECHNICAL := [
 	["Calendário: vencimento ou limite calculado errado por um módulo ou pelo turno.", ["due_in_past", "limit_in_past", "next_due_failed", "next_due_invalid", "phase_blocked"]],
 	["Pedido entre módulos por evento: o jogador não o escreve.", ["installments_empty", "invalid_key", "internal_kind", "ledger_kind_wrong_direction", "official_result_required",
 			"unknown_ledger_kind", "installment_not_positive", "contract_not_started", "kind_not_payroll", "kind_not_recurring", "include_current_day_invalid",
-			"duplicate_commitment", "kind_cannot_be_mandatory", "phase_does_not_match_kind", "market_already_generated", "people_already_generated"]],
+			"duplicate_commitment", "kind_cannot_be_mandatory", "phase_does_not_match_kind", "market_already_generated", "people_already_generated", "rivals_already_generated"]],
 	["Regra ainda sem comando: transferência entre equipes e eventos de reputação das provas.", ["same_team", "reputation_event_dormant", "unknown_reputation_event"]],
 ]
 
@@ -129,11 +131,14 @@ const SAVE_CHECKS := {
 	"res://modules/facilities/facilities_module.gd": ["_validate_section", "_validate_restored"],
 	"res://modules/market/market_module.gd": ["_validate_section", "_validate_restored"],
 	"res://modules/people/people_module.gd": ["_validate_section"],
+	"res://modules/rivals/rivals_module.gd": ["_validate_section", "_validate_restored"],
 }
-## Funções que devolvem texto que não é motivo: estágio do atraso e tipo do salário.
+## Funções que devolvem texto que não é motivo: estágio do atraso, tipo do salário e
+## grupo de vagas.
 const OTHER_TEXT := {
 	"res://core/domain/economy/delinquency.gd": ["stage"],
 	"res://core/domain/people/people_slice.gd": ["kind_of"],
+	"res://core/domain/people/staff_vacancies.gd": ["group_of"],
 }
 
 

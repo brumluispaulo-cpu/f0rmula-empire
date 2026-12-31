@@ -37,6 +37,32 @@ static func empty() -> Dictionary:
 ## `today` é a data da carreira; o save não informa a hora aqui: ela fica com o
 ## calendário (N1). `slot_ids` são os espaços do catálogo.
 static func check(data: Dictionary, today: Dictionary, next_entity: int, ledger: Array, slot_ids: Array) -> Result:
+	return _check(data, today, next_entity, slot_ids, ledger)
+
+
+## O mesmo para uma rival, cujo razão resumido não liga lançamento a contrato
+## (DEV-025A §4.8): cada contrato já recebeu algo, e o recebido dos assinados numa
+## temporada soma `income_by_season` {temporada: centavos}. Não lê preço do catálogo.
+static func check_summarized(data: Dictionary, today: Dictionary, next_entity: int, income_by_season: Dictionary, slot_ids: Array) -> Result:
+	var shape := _check(data, today, next_entity, slot_ids, null)
+	if not shape.is_ok:
+		return shape
+	var received := {}
+	for c: Dictionary in data["contracts"]:
+		var paid := Int64.subtract(c["season1ValueCents"], c["finalShareCents"])
+		if paid.is_ok:
+			paid = Int64.subtract(paid.value, _scheduled_total(c, today).value)
+		if not paid.is_ok or paid.value <= 0:
+			return _bad("sponsor_schedule_not_reconciled")
+		var sum := Int64.add(received.get(c["startSeason"], 0), paid.value)
+		if not sum.is_ok:
+			return _bad("sponsor_schedule_not_reconciled")
+		received[c["startSeason"]] = sum.value
+	return Result.success(null) if received == income_by_season else _bad("sponsor_income_not_reconciled")
+
+
+## A forma, igual para todos, e a conciliação do jogador; `ledger` null = sem ela.
+static func _check(data: Dictionary, today: Dictionary, next_entity: int, slot_ids: Array, ledger: Variant) -> Result:
 	if data.size() != KEYS.size() or not data.has_all(KEYS.keys()) or typeof(data["offers"]) != TYPE_ARRAY \
 			or typeof(data["contracts"]) != TYPE_ARRAY:
 		return _bad("commercial_section_shape")
@@ -94,13 +120,13 @@ static func _list_problem(items: Array, id_namespace: String, keys: Dictionary, 
 	return ""
 
 
-static func _contracts_problem(contracts: Array, today: Dictionary, ledger: Array) -> String:
+static func _contracts_problem(contracts: Array, today: Dictionary, ledger: Variant) -> String:
 	if contracts.is_empty():
 		return ""
 	var slots := {}
 	var sponsors := {}
-	var paid := _paid_by_contract(contracts, ledger)
-	if paid.is_empty():
+	var paid := {} if ledger == null else _paid_by_contract(contracts, ledger)
+	if ledger != null and paid.is_empty():
 		return "sponsor_schedule_not_reconciled"
 	for c: Dictionary in contracts:
 		if slots.has(c["slotId"]):
@@ -117,6 +143,8 @@ static func _contracts_problem(contracts: Array, today: Dictionary, ledger: Arra
 		var due := _scheduled_total(c, today)
 		if not due.is_ok:
 			return due.context["reason"]
+		if ledger == null:
+			continue
 		var total := Int64.add(due.value, paid[c["id"]])
 		if total.is_ok:
 			total = Int64.add(total.value, c["finalShareCents"])

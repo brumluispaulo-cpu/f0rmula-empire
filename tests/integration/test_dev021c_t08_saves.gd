@@ -69,7 +69,7 @@ func test_december(t) -> void:
 
 ## A forma das seções é a de antes, com e sem multa adiada.
 func test_versions(t) -> void:
-	t.eq([EconomyModule.SECTION_VERSION, PeopleModule.SECTION_VERSION], [2, 3], "versões sem mudança")
+	t.eq([EconomyModule.SECTION_VERSION, PeopleModule.SECTION_VERSION], [2, 4], "economy sem mudança; people só pela DEV-025A")
 	var made := TL.hired()
 	t.ok(P.terminate(made[0], made[1]["id"]), "à vista")
 	_reopened(t, made[0], "sem multa adiada")

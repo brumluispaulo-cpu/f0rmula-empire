@@ -43,6 +43,8 @@ func _named_in_files() -> Dictionary:
 	var count := 0
 	var names := {}
 	for file in DirAccess.get_files_at(DATA_DIR):
+		if file == "rival_teams.json":  # DEV-025A §4.11: os 41 nomes vêm por `rivals:teams`, iguais nos dois idiomas
+			continue
 		var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA_DIR.path_join(file)))
 		for item: Dictionary in parsed["payload"].get("items", []):
 			if item.has("namePtBr") or item.has("nameEn"):

@@ -55,7 +55,7 @@ Contêiner, em série; vale a menor de até cinco medições.
 | Carregar 13 mil lançamentos até o Início (PEND-026A-04) | 2,03 s | 3 s |
 | Só carregar os dados, no mesmo save | 1,64 s | 3 s |
 | Reler o Início com 355 lançamentos | 30 ms | 100 ms |
-| Três meses em passos, contra `advance` | 375 ms contra 364 ms (+3%) | +10% |
+| Três meses em passos, contra `advance` | 375 ms contra 364 ms (+3%) | +10%; desde 31/12/2026, +10% ou +25 ms (decisão do criador, na DEV-025A) |
 
 - `test_dev026a_t09` passa a medir `load_screen` também no save pesado.
 - `career:get_overview` continua devolvendo o razão inteiro, porque mudá-la está fora da §3. A tela só usa os cinco últimos.

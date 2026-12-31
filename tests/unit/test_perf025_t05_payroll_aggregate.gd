@@ -83,9 +83,10 @@ func test_refusals(t) -> void:
 	t.fails(Aggregate.of(many, D.at(12, 1), "rival:1"), Result.OVERFLOW, "nem a do ato")
 
 
-func test_not_wired_yet(t) -> void:
-	for root: String in ["res://modules", "res://ui", "res://core"]:
-		t.eq(_users(root), [], "%s: ninguém a usa antes da DEV-025" % root)
+## A folha do jogador continua por contrato: só a das rivais é agregada (DEV-025A).
+func test_only_the_rivals_use_it(t) -> void:
+	for case: Array in [["res://modules", []], ["res://ui", []], ["res://core", ["rival_payroll.gd"]]]:
+		t.eq(_users(case[0]), case[1], "%s: quem a usa" % case[0])
 
 
 func _users(dir: String) -> Array:

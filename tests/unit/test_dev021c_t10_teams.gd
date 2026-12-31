@@ -54,7 +54,7 @@ func _rival(cash: int, late: bool) -> Dictionary:
 	var section: Dictionary = P.people(TL.hired()[0])
 	var ids: Array = section["drivers"].slice(0, 2).map(func(d: Dictionary) -> String: return d["personId"])
 	var team := {"teamId": "team:2", "categoryId": "category:f3000", "facilities": [], "nextEntityId": 900, "section": section.merged({"contracts": []}, true)}
-	team["section"]["contracts"] = range(2).map(func(i: int) -> Dictionary: return {"id": "staff_contract:%d" % (800 + i), "personId": ids[i], "functionId": "",
+	team["section"]["contracts"] = range(2).map(func(i: int) -> Dictionary: return {"id": "staff_contract:%d" % (800 + i), "teamId": "team:2", "personId": ids[i], "functionId": "",
 			"role": "titular", "monthlyCents": 1000000 * (i + 1), "startDate": {"season": 1, "month": 1, "day": 2}, "endSeason": 1})
 	var economy := {"cashCents": cash, "ledger": [], "categoryId": "category:f3000", "nextEntityId": 5000, "section": Obligations.empty_section()}
 	if late:

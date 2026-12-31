@@ -60,8 +60,8 @@ func test_real_flow_and_round_trips(t) -> void:
 	t.eq(app.current_route_id(), "manager_home", "confirmação leva ao Início")
 	t.eq(F.state(app.session)["phase"], "team_created", "equipe constituída")
 	var created_snap := _snap(app)
-	t.eq(created_snap["payload"]["state"]["nextEntitySequence"], 228,
-			"IDs alocados uma única vez: sede e instalações até 6, as 14 ofertas da abertura (DEV-015), as 60 parcelas de manutenção (DEV-018) os 105 profissionais (DEV-019+020) os 30 pilotos (DEV-022) e os 12 jovens (DEV-023)")
+	t.eq(created_snap["payload"]["state"]["nextEntitySequence"], 10216,
+			"IDs alocados uma única vez: sede e instalações até 6, as 14 ofertas da abertura (DEV-015), as 60 parcelas de manutenção (DEV-018) os 105 profissionais (DEV-019+020) os 30 pilotos (DEV-022), os 12 jovens (DEV-023) e, das 41 rivais (DEV-025A), os 9.988 de instalações, patrocínios, obrigações, pessoas e contratos")
 	for i in 3:
 		app.screen.main_menu_requested.emit()
 		await h.settle(3)

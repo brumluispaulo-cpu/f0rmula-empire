@@ -7,8 +7,8 @@ extends RefCounted
 ## `calendar` consulta os vencimentos dos demais e por isso fica por último.
 ##
 ## Módulo que depende do catálogo recebe do descritor um recorte imutável, lido
-## aqui: um módulo nunca abre o catálogo (DEV-014 §4.3, B4). O `market` recebe
-## também a fábrica do próprio gerador: módulo não importa `simulation/` (O-01).
+## aqui: um módulo nunca abre o catálogo (DEV-014 §4.3, B4). O `market` e o `rivals`
+## recebem também a fábrica do próprio gerador: módulo não importa `simulation/` (O-01).
 
 const Result := preload("res://core/contracts/result.gd")
 const CatalogReaderPort := preload("res://core/contracts/ports/catalog_reader_port.gd")
@@ -20,6 +20,7 @@ const FacilitySlice := preload("res://core/domain/facilities/facility_slice.gd")
 const PeopleSlice := preload("res://core/domain/people/people_slice.gd")
 const MarketSlice := preload("res://core/domain/market/market_slice.gd")
 const AcademySlice := preload("res://core/domain/academy/academy_slice.gd")
+const RivalSlice := preload("res://core/domain/rivals/rival_slice.gd")
 const Rng := preload("res://simulation/rng_pm48271.gd")
 const CommercialModule := preload("res://modules/commercial/commercial_module.gd")
 const EconomyModule := preload("res://modules/economy/economy_module.gd")
@@ -27,6 +28,7 @@ const FacilitiesModule := preload("res://modules/facilities/facilities_module.gd
 const PeopleModule := preload("res://modules/people/people_module.gd")
 const MarketModule := preload("res://modules/market/market_module.gd")
 const AcademyModule := preload("res://modules/academy/academy_module.gd")
+const RivalsModule := preload("res://modules/rivals/rivals_module.gd")
 const CalendarModule := preload("res://modules/calendar/calendar_module.gd")
 
 
@@ -50,9 +52,14 @@ static func descriptors(reader: CatalogReaderPort) -> Result:
 	var academy := _academy_slice(reader, people.value)
 	if not academy.is_ok:
 		return academy
+	var rivals := _rivals_slice(reader, {"commercial": commercial.value, "economy": economy.value, "facilities": facilities.value,
+			"people": people.value, "market": market.value})
+	if not rivals.is_ok:
+		return rivals
 	return Result.success([CommercialModule.descriptor(commercial.value), EconomyModule.descriptor(economy.value),
 			FacilitiesModule.descriptor(facilities.value), PeopleModule.descriptor(people.value),
-			MarketModule.descriptor(market.value, random_source), AcademyModule.descriptor(academy.value), CalendarModule.descriptor()])
+			MarketModule.descriptor(market.value, random_source), AcademyModule.descriptor(academy.value),
+			RivalsModule.descriptor(rivals.value, random_source), CalendarModule.descriptor()])
 
 
 ## Gerador no estado dado, exclusivo de quem pede.
@@ -80,11 +87,12 @@ static func _people_slice(reader: CatalogReaderPort, facilities: Dictionary) -> 
 	if not payloads.is_ok:
 		return payloads
 	var drivers := _payloads(reader, [CatalogSchema.DRIVER_ATTRIBUTES, CatalogSchema.DRIVER_SALARY_BANDS, CatalogSchema.DRIVER_DEVELOPMENT,
-			CatalogSchema.CATEGORIES, CatalogSchema.MARKET_RULES, CatalogSchema.ACADEMY])
+			CatalogSchema.CATEGORIES, CatalogSchema.MARKET_RULES, CatalogSchema.ACADEMY, CatalogSchema.RIVAL_TEAMS])
 	if not drivers.is_ok:
 		return drivers
 	return PeopleSlice.build.callv(payloads.value + [facilities, {"attributes": drivers.value[0], "bands": drivers.value[1],
-			"development": drivers.value[2], "categories": drivers.value[3], "market": drivers.value[4], "academy": drivers.value[5]}])
+			"development": drivers.value[2], "categories": drivers.value[3], "market": drivers.value[4], "academy": drivers.value[5]},
+			drivers.value[6]])
 
 
 ## `economy` traz o recorte do teto: diz que tipos de salário contam nele.
@@ -96,6 +104,13 @@ static func _market_slice(reader: CatalogReaderPort, people: Dictionary, economy
 static func _academy_slice(reader: CatalogReaderPort, people: Dictionary) -> Result:
 	var payloads := _payloads(reader, [CatalogSchema.ACADEMY])
 	return payloads if not payloads.is_ok else AcademySlice.build(payloads.value[0], people)
+
+
+## `rules`: os recortes dos outros módulos, que valem também para as rivais.
+static func _rivals_slice(reader: CatalogReaderPort, rules: Dictionary) -> Result:
+	var payloads := _payloads(reader, [CatalogSchema.RIVAL_TEAMS, CatalogSchema.RIVAL_WORLD_RULES, CatalogSchema.INVESTORS,
+			CatalogSchema.INVESTOR_PROFILES, CatalogSchema.FACILITIES])
+	return payloads if not payloads.is_ok else RivalSlice.build.callv(payloads.value + [rules])
 
 
 static func _economy_slice(reader: CatalogReaderPort) -> Result:

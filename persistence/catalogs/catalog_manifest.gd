@@ -48,6 +48,9 @@ const CATALOG_FILES: Dictionary = {
 	"catalog:sponsors": "sponsors.json",
 	"catalog:market_rules": "market_rules.json",
 	"catalog:person_names": "person_names.json",
+	"catalog:management_profiles": "management_profiles.json",
+	"catalog:rival_teams": "rival_teams.json",
+	"catalog:rival_world_rules": "rival_world_rules.json",
 }
 
 const MAX_SCHEMA_VERSION := 1000000

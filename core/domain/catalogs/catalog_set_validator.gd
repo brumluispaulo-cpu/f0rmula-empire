@@ -11,7 +11,7 @@ extends RefCounted
 ## maxLevel das instalações obrigatórias; padrão de carreira apontando para a
 ## categoria de entrada; e, dos catálogos do DEV-012, um registro por categoria,
 ## por nível ou por função, setor e país de cada patrocinador, biblioteca de nomes
-## por país, faixas salariais no ponto médio, coeficientes inteiros do mercado e do treino, faixas contíguas e tabelas crescentes ou
+## por país, referências e pesos do mundo das rivais (DEV-025A), faixas salariais no ponto médio, coeficientes inteiros do mercado e do treino, faixas contíguas e tabelas crescentes ou
 ## decrescentes. Os valores aprovados em si são verificados pelos
 ## testes golden, não aqui.
 ## Erros: Result INVALID_STATE com {"reason", "catalogId", "recordId", "field"}.
@@ -48,7 +48,7 @@ static func validate(payloads: Dictionary) -> Result:
 			_check_facility_capacities, _check_staff, _check_driver_attributes, _check_salary_bands,
 			_check_driver_development, _check_ranges, _check_promotion, _check_sponsors, _check_market_rules, _check_driver_market,
 			_check_youth_market, _check_training,
-			_check_person_names]:
+			_check_person_names, _check_rival_teams, _check_rival_world]:
 		var r: Result = check.call(payloads, owner)
 		if not r.is_ok:
 			return r
@@ -404,6 +404,43 @@ static func _check_training(payloads: Dictionary, _owner: Dictionary) -> Result:
 
 static func _check_person_names(payloads: Dictionary, owner: Dictionary) -> Result:
 	return _one_per_target(payloads, owner, S.PERSON_NAMES, _items(payloads, S.PERSON_NAMES), "countryId", S.COUNTRIES, "country")
+
+
+static func _check_rival_teams(payloads: Dictionary, owner: Dictionary) -> Result:
+	for t: Dictionary in _items(payloads, S.RIVAL_TEAMS):
+		for pair: Array in [["categoryId", S.CATEGORIES], ["countryId", S.COUNTRIES], ["managementProfileId", S.MANAGEMENT_PROFILES],
+				["investorId", S.INVESTORS], ["investorProfileId", S.INVESTOR_PROFILES], ["symbolId", S.IDENTITY_SYMBOLS],
+				["liveryId", S.LIVERY_TEMPLATES]]:
+			var r := _check_ref(owner, t[pair[0]], pair[1], S.RIVAL_TEAMS, t["id"], pair[0])
+			if not r.is_ok:
+				return r
+	return Result.success(null)
+
+
+## Uma ocupação por perfil de administração e um quadro de faixas por categoria,
+## cada um somando 100% e com todas as faixas, na ordem delas (DEV-025A §4.1).
+static func _check_rival_world(payloads: Dictionary, owner: Dictionary) -> Result:
+	var rules: Dictionary = _items(payloads, S.RIVAL_WORLD_RULES)[0]
+	var facilities: Array = rules["initialFacilityIds"].map(func(id: String) -> Array: return [id, S.FACILITIES, "initialFacilityIds"])
+	for ref: Array in facilities + rules["trainingCenterProfileIds"].map(
+			func(id: String) -> Array: return [id, S.MANAGEMENT_PROFILES, "trainingCenterProfileIds"]):
+		var r := _check_ref(owner, ref[0], ref[1], S.RIVAL_WORLD_RULES, rules["id"], ref[2])
+		if not r.is_ok:
+			return r
+	for pair: Array in [["occupancyByProfile", "managementProfileId", S.MANAGEMENT_PROFILES, "management_profile"],
+			["bandWeights", "categoryId", S.CATEGORIES, "category"]]:
+		var rows: Array = rules[pair[0]].map(func(row: Dictionary) -> Dictionary: return {"id": rules["id"], pair[1]: row[pair[1]]})
+		var r := _one_per_target(payloads, owner, S.RIVAL_WORLD_RULES, rows, pair[1], pair[2], pair[3])
+		if not r.is_ok:
+			return r
+	var bands := _by_order(_kind(payloads, S.DRIVER_SALARY_BANDS, "driver_salary_band")).map(func(b: Dictionary) -> String: return b["id"])
+	for row: Dictionary in rules["bandWeights"]:
+		if row["titularBp"].map(func(w: Dictionary) -> String: return w["bandId"]) != bands:
+			return _err("references_incomplete", S.RIVAL_WORLD_RULES, rules["id"], "titularBp")
+		for weights: Array in [row["staffBp"], row["titularBp"].map(func(w: Dictionary) -> int: return w["weightBp"])]:
+			if weights.reduce(func(sum: int, w: int) -> int: return sum + w, 0) != S.BP_BASE:
+				return _err("weights_total", S.RIVAL_WORLD_RULES, rules["id"], "bandWeights")
+	return Result.success(null)
 
 
 ## Ponto médio das faixas 2 e 4 (H2). Os valores do catálogo cabem na soma.

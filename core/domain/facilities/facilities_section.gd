@@ -8,6 +8,7 @@ extends RefCounted
 ##  maintenanceFrom: instante|null}
 
 const Result := preload("res://core/contracts/result.gd")
+const Int64 := preload("res://core/domain/values/int64.gd")
 const SimDate := preload("res://core/domain/time/sim_date.gd")
 const SimInstant := preload("res://core/domain/time/sim_instant.gd")
 const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
@@ -35,6 +36,14 @@ static func for_opening(facilities: Array) -> Dictionary:
 	var out := empty()
 	for f: Dictionary in facilities:
 		out["levelCosts"][f["id"]] = [{"costCents": f["costCents"], "workId": null}]
+	return out
+
+
+## Níveis comprados todos na abertura: {instanceId: [centavos por nível]}.
+static func for_levels(level_costs: Dictionary) -> Dictionary:
+	var out := empty()
+	for id: String in level_costs:
+		out["levelCosts"][id] = level_costs[id].map(func(cents: int) -> Dictionary: return {"costCents": cents, "workId": null})
 	return out
 
 
@@ -98,6 +107,37 @@ static func check(data: Dictionary, career: Dictionary, slice: Dictionary) -> Re
 	return Result.success(null)
 
 
+## O mesmo para uma rival, cujo razão resumido não liga lançamento a instalação
+## (DEV-025A §4.8): nenhuma obra, todo nível com custo positivo e sem obra, a soma
+## deles igual a `costCents`, e a da equipe, a `purchased_cents`. Não lê preço do catálogo.
+static func check_summarized(data: Dictionary, facilities: Array, purchased_cents: int) -> Result:
+	if data.size() != KEYS.size() or not data.has_all(KEYS) or typeof(data["levelCosts"]) != TYPE_DICTIONARY or typeof(data["works"]) != TYPE_ARRAY:
+		return _bad("facilities_section_shape", "facilities")
+	if not data["works"].is_empty() or data["maintenanceFrom"] != null:
+		return _bad("facility_work_not_supported", "facilities.works")
+	var costs: Dictionary = data["levelCosts"]
+	if costs.size() != facilities.size():
+		return _bad("level_costs_mismatch", "facilities.levelCosts")
+	var total := Result.success(0)
+	for f: Dictionary in facilities:
+		var levels: Variant = costs.get(f["id"])
+		if not _has_a_cost_per_level(levels, f):
+			return _bad("level_costs_mismatch", "facilities.levelCosts")
+		var sum := Result.success(0)
+		for level: Variant in levels:
+			if not _is_level_cost(level):
+				return _bad("level_cost_shape", "facilities.levelCosts")
+			if level["costCents"] <= 0 or level["workId"] != null:
+				return _bad("level_cost_not_the_opening", "facilities.levelCosts")
+			sum = Int64.add(sum.value, level["costCents"])
+			if not sum.is_ok:
+				return _bad("level_costs_not_reconciled", "facilities.levelCosts")
+		total = Int64.add(total.value, sum.value)
+		if not total.is_ok or sum.value != f["costCents"]:
+			return _bad("level_costs_not_reconciled", "facilities.levelCosts")
+	return Result.success(null) if total.value == purchased_cents else _bad("level_costs_not_reconciled", "facilities.levelCosts")
+
+
 ## O razão paga os níveis que existem (DEV-026A §4.9, 07b)? Instalações da abertura
 ## + obras pagas e não canceladas − vendas = níveis atuais + obras em andamento. A
 ## conta é da equipe inteira: o razão não liga a obra vendida à instalação.
@@ -141,12 +181,11 @@ static func _costs_problem(costs: Dictionary, facilities: Array, paid: Dictionar
 		return "level_costs_mismatch"
 	for f: Dictionary in facilities:
 		var levels: Variant = costs.get(f["id"])
-		if typeof(levels) != TYPE_ARRAY or levels.size() != f["level"]:
+		if not _has_a_cost_per_level(levels, f):
 			return "level_costs_mismatch"
 		for i: int in levels.size():
 			var level: Variant = levels[i]
-			if typeof(level) != TYPE_DICTIONARY or level.size() != 2 or not level.has_all(["costCents", "workId"]) \
-					or typeof(level["costCents"]) != TYPE_INT:
+			if not _is_level_cost(level):
 				return "level_cost_shape"
 			if i == 0 and f["costCents"] > 0:
 				if level["workId"] != null or level["costCents"] != f["costCents"]:
@@ -154,6 +193,14 @@ static func _costs_problem(costs: Dictionary, facilities: Array, paid: Dictionar
 			elif not _claim(level["workId"], level["costCents"], paid, used):
 				return "level_cost_not_paid"
 	return ""
+
+
+static func _has_a_cost_per_level(levels: Variant, facility: Dictionary) -> bool:
+	return typeof(levels) == TYPE_ARRAY and levels.size() == facility["level"]
+
+
+static func _is_level_cost(level: Variant) -> bool:
+	return typeof(level) == TYPE_DICTIONARY and level.size() == 2 and level.has_all(["costCents", "workId"]) and typeof(level["costCents"]) == TYPE_INT
 
 
 static func _works_problem(works: Array, career: Dictionary, today: Dictionary, slice: Dictionary, paid: Dictionary, used: Dictionary) -> String:

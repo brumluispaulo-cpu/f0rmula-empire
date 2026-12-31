@@ -12,7 +12,7 @@ extends RefCounted
 ##   preços nem demais valores: isso é verificado pelos testes golden.
 ##
 ## Política de versão: só versões registradas em RULES são publicadas. Uma
-## versão desconhecida (ex.: "2.6.1") é rejeitada com NOT_IMPLEMENTED, de modo
+## versão desconhecida (ex.: "2.7.1") é rejeitada com NOT_IMPLEMENTED, de modo
 ## que trocar o texto de catalogVersion no manifest não contorna as
 ## invariantes. Uma nova versão de conteúdo aprovada entra acrescentando suas
 ## invariantes aqui, na mesma revisão que altera os dados.
@@ -20,7 +20,8 @@ extends RefCounted
 ## conjunto só, e os saves antigos entram pela reassociação (CatalogRebind). A
 ## 2.0.0 saiu do mesmo modo com a 2.1.0 (DEV-015 e CONT-001), esta com a 2.2.0
 ## (DEV-017), esta com a 2.3.0 (DEV-018), esta com a 2.4.0
-## (DEV-019+020), esta com a 2.5.0 (DEV-021+022) e esta com a 2.6.0 (DEV-023+024).
+## (DEV-019+020), esta com a 2.5.0 (DEV-021+022), esta com a 2.6.0 (DEV-023+024) e esta com a 2.7.0
+## (DEV-025A).
 ##
 ## Listas de versão, separadas de propósito (DEV-012 §7.2):
 ## - `compatibleFrom`: versões do ESTADO CORRENTE que são reassociadas a esta;
@@ -36,9 +37,9 @@ const CatalogSchema := preload("res://core/domain/catalogs/catalog_schema.gd")
 const S := CatalogSchema
 
 const RULES: Dictionary = {
-	"2.6.0": {
-		"compatibleFrom": ["1.0.0", "2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0"],
-		"recognizedOrigins": ["1.0.0", "2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0"],
+	"2.7.0": {
+		"compatibleFrom": ["1.0.0", "2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0"],
+		"recognizedOrigins": ["1.0.0", "2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0"],
 		"counts": {
 			"catalog:categories": 3,
 			"catalog:countries": 32,
@@ -72,6 +73,9 @@ const RULES: Dictionary = {
 			"catalog:sponsors": 60,
 			"catalog:market_rules": 3,  # profissionais, pilotos e jovens
 			"catalog:person_names": 32,  # um por país (CONT-002)
+			"catalog:management_profiles": 6,
+			"catalog:rival_teams": 41,  # CONT-003
+			"catalog:rival_world_rules": 1,
 		},
 		"mandatory_core": ["facility:headquarters", "facility:factory", "facility:garage", "facility:warehouse"],
 		"max_level_overrides": {"facility:warehouse": 5},
@@ -79,6 +83,22 @@ const RULES: Dictionary = {
 		"entry_category": "category:f3000",
 		"initial_offers": 5,
 		"sponsors_per_sector": 5,
+		"rivals": {  # CONT-003 §1; perfis pela D09 e pela D10 do LEV-025
+			"teams": {"category:f3000": 15, "category:f2000": 14, "category:f1000": 12},
+			"reputation": {"category:f3000": 10, "category:f2000": 40, "category:f1000": 60},
+			"management": {
+				"category:f3000": {"developer": 3, "commercial": 3, "balanced": 3, "innovative": 2, "conservative": 2, "aggressive": 2},
+				"category:f2000": {"developer": 3, "commercial": 3, "balanced": 2, "innovative": 2, "conservative": 2, "aggressive": 2},
+				"category:f1000": {"developer": 2, "commercial": 2, "balanced": 2, "innovative": 2, "conservative": 2, "aggressive": 2},
+			},
+			"investor": {
+				"category:f3000": {"conservative": 3, "moderate": 3, "competitive": 3, "ambitious": 3, "elite": 3},
+				"category:f2000": {"conservative": 2, "moderate": 3, "competitive": 3, "ambitious": 3, "elite": 3},
+				"category:f1000": {"conservative": 2, "moderate": 2, "competitive": 3, "ambitious": 3, "elite": 2},
+			},
+			"teams_per_investor": 3,
+			"repeated_investors": {"category:f3000": 1},
+		},
 	},
 }
 
@@ -111,7 +131,8 @@ static func validate(catalog_version: Variant, payloads: Dictionary) -> Result:
 	for catalog_id: String in CatalogSchema.CATALOG_IDS:
 		if (payloads[catalog_id]["items"] as Array).size() != int(counts[catalog_id]):
 			return _err("content_count_mismatch", catalog_id, "", "payload.items")
-	for check: Callable in [_check_facilities, _check_entry_category, _check_initial_offers, _check_sponsors, _check_credit]:
+	for check: Callable in [_check_facilities, _check_entry_category, _check_initial_offers, _check_sponsors, _check_credit,
+			_check_rivals, _check_rival_openings]:
 		var r: Result = check.call(rules, payloads)
 		if not r.is_ok:
 			return r
@@ -177,6 +198,79 @@ static func _check_credit(_rules: Dictionary, payloads: Dictionary) -> Result:
 		if c["insolvencyDays"] <= c["crisisDays"]:
 			return _err("insolvency_not_after_crisis", S.CREDIT, c["id"], "insolvencyDays")
 	return Result.success(null)
+
+
+## As 41 rivais (CONT-003 §1): quantas por categoria e por perfil, investidores
+## repetidos, reputação de partida e nomes que não são os de outra marca.
+static func _check_rivals(rules: Dictionary, payloads: Dictionary) -> Result:
+	var want: Dictionary = rules["rivals"]
+	var floor_of := {}
+	for e: Dictionary in payloads[S.INVESTOR_PROFILE_ELIGIBILITY]["items"]:
+		floor_of[e["profileId"]] = e["minimumReputation"]
+	var taken := {}
+	for source: Array in [[S.INVESTORS, "namePtBr"], [S.INVESTORS, "nameEn"], [S.SPONSORS, "name"]]:
+		for item: Dictionary in payloads[source[0]]["items"]:
+			taken[item[source[1]].to_lower()] = true
+			taken[item["id"].get_slice(":", 1)] = true
+	var teams := {}
+	var management := {}
+	var investor := {}
+	var by_investor := {}
+	var pairs := {}
+	for t: Dictionary in payloads[S.RIVAL_TEAMS]["items"]:
+		var category: String = t["categoryId"]
+		if taken.has(t["name"].to_lower()) or taken.has(t["id"].get_slice(":", 1)):
+			return _err("rival_name_taken", S.RIVAL_TEAMS, t["id"], "name")
+		if t["initialReputation"] != maxi(want["reputation"][category], floor_of.get(t["investorProfileId"], 0)):
+			return _err("rival_reputation_mismatch", S.RIVAL_TEAMS, t["id"], "initialReputation")
+		teams[category] = teams.get(category, 0) + 1
+		_count(management.get_or_add(category, {}), t["managementProfileId"].get_slice(":", 1))
+		_count(investor.get_or_add(category, {}), t["investorProfileId"].get_slice(":", 1))
+		_count(by_investor, t["investorId"])
+		_count(pairs.get_or_add(category, {}), t["investorId"])
+	for pair: Array in [[teams, "teams", "categoryId"], [management, "management", "managementProfileId"], [investor, "investor", "investorProfileId"]]:
+		if pair[0] != want[pair[1]]:
+			return _err("rival_count_mismatch", S.RIVAL_TEAMS, "", pair[2])
+	if by_investor.values().any(func(n: int) -> bool: return n > want["teams_per_investor"]):
+		return _err("rival_investor_repeated", S.RIVAL_TEAMS, "", "investorId")
+	for category: String in pairs:
+		if teams[category] - pairs[category].size() > want["repeated_investors"].get(category, 0):
+			return _err("rival_investor_repeated", S.RIVAL_TEAMS, "", "investorId")
+	return Result.success(null)
+
+
+## O capital de cada rival paga as instalações da abertura (DEV-025A §4.4), e os
+## centros iniciais existem no nível mínimo da categoria.
+static func _check_rival_openings(_rules: Dictionary, payloads: Dictionary) -> Result:
+	var world: Dictionary = payloads[S.RIVAL_WORLD_RULES]["items"][0]
+	var share := {}  # nível -> pontos-base acumulados do nível 1 até ele
+	var levels: Array = payloads[S.FACILITY_LEVELS]["items"].duplicate()
+	levels.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["level"] < b["level"])
+	for l: Dictionary in levels:
+		share[l["level"]] = share.get(l["level"] - 1, 0) + l["incrementalBuildBp"]
+	var level_of := {}
+	for c: Dictionary in payloads[S.CATEGORIES]["items"]:
+		level_of[c["id"]] = c["minimumCoreFacilityLevel"]
+	var capital := {}
+	for p: Dictionary in payloads[S.INVESTOR_PROFILES]["items"]:
+		for ref: Dictionary in p["categoryReferences"]:
+			capital[[p["id"], ref["categoryId"]]] = ref["capitalCents"]
+	for t: Dictionary in payloads[S.RIVAL_TEAMS]["items"]:
+		var level: int = level_of[t["categoryId"]]
+		var cost := 0
+		for f: Dictionary in payloads[S.FACILITIES]["items"]:
+			if f["mandatoryCore"] or world["initialFacilityIds"].has(f["id"]) \
+					or (f["id"] == S.TRAINING_CENTER and world["trainingCenterProfileIds"].has(t["managementProfileId"])):
+				if level > f["maxLevel"]:
+					return _err("rival_facility_above_max_level", S.RIVAL_WORLD_RULES, world["id"], "initialFacilityIds")
+				cost += f["baseBuildCents"] * share[level] / S.BP_BASE
+		if capital[[t["investorProfileId"], t["categoryId"]]] <= cost:
+			return _err("rival_capital_below_opening", S.RIVAL_TEAMS, t["id"], "investorProfileId")
+	return Result.success(null)
+
+
+static func _count(totals: Dictionary, key: String) -> void:
+	totals[key] = totals.get(key, 0) + 1
 
 
 static func _err(reason: String, catalog_id: String, record_id: String, field: String) -> Result:

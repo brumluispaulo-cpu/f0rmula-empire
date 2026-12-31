@@ -17,6 +17,8 @@ const MAX_INT := 10_000_000_000_000
 const MAX_BASE_VALUES := 1_000_000
 ## Valores em cada seção: uma obrigação ocupa 16.
 const MAX_SECTION_VALUES := 100_000
+## As que guardam as 41 rivais (DEV-025A §4.8, D04): as pessoas delas e o resto.
+const MAX_VALUES_BY_SECTION := {"people": 300_000, "rivals": 300_000}
 
 
 ## `payload` com a forma já conferida. Dado que só um save adulterado tem: INVALID_STATE.
@@ -28,7 +30,7 @@ static func check(payload: Dictionary) -> Result:
 		if not reason.is_empty():
 			return _bad(reason, "snapshot.payload." + part)
 	for id: String in payload["modules"]:
-		var reason := _problem([payload["modules"][id]["data"]], MAX_SECTION_VALUES)
+		var reason := _problem([payload["modules"][id]["data"]], MAX_VALUES_BY_SECTION.get(id, MAX_SECTION_VALUES))
 		if not reason.is_empty():
 			return _bad(reason, "snapshot.payload.modules.%s.data" % id)
 	return Result.success(null)
