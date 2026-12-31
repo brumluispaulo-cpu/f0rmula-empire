@@ -10,6 +10,7 @@ Módulos de jogo (empresa, pessoas, engenharia, garagem, mercado, competição, 
 | `people/` (DEV-019 e DEV-021 a DEV-024) | dono das pessoas, livres e contratadas, dos funcionários, pilotos, jovens e sua evolução, contratos, folha, rescisões e vagas ocupadas |
 | `market/` (DEV-020, DEV-022 e DEV-023) | geração de profissionais, pilotos e jovens, mercado, propostas e respostas |
 | `academy/` (DEV-023) | financiamento e prioritários dos jovens, pedido mensal de treino, filtro e lista de observação |
+| `rivals/` (DEV-025A) | dono do dinheiro, das obrigações, dos patrocínios e das instalações das 41 equipes rivais, com as mesmas regras puras do jogador |
 | `calendar/` (DEV-013) | hora e fase atuais; avanço de vencimento em vencimento |
 
 Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV-011 §3](../docs/entregas/DEV-011.md); os contratos, em [CONTRATOS-TECNICOS.md §12](../docs/CONTRATOS-TECNICOS.md).
@@ -23,7 +24,7 @@ Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV
 - `validateSection` é pura e só lê: o resultado depende só da seção e do estado-base recebidos. `view.approved` pode poupar conferência, nunca mudar o resultado (PERF-025). O núcleo não a chama de novo enquanto os dois não mudarem (PERF-011).
 - Os lançamentos de `career.finance.ledger` chegam somente leitura (PERF-014). A lista é cópia; para alterar um lançamento em cálculo próprio, `duplicate()` antes.
 - Na consulta, `view.section` é a própria seção, somente leitura (PERF-019): escrever nela é erro. Para ordenar ou montar uma lista, `duplicate()` antes. Em comando e assinante, os campos do primeiro nível são do módulo e o conteúdo deles é somente leitura: trocar (`section["items"] += [x]`), nunca escrever dentro (PERF-025, [§12.2](../docs/CONTRATOS-TECNICOS.md)).
-- Sorteio só por `ctx.random`, salvo o fluxo próprio do `market` (abaixo); data e hora só por `ctx.time` (a data também por `ctx.career`).
+- Sorteio só por `ctx.random`, salvo os fluxos próprios do `market` e do `rivals` (abaixo); data e hora só por `ctx.time` (a data também por `ctx.career`).
 
 ## Agendamento (DEV-013)
 
@@ -51,6 +52,14 @@ Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV
 - A `academy` não guarda atributos: pede o treino, e o `people` o aplica com `evolution.gd`. Outra atividade que dê ganho a piloto usa o mesmo motor e a mesma trava anual.
 - Valor interno, `progress`, `gainsThisSeason` e a média que define a faixa do jovem nunca saem em consulta nem em evento que chegue à interface.
 - **Exceção escrita (DEV-028B, D-02):** o campo `gain` de `people:drivers` e `market:list {kind: "driver"}` traz a **variação da estimativa** na temporada, por `DriverEstimate.gains`. O campo interno `gainsThisSeason` continua sem sair.
+
+## Rivais (DEV-025A)
+
+- O `rivals` não tem regra econômica própria: chama `team_economy.gd`, `team_commercial.gd` e `team_facilities.gd`. As pessoas delas são do `people`, com `teamId` no contrato; quem filtra por equipe usa `PeopleSection.contracts_of`.
+- Sorteia num fluxo próprio, com outro propósito que o do `market`: o mundo das rivais não muda o mercado nem as ofertas do jogador.
+- Consulta que só outro módulo pode fazer entra em `CareerSession.INTERNAL_QUERIES`, com teste. De fora, responde como tipo desconhecido.
+- Caixa, razão, salários, faixa, potencial e contratos de uma rival nunca saem em consulta nem em evento que chegue à interface.
+- Equipe sem vencimento continua o mesmo objeto, para não ser conferida de novo (PERF-025).
 
 ## Reputação (DEV-015)
 

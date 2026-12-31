@@ -36,7 +36,10 @@ const ModuleTransaction := preload("res://core/application/module_transaction.gd
 
 ## Eventos que só os módulos podem ver: trazem valor interno ou potencial de piloto
 ## ou de jovem (DEV-021+022 §4.1), ou são pedido de treino (DEV-023+024 §4.4). Lista fechada; saem da resposta de `execute`.
-const INTERNAL_EVENTS: Array[String] = ["market.people_generated", "academy.training_requested"]
+const INTERNAL_EVENTS: Array[String] = ["market.people_generated", "academy.training_requested", "rivals.people_generated"]
+## Consultas que só os módulos podem fazer, por `ask` (DEV-025A §4.9). Lista fechada;
+## `query` responde como a um tipo que não existe.
+const INTERNAL_QUERIES: Array[String] = ["people:team_rosters"]
 
 var _app: ApplicationSession = null
 var _catalog_version: String = ""
@@ -171,7 +174,7 @@ static func _with_app(index: Dictionary, registry: ModuleRegistry, start: Callab
 	var context := registry.restore_context()
 	var validator := func(s: Dictionary) -> Result: return CareerSnapshot.validate_composite(s, index, context)
 	var dispatcher := CareerHandlers.build_dispatcher(index)
-	var registered := registry.register_into(dispatcher)
+	var registered := registry.register_into(dispatcher, INTERNAL_QUERIES)
 	if not registered.is_ok:
 		return registered
 	var transaction := ModuleTransaction.new(registry, index)

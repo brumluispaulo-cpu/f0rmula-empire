@@ -162,17 +162,21 @@ static func _index(catalog_version: String, payloads: Dictionary) -> Result:
 		"unavailableFacilityIds": facilities.value["unavailable"],
 		"creationOptions": options,
 		"names": names_from(payloads),
+		"rivalNames": payloads[S.RIVAL_TEAMS]["items"].map(func(i: Dictionary) -> String: return i["name"].to_lower()),
 	})
 
 
 ## Nome de todo item nomeado dos catálogos, por código (DEV-027A §4.4). O
 ## catálogo com um só `name` (patrocinadores) repete o texto nos dois idiomas; os
-## prenomes e sobrenomes de `person_names` não são nome de item e ficam fora.
+## prenomes e sobrenomes de `person_names` não são nome de item e ficam fora, e o
+## das rivais também: quem responde por elas é `rivals:team` (DEV-025A §4.11).
 ## Código repetido nunca impede abrir a carreira: vale o primeiro na ordem de
 ## CATALOG_IDS, com erro registrado, que reprova qualquer teste.
 static func names_from(payloads: Dictionary) -> Dictionary:
 	var names: Dictionary = {}
 	for catalog_id: String in S.CATALOG_IDS:
+		if catalog_id == S.RIVAL_TEAMS:
+			continue
 		for item: Dictionary in payloads.get(catalog_id, {}).get("items", []):
 			var pt_br: Variant = item.get("namePtBr", item.get("name"))
 			if pt_br == null:

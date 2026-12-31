@@ -60,8 +60,8 @@ func test_real_flow_and_round_trips(t) -> void:
 	t.eq(app.current_route_id(), "manager_home", "confirmação leva ao Início")
 	t.eq(F.state(app.session)["phase"], "team_created", "equipe constituída")
 	var created_snap := _snap(app)
-	t.eq(created_snap["payload"]["state"]["nextEntitySequence"], 228,
-			"IDs alocados uma única vez: sede e instalações até 6, as 14 ofertas da abertura (DEV-015), as 60 parcelas de manutenção (DEV-018) os 105 profissionais (DEV-019+020) os 30 pilotos (DEV-022) e os 12 jovens (DEV-023)")
+	t.eq(created_snap["payload"]["state"]["nextEntitySequence"], 10216,
+			"IDs alocados uma única vez: sede e instalações até 6, as 14 ofertas da abertura (DEV-015), as 60 parcelas de manutenção (DEV-018) os 105 profissionais (DEV-019+020) os 30 pilotos (DEV-022), os 12 jovens (DEV-023) e, das 41 rivais (DEV-025A), os 9.988 de instalações, patrocínios, obrigações, pessoas e contratos")
 	for i in 3:
 		app.screen.main_menu_requested.emit()
 		await h.settle(3)
@@ -84,7 +84,9 @@ func test_shell_destinations_and_actions(t) -> void:
 	t.eq(items.map(func(i): return i.full_label), DEST, "oito destinos, os abertos primeiro (V-03)")
 	t.is_false(items[0].disabled, "Início funcional")
 	t.is_true(items[1].toggle_mode and not items[1].disabled, "Empresa aberta (DEV-027B)")
-	for i in range(2, 8):
+	for i in [2, 3]:
+		t.is_true(items[i].toggle_mode and not items[i].disabled, "%s aberta (DEV-028A)" % DEST[i])
+	for i in range(4, 8):
 		t.is_true(not items[i].toggle_mode and items[i].focus_mode == Control.FOCUS_ALL, "%s bloqueado, e responde ao toque" % DEST[i])
 		t.is_true(items[i].accessibility_description.begins_with("%s: chega na versão 0." % DEST[i])
 				and items[i].accessibility_description.contains("Previsto:"), "%s: motivo e subáreas acessíveis" % DEST[i])

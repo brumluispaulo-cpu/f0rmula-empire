@@ -1,6 +1,6 @@
 extends RefCounted
 ## Esquemas dos catálogos do conjunto v2 (nove do DEV-004, dezenove do DEV-012
-## e dois da CONT-001) e decodificação estrutural de um payload já decodificado do JSON.
+## dois da CONT-001, dois da DEV-019+020 e três da DEV-025A) e decodificação estrutural de um payload já decodificado do JSON.
 ## Puro: sem IO, JSON, Node, relógio ou aleatoriedade.
 ##
 ## Cada catálogo tem a própria versão de esquema (SCHEMA_VERSIONS; TD-13).
@@ -73,9 +73,12 @@ const SPONSOR_SECTORS := "catalog:sponsor_sectors"
 const SPONSORS := "catalog:sponsors"
 const MARKET_RULES := "catalog:market_rules"
 const PERSON_NAMES := "catalog:person_names"
+const MANAGEMENT_PROFILES := "catalog:management_profiles"
+const RIVAL_TEAMS := "catalog:rival_teams"
+const RIVAL_WORLD_RULES := "catalog:rival_world_rules"
 
 ## Ordem canônica: os nove do DEV-004 §2, os do DEV-012 §4, os da CONT-001 e os da
-## DEV-019+020 (com a CONT-002).
+## DEV-019+020 (com a CONT-002) e os da DEV-025A (com a CONT-003).
 const CATALOG_IDS: Array[String] = [
 	CATEGORIES, COUNTRIES, INVESTOR_PROFILES, INVESTORS, FACILITIES,
 	FACILITY_LEVELS, IDENTITY_SYMBOLS, LIVERY_TEMPLATES, CAREER_DEFAULTS,
@@ -84,6 +87,7 @@ const CATALOG_IDS: Array[String] = [
 	FACILITY_CAPACITIES, STAFF_FUNCTIONS, STAFF_SALARY_REFERENCES, DRIVER_ATTRIBUTES,
 	DRIVER_SALARY_BANDS, DRIVER_DEVELOPMENT, CONTRACT_RULES, ACADEMY, PROMOTION_RULES,
 	SPONSOR_SECTORS, SPONSORS, MARKET_RULES, PERSON_NAMES,
+	MANAGEMENT_PROFILES, RIVAL_TEAMS, RIVAL_WORLD_RULES,
 ]
 
 ## Versão de esquema de cada catálogo que não está em DEFAULT_SCHEMA_VERSION.
@@ -105,6 +109,12 @@ const _AGE := {"type": "int", "min": 1, "max": MAX_AGE}
 const _COUNT := {"type": "int", "min": 1, "max": 1000}
 const _CATEGORY := {"type": "ref", "prefix": "category", "nullable": false}
 const _DEPARTMENT := {"type": "ref", "prefix": "department", "nullable": false}
+const _MANAGEMENT_PROFILE := {"type": "ref", "prefix": "management_profile", "nullable": false}
+const _COLOR := {"type": "color"}
+## A única instalação que uma regra de conteúdo cita pelo nome (DEV-025A §4.1).
+const TRAINING_CENTER := "facility:training_center"
+const _FACILITY := {"type": "ref", "prefix": "facility", "nullable": false}
+const _SHARE := {"type": "int", "min": 0, "max": BP_BASE}
 const STATUS_ACTIVE := "active"
 const STATUS_DORMANT := "dormant"
 const _STATUS := {"type": "enum", "values": [STATUS_ACTIVE, STATUS_DORMANT]}
@@ -778,6 +788,68 @@ const SCHEMAS: Dictionary = {
 			"status": _STATUS,
 		},
 	},
+	MANAGEMENT_PROFILES: {
+		"prefix": "management_profile",
+		"unique": ["order", "namePtBr", "nameEn"],
+		"fields": {
+			"id": {"type": "id"},
+			"order": _ORDER,
+			"namePtBr": _NAME,
+			"nameEn": _NAME,
+		},
+	},
+	RIVAL_TEAMS: {
+		"prefix": "rival_team",
+		"unique": ["order", "name"],
+		"fields": {
+			"id": {"type": "id"},
+			"order": _ORDER,
+			"name": _NAME,
+			"categoryId": _CATEGORY,
+			"countryId": {"type": "ref", "prefix": "country", "nullable": false},
+			"foundedYear": {"type": "int", "min": 1900, "max": 2100},
+			"managementProfileId": _MANAGEMENT_PROFILE,
+			"investorId": {"type": "ref", "prefix": "investor", "nullable": false},
+			"investorProfileId": {"type": "ref", "prefix": "investor_profile", "nullable": false},
+			"initialReputation": {"type": "int", "min": 0, "max": MAX_REPUTATION},
+			"primaryColor": _COLOR,
+			"secondaryColor": _COLOR,
+			"symbolId": {"type": "ref", "prefix": "symbol", "nullable": false},
+			"liveryId": {"type": "ref", "prefix": "livery", "nullable": false},
+			"historyPtBr": _NAME,
+			"historyEn": _NAME,
+			"status": _STATUS,
+		},
+	},
+	RIVAL_WORLD_RULES: {
+		"prefix": "rival_world_rules",
+		"exact_items": 1,
+		"unique": [],
+		"fields": {
+			"id": {"type": "id"},
+			"occupancyByProfile": {
+				"type": "object_array", "min_items": 1, "max_items": 100,
+				"fields": {"managementProfileId": _MANAGEMENT_PROFILE, "occupancyBp": {"type": "int", "min": 1, "max": BP_BASE}},
+			},
+			"initialFacilityIds": {"type": "list", "of": _FACILITY, "min_items": 1, "max_items": 14, "distinct": true},
+			"trainingCenterProfileIds": {"type": "list", "of": _MANAGEMENT_PROFILE, "min_items": 0, "max_items": 100, "distinct": true},
+			"bandWeights": {
+				"type": "object_array", "min_items": 1, "max_items": 100,
+				"fields": {
+					"categoryId": _CATEGORY,
+					"staffBp": {"type": "list", "of": _SHARE, "min_items": 5, "max_items": 5},
+					"titularBp": {
+						"type": "object_array", "min_items": 1, "max_items": 100,
+						"fields": {"bandId": {"type": "ref", "prefix": "driver_salary_band", "nullable": false}, "weightBp": _SHARE},
+					},
+				},
+			},
+			"reserveBandsBelow": {"type": "int", "min": 0, "max": 4},
+			"status": _STATUS,
+			"blockedBy": _BLOCKED_BY,
+			"sources": _SOURCES,
+		},
+	},
 }
 
 ## Dias por mês sem ano civil (DEV-004 §4.7 não define ano): fevereiro com 28.
@@ -785,8 +857,9 @@ const _DAYS_IN_MONTH: Array[int] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 
 
 static var _slug_pattern: RegEx = RegEx.create_from_string("\\A[a-z0-9][a-z0-9_]*\\z")
 static var _iso_pattern: RegEx = RegEx.create_from_string("\\A[A-Z]{2}\\z")
+static var _color_pattern: RegEx = RegEx.create_from_string("\\A#[0-9A-F]{6}\\z")
 ## IDs de decisão do registro (029A.09, 029E.1.03, GP-03, Q02, DESIGN-001...).
-const _DECISION := "[0-9]{3}[A-Z]?(\\.[0-9])?\\.[0-9]{2}|Q[0-9]{2}|(GP|DP)-[0-9]{2}|(DESIGN|NOME)-[0-9]{3}|ORG-D[0-9]{2}[a-z]?|CONS-C[0-9]{2}|UX-[A-Z]+-[0-9]{2}|ECO-[0-9]{3}-D[0-9]{2,3}"
+const _DECISION := "[0-9]{3}[A-Z]?(\\.[0-9])?\\.[0-9]{2}|Q[0-9]{2}|(GP|DP)-[0-9]{2}|(DESIGN|NOME)-[0-9]{3}|ORG-D[0-9]{2}[a-z]?|CONS-C[0-9]{2}|UX-[A-Z]+-[0-9]{2}|(ECO|LEV)-[0-9]{3}-D[0-9]{2,3}"
 static var _decision_pattern: RegEx = RegEx.create_from_string("\\A(" + _DECISION + ")\\z")
 ## Bloqueio: decisão, pendência do plano da 0.2.0 (V2-N03) ou versão do jogo (0.4.0).
 static var _blocker_pattern: RegEx = RegEx.create_from_string("\\A(" + _DECISION + "|V2-[BN][0-9]{2}|[0-9]\\.[0-9]{1,2}\\.[0-9]{1,2})\\z")
@@ -939,6 +1012,9 @@ static func _check_item(catalog_id: String, item: Dictionary, path: String) -> R
 				if seen.has(cat):
 					return _err("duplicate_category_reference", catalog_id, record_id, "%s.categoryReferences[%d].categoryId" % [path, i])
 				seen[cat] = true
+		RIVAL_TEAMS:
+			if item["primaryColor"] == item["secondaryColor"]:
+				return _err("same_colors", catalog_id, record_id, path + ".secondaryColor")
 	return Result.success(null)
 
 
@@ -1008,6 +1084,10 @@ static func _decode_value(catalog_id: String, record_id: String, v: Variant, spe
 			if _iso_pattern.search(v) == null:
 				return _err("invalid_iso_code", catalog_id, record_id, path)
 			return Result.success(v)
+		"color":
+			if typeof(v) != TYPE_STRING:
+				return _err("wrong_type", catalog_id, record_id, path)
+			return Result.success(v) if _color_pattern.search(v) != null else _err("invalid_color", catalog_id, record_id, path)
 		"ref":
 			if v == null:
 				if spec["nullable"]:

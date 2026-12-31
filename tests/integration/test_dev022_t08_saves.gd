@@ -31,7 +31,7 @@ func test_real_saves(t) -> void:
 		var got: Dictionary = s.capture_snapshot().value
 		var before: Dictionary = old["payload"]["modules"]
 		t.eq([before["people"]["sectionVersion"], got["payload"]["modules"]["people"]["sectionVersion"], got["payload"]["modules"]["market"]["sectionVersion"],
-				got["payload"]["state"]["catalogVersion"], Coordinator.was_converted(old, got)], [1, 3, 3, "2.6.0", true], "%s: convertido" % name)
+				got["payload"]["state"]["catalogVersion"], Coordinator.was_converted(old, got)], [1, 4, 3, "2.7.0", true], "%s: convertido" % name)
 		for key: String in ["persons", "staff"]:
 			t.eq(P.people(s)[key], before["people"]["data"][key], "%s: %s intactos" % [name, key])
 		t.eq([P.people(s)["drivers"], P.market(s)["driversGenerated"], P.market(s)["rng"]], [[], false, before["market"]["data"]["rng"]], "%s: sem pilotos ainda" % name)
@@ -44,7 +44,7 @@ func test_real_saves(t) -> void:
 				var offers: Dictionary = P.ask(s, "market:offers").value
 				t.eq([offers["pending"].size(), offers["answers"].size()], [2, 4], "propostas e respostas")
 				t.ok(D.turn(s), "joga")
-				t.eq([P.staff_count(s), P.drivers(s).size(), P.market(s)["generatedAt"]], [5, 30, D.at(1, 1)], "as duas respondidas às 0h de 6/3 e, no mesmo instante, os pilotos (R8)")
+				t.eq([_own(s).size(), P.drivers(s).size(), P.market(s)["generatedAt"]], [5, 30, D.at(1, 1)], "as duas respondidas às 0h de 6/3 e, no mesmo instante, os pilotos (R8)")
 				P.hire_driver(s, P.RESERVE)
 				t.ok(P.terminate(s, P.people(s)["contracts"][0]["id"]), "e rescinde o contrato antigo")
 			"D20_WAITING":
@@ -55,6 +55,11 @@ func test_real_saves(t) -> void:
 		var again: Result = lab.store.load_slot("slot:1")
 		t.eq(Composition.open(again.value["validated"]).value.capture_snapshot().value, s.capture_snapshot().value, "%s: reabre idêntico" % name)
 		lab.close()
+
+
+## Contratos do jogador: com as rivais (DEV-025A), `people` tem os das 42 equipes.
+func _own(s: RefCounted) -> Array:
+	return PeopleSection.contracts_of(P.people(s), F.state(s)["team"]["id"])
 
 
 ## Dado malformado da versão 1 é recusado, não quebra a migração.
@@ -186,7 +191,7 @@ func test_tampered_roster(t) -> void:
 		var state: Dictionary = bad["payload"]["state"]
 		var people: Dictionary = bad["payload"]["modules"]["people"]["data"]
 		for i in roles.size():
-			var contract := {"id": "staff_contract:%d" % state["nextEntitySequence"], "personId": people["drivers"][i]["personId"], "functionId": "", "role": roles[i],
+			var contract := {"id": "staff_contract:%d" % state["nextEntitySequence"], "teamId": state["team"]["id"], "personId": people["drivers"][i]["personId"], "functionId": "", "role": roles[i],
 					"monthlyCents": 1000000, "startDate": {"season": 1, "month": 1, "day": 1}, "endSeason": 1}
 			state["nextEntitySequence"] += 1
 			people["contracts"].append(contract)

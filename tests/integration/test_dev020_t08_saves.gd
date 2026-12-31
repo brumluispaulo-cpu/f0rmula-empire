@@ -62,7 +62,7 @@ func test_real_saves(t) -> void:
 		var s: RefCounted = Composition.open(loaded.value["validated"]).value
 		var got: Dictionary = s.capture_snapshot().value
 		t.eq([got["payload"]["state"]["catalogVersion"], got["payload"]["modules"]["people"]["sectionVersion"], got["payload"]["modules"]["market"]["sectionVersion"],
-				Coordinator.was_converted(old, got)], ["2.6.0", 3, 3, true], "%s: convertido" % name)
+				Coordinator.was_converted(old, got)], ["2.7.0", 4, 3, true], "%s: convertido" % name)
 		if name == "D18_DRAFT":
 			t.eq([P.people(s), P.market(s)], [PeopleSection.empty(), MarketSection.empty(got["payload"]["state"]["careerId"])], "rascunho: vazias")
 			t.ok(F.confirm(s), "e a equipe é criada")
@@ -72,7 +72,7 @@ func test_real_saves(t) -> void:
 				if name == "D18_TEAM":
 					t.eq(got["payload"]["state"][key], old["payload"]["state"][key], "%s intacto" % key)
 			t.ok(D.turn(s), "%s: joga" % name)
-			t.eq(P.people(s)["persons"].size(), 147, "%s: mercado gerado" % name)
+			t.eq(P.people(s)["persons"].size(), 147 + 2236, "%s: mercado gerado, e as pessoas das rivais (DEV-025A)" % name)
 			t.ok(P.offer(s, P.available(s, P.ENGINEER)[0]["personId"], 400000) if name == "D18_TEAM" else P.offer(s, P.available(s, P.MECHANIC)[0]["personId"], 250000), "%s: propõe" % name)
 		if name == "D18_TEAM":
 			t.eq([got["payload"]["modules"]["facilities"]["data"], P.market(s)["generatedAt"]], [old["payload"]["modules"]["facilities"]["data"], D.at(3, 15)], "obra intacta; geração em 15/3")
@@ -240,7 +240,7 @@ func test_tampered_capacity_and_draft(t) -> void:
 	var extra: Dictionary = P.available(s, P.TECHNICIAN, 2)[0]
 	var number: int = F.state(s)["nextEntitySequence"]
 	crowded["payload"]["state"]["nextEntitySequence"] = number + 1
-	var contract := {"id": "staff_contract:%d" % number, "personId": extra["personId"], "functionId": P.TECHNICIAN, "role": "", "monthlyCents": 425000,
+	var contract := {"id": "staff_contract:%d" % number, "teamId": F.state(s)["team"]["id"], "personId": extra["personId"], "functionId": P.TECHNICIAN, "role": "", "monthlyCents": 425000,
 			"startDate": {"season": 1, "month": 1, "day": 2}, "endSeason": 1}
 	people["contracts"].append(contract)
 	PeopleSection.find(people["persons"], "id", extra["personId"])["history"].append(PeopleSection.hired_entry(D.at(1, 2), F.state(s)["team"]["id"], contract))

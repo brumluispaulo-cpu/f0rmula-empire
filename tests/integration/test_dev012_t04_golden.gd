@@ -275,14 +275,18 @@ func test_sources_exist_and_nothing_undefined(t) -> void:
 	t.eq(floats, [], "nenhum float")
 	var register := FileAccess.get_file_as_string("res://docs/REGISTRO-DE-DECISOES.md")
 	var others := FileAccess.get_file_as_string("res://docs/GDD-CONSOLIDADO.md") + FileAccess.get_file_as_string("res://docs/entregas/DEV-012.md")
+	var lev_025 := FileAccess.get_file_as_string("res://docs/analises/LEV-025.md")
 	t.is_true(sources.size() >= 60, "fontes distintas: %d" % sources.size())
 	for s: String in sources:
 		var numbered := s[0] >= "0" and s[0] <= "9"
-		t.is_true(register.contains("\n- %s:" % s) if numbered else others.contains(s), "fonte %s existe" % s)
+		var survey := s.begins_with("LEV-025-")  # DEV-025A: decisões do levantamento, uma por linha da tabela
+		t.is_true(register.contains("\n- %s:" % s) if numbered else lev_025.contains("| **%s** |" % s.trim_prefix("LEV-025-")) if survey \
+				else others.contains(s), "fonte %s existe" % s)
 	# §6 e §5.1: ausência deliberada, nem como zero, nulo ou provisório. Os pesos
-	# do escore do mercado (029F.24) entraram na DEV-019+020 e os do treino, na DEV-023+024, só com estes nomes.
+	# do escore do mercado (029F.24) entraram na DEV-019+020 os do treino, na DEV-023+024, e os das
+	# faixas das pessoas das rivais, na DEV-025A, só com estes nomes.
 	for k: String in keys:
-		if ["salaryWeightBp", "reputationWeightBp", "durationWeightBp", "trainingWeightPriorityBp", "trainingWeightOtherBp"].has(k):
+		if ["salaryWeightBp", "reputationWeightBp", "durationWeightBp", "trainingWeightPriorityBp", "trainingWeightOtherBp", "bandWeights", "weightBp"].has(k):
 			continue
 		for absent in ["operationPerGp", "lateInterest", "beginner", "tier4", "probability", "weight", "distribution", "tyrePrice",
 				"entryBonus", "marketingLevel", "pitCrew", "installmentRounding", "inflationRounding", "interestRounding"]:

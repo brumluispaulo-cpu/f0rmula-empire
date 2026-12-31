@@ -101,14 +101,17 @@ func restore_context() -> Dictionary:
 	return {"descriptors": _descriptors.duplicate(true), "baseOwners": _base_owners.duplicate()}
 
 
-## Registra comandos e consultas ao lado dos de `career`.
-func register_into(dispatcher: CommandDispatcher) -> Result:
+## Registra comandos e consultas ao lado dos de `career`. As consultas em `internal`
+## ficam só para os módulos: de fora, é como se não existissem.
+func register_into(dispatcher: CommandDispatcher, internal: Array[String] = []) -> Result:
 	for d in _descriptors:
 		for type: String in d["commands"]:
 			var r := dispatcher.register_command(type, d["commands"][type])
 			if not r.is_ok:
 				return r
 		for type: String in d["queries"]:
+			if internal.has(type):
+				continue
 			var r := dispatcher.register_query(type, d["queries"][type])
 			if not r.is_ok:
 				return r

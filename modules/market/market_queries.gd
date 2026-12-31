@@ -7,6 +7,7 @@ const PayrollSchedule := preload("res://core/domain/people/payroll_schedule.gd")
 const Roster := preload("res://core/domain/people/driver_roster.gd")
 const Section := preload("res://core/domain/market/market_section.gd")
 const Resolution := preload("res://core/domain/market/offer_resolution.gd")
+const Scoring := preload("res://core/domain/market/offer_scoring.gd")
 
 const QRY_FREE := "people:free"
 const QRY_HIRING := "people:hiring"
@@ -47,54 +48,93 @@ static func offers(view: Dictionary, query: RefCounted) -> Result:
 					"reason": null if a["reason"] == Resolution.ACCEPTED else a["reason"]}, true))})
 
 
-## {personId, role: só de piloto} -> o que custa contratar pelo salário pedido uma proposta enviada
-## agora: quem aceita começa no dia seguinte. `blockedBy` antecipa a conferência
-## da resposta com o estado de hoje; null = caberia.
+## {personId, role: só de piloto, monthlyCents?, durationSeasons?} -> o que custa
+## contratar com uma proposta enviada agora: quem aceita começa no dia seguinte. Sem
+## salário ou duração valem o pedido e a menor duração (DEV-028A §4.8).
+##
+## Duas conferências com o estado de hoje e a mesma regra da resposta: `blockedBy` olha
+## só esta proposta; `blockedWithPending`, a fila de amanhã, com as pendentes antes dela.
+## Null = caberia. Proposta pendente à mesma pessoa fica fora da fila.
 static func quote(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
 	var params: Dictionary = query.params()
-	if params.size() != (2 if params.has("role") else 1) or typeof(params.get("personId")) != TYPE_STRING \
-			or (params.has("role") and not Roster.is_role(params["role"])):
+	if not _is_quote(params):
 		return _unexpected()
+	var id: String = params["personId"]
+	var queue: Array = view["section"]["offers"].filter(func(o: Dictionary) -> bool: return o["personId"] != id)
 	var ask: Callable = view["ask"]
-	var hiring: Result = ask.call(QRY_HIRING, {"personIds": [params["personId"]]})
+	var hiring: Result = ask.call(QRY_HIRING, {"personIds": [id] + queue.map(func(o: Dictionary) -> String: return o["personId"])})
 	if not hiring.is_ok:
 		return hiring
-	var person: Dictionary = hiring.value["people"].get(params["personId"], {})
+	var person: Dictionary = hiring.value["people"].get(id, {})
 	if person.is_empty():
-		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "person_not_found", "field": "params.personId"})
+		return _refuse(Result.INVALID_ARGUMENT, "person_not_found", "params.personId")
 	var role: String = params.get("role", "")
 	if person.get("underage", false):
-		return Result.failure(Result.INVALID_STATE, {"reason": Resolution.UNDERAGE, "field": "params.personId"})
+		return _refuse(Result.INVALID_STATE, Resolution.UNDERAGE, "params.personId")
 	var terms := Resolution.terms_of(person, role)
 	if terms.is_empty():
-		return Result.failure(Result.INVALID_ARGUMENT, {"reason": "invalid_role", "field": "params.role"})
-	var asking: int = terms["askingCents"]
+		return _refuse(Result.INVALID_ARGUMENT, "invalid_role", "params.role")
+	var monthly: int = params.get("monthlyCents", terms["askingCents"])
+	var seasons: int = params.get("durationSeasons", slice["minSeasons"])
+	if seasons < slice["minSeasons"] or seasons > slice["maxSeasons"]:
+		return _refuse(Result.INVALID_ARGUMENT, "invalid_duration", "params.durationSeasons")
+	if monthly <= 0:
+		return _refuse(Result.INVALID_ARGUMENT, "amount_not_positive", "params.monthlyCents")
 	var now: Dictionary = view["career"]
 	var starts := Section.next_day({"season": now["season"], "month": now["month"], "day": now["day"], "hour": 0})
 	var money: Result = ask.call(QRY_CAN_CHARGE, PROBE)
 	var payroll: Result = ask.call(QRY_PAYROLL, {})
-	var cost := PayrollSchedule.of(person["kind"], asking, starts)
+	var cost := PayrollSchedule.of(person["kind"], monthly, starts)
 	for r: Result in [money, payroll, cost]:
 		if not r.is_ok:
 			return r
-	var after := Int64.add(payroll.value["monthlyCents"], asking)
+	var after := Int64.add(payroll.value["monthlyCents"], monthly)
 	if not after.is_ok:
-		return after
-	var team := {"freeCashCents": money.value["freeCashCents"], "freeMarginCents": money.value["freeMarginCents"], "reputationTenths": 0,
-			"vacancies": hiring.value["vacancies"]}
-	var trial := {"id": "", "teamId": "", "personId": params["personId"], "role": role, "monthlyCents": asking}
-	var reason: String = Resolution.resolve([trial], {"at": starts, "people": hiring.value["people"], "teams": {"": team}}, slice, null)[""]
-	return Result.success({"personId": params["personId"], "role": role, "askingMonthlyCents": asking,
-			"freeVacancies": hiring.value["vacancies"][terms["groupId"]], "startsAt": starts, "immediateCents": cost.value["immediateCents"],
+		return _refuse(Result.INVALID_ARGUMENT, PayrollSchedule.OUT_OF_RANGE, "params.monthlyCents")
+	var trial := {"id": "", "teamId": now["team"]["id"], "personId": id, "role": role, "monthlyCents": monthly, "durationSeasons": seasons}
+	var context := {"at": starts, "people": hiring.value["people"], "teams": {now["team"]["id"]: {"freeCashCents": money.value["freeCashCents"],
+			"freeMarginCents": money.value["freeMarginCents"], "reputationTenths": now["reputation"], "vacancies": hiring.value["vacancies"]}}}
+	var alone: String = Resolution.resolve([trial], context, slice, null)[""]
+	var answers := Resolution.resolve(queue + [trial], context, slice, null)
+	var group: String = terms["groupId"]
+	var free: int = hiring.value["vacancies"][group]
+	var taken := 0
+	for o: Dictionary in queue:
+		if answers[o["id"]] == Resolution.ACCEPTED and Resolution.terms_of(hiring.value["people"][o["personId"]], o["role"])["groupId"] == group:
+			taken += 1
+	return Result.success({"personId": id, "role": role, "askingMonthlyCents": terms["askingCents"],
+			"freeVacancies": free, "startsAt": starts, "immediateCents": cost.value["immediateCents"],
 			"untilSeasonEndCents": cost.value["untilSeasonEndCents"], "payrollMonthlyCents": payroll.value["monthlyCents"],
 			"payrollMonthlyAfterCents": after.value, "insideCap": slice["insideCap"][person["kind"]],
 			"freeCashCents": money.value["freeCashCents"], "freeMarginCents": money.value["freeMarginCents"],
-			"blockedBy": null if reason == Resolution.ACCEPTED else reason})
+			"blockedBy": _reason(alone), "monthlyCents": monthly, "durationSeasons": seasons, "endSeason": starts["season"] + seasons - 1,
+			"topMonthlyCents": _top_cents(person["askingCents"], slice["scoring"]["ratioLimitBp"]),
+			"minSeasons": slice["minSeasons"], "maxSeasons": slice["maxSeasons"], "pendingOffers": view["section"]["offers"].size(),
+			"freeVacanciesWithPending": maxi(free - taken, 0), "blockedWithPending": _reason(answers[""])})
+
+
+static func _is_quote(params: Dictionary) -> bool:
+	var known := {"personId": TYPE_STRING, "role": TYPE_STRING, "monthlyCents": TYPE_INT, "durationSeasons": TYPE_INT}
+	return params.has("personId") and (not params.has("role") or Roster.is_role(params["role"])) \
+			and params.keys().all(func(k: Variant) -> bool: return known.has(k) and typeof(params[k]) == known[k])
+
+
+static func _reason(answer: String) -> Variant:
+	return null if answer == Resolution.ACCEPTED else answer
+
+
+## O menor salário que chega ao limite da razão do escore: pagar mais não conta.
+static func _top_cents(asking: int, limit_bp: int) -> int:
+	return (asking * limit_bp + Scoring.BP - 1) / Scoring.BP
+
+
+static func _refuse(code: String, reason: String, field: String) -> Result:
+	return Result.failure(code, {"reason": reason, "field": field})
 
 
 static func not_created() -> Result:
-	return Result.failure(Result.INVALID_STATE, {"reason": "career_not_created", "field": "state.phase"})
+	return _refuse(Result.INVALID_STATE, "career_not_created", "state.phase")
 
 
 static func _unexpected() -> Result:
-	return Result.failure(Result.INVALID_ARGUMENT, {"reason": "unexpected_params", "field": "params"})
+	return _refuse(Result.INVALID_ARGUMENT, "unexpected_params", "params")

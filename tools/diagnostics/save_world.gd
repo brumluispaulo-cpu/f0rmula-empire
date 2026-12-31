@@ -4,7 +4,9 @@ extends RefCounted
 ## O tamanho é o do mundo de 42 equipes da PERF-025 com a folha agregada (3,8 MB):
 ##   light  11.600 pessoas das 42 equipes em quatro seções, quase sem validação
 ##   heavy  5.000 obrigações e 13.000 lançamentos, com a validação real do `economy`
-## Cada seção cabe no teto de 100.000 valores (SnapshotLimits).
+## Cada seção cabe no teto de 100.000 valores (SnapshotLimits). A carreira fica na
+## véspera do nascimento das rivais (DEV-025A): as 41 reais, somadas a este mundo,
+## contariam as mesmas equipes duas vezes. O mundo real é medido no T12 da DEV-025A.
 
 const CareerComposition := preload("res://ui/composition/career_composition.gd")
 const CatalogFileReader := preload("res://persistence/catalogs/catalog_file_reader.gd")
@@ -13,6 +15,7 @@ const ModuleRegistry := preload("res://core/application/module_registry.gd")
 const Obligations := preload("res://core/domain/economy/obligations.gd")
 const ProductionModules := preload("res://ui/composition/production_modules.gd")
 const Query := preload("res://core/contracts/query.gd")
+const RivalsSection := preload("res://core/domain/rivals/rivals_section.gd")
 const Result := preload("res://core/contracts/result.gd")
 
 const TEAMS := 42
@@ -37,12 +40,26 @@ static func registry() -> ModuleRegistry:
 ## Snapshot de uma equipe criada, com o conteúdo de `kind` (light | heavy).
 static func snapshot(kind: String, modules: ModuleRegistry) -> Dictionary:
 	var out: Dictionary = _created(modules).capture_snapshot().value.duplicate(true)
+	before_rivals(out["payload"]["state"], out["payload"]["modules"])
 	if kind == "light":
 		for i in SECTIONS.size():
 			out["payload"]["modules"][SECTIONS[i]]["data"]["people"] = _people(i)
 	else:
 		_fill_books(out["payload"]["state"], out["payload"]["modules"]["economy"]["data"])
 	return out
+
+
+## A carreira como a de um save anterior às rivais, que nascem no dia seguinte.
+static func before_rivals(state: Dictionary, modules: Dictionary) -> void:
+	var people: Dictionary = modules["people"]["data"]
+	var hired := {}
+	for c: Dictionary in people["contracts"]:
+		hired[c["personId"]] = true
+	people["contracts"] = []
+	people["persons"] = people["persons"].filter(func(p: Dictionary) -> bool: return not hired.has(p["id"]))
+	for part: String in ["staff", "drivers"]:
+		people[part] = people[part].filter(func(p: Dictionary) -> bool: return not hired.has(p["personId"]))
+	modules["rivals"]["data"] = RivalsSection.for_existing(state)
 
 
 static func _check_section(data: Dictionary, _view: Dictionary) -> Result:

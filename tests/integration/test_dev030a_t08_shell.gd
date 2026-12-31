@@ -18,7 +18,7 @@ const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const Checker := preload("res://tools/dependency_checker.gd")
 
 const ORDER := ["start", "company", "people", "market", "engineering", "garage", "competition", "analysis"]
-const VERSIONS := {"people": "0.2.0", "market": "0.2.0", "engineering": "0.3.0", "garage": "0.3.0", "competition": "0.4.0", "analysis": "0.4.0"}
+const VERSIONS := {"engineering": "0.3.0", "garage": "0.3.0", "competition": "0.4.0", "analysis": "0.4.0"}
 
 
 ## Carreira aberta com Empresa ligada ao painel dublê: Finanças, Contratos e uma aba
@@ -52,7 +52,7 @@ func test_shortcut_contract(t) -> void:
 	home._open_shortcut("company", "", "")
 	t.eq([a.app._ctx.area_router.place()["tab"], panel.opened], ["contracts", ["offers", "slot:main", "", ""]], "atalho chama sempre, também na mesma aba e sem item")
 	home._open_shortcut("company", "facilities", "facility:garage")
-	home._open_shortcut("market", "hiring", "offers")
+	home._open_shortcut("garage", "hiring", "offers")
 	home._open_shortcut("company", "nothing", "x")
 	t.eq([panel.opened.size(), a.app._ctx.area_router.place()["tab"]], [4, "contracts"], "aba ou área bloqueada e desconhecida: nada se abre")
 	home.open_area("start", "panel")
@@ -97,9 +97,8 @@ func test_menu_order_blocked_and_icons(t) -> void:
 	t.eq(items.map(func(i) -> String: return i.item_id), ORDER, "abertas primeiro")
 	t.eq(AreaPanels.AREAS.map(func(r: Dictionary) -> String: return r["id"]), ORDER, "ordem do registro")
 	var place: Dictionary = a.app._ctx.area_router.place()
-	t.eq(items.filter(func(i) -> bool: return not VERSIONS.has(i.item_id)).map(func(i) -> String: return i.item_id), ["start", "company"], "Empresa aberta (DEV-027B)")
-	for i in range(2, items.size()):
-		var item = items[i]
+	t.eq(items.filter(func(i) -> bool: return not VERSIONS.has(i.item_id)).map(func(i) -> String: return i.item_id), ["start", "company", "people", "market"], "Empresa (DEV-027B), Pessoas e Mercado (DEV-028A) abertas")
+	for item in items.filter(func(i) -> bool: return VERSIONS.has(i.item_id)):
 		item.grab_focus()
 		var key := InputEventAction.new()
 		key.action = &"ui_accept"
@@ -146,7 +145,7 @@ func test_fixed_region_and_bands(t) -> void:
 	var a = await App.created(11, Vector2i(960, 540))
 	var home = a.app.screen
 	var top: float = home.tabs.global_position.y
-	home._item("people").pressed.emit()
+	home._item("garage").pressed.emit()
 	await a.h.settle(2)
 	t.eq(home.tabs.global_position.y, top, "abrir a faixa não move as abas")
 	t.is_true(home.blocked_label.global_position.y > home.tabs.get_global_rect().end.y - 1, "a faixa vem depois das abas")
