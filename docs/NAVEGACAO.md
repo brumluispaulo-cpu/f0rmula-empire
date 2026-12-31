@@ -120,7 +120,7 @@ O fechamento da janela (desktop) segue a regra do menu. O voltar do Android cheg
 | Destino | Situação | Subáreas previstas |
 | --- | --- | --- |
 | Início | Painel e Notificações; Calendário na 0.4.0 | painel, notificações, calendário |
-| Empresa | Bloqueado até a 0.2.0 | finanças, instalações, contratos |
+| Empresa | Finanças, Instalações e Contratos (DEV-027B) | finanças, instalações, contratos |
 | Pessoas | Funcionários; Pilotos e Academia bloqueados até a 0.2.0 | funcionários, pilotos, academia |
 | Mercado | Contratações; Materiais e Componentes bloqueados até a 0.3.0 | contratações, materiais, componentes |
 | Engenharia | Bloqueado até a 0.3.0 | desenvolvimento, testes, fabricação, almoxarifado |
@@ -152,6 +152,16 @@ A ordem é a do registro: as áreas da 0.2.0 primeiro (V-03). A do GDD volta qua
 | `market` | `hiring` |
 
 As entregas que abrirem essas áreas usam estes códigos de aba.
+
+**Empresa (DEV-027B §4.7).** `ui/screens/company/company_panel.gd`, com uma vista por aba. Só o painel executa comandos.
+
+| Aba | `item_id` aceito |
+| --- | --- |
+| `finances` | só `""`: abre sempre o Resumo, seja qual for a última seção |
+| `facilities` | código da instalação (`facility:garage`), nunca o da obra |
+| `contracts` | espaço (`sponsor_slot:main`) ou contrato (`sponsor_contract:3`), que abre no espaço dele |
+
+A última seção e o mês escolhido em Finanças ficam na memória enquanto a carreira estiver aberta: valem para o menu, a aba e a troca de idioma. Não vão para o save.
 
 **Pessoas e Mercado (DEV-028A).** Outras abas no registro: `academy`, em `people`; `materials` e `components`, em `market`.
 

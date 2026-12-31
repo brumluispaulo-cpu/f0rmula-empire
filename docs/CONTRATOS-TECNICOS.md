@@ -468,6 +468,7 @@ Só o `economy` lança no razão. Outro módulo publica um pedido, e a entrega q
 | `economy:obligations` | lista em ordem de pagamento |
 | `economy:projection {until}` | §16.2 |
 | `economy:can_charge {kind, amountCents, totalUntilSeasonEndCents?}` | `{allowed, reason, freeCashCents, freeMarginCents, deferredUntil}`; `deferredUntil` é o vencimento da multa de rescisão que seria adiada, com `allowed: true`; `null` = à vista, e sempre nos outros tipos |
+| `economy:movements {season, month}` | `[{day, kind, count, amountCents}]`: uma linha por dia e tipo, da mais nova à mais antiga; a soma é a variação do caixa no mês. Mesmos meses de `economy:monthly_report` (DEV-027B) |
 | `economy:next_due` | §13.2 |
 
 ### 14.4 Recorte do catálogo
@@ -516,8 +517,8 @@ O aceite retira todas as ofertas do espaço e as da mesma marca. Se o `economy` 
 | Consulta | Saída |
 | --- | --- |
 | `commercial:reputation` | `{tenths, points, band, multiplierBp, activeEventIds}` |
-| `commercial:offers` | `{catalogMissing, slots: [{slotId, offers}]}` |
-| `commercial:contracts` | contratos da seção |
+| `commercial:offers` | `{catalogMissing, nextOffersAt, slots: [{slotId, offers}]}`. `nextOffersAt`: a próxima geração, ou `null`. Cada oferta traz `endSeason` e `plan` `{dueNowCents, installments, installmentCents, lastInstallmentCents, finalShareCents}`, o que o aceite faria hoje; `installments` não conta a parcela do ato (DEV-027B) |
+| `commercial:contracts` | contratos da seção, com `endSeason` e `remainingCents`, as parcelas que faltam nesta temporada (DEV-027B) |
 | `commercial:investor` | investidor da criação, com `settlement: "dormant"` |
 | `commercial:scheduled_income {until}` | `[{at, kind, referenceId, amountCents}]` a receber até a data, inclusive |
 | `commercial:guaranteed_revenue {season}` | `{season, amountCents}`: transmissão + contratos, sem a parte final. Só a temporada atual (`season_not_available`) |
@@ -555,8 +556,8 @@ Especificação: [DEV-016-017](entregas/DEV-016-017.md). Código: `core/domain/e
 | `economy:take_loan {amountCents, termMonths}` | principal no caixa, que antes de tudo quita vencidas; parcelas até 31/12 viram obrigações |
 | `economy:repay_loan {loanId}` | paga o saldo, sem juros do mês nem futuros, e cancela as parcelas pendentes |
 | `economy:loan_quote {amountCents, termMonths}` | parcela, juros totais, cronograma, disponível, `allowed` e `reason` |
-| `economy:debt_limit` | `{baseCents, limitCents, debtCents, availableCents}` |
-| `economy:loans` | por empréstimo: saldo, parcela, pagas, juros pagos e futuros, próximas parcelas |
+| `economy:debt_limit` | `{baseCents, limitCents, debtCents, availableCents}` e as regras: `debtLimitBp`, `minimumPrincipalCents`, `termsMonths`, `monthlyInterestBp`, `activeLoans`, `maxActiveLoans` (DEV-027B) |
+| `economy:loans` | por empréstimo: saldo, parcela, pagas, juros pagos e futuros, próximas parcelas e `repayReason`, por que a quitação seria recusada hoje, ou `null` (DEV-027B) |
 
 - **Parcela fixa:** `floor(P × i ÷ (1 − (1 + i)^−n) + 0,5)` em `float64`, com potência por multiplicação repetida, nunca `pow`. Juros de cada mês em inteiros, sobre o saldo; a última parcela fecha o saldo. A primeira vence no dia 1 do mês seguinte.
 - **Limite:** dívida (soma dos saldos) mais o principal novo até 30% de `commercial:guaranteed_revenue`; igual é aceito. Caixa livre negativo não impede: as parcelas são obrigatórias.
@@ -573,7 +574,7 @@ Evento: `economy.loan_taken {loanId, principalCents, termMonths, installmentCent
 
 ### 16.4 Atraso, crise e fim de carreira
 
-A idade do atraso são os dias entre a data do vencimento mais antigo em aberto e hoje. `economy:delinquency` devolve estágio, dias, vencimento mais antigo, próximo marco, vencidas e `endedAt`.
+A idade do atraso são os dias entre a data do vencimento mais antigo em aberto e hoje. `economy:delinquency` devolve estágio, dias, vencimento mais antigo, próximo marco, vencidas e `endedAt`. Também `nextStage` (`crisis`, `insolvent` ou `null`), `daysToNextStage` e `nextEndsCareer`, verdadeiro só na crise da Empire Bronze (DEV-027B).
 
 | Estágio | Dias | Efeito |
 | --- | --- | --- |
@@ -636,6 +637,7 @@ Especificação: [DEV-018](entregas/DEV-018.md). Código: `modules/facilities/` 
 | `facilities:quote {facilityId}` ou `{instanceId}` | `{facilityId, instanceId, level, work, workReason, saleCents, saleReason}`. `work`: `{targetLevel, costCents, buildDays, completesAt, monthlyMaintenanceCents}` da próxima obra. Não informa `capacity_occupied` |
 | `facilities:works` | as obras da seção, cada uma com `cancelRefundCents` |
 | `facilities:capacity` | `[{instanceId, facilityId, level, staff, engineers, fundedYouths}]`. Os mecânicos do pit ficam fora da garagem |
+| `facilities:overview` | uma linha para cada tipo do catálogo, tenha a equipe a instalação ou não: `{facilityId, instanceId, level, maxLevel, monthlyMaintenanceCents, capacity, work, next, nextReason, missingCents, sale, saleReason}`. `level` 0 = não tem; `missingCents` = o que falta de caixa livre para a próxima obra, ou 0. Não informa `capacity_occupied` (DEV-027B) |
 | `facilities:next_due` | §13.2 |
 
 ## 18. Pessoas e mercado (DEV-019+020 a DEV-023+024)

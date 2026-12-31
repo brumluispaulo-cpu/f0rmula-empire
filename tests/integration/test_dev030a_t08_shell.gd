@@ -18,7 +18,7 @@ const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const Checker := preload("res://tools/dependency_checker.gd")
 
 const ORDER := ["start", "company", "people", "market", "engineering", "garage", "competition", "analysis"]
-const VERSIONS := {"company": "0.2.0", "engineering": "0.3.0", "garage": "0.3.0", "competition": "0.4.0", "analysis": "0.4.0"}
+const VERSIONS := {"engineering": "0.3.0", "garage": "0.3.0", "competition": "0.4.0", "analysis": "0.4.0"}
 
 
 ## Carreira aberta com Empresa ligada ao painel dublê: Finanças, Contratos e uma aba
@@ -97,6 +97,7 @@ func test_menu_order_blocked_and_icons(t) -> void:
 	t.eq(items.map(func(i) -> String: return i.item_id), ORDER, "abertas primeiro")
 	t.eq(AreaPanels.AREAS.map(func(r: Dictionary) -> String: return r["id"]), ORDER, "ordem do registro")
 	var place: Dictionary = a.app._ctx.area_router.place()
+	t.eq(items.filter(func(i) -> bool: return not VERSIONS.has(i.item_id)).map(func(i) -> String: return i.item_id), ["start", "company", "people", "market"], "Empresa (DEV-027B), Pessoas e Mercado (DEV-028A) abertas")
 	for item in items.filter(func(i) -> bool: return VERSIONS.has(i.item_id)):
 		item.grab_focus()
 		var key := InputEventAction.new()
@@ -144,7 +145,7 @@ func test_fixed_region_and_bands(t) -> void:
 	var a = await App.created(11, Vector2i(960, 540))
 	var home = a.app.screen
 	var top: float = home.tabs.global_position.y
-	home.rail.items()[1].pressed.emit()
+	home._item("garage").pressed.emit()
 	await a.h.settle(2)
 	t.eq(home.tabs.global_position.y, top, "abrir a faixa não move as abas")
 	t.is_true(home.blocked_label.global_position.y > home.tabs.get_global_rect().end.y - 1, "a faixa vem depois das abas")
@@ -189,6 +190,10 @@ func test_texts_moved_to_the_fragment(t) -> void:
 ## Notificações só com linhas bloqueadas: o foco vai para a aba, e não some.
 func test_shortcut_never_loses_focus(t) -> void:
 	var a = await App.created()
+	await a.menu()
+	a.app.configure_areas(AreaPanels.AREAS.map(func(row: Dictionary) -> Dictionary:
+		return row if row["id"] != "company" else row.merged({"panel": null, "blockedReason": "shell.blocked", "version": "0.2.0", "tabs": []}, true)))
+	await a.load_slot(1)
 	await a.advance()
 	var home = a.app.screen
 	home._open_shortcut("start", "notifications", "")

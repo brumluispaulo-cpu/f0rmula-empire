@@ -1,7 +1,7 @@
 # DEV-028A — Relatório: funcionários e contratação
 
-Status: **aguarda auditoria** | Alvo: v0.2.0 | Data: 30/12/2026
-Branch: `dev/028a-funcionarios` | Base: `main` @ `bdbc3cd` | Executor: FEM-CCD (Claude Code)
+Status: **aguarda auditoria** | Alvo: v0.2.0 | Data: 31/12/2026
+Branch: `dev/028a-funcionarios` | Base: `main` @ `bdbc3cd`, com a `main` @ `4397127` mesclada em 31/12/2026 | Executor: FEM-CCD (Claude Code)
 Autorização: criador, 30/12/2026 14:00 | Especificação: [`DEV-028A.md`](DEV-028A.md)
 
 ## 1. Resultado
@@ -25,7 +25,7 @@ Pessoas e Mercado estão abertos. O jogador vê a equipe, a folha e as vagas, pr
 | A11 rivais | §4.7 inteira ausente (segunda opção do critério) | — |
 | A12 estados, idiomas e tamanhos | Atendido | T11, T12, capturas |
 | A13 importações, arquivos proibidos e saves | Atendido: nenhum arquivo proibido da §3 tem diferença; save igual ao dos mesmos comandos sem a tela | T04, verificador |
-| A14 suíte local | SHA e RESUMO no PR | OPS-CI-02 |
+| A14 suíte completa | Link, SHA e RESUMO no PR | CI do GitHub, OPS-CI-03 |
 
 ## 2. Escolhas que a auditoria deve conferir
 
@@ -70,10 +70,17 @@ Contêiner; vale a menor de até cinco medições, com dez funcionários e 12 pr
 | --- | --- |
 | `dev007_t04_t06`, `dev030a_t08`, `dev030a_t11` | Pessoas e Mercado saem da lista de áreas bloqueadas |
 | `dev027a_t02_t05` | O painel dublê de Mercado declara que não tem abas |
-| `dev027a_p1_scope` | Sai a trava "ainda não usado": o seletor de seções e o de valor eram os últimos da lista |
+| `dev027a_p1_scope` | **Reforçado na mescla:** a trava volta com a lista exata das telas que usam o seletor de seções e o de valor (Empresa, Pessoas e Mercado) |
 | `dev027a_t10`, `reason_table.gd` | **Reforçado:** `amount_not_positive` e `salary_out_of_range` também provocados pela cotação |
 
-**Suíte completa:** a primeira rodada, no commit `046d2b1`, teve 1 reprovação em 1.388 testes. Esta entrega havia reescrito os seis textos acima. Os originais voltaram, e a trava não mudou. O SHA e o RESUMO da rodada final estão no PR.
+**Mescla da `main` (DEV-027B e OPS-CI-03), 31/12/2026:** sete arquivos em conflito, resolvidos com Empresa, Pessoas e Mercado abertos ao mesmo tempo. Nenhum código de tela mudou, só o registro de áreas. Dois testes, sem conflito de texto, contavam com a outra área fechada:
+
+| Teste | Mudança |
+| --- | --- |
+| `dev030a_t08`, faixa de área bloqueada | Usa Garagem, que continua fechada, no lugar de Pessoas |
+| `dev028a_t08`, função sem vaga | **Reforçado:** o atalho agora é seguido até Empresa / Instalações, e abre a instalação certa; o caso de destino fechado continua coberto |
+
+**Suíte completa local, antes da mescla:** a primeira rodada, no commit `046d2b1`, teve 1 reprovação em 1.388 testes. Esta entrega havia reescrito os seis textos acima. Os originais voltaram, e a trava não mudou. A rodada depois da mescla é a do CI do GitHub, no PR.
 
 ## 6. Capturas
 

@@ -1,6 +1,6 @@
 extends RefCounted
 ## DEV-027A parte 1 — arquitetura e escopo (A08, A10, A11): nenhum componente conhece
-## sessão, regra ou texto.
+## sessão, regra ou texto, e só as telas já entregues usam os seletores.
 
 const Checker := preload("res://tools/dependency_checker.gd")
 const T10 := preload("res://tests/integration/test_dev003_t10_scope.gd")
@@ -26,5 +26,18 @@ func test_components_know_nothing_of_the_game(t) -> void:
 		t.is_true(T10._ref_allowed(ref), "fachada de nomes não depende de %s" % ref)
 
 
-## Os componentes sem uso no jogo tinham aqui uma trava. O último dela, o seletor de
-## valor, passou a ser usado na DEV-028A, junto com o seletor de seções.
+## O seletor de seções e o de quantidade só entram nas telas desta lista: Empresa
+## (DEV-027B), Pessoas e Mercado (DEV-028A). Tela nova que os use entra aqui, à mão.
+const USERS := {
+	"ui_section_picker": ["company/finance_view", "market/market_panel", "people/people_panel", "people/staff_view"],
+	"ui_stepper": ["company/loans_view", "company/movements_view", "market/offer_form"],
+}
+
+
+func test_selectors_are_used_only_where_delivered(t) -> void:
+	var sources := Checker.collect_project_sources()
+	for component: String in USERS:
+		var users: Array = sources.keys().filter(func(path: String) -> bool:
+			return path.begins_with("res://ui/") and Checker.references(sources[path]).has(_path(component)))
+		users.sort()
+		t.eq(users, USERS[component].map(func(name: String) -> String: return "res://ui/screens/%s.gd" % name), component)

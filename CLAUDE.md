@@ -8,7 +8,7 @@ Entre as fontes normativas: o `GDD-MESTRE.md` conserva a íntegra histórica, e 
 
 ## Fluxo de trabalho
 
-- Uma branch e um PR por entrega (`dev/NNN-...` para entregas, `docs/...` para documentação), conforme [`docs/PROCEDIMENTO-PROTECAO-MAIN.md`](docs/PROCEDIMENTO-PROTECAO-MAIN.md). Nada de commit direto na `main`, nem merge sem suíte completa local registrada no PR (o CI do GitHub fica manual e obrigatório só antes de APK, OPS-CI-02), parecer de auditoria e autorização do criador.
+- Uma branch e um PR por entrega (`dev/NNN-...` para entregas, `docs/...` para documentação), conforme [`docs/PROCEDIMENTO-PROTECAO-MAIN.md`](docs/PROCEDIMENTO-PROTECAO-MAIN.md). Nada de commit direto na `main`, nem merge sem o CI do GitHub (`tests`, disparo manual na branch do PR) aprovado no último commit e registrado no PR (OPS-CI-03, 30/12/2026; testes e simulações pelo GitHub), parecer de auditoria e autorização do criador.
 - **Pareceres de auditoria no GitHub.** Antes de iniciar correções ou de considerar uma entrega aprovada, o executor consulta diretamente no PR vigente os comentários e pareceres de auditoria do ChatGPT. A resposta a cada parecer é registrada no PR, com o SHA e o resultado do CI. A conversa não substitui o parecer registrado no GitHub.
 - Convenções de código e testes: [`docs/PADROES-DE-CODIGO.md`](docs/PADROES-DE-CODIGO.md). Testes: `GODOT=/caminho/Godot_v4.7.2-stable_linux.x86_64 tools/run_tests.sh`.
 

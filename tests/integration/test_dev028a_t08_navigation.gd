@@ -6,6 +6,7 @@ const Lab := preload("res://tests/fixtures/ui/staff_lab.gd")
 const Text := preload("res://ui/screens/app_text.gd")
 const P := Lab.P
 const GONE := "Este item não está mais disponível"
+const FACILITIES := {"area": "company", "tab": "facilities"}
 
 
 ## 2 mecânicos e 1 comercial na equipe, 1 proposta aguardando, 1 resposta de cada.
@@ -189,27 +190,35 @@ func test_functions(t) -> void:
 	lab.close()
 
 
-## Função sem vaga: diz quem a oferece; com Empresa fechada, a versão; aberta, leva lá.
+## Função sem vaga: diz quem a oferece e leva a Instalações; com o destino fechado, a versão.
 func test_function_without_vacancy(t) -> void:
 	var lab = await Lab.open(Lab.rich())
 	await lab.go("market")
 	await lab.tap(P.ENGINEER)
+	lab.panel().version_of = func(_a: String, _t: String) -> String: return "0.2.0"
+	lab.panel().reload()
 	var link: Button = lab.node("FacilityLink").rows()[0]
 	t.is_true(link.disabled and link.focus_mode == Control.FOCUS_NONE and "\n".join(lab.lines(link)).contains("Chega na versão 0.2.0"), "bloqueada, com a versão")
 	t.is_true(lab.text().contains("Quem oferece a vaga: Centros de pesquisa") and not lab.panel().lists[0].rows().is_empty(), "e a consulta continua")
-	lab.panel().version_of = func(_a: String, _t: String) -> String: return ""
-	lab.panel().reload()
-	var asked: Array = []
-	lab.panel().open_area_requested.connect(func(a: String, b: String, c: String) -> void: asked.append([a, b, c]))
-	lab.node("FacilityLink").rows()[0].pressed.emit()
-	t.eq(asked, [["company", "facilities", ""]], "centros são vários: sem instalação escolhida")
-	await lab.back()
+	await lab.go("market")
+	t.eq(await _follow_facility(lab, P.ENGINEER), ["company", "facilities", ""], "centros são vários: sem instalação escolhida")
+	t.eq(lab.app.app._ctx.area_router.place(), FACILITIES, "a lista das instalações")
+	t.is_true(lab.node("OrderWork") == null and lab.node("SellLevel") == null, "nenhuma aberta")
 	lab.spy.replace["people:capacity"] = func(v: Array) -> Array: return v.map(func(g: Dictionary) -> Dictionary: return g.merged({"free": 0, "occupied": g["capacity"]}, true))
-	lab.panel().reload()
-	await lab.tap(P.MECHANIC)
-	t.is_true(lab.text().contains("0 de 6 vagas livres"), "cheia")
-	lab.panel().version_of = func(_a: String, _t: String) -> String: return ""
-	lab.panel().reload()
-	lab.node("FacilityLink").rows()[0].pressed.emit()
-	t.eq(asked[-1], ["company", "facilities", P.GARAGE], "a instalação que oferece")
+	await lab.go("market")
+	t.eq(await _follow_facility(lab, P.MECHANIC, "0 de 6 vagas livres", t), ["company", "facilities", P.GARAGE], "a instalação que oferece")
+	t.eq(lab.app.app._ctx.area_router.place(), FACILITIES, "em Empresa")
+	t.is_true(lab.node("OrderWork") != null, "no detalhe dela")
 	lab.close()
+
+
+## Abre a função e segue o atalho dela. Devolve o que o painel pediu à moldura.
+func _follow_facility(lab, function_id: String, shows: String = "", t = null) -> Array:
+	await lab.tap(function_id)
+	if t != null:
+		t.is_true(lab.text().contains(shows), shows)
+	var asked: Array = []
+	lab.panel().open_area_requested.connect(func(a: String, b: String, c: String) -> void: asked.assign([a, b, c]))
+	lab.node("FacilityLink").rows()[0].pressed.emit()
+	await lab.settle(6)
+	return asked
