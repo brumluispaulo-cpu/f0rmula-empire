@@ -219,6 +219,8 @@ func _market(t) -> void:
 	var free: String = P.available(s, P.MECHANIC)[0]["personId"]
 	_got(t, "market:offer", "amount_not_positive", P.offer(s, free, 0))
 	_got(t, "market:offer", "salary_out_of_range", P.offer(s, free, Int64.MAX))
+	_got(t, "market:quote", "amount_not_positive", _ask(s, "market:quote", {"personId": free, "monthlyCents": 0}))
+	_got(t, "market:quote", "salary_out_of_range", _ask(s, "market:quote", {"personId": free, "monthlyCents": Int64.MAX}))
 	var engineer: String = P.available(s, P.ENGINEER)[0]["personId"]
 	_got(t, "market:offer", "capacity_exceeded", P.offer(s, engineer, 400000))
 	_got(t, "market:quote", "capacity_exceeded", _ask(s, "market:quote", {"personId": engineer}))

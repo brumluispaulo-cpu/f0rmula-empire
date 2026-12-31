@@ -30,6 +30,8 @@ extends RefCounted
 
 const StartPanel := preload("res://ui/screens/manager_home/start_panel.gd")
 const CompanyPanel := preload("res://ui/screens/company/company_panel.gd")
+const PeoplePanel := preload("res://ui/screens/people/people_panel.gd")
+const MarketPanel := preload("res://ui/screens/market/market_panel.gd")
 
 const AREAS: Array[Dictionary] = [
 	{"id": "start", "panel": StartPanel, "blockedReason": "", "version": "", "tabs": [
@@ -40,8 +42,14 @@ const AREAS: Array[Dictionary] = [
 		{"id": "finances", "label": "company.tab_finances"},
 		{"id": "facilities", "label": "company.tab_facilities"},
 		{"id": "contracts", "label": "company.tab_contracts"}]},
-	{"id": "people", "panel": null, "blockedReason": "shell.blocked", "version": "0.2.0", "tabs": []},
-	{"id": "market", "panel": null, "blockedReason": "shell.blocked", "version": "0.2.0", "tabs": []},
+	{"id": "people", "panel": PeoplePanel, "blockedReason": "", "version": "", "tabs": [
+		{"id": "staff", "label": "people.tab_staff"},
+		{"id": "drivers", "label": "people.tab_drivers", "blockedReason": "shell.blocked", "version": "0.2.0"},
+		{"id": "academy", "label": "people.tab_academy", "blockedReason": "shell.blocked", "version": "0.2.0"}]},
+	{"id": "market", "panel": MarketPanel, "blockedReason": "", "version": "", "tabs": [
+		{"id": "hiring", "label": "market.tab_hiring"},
+		{"id": "materials", "label": "market.tab_materials", "blockedReason": "shell.blocked", "version": "0.3.0"},
+		{"id": "components", "label": "market.tab_components", "blockedReason": "shell.blocked", "version": "0.3.0"}]},
 	{"id": "engineering", "panel": null, "blockedReason": "shell.blocked", "version": "0.3.0", "tabs": []},
 	{"id": "garage", "panel": null, "blockedReason": "shell.blocked", "version": "0.3.0", "tabs": []},
 	{"id": "competition", "panel": null, "blockedReason": "shell.blocked", "version": "0.4.0", "tabs": []},

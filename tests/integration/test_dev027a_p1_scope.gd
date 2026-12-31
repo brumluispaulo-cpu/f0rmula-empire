@@ -1,6 +1,6 @@
 extends RefCounted
 ## DEV-027A parte 1 — arquitetura e escopo (A08, A10, A11): nenhum componente conhece
-## sessão, regra ou texto, e só quem já foi entregue os usa.
+## sessão, regra ou texto, e só as telas já entregues usam os seletores.
 
 const Checker := preload("res://tools/dependency_checker.gd")
 const T10 := preload("res://tests/integration/test_dev003_t10_scope.gd")
@@ -26,17 +26,18 @@ func test_components_know_nothing_of_the_game(t) -> void:
 		t.is_true(T10._ref_allowed(ref), "fachada de nomes não depende de %s" % ref)
 
 
-## Vale para esta parte: as próximas entregas tiram daqui o que passarem a usar. O seletor
-## de seções e o de quantidade são só de Empresa, desde a DEV-027B.
-func test_nothing_new_is_used_by_the_game(t) -> void:
+## O seletor de seções e o de quantidade só entram nas telas desta lista: Empresa
+## (DEV-027B), Pessoas e Mercado (DEV-028A). Tela nova que os use entra aqui, à mão.
+const USERS := {
+	"ui_section_picker": ["company/finance_view", "market/market_panel", "people/people_panel", "people/staff_view"],
+	"ui_stepper": ["company/loans_view", "company/movements_view", "market/offer_form"],
+}
+
+
+func test_selectors_are_used_only_where_delivered(t) -> void:
 	var sources := Checker.collect_project_sources()
-	# A fachada de nomes saiu daqui na parte 2: a moldura a entrega aos painéis. As abas,
-	# a lista, o painel de carregamento e os ícones saíram na DEV-030A: Início e avanço.
-	var new_files: Array = ["ui_section_picker", "ui_stepper"].map(_path)
-	for path: String in sources:
-		if path.begins_with("res://ui/screens/company/"):
-			continue
-		if not path.begins_with("res://ui/") or new_files.has(path) or path == "res://ui/components/ui_icon.gd":
-			continue
-		for ref: String in Checker.references(sources[path]):
-			t.is_false(new_files.has(ref), "%s ainda não usa %s" % [path, ref])
+	for component: String in USERS:
+		var users: Array = sources.keys().filter(func(path: String) -> bool:
+			return path.begins_with("res://ui/") and Checker.references(sources[path]).has(_path(component)))
+		users.sort()
+		t.eq(users, USERS[component].map(func(name: String) -> String: return "res://ui/screens/%s.gd" % name), component)
