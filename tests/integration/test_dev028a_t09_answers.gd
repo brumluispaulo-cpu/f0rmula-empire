@@ -1,6 +1,6 @@
 extends RefCounted
 ## DEV-028A T09 — propostas e respostas (§4.5): aceita, cada motivo de resposta, quem
-## saiu depois, nome desconhecido, ordem, e só funcionários.
+## saiu depois, nome desconhecido, ordem, e funcionários e pilotos juntos (DEV-028B §4.5).
 
 const Lab := preload("res://tests/fixtures/ui/staff_lab.gd")
 const Table := preload("res://tests/fixtures/ui/reason_table.gd")
@@ -19,14 +19,18 @@ func test_accepted_refused_and_gone(t) -> void:
 	var hired := P.propose(s, P.MECHANIC)
 	var refused: Dictionary = P.available(s, P.RACE_ENGINEER)[0]
 	P.offer(s, refused["personId"], refused["askingMonthlyCents"] - 100)
-	P.propose_driver(s, P.TITULAR)
+	var titular := P.propose_driver(s, P.TITULAR)
 	Lab.C.go_to(s, D.at(1, 5))
 	var waiting := P.propose(s, P.COMMERCIAL)
-	P.propose_driver(s, P.RESERVE)
+	var reserve := P.propose_driver(s, P.RESERVE)
 	var lab = await Lab.open(s)
 	await lab.go("market", "offers")
 	var ids: Array = lab.panel().lists.map(func(l) -> Array: return l.rows().map(func(r) -> String: return r.item_id))
-	t.eq(ids, [[waiting["personId"]], [hired["personId"], refused["personId"]]], "só funcionários, em duas listas")
+	t.eq(ids, [[waiting["personId"], reserve["personId"]], [hired["personId"], refused["personId"], titular["personId"]]], "de todos, em duas listas")
+	t.is_true("\n".join(lab.lines(lab.row(reserve["personId"]))).contains("Reserva"), "piloto: o papel no lugar da função")
+	await lab.tap(titular["personId"])
+	t.is_true(_detail(lab).contains("Titular") and lab.node("SeeInTeam") != null, "e no detalhe da resposta")
+	await lab.back()
 	t.is_true("\n".join(lab.lines(lab.row(waiting["personId"]))).contains("Resposta em 6 jan") and lab.text().contains("Última resposta de cada profissional"), "aguardando")
 	await lab.tap(refused["personId"])
 	t.is_true(_detail(lab).contains("Recusada em 4 jan · temporada 1") and _detail(lab).contains(Reason.text("below_asking")), _detail(lab))

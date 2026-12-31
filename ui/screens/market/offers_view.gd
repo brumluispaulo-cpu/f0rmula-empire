@@ -1,7 +1,8 @@
 extends VBoxContainer
-## Propostas a funcionários (DEV-028A §4.5): as que aguardam, a última resposta de cada
-## profissional e o detalhe de uma resposta. Nome e função vêm de `people:identify`;
-## quem ela não conhece fica sem nome e sem toque.
+## Propostas a funcionários e pilotos (DEV-028A §4.5): as que aguardam, a última resposta de cada
+## profissional e o detalhe de uma resposta. Nome e função vêm de `people:identify`; o
+## piloto mostra o papel no lugar da função (DEV-028B §4.5). Quem a consulta não conhece
+## fica sem nome e sem toque.
 
 signal person_opened(person_id: String)
 signal answer_opened(person_id: String)
@@ -34,7 +35,7 @@ func _init(names: CatalogNames, who: Dictionary) -> void:
 func show_lists(pending: Array, answers: Array) -> void:
 	var waiting := View.card_of("PendingOffers", Text.t("market.waiting"), [Text.t("market.waiting_none")] if pending.is_empty() else [])
 	_add_list(waiting, pending.map(func(o: Dictionary) -> Dictionary:
-		return {"id": o["personId"], "title": _name(o["personId"]), "details": [_function(o["personId"]), _salary(o)],
+		return {"id": o["personId"], "title": _name(o["personId"]), "details": [_what(o), _salary(o)],
 				"status": {"kind": UiBadge.Status.NEUTRAL, "text": Text.t("market.answer_on") % Text.date_short(o["respondsAt"])}}), person_opened.emit)
 	add_child(waiting)
 	var answered := View.card_of("AnsweredOffers", Text.t("market.answered"), [Text.t("market.answered_none" if answers.is_empty() else "market.answered_note")])
@@ -47,7 +48,7 @@ func show_lists(pending: Array, answers: Array) -> void:
 ## `in_team` e `is_free`: onde a pessoa está hoje. Em nenhum dos dois, só o texto.
 func show_answer(answer: Dictionary, in_team: bool, is_free: bool) -> void:
 	var id: String = answer["personId"]
-	var card := View.card_of("AnswerCard", _name(id), [View.SEPARATOR.join([_function(id), _salary(answer), Common.seasons_text(answer["durationSeasons"])])])
+	var card := View.card_of("AnswerCard", _name(id), [View.SEPARATOR.join([_what(answer), _salary(answer), Common.seasons_text(answer["durationSeasons"])])])
 	card.header_actions.add_child(Common.button("Back", Text.t("people.back"), back_requested.emit))
 	var result := _result(answer)
 	card.content.add_child(Common.badge("Result", result["kind"], Text.t("market.answer_dated") % [result["text"], Text.date_long(answer["answeredAt"])]))
@@ -91,7 +92,11 @@ func _name(id: String) -> String:
 	return View.person_name(_who[id]["name"] if _who.has(id) else null)
 
 
-func _function(id: String) -> String:
+## A função ou, de piloto, o papel proposto.
+func _what(offer: Dictionary) -> String:
+	if offer["role"] != "":
+		return Common.role_text(offer["role"])
+	var id: String = offer["personId"]
 	return _names.name_of(_who[id]["functionId"]) if _who.has(id) else CatalogNames.NO_NAME
 
 

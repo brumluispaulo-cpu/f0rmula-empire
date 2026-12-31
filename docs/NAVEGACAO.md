@@ -1,6 +1,6 @@
 # Navegação do aplicativo (DEV-007)
 
-Revisão 1.7 | 30/12/2026 (1.7: áreas Pessoas e Mercado, DEV-028A; 1.6: avanço do tempo, atalhos, região fixa e abas do Início, DEV-030A; 1.5: controlador em partes, áreas e abas, DEV-027A; 1.4: rota de configurações, DEV-009; 1.3: rota de slots, DEV-008; 1.2: resíduo C04; 1.1: correções C01–C03 da auditoria) | Resolve R-DEV003-04 (contrato de navegação) e R-DEV003-02 (foco explícito).
+Revisão 1.8 | 31/12/2026 (1.8: aba Pilotos, pilotos livres, comparação e equipes rivais, DEV-028B; 1.7: áreas Pessoas e Mercado, DEV-028A; 1.6: avanço do tempo, atalhos, região fixa e abas do Início, DEV-030A; 1.5: controlador em partes, áreas e abas, DEV-027A; 1.4: rota de configurações, DEV-009; 1.3: rota de slots, DEV-008; 1.2: resíduo C04; 1.1: correções C01–C03 da auditoria) | Resolve R-DEV003-04 (contrato de navegação) e R-DEV003-02 (foco explícito).
 
 **Código:**
 
@@ -121,7 +121,7 @@ O fechamento da janela (desktop) segue a regra do menu. O voltar do Android cheg
 | --- | --- | --- |
 | Início | Painel e Notificações; Calendário na 0.4.0 | painel, notificações, calendário |
 | Empresa | Finanças, Instalações e Contratos (DEV-027B) | finanças, instalações, contratos |
-| Pessoas | Funcionários; Pilotos e Academia bloqueados até a 0.2.0 | funcionários, pilotos, academia |
+| Pessoas | Funcionários e Pilotos; Academia bloqueada até a 0.2.0 | funcionários, pilotos, academia |
 | Mercado | Contratações; Materiais e Componentes bloqueados até a 0.3.0 | contratações, materiais, componentes |
 | Engenharia | Bloqueado até a 0.3.0 | desenvolvimento, testes, fabricação, almoxarifado |
 | Garagem | Bloqueado até a 0.3.0 | montagem, acertos, manutenção |
@@ -148,7 +148,7 @@ A ordem é a do registro: as áreas da 0.2.0 primeiro (V-03). A do GDD volta qua
 | Área | Abas usadas pelos atalhos |
 | --- | --- |
 | `company` | `finances`, `contracts`, `facilities` |
-| `people` | `staff`, `drivers` (bloqueada até a DEV-028B) |
+| `people` | `staff`, `drivers` |
 | `market` | `hiring` |
 
 As entregas que abrirem essas áreas usam estes códigos de aba.
@@ -165,16 +165,19 @@ A última seção e o mês escolhido em Finanças ficam na memória enquanto a c
 
 **Pessoas e Mercado (DEV-028A).** Outras abas no registro: `academy`, em `people`; `materials` e `components`, em `market`.
 
-| `open_item` | Pessoas / `staff` | Mercado / `hiring` |
-| --- | --- | --- |
-| `""` | Quadro | Funções |
-| `staff` | não se aplica | Funções |
-| `offers` | não se aplica | Propostas |
-| `person:N` | Detalhe de quem está na equipe | Detalhe de quem está livre, com a proposta |
-| Não encontrado | `false`: quadro, com aviso | `false`: funções, com aviso |
+| `open_item` | Pessoas / `staff` | Pessoas / `drivers` (DEV-028B) | Mercado / `hiring` |
+| --- | --- | --- | --- |
+| `""` | Quadro | Elenco | Funções |
+| `staff` | não se aplica | não se aplica | Funções |
+| `drivers` | não se aplica | não se aplica | Pilotos livres, com o filtro em Todas |
+| `offers` | não se aplica | não se aplica | Propostas |
+| `person:N` | Funcionário da equipe | Piloto do elenco | Quem está livre, com a proposta, na opção dele |
+| Não encontrado | `false`: quadro, com aviso | `false`: elenco, com aviso | `false`: a lista da opção que estava aberta, com aviso |
 
 - **Voltar** fica no painel: detalhe, lista (na mesma posição), funções e, dali, o Início. Trocar de seção não cria passo.
-- A última seção volta ao reabrir a área, só na memória, enquanto a sessão for a mesma.
+- A última seção volta ao reabrir a área, só na memória, enquanto a sessão for a mesma. Em Pessoas, cada aba lembra a sua.
+- **Comparação de pilotos (DEV-028B §4.6):** fica dentro do painel de onde partiu, em Pessoas ou Mercado, e "Ver" não sai dele. Voltar: do detalhe visto à comparação, dela à escolha, e daí ao detalhe inicial. Desistir de uma troca volta à comparação.
+- **Equipes rivais:** última linha das funções, em Mercado. Voltar: do piloto à equipe, dela à lista e daí às funções.
 
 **Confirmação pedida por painel:** sinal `confirm_requested(textos, ao_confirmar)`. O diálogo é o do controlador e vale só enquanto o jogador não trocar de tela, sessão, área ou aba, mesmo que volte ao mesmo lugar.
 

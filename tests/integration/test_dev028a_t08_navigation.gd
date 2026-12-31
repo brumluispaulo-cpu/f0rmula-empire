@@ -24,7 +24,7 @@ static func _busy() -> RefCounted:
 
 func test_tabs(t) -> void:
 	var lab = await Lab.open()
-	for case: Array in [["people", "staff", {"drivers": "0.2.0", "academy": "0.2.0"}], ["market", "hiring", {"materials": "0.3.0", "components": "0.3.0"}]]:
+	for case: Array in [["people", "staff", {"academy": "0.2.0"}, 3], ["market", "hiring", {"materials": "0.3.0", "components": "0.3.0"}, 3]]:
 		lab.home._item(case[0]).pressed.emit()
 		lab.home.rail.item_selected.emit(case[0])
 		await lab.settle()
@@ -35,7 +35,7 @@ func test_tabs(t) -> void:
 				tab.pressed.emit()
 				t.is_true(lab.home.blocked_label.text.contains("chega na versão %s" % case[2][tab.item_id]), "%s: %s" % [tab.item_id, lab.home.blocked_label.text])
 				t.eq(lab.app.app._ctx.area_router.place(), place, "%s: continua onde estava" % tab.item_id)
-		t.eq(lab.home.tabs.tabs().size(), case[2].size() + 1, "%s: abas" % case[0])
+		t.eq(lab.home.tabs.tabs().size(), case[3], "%s: abas" % case[0])
 	lab.close()
 
 
@@ -182,7 +182,7 @@ func test_functions(t) -> void:
 	var expected := P.available(s, P.MECHANIC)
 	expected.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return [a["band"], a["personId"].get_slice(":", 1).to_int()] < [b["band"], b["personId"].get_slice(":", 1).to_int()])
 	t.eq(listed, expected.map(func(p: Dictionary) -> String: return p["personId"]), "faixa, depois código")
-	lab.spy.replace["market:list"] = func(v: Array) -> Array: return v.filter(func(p: Dictionary) -> bool: return p["functionId"] != P.MECHANIC)
+	lab.spy.replace["market:list"] = func(v: Array) -> Array: return v.filter(func(p: Dictionary) -> bool: return p.get("functionId") != P.MECHANIC)
 	lab.home.reload()
 	t.is_true(lab.text().contains("Nenhum profissional livre nesta função agora."), "vazio")
 	await lab.back()

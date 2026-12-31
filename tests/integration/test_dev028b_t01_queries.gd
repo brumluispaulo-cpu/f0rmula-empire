@@ -8,6 +8,7 @@ const D := preload("res://tests/fixtures/modules/due_modules.gd")
 const F := preload("res://tests/fixtures/career/career_fixtures.gd")
 const M := preload("res://tests/fixtures/modules/sample_modules.gd")
 const P := preload("res://tests/fixtures/modules/people_lab.gd")
+const R := preload("res://tests/fixtures/modules/rivals_lab.gd")
 const Estimate := preload("res://core/domain/people/driver_estimate.gd")
 const S := preload("res://core/domain/catalogs/catalog_schema.gd")
 const Section := preload("res://core/domain/people/people_section.gd")
@@ -33,6 +34,23 @@ func test_roster(t) -> void:
 	t.eq(_roster(s), [["titular", 2, 2, 0], ["reserve", 2, 1, 1]], "a vaga volta")
 	t.eq(P.ask(s, "people:roster", {"x": 1}).context.get("reason"), "unexpected_params", "sem parâmetros")
 	t.eq(P.ask(M.session(P.registry()), "people:roster").context.get("reason"), "career_not_created", "sem equipe")
+
+
+## Com as 41 rivais e os pilotos delas na mesma seção, só os do jogador ocupam vaga.
+func test_roster_with_rivals(t) -> void:
+	var s := R.career()
+	C.go_to(s, D.at(1, 3, 2))
+	var team: String = F.state(s)["team"]["id"]
+	var theirs: Array = P.people(s)["contracts"].filter(func(c: Dictionary) -> bool: return c["teamId"] != team and c["role"] != "")
+	t.eq(theirs.size(), 164, "controle: quatro pilotos em cada rival")
+	t.eq(_roster(s), [["titular", 2, 0, 2], ["reserve", 2, 0, 2]], "nenhum deles ocupa vaga")
+	t.eq(P.ask(s, "people:drivers").value, [], "nem aparece no elenco")
+	P.hire_driver(s, P.TITULAR)
+	P.hire_driver(s, P.RESERVE, 2)
+	t.eq(_roster(s), [["titular", 2, 1, 1], ["reserve", 2, 2, 0]], "só os do jogador")
+	t.eq(P.ask(s, "people:drivers").value.size(), 3, "elenco")
+	var id: String = P.drivers(s, P.PROSPECT)[0]["personId"]
+	t.eq([P.TITULAR, P.RESERVE].map(func(role: String) -> int: return P.ask(s, "market:quote", {"personId": id, "role": role}).value["freeVacancies"]), [1, 0], "e a cotação conta igual")
 
 
 func test_driver_bands(t) -> void:

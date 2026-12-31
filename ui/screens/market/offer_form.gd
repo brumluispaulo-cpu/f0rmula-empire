@@ -1,8 +1,9 @@
 extends VBoxContainer
 ## Formulário de proposta (DEV-028A §4.4): salário, situação, duração, cotação, avisos e
 ## envio, nesta ordem, para o salário e o motivo do bloqueio caberem na primeira dobra.
+## Para piloto, o papel vem antes (DEV-028B §4.5): trocá-lo volta ao pedido do papel novo.
 ##
-## - `configure()` dos seletores só na montagem: a cotação atualiza textos, e o toque
+## - `configure()` dos seletores só na montagem e na troca de papel: a cotação atualiza textos, e o toque
 ##   longo não é interrompido.
 ## - Enviar lê antes o que está sendo digitado, refaz a cotação e só então pede o envio.
 ##   Texto que não serve ou valor bloqueado: nada sai, e o motivo fica à vista.
@@ -10,13 +11,14 @@ extends VBoxContainer
 
 signal read_failed
 ## `after_season`: a resposta só chega depois de 31/12, onde esta versão para.
-signal send_requested(monthly_cents: int, seasons: int, after_season: bool)
+signal send_requested(role: String, monthly_cents: int, seasons: int, after_season: bool)
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
 const ThemeFactory := preload("res://ui/theme/theme_factory.gd")
 const CardGrid := preload("res://ui/layout/ui_card_grid.gd")
 const UiBadge := preload("res://ui/components/ui_badge.gd")
 const UiButton := preload("res://ui/components/ui_button.gd")
+const SectionPicker := preload("res://ui/components/ui_section_picker.gd")
 const UiStepper := preload("res://ui/components/ui_stepper.gd")
 const SeasonNotice := preload("res://core/application/time/season_notice.gd")
 const Text := preload("res://ui/screens/app_text.gd")
@@ -24,18 +26,27 @@ const Reason := preload("res://ui/screens/reason_text.gd")
 const View := preload("res://ui/screens/manager_home/notifications_view.gd")
 const Common := preload("res://ui/screens/people/staff_view.gd")
 
-## Passo do salário: US$ 100 por mês.
+## Passo do salário: US$ 100 por mês. Para piloto, US$ 1.000 a partir de um pedido de
+## US$ 10.000.
 const SALARY_STEP_CENTS := 10000
+const DRIVER_STEP_CENTS := 100000
+const DRIVER_STEP_FROM_CENTS := 1000000
+const TITULAR := "titular"
+const RESERVE := "reserve"
 const CENTS := 100
 ## Mais algarismos que isto não é um salário: passaria do que o número guarda.
 const MAX_DIGITS := 15
 const PENDING_REASONS := {"insufficient_free_cash": "market.pending_cash", "cap_margin_exceeded": "market.pending_margin"}
 
+## Papel do piloto; null para funcionário.
+var roles: SectionPicker = null
 var salary: UiStepper
 var seasons: UiStepper
 var situation: UiBadge
 var send_button: UiButton
 var quote: Dictionary = {}
+var _quotes: Dictionary
+var _role := ""
 var _ask: Callable
 var _now: Dictionary
 var _ended := false
@@ -43,13 +54,19 @@ var _lines: Dictionary = {}
 var _cards: Dictionary = {}
 
 
-## `first`: cotação do pedido, com a menor duração; `ask`: (salário, temporadas) ->
-## cotação, ou null se a consulta falhou.
-func _init(first: Dictionary, now: Dictionary, ended: bool, ask: Callable) -> void:
+## `quotes`: {papel: cotação do pedido, com a menor duração}; o papel é "" para
+## funcionário, e os dois vêm para piloto. `ask`: (papel, salário, temporadas) -> cotação,
+## ou null se a consulta falhou.
+func _init(quotes: Dictionary, now: Dictionary, ended: bool, ask: Callable) -> void:
+	_quotes = quotes
+	_role = "" if quotes.has("") else first_role(quotes)
+	var first: Dictionary = quotes[_role]
 	_ask = ask
 	_now = now
 	_ended = ended
 	add_theme_constant_override(&"separation", Tokens.SPACE_S)
+	if _role != "":
+		_build_roles()
 	# Sem título: os limites do seletor já dizem o que é, e a altura é pouca.
 	salary = UiStepper.new()
 	salary.name = "Salary"
@@ -67,15 +84,23 @@ func _init(first: Dictionary, now: Dictionary, ended: bool, ask: Callable) -> vo
 	send_button = Common.button("Send", "", _on_send, UiButton.Variant.PRIMARY)
 	add_child(send_button)
 	add_child(View.label_of(Text.t("market.note_no_cancel"), ThemeFactory.LABEL_AUX))
-	salary.configure({"min": first["askingMonthlyCents"], "max": first["topMonthlyCents"], "step": SALARY_STEP_CENTS, "value": first["monthlyCents"],
-			"format": Text.currency, "parse": parse_dollars, "texts": {"name": Text.t("market.salary"), "decrease": Text.t("market.salary_less"),
-			"increase": Text.t("market.salary_more"), "min": Text.t("market.salary_min"), "max": Text.t("market.salary_max"), "invalid": Text.t("market.salary_invalid")}})
+	_configure_salary(first)
 	seasons.configure({"min": first["minSeasons"], "max": first["maxSeasons"], "value": first["durationSeasons"], "format": Common.seasons_text,
 			"texts": {"name": Text.t("market.duration"), "decrease": Text.t("market.duration_less"), "increase": Text.t("market.duration_more"),
 			"min": Text.t("market.limit_min"), "max": Text.t("market.limit_max")}})
 	salary.value_changed.connect(_on_changed)
 	seasons.value_changed.connect(_on_changed)
 	_show_quote(first)
+
+
+## Titular, se ainda cabe um com as propostas enviadas; senão Reserva; com os dois cheios,
+## Titular, que mostra o motivo.
+static func first_role(quotes: Dictionary) -> String:
+	return RESERVE if quotes[TITULAR]["freeVacanciesWithPending"] == 0 and quotes[RESERVE]["freeVacanciesWithPending"] > 0 else TITULAR
+
+
+static func step_of(role: String, asking_cents: int) -> int:
+	return DRIVER_STEP_CENTS if role != "" and asking_cents >= DRIVER_STEP_FROM_CENTS else SALARY_STEP_CENTS
 
 
 ## Dólares inteiros, com ou sem o símbolo e o separador de milhar do idioma -> centavos;
@@ -96,7 +121,7 @@ static func block_reason(q: Dictionary, ended: bool) -> String:
 	if ended:
 		return Text.t("people.career_ended")
 	if q["freeVacancies"] == 0:
-		return Reason.text("capacity_exceeded")
+		return Reason.text("capacity_exceeded") if q["role"] == "" else Text.t("market.no_place_" + q["role"])
 	if q["blockedBy"] != null:
 		return Reason.text(q["blockedBy"])
 	if q["freeVacanciesWithPending"] == 0:
@@ -113,11 +138,43 @@ func show_refusal(reason: String) -> void:
 
 
 func _on_changed(_value: int) -> void:
+	if _role != "":
+		_lines["role"].text = Text.t("market.role_fixed")
 	_refresh()
 
 
+func _configure_salary(q: Dictionary) -> void:
+	salary.configure({"min": q["askingMonthlyCents"], "max": q["topMonthlyCents"], "step": step_of(_role, q["askingMonthlyCents"]), "value": q["monthlyCents"],
+			"format": Text.currency, "parse": parse_dollars, "texts": {"name": Text.t("market.salary"), "decrease": Text.t("market.salary_less"),
+			"increase": Text.t("market.salary_more"), "min": Text.t("market.salary_min"), "max": Text.t("market.salary_max"), "invalid": Text.t("market.salary_invalid")}})
+
+
+# --- Papel ----------------------------------------------------------------------
+
+## As duas opções, com as vagas e o pedido de cada uma. A sem vaga continua à vista.
+func _build_roles() -> void:
+	roles = SectionPicker.new()
+	roles.name = "Roles"
+	roles.accessibility_name = Text.t("market.role")
+	roles.set_items([TITULAR, RESERVE].map(func(role: String) -> Dictionary:
+		var q: Dictionary = _quotes[role]
+		return {"id": role, "label": Text.t("market.role_option") % [Common.role_text(role), q["freeVacancies"], Text.currency(q["askingMonthlyCents"])]}))
+	roles.select(_role)
+	roles.section_selected.connect(_on_role)
+	add_child(roles)
+	_line(self, "role", ThemeFactory.LABEL_AUX)
+	_lines["role"].text = Text.t("market.role_fixed")
+
+
+func _on_role(role: String) -> void:
+	_role = role
+	_configure_salary(_quotes[role])
+	if _refresh():
+		_lines["role"].text = "%s. %s" % [Text.t("market.salary_adjusted"), Text.t("market.role_fixed")]
+
+
 func _refresh() -> bool:
-	var next: Variant = _ask.call(salary.value(), seasons.value())
+	var next: Variant = _ask.call(_role, salary.value(), seasons.value())
 	if typeof(next) != TYPE_DICTIONARY:
 		read_failed.emit()
 		return false
@@ -135,7 +192,7 @@ func _on_send() -> void:
 		salary.error_label.visible = false
 		return
 	if _refresh() and block_reason(quote, _ended).is_empty():
-		send_requested.emit(salary.value(), seasons.value(), SeasonNotice.passes_end(quote["startsAt"], _now))
+		send_requested.emit(_role, salary.value(), seasons.value(), SeasonNotice.passes_end(quote["startsAt"], _now))
 
 
 # --- Textos da cotação ----------------------------------------------------------
@@ -149,6 +206,8 @@ func _build_quote() -> void:
 			_line(card.content, id, ThemeFactory.LABEL_BODY)
 		grid.add_child(card)
 	add_child(grid)
+	if _role != "":
+		add_child(View.label_of(Text.t("market.driver_outside_cap"), ThemeFactory.LABEL_BODY))
 
 
 func _line(parent: Control, id: String, variation: StringName) -> void:

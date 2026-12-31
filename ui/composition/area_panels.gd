@@ -44,7 +44,7 @@ const AREAS: Array[Dictionary] = [
 		{"id": "contracts", "label": "company.tab_contracts"}]},
 	{"id": "people", "panel": PeoplePanel, "blockedReason": "", "version": "", "tabs": [
 		{"id": "staff", "label": "people.tab_staff"},
-		{"id": "drivers", "label": "people.tab_drivers", "blockedReason": "shell.blocked", "version": "0.2.0"},
+		{"id": "drivers", "label": "people.tab_drivers"},
 		{"id": "academy", "label": "people.tab_academy", "blockedReason": "shell.blocked", "version": "0.2.0"}]},
 	{"id": "market", "panel": MarketPanel, "blockedReason": "", "version": "", "tabs": [
 		{"id": "hiring", "label": "market.tab_hiring"},
