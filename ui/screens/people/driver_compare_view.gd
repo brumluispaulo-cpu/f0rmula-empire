@@ -192,7 +192,7 @@ func _show_comparison() -> void:
 	for line: Array in [["people.row_salary", "monthlyCents"], ["people.row_titular", "titularMonthlyCents"], ["people.row_reserve", "reserveMonthlyCents"]]:
 		if pair.any(func(p: Dictionary) -> bool: return p.has(line[1])):
 			money.append(_row(Text.t(line[0]), pair, func(p: Dictionary) -> String: return Text.currency(p[line[1]]) if p.has(line[1]) else CatalogNames.NO_NAME))
-	_add_table("Money", Text.t("people.money"), titles, money)
+	_add_table("Salaries", Text.t("people.money"), titles, money)
 	var rows: Array = []
 	for i in pair[0]["attributes"].size():
 		rows.append(_row(_names.name_of(pair[0]["attributes"][i]["attributeId"]), pair, func(p: Dictionary) -> String:

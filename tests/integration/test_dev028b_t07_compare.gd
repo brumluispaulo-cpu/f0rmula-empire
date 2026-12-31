@@ -30,7 +30,7 @@ static func _name(p: Dictionary) -> String:
 
 
 static func _cards(lab) -> Array:
-	return ["Situation", "Money", "Attributes"].map(func(n: String) -> Array: return lab.lines(lab.node(n)))
+	return ["Situation", "Salaries", "Attributes"].map(func(n: String) -> Array: return lab.lines(lab.node(n)))
 
 
 ## O que a tela deve escrever de um atributo, tirado da linha da consulta.

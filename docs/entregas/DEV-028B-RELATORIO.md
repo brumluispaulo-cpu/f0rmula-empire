@@ -84,6 +84,8 @@ Novos nesta parte: `test_dev028b_t04` a `t13`, sem o `t06`, que já existia, e m
 | `dev028a_t06` | Só o arquivo de onde vêm os textos: `termination_block.gd` no lugar de `staff_detail.gd` |
 | `dev027a_p1_scope` | A lista exata de telas com seletor recebe `hiring_view` e `offer_form` |
 
+**Primeira rodada no CI** (`ad2a99b`): 1 falha em 1.566 testes. `test_dev003_t10_scope` proíbe o termo `Money` nas telas, e um bloco da comparação tinha esse nome interno. O bloco virou `Salaries`; a trava não mudou.
+
 ## 7. Capturas
 
 [`evidencias/DEV-028B/`](evidencias/DEV-028B/): 22 imagens por combinação, em 960 × 540, com texto normal e grande, nos dois idiomas (88), e as três da vitrine. Carreiras sintéticas dos testes.
