@@ -1,7 +1,9 @@
 extends RefCounted
 ## DEV-030A T12 — desempenho: releitura do Início com um ano de razão, até 100 ms, e o
-## avanço em passos, sem contar a espera dos quadros, até 10% acima de `advance`. Outra
-## carga na máquina só soma tempo: vale a menor de até SAMPLES medições
+## avanço em passos, sem contar a espera dos quadros, até 10% ou até 25 ms acima de
+## `advance` nos três meses; basta uma das duas (criador, 31/12/2026, na DEV-025A). A
+## fotografia do resumo custa quase o mesmo sempre e pesa mais quando `advance` fica mais
+## rápido. Outra carga na máquina só soma tempo: vale a menor de até SAMPLES medições
 ## (PERF-TESTS-01).
 
 const App := preload("res://tests/fixtures/time/time_app.gd")
@@ -18,6 +20,7 @@ const TurnService := preload("res://core/application/time/turn_service.gd")
 const SAMPLES := 5
 const RELOAD_MS := 100.0
 const STEPS_LIMIT := 1.10
+const STEPS_EXTRA_MS := 25.0
 const LEDGER := 355
 const MONTHS := 3
 
@@ -65,10 +68,14 @@ func test_steps_cost_the_same(t) -> void:
 		t.eq(by_steps[1], by_turns[1], "mesmo razão")
 		whole = minf(whole, by_turns[0])
 		stepped = minf(stepped, by_steps[0])
-		if i > 0 and stepped <= whole * STEPS_LIMIT:
+		if i > 0 and _within(whole, stepped):
 			break
-	print("[dev030a] %d meses: advance %.0f ms, em passos %.0f ms" % [MONTHS, whole, stepped])
-	t.is_true(stepped <= whole * STEPS_LIMIT, "%.0f ms contra %.0f ms" % [stepped, whole])
+	print("[dev030a] %d meses: advance %.1f ms, em passos %.1f ms" % [MONTHS, whole, stepped])
+	t.is_true(_within(whole, stepped), "%.1f ms contra %.1f ms" % [stepped, whole])
+
+
+static func _within(whole: float, stepped: float) -> bool:
+	return stepped <= whole * STEPS_LIMIT or stepped <= whole + STEPS_EXTRA_MS
 
 
 ## [ms, razão no fim] de MONTHS meses com `turn` até o fim de cada um.

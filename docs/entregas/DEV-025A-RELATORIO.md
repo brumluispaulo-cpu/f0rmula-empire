@@ -1,7 +1,7 @@
 # DEV-025A — Relatório de entrega: 41 equipes rivais
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 27/12/2026
-Branch: `dev/025a-rivais` | Base: `main` @ `762e878`, com a `main` @ `17943c8` (DEV-027A parte 2) e @ `bdbc3cd` (DEV-030A) mescladas | Executor: FEM-CCD (Code 1)
+Branch: `dev/025a-rivais` | Base: `main` @ `762e878`, com a `main` @ `17943c8` (DEV-027A parte 2) @ `bdbc3cd` (DEV-030A) e @ `4397127` (DEV-027B, OPS-CI-03) mescladas | Executor: FEM-CCD (Code 1)
 Autorização: criador, 26/12/2026 23:22 | Especificação: [DEV-025A.md](DEV-025A.md) rev. 1.1
 Contratos: [CONTRATOS-TECNICOS.md §21](../CONTRATOS-TECNICOS.md), [ESTADO-DA-CARREIRA.md §17](../ESTADO-DA-CARREIRA.md), [SALVAMENTOS.md §6](../SALVAMENTOS.md), [CATALOGOS.md §4.5](../CATALOGOS.md)
 
@@ -146,3 +146,12 @@ As duas rodaram ao mesmo tempo, no mesmo contêiner. O tempo **passa do limite d
 **Meta de criar a equipe, com pouca folga.** Na primeira suíte depois do parecer (`9c3633b`), `test_goals` foi o único reprovado: criar levou 3,9 s, para a meta de 3 s. Isolado, o mesmo commit fez 2,8 s. O commit já auditado (`ef562b2`), medido na mesma máquina e na mesma hora, fez de 2,7 a 4,0 s; em 27/12 tinha feito 2,0 s. A diferença é da máquina, e não desta correção. Meta e teste não mudaram. Da criação, cerca de 0,8 s é a geração das rivais, e o resto são conferências e cópias do núcleo, boa parte em `module_transaction.gd`, que a especificação proíbe alterar. Fica como **PEND-025A-11**.
 
 **Mutações:** 4 novas (tipo de `loans`, pedinte, instalação e chave da folha), todas detectadas no T10.
+
+## 10. Correções pedidas pela FEM-CCH (PR nº 202, 31/12/2026)
+
+1. **`main` @ `4397127` mesclada**, sem rebase nem force-push e sem conflito. Traz a DEV-027B e o limite de 120 minutos do workflow.
+2. **`tests/fixtures/ui/company_app.gd`:** o `people` do laboratório usa `P.alone`, como em `people_lab.gd`, porque esse registro não tem `rivals`.
+3. **`tools/android/tests/test_android_tools.sh`:** 36 catálogos ausentes, e não 33, com os três novos.
+4. **`test_dev030a_t12_performance::test_steps_cost_the_same`, decisão do criador (opção A, 31/12/2026):** o avanço em passos passa com até 10% **ou** até 25 ms acima de `advance`, nos três meses simulados. Os 10%, os três meses, as medições e a conferência do razão não mudaram. O avanço ficou mais rápido com esta entrega, e o custo quase fixo da fotografia do resumo pesa mais na proporção. Se o GitHub medir acima de 25 ms, o valor não sobe: volta ao criador.
+
+Resultado do CI: no PR.

@@ -35,7 +35,7 @@ static func registry() -> RefCounted:
 	var commercial: Dictionary = CommercialSlice.build({"items": C.items(S.SPONSOR_SLOTS)}, {"items": C.items(S.COMMERCIAL_REFERENCES)}, {"items": C.items(S.REPUTATION)},
 			{"items": C.items(S.SPONSORS)}).value
 	return D.registry([CommercialModule.descriptor(commercial, CommercialModule.REPUTATION_SOURCES), EconomyModule.descriptor(E.slice(), requests),
-			FacilitiesModule.descriptor(P.L.slice()), PeopleModule.descriptor(P.people_slice()), MarketModule.descriptor(P.market_slice(), P.Production.random_source),
+			FacilitiesModule.descriptor(P.L.slice()), P.alone(PeopleModule.descriptor(P.people_slice())), MarketModule.descriptor(P.market_slice(), P.Production.random_source),
 			AcademyModule.descriptor(P.academy_slice()), staff])
 
 
