@@ -18,6 +18,7 @@ const Result := preload("res://core/contracts/result.gd")
 const SimDate := preload("res://core/domain/time/sim_date.gd")
 const Reputation := preload("res://core/domain/commercial/reputation.gd")
 const Section := preload("res://core/domain/commercial/commercial_section.gd")
+const Terms := preload("res://core/domain/commercial/sponsor_terms.gd")
 const TeamCommercial := preload("res://core/domain/commercial/team_commercial.gd")
 
 const ID := "commercial"
@@ -169,20 +170,48 @@ static func _reputation(view: Dictionary, query: RefCounted, slice: Dictionary) 
 
 
 ## Uma linha por espaço, com as ofertas que ainda valem hoje: a oferta vence às
-## 23h, a última hora do dia, então a data basta.
+## 23h, a última hora do dia, então a data basta. Cada oferta leva a última temporada
+## e o que o aceite faria hoje: `plan` {dueNowCents, installments, installmentCents,
+## lastInstallmentCents, finalShareCents}, sem contar a parcela paga no ato.
+## `nextOffersAt`: a próxima geração, igual para todos os espaços; null = nenhuma (DEV-027B).
 static func _offers(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
 	var ready := _ready(view, query, [])
 	if not ready.is_ok:
 		return ready
-	var live: Array = view["section"]["offers"].filter(func(o: Dictionary) -> bool:
-		return not SimDate.is_before(o["expiresAt"], view["career"]))
-	return Result.success({"catalogMissing": slice["sponsorIds"] == null, "slots": slice["slots"].map(func(s: Dictionary) -> Dictionary:
+	var live: Array = []
+	var plans := {}  # valor -> plano: os espaços secundários valem o mesmo, e o avanço lê isto a cada turno
+	var reference: Dictionary = slice["references"][view["career"]["categoryId"]]
+	for o: Dictionary in view["section"]["offers"]:
+		if SimDate.is_before(o["expiresAt"], view["career"]):
+			continue
+		var value: int = o["season1ValueCents"]
+		if not plans.has(value):
+			var plan := Terms.plan(value, reference, view["career"])
+			if not plan.is_ok:
+				return plan
+			plans[value] = _plan_summary(plan.value)
+		var offer: Dictionary = o.duplicate()
+		offer["endSeason"] = view["career"]["season"] + o["durationSeasons"] - 1
+		offer["plan"] = plans[value]
+		live.append(offer)
+	return Result.success({"catalogMissing": slice["sponsorIds"] == null, "nextOffersAt": view["section"]["nextOffersAt"], "slots": slice["slots"].map(func(s: Dictionary) -> Dictionary:
 		return {"slotId": s["id"], "offers": live.filter(func(o: Dictionary) -> bool: return o["slotId"] == s["id"])})})
 
 
+static func _plan_summary(plan: Dictionary) -> Dictionary:
+	var schedule: Array = plan["schedule"]
+	return {"dueNowCents": plan["dueNowCents"], "installments": schedule.size(),
+			"installmentCents": 0 if schedule.is_empty() else schedule[0]["amountCents"],
+			"lastInstallmentCents": 0 if schedule.is_empty() else schedule[-1]["amountCents"], "finalShareCents": plan["finalShareCents"]}
+
+
+## Os contratos da seção, com a última temporada e o que falta receber nesta, sem a
+## parte final (DEV-027B).
 static func _contracts(view: Dictionary, query: RefCounted) -> Result:
 	var ready := _ready(view, query, [])
-	return ready if not ready.is_ok else Result.success(view["section"]["contracts"])
+	return ready if not ready.is_ok else Result.success(view["section"]["contracts"].map(func(c: Dictionary) -> Dictionary:
+		return c.merged({"endSeason": c["startSeason"] + c["durationSeasons"] - 1, "remainingCents": c["schedule"].reduce(
+				func(sum: int, part: Dictionary) -> int: return sum + part["amountCents"], 0)})))
 
 
 static func _investor(view: Dictionary, query: RefCounted) -> Result:
