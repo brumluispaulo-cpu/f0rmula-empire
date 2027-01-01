@@ -17,7 +17,7 @@ const QRY_CAN_CHARGE := "economy:can_charge"
 
 ## {onlyFilter?, onlyWatched?} -> os jovens em ordem de ID: a linha de
 ## `people:youths`, `watched` e `funding` = {since, priorities, paidFeesCents,
-## monthPaid} | null.
+## monthPaid, overdueCents, pendingCents} | null.
 static func list(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
 	var params: Dictionary = query.params()
 	if not params.keys().all(func(k: String) -> bool: return k in ["onlyFilter", "onlyWatched"] and typeof(params[k]) == TYPE_BOOL):
@@ -41,12 +41,29 @@ static func list(view: Dictionary, query: RefCounted, slice: Dictionary) -> Resu
 		var row: Variant = null
 		if not funding.is_empty():
 			var paid := Fees.paid_cents(funding, view["career"], open, slice)
-			if not paid.is_ok:
-				return paid
+			var due := Fees.open_cents(funding["id"], obligations.value)
+			for r: Result in [paid, due]:
+				if not r.is_ok:
+					return r
 			row = {"since": funding["since"].duplicate(), "priorities": funding["priorities"].duplicate(), "paidFeesCents": paid.value,
-					"monthPaid": Fees.is_month_paid(funding, view["career"], open)}
+					"monthPaid": Fees.is_month_paid(funding, view["career"], open)}.merged(due.value)
 		out.append(youth.merged({"watched": watched, "funding": row}))
 	return Result.success(out)
+
+
+## O filtro gravado, na ordem em que foi salvo, e os limites das três escolhas da
+## academia, para a tela não escrever nenhum (DEV-028C §4.8; PEND-023-03). `watched` é
+## quantos estão na lista de observação; `attributeIds`, os 16 em ordem de catálogo.
+## Devolve cópia.
+static func filter(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
+	if not query.params().is_empty():
+		return _unexpected()
+	if view["career"]["team"] == null:
+		return not_created()
+	var section: Dictionary = view["section"]
+	return Result.success({"minimums": section["filter"]["minimums"].duplicate(true), "maxMinimums": slice["filterMax"],
+			"lowestEstimate": slice["minEstimate"], "highestEstimate": slice["maxEstimate"], "maxPriorities": slice["maxPriorities"],
+			"watched": section["watchlist"].size(), "maxWatched": slice["watchlistMax"], "attributeIds": slice["attributeIds"].duplicate()})
 
 
 ## {level: do centro de treinamento, 0 se não há, capacity, occupied, free, maxCapacity,

@@ -10,13 +10,14 @@ const UiTextFit := preload("res://ui/components/ui_text_fit.gd")
 
 const BLOCKS := 2
 const SPOKEN_SEPARATOR := ", "
+const NOTE_SEPARATOR := " · "
 
 
 class Row extends VBoxContainer:
 	var name_label: Label
 	var value_label: Label
 	var potential_label: Label
-	## null = quem não tem barra ou não ganhou.
+	## null = quem não tem barra, ou não ganhou nem tem marca.
 	var bar: ProgressBar = null
 	var gain_label: Label = null
 
@@ -40,11 +41,12 @@ class Row extends VBoxContainer:
 			bar.max_value = item["maxLevel"]
 			bar.value = item["level"]
 			add_child(bar)
-		if not item.get("gain", "").is_empty():
-			gain_label = _label(self, ThemeFactory.LABEL_AUX, item["gain"])
+		var notes: Array = [item.get("mark", ""), item.get("gain", "")].filter(func(text: String) -> bool: return not text.is_empty())
+		if not notes.is_empty():
+			gain_label = _label(self, ThemeFactory.LABEL_AUX, NOTE_SEPARATOR.join(notes))
 			gain_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		accessibility_name = item["name"]
-		accessibility_description = SPOKEN_SEPARATOR.join([item["value"], item.get("potential", ""), item.get("gain", "")].filter(
+		accessibility_description = SPOKEN_SEPARATOR.join([item["value"], item.get("potential", ""), item.get("mark", ""), item.get("gain", "")].filter(
 				func(text: String) -> bool: return not text.is_empty()))
 
 	func _label(parent: Control, variation: StringName, value: String) -> Label:
@@ -77,7 +79,7 @@ func _notification(what: int) -> void:
 
 
 ## items: Array de {"name", "value", "potential" ("" ou ausente: o espaço fica vazio),
-## "gain" ("" ou ausente: sem segunda linha), "level" e "maxLevel" (barra; ausentes: sem)}.
+## "mark" e "gain" (segunda linha, nesta ordem; sem os dois, ela não existe), "level" e "maxLevel" (barra; ausentes: sem)}.
 func set_items(items: Array) -> void:
 	for r in _rows:
 		r.get_parent().remove_child(r)

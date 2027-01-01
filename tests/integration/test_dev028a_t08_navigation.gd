@@ -24,7 +24,7 @@ static func _busy() -> RefCounted:
 
 func test_tabs(t) -> void:
 	var lab = await Lab.open()
-	for case: Array in [["people", "staff", {"academy": "0.2.0"}, 3], ["market", "hiring", {"materials": "0.3.0", "components": "0.3.0"}, 3]]:
+	for case: Array in [["people", "staff", {}, 3], ["market", "hiring", {"materials": "0.3.0", "components": "0.3.0"}, 3]]:
 		lab.home._item(case[0]).pressed.emit()
 		lab.home.rail.item_selected.emit(case[0])
 		await lab.settle()

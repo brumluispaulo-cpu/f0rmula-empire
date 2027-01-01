@@ -116,12 +116,12 @@ func test_nothing_internal(t) -> void:
 	C.go_to(s, A.day(A.birthdays(s)[0][1]))
 	for y: Dictionary in A.ask(s, "list").value:
 		t.eq(y.keys(), ["personId", "name", "countryId", "age", "attributes", "band", "titularMonthlyCents", "reserveMonthlyCents", "watched", "funding"], "colunas")
-		t.eq([y["attributes"].size(), y["attributes"][0].keys()], [16, ["attributeId", "value", "potential"]], "estimativas, sem o ganho dos pilotos (DEV-028B)")
+		t.eq([y["attributes"].size(), y["attributes"][0].keys()], [16, ["attributeId", "value", "potential", "gain"]], "estimativas, com a variação na temporada (DEV-028C)")
 		t.eq(y["band"] != null, y["age"] >= 18, "faixa só a partir dos 18")
 	var line: Dictionary = A.row(s, id)
 	var asking: Dictionary = P.people_slice()["drivers"]["asking"][line["band"]]
 	t.eq([line["age"], line["titularMonthlyCents"], line["reserveMonthlyCents"]], [18, asking["titular"], asking["reserve"]], "salário pedido, 40% na reserva")
-	t.eq(line["funding"].keys(), ["since", "priorities", "paidFeesCents", "monthPaid"], "financiamento")
+	t.eq(line["funding"].keys(), ["since", "priorities", "paidFeesCents", "monthPaid", "overdueCents", "pendingCents"], "financiamento")
 	var before := A.youth(s, id)
 	var said := ""
 	while D.now(s)["month"] < 11:

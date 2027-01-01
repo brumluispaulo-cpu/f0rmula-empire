@@ -21,7 +21,8 @@ func _date(month: int, day: int, season: int = 1) -> Dictionary:
 func _data(extra: Dictionary = {}, now: Dictionary = D.at(6, 10)) -> Dictionary:
 	return {"now": now, "delinquency": {"stage": null, "days": null, "oldestDueAt": null, "nextMilestoneAt": null, "overdueCents": 0, "overdue": [], "endedAt": null},
 			"cap": {"capCents": CAP, "spentCents": 0, "reservedCents": 0, "marginCents": CAP}, "sponsorOffers": {"slots": []}, "sponsors": [],
-			"staff": [], "drivers": [], "market": {"pending": [], "answers": []}, "works": [], "projection": [], "names": {}}.merged(extra, true)
+			"staff": [], "drivers": [], "market": {"pending": [], "answers": []}, "works": [], "projection": [], "names": {},
+			"youths": [], "academy": {"free": 0}, "trainsThisSeason": false}.merged(extra, true)
 
 
 ## A única linha do assunto; {} se não há.
@@ -182,3 +183,19 @@ func test_real_debt(t) -> void:
 
 func test_draft_has_no_items(t) -> void:
 	t.is_false(Pending.read(M.session(P.registry())).is_ok, "sem equipe")
+
+
+## DEV-028C §4.9: os três assuntos da academia, nos dois lados de cada condição.
+func test_academy(t) -> void:
+	var y := func(id: String, band: Variant, paid: Variant) -> Dictionary:
+		return {"personId": id, "name": {"given": id, "family": "x"}, "band": band, "funding": null if paid == null else {"monthPaid": paid}}
+	for case: Array in [[2, true, "info"], [2, false, ""], [0, false, ""]]:
+		t.eq(_level(t, _data({"academy": {"free": case[0]}, "trainsThisSeason": case[1]}), "youth_place"), case[2], "vagas %d, treina %s" % [case[0], case[1]])
+	var youths := [y.call("a", null, false), y.call("b", "faixa", true), y.call("c", "faixa", null), y.call("d", null, true)]
+	var data := _data({"youths": youths})
+	t.eq([_one(t, data, "youth_untrained")["level"], _one(t, data, "youth_untrained")["target"]["itemId"], _one(t, data, "youth_untrained")["args"]["date"]], ["important", "a", _date(6, 1)], "sem treino: leva a ele")
+	t.eq([_one(t, data, "youth_can_sign")["level"], _one(t, data, "youth_can_sign")["target"]], ["info", {"area": "people", "tab": "academy", "itemId": "b"}], "só financiado com faixa")
+	data["youths"] += [y.call("e", "faixa", false)]
+	t.eq([_one(t, data, "youth_untrained"), _one(t, data, "youth_can_sign")].map(func(i: Dictionary) -> Array: return [i["args"]["count"], i["target"]["itemId"]]), [[2, "funded"], [2, "funded"]], "vários: a seção")
+	data["market"] = {"pending": [{"personId": "b", "respondsAt": D.at(6, 11)}], "answers": []}
+	t.eq(_one(t, data, "youth_can_sign")["target"]["itemId"], "e", "com proposta pendente, fora")

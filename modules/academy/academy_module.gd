@@ -34,6 +34,7 @@ const CMD_FILTER := "academy:set_filter"
 const CMD_WATCH := "academy:watch"
 const CMD_UNWATCH := "academy:unwatch"
 const QRY_LIST := "academy:list"
+const QRY_FILTER := "academy:filter"
 const QRY_CAPACITY := "academy:capacity"
 const QRY_QUOTE := "academy:quote"
 const QRY_NEXT_DUE := "academy:next_due"
@@ -55,7 +56,7 @@ static func descriptor(slice: Dictionary) -> Dictionary:
 		"commands": {CMD_FUND: _fund.bind(slice), CMD_PRIORITIES: _set_priorities.bind(slice), CMD_END: _end_funding,
 				CMD_FILTER: _set_filter.bind(slice), CMD_WATCH: _watch.bind(slice), CMD_UNWATCH: _unwatch},
 		"queries": {QRY_LIST: Queries.list.bind(slice), QRY_CAPACITY: Queries.capacity.bind(slice), QRY_QUOTE: Queries.quote.bind(slice),
-				QRY_NEXT_DUE: _next_due},
+				QRY_FILTER: Queries.filter.bind(slice), QRY_NEXT_DUE: _next_due},
 		"publishes": TeamAcademy.EVENTS.map(func(name: String) -> String: return PREFIX + name),
 		"subscribes": {EVT_DUE: _on_due, EVT_HIRED: _on_hired, EVT_CAPACITY: _on_capacity_reduced.bind(slice)},
 		"dependsOn": DEPENDS_ON.duplicate(),

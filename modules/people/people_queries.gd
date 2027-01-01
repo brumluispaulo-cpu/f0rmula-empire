@@ -280,7 +280,7 @@ static func youths(view: Dictionary, query: RefCounted, slice: Dictionary) -> Re
 		var row := _identity(person_of[y["personId"]], view)
 		var band := _youth_band(row["age"], y, slice)
 		var asking: Dictionary = slice["drivers"]["asking"].get(band, {})
-		return row.merged({"attributes": DriverEstimate.of(y, slice["drivers"]["attributeIds"]), "band": null if band.is_empty() else band,
+		return row.merged({"attributes": _attributes_with_gain(y, slice), "band": null if band.is_empty() else band,
 				"titularMonthlyCents": asking.get(Roster.TITULAR), "reserveMonthlyCents": asking.get(Roster.RESERVE)})))
 
 
@@ -392,14 +392,18 @@ static func _row(person: Dictionary, role: Dictionary, view: Dictionary) -> Dict
 	return _identity(person, view).merged({"functionId": role["functionId"], "departmentId": role["departmentId"], "band": role["band"]})
 
 
-## Só estimativas: nenhum campo interno do piloto (A03). `gain` é a variação da
-## estimativa na temporada.
+## Só estimativas: nenhum campo interno do piloto (A03).
 static func _driver_row(person: Dictionary, driver: Dictionary, view: Dictionary, slice: Dictionary) -> Dictionary:
+	return _identity(person, view).merged({"band": driver["band"], "attributes": _attributes_with_gain(driver, slice)})
+
+
+## As estimativas de um piloto ou jovem; `gain` é a variação delas na temporada.
+static func _attributes_with_gain(driver: Dictionary, slice: Dictionary) -> Array:
 	var attributes := DriverEstimate.of(driver, slice["drivers"]["attributeIds"])
 	var gains := DriverEstimate.gains(driver)
 	for i in attributes.size():
 		attributes[i]["gain"] = gains[i]
-	return _identity(person, view).merged({"band": driver["band"], "attributes": attributes})
+	return attributes
 
 
 static func _identity(person: Dictionary, view: Dictionary) -> Dictionary:

@@ -56,8 +56,9 @@ var _cards: Dictionary = {}
 
 ## `quotes`: {papel: cotação do pedido, com a menor duração}; o papel é "" para
 ## funcionário, e os dois vêm para piloto. `ask`: (papel, salário, temporadas) -> cotação,
-## ou null se a consulta falhou.
-func _init(quotes: Dictionary, now: Dictionary, ended: bool, ask: Callable) -> void:
+## ou null se a consulta falhou. `notes`: avisos de quem recebe a proposta, junto do envio;
+## o jovem da academia os tem (DEV-028C §4.7).
+func _init(quotes: Dictionary, now: Dictionary, ended: bool, ask: Callable, notes: Array = []) -> void:
 	_quotes = quotes
 	_role = "" if quotes.has("") else first_role(quotes)
 	var first: Dictionary = quotes[_role]
@@ -81,6 +82,8 @@ func _init(quotes: Dictionary, now: Dictionary, ended: bool, ask: Callable) -> v
 	_build_quote()
 	for key: String in ["market.note_criteria", "market.note_no_rival", "market.note_duration"]:
 		add_child(View.label_of(Text.t(key), ThemeFactory.LABEL_AUX))
+	for note: String in notes:
+		add_child(View.label_of(note, ThemeFactory.LABEL_BODY))
 	send_button = Common.button("Send", "", _on_send, UiButton.Variant.PRIMARY)
 	add_child(send_button)
 	add_child(View.label_of(Text.t("market.note_no_cancel"), ThemeFactory.LABEL_AUX))

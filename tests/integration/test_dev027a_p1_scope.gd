@@ -30,8 +30,8 @@ func test_components_know_nothing_of_the_game(t) -> void:
 ## O seletor de seções e o de quantidade só entram nas telas desta lista: Empresa
 ## (DEV-027B), Pessoas e Mercado (DEV-028A). Tela nova que os use entra aqui, à mão.
 const USERS := {
-	"ui_section_picker": ["company/finance_view", "market/hiring_view", "market/market_panel", "market/offer_form", "people/people_panel", "people/staff_view"],
-	"ui_stepper": ["company/loans_view", "company/movements_view", "market/offer_form"],
+	"ui_section_picker": ["company/finance_view", "market/hiring_view", "market/market_panel", "market/offer_form", "people/academy_view", "people/people_panel", "people/staff_view"],
+	"ui_stepper": ["company/loans_view", "company/movements_view", "market/offer_form", "people/youth_filter_form"],
 }
 
 

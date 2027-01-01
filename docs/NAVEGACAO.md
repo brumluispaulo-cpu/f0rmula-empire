@@ -1,6 +1,6 @@
 # Navegação do aplicativo (DEV-007)
 
-Revisão 1.8 | 31/12/2026 (1.8: aba Pilotos, pilotos livres, comparação e equipes rivais, DEV-028B; 1.7: áreas Pessoas e Mercado, DEV-028A; 1.6: avanço do tempo, atalhos, região fixa e abas do Início, DEV-030A; 1.5: controlador em partes, áreas e abas, DEV-027A; 1.4: rota de configurações, DEV-009; 1.3: rota de slots, DEV-008; 1.2: resíduo C04; 1.1: correções C01–C03 da auditoria) | Resolve R-DEV003-04 (contrato de navegação) e R-DEV003-02 (foco explícito).
+Revisão 1.9 | 01/01/2027 (1.9: aba Academia, DEV-028C; 1.8: aba Pilotos, pilotos livres, comparação e equipes rivais, DEV-028B; 1.7: áreas Pessoas e Mercado, DEV-028A; 1.6: avanço do tempo, atalhos, região fixa e abas do Início, DEV-030A; 1.5: controlador em partes, áreas e abas, DEV-027A; 1.4: rota de configurações, DEV-009; 1.3: rota de slots, DEV-008; 1.2: resíduo C04; 1.1: correções C01–C03 da auditoria) | Resolve R-DEV003-04 (contrato de navegação) e R-DEV003-02 (foco explícito).
 
 **Código:**
 
@@ -121,7 +121,7 @@ O fechamento da janela (desktop) segue a regra do menu. O voltar do Android cheg
 | --- | --- | --- |
 | Início | Painel e Notificações; Calendário na 0.4.0 | painel, notificações, calendário |
 | Empresa | Finanças, Instalações e Contratos (DEV-027B) | finanças, instalações, contratos |
-| Pessoas | Funcionários e Pilotos; Academia bloqueada até a 0.2.0 | funcionários, pilotos, academia |
+| Pessoas | Funcionários, Pilotos e Academia | funcionários, pilotos, academia |
 | Mercado | Contratações; Materiais e Componentes bloqueados até a 0.3.0 | contratações, materiais, componentes |
 | Engenharia | Bloqueado até a 0.3.0 | desenvolvimento, testes, fabricação, almoxarifado |
 | Garagem | Bloqueado até a 0.3.0 | montagem, acertos, manutenção |
@@ -163,7 +163,7 @@ As entregas que abrirem essas áreas usam estes códigos de aba.
 
 A última seção e o mês escolhido em Finanças ficam na memória enquanto a carreira estiver aberta: valem para o menu, a aba e a troca de idioma. Não vão para o save.
 
-**Pessoas e Mercado (DEV-028A).** Outras abas no registro: `academy`, em `people`; `materials` e `components`, em `market`.
+**Pessoas e Mercado (DEV-028A).** Outras abas no registro: `materials` e `components`, em `market`.
 
 | `open_item` | Pessoas / `staff` | Pessoas / `drivers` (DEV-028B) | Mercado / `hiring` |
 | --- | --- | --- | --- |
@@ -177,6 +177,8 @@ A última seção e o mês escolhido em Finanças ficam na memória enquanto a c
 - **Voltar** fica no painel: detalhe, lista (na mesma posição), funções e, dali, o Início. Trocar de seção não cria passo.
 - A última seção volta ao reabrir a área, só na memória, enquanto a sessão for a mesma. Em Pessoas, cada aba lembra a sua.
 - **Comparação de pilotos (DEV-028B §4.6):** fica dentro do painel de onde partiu, em Pessoas ou Mercado, e "Ver" não sai dele. Voltar: do detalhe visto à comparação, dela à escolha, e daí ao detalhe inicial. Desistir de uma troca volta à comparação.
+- **Academia (DEV-028C):** `""` e `youths` abrem Jovens; `funded`, Financiados; `person:N`, o detalhe do jovem. Não encontrado: `false` e Jovens, com aviso. Cada seção lembra a posição.
+- **Voltar na Academia:** escolha de prioritários, filtro, detalhe e comparação voltam ao passo anterior; da lista, ao Início. "Ver", na comparação, abre o jovem só para leitura.
 - **Equipes rivais:** última linha das funções, em Mercado. Voltar: do piloto à equipe, dela à lista e daí às funções.
 
 **Confirmação pedida por painel:** sinal `confirm_requested(textos, ao_confirmar)`. O diálogo é o do controlador e vale só enquanto o jogador não trocar de tela, sessão, área ou aba, mesmo que volte ao mesmo lugar.

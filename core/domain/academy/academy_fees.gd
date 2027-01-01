@@ -14,6 +14,7 @@ const AcademySection := preload("res://core/domain/academy/academy_section.gd")
 
 const REQUESTER := "academy"
 const PENDING := "pending"
+const OVERDUE := "overdue"
 const BP := 10000
 
 
@@ -37,6 +38,20 @@ static func open_months(obligations: Array) -> Dictionary:
 				out[o["key"]] = {}
 			out[o["key"]][o["dueAt"]["month"]] = true
 	return out
+
+
+## {overdueCents, pendingCents} de um financiamento: as mensalidades vencidas e as que
+## ainda vão vencer até 31/12, segundo `economy:obligations` (DEV-028C §4.8).
+static func open_cents(funding_id: String, obligations: Array) -> Result:
+	var sums := {PENDING: 0, OVERDUE: 0}
+	for o: Dictionary in obligations:
+		if o["requester"] != REQUESTER or o["key"] != funding_id:
+			continue
+		var sum := Money.add(sums[o["status"]], o["amountCents"])
+		if not sum.is_ok:
+			return sum
+		sums[o["status"]] = sum.value
+	return Result.success({"overdueCents": sums[OVERDUE], "pendingCents": sums[PENDING]})
 
 
 ## O mês de `date` está pago? No de entrada, sempre: a entrada é no ato.

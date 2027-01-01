@@ -101,7 +101,7 @@ func test_gain_follows_the_season(t) -> void:
 			func(p: Dictionary) -> bool: return _gains(p) == _zeros()), true, "quem nunca treinou, zero")
 
 
-## Nenhum valor interno nas consultas de piloto, nem campo novo nos jovens (T03).
+## Nenhum valor interno nas consultas de piloto e de jovem (T03).
 func test_no_internal_value(t) -> void:
 	var s := A.career()
 	A.fund(s, A.youth_ids(s)[0])
@@ -111,7 +111,7 @@ func test_no_internal_value(t) -> void:
 		t.eq(INTERNAL.filter(func(k: String) -> bool: return found.has(k)), [], "%s: só estimativas" % case[0])
 	var keys := ["attributeId", "value", "potential", "gain"]
 	t.eq([P.ask(s, "people:drivers").value[0]["attributes"][0].keys(), P.drivers(s)[0]["attributes"][0].keys()], [keys, keys], "piloto")
-	t.eq(P.ask(s, "people:youths").value[0]["attributes"][0].keys(), keys.slice(0, 3), "jovem sem o campo")
+	t.eq(P.ask(s, "people:youths").value[0]["attributes"][0].keys(), keys, "jovem com o mesmo campo (DEV-028C)")
 	t.eq(P.ask(s, "people:drivers").value[0]["attributes"].map(func(a: Dictionary) -> String: return a["attributeId"]),
 			P.people_slice()["drivers"]["attributeIds"], "na ordem do catálogo")
 

@@ -28,7 +28,7 @@ const RESEARCH := "facility:research_"
 const RESEARCH_GROUP := "research_centers"
 const OCCUPIED := "capacity_occupied"
 ## Quem recusou a venda por vaga ocupada -> onde liberar (§4.3).
-const RELEASE := {"people": ["people", "staff"], "academy": ["people", "academy"]}
+const RELEASE := {"people": ["people", "staff", ""], "academy": ["people", "academy", "funded"]}
 const PLACES: Array[String] = ["staff", "engineers", "fundedYouths"]
 const PLACE_WORK := "work"
 const PLACE_SALE := "sale"
@@ -263,7 +263,7 @@ func _add_release(card: UiCard, field: String) -> void:
 	list.set_items([{"id": field, "title": Text.t("company.release_" + field), "details": [] if version.is_empty() else [Text.t("home.available_in") % version]}])
 	list.rows()[0].disabled = not version.is_empty()
 	list.rows()[0].focus_mode = Control.FOCUS_ALL if version.is_empty() else Control.FOCUS_NONE
-	list.item_activated.connect(func(_id: String) -> void: go.call(target[0], target[1], ""))
+	list.item_activated.connect(func(_id: String) -> void: go.call(target[0], target[1], target[2]))
 	card.content.add_child(list)
 
 

@@ -1,7 +1,8 @@
 extends VBoxContainer
 ## Painel da área Pessoas: abas Funcionários (DEV-028A §4.1), com o Quadro, e Pilotos
 ## (DEV-028B §4.2), com o Elenco; nas duas, o detalhe da pessoa e o Histórico; nos
-## pilotos, também a comparação. Contrato dos painéis: ui/composition/area_panels.gd.
+## pilotos, também a comparação. A aba Academia é toda de academy_view.gd (DEV-028C); aqui
+## só se guarda a seção dela. Contrato dos painéis: ui/composition/area_panels.gd.
 ##
 ## - Cada mudança de lugar relê tudo; falha de leitura não deixa dado antigo à vista.
 ## - Voltar vai do detalhe à lista, na mesma posição. Trocar de seção não cria passo.
@@ -25,11 +26,13 @@ const DriversView := preload("res://ui/screens/people/drivers_view.gd")
 const DriverDetail := preload("res://ui/screens/people/driver_detail.gd")
 const CompareView := preload("res://ui/screens/people/driver_compare_view.gd")
 const TerminationBlock := preload("res://ui/screens/people/termination_block.gd")
+const AcademyView := preload("res://ui/screens/people/academy_view.gd")
 
 const ROSTER := "roster"
 const HISTORY := "history"
 const STAFF := "staff"
 const DRIVERS := "drivers"
+const ACADEMY := "academy"
 const TITULAR := "titular"
 ## O que cada aba lê sempre.
 const QUERIES := {
@@ -53,13 +56,19 @@ var detail: Control = null
 ## Comparação em curso, ou null, e a vista dela.
 var flow: CompareView.Flow = null
 var compare_view: CompareView = null
-var lists: Array[UiTouchList] = []
-var picker: SectionPicker = null
+## Aba Academia, ou null nas outras.
+var academy: AcademyView = null
+var lists: Array[UiTouchList] = []:
+	get:
+		return lists if academy == null else academy.lists
+var picker: SectionPicker = null:
+	get:
+		return picker if academy == null else academy.picker
 var _names: CatalogNames
 var _message := ""
 var _refused := ""
 var _position: Dictionary = {}
-var _sections := {STAFF: ROSTER, DRIVERS: ROSTER}
+var _sections := {STAFF: ROSTER, DRIVERS: ROSTER, ACADEMY: AcademyView.YOUTHS}
 ## Rolagem do detalhe ao abrir a comparação.
 var _detail_scroll := 0
 
@@ -74,6 +83,10 @@ func setup(career_session: RefCounted, names: CatalogNames) -> void:
 
 
 func reload() -> bool:
+	if academy != null:
+		academy.reload()
+		data = academy.data
+		return not data.is_empty()
 	data = _read()
 	_render()
 	return not data.is_empty()
@@ -85,12 +98,22 @@ func open_tab(id: String) -> void:
 	section = _sections[tab]
 	person_id = ""
 	flow = null
-	if not data.is_empty():
+	_mount_academy()
+	if academy != null:
+		academy.go_to(section)
+	if data.is_empty():
+		return
+	if academy != null:
+		reload()
+		StaffView.scroll_to_top(self)
+	else:
 		_show(section, "")
 
 
 ## Só por atalho: "" é o quadro ou o elenco; o código de uma pessoa da aba, o detalhe dela.
 func open_item(item_id: String) -> bool:
+	if academy != null:
+		return academy.open_item(item_id)
 	_position = {}
 	if item_id.is_empty() or data.is_empty():
 		_show(ROSTER, item_id)
@@ -105,6 +128,8 @@ func focus_first() -> void:
 
 
 func handle_back() -> bool:
+	if academy != null:
+		return academy.handle_back()
 	if flow != null:
 		_leave_step()
 		return true
@@ -112,6 +137,28 @@ func handle_back() -> bool:
 		return false
 	_return_to_roster("")
 	return true
+
+
+## A Academia vive enquanto a aba dela está aberta.
+func _mount_academy() -> void:
+	if (academy != null) == (tab == ACADEMY):
+		return
+	StaffView.clear(self)
+	academy = null
+	if tab != ACADEMY:
+		return
+	academy = AcademyView.new(session, _names)
+	academy.state_changed.connect(state_changed.emit)
+	academy.confirm_requested.connect(confirm_requested.emit)
+	academy.open_area_requested.connect(open_area_requested.emit)
+	academy.section_shown.connect(_keep_section)
+	add_child(academy)
+
+
+func _keep_section(id: String) -> void:
+	section = id
+	_sections[tab] = id
+	_last = {"session": weakref(session), "sections": _sections}
 
 
 # --- Leitura -------------------------------------------------------------------
@@ -172,8 +219,7 @@ func _show(new_section: String, person: String, message: String = "") -> void:
 	flow = null
 	_message = message
 	_refused = ""
-	_sections[tab] = section
-	_last = {"session": weakref(session), "sections": _sections}
+	_keep_section(section)
 	reload()
 	StaffView.scroll_to_top(self)
 
