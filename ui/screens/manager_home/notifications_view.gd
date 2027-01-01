@@ -194,6 +194,12 @@ static func _pending_text(kind: String, a: Dictionary, names: CatalogNames) -> A
 			if a["lateDate"] != null:
 				detail = Text.t("home.detail_work_late") % Text.date_short(a["lateDate"])
 			return [title, detail]
+		"youth_untrained":
+			return [_counted(kind, a["count"], [person_name(a.get("name"))]), Text.t("home.detail_youth_untrained") % on]
+		"youth_place":
+			return [_counted(kind, a["count"], []), Text.t("home.detail_youth_place")]
+		"youth_can_sign":
+			return [_counted(kind, a["count"], [person_name(a.get("name"))]), Text.t("home.detail_youth_can_sign")]
 	push_error("Pendência sem texto: %s" % kind)
 	return ["", ""]
 

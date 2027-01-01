@@ -1,6 +1,6 @@
 # Contratos técnicos
 
-Revisão 1.4 | 31/12/2026 (1.4: `people:history` e campos novos de `people:payroll` e `market:quote`, DEV-028A; 1.3: consultas internas e módulo `rivals`, DEV-025A; 1.2: turno em passos, avanço, resumo, pendências e `people:identify`, DEV-030A; 1.1: porta de salvamento e `validateRestored`, DEV-026A) | Origem: DEV-002 | Fonte normativa: ARQUITETURA-TECNICA.md, 032A.04–14, 029E.2.03, 029F.17–19, 031B.01.
+Revisão 1.5 | 01/01/2027 (1.5: `academy:filter`, `overdueCents`, `pendingCents` e `gain` dos jovens, DEV-028C; 1.4: `people:history` e campos novos de `people:payroll` e `market:quote`, DEV-028A; 1.3: consultas internas e módulo `rivals`, DEV-025A; 1.2: turno em passos, avanço, resumo, pendências e `people:identify`, DEV-030A; 1.1: porta de salvamento e `validateRestored`, DEV-026A) | Origem: DEV-002 | Fonte normativa: ARQUITETURA-TECNICA.md, 032A.04–14, 029E.2.03, 029F.17–19, 031B.01.
 Este documento descreve contratos técnicos. Ele não cria regras de jogo, econômicas ou esportivas.
 
 ## 1. Camadas e direção das dependências
@@ -704,7 +704,7 @@ A recusa não tem evento: fica em `market:offers`. O `people` assina `facilities
 | `people:free {functionId?}`, `people:hiring {personIds}` | internas, para o `market`; `hiring` omite a pessoa contratada por rival, como quem não existe (DEV-025A) |
 | `people:identify {personIds}` | `[{personId, name, functionId}]`, na ordem pedida; `functionId` vazio para piloto e jovem. Contratados e livres. Código desconhecido fica de fora, e pessoa contratada por rival também (DEV-025A). Nenhum valor interno nem estimativa (DEV-030A) |
 | `people:history {personId}` ou `{kind: "staff" \| "driver"}` | `[{at, kind: "hired" \| "terminated", personId, name, functionId, role, contractId, monthlyCents, endSeason, penaltyCents}]`, da mais nova para a mais antiga, inclusive de quem saiu. Só da equipe do jogador; pessoa desconhecida responde lista vazia. `penaltyCents` nulo na contratação (DEV-028A) |
-| `people:youths` | interna, para a `academy`: `[{personId, name, age, countryId, attributes, band, titularMonthlyCents, reserveMonthlyCents}]`; as três últimas são `null` antes dos 18 |
+| `people:youths` | interna, para a `academy`: `[{personId, name, age, countryId, attributes, band, titularMonthlyCents, reserveMonthlyCents}]`; as três últimas são `null` antes dos 18. `attributes` com `gain`, como em `people:drivers` (DEV-028C) |
 | `market:list {functionId?}` | profissionais livres, com faixa, salário pedido e `offerPending` |
 | `market:list {kind: "driver"}` | pilotos livres, com faixa, `titularMonthlyCents`, `reserveMonthlyCents`, `attributes` como em `people:drivers` e `offerPending` |
 | `market:offers` | `{pending, answers}`, com `role`; cada resposta com `accepted` e `reason` (null se aceita) |
@@ -776,7 +776,8 @@ Assina `market.person_hired`: quem assinou perde o financiamento, sem compensaç
 
 | Consulta | Saída |
 | --- | --- |
-| `academy:list {onlyFilter?, onlyWatched?}` | jovens em ordem de ID: a linha de `people:youths`, `watched` e `funding`, `{since, priorities, paidFeesCents, monthPaid}` ou `null`. Só **estimativas**. Os dois parâmetros juntos valem os dois; `onlyFilter` exige todos os mínimos |
+| `academy:list {onlyFilter?, onlyWatched?}` | jovens em ordem de ID: a linha de `people:youths`, `watched` e `funding`, `{since, priorities, paidFeesCents, monthPaid, overdueCents, pendingCents}` ou `null`; os dois últimos são as mensalidades em aberto dele, vencidas e a vencer, pelas regras de `economy:obligations` (DEV-028C). Só **estimativas**. Os dois parâmetros juntos valem os dois; `onlyFilter` exige todos os mínimos |
+| `academy:filter` | `{minimums, maxMinimums, lowestEstimate, highestEstimate, maxPriorities, watched, maxWatched, attributeIds}`: o filtro gravado, os limites do catálogo e quantos estão em observação. Cópia: mudar a resposta não muda o save (DEV-028C, PEND-023-03) |
 | `academy:capacity` | `{level, capacity, occupied, free, maxCapacity, isMaximum}`; as vagas param em 4, no nível 4 do centro |
 | `academy:quote {personId}` | `{personId, monthlyCents, entryCents, untilSeasonEndCents, freeCashCents, evolvesThisSeason, blockedBy}`; `evolvesThisSeason` falso = só treina depois da virada |
 | `academy:next_due` | §13.2 |

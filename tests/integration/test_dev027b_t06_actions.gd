@@ -218,7 +218,7 @@ func test_loan_picker(t) -> void:
 func test_occupied_places(t) -> void:
 	var staff := "Libere vagas em Pessoas / Funcionários."
 	var youths := "Há jovens financiados nestas vagas. Encerre um financiamento em Pessoas / Academia."
-	for case: Array in [[true, false, staff, ["people", "staff", ""]], [false, true, youths, ["people", "academy", ""]], [true, true, staff, ["people", "staff", ""]]]:
+	for case: Array in [[true, false, staff, ["people", "staff", ""]], [false, true, youths, ["people", "academy", "funded"]], [true, true, staff, ["people", "staff", ""]]]:
 		var s := A.career(4, [])
 		if case[0]:
 			P.hire(s, P.DRIVERS)

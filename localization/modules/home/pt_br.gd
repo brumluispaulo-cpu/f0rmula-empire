@@ -124,4 +124,13 @@ const TEXTS := {
 	"home.notice_alert": "Há conta vencida há %s. Sem pagamento, a crise financeira começa em %s.",
 	"home.notice_crisis": "%s Sem pagamento, a insolvência chega em %s.",
 	"home.notice_ended": "A equipe não pagou as dívidas a tempo e a carreira terminou em %s. A conta que venceu primeiro: %s, %s, em %s. Você ainda pode consultar e salvar.",
+	"home.pending_youth_untrained_one": "Jovem sem treino: %s",
+	"home.pending_youth_untrained_many": "Jovens sem treino: %d",
+	"home.pending_youth_place_one": "1 vaga livre na academia",
+	"home.pending_youth_place_many": "%d vagas livres na academia",
+	"home.pending_youth_can_sign_one": "Jovem financiado já pode assinar: %s",
+	"home.pending_youth_can_sign_many": "Jovens financiados que já podem assinar: %d",
+	"home.detail_youth_untrained": "A mensalidade de %s venceu sem pagamento",
+	"home.detail_youth_place": "Financie um jovem para ele treinar",
+	"home.detail_youth_can_sign": "Ao assinar, o treino termina",
 }

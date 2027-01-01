@@ -166,6 +166,8 @@ func _read() -> Dictionary:
 		return _read_comparison(out)
 	var ids: Array = (out["offers"]["pending"] + out["offers"]["answers"]).map(func(o: Dictionary) -> String: return o["personId"])
 	var more := {"identify": ["people:identify", {"personIds": ids}]}
+	if place in [OFFERS, ANSWER]:
+		more["youths"] = ["academy:list", {}]
 	match place:
 		PERSON:
 			more.merge(_person_queries(out))
@@ -437,7 +439,7 @@ func _render_rivals() -> void:
 
 
 func _render_offers() -> void:
-	var view := OffersView.new(_names, data["who"])
+	var view := OffersView.new(_names, data["who"], data["youths"])
 	if place == ANSWER:
 		var in_team: bool = not _of_person(data["drivers"], person_id).is_empty() or data["team"].any(
 				func(d: Dictionary) -> bool: return not _of_person(d["staff"], person_id).is_empty())
@@ -447,6 +449,7 @@ func _render_offers() -> void:
 		_add_notices()
 		view.show_lists(data["offers"]["pending"], data["offers"]["answers"])
 	view.person_opened.connect(func(id: String) -> void: _open(PERSON, id))
+	view.youth_requested.connect(func(id: String) -> void: open_area_requested.emit("people", "academy", id))
 	view.answer_opened.connect(func(id: String) -> void: _open(ANSWER, id))
 	view.back_requested.connect(handle_back)
 	view.roster_requested.connect(func(id: String) -> void: open_area_requested.emit("people", "staff" if _of_person(data["drivers"], id).is_empty() else "drivers", id))

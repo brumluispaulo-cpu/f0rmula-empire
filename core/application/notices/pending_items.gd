@@ -33,10 +33,13 @@ const PEOPLE := "people"
 const MARKET := "market"
 ## Destino reservado do Mercado: a lista de propostas.
 const OFFERS_ITEM := "offers"
+## Destinos reservados da Academia: a lista de jovens e a dos financiados.
+const YOUTHS_ITEM := "youths"
+const FUNDED_ITEM := "funded"
 
 const QUERIES := {"now": "calendar:now", "delinquency": "economy:delinquency", "cap": "economy:cap", "sponsorOffers": "commercial:offers",
 		"sponsors": "commercial:contracts", "staff": "people:staff", "drivers": "people:drivers", "market": "market:offers",
-		"works": "facilities:works"}
+		"works": "facilities:works", "youths": "academy:list", "academy": "academy:capacity"}
 
 
 static func read(session: RefCounted) -> Result:
@@ -51,6 +54,10 @@ static func read(session: RefCounted) -> Result:
 	if not projection.is_ok:
 		return projection
 	data["projection"] = projection.value["days"]
+	var trains := _asks_if_trains(session, data)
+	if not trains.is_ok:
+		return trains
+	data["trainsThisSeason"] = trains.value
 	var ids: Array = (data["market"]["pending"] + data["market"]["answers"]).map(func(o: Dictionary) -> String: return o["personId"])
 	var who := TurnSummary.ask(session, "people:identify", {"personIds": ids})
 	if not who.is_ok:
@@ -59,6 +66,16 @@ static func read(session: RefCounted) -> Result:
 	for person: Dictionary in who.value:
 		data["names"][person["personId"]] = person["name"]
 	return Result.success(data)
+
+
+## Ainda há treino nesta temporada? É o mesmo para todos: pergunta por um jovem não
+## financiado só, e só se há vaga. Sem vaga ou sem jovem, false.
+static func _asks_if_trains(session: RefCounted, data: Dictionary) -> Result:
+	var candidates: Array = data["youths"].filter(func(y: Dictionary) -> bool: return y["funding"] == null)
+	if data["academy"]["free"] == 0 or candidates.is_empty():
+		return Result.success(false)
+	var quote := TurnSummary.ask(session, "academy:quote", {"personId": candidates[0]["personId"]})
+	return quote if not quote.is_ok else Result.success(quote.value["evolvesThisSeason"])
 
 
 static func list(data: Dictionary) -> Array:
@@ -72,7 +89,7 @@ static func list(data: Dictionary) -> Array:
 
 
 static func _subjects() -> Array[Callable]:
-	return [_debt, _cap, _cash, _sponsor_offers, _staff_contracts, _driver_contracts, _sponsor_contracts, _sent, _answered, _works]
+	return [_debt, _cap, _cash, _sponsor_offers, _staff_contracts, _driver_contracts, _sponsor_contracts, _sent, _answered, _works, _untrained, _youth_place, _can_sign]
 
 
 static func _order(item: Dictionary) -> Array:
@@ -197,6 +214,37 @@ static func _works(data: Dictionary) -> Dictionary:
 	if works.size() == 1:
 		args.merge({"facilityId": works[0]["facilityId"], "level": works[0]["targetLevel"]})
 	return _item("works", INFO, "works", args, COMPANY, "facilities", _only(works, "facilityId"))
+
+
+## Financiado com a mensalidade do mês vencida. Diz a consequência; valor e dias são da
+## linha da conta vencida.
+static func _untrained(data: Dictionary) -> Dictionary:
+	return _youths(data, "youth_untrained", IMPORTANT, func(y: Dictionary) -> bool: return not y["funding"]["monthPaid"],
+			{"season": data["now"]["season"], "month": data["now"]["month"], "day": 1})
+
+
+static func _youth_place(data: Dictionary) -> Dictionary:
+	if not data["trainsThisSeason"]:
+		return {}
+	return _item("youth_place", INFO, "youth_place", {"date": SimInstant.date_of(data["now"]), "count": data["academy"]["free"]}, PEOPLE, "academy", YOUTHS_ITEM)
+
+
+## Só quem já pode ser profissional tem faixa.
+static func _can_sign(data: Dictionary) -> Dictionary:
+	var waiting: Array = data["market"]["pending"].map(func(o: Dictionary) -> String: return o["personId"])
+	return _youths(data, "youth_can_sign", INFO, func(y: Dictionary) -> bool: return y["band"] != null and not waiting.has(y["personId"]),
+			SimInstant.date_of(data["now"]))
+
+
+## Os financiados que atendem à condição: um leva a ele; vários, à lista.
+static func _youths(data: Dictionary, kind: String, level: String, condition: Callable, date: Dictionary) -> Dictionary:
+	var rows: Array = data["youths"].filter(func(y: Dictionary) -> bool: return y["funding"] != null and condition.call(y))
+	if rows.is_empty():
+		return {}
+	var args := {"date": date, "count": rows.size()}
+	if rows.size() == 1:
+		args["name"] = rows[0]["name"]
+	return _item(kind, level, kind, args, PEOPLE, "academy", rows[0]["personId"] if rows.size() == 1 else FUNDED_ITEM)
 
 
 # --- Peças ---------------------------------------------------------------------

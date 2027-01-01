@@ -1,21 +1,23 @@
 # DEV-028C — Academia
 
+**Revisão 1.2 · 01/01/2027 · FEM-CCD** — três correções pequenas da conferência do Code 6 no PR nº 199: N1, sem botão principal no detalhe enquanto há proposta pendente (§4.3); N2, texto próprio do limite do filtro, com o número do catálogo (§4.5); N3, as referências passam à DEV-030A rev. 1.4.
+
 **Revisão 1.1 · 30/12/2026 · FEM-CCD** — aplica o parecer do Code 6 no PR nº 199 (B1 a B3, C1 a C12), registra as D-01 a D-03 como aprovadas e passa a partir da `main` `bdbc3cd`.
 
 **Revisão 1.0 · 27/12/2026 · FEM-CCD · Motorsport Empire · Fórmula Empire (en: Formula Empire)**
 
-**Especificado, não implementado.** Entrega 5 da ordem do [`LEV-027-030.md`](../analises/LEV-027-030.md) §7. Põe na tela a academia da DEV-023+024, que já está no código. Parte da [`DEV-027A`](DEV-027A.md) rev. 1.1, da [`DEV-030A`](DEV-030A.md) rev. 1.3, da [`DEV-027B`](DEV-027B.md) rev. 1.1, da [`DEV-028A`](DEV-028A.md) rev. 1.1 e da [`DEV-028B`](DEV-028B.md) rev. 1.2, e não repete o que é delas: painéis, atalhos, voltar, proposta, atributos, comparação e motivos.
+**Implementado; aguarda auditoria.** Resultado e divergências no [`relatório`](DEV-028C-RELATORIO.md). Entrega 5 da ordem do [`LEV-027-030.md`](../analises/LEV-027-030.md) §7. Põe na tela a academia da DEV-023+024, que já está no código. Parte da [`DEV-027A`](DEV-027A.md) rev. 1.1, da [`DEV-030A`](DEV-030A.md) rev. 1.4, da [`DEV-027B`](DEV-027B.md) rev. 1.1, da [`DEV-028A`](DEV-028A.md) rev. 1.1 e da [`DEV-028B`](DEV-028B.md) rev. 1.2, e não repete o que é delas: painéis, atalhos, voltar, proposta, atributos, comparação e motivos.
 
-| Condição para virar código | Situação em 30/12/2026 |
+| Condição para virar código | Situação em 01/01/2027 |
 | --- | --- |
-| Auditoria desta especificação | Parecer do Code 6 aplicado na rev. 1.1; falta a conferência |
-| Especificações DEV-027B, DEV-028A, DEV-028B e DEV-030A rev. 1.3 | **Integradas** |
+| Auditoria desta especificação | Conferida pelo Code 6; N1 a N3 aplicadas nesta revisão |
+| Especificações DEV-027B, DEV-028A, DEV-028B e DEV-030A rev. 1.4 | **Integradas** |
 | Código da DEV-023+024, DEV-026A, DEV-027A (duas partes) e DEV-030A | **Na `main`** |
-| Código da DEV-028A e da DEV-028B | **Pendente.** Bloqueia o começo desta |
-| Código da DEV-027B | Não bloqueia: sem ele, os atalhos para Empresa ficam não tocáveis e dizem a versão (DEV-030A §4.5) |
+| Código da DEV-028A e da DEV-028B | **Na `main`** |
+| Código da DEV-027B | **Na `main`** |
 | PEND-023-03, consulta do filtro gravado | **Decidida pelo criador:** entra aqui (§4.8) |
 | Decisões D-01 a D-03 (§9) | **Aprovadas** pelo criador em 26/12/2026 22:03, como recomendadas |
-| Autorização do criador para implementar | Pendente |
+| Autorização do criador para implementar | **Dada** |
 
 ## 0. Fontes
 
@@ -140,6 +142,7 @@ Em Financiados todos são financiados: dizer isso em cada linha esconderia quem 
 | Situação | Botão |
 | --- | --- |
 | 18 anos ou mais, sem proposta pendente, financiado ou não | **Fazer proposta**, com "Ao assinar, o treino termina" ao lado se for financiado |
+| Proposta pendente, financiado ou não | **Nenhum** (N1): o aviso da proposta enviada fica no lugar. Financiar continua no bloco dele, com o aviso de que o treino termina se a pessoa aceitar |
 | Não financiado | **Financiar** |
 | Financiado | **Prioritários** |
 
@@ -215,7 +218,7 @@ Cancelar tem o foco inicial. O botão repete a ação: "Encerrar financiamento".
 
 | Caso | Tela |
 | --- | --- |
-| Mais mínimos que `maxMinimums` | Todas as linhas aparecem e o filtro continua valendo. Acrescentar e Aplicar ficam bloqueados, com o motivo, até tirar o excesso; Limpar é livre |
+| Mais mínimos que `maxMinimums` | Todas as linhas aparecem e o filtro continua valendo. Acrescentar e Aplicar ficam bloqueados, com o motivo, até tirar o excesso; Limpar é livre. O motivo é texto próprio, com o número de `maxMinimums`, e não o "três" fixo de `filter_too_many` (N2) |
 | Mais observados que `maxWatched` | "24 de 10" e a lista inteira. Observar bloqueado; Deixar de observar livre |
 
 Prioritários não passam por isso: o código atual recusa na abertura o save com mais do que o catálogo permite.
@@ -331,7 +334,7 @@ Assuntos novos em `pending_items.gd`, uma linha por assunto (VISUAL-020 §5.4: "
 | A11 | Pendências e atalhos da §4.9: `""`, os três destinos, jovem e item que não existe mais; a resposta recusada leva o jovem à Academia e o piloto ao Mercado |
 | A12 | Vazio, erro, bloqueado, encerrado e 31/12, nos dois idiomas e nos tamanhos da VISUAL-020 §8, sem corte nem rolagem horizontal; nenhum código interno |
 | A13 | Telas não importam `core/domain`, `modules/` nem `persistence/`; arquivos proibidos sem diferença; save igual ao dos mesmos comandos sem a tela |
-| A14 | Suíte completa local registrada (OPS-CI-02) |
+| A14 | Suíte completa no CI do GitHub, registrada no PR (OPS-CI-03) |
 
 ## 6. Testes
 
@@ -392,7 +395,7 @@ Assuntos novos em `pending_items.gd`, uma linha por assunto (VISUAL-020 §5.4: "
 
 | ID | Pergunta | Resultado |
 | --- | --- | --- |
-| **O-01** | Contrato dos atalhos | **`open_item(item_id)`,** da DEV-030A rev. 1.3, com os destinos da §4.9 |
+| **O-01** | Contrato dos atalhos | **`open_item(item_id)`,** da DEV-030A rev. 1.4, com os destinos da §4.9 |
 | **O-02** | Jovem em `people:identify` | **Já está no código,** com `functionId` vazio e teste. Resolve o nome. Para saber se é jovem, `academy:list` (§4.7): o papel não distingue, ao contrário do que a rev. 1.0 dizia |
 | **O-03** | Onde ficam os limites das escolhas | **Em `academy:filter`.** Aceita; `academy:capacity` não muda |
 

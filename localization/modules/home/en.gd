@@ -124,4 +124,13 @@ const TEXTS := {
 	"home.notice_alert": "A bill has been overdue for %s. Without payment, the financial crisis starts in %s.",
 	"home.notice_crisis": "%s Without payment, insolvency comes in %s.",
 	"home.notice_ended": "The team did not pay its debts in time and the career ended on %s. The bill that fell overdue first: %s, %s, on %s. You can still browse and save.",
+	"home.pending_youth_untrained_one": "Youth without training: %s",
+	"home.pending_youth_untrained_many": "Youths without training: %d",
+	"home.pending_youth_place_one": "1 free academy place",
+	"home.pending_youth_place_many": "%d free academy places",
+	"home.pending_youth_can_sign_one": "Funded youth can now sign: %s",
+	"home.pending_youth_can_sign_many": "Funded youths who can now sign: %d",
+	"home.detail_youth_untrained": "The fee due on %s was not paid",
+	"home.detail_youth_place": "Fund a youth so they can train",
+	"home.detail_youth_can_sign": "Training ends on signing",
 }
