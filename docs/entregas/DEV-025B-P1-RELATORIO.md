@@ -90,14 +90,16 @@ Para a auditoria conferir uma a uma:
 | O que mudou | Arquivos |
 | --- | --- |
 | Catálogo 2.8.0, 37 arquivos | `test_dev004_c03`, `c04`, `t02`, `t04`, `t08`, `t09`, `test_dev005_t02`, `t05`, `t07`, `test_dev006_t08`, `test_dev011_t15`, `test_dev012_t01`, `t03`, `t04`, `t08`, `t11`, `test_dev017_t09`, `test_dev018_t07`, `test_dev025a_t01` |
-| `people` na versão 5, `market` na 4 e `rivals` na 2 | `test_dev020_t08`, `test_dev022_t08`, `test_dev023_t08`, `test_dev025a_t09` |
+| `people` na versão 5, `market` na 4 e `rivals` na 2 | `test_dev020_t08`, `test_dev021c_t08`, `test_dev022_t08`, `test_dev023_t08`, `test_dev025a_t09` |
 | A reposição do dia 1 muda quem está livre | `test_dev020_t04`, `test_dev022_t04`, `t09`, `test_dev023_t06`, `t07` |
+| Desempate pela ordem do catálogo, e não pelo número da equipe | `test_dev020_t03` |
 | Transferência ligada: forma nova de `Transfer.resolve` e ordem dos pedidos | `test_dev021_t07`, `t10` |
 | Pessoa de rival pode receber proposta; consultas internas novas; `personId` dos pilotos | `test_dev025a_t05`, `t11`, `test_dev028a_t14` |
 | Rival recebe multa e pode ter obra no save | `test_dev025a_t06`, `t10` |
 | O ano em que o jogador fica igual ao de uma carreira sem rivais vale com a revisão desligada; com ela ligada, a disputa muda o mercado, e o ano é o do T07 | `test_dev025a_t07` |
-| Três tipos novos de lançamento; motivos novos, com texto e provocados de verdade | `test_dev014_t01`, `test_dev027a_t10`, `reason_table.gd` |
+| Três tipos novos de lançamento; motivos novos, com texto e provocados de verdade | `test_dev014_t01`, `test_dev027b_t02`, `test_dev027a_t10`, `reason_table.gd` |
 | Piloto rival aberto pela pessoa | `test_dev028b_t10`, `t11`, `t12` |
+| Laboratórios sem o `rivals`: o `market` também deixa de escutar o que ele publica | `company_app.gd`, `people_lab.gd` |
 | Arquivo novo na lista exata | `test_t11_scope_regression` |
 | **Meta do dia 1, de 1,0 para 1,5 s**, como manda a §4.14, porque agora inclui as decisões | `test_dev025a_t12` |
 

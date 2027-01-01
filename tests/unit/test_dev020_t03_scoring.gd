@@ -13,10 +13,13 @@ const P := preload("res://tests/fixtures/modules/people_lab.gd")
 const MECHANIC := {"free": true, "askingCents": 250000, "kind": "salary_capped", "groupId": "facility:garage", "functionId": P.MECHANIC}
 const CLERK := {"free": true, "askingCents": 200000, "kind": "salary_other", "groupId": "facility:headquarters", "functionId": P.ADMINISTRATIVE}
 
+## A ordem do catálogo, que decide o sorteio e o empate desde a DEV-025B (PEND-025A-06).
+const ORDER := {"team:2": 0, "team:3": 1, "team:10": 2}
+
 
 func _resolve(offers: Array, people: Dictionary, teams: Dictionary, draws: Array = [], at: Dictionary = D.at(12, 10)) -> Array:
 	var source := C.ScriptedDraws.new(draws)
-	var got := Resolution.resolve(offers, P.context(at, people, teams), P.market_slice(), source)
+	var got := Resolution.resolve(offers, P.context(at, people, teams), P.market_slice().merged({"teamOrder": ORDER}, true), source)
 	return [offers.map(func(o: Dictionary) -> String: return got[o["id"]]), source.bounds]
 
 
@@ -42,7 +45,7 @@ func test_factor_is_drawn_only_in_a_dispute(t) -> void:
 	t.eq(_resolve([P.bid(1, "team:1", "person:1", 250000)], people, {"team:1": {}}), [[""], []], "uma proposta: aceita, sem sorteio")
 	t.eq(_resolve([P.bid(1, "team:1", "person:1", 250000), P.bid(2, "team:2", "person:1", 249999)], people, {"team:1": {}, "team:2": {}}),
 			[["", "below_asking"], []], "a segunda não cobre o pedido: sem disputa (M3)")
-	# Equipe 10 depois da 2: a ordem é a do número. A primeira gaveta é da equipe 2.
+	# Equipe 10 depois da 2: a ordem é a do catálogo. A primeira gaveta é da equipe 2.
 	t.eq(_resolve([P.bid(1, "team:10", "person:1", 250000), P.bid(2, "team:2", "person:1", 250000)], people, {"team:10": {}, "team:2": {}}, [0, 1]),
 			[["", "outbid"], [2001, 2001]], "a equipe 10 ficou com o fator maior")
 	t.eq(_resolve([P.bid(1, "team:10", "person:1", 250000), P.bid(2, "team:2", "person:1", 250000)], people, {"team:10": {}, "team:2": {}}, [1, 0])[0],
@@ -61,7 +64,7 @@ func test_highest_offer_does_not_always_win(t) -> void:
 	t.eq(_resolve(bids, people, {"team:1": {}, "team:2": {}}, [0, 2000])[0], ["outbid", ""], "fator de 0,9 contra 1,1")
 
 
-## M9: empate no menor ID de equipe, em qualquer ordem de chegada.
+## M9: empate na primeira do catálogo, em qualquer ordem de chegada.
 func test_tie(t) -> void:
 	var people := {"person:1": MECHANIC}
 	var teams := {"team:2": {}, "team:10": {}, "team:3": {}}
