@@ -52,9 +52,10 @@ func test_values_and_quote(t) -> void:
 	var shown: String = lab.text()
 	for key in ["immediateCents", "untilSeasonEndCents", "payrollMonthlyCents", "payrollMonthlyAfterCents", "freeCashCents", "freeMarginCents"]:
 		t.is_true(shown.contains(Text.currency(q[key])), "%s à vista" % key)
-	for line in ["Compromisso até 31/12, temporada 1: ", "Pago ao começar, em ", "Salário não é o único critério", "Hoje nenhuma outra equipe disputa esta pessoa", "Quanto mais longo o contrato",
+	for line in ["Compromisso até 31/12, temporada 1: ", "Pago ao começar, em ", "Salário não é o único critério", "Quanto mais longo o contrato",
 			"Depois de enviada, a proposta não pode ser cancelada.", "Define o salário pedido.", "Atributos: chegam na versão 0.3.0."]:
 		t.is_true(shown.contains(line), line)
+	t.is_false(shown.contains("nenhuma outra equipe"), "as rivais disputam (PEND-028A-02)")
 	t.is_true(shown.contains("Faixa salarial 1") and not shown.to_lower().contains("nível") and not shown.to_lower().contains("nota"), "faixa é salarial, nunca nota")
 	lab.close()
 

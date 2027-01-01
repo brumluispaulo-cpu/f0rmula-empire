@@ -100,6 +100,8 @@ Para a auditoria conferir uma a uma:
 | Tipos novos de lançamento; motivos novos, com texto e provocados de verdade | `test_dev014_t01`, `test_dev026a_t07`, `test_dev027b_t02`, `test_dev027a_t10`, `reason_table.gd` |
 | Piloto rival aberto pela pessoa | `test_dev028b_t10`, `t11`, `t12` |
 | Laboratórios sem o `rivals`: o `market` também deixa de escutar o que ele publica | `company_app.gd`, `people_lab.gd` |
+| Saves adulterados que pulam dias ou meses: as obras e a revisão das rivais também precisam estar em dia. A recusa esperada não mudou | `test_sec020_a`, `tampered_lab.gd` |
+| Aviso de que ninguém disputa, retirado: o teste confere que ele saiu | `test_dev028a_t05` |
 | Arquivo novo na lista exata | `test_t11_scope_regression` |
 | **Meta do dia 1, de 1,0 para 1,5 s**, como manda a §4.14, porque agora inclui as decisões | `test_dev025a_t12` |
 

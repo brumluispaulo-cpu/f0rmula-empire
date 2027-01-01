@@ -178,8 +178,7 @@ func test_a_due_already_past_is_refused(t) -> void:
 	var economy := T.section(e, "economy")
 	economy["obligations"] = economy["obligations"].filter(func(o: Dictionary) -> bool: return o["requester"] != "facilities")
 	t.eq(T.answer(e), IN_PAST, "maintenanceFrom de hoje, 0h")
-	e = T.busy()
-	T.state(e)["day"] = 25
+	e = T.works_due()
 	T.section(e, "calendar")["hour"] = 9
 	t.eq(T.answer(e), IN_PAST, "obra que concluiu às 0h")
 
@@ -189,9 +188,7 @@ func test_a_due_later_today_opens(t) -> void:
 	var e := T.busy()
 	T.section(e, "economy")["noticeAt"] = D.at(2, 20, 6)
 	t.eq(T.answer(e), OPENS, "aviso uma hora depois")
-	e = T.busy()
-	T.state(e)["day"] = 25
-	T.section(e, "calendar")["hour"] = 0
+	e = T.works_due()
 	t.eq(T.answer(e), OPENS, "obra das 0h, antes da fase dela")
 	t.eq(T.play(T.open(e).value, 3), "", "e o turno anda")
 
@@ -215,6 +212,7 @@ func _insolvent(ended: bool) -> Dictionary:
 	var debt: Dictionary = economy["obligations"][0].merged({"dueAt": D.at(3, 3), "status": "overdue"}, true)
 	economy.merge({"loans": [], "obligations": [debt], "overdueSince": D.at(3, 3), "nextMilestoneAt": null if ended else D.at(7, 1)}, true)
 	T.section(e, "calendar").merge({"hour": 0, "phase": "notice"}, true)
+	T.skip_reviews(e, D.at(8, 1))
 	T.section(e, "academy").merge({"lastEvolutionAt": {"season": 1, "month": 7, "day": 1}, "nextEvolutionAt": {"season": 1, "month": 8, "day": 1}}, true)
 	if ended:  # o que venceria no instante do fim fica por processar
 		T.state(e)["endedAt"] = D.at(7, 1)

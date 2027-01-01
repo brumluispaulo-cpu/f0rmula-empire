@@ -17,6 +17,7 @@ const INT64_MAX := 9223372036854775807
 
 static var _early: Dictionary = {}
 static var _busy: Dictionary = {}
+static var _works_due: Dictionary = {}
 
 
 static func _created() -> RefCounted:
@@ -49,6 +50,33 @@ static func busy() -> Dictionary:
 		s.execute(F.cmd("economy:repay_loan", {"loanId": section(s.capture_snapshot().value, "economy")["loans"][1]["id"]}))
 		_busy = s.capture_snapshot().value
 	return _busy.duplicate(true)
+
+
+## A mesma, jogada até 24/2, 23h, com o relógio posto em 25/2, 0h: as obras de 10/2
+## concluem agora, e nenhuma rival ficou para trás (DEV-025B).
+static func works_due() -> Dictionary:
+	if _works_due.is_empty():
+		var s: RefCounted = open(busy()).value
+		C.go_to(s, D.at(2, 24, 23))
+		_works_due = s.capture_snapshot().value
+		state(_works_due)["day"] = 25
+		section(_works_due, "calendar").merge({"hour": 0, "phase": ""}, true)
+	return _works_due.duplicate(true)
+
+
+## As rotinas do mês contam de `next`, e nenhuma rival tem obra: o save pode trocar de
+## mês sem que as decisões delas fiquem para trás (DEV-025B).
+static func skip_reviews(e: Dictionary, next: Dictionary) -> void:
+	section(e, "market")["nextReplenishAt"] = next
+	section(e, "rivals")["nextReviewAt"] = next
+	for team: Dictionary in section(e, "rivals")["teams"]:
+		for work: Dictionary in team["facilityState"]["works"]:
+			for line: Dictionary in team["ledger"]["season"]:
+				if line["kind"] == "facility_purchase" and line["month"] == work["orderedAt"]["month"]:
+					line["amountCents"] += work["costCents"]
+			team["cashCents"] += work["costCents"]
+		team["facilityState"]["works"] = []
+		team["ledger"]["season"] = team["ledger"]["season"].filter(func(line: Dictionary) -> bool: return line["amountCents"] != 0)
 
 
 static func open(envelope: Dictionary) -> Result:
