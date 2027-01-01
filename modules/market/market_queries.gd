@@ -32,8 +32,7 @@ static func list(view: Dictionary, query: RefCounted) -> Result:
 
 
 ## {teamId: uma rival} -> as pessoas contratadas por ela, com os campos de `list`, menos
-## o potencial (DEV-025B §4.7, A2). Só saem a faixa e o que a pessoa pede: salário,
-## contrato e papel do piloto no elenco são os de `rivals:team`.
+## o potencial, e com o papel do piloto (DEV-025B §4.7, A2). Salário e contrato não saem.
 static func targets(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
 	var params: Dictionary = query.params()
 	if params.keys() != ["teamId"]:
@@ -49,6 +48,8 @@ static func targets(view: Dictionary, query: RefCounted, slice: Dictionary) -> R
 	for row: Dictionary in rows:
 		row.erase("feeCents")
 		row.erase("teamId")
+		if row["role"] == "":
+			row.erase("role")
 	return Result.success(rows)
 
 
@@ -157,7 +158,8 @@ static func quote(view: Dictionary, query: RefCounted, slice: Dictionary) -> Res
 	if not after.is_ok:
 		return _refuse(Result.INVALID_ARGUMENT, PayrollSchedule.OUT_OF_RANGE, "params.monthlyCents")
 	var current: Variant = person["contract"]
-	var trial := {"id": "", "teamId": now["team"]["id"], "personId": id, Section.FROM: null if current == null else current["teamId"], "role": role, "monthlyCents": monthly, "durationSeasons": seasons}
+	var trial := {"id": "", "teamId": now["team"]["id"], "personId": id,
+			Section.FROM: null if current == null else current["teamId"], "role": role, "monthlyCents": monthly, "durationSeasons": seasons}
 	var context := {"at": starts, "people": hiring.value["people"], "lost": TeamMarket.lost_in(view["section"], starts),
 			"teams": {now["team"]["id"]: player_team(now, money.value, hiring.value["vacancies"])}}
 	var alone: String = Resolution.resolve([trial], context, slice, null)[""]
@@ -171,13 +173,13 @@ static func quote(view: Dictionary, query: RefCounted, slice: Dictionary) -> Res
 	return Result.success({"personId": id, "role": role, "askingMonthlyCents": terms["askingCents"],
 			"freeVacancies": free, "startsAt": starts, "immediateCents": cost.value["immediateCents"],
 			"untilSeasonEndCents": cost.value["untilSeasonEndCents"],
-			"feeCents": 0 if current == null or current["teamId"] == now["team"]["id"] else current["feeCents"], "payrollMonthlyCents": payroll.value["monthlyCents"],
-			"payrollMonthlyAfterCents": after.value, "insideCap": slice["insideCap"][person["kind"]],
+			"payrollMonthlyCents": payroll.value["monthlyCents"], "payrollMonthlyAfterCents": after.value, "insideCap": slice["insideCap"][person["kind"]],
 			"freeCashCents": money.value["freeCashCents"], "freeMarginCents": money.value["freeMarginCents"],
 			"blockedBy": _reason(alone), "monthlyCents": monthly, "durationSeasons": seasons, "endSeason": starts["season"] + seasons - 1,
 			"topMonthlyCents": _top_cents(terms["askingCents"], slice["scoring"]["ratioLimitBp"]),
 			"minSeasons": slice["minSeasons"], "maxSeasons": slice["maxSeasons"], "pendingOffers": own.size(),
-			"freeVacanciesWithPending": maxi(free - taken, 0), "blockedWithPending": _reason(answers[""])})
+			"freeVacanciesWithPending": maxi(free - taken, 0), "blockedWithPending": _reason(answers[""]),
+			"feeCents": 0 if current == null or current["teamId"] == now["team"]["id"] else current["feeCents"]})
 
 
 static func _is_quote(params: Dictionary) -> bool:

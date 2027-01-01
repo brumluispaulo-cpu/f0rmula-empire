@@ -69,9 +69,10 @@ func _cases() -> Dictionary:
 			func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: r["facilities"][0]["costCents"] += 1,
 			func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: _add(r, "facility_purchase", 1)],
 		"level_costs_mismatch": [func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: r["facilityState"]["levelCosts"].clear()],
-		"level_cost_not_the_opening": [func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void:
-			r["facilityState"]["levelCosts"].values()[0][0]["workId"] = "facility_work:1"],
-		"facility_work_not_supported": [func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: r["facilityState"]["maintenanceFrom"] = D.at(1, 2)],
+		"level_cost_invalid": [  # a rival já faz obras (DEV-025B): o nível pode citar uma, desde que o ID exista
+			func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: r["facilityState"]["levelCosts"].values()[0][0]["workId"] = "facility_work:9999999",
+			func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: r["facilityState"]["levelCosts"].values()[0][0]["costCents"] = 0],
+		"maintenance_from_invalid": [func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: r["facilityState"]["maintenanceFrom"] = D.at(1, 2)],
 		"sponsor_income_not_reconciled": [
 			func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: r["commercial"]["contracts"][0]["schedule"][0]["amountCents"] -= 1,
 			func(r: Dictionary, _s: Dictionary, _e: Dictionary) -> void: _add(r, "sponsor_income", 1)],
@@ -116,7 +117,7 @@ func test_refused_when_opening(t) -> void:
 			["rival_obligation_unknown", func(e: Dictionary) -> void: _owed(R.rival(e), "facility_maintenance")["requester"] = "nobody"],
 			["rival_staff_above_capacity", _move_mechanic],
 			["rival_people_before_birth", func(e: Dictionary) -> void:
-				T.section(e, "rivals").merge({"teams": [], "bornAt": null, "bornsAt": D.at(1, 2)}, true)]]:
+				T.section(e, "rivals").merge({"teams": [], "bornAt": null, "bornsAt": D.at(1, 2), "nextReviewAt": null}, true)]]:
 		var e := R.created()
 		case[1].call(e)
 		t.eq(T.answer(e), [Result.INVALID_STATE, case[0]], case[0])

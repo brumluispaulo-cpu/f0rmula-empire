@@ -34,6 +34,7 @@ const PLAYER := {
 	"capacity_exceeded": ["market:offer", "market:quote"],
 	"roster_full": ["market:offer", "market:quote"],
 	"underage": ["market:offer", "market:quote"],
+	"team_loss_limit": ["market:offer", "market:quote"],
 	"not_youth": ["academy:fund", "academy:watch", "academy:quote"],
 	"already_funded": ["academy:fund", "academy:quote"],
 	"no_vacancy": ["academy:fund", "academy:quote"],
@@ -52,6 +53,7 @@ const RESPONSE := {
 	"below_asking": "offer_resolution.gd",
 	"outbid": "offer_resolution.gd",
 	"calculation_failed": "offer_resolution.gd",
+	"stayed_with_team": "offer_resolution.gd",
 }
 
 ## Só a regra pura ou o comando cru alcança -> quem o produz.
@@ -104,8 +106,9 @@ const TECHNICAL := [
 	["Calendário: vencimento ou limite calculado errado por um módulo ou pelo turno.", ["due_in_past", "limit_in_past", "next_due_failed", "next_due_invalid", "phase_blocked"]],
 	["Pedido entre módulos por evento: o jogador não o escreve.", ["installments_empty", "invalid_key", "internal_kind", "ledger_kind_wrong_direction", "official_result_required",
 			"unknown_ledger_kind", "installment_not_positive", "contract_not_started", "kind_not_payroll", "kind_not_recurring", "include_current_day_invalid",
-			"duplicate_commitment", "kind_cannot_be_mandatory", "phase_does_not_match_kind", "market_already_generated", "people_already_generated", "rivals_already_generated"]],
-	["Regra ainda sem comando: transferência entre equipes e eventos de reputação das provas.", ["same_team", "reputation_event_dormant", "unknown_reputation_event"]],
+			"duplicate_commitment", "kind_cannot_be_mandatory", "phase_does_not_match_kind", "market_already_generated", "people_already_generated", "rivals_already_generated",
+			"transfer_fee_mismatch"]],
+	["Regra ainda sem comando: eventos de reputação das provas; a transferência à própria equipe é barrada antes, com `person_unavailable`.", ["same_team", "reputation_event_dormant", "unknown_reputation_event"]],
 ]
 
 ## Motivos de APP que nenhuma regra devolve: são das próprias telas.
@@ -124,6 +127,7 @@ const SAVE_CHECKS := {
 	"res://core/domain/economy/loans.gd": ["check", "check_limits", "_shape_problem", "_books_problem"],
 	"res://core/domain/economy/obligations.gd": ["check_section", "_problem", "_check_marks"],
 	"res://core/domain/people/termination_debt.gd": ["restored_problem"],
+	"res://core/domain/people/transfer_ledger.gd": ["player_problem"],
 	"res://modules/academy/academy_module.gd": ["_validate_section", "_validate_restored"],
 	"res://modules/calendar/calendar_module.gd": ["_validate_section", "_validate_restored"],
 	"res://modules/commercial/commercial_module.gd": ["_validate_section"],

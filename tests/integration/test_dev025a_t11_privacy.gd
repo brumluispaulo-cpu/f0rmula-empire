@@ -6,6 +6,7 @@ extends RefCounted
 const Result := preload("res://core/contracts/result.gd")
 const CareerSession := preload("res://core/application/career/career_session.gd")
 const DriverEstimate := preload("res://core/domain/people/driver_estimate.gd")
+const Termination := preload("res://core/domain/people/termination.gd")
 const Queries := preload("res://modules/rivals/rivals_queries.gd")
 const Loader := preload("res://core/application/career/career_catalog_loader.gd")
 const D := preload("res://tests/fixtures/modules/due_modules.gd")
@@ -36,7 +37,7 @@ func test_public_fields_are_closed(t) -> void:
 			var team: Dictionary = R.ask(s, "team", {"teamId": row["teamId"]}).value
 			t.eq(team.keys(), ROW + DETAIL, "ficha")
 			t.eq(team["drivers"].map(func(d: Dictionary) -> Array: return [d.keys(), d["role"]]),
-					["titular", "titular", "reserve", "reserve"].map(func(r: String) -> Array: return [["name", "age", "role", "attributes"], r]), "quatro pilotos")
+					["titular", "titular", "reserve", "reserve"].map(func(r: String) -> Array: return [["personId", "name", "age", "role", "attributes"], r]), "quatro pilotos")
 			t.eq(team["financialStatus"] == null, category != R.BRONZE, "situação só na categoria do jogador (M15)")
 			var signed: Array = by_team[row["teamId"]].filter(func(c: Dictionary) -> bool: return c["role"] != "")
 			for i in 4:
@@ -51,8 +52,9 @@ func test_public_fields_are_closed(t) -> void:
 
 
 func test_internal_query_and_event(t) -> void:
-	t.eq([CareerSession.INTERNAL_QUERIES, CareerSession.INTERNAL_EVENTS], [["people:team_rosters"], ["market.people_generated", "academy.training_requested",
-			"rivals.people_generated"]], "listas fechadas")
+	t.eq([CareerSession.INTERNAL_QUERIES, CareerSession.INTERNAL_EVENTS], [["people:team_rosters", "people:bidding", "people:contracted"],
+			["market.people_generated", "academy.training_requested", "rivals.people_generated", "market.people_replenished", "rivals.month_decided",
+			"rivals.offers_requested", "market.answers_due", "rivals.offer_context", "market.person_moved", "people.move_applied"]], "listas fechadas")
 	var s := M.session(R.registry())
 	F.set_draft(s, F.ready_patch(F.options(s), 1))
 	var created := F.confirm(s)
@@ -67,20 +69,20 @@ func test_internal_query_and_event(t) -> void:
 		t.eq([r.code, r.context.keys()], [Result.INVALID_ARGUMENT, ["reason", "field"]], "erro sem dado de equipe")
 
 
-## Função e pedido de uma pessoa dizem a faixa e o salário dela: contratada por rival,
-## ela responde como quem não existe.
-func test_rival_people_answer_as_unknown(t) -> void:
+## Da contratada por rival saem só nome, função, faixa, pedido e multa (DEV-025B §4.7):
+## a consulta de contratação continua a tratá-la como quem não existe.
+func test_rival_people_answers(t) -> void:
 	var s := R.career()
 	var hired: Array = P.people(s)["contracts"].map(func(c: Dictionary) -> String: return c["personId"])
 	t.eq(P.ask(s, "people:hiring", {"personIds": hired}).value["people"], {}, "nenhuma das 2.236")
-	t.eq(P.ask(s, "people:identify", {"personIds": hired}).value, [], "nem pelo nome (DEV-030A)")
+	var known: Array = P.ask(s, "people:identify", {"personIds": hired}).value
+	t.eq([known.size(), known.all(func(p: Dictionary) -> bool: return p.keys() == ["personId", "name", "functionId"])], [2236, true], "nome e função, sem equipe nem salário")
 	for id: String in [hired[0], hired[-1]]:
-		var params := {"personId": id}
-		if id == hired[-1]:
-			params["role"] = "titular"
-		var quoted := P.ask(s, "market:quote", params)
-		var unknown := P.ask(s, "market:quote", params.merged({"personId": "person:999999"}, true))
-		t.eq([quoted.context.get("reason"), quoted.code, quoted.context], ["person_not_found", unknown.code, unknown.context], "a resposta de quem não existe")
+		var contract: Dictionary = P.people(s)["contracts"].filter(func(c: Dictionary) -> bool: return c["personId"] == id)[0]
+		var quoted: Dictionary = P.ask(s, "market:quote", {"personId": id} if id == hired[0] else {"personId": id, "role": "titular"}).value
+		var fee: int = Termination.penalty(contract, D.at(1, 2), P.people_slice()["terminationPenaltyBp"]).value
+		t.eq([quoted["feeCents"], fee > 0], [fee, true], "a multa de amanhã")
+		t.is_false(JSON.stringify(quoted).contains(contract["teamId"]) or JSON.stringify(quoted).contains(contract["id"]), "sem equipe nem contrato")
 	var free: String = P.ask(s, "market:list").value[0]["personId"]
 	t.eq(P.ask(s, "people:hiring", {"personIds": [free]}).value["people"].keys(), [free], "livre continua respondendo")
 

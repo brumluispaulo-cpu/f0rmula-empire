@@ -81,7 +81,7 @@ func test_history_is_only_the_players(t) -> void:
 	t.eq(P.ask(s, "people:history", {"kind": "driver"}).value.size(), 1, "e o piloto")
 
 
-## A pessoa de uma rival não se contrata, nem aparece entre os livres.
+## A pessoa de uma rival não aparece entre os livres; a cotação dela traz a multa (DEV-025B).
 func test_market_does_not_reach_them(t) -> void:
 	var s := _career()
 	var rivals := _rival_contracts(s)
@@ -91,5 +91,5 @@ func test_market_does_not_reach_them(t) -> void:
 	var free: Array = P.ask(s, "market:list").value + P.drivers(s)
 	t.is_true(free.size() > 0 and free.all(func(p: Dictionary) -> bool: return not hired.has(p["personId"])), "livres: ninguém das rivais")
 	var staff: Dictionary = rivals.filter(func(c: Dictionary) -> bool: return c["role"] == "")[0]
-	t.eq(P.ask(s, "market:quote", {"personId": staff["personId"], "monthlyCents": staff["monthlyCents"], "durationSeasons": 1}).context.get("reason"), "person_not_found",
-			"cotação: como quem não existe")
+	var quote: Dictionary = P.ask(s, "market:quote", {"personId": staff["personId"], "monthlyCents": staff["monthlyCents"], "durationSeasons": 1}).value
+	t.is_true(quote["feeCents"] > 0 and not JSON.stringify(quote).contains(staff["teamId"]), "cotação: com a multa, sem dizer o contrato")

@@ -64,7 +64,7 @@ func _walk(t, language: String, half: int) -> void:
 			await _look(t, lab, layout, code, "%s, rivais" % label)
 			await lab.tap(lab.panel().lists[0].rows()[0].item_id)
 			await _look(t, lab, layout, code, "%s, rival" % label)
-			await lab.tap("0")
+			await lab.tap(lab.panel().lists[0].rows()[0].item_id)
 			await _look(t, lab, layout, code, "%s, piloto rival" % label)
 		t.eq(lab.home._names.missing(), [] as Array[String], "%s: nenhum nome faltou" % language)
 		lab.close()

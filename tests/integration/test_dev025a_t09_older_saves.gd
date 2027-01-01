@@ -67,7 +67,7 @@ func test_drafts_and_real_files(t) -> void:
 		var s: RefCounted = Composition.open(loaded.value["validated"]).value
 		var got: Dictionary = s.capture_snapshot().value
 		t.eq([got["payload"]["modules"]["rivals"]["sectionVersion"], got["payload"]["modules"]["people"]["sectionVersion"], Coordinator.was_converted(old, got)],
-				[1, 4, true], "%s: convertido" % name)
+				[2, 5, true], "%s: convertido" % name)
 		if name.ends_with("DRAFT"):
 			t.eq(R.section(s), Section.empty(got["payload"]["state"]["careerId"]), "rascunho: seção vazia")
 			F.set_draft(s, F.ready_patch(F.options(s), 1))

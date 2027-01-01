@@ -43,8 +43,8 @@ func test_from_the_functions_to_the_driver(t) -> void:
 	t.eq(lab.panel().lists[0].rows().size(), 4, "os quatro pilotos")
 	t.is_false(shown.contains("US$") or lab.node("Send") != null or lab.node("Compare") != null, "sem dinheiro, proposta ou comparação")
 	for i in 4:
-		await lab.tap(str(i))
 		var driver: Dictionary = team["drivers"][i]
+		await lab.tap(driver["personId"])
 		shown = lab.text()
 		t.is_true(shown.contains("%s %s" % [driver["name"]["given"], driver["name"]["family"]]) and shown.contains("%d anos" % driver["age"]) and shown.contains("Titular" if driver["role"] == P.TITULAR else "Reserva"), "quem é")
 		t.eq(lab.lines(lab.node("AttributesCard")).filter(func(l: String) -> bool: return l.is_valid_int()), driver["attributes"].map(func(a: Dictionary) -> String: return str(a["value"])), "as 16 estimativas")
@@ -52,7 +52,7 @@ func test_from_the_functions_to_the_driver(t) -> void:
 			t.is_false(shown.contains(banned), "piloto rival sem '%s'" % banned)
 		t.is_true(["Terminate", "Send", "Compare", "GoToAction"].all(func(n: String) -> bool: return lab.node(n) == null), "só leitura")
 		await lab.back()
-		t.is_true(lab.panel().place == "rival" and lab.row(str(i)).has_focus(), "voltar: à equipe, na posição")
+		t.is_true(lab.panel().place == "rival" and lab.row(driver["personId"]).has_focus(), "voltar: à equipe, na mesma pessoa")
 	await lab.back()
 	t.is_true(lab.panel().place == RIVALS and lab.row(id).has_focus(), "à lista")
 	await lab.back()
@@ -90,6 +90,32 @@ func test_status(t) -> void:
 		await lab.tap(_teams(s)[0]["teamId"])
 		var badge = lab.node("Status")
 		t.eq([lab.lines(lab.node("StatusCard"))[1], badge.status if badge != null else null], expected[status], str(status))
+	lab.close()
+
+
+## PEND-028B-06: o elenco muda entre uma consulta e outra. A tela acha o piloto pela
+## pessoa, e não pela posição; quem saiu da equipe volta à equipe, com aviso.
+func test_the_driver_moved(t) -> void:
+	var s := _career()
+	var lab = await Lab.open(s)
+	await lab.go("market")
+	await lab.tap(RIVALS)
+	await lab.tap(_teams(s)[0]["teamId"])
+	var drivers: Array = P.ask(s, "rivals:team", {"teamId": _teams(s)[0]["teamId"]}).value["drivers"]
+	var full := func(d: Dictionary) -> String: return "%s %s" % [d["name"]["given"], d["name"]["family"]]
+	await lab.tap(drivers[3]["personId"])
+	var left := [drivers[0]["personId"]]
+	lab.spy.replace["rivals:team"] = func(v: Dictionary) -> Dictionary:
+		return v.merged({"drivers": v["drivers"].filter(func(d: Dictionary) -> bool: return not left.has(d["personId"]))}, true)
+	lab.panel().reload()
+	await lab.settle()
+	t.is_true(lab.panel().place == "rival_driver" and lab.text().contains(full.call(drivers[3])), "outro saiu: continua o mesmo piloto")
+	left.append(drivers[3]["personId"])
+	lab.panel().reload()
+	await lab.settle()
+	t.eq(lab.panel().place, "rival", "ele saiu: volta à equipe")
+	t.is_true(lab.text().contains(Text.t("people.unavailable")) and not lab.text().contains(full.call(drivers[3])), "com o aviso, sem ele")
+	t.eq(lab.panel().lists[0].rows().size(), 2, "e a lista atual")
 	lab.close()
 
 

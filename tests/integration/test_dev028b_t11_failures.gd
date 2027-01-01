@@ -67,7 +67,7 @@ func test_rivals(t) -> void:
 	await _fail(t, lab, "rivals:teams", "lista")
 	await lab.tap(lab.panel().lists[0].rows()[0].item_id)
 	await _fail(t, lab, "rivals:team", "equipe")
-	await lab.tap("0")
+	await lab.tap(lab.panel().lists[0].rows()[0].item_id)
 	await _fail(t, lab, "rivals:team", "piloto")
 	lab.close()
 
