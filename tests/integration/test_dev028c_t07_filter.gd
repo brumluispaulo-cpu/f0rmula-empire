@@ -158,6 +158,7 @@ func test_above_the_catalog(t) -> void:
 	t.is_false((lab.node("Watch") as Variant).disabled, "tirar é livre")
 	await lab.press("Watch")
 	t.eq(A.ask(s, "filter").value["watched"], 2, "tirado")
+	t.eq([(lab.node("Watch") as Variant).disabled, (lab.node("Compare") as Variant).button.has_focus()], [true, true], "bloqueado, o foco passa ao botão ao lado")
 	lab.close()
 
 

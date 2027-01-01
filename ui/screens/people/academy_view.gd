@@ -220,11 +220,16 @@ func _keep_detail_scroll() -> void:
 func _return_to_detail(focus: String) -> void:
 	step = ""
 	reload()
-	var button := find_child(focus, true, false)
-	if detail == null or button == null:
+	if detail == null or find_child(focus, true, false) == null:
 		focus_first()
 		return
-	(button as Variant).button.grab_focus()
+	# O botão pode ter ficado bloqueado: Observar, com a lista acima do máximo do catálogo.
+	var open: Array = [focus, "Compare"].map(func(id: String) -> Variant: return find_child(id, true, false)).filter(
+			func(b: Variant) -> bool: return b != null and not b.disabled)
+	if open.is_empty():
+		focus_first()
+	else:
+		open[0].button.grab_focus()
 	Common.restore_scroll(detail, _detail_scroll)
 
 

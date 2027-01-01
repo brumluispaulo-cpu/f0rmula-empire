@@ -91,6 +91,10 @@ Novos: `test_dev028c_t01`, `t04`, `t05`, `t07` e `t09` a `t14` (T01 a T14; algun
 | `dev027b_t06` | Destino `funded` (DIV-28C-01) |
 | `dev030a_t04` (unidade) | Dados sintéticos com jovens e academia, e teste novo dos três assuntos |
 
+**Primeira rodada no CI** (`8df3175`): 1.627 testes aprovados, com um aviso. Ao deixar de observar com a lista acima do máximo do catálogo, o botão volta bloqueado e o foco do teclado se perdia. Agora o foco passa a Comparar, com verificação na T08.
+
+**Tempo da suíte:** a etapa de testes levou 85 minutos nessa rodada, e o limite é de 90 (`RUN_TIMEOUT_TESTS`). Os testes desta entrega somam cerca de 10. O limite fica para decisão do criador (§9).
+
 ## 7. Capturas
 
 [`evidencias/DEV-028C/`](evidencias/DEV-028C/): 19 imagens por combinação, em 960 × 540, com texto normal e grande, nos dois idiomas (76). Carreiras sintéticas dos testes.
@@ -115,3 +119,4 @@ CCGS 1.3.0: nenhum arquivo do pacote lido, porque o zip está indisponível nest
 | PEND-023-03 | **Resolvida:** `academy:filter` |
 | PEND-030A-03 | A parte da academia está **resolvida**; a das rivais segue na DEV-030B |
 | PEND-028C-01 e PEND-028C-02 | Abertas, como na especificação |
+| PEND-028C-03 (nova) | O `tests` está perto do limite de 90 minutos. Aumentar `RUN_TIMEOUT_TESTS` ou dividir a suíte; o workflow não foi tocado |
