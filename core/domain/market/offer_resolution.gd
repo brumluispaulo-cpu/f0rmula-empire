@@ -149,7 +149,7 @@ static func _ranked(offers: Array, person: Dictionary, teams: Dictionary, slice:
 	by_team.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if finals[a["id"]] != finals[b["id"]]:
 			return finals[a["id"]] > finals[b["id"]]
-		return a["id"] == _CURRENT or (b["id"] != _CURRENT and _place(a, slice) < _place(b, slice)))
+		return b["id"] != _CURRENT and (a["id"] == _CURRENT or _place(a, slice) < _place(b, slice)))
 	return Result.success(by_team)
 
 

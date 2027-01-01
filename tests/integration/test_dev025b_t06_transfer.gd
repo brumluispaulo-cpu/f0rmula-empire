@@ -122,6 +122,9 @@ func test_player_loses(t) -> void:
 		_check_moved(t, s, old["personId"], old, to, fee)
 		t.eq(L.entries(s, "transfer_income"), [[fee, old["id"]]], "multa recebida, no contrato que acabou (M32)")
 		t.eq(owed.call(s), [], "nenhuma folha dele em aberto")
+		for params: Dictionary in [{"personId": old["personId"]}, {"kind": "staff"}]:
+			t.eq(P.ask(s, "people:history", params).value.map(func(h: Dictionary) -> Array: return [h["kind"], h["contractId"], h["penaltyCents"]]),
+					[["transferred", old["id"], fee], ["hired", old["id"], null]], "no histórico do jogador, sem o contrato novo")
 		if broke:
 			t.eq(L.entries(s, "salary_capped").slice(-1)[0][0], -old["monthlyCents"], "o salário vencido foi pago, e só ele, com a multa recebida")
 		if not broke:

@@ -310,8 +310,9 @@ static func identify(view: Dictionary, query: RefCounted) -> Result:
 ## {personId} ou {kind: "staff" | "driver"} -> contratações e rescisões da equipe do
 ## jogador, da mais nova para a mais antiga, inclusive de quem saiu (DEV-028A §4.8):
 ## [{at, kind, personId, name, functionId, role, contractId, monthlyCents, endSeason,
-## penaltyCents: null na contratação}]. No mesmo instante, o contrato mais novo antes e,
-## no mesmo contrato, a rescisão antes. Pessoa desconhecida: lista vazia.
+## penaltyCents: a da rescisão ou, na transferência, a multa recebida da outra equipe;
+## null na contratação}]. No mesmo instante, o contrato mais novo antes e, no mesmo
+## contrato, a saída antes. Pessoa desconhecida: lista vazia.
 static func history(view: Dictionary, query: RefCounted) -> Result:
 	var params: Dictionary = query.params()
 	var ready := _ready(view, (params.keys() == ["personId"] and typeof(params["personId"]) == TYPE_STRING)
@@ -326,7 +327,7 @@ static func history(view: Dictionary, query: RefCounted) -> Result:
 		var hire := {}
 		for entry: Dictionary in person["history"]:
 			var data: Dictionary = entry["data"]
-			if data["teamId"] != team or not entry["kind"] in [Section.HIRED, Section.TERMINATED]:
+			if data["teamId"] != team or not entry["kind"] in [Section.HIRED, Section.TERMINATED, Section.TRANSFERRED]:
 				continue
 			if entry["kind"] == Section.HIRED:
 				hire = data
@@ -334,7 +335,7 @@ static func history(view: Dictionary, query: RefCounted) -> Result:
 				continue
 			rows.append({"at": entry["at"].duplicate(), "kind": entry["kind"], "personId": person["id"], "name": person["name"].duplicate(),
 					"functionId": hire.get("functionId", ""), "role": hire.get("role", ""), "contractId": data["contractId"],
-					"monthlyCents": hire["monthlyCents"], "endSeason": hire["endSeason"], "penaltyCents": data.get("penaltyCents")})
+					"monthlyCents": hire["monthlyCents"], "endSeason": hire["endSeason"], "penaltyCents": data.get("penaltyCents", data.get("feeCents"))})
 	rows.sort_custom(_is_newer)
 	return Result.success(rows)
 
@@ -344,7 +345,7 @@ static func _is_newer(a: Dictionary, b: Dictionary) -> bool:
 		return SimInstant.is_before(b["at"], a["at"])
 	var number_a := Allocator.entity_number(a["contractId"], Section.CONTRACT)
 	var number_b := Allocator.entity_number(b["contractId"], Section.CONTRACT)
-	return number_a > number_b if number_a != number_b else a["kind"] == Section.TERMINATED and b["kind"] == Section.HIRED
+	return number_a > number_b if number_a != number_b else a["kind"] != Section.HIRED and b["kind"] == Section.HIRED
 
 
 ## Jovens, financiados ou não, em ordem de ID: a pessoa e as estimativas. A partir

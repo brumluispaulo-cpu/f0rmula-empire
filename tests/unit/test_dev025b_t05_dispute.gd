@@ -61,6 +61,20 @@ func test_forty_two_teams(t) -> void:
 	t.eq(_resolve(bids, {"person:1": _person()})["market_offer:21"], "", "a melhor oferta vence, seja de quem for")
 
 
+## Com 41 propostas e o contrato atual em qualquer lugar da ordem, a ordenação é a mesma
+## de uma conta à parte: muda para a melhor, se ela vence o contrato.
+func test_forty_one_teams_for_one_contracted_person(t) -> void:
+	var from := "rival_team:karoo"
+	var ids: Array = [ME] + R.slice()["byId"].keys().filter(func(id: String) -> bool: return id != from)
+	for shift: int in range(0, 41, 4):
+		var bids: Array = range(41).map(func(i: int) -> Dictionary: return _bid(i + 1, ids[i], ASKING + 4000 * ((i * 7 + shift) % 41), from))
+		for rank: int in [0, 20, 40]:
+			var got := _resolve(bids, {"person:1": _person(_contract(from, ASKING + 4000 * rank))})
+			var winners: Array = bids.filter(func(b: Dictionary) -> bool: return got[b["id"]] == "")
+			t.eq(winners.map(func(b: Dictionary) -> int: return b["monthlyCents"]), [] if rank == 40 else [ASKING + 160000], "contrato no lugar %d, ordem %d" % [rank, shift])
+			t.eq(got.values().count("outbid") + got.values().count("stayed_with_team") + winners.size(), 41, "todas respondidas")
+
+
 ## O contrato atual vence, perde e empata; no empate a pessoa fica (M12).
 func test_current_contract(t) -> void:
 	var at_karoo := {"person:1": _person(_contract("rival_team:karoo"))}

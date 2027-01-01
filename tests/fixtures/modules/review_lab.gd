@@ -146,10 +146,12 @@ static func spying(log: Array) -> RefCounted:
 		return d))
 
 
-## A produção com a revisão e a reposição desligadas: nenhuma proposta, peso zero em toda
-## obra e mercado sem ninguém a repor.
-static func quiet() -> RefCounted:
-	var market := market_slice().merged({"replenish": {"staffPerFunction": 0, "drivers": 0}}, true)
+## A produção com a revisão desligada, nenhuma proposta e peso zero em toda obra, e, sem
+## `replenishes`, também a reposição: mercado sem ninguém a repor.
+static func quiet(replenishes: bool = false) -> RefCounted:
+	var market := market_slice()
+	if not replenishes:
+		market = market.merged({"replenish": {"staffPerFunction": 0, "drivers": 0}}, true)
 	var rivals := R.slice().duplicate()
 	var decisions: Dictionary = (rivals["decisions"] as Dictionary).duplicate(true)
 	decisions.merge({"staffOffersPerMonth": 0, "driverOffersPerMonth": 0}, true)

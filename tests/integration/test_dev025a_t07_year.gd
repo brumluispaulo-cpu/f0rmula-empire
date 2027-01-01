@@ -11,6 +11,7 @@ const F := preload("res://tests/fixtures/career/career_fixtures.gd")
 const M := preload("res://tests/fixtures/modules/sample_modules.gd")
 const P := preload("res://tests/fixtures/modules/people_lab.gd")
 const R := preload("res://tests/fixtures/modules/rivals_lab.gd")
+const V := preload("res://tests/fixtures/modules/review_lab.gd")
 
 const PLAYER_SECTIONS := ["commercial", "economy", "facilities", "market", "academy", "calendar"]
 
@@ -66,8 +67,10 @@ func _of_player(s: RefCounted) -> String:
 	return done + text.substr(at)
 
 
+## Com a revisão das rivais desligada: desde a DEV-025B elas disputam o mercado, e o ano
+## com decisões é o do test_dev025b_t07.
 func test_a_whole_season(t) -> void:
-	var s := R.career()
+	var s: RefCounted = M.restore(R.created(), V.quiet(true)).value
 	_play_january(s)
 	var other := M.created(R.without_rivals())
 	_play_january(other)
