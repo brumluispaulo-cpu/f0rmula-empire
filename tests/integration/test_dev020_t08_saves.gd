@@ -7,6 +7,7 @@ const Result := preload("res://core/contracts/result.gd")
 const Codec := preload("res://persistence/saves/plain_codec.gd")
 const Coordinator := preload("res://ui/composition/save_coordinator.gd")
 const PeopleSection := preload("res://core/domain/people/people_section.gd")
+const MonthStart := preload("res://core/domain/time/month_start.gd")
 const MarketSection := preload("res://core/domain/market/market_section.gd")
 const C := preload("res://tests/fixtures/modules/commercial_lab.gd")
 const D := preload("res://tests/fixtures/modules/due_modules.gd")
@@ -30,8 +31,8 @@ func test_older_save_at_any_date(t) -> void:
 	for case: Array in [[D.at(1, 1), D.at(1, 2)], [D.at(3, 14, 5), D.at(3, 15)], [D.at(1, 31, 20), D.at(2, 1)], [D.at(2, 28, 23), D.at(3, 1)], [D.at(12, 30), D.at(12, 31)],
 			[D.at(12, 30, 23), D.at(12, 31)]]:
 		var s := _opened(case[0])
-		t.eq([P.people(s), P.market(s)], [PeopleSection.empty(), MarketSection.empty(F.CAREER_ID).merged({"generatesAt": case[1]}, true)], "%s: vazio e agendado" % case[0])
-		t.eq(P.ask(s, "market:next_due").value, {"at": case[1], "phase": "notice", "items": [{"key": "market_generation", "mandatory": false}]}, "vencimento que não para o turno")
+		t.eq([P.people(s), P.market(s)], [PeopleSection.empty(), MarketSection.empty(F.CAREER_ID).merged({"generatesAt": case[1], "nextReplenishAt": MonthStart.after(case[0])}, true)], "%s: vazio e agendado" % case[0])
+		t.eq(P.ask(s, "market:next_due").value, {"at": case[1], "phase": "notice", "items": P.generation_items(case[1])}, "vencimento que não para o turno")
 		t.eq(P.ask(s, "market:list").value, [], "ninguém ainda")
 		t.ok(D.turn(s), "o turno anda")
 		t.eq([P.people(s)["persons"].size(), P.market(s)["generatedAt"], P.market(s)["generatesAt"]], [147, case[1], null], "%s: 105, os 30 pilotos e os 12 jovens no dia seguinte" % case[0])
@@ -41,7 +42,7 @@ func test_older_save_at_any_date(t) -> void:
 	P.hire(s, P.MECHANIC)
 	t.eq(P.staff_count(s), 1, "e contrata")
 	C.go_to(s, D.at(12, 31))
-	t.eq(P.people(s)["persons"].size(), 147, "uma vez só (M13)")
+	t.eq(P.people(s)["persons"].size(), 147 + 1, "uma vez só (M13); a mais, quem repôs o contratado (DEV-025B)")
 
 
 func test_older_save_on_the_last_day(t) -> void:
@@ -62,7 +63,7 @@ func test_real_saves(t) -> void:
 		var s: RefCounted = Composition.open(loaded.value["validated"]).value
 		var got: Dictionary = s.capture_snapshot().value
 		t.eq([got["payload"]["state"]["catalogVersion"], got["payload"]["modules"]["people"]["sectionVersion"], got["payload"]["modules"]["market"]["sectionVersion"],
-				Coordinator.was_converted(old, got)], ["2.7.0", 4, 3, true], "%s: convertido" % name)
+				Coordinator.was_converted(old, got)], ["2.8.0", 5, 4, true], "%s: convertido" % name)
 		if name == "D18_DRAFT":
 			t.eq([P.people(s), P.market(s)], [PeopleSection.empty(), MarketSection.empty(got["payload"]["state"]["careerId"])], "rascunho: vazias")
 			t.ok(F.confirm(s), "e a equipe é criada")

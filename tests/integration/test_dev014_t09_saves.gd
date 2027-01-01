@@ -53,10 +53,10 @@ func test_save_of_the_previous_version(t) -> void:
 	expected["payload"]["modules"]["economy"] = {"sectionVersion": 2, "data": Obligations.empty_section()}
 	expected["payload"]["modules"]["commercial"] = {"sectionVersion": 1, "data": TeamCommercial.initial_section(F.state(before))}
 	expected["payload"]["modules"]["facilities"] = {"sectionVersion": 1, "data": FacilitiesSection.for_existing(F.state(before)["facilities"], F.state(before))}
-	expected["payload"]["modules"]["people"] = {"sectionVersion": 4, "data": PeopleSection.empty()}
-	expected["payload"]["modules"]["market"] = {"sectionVersion": 3, "data": MarketSection.for_existing(F.CAREER_ID, F.state(before))}
+	expected["payload"]["modules"]["people"] = {"sectionVersion": 5, "data": PeopleSection.empty()}
+	expected["payload"]["modules"]["market"] = {"sectionVersion": 4, "data": MarketSection.for_existing(F.CAREER_ID, F.state(before))}
 	expected["payload"]["modules"]["academy"] = {"sectionVersion": 1, "data": AcademySection.for_existing(F.state(before))}
-	expected["payload"]["modules"]["rivals"] = {"sectionVersion": 1, "data": RivalsSection.for_existing(F.state(before))}
+	expected["payload"]["modules"]["rivals"] = {"sectionVersion": 2, "data": RivalsSection.for_existing(F.state(before))}
 	t.eq(converted, expected, "o resto do save é idêntico")
 	var older_app := Lab.open(previous)
 	var got: Dictionary = older_app.probe(old, converted)

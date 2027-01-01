@@ -32,11 +32,14 @@ const EXPECTED := {
 	"contract_termination": [-1, "", false, false],  # DEV-021 §4.5
 	"transfer_fee": [-1, "", false, false],
 	"transfer_income": [1, "", false, false],
+	"academy_compensation_fee": [-1, "", false, false],  # DEV-025B §4.9
+	"academy_compensation_income": [1, "", false, false],
+	"restructured_installment": [-1, "installment", false, true],
 }
 
 
 ## Fora da INTERNAL: os módulos os pedem, mas só como lançamento imediato (C2).
-const IMMEDIATE: Array[String] = ["contract_termination", "transfer_fee", "transfer_income"]
+const IMMEDIATE: Array[String] = ["contract_termination", "transfer_fee", "transfer_income", "academy_compensation_fee", "academy_compensation_income"]
 
 
 func test_table(t) -> void:

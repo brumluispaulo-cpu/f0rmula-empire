@@ -48,7 +48,7 @@ static func validate(payloads: Dictionary) -> Result:
 			_check_facility_capacities, _check_staff, _check_driver_attributes, _check_salary_bands,
 			_check_driver_development, _check_ranges, _check_promotion, _check_sponsors, _check_market_rules, _check_driver_market,
 			_check_youth_market, _check_training,
-			_check_person_names, _check_rival_teams, _check_rival_world]:
+			_check_person_names, _check_rival_teams, _check_rival_world, _check_rival_decisions]:
 		var r: Result = check.call(payloads, owner)
 		if not r.is_ok:
 			return r
@@ -440,6 +440,23 @@ static func _check_rival_world(payloads: Dictionary, owner: Dictionary) -> Resul
 		for weights: Array in [row["staffBp"], row["titularBp"].map(func(w: Dictionary) -> int: return w["weightBp"])]:
 			if weights.reduce(func(sum: int, w: int) -> int: return sum + w, 0) != S.BP_BASE:
 				return _err("weights_total", S.RIVAL_WORLD_RULES, rules["id"], "bandWeights")
+	return Result.success(null)
+
+
+## Uma linha por perfil, na ordem dele, com o peso de cada instalação, na dela (DEV-025B §4.1).
+static func _check_rival_decisions(payloads: Dictionary, owner: Dictionary) -> Result:
+	var rules: Dictionary = _items(payloads, S.RIVAL_DECISION_RULES)[0]
+	if rules["factorMinBp"] > rules["factorMaxBp"]:
+		return _err("range_invalid", S.RIVAL_DECISION_RULES, rules["id"], "factorMinBp")
+	var rows: Array = rules["profiles"].map(func(p: Dictionary) -> Dictionary:
+		return {"id": rules["id"], "managementProfileId": p["managementProfileId"]})
+	var r := _one_per_target(payloads, owner, S.RIVAL_DECISION_RULES, rows, "managementProfileId", S.MANAGEMENT_PROFILES, "management_profile")
+	if not r.is_ok:
+		return r
+	var facilities := _by_order(_items(payloads, S.FACILITIES)).map(func(f: Dictionary) -> String: return f["id"])
+	for p: Dictionary in rules["profiles"]:
+		if p["workWeights"].map(func(w: Dictionary) -> String: return w["facilityId"]) != facilities:
+			return _err("references_incomplete", S.RIVAL_DECISION_RULES, rules["id"], "workWeights")
 	return Result.success(null)
 
 

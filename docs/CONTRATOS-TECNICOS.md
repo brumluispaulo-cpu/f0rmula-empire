@@ -1,6 +1,6 @@
 # Contratos técnicos
 
-Revisão 1.4 | 31/12/2026 (1.4: `people:history` e campos novos de `people:payroll` e `market:quote`, DEV-028A; 1.3: consultas internas e módulo `rivals`, DEV-025A; 1.2: turno em passos, avanço, resumo, pendências e `people:identify`, DEV-030A; 1.1: porta de salvamento e `validateRestored`, DEV-026A) | Origem: DEV-002 | Fonte normativa: ARQUITETURA-TECNICA.md, 032A.04–14, 029E.2.03, 029F.17–19, 031B.01.
+Revisão 1.5 | 01/01/2027 (1.5: decisões das rivais, disputa, transferência e reposição do mercado, DEV-025B parte 1; 1.4: `people:history` e campos novos de `people:payroll` e `market:quote`, DEV-028A; 1.3: consultas internas e módulo `rivals`, DEV-025A; 1.2: turno em passos, avanço, resumo, pendências e `people:identify`, DEV-030A; 1.1: porta de salvamento e `validateRestored`, DEV-026A) | Origem: DEV-002 | Fonte normativa: ARQUITETURA-TECNICA.md, 032A.04–14, 029E.2.03, 029F.17–19, 031B.01.
 Este documento descreve contratos técnicos. Ele não cria regras de jogo, econômicas ou esportivas.
 
 ## 1. Camadas e direção das dependências
@@ -640,7 +640,7 @@ Especificação: [DEV-018](entregas/DEV-018.md). Código: `modules/facilities/` 
 | `facilities:overview` | uma linha para cada tipo do catálogo, tenha a equipe a instalação ou não: `{facilityId, instanceId, level, maxLevel, monthlyMaintenanceCents, capacity, work, next, nextReason, missingCents, sale, saleReason}`. `level` 0 = não tem; `missingCents` = o que falta de caixa livre para a próxima obra, ou 0. Não informa `capacity_occupied` (DEV-027B) |
 | `facilities:next_due` | §13.2 |
 
-## 18. Pessoas e mercado (DEV-019+020 a DEV-023+024)
+## 18. Pessoas e mercado (DEV-019+020 a DEV-025B)
 
 Especificações: [DEV-019+020](entregas/DEV-019-020.md), [DEV-021+022](entregas/DEV-021-022.md) e [DEV-023+024](entregas/DEV-023-024.md). Código: `modules/people/`, `modules/market/` e as regras puras de `core/domain/people/` e `core/domain/market/`, que recebem os dados de equipes e servem ao jogador e à IA. Seções: [ESTADO-DA-CARREIRA.md §15](ESTADO-DA-CARREIRA.md).
 
@@ -651,11 +651,14 @@ Especificações: [DEV-019+020](entregas/DEV-019-020.md), [DEV-021+022](entregas
 | Recusa | Código e motivo |
 | --- | --- |
 | Payload fora da forma; antes da equipe | INVALID_ARGUMENT `invalid_payload`; INVALID_STATE `career_not_created` |
-| Pessoa que não existe; já contratada; com proposta pendente | INVALID_ARGUMENT `person_not_found`; INVALID_STATE `person_unavailable`; `offer_already_pending` |
+| Pessoa que não existe; já contratada **pela própria equipe**; com proposta pendente do jogador | INVALID_ARGUMENT `person_not_found`; INVALID_STATE `person_unavailable`; `offer_already_pending` |
+| Equipe da pessoa já perdeu alguém no mês da resposta (DEV-025B) | INVALID_STATE `team_loss_limit` |
 | Duração fora de 1 a 5; valor zero ou negativo; valor que não cabe na conta | INVALID_ARGUMENT `invalid_duration`; `amount_not_positive`; `salary_out_of_range` |
 | Sem vaga hoje para a função; elenco já com 2 pilotos do papel | INVALID_STATE `capacity_exceeded`; `roster_full` |
 | Papel ausente, desconhecido ou informado para funcionário | INVALID_ARGUMENT `invalid_role` |
 | Jovem com menos de 18 anos na data do envio | INVALID_STATE `underage` |
+
+**Pessoa de outra equipe (DEV-025B).** Aceita a mesma proposta. Se ela vier, a equipe nova paga à antiga a multa de rescisão do instante (§18.6).
 
 **Jovem.** A partir dos 18, recebe proposta como piloto, financiado ou não. A faixa salarial sai da média interna dos 16 atributos: a do centro mais próximo, e a menor no empate (`driver_band.gd`). A do envio fica na proposta e vale na resposta. Aceita a proposta, o `people` troca o jovem por piloto na mesma transação, com atributos, `progress` e `gainsThisSeason`.
 
@@ -674,8 +677,10 @@ Especificações: [DEV-019+020](entregas/DEV-019-020.md), [DEV-021+022](entregas
 - **Quando:** 0h do dia seguinte ao envio, na fase `notice`. Não para o turno. Proposta de 31/12 fica pendente, porque o turno para antes de 1/1.
 - **Conferência única:** quem aceita precisa caber inteiro. A parte imediata e as folhas até 31/12 são comparadas com o caixa livre e, se a função conta no teto, com a margem. Também tem de haver vaga ou, para piloto, lugar no elenco.
 - **Várias no mesmo instante:** em ordem de ID da proposta, somando o que já foi aceito pela mesma equipe. As propostas por uma mesma pessoa são decididas juntas, na vez da primeira.
-- **Disputa** (só com equipes da IA): vence o maior escore, de salário, reputação e duração, vezes um fator de 0,9 a 1,1 sorteado por proposta. Para piloto, o salário do escore é sempre comparado com o pedido de titular, mas cada proposta precisa cobrir o pedido do próprio papel (40% para a reserva). Empate: menor ID de equipe. Se a vencedora não puder pagar, a próxima é avaliada, sem novo sorteio.
-- **Motivos de recusa:** `person_unavailable`, `below_asking`, `outbid`, `insufficient_free_cash`, `cap_margin_exceeded`, `capacity_exceeded`, `roster_full` e `calculation_failed`. Este último cobre qualquer falha de consulta, sorteio ou conta: a resposta nunca interrompe o turno.
+- **Disputa** (DEV-025B, com as rivais): vence o maior escore, de salário, reputação e duração, vezes um fator de 0,9 a 1,1 sorteado por proposta. Para piloto, o salário do escore é sempre comparado com o pedido de titular, mas cada proposta precisa cobrir o pedido do próprio papel (40% para a reserva). Empate: menor ID de equipe. Se a vencedora não puder pagar, a próxima é avaliada, sem novo sorteio.
+- **Contrato atual (DEV-025B, D9):** quem já tem contrato compara a proposta com ele, com o salário, a reputação da equipe e o tempo que falta, sob o mesmo sorteio. Fica se o contrato vencer ou empatar.
+- **Perda por mês (D6):** nenhuma equipe perde mais de uma pessoa por mês, nem o jogador. Passado o limite, as propostas seguintes são recusadas com `team_loss_limit`.
+- **Motivos de recusa:** `person_unavailable`, `below_asking`, `outbid`, `stayed_with_team`, `team_loss_limit`, `insufficient_free_cash`, `cap_margin_exceeded`, `capacity_exceeded`, `roster_full` e `calculation_failed`. Este último cobre qualquer falha de consulta, sorteio ou conta: a resposta nunca interrompe o turno.
 - **Crise:** não bloqueia salário, mas a conta vencida reduz o caixa livre.
 
 ### 18.3 Eventos
@@ -687,6 +692,12 @@ Especificações: [DEV-019+020](entregas/DEV-019-020.md), [DEV-021+022](entregas
 | `market.person_hired` | `{personId, teamId, functionId, role, monthlyCents, durationSeasons, bandAtSend}`; a última é a faixa do jovem no envio, `null` para os demais |
 | `people.charge_requested`, `people.obligation_requested` | pedidos ao `economy` (§14.1): a parte imediata e a folha obrigatória, com `key` = ID do contrato. Na rescisão, `charge_requested` leva a multa |
 | `people.obligation_cancelled` | `{key}`: a folha pendente do contrato rescindido |
+
+| `market.answers_due` | `{at, teamIds, originIds}`: pede às rivais o que a resposta precisa saber delas. **Interno** |
+| `market.person_moved` | contratação em que alguma rival participa: a transferência entre duas equipes ou a pessoa livre que assina com uma rival. **Interno** |
+| `market.people_replenished` | as pessoas que entram no dia 1, na forma de `people_generated`, sem jovens. **Interno** |
+| `people.move_applied` | o que a rival paga, recebe e passa a dever. **Interno** |
+| `people.income_requested` | ao `economy`: a multa que o jogador recebe (`transfer_income`) |
 
 A recusa não tem evento: fica em `market:offers`. O `people` assina `facilities.capacity_reduced` e recusa com `capacity_occupied` a venda que deixaria gente sem vaga (§17.4).
 
@@ -702,13 +713,16 @@ A recusa não tem evento: fica em `market:offers`. O `people` assina `facilities
 | `people:driver_bands` | `[{bandId, order}]`: as faixas salariais de piloto na ordem do catálogo. Não depende da carreira (DEV-028B) |
 | `people:terminate_quote {contractId}` | `{contractId, personId, penaltyCents, cancelledPayrollCents, overdueCents, freeCashCents, freeCashAfterCents, blockedBy, dueAt}`. `blockedBy` null = aceita; `dueAt` null = multa à vista, senão o vencimento dela. `freeCashAfterCents` é o `freeCashCents` de `economy:balance` depois da rescisão: a multa que vence em 1/1 não entra nele |
 | `people:free {functionId?}`, `people:hiring {personIds}` | internas, para o `market`; `hiring` omite a pessoa contratada por rival, como quem não existe (DEV-025A) |
-| `people:identify {personIds}` | `[{personId, name, functionId}]`, na ordem pedida; `functionId` vazio para piloto e jovem. Contratados e livres. Código desconhecido fica de fora, e pessoa contratada por rival também (DEV-025A). Nenhum valor interno nem estimativa (DEV-030A) |
-| `people:history {personId}` ou `{kind: "staff" \| "driver"}` | `[{at, kind: "hired" \| "terminated", personId, name, functionId, role, contractId, monthlyCents, endSeason, penaltyCents}]`, da mais nova para a mais antiga, inclusive de quem saiu. Só da equipe do jogador; pessoa desconhecida responde lista vazia. `penaltyCents` nulo na contratação (DEV-028A) |
+| `people:bidding {personIds, at}`, `people:contracted {at, teamIds?}` | internas (DEV-025B): contrato, pedido e multa de quem está em disputa; contratados de cada equipe, sem potencial |
+| `people:identify {personIds}` | `[{personId, name, functionId}]`, na ordem pedida; `functionId` vazio para piloto e jovem. Contratados, inclusive por rival (DEV-025B), e livres. Código desconhecido fica de fora. Nenhum valor interno nem estimativa (DEV-030A) |
+| `people:history {personId}` ou `{kind: "staff" \| "driver"}` | `[{at, kind: "hired" \| "terminated" \| "transferred", personId, name, functionId, role, contractId, monthlyCents, endSeason, penaltyCents}]`, da mais nova para a mais antiga, inclusive de quem saiu. Só da equipe do jogador; pessoa desconhecida responde lista vazia. `penaltyCents` nulo na contratação (DEV-028A). Na transferência a uma rival, é a multa recebida (DEV-025B) |
 | `people:youths` | interna, para a `academy`: `[{personId, name, age, countryId, attributes, band, titularMonthlyCents, reserveMonthlyCents}]`; as três últimas são `null` antes dos 18 |
 | `market:list {functionId?}` | profissionais livres, com faixa, salário pedido e `offerPending` |
 | `market:list {kind: "driver"}` | pilotos livres, com faixa, `titularMonthlyCents`, `reserveMonthlyCents`, `attributes` como em `people:drivers` e `offerPending` |
-| `market:offers` | `{pending, answers}`, com `role`; cada resposta com `accepted` e `reason` (null se aceita) |
-| `market:quote {personId, role?, monthlyCents?, durationSeasons?}` | `role` só para piloto; sem salário ou duração valem o pedido e a menor duração. Custo de contratar a partir de amanhã, vagas ou lugares no elenco, folha antes e depois, caixa livre, margem e `blockedBy`, que olha só esta proposta. **DEV-028A:** `monthlyCents`, `durationSeasons`, `endSeason`, `topMonthlyCents` (o teto da tela: menor salário que chega ao limite da razão sobre o pedido **do papel**; no reserva, 150% do pedido de reserva, DEV-028B D-03), `minSeasons`, `maxSeasons`, `pendingOffers`, `freeVacanciesWithPending` e `blockedWithPending`, que preveem a resposta com as pendentes na frente. Recusas do comando: `invalid_duration`, `amount_not_positive`, `salary_out_of_range` |
+| `market:targets {teamId}` | os contratados de uma rival com os campos de `market:list`, sem o potencial, e o papel do piloto. Equipe que não é rival: `unknown_rival_team` (DEV-025B) |
+| `market:notices` | quem o jogador perdeu neste mês: `[{kind: "person_lost", personId, teamId, amountCents, dueAt}]` (DEV-025B) |
+| `market:offers` | `{pending, answers}`, só as do jogador, com `role`; cada resposta com `accepted` e `reason` (null se aceita) |
+| `market:quote {personId, role?, monthlyCents?, durationSeasons?}` | `role` só para piloto; sem salário ou duração valem o pedido e a menor duração. Custo de contratar a partir de amanhã, vagas ou lugares no elenco, folha antes e depois, caixa livre, margem e `blockedBy`, que olha só esta proposta. **DEV-028A:** `monthlyCents`, `durationSeasons`, `endSeason`, `topMonthlyCents` (o teto da tela: menor salário que chega ao limite da razão sobre o pedido **do papel**; no reserva, 150% do pedido de reserva, DEV-028B D-03), `minSeasons`, `maxSeasons`, `pendingOffers`, `freeVacanciesWithPending` e `blockedWithPending`, que preveem a resposta com as pendentes na frente. **DEV-025B:** `feeCents`, a multa devida à equipe atual, 0 se a pessoa está livre. A disputa não é prevista. Recusas do comando: `invalid_duration`, `amount_not_positive`, `salary_out_of_range` |
 | `market:next_due` | §13.2 |
 
 ### 18.5 Sorteio próprio
@@ -721,9 +735,11 @@ O `market` não usa `ctx.random`. O estado inicial é uma conta inteira sobre os
 
 **Jovens.** Depois dos pilotos, no mesmo fluxo, nascem 12 jovens de 16 ou 17 anos, com os mesmos sorteios de um piloto: valor de 25 a 45 e potencial de 10 a 40 pontos acima, até 100.
 
-### 18.6 Transferência (regra pura)
+**Reposição (DEV-025B, D7).** À 0h do dia 1, de fevereiro a dezembro, no mesmo fluxo, cada faixa volta a 3 funcionários por função e 6 pilotos, sem passar de 15 por função e 30 pilotos livres (`market_replenish.gd`). Roda depois da revisão das rivais e das respostas do instante.
 
-`core/domain/people/transfer.gd`: `resolve(teamFrom, teamTo, contract, offer, instant, slice)` devolve os efeitos `{from, to}` das duas equipes. A de origem recebe `transfer_income`, igual à multa de rescisão do instante, e cancela a folha pendente; a de destino paga `transfer_fee`, do mesmo valor, e contrata. A pessoa muda de seção e tem um contrato só. **Não está ligada** a `market:offer` nem ao `economy`: a DEV-025 faz a ligação, com o pedido `people.income_requested`.
+### 18.6 Transferência
+
+`core/domain/people/transfer.gd`: `resolve(section, teamFrom, teamTo, contract, offer, instant, slice)` devolve a seção nova e os pedidos `{from, to}` das duas equipes. `sign_free` faz o mesmo para quem está livre. A de origem recebe `transfer_income`, igual à multa de rescisão do instante, e cancela a folha pendente; a de destino paga `transfer_fee`, do mesmo valor, e contrata. A pessoa muda de seção e tem um contrato só. Os pedidos do lado do jogador vão ao `economy`; o lado da rival vai em `people.move_applied`, e ela lança por conta própria. Na origem, a folha sai antes de a multa entrar.
 
 ## 19. Academia de jovens pilotos (DEV-023+024)
 
@@ -805,9 +821,9 @@ Especificação: [DEV-030A](entregas/DEV-030A.md). Código em `core/application/
 
 **`time/season_notice.gd`.** `is_over(now)` e `passes_end(at, now)`: 31/12 às 23h ainda está dentro da temporada.
 
-## 21. Rivais (DEV-025A)
+## 21. Rivais (DEV-025A, DEV-025B)
 
-Especificação: [DEV-025A](entregas/DEV-025A.md). Código: `modules/rivals/` e `core/domain/rivals/`. Seção: [ESTADO-DA-CARREIRA.md §17](ESTADO-DA-CARREIRA.md). O módulo não tem comandos: as rivais nascem e pagam, mas ainda não decidem (DEV-025B).
+Especificações: [DEV-025A](entregas/DEV-025A.md) e [DEV-025B](entregas/DEV-025B.md). Código: `modules/rivals/` e `core/domain/rivals/`. Seção: [ESTADO-DA-CARREIRA.md §17](ESTADO-DA-CARREIRA.md). O módulo não tem comandos. As rivais contratam, melhoram instalações e perdem gente; recuperação financeira e academia são do segundo PR da DEV-025B.
 
 ### 21.1 Regras
 
@@ -816,18 +832,28 @@ Especificação: [DEV-025A](entregas/DEV-025A.md). Código: `modules/rivals/` e 
 - `core/domain/rivals/rival_team.gd` liga uma equipe às regras puras `team_economy.gd`, `team_commercial.gd` e `team_facilities.gd`. Não existe fórmula econômica em `rivals`.
 - `rival_payroll.gd::replace(at, rules, contracts, now)` troca a folha pendente depois de uma entrada ou saída, sem perder nem repetir a parcela do dia 1. Quem rescinde troca a folha **antes** de cobrar a multa.
 
+- **Revisão mensal (DEV-025B).** À 0h do dia 1, de fevereiro a dezembro, em ordem de catálogo, cada rival decide a obra do mês e as propostas (`rival_review.gd`, `rival_budget.gd`, `rival_works.gd`, `rival_hiring.gd`). Os números vêm de `rival_decision_rules`.
+- Pessoa contratada por outra equipe é avaliada pela faixa e pelos valores estimados, nunca pelo potencial. A rival também não lê valor interno, proposta do jogador nem caixa de outra equipe.
+- As propostas dela passam pela mesma conferência da do jogador (`TeamMarket`), e as obras, pela mesma ordem (`TeamFacilities`).
+
+**A ordem do dia 1:** contas e salários; revisão (`rivals`); propostas registradas e respostas do instante (`market`); reposição. As propostas da revisão são respondidas à 0h do dia 2.
+
 ### 21.2 Evento
 
 | Evento | Payload |
 | --- | --- |
 | `rivals.people_generated` | `{people, drivers}`, com equipe, papel, salário e valores internos. **Interno** (`INTERNAL_EVENTS`). O `people` aloca os IDs; segunda geração é recusada com `rivals_already_generated` |
 
+| `rivals.month_decided` | `{orders: [{teamId, kind, targetId, maxCents, reason}]}`. **Interno** |
+| `rivals.offers_requested` | `{offers}`: as propostas do mês, para o `market`. **Interno** |
+| `rivals.offer_context` | `{at, teams}`: o que a resposta precisa saber das rivais envolvidas: caixa livre, margem, reputação e vagas. **Interno** |
+
 ### 21.3 Consultas
 
 | Consulta | Saída |
 | --- | --- |
 | `rivals:teams {categoryId}` | `[{teamId, name, categoryId, managementProfileId, reputationTenths, countryId, primaryColor, secondaryColor, symbolId, liveryId}]`; vazia antes do nascimento |
-| `rivals:team {teamId}` | o mesmo, `foundedYear`, `historyPtBr`, `historyEn`, `drivers: [{name, age, role, attributes: [{attributeId, value}]}]`, só **estimativas** e sem potencial, e `financialStatus`: `healthy`, `attention` ou `crisis`, e `null` fora da categoria do jogador. Antes do nascimento, `rivals_not_born` |
+| `rivals:team {teamId}` | o mesmo, `foundedYear`, `historyPtBr`, `historyEn`, `drivers: [{personId, name, age, role, attributes: [{attributeId, value}]}]`, só **estimativas** e sem potencial, e `financialStatus`: `healthy`, `attention` ou `crisis`, e `null` fora da categoria do jogador. Antes do nascimento, `rivals_not_born` |
 | `rivals:next_due` | §13.2, com um item só, `rivals` |
 | `people:team_rosters {teamIds}` | **interna**, para o `rivals`: contratos e linhas de piloto com estimativas |
 

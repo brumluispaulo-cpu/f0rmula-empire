@@ -284,9 +284,11 @@ func test_sources_exist_and_nothing_undefined(t) -> void:
 				else others.contains(s), "fonte %s existe" % s)
 	# §6 e §5.1: ausência deliberada, nem como zero, nulo ou provisório. Os pesos
 	# do escore do mercado (029F.24) entraram na DEV-019+020 os do treino, na DEV-023+024, e os das
-	# faixas das pessoas das rivais, na DEV-025A, só com estes nomes.
+	# faixas das pessoas das rivais, na DEV-025A; os das obras das
+	# rivais, na DEV-025B, só com estes nomes.
 	for k: String in keys:
-		if ["salaryWeightBp", "reputationWeightBp", "durationWeightBp", "trainingWeightPriorityBp", "trainingWeightOtherBp", "bandWeights", "weightBp"].has(k):
+		if ["salaryWeightBp", "reputationWeightBp", "durationWeightBp", "trainingWeightPriorityBp", "trainingWeightOtherBp", "bandWeights", "weightBp",
+				"workWeights", "weight"].has(k):
 			continue
 		for absent in ["operationPerGp", "lateInterest", "beginner", "tier4", "probability", "weight", "distribution", "tyrePrice",
 				"entryBonus", "marketingLevel", "pitCrew", "installmentRounding", "inflationRounding", "interestRounding"]:

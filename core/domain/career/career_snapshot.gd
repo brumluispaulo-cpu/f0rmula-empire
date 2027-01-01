@@ -370,7 +370,7 @@ static func _load_sections(payload: Dictionary, missing: Array, descriptors: Arr
 	for d: Dictionary in descriptors:
 		var id: String = d["moduleId"]
 		var from: int = d["sectionVersion"] if missing.has(id) else payload["modules"][id]["sectionVersion"]
-		var data := initial_section(d, payload["state"]) if missing.has(id) else migrate_section(d, payload["modules"][id])
+		var data := initial_section(d, payload["state"]) if missing.has(id) else migrate_section(d, payload["modules"][id], payload["state"])
 		if not data.is_ok:
 			return data
 		PlainData.seal(data.value)  # cópia daqui: o validador a lê sem outra cópia; se não der para travar, check_section recusa
@@ -392,11 +392,14 @@ static func initial_section(d: Dictionary, career: Dictionary) -> Result:
 	return Result.success((r.value as Dictionary).duplicate(true))
 
 
-## Aplica os passos k -> k+1 do descritor até a versão atual.
-static func migrate_section(d: Dictionary, section: Dictionary) -> Result:
+## Aplica os passos k -> k+1 do descritor até a versão atual. O passo que declara um
+## segundo parâmetro recebe também uma cópia da base, já validada: é o que precisa da
+## data para marcar o próximo vencimento (DEV-025B §4.13).
+static func migrate_section(d: Dictionary, section: Dictionary, career: Dictionary) -> Result:
 	var data: Dictionary = (section["data"] as Dictionary).duplicate(true)
 	for k in range(section["sectionVersion"], d["sectionVersion"]):
-		var r: Variant = (d["sectionMigrations"][k] as Callable).call(data.duplicate(true))
+		var step: Callable = d["sectionMigrations"][k]
+		var r: Variant = step.call(data.duplicate(true)) if step.get_argument_count() < 2 else step.call(data.duplicate(true), career.duplicate(true))
 		if not Result.is_wellformed(r) or not r.is_ok or not is_storable_section(r.value):
 			return _module_fault("section_migration_failed", d, r)
 		data = (r.value as Dictionary).duplicate(true)

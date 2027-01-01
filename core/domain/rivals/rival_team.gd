@@ -12,7 +12,13 @@ const SimInstant := preload("res://core/domain/time/sim_instant.gd")
 const Obligations := preload("res://core/domain/economy/obligations.gd")
 const TeamEconomy := preload("res://core/domain/economy/team_economy.gd")
 const TeamCommercial := preload("res://core/domain/commercial/team_commercial.gd")
+const FacilitiesSection := preload("res://core/domain/facilities/facilities_section.gd")
+const TeamFacilities := preload("res://core/domain/facilities/team_facilities.gd")
+const Upkeep := preload("res://core/domain/facilities/upkeep.gd")
 const RivalLedger := preload("res://core/domain/rivals/rival_ledger.gd")
+
+
+const FACILITIES := "facilities"
 
 
 static func cursor(team: Dictionary, next_entity: int) -> Dictionary:
@@ -87,12 +93,50 @@ static func take_commercial(at: Dictionary, effect: Result, rules: Dictionary, n
 	return next
 
 
+## Aplica o efeito de team_facilities.gd: a seção, as instalações e os pedidos de
+## dinheiro. Numa rival `costCents` é a soma dos níveis, e as regras da DEV-018 devolvem
+## zero ali: o custo do nível novo vem de `levelCosts` (DEV-025B §4.5, C11).
+static func take_facilities(at: Dictionary, effect: Result, rules: Dictionary, now: Dictionary) -> Result:
+	if not effect.is_ok:
+		return effect
+	var costs: Dictionary = effect.value["section"]["levelCosts"]
+	var facilities: Array = at["team"]["facilities"]
+	for op: Dictionary in effect.value["ops"]:
+		match op["op"]:
+			"add_facility":
+				facilities = facilities + [{"id": op["id"], "facilityId": op["facilityId"], "level": TeamFacilities.OPENING_LEVEL,
+						"costCents": _paid(costs[op["id"]]), "acquiredAt": now["instant"].duplicate()}]
+			"set_facility_level":
+				facilities = facilities.map(func(f: Dictionary) -> Dictionary:
+					return f.merged({"level": op["level"], "costCents": _paid(costs[op["id"]])}, true) if f["id"] == op["id"] else f)
+			"remove_facility":
+				facilities = facilities.filter(func(f: Dictionary) -> bool: return f["id"] != op["id"])
+	var next := Result.success(with(at, {"facilityState": effect.value["section"], "facilities": facilities}, effect.value["newIds"]))
+	for e: Dictionary in effect.value["events"]:
+		match e["name"]:
+			TeamFacilities.CHARGE:
+				next = charge(next.value, rules, now, FACILITIES, e["payload"])
+			TeamFacilities.INCOME:
+				next = receive(next.value, rules, now, e["payload"])
+			Upkeep.REQUESTED, Upkeep.REPLACED:
+				next = commit(next.value, rules, now, FACILITIES, e["payload"], e["name"] == Upkeep.REPLACED)
+			Upkeep.CANCELLED:
+				next = apply(next.value, TeamEconomy.cancel(for_economy(next.value), FACILITIES, e["payload"]), now["instant"])
+		if not next.is_ok:
+			return next
+	return next
+
+
+static func _paid(levels: Array) -> int:
+	return levels.reduce(func(sum: int, l: Dictionary) -> int: return sum + l["costCents"], 0)
+
+
 # --- Vencimentos (§4.6) -------------------------------------------------------------
 
 ## Menor posição pendente da equipe, ou {}.
 static func next_position(team: Dictionary) -> Dictionary:
 	var first := {}
-	for due: Variant in [TeamCommercial.next_due(team["commercial"]), Obligations.next_due(team["economy"])]:
+	for due: Variant in [TeamCommercial.next_due(team["commercial"]), Obligations.next_due(team["economy"]), FacilitiesSection.next_due(team["facilityState"])]:
 		if due == null:
 			continue
 		var position := SimInstant.position(due["at"], due["phase"])
@@ -101,8 +145,11 @@ static func next_position(team: Dictionary) -> Dictionary:
 	return first
 
 
-## Processa o que vence na posição `now`: receitas na fase `income`, o resto nas demais.
+## Processa o que vence na posição `now`: receitas na fase `income`, obras na
+## `construction`, o resto nas demais.
 static func process(at: Dictionary, rules: Dictionary, now: Dictionary) -> Result:
 	if now["phase"] == TeamCommercial.INCOME_PHASE:
 		return take_commercial(at, TeamCommercial.collect(for_commercial(at), rules["commercial"], now["instant"]), rules, now)
+	if now["phase"] == FacilitiesSection.COMPLETION_PHASE:
+		return take_facilities(at, TeamFacilities.complete_works(for_facilities(at), rules["facilities"], now), rules, now)
 	return apply(at, TeamEconomy.process_due(for_economy(at), rules["economy"], now), now["instant"])

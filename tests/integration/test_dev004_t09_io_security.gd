@@ -47,9 +47,9 @@ func test_manifest_entries(t) -> void:
 	Cases.expect_reject(t, missing, Result.INVALID_STATE, "missing_entry", "manifest sem um catálogo", "manifest.json")
 	var extra := Cases.mutated(t, "manifest.json", '"file": "countries.json",', '"file": "countries.json", "sha": "x",')
 	Cases.expect_reject(t, extra, Result.INVALID_STATE, "entry_fields", "campo extra na entrada", "manifest.json")
-	Cases.expect_reject(t, Cases.mutated(t, "manifest.json", '"catalogVersion": "2.7.0"', '"catalogVersion": "1.0"'),
+	Cases.expect_reject(t, Cases.mutated(t, "manifest.json", '"catalogVersion": "2.8.0"', '"catalogVersion": "1.0"'),
 			Result.INVALID_STATE, "invalid_catalog_version", "versão não SemVer", "manifest.json")
-	Cases.expect_reject(t, Cases.mutated(t, "manifest.json", '"catalogVersion": "2.7.0"', '"catalogVersion": "01.0.0"'),
+	Cases.expect_reject(t, Cases.mutated(t, "manifest.json", '"catalogVersion": "2.8.0"', '"catalogVersion": "01.0.0"'),
 			Result.INVALID_STATE, "invalid_catalog_version", "SemVer com zero à esquerda", "manifest.json")
 
 

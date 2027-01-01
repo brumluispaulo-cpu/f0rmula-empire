@@ -54,11 +54,11 @@ func test_people_rules(t) -> void:
 	t.ok(left, "rescindido")
 	t.eq([_new_items(with_contract["section"], left.value["section"], "persons"), is_same(left.value["section"]["drivers"], with_contract["section"]["drivers"])],
 			[1, true], "só a pessoa rescindida muda")
-	var moved := Transfer.resolve(with_contract, {"teamId": "team:2", "categoryId": "category:f3000", "facilities": team["facilities"], "nextEntityId": 950,
-			"section": _sealed(PeopleSection.empty())}, with_contract["section"]["contracts"][0], {"role": "reserve", "monthlyCents": 400000, "durationSeasons": 2}, D.at(6, 15), slice)
+	var moved := Transfer.resolve(with_contract["section"], "team:1", {"teamId": "team:2", "categoryId": "category:f3000", "nextEntityId": 950},
+			with_contract["section"]["contracts"][0], {"role": "reserve", "monthlyCents": 400000, "durationSeasons": 2}, D.at(6, 15), slice)
 	t.ok(moved, "transferido")
-	t.eq([_new_items(with_contract["section"], moved.value["from"]["section"], "persons"), _new_items(with_contract["section"], moved.value["from"]["section"], "drivers")],
-			[0, 0], "quem ficou na origem não muda")
+	t.eq([_new_items(with_contract["section"], moved.value["section"], "persons"), is_same(moved.value["section"]["drivers"], with_contract["section"]["drivers"])],
+			[1, true], "só a pessoa transferida muda")
 	t.eq(str(team["section"]), untouched, "a seção recebida continua igual")
 
 
@@ -77,7 +77,7 @@ func test_market_rules(t) -> void:
 		t.ok(sent, "envia")
 		t.eq(_new_items(section, sent.value["section"], "offers"), 1, "só a proposta nova")
 		section = _sealed(sent.value["section"])
-	var answered := TeamMarket.answer(section, D.at(3, 6), {"market_offer:600": "outbid"}, {}, section["rng"])
+	var answered := TeamMarket.answer(section, "team:1", D.at(3, 6), {"market_offer:600": "outbid"}, {}, section["rng"])
 	t.ok(answered, "responde")
 	t.eq([answered.value["section"]["offers"].size(), _new_items(section, answered.value["section"], "offers"), answered.value["section"]["answers"].size()],
 			[1, 0, 1], "a que fica é a mesma")

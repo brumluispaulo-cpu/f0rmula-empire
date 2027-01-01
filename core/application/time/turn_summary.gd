@@ -13,17 +13,19 @@ extends RefCounted
 ##     offers: quantas ofertas de patrocínio novas
 ##     works: [{facilityId, level}] concluídas
 ##     mandatory: o que parou o turno, sem repetir: "overdue" | "crisis" | "insolvency"
-##            | "work" | "payment"})
+##            | "work" | "person_lost" | "payment"})
 
 const Result := preload("res://core/contracts/result.gd")
 const Query := preload("res://core/contracts/query.gd")
 
 const MODULE_ECONOMY := "economy"
 const MODULE_FACILITIES := "facilities"
+const MODULE_MARKET := "market"
 const STOP_OVERDUE := "overdue"
 const STOP_CRISIS := "crisis"
 const STOP_INSOLVENCY := "insolvency"
 const STOP_WORK := "work"
+const STOP_PERSON_LOST := "person_lost"
 const STOP_PAYMENT := "payment"
 const _STAGE_STOPS := {"crisis": STOP_CRISIS, "insolvent": STOP_INSOLVENCY}
 const _QUERIES := {"state": "career:get_state", "delinquency": "economy:delinquency", "offers": "commercial:offers",
@@ -115,6 +117,8 @@ static func _mandatory(steps: Array, stage: Variant) -> Array:
 		var what := STOP_PAYMENT
 		if item["module"] == MODULE_FACILITIES:
 			what = STOP_WORK
+		elif item["module"] == MODULE_MARKET:
+			what = STOP_PERSON_LOST  # o único aviso do mercado que para o turno
 		elif item["module"] == MODULE_ECONOMY and item["key"] == "notice":
 			what = STOP_OVERDUE
 		elif item["module"] == MODULE_ECONOMY and item["key"] == "milestone":

@@ -32,6 +32,8 @@ const ACCEPTED := {
 	LedgerKinds.CONTRACT_TERMINATION: [CONTRACT, OBLIGATION],
 	LedgerKinds.TRANSFER_FEE: [CONTRACT],
 	LedgerKinds.TRANSFER_INCOME: [CONTRACT],
+	LedgerKinds.COMPENSATION_FEE: [CONTRACT],
+	LedgerKinds.COMPENSATION_INCOME: [FUNDING],
 	LedgerKinds.ACADEMY_FEE: [FUNDING, OBLIGATION],
 	"loan_disbursement": [LOAN],
 	"loan_prepayment": [LOAN],

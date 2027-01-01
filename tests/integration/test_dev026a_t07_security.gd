@@ -101,7 +101,7 @@ func test_ledger_reference_of_the_wrong_kind(t) -> void:
 	for kind: String in ["development", "marketing"]:
 		t.eq(LedgerReferences.first_unexpected([{"kind": kind, "referenceId": all["loan"], "amountCents": -1}], 0), -1, kind + ": sem recusa nova")
 	# Todo tipo do jogo tem regra ou está dispensado de propósito.
-	t.eq(LedgerKinds.KINDS.keys().filter(func(k: String) -> bool: return not LedgerReferences.ACCEPTED.has(k)), ["development", "marketing"], "tabela completa")
+	t.eq(LedgerKinds.KINDS.keys().filter(func(k: String) -> bool: return not LedgerReferences.ACCEPTED.has(k)), ["development", "marketing"] + LedgerKinds.RIVAL_ONLY, "tabela completa; o que só uma rival tem é recusado no razão do jogador (DEV-025B)")
 	# E no save inteiro, um de cada sinal.
 	T.post(e, "salary_other", all["team"], -100)
 	_refused(t, e, "ledger_reference_not_of_kind", "salário da equipe")

@@ -215,11 +215,11 @@ func test_t12_previous_saves_and_notice(t) -> void:
 				"economy": {"sectionVersion": 2, "data": {"obligations": [], "overdueSince": null, "noticeAt": null,
 					"loans": [], "nextMilestoneAt": null}},
 				"facilities": {"sectionVersion": 1, "data": {"levelCosts": level_costs, "works": [], "maintenanceFrom": tomorrow}},
-				"people": {"sectionVersion": 4, "data": {"persons": [], "staff": [], "drivers": [], "youths": [], "contracts": []}},
-				"market": {"sectionVersion": 3, "data": MarketSection.empty(normalized["payload"]["state"]["careerId"]).merged({"generatesAt": tomorrow}, true)},
+				"people": {"sectionVersion": 5, "data": {"persons": [], "staff": [], "drivers": [], "youths": [], "contracts": []}},
+				"market": {"sectionVersion": 4, "data": MarketSection.empty(normalized["payload"]["state"]["careerId"]).merged({"generatesAt": tomorrow, "nextReplenishAt": null if tomorrow == null else D.at(2, 1)}, true)},
 				"academy": {"sectionVersion": 1, "data": {"fundings": [], "lastEvolutionAt": null, "nextEvolutionAt": {"season": 1, "month": 1 if tomorrow == null else 2,
 					"day": 1}, "filter": {"minimums": []}, "watchlist": []}},
-				"rivals": {"sectionVersion": 1, "data": RivalsSection.empty(normalized["payload"]["state"]["careerId"]).merged({"bornsAt": tomorrow}, true)}},
+				"rivals": {"sectionVersion": 2, "data": RivalsSection.empty(normalized["payload"]["state"]["careerId"]).merged({"bornsAt": tomorrow}, true)}},
 				"seções iniciais")
 		t.is_true(Coordinator.was_converted(loaded.value["envelope"], normalized), "aviso de conversão")
 		t.eq(lab._files(), files, "nada gravado sem salvar")

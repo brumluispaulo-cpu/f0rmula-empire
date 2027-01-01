@@ -73,7 +73,16 @@ static func _blank(row: Dictionary, slice: Dictionary) -> Dictionary:
 			"reputationTenths": row["initialReputation"] * Reputation.TENTHS_PER_POINT,
 			"investor": {"investorId": row["investorId"], "profileId": profile, "capitalCents": slice["capital"][profile][row["categoryId"]]},
 			"cashCents": 0, "ledger": RivalLedger.empty(), "facilities": [], "facilityState": FacilitiesSection.empty(),
-			"commercial": CommercialSection.empty(), "economy": Obligations.empty_section()}
+			"commercial": CommercialSection.empty(), "economy": Obligations.empty_section()}.merged(later_fields(slice, row["managementProfileId"]))
+
+
+## Os campos da DEV-025B que o segundo PR preenche, vazios: a academia, só nas
+## formadoras, o jovem a manter, a recuperação, a dívida reestruturada e o custo do que
+## foi vendido ou cancelado, por temporada.
+static func later_fields(slice: Dictionary, profile: String) -> Dictionary:
+	var trains: bool = slice["world"].get(profile, {"facilityIds": []})["facilityIds"].has(FacilityCapacity.TRAINING_CENTER)
+	return {"academy": {"fundings": [], "lastEvolutionAt": null, "nextEvolutionAt": null, "filter": {"minimums": []}, "watchlist": []} if trains else null,
+			"keepsYouth": null, "recovery": null, "restructuring": null, "removedCostCents": []}
 
 
 static func _fund(at: Dictionary, rules: Dictionary, now: Dictionary) -> Result:

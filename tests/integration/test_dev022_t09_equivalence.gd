@@ -7,6 +7,7 @@ extends RefCounted
 const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
 const SimInstant := preload("res://core/domain/time/sim_instant.gd")
 const TeamPeople := preload("res://core/domain/people/team_people.gd")
+const Replenish := preload("res://core/domain/market/market_replenish.gd")
 const TeamMarket := preload("res://core/domain/market/team_market.gd")
 const Resolution := preload("res://core/domain/market/offer_resolution.gd")
 const Roster := preload("res://core/domain/people/driver_roster.gd")
@@ -79,14 +80,30 @@ func _next_day(s: RefCounted, team: Dictionary, market: Dictionary, seen: Dictio
 			"freeMarginCents": money["freeMarginCents"], "reputationTenths": F.state(s)["reputation"], "vacancies": _seats(team)}}}, P.market_slice(), source)
 	C.go_to(s, SimInstant.add_hours(at, 1))
 	if offers.is_empty():
-		return market
+		return _replenished(s, team, market, at)
 	var born: Array = P.people(s)["contracts"].filter(func(c: Dictionary) -> bool: return Allocator.entity_number(c["id"], PeopleSection.CONTRACT) >= known)
-	var done := TeamMarket.answer(market, at, reasons, people, source.capture_state())
+	var done := TeamMarket.answer(market, team["teamId"], at, reasons, people, source.capture_state())
 	for i: int in done.value["events"].size():
 		team["nextEntityId"] = Allocator.entity_number(born[i]["id"], PeopleSection.CONTRACT) if i < born.size() else 1
 		team["section"] = TeamPeople.hire(team, P.people_slice(), at, done.value["events"][i]["payload"]).value["section"]
 	for reason: String in reasons.values():
 		seen["aceita" if reason == "" else (reason + " na resposta" if reason == Roster.FULL else reason)] = true
+	return _replenished(s, team, done.value["section"], at)
+
+
+## A reposição do dia 1 pelas regras puras (DEV-025B), com os IDs da carreira.
+func _replenished(s: RefCounted, team: Dictionary, market: Dictionary, at: Dictionary) -> Dictionary:
+	if market["nextReplenishAt"] != at:
+		return market
+	var section: Dictionary = team["section"]
+	var free := func(rows: Array) -> Array: return rows.filter(func(r: Dictionary) -> bool:
+		return PeopleSection.find(section["contracts"], "personId", r["personId"]).is_empty())
+	var done := TeamMarket.replenish(market, P.market_slice(), at, Replenish.count_free(free.call(section["staff"]), free.call(section["drivers"]), {}),
+			Production.random_source(market["rng"]).value)
+	var born: Array = P.people(s)["persons"].slice(section["persons"].size())
+	for e: Dictionary in done.value["events"]:
+		team["nextEntityId"] = Allocator.entity_number(born[0]["id"], PeopleSection.PERSON) if not born.is_empty() else 1
+		team["section"] = TeamPeople.enroll(team, P.people_slice(), e["payload"]["people"], e["payload"]["drivers"]).value["section"]
 	return done.value["section"]
 
 

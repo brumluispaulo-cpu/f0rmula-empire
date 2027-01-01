@@ -21,6 +21,9 @@ const TEXTS := {
 	"economy.ledger.contract_termination": "Contract termination fees",
 	"economy.ledger.transfer_fee": "Transfer fees paid",
 	"economy.ledger.transfer_income": "Transfer fees received",
+	"economy.ledger.academy_compensation_fee": "Youth compensation paid",
+	"economy.ledger.academy_compensation_income": "Youth compensation received",
+	"economy.ledger.restructured_installment": "Restructured debt instalments",
 	"economy.ledger.academy_fee": "Academy fees",
 
 	"economy.stage.alert": "Overdue: there are unpaid bills. They are paid automatically, oldest first, as soon as there is cash.",

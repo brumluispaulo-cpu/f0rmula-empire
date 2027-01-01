@@ -1,13 +1,14 @@
 extends RefCounted
-## Seção `rivals` do save (DEV-025A §4.2, §4.5 e §4.8): forma e coerência. Puro.
+## Seção `rivals` do save (DEV-025A §4.2, §4.5 e §4.8, DEV-025B §4.13): forma e coerência. Puro.
 ##
 ## {teams: [equipe] na ordem do catálogo, [] antes do nascimento; rng; bornAt,
-##  bornsAt: instante|null}
+##  bornsAt: instante|null; nextReviewAt: a próxima revisão mensal, instante|null}
 ##   equipe  {teamId: ID do catálogo, categoryId, managementProfileId, reputationTenths,
 ##           investor: {investorId, profileId, capitalCents}, cashCents, ledger:
 ##           rival_ledger.gd, facilities: [{id, facilityId, level, costCents: de todos os
 ##           níveis, acquiredAt}], facilityState: facilities_section.gd, commercial:
-##           commercial_section.gd, economy: obligations.gd}
+##           commercial_section.gd, economy: obligations.gd, academy, keepsYouth, recovery,
+##           restructuring, removedCostCents: Generation.later_fields, vazios nesta versão}
 ## As pessoas e os contratos delas ficam em `people`. Nome, país e identidade visual
 ## não são gravados: vêm do catálogo.
 
@@ -15,7 +16,9 @@ const Result := preload("res://core/contracts/result.gd")
 const Int64 := preload("res://core/domain/values/int64.gd")
 const SimDate := preload("res://core/domain/time/sim_date.gd")
 const SimInstant := preload("res://core/domain/time/sim_instant.gd")
+const MonthStart := preload("res://core/domain/time/month_start.gd")
 const Allocator := preload("res://core/domain/career/entity_id_allocator.gd")
+const LedgerKinds := preload("res://core/domain/economy/ledger_kinds.gd")
 const Obligations := preload("res://core/domain/economy/obligations.gd")
 const Delinquency := preload("res://core/domain/economy/delinquency.gd")
 const CommercialSection := preload("res://core/domain/commercial/commercial_section.gd")
@@ -29,21 +32,38 @@ const Stream := preload("res://core/domain/market/market_stream.gd")
 const Generation := preload("res://core/domain/rivals/rival_generation.gd")
 const RivalLedger := preload("res://core/domain/rivals/rival_ledger.gd")
 const RivalPayroll := preload("res://core/domain/rivals/rival_payroll.gd")
+const RivalWorks := preload("res://core/domain/rivals/rival_works.gd")
 const RivalTeam := preload("res://core/domain/rivals/rival_team.gd")
 
 const PURPOSE := "rivals"
 const CAPITAL := "investor_capital"
 const BIRTH_PHASE := "income"
-const KEYS: Array[String] = ["teams", "rng", "bornAt", "bornsAt"]
+const REVIEW_PHASE := "monthly_decision"
+const KEYS: Array[String] = ["teams", "rng", "bornAt", "bornsAt", "nextReviewAt"]
 const TEAM_KEYS := {"teamId": TYPE_STRING, "categoryId": TYPE_STRING, "managementProfileId": TYPE_STRING, "reputationTenths": TYPE_INT,
 		"investor": TYPE_DICTIONARY, "cashCents": TYPE_INT, "ledger": TYPE_DICTIONARY, "facilities": TYPE_ARRAY,
 		"facilityState": TYPE_DICTIONARY, "commercial": TYPE_DICTIONARY, "economy": TYPE_DICTIONARY}
+## Conferidos contra Generation.later_fields: podem ser null.
+const LATER_KEYS: Array[String] = ["academy", "keepsYouth", "recovery", "restructuring", "removedCostCents"]
 const INVESTOR_KEYS := {"investorId": TYPE_STRING, "profileId": TYPE_STRING, "capitalCents": TYPE_INT}
 const FACILITY_KEYS := {"id": TYPE_STRING, "facilityId": TYPE_STRING, "level": TYPE_INT, "costCents": TYPE_INT, "acquiredAt": TYPE_DICTIONARY}
 
 
 static func empty(career_id: String) -> Dictionary:
-	return {"teams": [], "rng": Stream.initial(career_id, PURPOSE), "bornAt": null, "bornsAt": null}
+	return {"teams": [], "rng": Stream.initial(career_id, PURPOSE), "bornAt": null, "bornsAt": null, "nextReviewAt": null}
+
+
+## Seção da DEV-025A: ganha os campos novos vazios e decide pela primeira vez no dia 1
+## seguinte. Dado malformado segue adiante e é recusado na validação.
+static func migrate_v1(data: Dictionary, career: Dictionary, slice: Dictionary) -> Dictionary:
+	var next := data.merged({"nextReviewAt": null})
+	if typeof(data.get("teams")) != TYPE_ARRAY:
+		return next
+	next["teams"] = data["teams"].map(func(t: Variant) -> Variant:
+		return t.merged(Generation.later_fields(slice, str(t.get("managementProfileId")))) if typeof(t) == TYPE_DICTIONARY else t)
+	if data.get("bornAt") != null:
+		next["nextReviewAt"] = MonthStart.after(career)
+	return next
 
 
 ## Carreira salva antes das rivais: nascem na 0h do dia seguinte. Em 31/12 ou com a
@@ -54,12 +74,12 @@ static func for_existing(career: Dictionary) -> Dictionary:
 	return empty(career["careerId"]).merged({"bornsAt": tomorrow if born else null}, true)
 
 
-## Menor posição pendente: o nascimento ou o primeiro vencimento entre todas; {} sem
-## nenhum.
+## Menor posição pendente: o nascimento, a revisão do mês ou o primeiro vencimento entre
+## todas; {} sem nenhum.
 static func next_position(data: Dictionary) -> Dictionary:
 	if data["bornsAt"] != null:
 		return SimInstant.position(data["bornsAt"], BIRTH_PHASE)
-	var first := {}
+	var first := {} if data["nextReviewAt"] == null else SimInstant.position(data["nextReviewAt"], REVIEW_PHASE)
 	for team: Dictionary in data["teams"]:
 		var position := RivalTeam.next_position(team)
 		if not position.is_empty() and (first.is_empty() or SimInstant.compare_positions(position, first) < 0):
@@ -83,11 +103,13 @@ static func check(data: Dictionary, career: Dictionary, slice: Dictionary, appro
 	if not birth.is_empty():
 		return _bad(birth)
 	if teams.is_empty():
-		return Result.success(null)
+		return Result.success(null) if data["nextReviewAt"] == null else _bad("rivals_review_invalid")
+	if not MonthStart.is_next(data["nextReviewAt"], today):
+		return _bad("rivals_review_invalid")
 	if teams.size() != slice["teams"].size():
 		return _bad("rival_teams_mismatch")
 	for i in teams.size():
-		if not _has_types(teams[i], TEAM_KEYS):
+		if typeof(teams[i]) != TYPE_DICTIONARY or not teams[i].has_all(LATER_KEYS) or not _has_types(_without_later(teams[i]), TEAM_KEYS):
 			return _bad("rival_team_shape")
 		if teams[i]["teamId"] != slice["teams"][i]["id"]:
 			return _bad("rival_teams_mismatch")
@@ -107,6 +129,13 @@ static func check(data: Dictionary, career: Dictionary, slice: Dictionary, appro
 	if changed and not _ids_are_unique(teams, career["facilities"]):
 		return _bad("rival_id_repeated")
 	return Result.success(null)
+
+
+static func _without_later(team: Dictionary) -> Dictionary:
+	var out := team.duplicate()
+	for key in LATER_KEYS:
+		out.erase(key)
+	return out
 
 
 static func _birth_problem(data: Dictionary, today: Dictionary, ended_at: Variant) -> String:
@@ -139,13 +168,15 @@ static func _team_problem(team: Dictionary, born_at: Dictionary, today: Dictiona
 	if not income.is_ok or not spent.is_ok:
 		return "rival_ledger_overflow"
 	var purchased: int = spent.value.values().reduce(func(sum: int, cents: int) -> int: return sum - cents, 0)
-	for checked: Result in [FacilitiesSection.check_summarized(team["facilityState"], team["facilities"], purchased),
+	for checked: Result in [FacilitiesSection.check_summarized(team["facilityState"], team["facilities"], purchased, today, next_entity, slice["rules"]["facilities"]),
 			CommercialSection.check_summarized(team["commercial"], today, next_entity, income.value,
 					slice["rules"]["commercial"]["slots"].map(func(s: Dictionary) -> String: return s["id"])),
 			Obligations.check_section(team["economy"], today, next_entity)]:
 		if not checked.is_ok:
 			return checked.context["reason"]
-	problem = _requesters_problem(team)
+	problem = _works_problem(team, slice)
+	if problem.is_empty():
+		problem = _requesters_problem(team)
 	return problem if not problem.is_empty() else _unsupported_problem(team, today, slice)
 
 
@@ -191,6 +222,21 @@ static func _facilities_problem(facilities: Array, today: Dictionary, next_entit
 	return ""
 
 
+## Os limites da revisão (DEV-025B §4.1): uma obra por vez, até dois níveis acima do
+## mínimo da categoria e quatro centros de pesquisa.
+static func _works_problem(team: Dictionary, slice: Dictionary) -> String:
+	var works: Array = team["facilityState"]["works"]
+	if works.size() > slice["decisions"]["maxWorks"]:
+		return "rival_works_above_limit"
+	var centres := {}
+	for item: Dictionary in team["facilities"] + works:
+		if item.get("targetLevel", item.get("level")) > RivalWorks.highest_level(slice, team["categoryId"], item["facilityId"]):
+			return "rival_works_above_limit"
+		if StaffVacancies.group_of(item["facilityId"]) == StaffVacancies.RESEARCH:
+			centres[item["facilityId"]] = true
+	return "" if centres.size() <= slice["decisions"]["maxResearchCenters"] else "rival_works_above_limit"
+
+
 ## As obrigações de uma rival só têm dois pedintes (§4.6): a folha, por classe, e a
 ## manutenção de uma instalação dela.
 static func _requesters_problem(team: Dictionary) -> String:
@@ -209,6 +255,10 @@ static func _requesters_problem(team: Dictionary) -> String:
 ## O que esta versão não processa, e o marco do atraso. A rival nunca encerra a
 ## carreira: o fim dela, se houve, é do jogador e não entra na conta.
 static func _unsupported_problem(team: Dictionary, today: Dictionary, slice: Dictionary) -> String:
+	var later := Generation.later_fields(slice, team["managementProfileId"])
+	for key in LATER_KEYS:
+		if typeof(team[key]) != typeof(later[key]) or team[key] != later[key]:
+			return "rival_field_not_supported"
 	if typeof(team["economy"]["loans"]) != TYPE_ARRAY or not team["economy"]["loans"].is_empty():
 		return "rival_loans_not_supported"
 	if not team["commercial"]["offers"].is_empty() or team["commercial"]["nextOffersAt"] != null:
@@ -224,7 +274,7 @@ static func _ids_are_unique(teams: Array, player_facilities: Array) -> bool:
 	for f: Dictionary in player_facilities:
 		seen[f["id"]] = true
 	for team: Dictionary in teams:
-		for items: Array in [team["facilities"], team["commercial"]["contracts"], team["economy"]["obligations"]]:
+		for items: Array in [team["facilities"], team["facilityState"]["works"], team["commercial"]["contracts"], team["economy"]["obligations"]]:
 			for item: Dictionary in items:
 				if seen.has(item["id"]):
 					return false
@@ -232,7 +282,8 @@ static func _ids_are_unique(teams: Array, player_facilities: Array) -> bool:
 	return true
 
 
-## As rivais contra as pessoas delas, ao abrir e ao salvar. `rosters` é a resposta de
+## As rivais contra as pessoas delas, ao abrir e ao salvar: vagas, folha e as multas de
+## transferência pagas e recebidas em cada temporada (DEV-025B §4.13). `rosters` é a resposta de
 ## `people:team_rosters`. Motivo da recusa, ou "".
 static func rosters_problem(data: Dictionary, rosters: Dictionary, today: Dictionary, slice: Dictionary) -> String:
 	if data["teams"].is_empty():
@@ -245,7 +296,23 @@ static func rosters_problem(data: Dictionary, rosters: Dictionary, today: Dictio
 		if not RivalPayroll.matches(team, contracts.map(func(c: Dictionary) -> Dictionary:
 				return {"kind": c["kind"], "monthlyCents": c["monthlyCents"], "startAt": c["startDate"]}), today):
 			return "rival_payroll_not_reconciled"
+		if not _transfers_match(team["ledger"], rosters.get(team["teamId"], {}).get("transfers", {})):
+			return "rival_transfers_not_reconciled"
 	return ""
+
+
+static func _transfers_match(ledger: Dictionary, by_season: Dictionary) -> bool:
+	for side: Array in [[LedgerKinds.TRANSFER_INCOME, "incomeCents", 1], [LedgerKinds.TRANSFER_FEE, "feeCents", -1]]:
+		var posted := RivalLedger.by_season(ledger, side[0])
+		if not posted.is_ok:
+			return false
+		for season: int in by_season:
+			if posted.value.get(season, 0) != by_season[season][side[1]] * side[2]:
+				return false
+			posted.value.erase(season)
+		if not posted.value.is_empty():
+			return false
+	return true
 
 
 static func _has_types(value: Variant, keys: Dictionary) -> bool:

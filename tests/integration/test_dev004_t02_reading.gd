@@ -1,6 +1,6 @@
 extends RefCounted
 ## DEV-004 T02 — leitura real: manifest e arquivos reais de
-## res://data/catalogs/v2 pelo adaptador de produção (open_default), 354
+## res://data/catalogs/v2 pelo adaptador de produção (open_default), 355
 ## registros, versão, porta existente, cópias e códigos de erro.
 
 const Result := preload("res://core/contracts/result.gd")
@@ -22,7 +22,7 @@ const EXPECTED_COUNTS: Dictionary = {
 	# CONT-001
 	"catalog:sponsor_sectors": 12, "catalog:sponsors": 60, "catalog:market_rules": 3, "catalog:person_names": 32,
 	# DEV-025A
-	"catalog:management_profiles": 6, "catalog:rival_teams": 41, "catalog:rival_world_rules": 1,
+	"catalog:management_profiles": 6, "catalog:rival_teams": 41, "catalog:rival_world_rules": 1, "catalog:rival_decision_rules": 1,
 }
 
 
@@ -32,12 +32,12 @@ func _reader(t):
 	return r.value
 
 
-func test_reads_real_catalogs_and_354_records(t) -> void:
+func test_reads_real_catalogs_and_355_records(t) -> void:
 	var reader = _reader(t)
 	t.is_true(reader is Port, "implementa CatalogReaderPort (porta existente)")
-	t.eq(reader.catalog_version(), "2.7.0", "catalogVersion do manifest")
+	t.eq(reader.catalog_version(), "2.8.0", "catalogVersion do manifest")
 	t.eq(reader.catalog_ids(), Schema.CATALOG_IDS, "ordem canônica")
-	t.eq(reader.catalog_ids(), EXPECTED_COUNTS.keys(), "35 catálogos: os nove, os dezenove do DEV-012, os dois da CONT-001, os dois da DEV-019+020 e os três da DEV-025A")
+	t.eq(reader.catalog_ids(), EXPECTED_COUNTS.keys(), "36 catálogos: os nove, os dezenove do DEV-012, os dois da CONT-001, os dois da DEV-019+020, os três da DEV-025A e o da DEV-025B")
 	var total := 0
 	for id: String in EXPECTED_COUNTS:
 		var r: Result = reader.read_catalog(id)
@@ -51,7 +51,7 @@ func test_reads_real_catalogs_and_354_records(t) -> void:
 		var n: int = (env["payload"]["items"] as Array).size()
 		t.eq(n, EXPECTED_COUNTS[id], "%s: contagem" % id)
 		total += n
-	t.eq(total, 354, "354 registros (92 dos nove migrados + 105 do DEV-012 + 72 da CONT-001 + 33 da DEV-019+020 + 2 da DEV-021+022 + 2 da DEV-023+024 + 48 da DEV-025A)")
+	t.eq(total, 355, "355 registros (92 dos nove migrados + 105 do DEV-012 + 72 da CONT-001 + 33 da DEV-019+020 + 2 da DEV-021+022 + 2 da DEV-023+024 + 48 da DEV-025A + 1 da DEV-025B)")
 
 
 func test_through_port_type(t) -> void:

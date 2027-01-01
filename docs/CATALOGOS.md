@@ -8,8 +8,8 @@ Este documento descreve o formato e o conteúdo dos catálogos estáticos versio
 
 | Item | Valor |
 | --- | --- |
-| Pasta | `data/catalogs/v2/`: manifesto e 35 catálogos (allowlist verificada pelo teste DEV-002 T11). `data/catalogs/v1/` fica só como histórico no repositório: nenhum código de produção a lê e ela está fora do pacote exportado (DEV-012 D4) |
-| Manifest | `manifest.json`: versão do conjunto e as 35 entradas `{catalogId, file, schemaVersion}`. Não se registra a si mesmo |
+| Pasta | `data/catalogs/v2/`: manifesto e 36 catálogos (allowlist verificada pelo teste DEV-002 T11). `data/catalogs/v1/` fica só como histórico no repositório: nenhum código de produção a lê e ela está fora do pacote exportado (DEV-012 D4) |
+| Manifest | `manifest.json`: versão do conjunto e as 36 entradas `{catalogId, file, schemaVersion}`. Não se registra a si mesmo |
 | Leitor | `persistence/catalogs/catalog_file_reader.gd` (`open_default()`), implementa `CatalogReaderPort` |
 | Validação pura | `core/domain/catalogs/catalog_schema.gd` (esquemas e decodificação) e `catalog_set_validator.gd` (referências e regras do conjunto) |
 | Reassociação de saves | `core/domain/catalogs/catalog_rebind.gd` (§1.1) |
@@ -18,9 +18,9 @@ Este documento descreve o formato e o conteúdo dos catálogos estáticos versio
 
 ### Versões
 
-- **`catalogVersion`** (`"2.7.0"`, SemVer técnica, no manifest): versão do conteúdo do conjunto. É independente da versão do app, do GDD e do `schemaVersion`. Não substitui a identidade estável dos registros.
-- **Invariantes por versão de conteúdo** (`core/domain/catalogs/catalog_content_rules.gd`): só é publicada uma `catalogVersion` com invariantes registradas. Para a 2.7.0, elas são:
-  - contagens por catálogo da §4 (354 registros);
+- **`catalogVersion`** (`"2.8.0"`, SemVer técnica, no manifest): versão do conteúdo do conjunto. É independente da versão do app, do GDD e do `schemaVersion`. Não substitui a identidade estável dos registros.
+- **Invariantes por versão de conteúdo** (`core/domain/catalogs/catalog_content_rules.gd`): só é publicada uma `catalogVersion` com invariantes registradas. Para a 2.8.0, elas são:
+  - contagens por catálogo da §4 (355 registros);
   - exatamente as quatro instalações obrigatórias (`headquarters`, `factory`, `garage`, `warehouse`), sem extras;
   - `maxLevel` 5 no almoxarifado e 10 nas demais;
   - entrada `category:f3000`;
@@ -36,10 +36,10 @@ Este documento descreve o formato e o conteúdo dos catálogos estáticos versio
 
 `catalog_content_rules.gd` guarda duas listas por versão, separadas porque respondem a perguntas diferentes:
 
-| Lista | 2.7.0 | Pergunta |
+| Lista | 2.8.0 | Pergunta |
 | --- | --- | --- |
-| `compatibleFrom` | `1.0.0`, `2.0.0`, `2.1.0`, `2.2.0`, `2.3.0`, `2.4.0`, `2.5.0`, `2.6.0` | De qual versão corrente do save dá para passar para esta? |
-| `recognizedOrigins` | `1.0.0`, `2.0.0`, `2.1.0`, `2.2.0`, `2.3.0`, `2.4.0`, `2.5.0`, `2.6.0`, `2.7.0` | Com qual catálogo a carreira pode ter sido criada? (prova `creation`) |
+| `compatibleFrom` | `1.0.0`, `2.0.0`, `2.1.0`, `2.2.0`, `2.3.0`, `2.4.0`, `2.5.0`, `2.6.0`, `2.7.0` | De qual versão corrente do save dá para passar para esta? |
+| `recognizedOrigins` | `1.0.0`, `2.0.0`, `2.1.0`, `2.2.0`, `2.3.0`, `2.4.0`, `2.5.0`, `2.6.0`, `2.7.0`, `2.8.0` | Com qual catálogo a carreira pode ter sido criada? (prova `creation`) |
 
 Ao carregar, depois da migração do snapshot e da conferência das seções desconhecidas (gancho R1):
 
@@ -48,11 +48,11 @@ Ao carregar, depois da migração do snapshot e da conferência das seções des
 3. numa cópia, só `state.catalogVersion` passa à vigente. A prova mantém a origem para sempre;
 4. prova, estado e seções são conferidos contra o conjunto vigente. Divergência depois da reassociação é `NOT_IMPLEMENTED` `catalog_rebind_mismatch`, com `field` e `cause`.
 
-As três recusas deixam o slot incompatível: os bytes ficam no disco e a escrita sobre eles é negada. A consequência do passo 4 é que um save de versão anterior com valor adulterado também fica incompatível, e não corrompido, porque não dá para distinguir adulteração de catálogo mudado. Num save já 2.7.0, o mesmo defeito continua sendo corrupção.
+As três recusas deixam o slot incompatível: os bytes ficam no disco e a escrita sobre eles é negada. A consequência do passo 4 é que um save de versão anterior com valor adulterado também fica incompatível, e não corrompido, porque não dá para distinguir adulteração de catálogo mudado. Num save já 2.8.0, o mesmo defeito continua sendo corrupção.
 
 **Os valores que incidem na abertura estão congelados** entre versões compatíveis: preço do nível 1, capital e meta da oferta, padrões da carreira, IDs e a regra de criação, que fica vinculada ao `catalogVersion` da prova (DEV-012 D2). Mudar qualquer um deles exige uma versão de catálogo nova, com regra própria por origem.
 
-O aviso de "versão anterior carregada" aparece quando o envelope no disco difere do restaurado, inclusive quando só o catálogo mudou. Carregar e listar não gravam; o arquivo passa à 2.7.0 no primeiro salvamento.
+O aviso de "versão anterior carregada" aparece quando o envelope no disco difere do restaurado, inclusive quando só o catálogo mudou. Carregar e listar não gravam; o arquivo passa à 2.8.0 no primeiro salvamento.
 
 ## 2. Formato físico e formato lógico
 
@@ -196,7 +196,7 @@ Só patrocinador `active` recebe oferta. O nome é igual nos dois idiomas.
 
 **Formato x conteúdo.** Campos `*FormulaId`, `*Base` e `terminationRounding` são identificadores: dizem qual regra vale, e a fórmula fica no código da entrega que a usa.
 
-## 4. Conteúdo (catalogVersion 2.7.0)
+## 4. Conteúdo (catalogVersion 2.8.0)
 
 Origem: [DEV-004.md](entregas/DEV-004.md) §4 e [DEV-012.md](entregas/DEV-012.md) §4 e §5.1. Os testes golden (`test_dev004_t07_golden.gd` e `test_dev012_t04_golden.gd`) conferem cada valor.
 
@@ -280,8 +280,9 @@ Conteúdo da [CONT-003](entregas/CONT-003.md), sem alteração de valor. Regras 
 | `rival_teams` | 41 | Uma por equipe (`rival_team:<slug>`): nome, igual nos dois idiomas, categoria, perfil de administração, investidor, reputação inicial, país, cores, símbolo, pintura, ano de fundação e histórico em pt-BR e inglês |
 | `management_profiles` | 6 | Formadora, comercial, conservadora, agressiva, inovadora e equilibrada, com nome nos dois idiomas |
 | `rival_world_rules` | 1 | `rival_world_rules:standard`: ocupação das vagas por perfil (50% a 100%, em pontos-base), centros de pesquisa iniciais, perfis com centro de treinamento, pesos das faixas de funcionários e titulares por categoria e quantas faixas abaixo fica o reserva. Cada linha de pesos soma 100% |
+| `rival_decision_rules` | 1 | `rival_decision_rules:standard` (DEV-025B §4.1): limites da revisão mensal (2 níveis acima do mínimo, 4 centros de pesquisa, 1 proposta a funcionário e 1 a piloto, 1 obra, 1 perda), fator de 9.000 a 11.000 bp, reposição até 15 por função e 30 pilotos, dívida de 12 parcelas a 100 bp e, por perfil, reserva em meses, acréscimo e duração da oferta e peso de 0 a 10 de cada instalação. Os limites de uma unidade são fixos no esquema, porque o código só os atende com 1 |
 
-**Total: 354 registros.**
+**Total: 355 registros.**
 
 **Fora do conjunto de propósito** (nem como zero, nulo ou provisório): os itens da DEV-012 §6 e os retirados da §5.1, entre eles operação por GP, juros de mora, preço de pneu, quadro iniciante, pesos de atributos e os arredondamentos de inflação, juros e parcelas. Entram na versão de catálogo que a decisão indicar.
 

@@ -2,7 +2,8 @@ extends RefCounted
 ## Tipos de lançamento do razão (DEV-014 §4.2): tabela fechada, com sinal,
 ## classe do teto, fase em que vence e se o compromisso pode ser obrigatório.
 ## Os de crédito são da DEV-017 §4.4, os de patrimônio, da DEV-018 §4.4, e as
-## multas de contrato, da DEV-021 §4.5, a mensalidade da academia, da DEV-023 §4.3. Tipo novo só entra por uma entrega que revise a tabela da especificação.
+## multas de contrato, da DEV-021 §4.5, a mensalidade da academia, da DEV-023 §4.3; a compensação por jovem e a parcela da
+## dívida reestruturada, da DEV-025B §4.9. Tipo novo só entra por uma entrega que revise a tabela da especificação.
 ##
 ## `capClass` é o ID em `catalog:cost_cap_scope`; "" = entrada ou crédito, sem
 ## classe. `phase` "" = só imediato: pedido de compromisso é recusado. `deferredPhase`,
@@ -19,6 +20,9 @@ const CONTRACT_TERMINATION := "contract_termination"
 const TRANSFER_FEE := "transfer_fee"
 const TRANSFER_INCOME := "transfer_income"
 const ACADEMY_FEE := "academy_fee"
+const COMPENSATION_FEE := "academy_compensation_fee"
+const COMPENSATION_INCOME := "academy_compensation_income"
+const RESTRUCTURED := "restructured_installment"
 const _CLASS := "cost_cap_class:"
 
 const KINDS := {
@@ -46,12 +50,18 @@ const KINDS := {
 			"deferredPhase": "payroll"},
 	TRANSFER_FEE: {"sign": EXPENSE, "capClass": _CLASS + "contract_termination_fees", "phase": "", "canBeMandatory": false},
 	TRANSFER_INCOME: {"sign": INCOME, "capClass": "", "phase": "", "canBeMandatory": false},
+	COMPENSATION_FEE: {"sign": EXPENSE, "capClass": _CLASS + "contract_termination_fees", "phase": "", "canBeMandatory": false},
+	COMPENSATION_INCOME: {"sign": INCOME, "capClass": "", "phase": "", "canBeMandatory": false},
+	RESTRUCTURED: {"sign": EXPENSE, "capClass": "", "phase": "installment", "canBeMandatory": true},
 	"loan_disbursement": {"sign": INCOME, "capClass": "", "phase": "", "canBeMandatory": false},
 	"loan_installment": {"sign": EXPENSE, "capClass": "", "phase": "installment", "canBeMandatory": true},
 	"loan_prepayment": {"sign": EXPENSE, "capClass": "", "phase": "", "canBeMandatory": false},
 }
 ## Só o próprio `economy` lança (DEV-017 §4.4): pedido de outro módulo é recusado.
-const INTERNAL: Array[String] = ["loan_disbursement", "loan_installment", "loan_prepayment"]
+const INTERNAL: Array[String] = ["loan_disbursement", "loan_installment", "loan_prepayment", RESTRUCTURED]
+## Só uma rival pode ter (DEV-025B §4.9): a linha ou a obrigação na equipe do jogador é
+## recusada.
+const RIVAL_ONLY: Array[String] = [RESTRUCTURED]
 ## Dependem de resultado oficial de corrida (GP-06): conhecidos, ainda sem regra.
 const BLOCKED: Array[String] = ["race_prize", "investor_settlement"]
 

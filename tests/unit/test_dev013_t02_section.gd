@@ -54,9 +54,9 @@ func test_production_composition(t) -> void:
 			"economy": {"sectionVersion": 2, "data": {"obligations": [], "overdueSince": null, "noticeAt": null,
 					"loans": [], "nextMilestoneAt": null}},
 			"facilities": {"sectionVersion": 1, "data": {"levelCosts": {}, "works": [], "maintenanceFrom": null}},
-			"people": {"sectionVersion": 4, "data": {"persons": [], "staff": [], "drivers": [], "youths": [], "contracts": []}},
-			"market": {"sectionVersion": 3, "data": MarketSection.empty("career:producao")},
+			"people": {"sectionVersion": 5, "data": {"persons": [], "staff": [], "drivers": [], "youths": [], "contracts": []}},
+			"market": {"sectionVersion": 4, "data": MarketSection.empty("career:producao")},
 			"academy": {"sectionVersion": 1, "data": {"fundings": [], "lastEvolutionAt": null, "nextEvolutionAt": {"season": 1, "month": 1, "day": 1},
 					"filter": {"minimums": []}, "watchlist": []}},
-			"rivals": {"sectionVersion": 1, "data": RivalsSection.empty("career:producao")}},
+			"rivals": {"sectionVersion": 2, "data": RivalsSection.empty("career:producao")}},
 			"carreira nova de produção")

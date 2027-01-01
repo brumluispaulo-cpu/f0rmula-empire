@@ -1,6 +1,6 @@
 # Estado da carreira (DEV-005)
 
-Revisão 2.12 | 27/12/2026 (2.12: seção `rivals` e contrato com equipe em `people`, versão 4, DEV-025A; 2.11: modalidade e snapshot v6, DEV-026A; 2.10: multa de rescisão adiada em `economy` e a conferência dela em `people`, sem mudança de forma, DEV-021C; 2.9: jovens em `people` e `market`, versão 3, e seção `academy`, DEV-023+024; 2.8: pilotos, papéis e rescisão nas seções `people` e `market`, versão 2, DEV-021+022; 2.7: seções `people` e `market`, DEV-019+020; 2.6: seção `facilities`, DEV-018; 2.5: fim de carreira, snapshot v5 e seção `economy` versão 2, DEV-017; 2.4: reputação em décimos, snapshot v4 e seção `commercial`, DEV-015; 2.3: snapshot v3, prova da criação e estado corrente, DEV-011; 2.2: consulta de visão geral, DEV-007; 2.1: correções C01–C03 da auditoria do DEV-006; 2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md), [entregas/DEV-011.md](entregas/DEV-011.md)
+Revisão 2.13 | 01/01/2027 (2.13: decisões das rivais, transferência e reposição, com `people` na versão 5, `market` na 4 e `rivals` na 2, DEV-025B parte 1; 2.12: seção `rivals` e contrato com equipe em `people`, versão 4, DEV-025A; 2.11: modalidade e snapshot v6, DEV-026A; 2.10: multa de rescisão adiada em `economy` e a conferência dela em `people`, sem mudança de forma, DEV-021C; 2.9: jovens em `people` e `market`, versão 3, e seção `academy`, DEV-023+024; 2.8: pilotos, papéis e rescisão nas seções `people` e `market`, versão 2, DEV-021+022; 2.7: seções `people` e `market`, DEV-019+020; 2.6: seção `facilities`, DEV-018; 2.5: fim de carreira, snapshot v5 e seção `economy` versão 2, DEV-017; 2.4: reputação em décimos, snapshot v4 e seção `commercial`, DEV-015; 2.3: snapshot v3, prova da criação e estado corrente, DEV-011; 2.2: consulta de visão geral, DEV-007; 2.1: correções C01–C03 da auditoria do DEV-006; 2.0: criação da equipe, DEV-006; 1.1: correções DEV-005-C01 a C03) | v0.1.0 | Especificações: [entregas/DEV-005.md](entregas/DEV-005.md), [entregas/DEV-006.md](entregas/DEV-006.md), [entregas/DEV-011.md](entregas/DEV-011.md)
 
 > As seções 1–7 descrevem a fundação do DEV-005. A §8 descreve o que o DEV-006 acrescentou (estado v2, fase `team_created`, cotação, confirmação e tela). A §10 descreve o que a DEV-011 mudou (prova da criação, estado corrente e snapshot v3). Onde houver diferença, prevalece a seção mais recente.
 
@@ -589,7 +589,7 @@ Quais instalações a equipe tem, e em que nível, continua no estado-base (`fac
 
 ## 15. Pessoas, mercado e seções `people` e `market` (DEV-019+020 a DEV-023+024)
 
-Especificações: [DEV-019+020](entregas/DEV-019-020.md), [DEV-021+022](entregas/DEV-021-022.md) e [DEV-023+024](entregas/DEV-023-024.md). `people` está na versão 4 (DEV-025A) e `market`, na 3. Contratos: [CONTRATOS-TECNICOS.md §18](CONTRATOS-TECNICOS.md).
+Especificações: [DEV-019+020](entregas/DEV-019-020.md), [DEV-021+022](entregas/DEV-021-022.md) e [DEV-023+024](entregas/DEV-023-024.md). `people` está na versão 5 e `market`, na 4 (DEV-025B). Contratos: [CONTRATOS-TECNICOS.md §18](CONTRATOS-TECNICOS.md).
 
 **`people`** guarda toda pessoa uma vez só, livre ou contratada. Livre é quem não tem contrato. Toda pessoa é funcionário, piloto ou jovem, e só um deles.
 
@@ -598,23 +598,27 @@ Especificações: [DEV-019+020](entregas/DEV-019-020.md), [DEV-021+022](entregas
 | `persons` | `{id, name: {given, family}, bornDay, countryId, history}`. `bornDay` são dias desde 1/1 da temporada 1, negativo para quem nasceu antes |
 | `staff` | um por funcionário, em ordem da pessoa: `{personId, functionId, departmentId, band, attributes}`. `band` de 1 a 5. `attributes` é sempre `{status: "blocked", blockedBy: ["V2-B09"]}` |
 | `drivers` | um por piloto, em ordem da pessoa: `{personId, band, values, potentials, valueOffsets, potentialOffsets, progress, gainsThisSeason, reserved}`. `band` é o ID da faixa salarial. As quatro listas têm 16 inteiros, na ordem de `driver_attributes`: valor de 0 a 100, potencial do valor a 100 e desvios de −5 a 5. `reserved` guarda, vazios, os estados que ainda não têm regra |
-| `youths` | um por jovem da academia, em ordem da pessoa: os campos do piloto sem `band` e sem `reserved` |
+| `youths` | um por jovem da academia, em ordem da pessoa: os campos do piloto sem `band` e sem `reserved`, e `rivalFunderId`, `null` até o segundo PR da DEV-025B |
 | `contracts` | `{id, personId, teamId, functionId, role, monthlyCents, startDate, endSeason}`, no máximo um por pessoa. `teamId` é a equipe do jogador ou uma rival. Funcionário tem `role` vazio; piloto, `functionId` vazio e `role` `titular` ou `reserve` |
 
 **`market`** guarda só o que é do mercado:
 
 | Campo | Regra |
 | --- | --- |
-| `offers` | propostas pendentes `{id, teamId, personId, role, monthlyCents, durationSeasons, sentAt, respondsAt}`, no máximo uma por pessoa. `respondsAt` é a 0h do dia seguinte ao envio |
-| `answers` | a última resposta por pessoa `{personId, offerId, role, monthlyCents, durationSeasons, answeredAt, reason}`; `reason` vazio = aceita |
+| `offers` | propostas pendentes de todas as equipes `{id, teamId, personId, fromTeamId, priority, role, monthlyCents, durationSeasons, sentAt, respondsAt}`, no máximo uma por pessoa e equipe. `fromTeamId` é a equipe da pessoa no envio, `null` se livre; `priority` é `null` até o segundo PR. `respondsAt` é a 0h do dia seguinte ao envio |
+| `answers` | a última resposta por pessoa às propostas do jogador `{personId, offerId, role, monthlyCents, durationSeasons, answeredAt, reason}`; `reason` vazio = aceita |
 | `rng` | estado do fluxo de sorteio próprio `{schemaVersion, algorithm, state}` |
 | `generatedAt`, `generatesAt` | quando o mercado foi gerado; quando será, num save anterior ao módulo. Só dos funcionários |
 | `driversGenerated`, `youthsGenerated` | os pilotos e os jovens já nasceram |
+| `losses` | `{teamId, personId, at}`: quem cada equipe perdeu no mês, no máximo uma pessoa. A lista se renova no mês seguinte |
+| `notices` | `{kind: "person_lost", personId, teamId, amountCents, dueAt, done}`: o aviso ao jogador, que vence 1 hora depois da perda e para o turno uma vez |
+| `nextReplenishAt` | a próxima reposição, sempre um dia 1; `null` depois de 1/12 |
 
 Cada proposta tem ainda `bandAtSend`: a faixa que o jovem tinha no envio, `null` para os demais. Ela vale na resposta, mesmo que o treino do dia 1 a mude.
 
 - **Ordem:** as listas seguem o número do ID; `answers`, o da pessoa.
-- **Conferido no `people`:** IDs já alocados e sem repetição, país e função do catálogo, duração de 1 a 5 temporadas, funcionários dentro das vagas das instalações, elenco de no máximo 2 titulares e 2 reservas em cada equipe, na categoria dela, e histórico que alterna contratação (`hired`) e rescisão (`terminated`) e termina no contrato atual.
+- **Conferido no `people`:** IDs já alocados e sem repetição, país e função do catálogo, duração de 1 a 5 temporadas, funcionários dentro das vagas das instalações, elenco de no máximo 2 titulares e 2 reservas em cada equipe, na categoria dela, e histórico que alterna entrada (`hired`) e saída (`terminated` ou `transferred`, com a equipe de destino e a multa) e termina no contrato atual.
+- **Transferência com o jogador (DEV-025B):** cada uma tem no razão o recebimento ou o pagamento de mesmo valor, e cada lançamento desses tem a sua no histórico (`transfer_without_ledger`, `transfer_ledger_unfounded`).
 - **Evolução:** `progress` guarda a fração de ponto de cada atributo em unidades de 1/12.000.000.000; `gainsThisSeason`, os pontos já ganhos no ano. Quem não treina tem zeros.
 - **Jovem no save:** de 16 a 23 anos, com a idade em 1/1 para o máximo; quem faz 24 no meio do ano só sai na virada. Não tem contrato.
 - **Valor interno de piloto e jovem:** `values`, `potentials`, desvios, `progress` e `gainsThisSeason` só existem no save. Nenhuma consulta nem evento entregue à interface os traz; a tela recebe a estimativa.
@@ -647,9 +651,9 @@ Especificação: [DEV-023+024](entregas/DEV-023-024.md). Versão 1. Contrato: [C
 - **Limite conhecido:** o save não prova que `pendingEntryBp` corresponde ao dia de entrada, nem o `progress` à história dos treinos. Um valor editado dentro dos limites é aceito.
 - **Aplicativo anterior:** recusa o save como incompatível e preserva o arquivo.
 
-## 17. Rivais e seção `rivals` (DEV-025A)
+## 17. Rivais e seção `rivals` (DEV-025A, DEV-025B)
 
-Especificação: [DEV-025A](entregas/DEV-025A.md). Versão 1. Contrato: [CONTRATOS-TECNICOS.md §21](CONTRATOS-TECNICOS.md). As pessoas e os contratos das rivais são do `people`; aqui ficam o dinheiro, as obrigações, os patrocínios e as instalações.
+Especificações: [DEV-025A](entregas/DEV-025A.md) e [DEV-025B](entregas/DEV-025B.md). Versão 2. Contrato: [CONTRATOS-TECNICOS.md §21](CONTRATOS-TECNICOS.md). As pessoas e os contratos das rivais são do `people`; aqui ficam o dinheiro, as obrigações, os patrocínios e as instalações.
 
 | Campo | Regra |
 | --- | --- |
@@ -657,6 +661,7 @@ Especificação: [DEV-025A](entregas/DEV-025A.md). Versão 1. Contrato: [CONTRAT
 | `rng` | estado do fluxo de sorteio próprio `{schemaVersion, algorithm, state}` |
 | `bornAt` | instante em que nasceram; `null` antes |
 | `bornsAt` | num save anterior às rivais, a 0h em que nascerão; `null` nos demais casos |
+| `nextReviewAt` | a próxima revisão mensal, sempre um dia 1; `null` antes do nascimento e depois de 1/12 |
 
 Cada equipe:
 
@@ -666,12 +671,14 @@ Cada equipe:
 | `investor` | `{investorId, profileId, capitalCents}` |
 | `cashCents`, `ledger` | caixa e razão **resumido**: `season`, uma linha por mês e tipo `{season, month, kind, amountCents}`, e `closed`, as temporadas fechadas |
 | `commercial`, `economy` | a mesma forma das seções do jogador, sem ofertas nem agenda delas e sem empréstimos |
-| `facilities`, `facilityState` | as instalações e o custo de cada nível, sem obras |
+| `facilities`, `facilityState` | as instalações, o custo de cada nível e no máximo uma obra em andamento |
+| `keepsYouth`, `restructuring`, `removedCostCents`, `recovery`, `academy` | do segundo PR da DEV-025B. Vazios; outro valor é recusado com `rival_field_not_supported` |
 
 - **Folha:** três obrigações por mês (funcionários no teto, fora do teto e pilotos), cada uma com a soma da classe. Paga inteira ou vence inteira (D06).
 - **Carreira nova:** nascem no ato da criação da equipe. **Save anterior:** às 0h do dia seguinte. Em 31/12, ou com a carreira encerrada, não nascem.
 - **Conferido na seção:** ordem e identidade do catálogo; caixa igual à soma do razão; um lançamento de capital, igual ao do investidor, e uma transmissão da temporada; instalações, com a soma dos níveis igual às compras do razão; patrocínios, com o recebido no razão igual às parcelas já vencidas; obrigações; e nenhum ID repetido entre as equipes.
 - **Conferido ao abrir e ao salvar, com o `people`:** vagas de cada rival e a folha pendente igual à soma dos contratos, por classe.
+- **Multas de transferência:** a soma do razão de cada rival, paga e recebida, é a do histórico das pessoas (`rival_transfers_not_reconciled`).
 - **Limite conhecido (N2):** o razão resumido não liga lançamento a contrato. Um valor movido entre dois patrocínios da mesma rival, com a soma mantida, é aceito.
 - **Insolvência:** o atraso da rival aparece só como situação financeira. Não encerra a carreira.
 - **Aplicativo anterior:** recusa o save como incompatível e preserva o arquivo.

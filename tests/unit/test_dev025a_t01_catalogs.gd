@@ -93,6 +93,6 @@ func test_capital_and_slice(t) -> void:
 	t.is_true(slice.is_read_only() and slice["teams"].is_read_only(), "recorte travado")
 	var world: Dictionary = P.payload(S.RIVAL_WORLD_RULES)
 	world["items"][0]["status"] = "proposed"
-	var refused := RivalSlice.build(P.payload(S.RIVAL_TEAMS), world, P.payload(S.INVESTORS), P.payload(S.INVESTOR_PROFILES), P.payload(S.FACILITIES),
+	var refused := RivalSlice.build(P.payload(S.RIVAL_TEAMS), world, P.payload(S.INVESTORS), P.payload(S.INVESTOR_PROFILES), P.payload(S.FACILITIES), P.payload(S.RIVAL_DECISION_RULES),
 			slice["rules"])
 	t.eq([refused.code, refused.context["reason"]], [Result.NOT_IMPLEMENTED, "rival_rules_unsupported"], "regra não aprovada não gera mundo")

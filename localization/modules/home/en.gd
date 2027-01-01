@@ -35,6 +35,7 @@ const TEXTS := {
 	"home.stop_insolvency": "insolvency",
 	"home.stop_work": "finished work",
 	"home.stop_payment": "mandatory payment",
+	"home.stop_person_lost": "a person who left the team",
 	"home.stop_answer": "answer to an offer",
 	"home.stop_offers": "new sponsorship offer",
 	"home.stop_stopped": "your request",

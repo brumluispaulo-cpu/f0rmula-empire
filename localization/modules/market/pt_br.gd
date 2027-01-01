@@ -10,6 +10,8 @@ const TEXTS := {
 	"market.reason.below_asking": "O profissional recusou: o salário é menor que o pedido.",
 	"market.reason.outbid": "O profissional escolheu a proposta de outra equipe.",
 	"market.reason.calculation_failed": "A proposta não pôde ser calculada e foi recusada.",
+	"market.reason.stayed_with_team": "O profissional preferiu continuar na equipe atual.",
+	"market.reason.team_loss_limit": "A equipe dele já perdeu alguém neste mês. Tente no mês que vem.",
 
 	"market.tab_hiring": "Contratações",
 	"market.tab_materials": "Materiais",
@@ -57,7 +59,6 @@ const TEXTS := {
 	"market.quote_places": "Vagas livres",
 	"market.places_with_pending": "Contando as propostas enviadas: %d",
 	"market.note_criteria": "Salário não é o único critério: a duração e a reputação da equipe também contam quando há disputa.",
-	"market.note_no_rival": "Hoje nenhuma outra equipe disputa esta pessoa: pagar mais não traz vantagem.",
 	"market.note_duration": "Quanto mais longo o contrato, maior pode ser a multa para rescindir.",
 	"market.note_no_cancel": "Depois de enviada, a proposta não pode ser cancelada.",
 	"market.can_send": "Pode ser enviada",

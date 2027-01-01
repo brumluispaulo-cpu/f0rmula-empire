@@ -26,6 +26,7 @@ const F := preload("res://tests/fixtures/career/career_fixtures.gd")
 const K := preload("res://tests/fixtures/modules/credit_lab.gd")
 const L := preload("res://tests/fixtures/modules/facilities_lab.gd")
 const P := preload("res://tests/fixtures/modules/people_lab.gd")
+const R := preload("res://tests/fixtures/modules/rivals_lab.gd")
 const H := preload("res://tests/fixtures/modules/termination_lab.gd")
 
 const GARAGE := "facility:garage"
@@ -113,6 +114,7 @@ func test_player_refusals_happen(t) -> void:
 	_facilities(t)
 	_people(t)
 	_market(t)
+	_loss_limit(t)
 	_academy(t)
 	_crisis(t)
 	_after_the_end(t)
@@ -244,6 +246,18 @@ func _market(t) -> void:
 	_got(t, "economy:can_charge", "cap_margin_exceeded", _ask(s, "economy:can_charge", {"kind": "development", "amountCents": 2}, "reason"))
 
 
+## A segunda pessoa da mesma rival no mesmo mês (DEV-025B).
+func _loss_limit(t) -> void:
+	var s := R.career()
+	C.go_to(s, D.at(1, 1, 1))
+	P.leave_cash(s, 900000000)
+	var theirs: Array = P.people(s)["contracts"].filter(func(c: Dictionary) -> bool: return c["teamId"] == R.TEAM and c["functionId"] == P.MECHANIC)
+	P.offer(s, theirs[0]["personId"], theirs[0]["monthlyCents"] * 2)
+	C.go_to(s, D.at(1, 2, 1))
+	_got(t, "market:offer", "team_loss_limit", P.offer(s, theirs[1]["personId"], theirs[1]["monthlyCents"] * 2))
+	_got(t, "market:quote", "team_loss_limit", _ask(s, "market:quote", {"personId": theirs[1]["personId"], "monthlyCents": theirs[1]["monthlyCents"] * 2}))
+
+
 func _academy(t) -> void:
 	var s := A.career(1)
 	var ids := A.youth_ids(s)
@@ -314,7 +328,10 @@ func test_responses(t) -> void:
 	t.eq(reasons, ["", "below_asking", "outbid"], "uma aceita, uma abaixo do pedido e uma superada")
 	var broken := Resolution.resolve([P.bid(1, "team:1", id, Int64.MAX)], context, P.market_slice(), P.stream())
 	t.eq(broken.values(), ["calculation_failed"], "salário que estoura a conta")
-	t.eq([reasons[1], reasons[2], broken.values()[0]], Table.RESPONSE.keys(), "todas as da tabela")
+	var hired: Dictionary = people[id].merged({"free": false, "contract": {"contractId": "staff_contract:9", "teamId": "team:2", "monthlyCents": asking * 3, "seasonsLeft": 1, "feeCents": 0}}, true)
+	var stayed := Resolution.resolve([P.bid(1, "team:1", id, asking).merged({"fromTeamId": "team:2"})], context.merged({"people": {id: hired}}, true), P.market_slice(), P.stream())
+	t.eq(stayed.values(), ["stayed_with_team"], "o contrato atual vence")
+	t.eq([reasons[1], reasons[2], broken.values()[0], stayed.values()[0]], Table.RESPONSE.keys(), "todas as da tabela")
 
 
 func test_defensive_refusals(t) -> void:

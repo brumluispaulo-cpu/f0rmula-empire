@@ -16,7 +16,8 @@ const P := preload("res://tests/fixtures/modules/people_lab.gd")
 const R := preload("res://tests/fixtures/modules/rivals_lab.gd")
 const T := preload("res://tests/fixtures/saves/tampered_lab.gd")
 
-const LIMITS_MS := {"criar": 3000, "dia 1": 1000, "salvar": 2000, "carregar": 3000, "adulterado": 5000}
+## Dia 1: 1,5 s desde que as rivais decidem nele (DEV-025B §4.14); sem decisões, era 1 s.
+const LIMITS_MS := {"criar": 3000, "dia 1": 1500, "salvar": 2000, "carregar": 3000, "adulterado": 5000}
 const MEMORY_MB := 600
 
 

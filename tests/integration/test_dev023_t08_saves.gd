@@ -34,7 +34,7 @@ func test_real_saves(t) -> void:
 		var before: Dictionary = old["payload"]["modules"]
 		t.eq([before["people"]["sectionVersion"], got["payload"]["modules"]["people"]["sectionVersion"], got["payload"]["modules"]["market"]["sectionVersion"],
 				got["payload"]["modules"]["academy"]["sectionVersion"], got["payload"]["state"]["catalogVersion"], Coordinator.was_converted(old, got)],
-				[2, 4, 3, 1, "2.7.0", true], "%s: convertido" % name)
+				[2, 5, 4, 1, "2.8.0", true], "%s: convertido" % name)
 		for key: String in ["persons", "staff", "contracts"]:
 			var now: Array = P.people(s)[key]
 			if key == "contracts":  # DEV-025A: cada um ganhou a equipe, que é a do jogador

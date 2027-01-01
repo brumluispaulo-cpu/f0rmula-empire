@@ -7,6 +7,8 @@ extends RefCounted
 ##  drivers: {bands: [{bandId, minValue, maxValue}] em ordem, freePerBand, minAge, maxAge,
 ##   minPotentialGain, maxPotentialGain, uncertainty, attributes: quantos, asking: {bandId: {papel: centavos}}},
 ##  youths: {count, minAge, maxAge, minValue, maxValue, e os quatro de `drivers` que os atributos leem},
+##  teamOrder: {teamId: posição no catálogo}, das rivais, replenish: {staffPerFunction,
+##   drivers}, os totais em que a reposição para (DEV-025B §4.6),
 ##  scoring: {ratioLimitBp, perRatioBp, perReputationTenth, perSeason, factorMinBp, factorSpan}}
 
 const Result := preload("res://core/contracts/result.gd")
@@ -24,12 +26,14 @@ const TENTHS_PER_POINT := 10
 const SCALE := 10
 
 
-## `people` é o recorte do módulo `people`; `cost_cap`, o de CostCap.slice_from.
-static func build(rules: Dictionary, names: Dictionary, reputation: Dictionary, people: Dictionary, cost_cap: Dictionary) -> Result:
+## `people` é o recorte do módulo `people`; `cost_cap`, o de CostCap.slice_from;
+## `decisions`, o catálogo das decisões das rivais, que tem os totais da reposição.
+static func build(rules: Dictionary, names: Dictionary, reputation: Dictionary, decisions: Dictionary, people: Dictionary, cost_cap: Dictionary) -> Result:
 	var r := _of_kind(rules, _STAFF_RULES)
 	var d := _of_kind(rules, _DRIVER_RULES)
 	var y := _of_kind(rules, _YOUTH_RULES)
-	for rule: Dictionary in [r, d, y]:
+	var policy: Dictionary = decisions["items"][0]
+	for rule: Dictionary in [r, d, y, policy]:
 		if rule["status"] != ACTIVE:
 			return Result.failure(Result.NOT_IMPLEMENTED, {"reason": "market_rules_unsupported", "field": rule["id"]})
 	var top: int = (reputation["items"] as Array).filter(func(i: Dictionary) -> bool:
@@ -43,10 +47,14 @@ static func build(rules: Dictionary, names: Dictionary, reputation: Dictionary, 
 	var inside := {PeopleSlice.KIND_DRIVER: CostCap.is_inside(cost_cap, PeopleSlice.KIND_DRIVER)}
 	for row: Dictionary in people["functions"].values():
 		inside[row["kind"]] = CostCap.is_inside(cost_cap, row["kind"])
+	var order := {}
+	for team_id: String in people["rivalCategories"]:
+		order[team_id] = order.size()
 	var common := {"uncertainty": people["drivers"]["uncertainty"], "attributes": people["drivers"]["attributeIds"].size()}
 	var slice := {"functionIds": people["functionIds"].duplicate(), "countries": PersonNames.libraries(names), "freePerBand": r["freePerBand"],
 			"minAge": r["minAge"], "maxAge": r["maxAge"], "minSeasons": people["minSeasons"], "maxSeasons": people["maxSeasons"],
-			"insideCap": inside, "scoring": scoring, "drivers": {"bands": d["attributeRanges"].duplicate(true), "freePerBand": d["freePerBand"],
+			"insideCap": inside, "scoring": scoring, "teamOrder": order,
+			"replenish": {"staffPerFunction": policy["replenishStaffPerFunction"], "drivers": policy["replenishDrivers"]}, "drivers": {"bands": d["attributeRanges"].duplicate(true), "freePerBand": d["freePerBand"],
 			"minAge": people["drivers"]["minAge"], "maxAge": d["maxAge"], "minPotentialGain": 0,
 			"maxPotentialGain": d["maxPotentialGain"], "asking": people["drivers"]["asking"].duplicate(true)}.merged(common),
 			"youths": {"count": y["youths"], "minAge": y["minAge"], "maxAge": y["maxAge"], "minValue": y["minValue"], "maxValue": y["maxValue"],

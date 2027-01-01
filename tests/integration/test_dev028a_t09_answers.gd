@@ -64,7 +64,7 @@ func test_every_reason_order_and_unknown(t) -> void:
 	lab.spy.replace["market:offers"] = func(v: Dictionary) -> Dictionary: return v.merged({"answers": answers}, true)
 	await lab.go("market", "offers")
 	var rows: Array = lab.panel().lists[0].rows()
-	t.eq(rows.map(func(r) -> String: return r.item_id), [6, 4, 5, 2, 3, 0, 1, 7].map(func(i: int) -> String: return answers[i]["personId"]), "mais nova antes; empate na ordem recebida")
+	t.eq(rows.map(func(r) -> String: return r.item_id), [6, 7, 4, 5, 2, 3, 0, 1, 8].map(func(i: int) -> String: return answers[i]["personId"]), "mais nova antes; empate na ordem recebida")
 	var unknown: Button = lab.row("person:99999")
 	t.is_true(unknown.disabled and unknown.focus_mode == Control.FOCUS_NONE and lab.lines(unknown).has("—") and not "\n".join(lab.lines(unknown)).contains("99999"), "sem nome: travessão, sem toque")
 	for i in reasons.size():

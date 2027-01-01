@@ -2,8 +2,9 @@ extends RefCounted
 ## Consultas do módulo `people` (DEV-019 §4.7, DEV-021+022 §4.7). `available`
 ## (people:free) e `hiring` servem ao `market`, `youths`, à `academy`; as demais, às telas. Nenhuma mostra
 ## indicador geral nem valor interno de piloto: só as estimativas de
-## driver_estimate.gd. Todas falam da equipe do jogador e dos livres; as rivais só
-## aparecem em `team_rosters`, que não responde a quem está fora da sessão.
+## driver_estimate.gd. As públicas falam da equipe do jogador e dos livres; contrato e
+## multa de quem trabalha numa rival só saem de `team_rosters`, `bidding` e
+## `contracted`, que não respondem a quem está fora da sessão.
 
 const Result := preload("res://core/contracts/result.gd")
 const Int64 := preload("res://core/domain/values/int64.gd")
@@ -19,6 +20,7 @@ const Section := preload("res://core/domain/people/people_section.gd")
 const PeopleSlice := preload("res://core/domain/people/people_slice.gd")
 const TeamPeople := preload("res://core/domain/people/team_people.gd")
 const StaffVacancies := preload("res://core/domain/people/staff_vacancies.gd")
+const TransferLedger := preload("res://core/domain/people/transfer_ledger.gd")
 
 const QRY_CAN_CHARGE := "economy:can_charge"
 const QRY_OBLIGATIONS := "economy:obligations"
@@ -142,31 +144,107 @@ static func hiring(view: Dictionary, query: RefCounted, slice: Dictionary) -> Re
 	var ready := _ready(view, params.keys() == ["personIds"] and typeof(params["personIds"]) == TYPE_ARRAY)
 	if not ready.is_ok:
 		return ready
-	var section: Dictionary = view["section"]
 	var people := {}
 	for id: Variant in params["personIds"]:
 		if _works_for_a_rival(view, str(id)):
 			continue
-		var driver := Section.find(section["drivers"], "personId", str(id))
-		if not driver.is_empty():
-			people[id] = _driver_candidate(section, driver, slice)
+		var found := _candidate(view, str(id), slice)
+		if not found.is_empty():
+			people[id] = found
+	return Result.success({"people": people, "vacancies": _free_seats(view, slice)})
+
+
+## {personIds, at?: instante da assinatura, hoje sem ele} -> o mesmo que `hiring`, com
+## quem trabalha em qualquer equipe (DEV-025B §4.6). Cada pessoa traz também
+## `rivalFunderId` e `contract`: null se livre, ou {contractId, teamId, monthlyCents,
+## seasonsLeft: contando a corrente, feeCents: a multa em `at`}. Consulta interna.
+static func bidding(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
+	var params: Dictionary = query.params()
+	var at: Variant = params.get("at", view["career"])
+	var ready := _ready(view, params.size() == (2 if params.has("at") else 1) and typeof(params.get("personIds")) == TYPE_ARRAY and typeof(at) == TYPE_DICTIONARY)
+	if not ready.is_ok:
+		return ready
+	var people := {}
+	for id: Variant in params["personIds"]:
+		var found := _candidate(view, str(id), slice)
+		if found.is_empty():
 			continue
-		var youth := Section.find(section["youths"], "personId", str(id))
-		if not youth.is_empty():
-			people[id] = _youth_candidate(section, youth, view, slice)
-			continue
-		var role := Section.find(section["staff"], "personId", str(id))
-		if role.is_empty():
-			continue
-		var rules: Dictionary = slice["functions"][role["functionId"]]
-		people[id] = {"free": Section.find(section["contracts"], "personId", id).is_empty(), "functionId": role["functionId"],
-				"askingCents": PeopleSlice.reference_cents(slice, role["functionId"], role["band"]), "kind": rules["kind"], "groupId": rules["groupId"]}
-	var vacancies := {}
+		var contract := Section.find(view["section"]["contracts"], "personId", str(id))
+		people[id] = found.merged({"contract": null if contract.is_empty() else _terms(contract, at, slice),
+				Section.FUNDER: Section.find(view["section"]["youths"], "personId", str(id)).get(Section.FUNDER)})
+	return Result.success({"people": people, "vacancies": _free_seats(view, slice)})
+
+
+## {at: instante da assinatura, teamIds?} -> quem tem contrato nas equipes pedidas, ou
+## em qualquer uma, em ordem de ID (DEV-025B §4.7): a linha da pessoa, `teamId`, `role`,
+## `feeCents` e o que ela pede (`referenceMonthlyCents`, ou o de cada papel do piloto).
+## Do piloto, só o valor estimado dos atributos: nunca o potencial (A2). Consulta
+## interna: serve às rivais e a `market:targets`.
+static func contracted(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
+	var params: Dictionary = query.params()
+	var ready := _ready(view, typeof(params.get("at")) == TYPE_DICTIONARY and params.size() == (2 if params.has("teamIds") else 1)
+			and typeof(params.get("teamIds", [])) == TYPE_ARRAY)
+	if not ready.is_ok:
+		return ready
+	var section: Dictionary = view["section"]
+	var contract_of := {}
+	for c: Dictionary in section["contracts"]:
+		if not params.has("teamIds") or params["teamIds"].has(c["teamId"]):
+			contract_of[c["personId"]] = c
+	var person_of := _persons_by_id(section)
+	var out: Array = []
+	for s: Dictionary in section["staff"]:
+		if contract_of.has(s["personId"]):
+			out.append(_row(person_of[s["personId"]], s, view).merged(
+					{"role": "", "referenceMonthlyCents": PeopleSlice.reference_cents(slice, s["functionId"], s["band"])}))
+	for d: Dictionary in section["drivers"]:
+		if contract_of.has(d["personId"]):
+			var asking: Dictionary = slice["drivers"]["asking"][d["band"]]
+			out.append(_identity(person_of[d["personId"]], view).merged({"role": contract_of[d["personId"]]["role"], "band": d["band"],
+					"attributes": _values_only(DriverEstimate.of(d, slice["drivers"]["attributeIds"])),
+					"titularMonthlyCents": asking[Roster.TITULAR], "reserveMonthlyCents": asking[Roster.RESERVE]}))
+	for row: Dictionary in out:
+		var contract: Dictionary = contract_of[row["personId"]]
+		row.merge({"teamId": contract["teamId"], "feeCents": _terms(contract, params["at"], slice)["feeCents"]})
+	return Result.success(out)
+
+
+## Contrato que já terá acabado em `at` não tem multa.
+static func _terms(contract: Dictionary, at: Dictionary, slice: Dictionary) -> Dictionary:
+	var fee := Termination.penalty(contract, at, slice["terminationPenaltyBp"])
+	return {"contractId": contract["id"], "teamId": contract["teamId"], "monthlyCents": contract["monthlyCents"],
+			"seasonsLeft": maxi(contract["endSeason"] - at["season"] + 1, 0), "feeCents": fee.value if fee.is_ok else 0}
+
+
+static func _values_only(attributes: Array) -> Array:
+	return attributes.map(func(a: Dictionary) -> Dictionary: return {"attributeId": a["attributeId"], "value": a["value"]})
+
+
+## Uma pessoa como a resposta a propostas a lê; {} se não existe.
+static func _candidate(view: Dictionary, id: String, slice: Dictionary) -> Dictionary:
+	var section: Dictionary = view["section"]
+	var driver := Section.find(section["drivers"], "personId", id)
+	if not driver.is_empty():
+		return _driver_candidate(section, driver, slice)
+	var youth := Section.find(section["youths"], "personId", id)
+	if not youth.is_empty():
+		return _youth_candidate(section, youth, view, slice)
+	var role := Section.find(section["staff"], "personId", id)
+	if role.is_empty():
+		return {}
+	var rules: Dictionary = slice["functions"][role["functionId"]]
+	return {"free": Section.find(section["contracts"], "personId", id).is_empty(), "functionId": role["functionId"],
+			"askingCents": PeopleSlice.reference_cents(slice, role["functionId"], role["band"]), "kind": rules["kind"], "groupId": rules["groupId"]}
+
+
+## {groupId: lugares livres} da equipe do jogador: as vagas das instalações e o elenco.
+static func _free_seats(view: Dictionary, slice: Dictionary) -> Dictionary:
+	var seats := {}
 	for group: Dictionary in _vacancies(view, slice):
-		vacancies[group["groupId"]] = group["free"]
+		seats[group["groupId"]] = group["free"]
 	for row: Dictionary in Roster.summary(slice, view["career"]["categoryId"], _own(view)):
-		vacancies[Roster.group_id(row["role"])] = row["free"]
-	return Result.success({"people": people, "vacancies": vacancies})
+		seats[Roster.group_id(row["role"])] = row["free"]
+	return seats
 
 
 ## {contractId} -> quanto custa rescindir agora, na ordem do comando: a folha
@@ -212,8 +290,8 @@ static func terminate_quote(view: Dictionary, query: RefCounted, slice: Dictiona
 
 ## {personIds} -> quem são, para as telas que só têm o código (DEV-030A §4.4):
 ## [{personId, name, functionId}], na ordem pedida; `functionId` vazio para piloto e
-## jovem. Contratados e livres. Código desconhecido fica de fora, e a pessoa
-## contratada por uma rival também (DEV-025A).
+## jovem. Responde por qualquer pessoa, de qualquer equipe, sem dizer de qual (DEV-025B
+## §4.7). Código desconhecido fica de fora.
 static func identify(view: Dictionary, query: RefCounted) -> Result:
 	var params: Dictionary = query.params()
 	var ready := _ready(view, params.keys() == ["personIds"] and typeof(params["personIds"]) == TYPE_ARRAY
@@ -223,7 +301,7 @@ static func identify(view: Dictionary, query: RefCounted) -> Result:
 	var out: Array = []
 	for id: String in params["personIds"]:
 		var person := Section.find(view["section"]["persons"], "id", id)
-		if not person.is_empty() and not _works_for_a_rival(view, id):
+		if not person.is_empty():
 			out.append({"personId": id, "name": person["name"].duplicate(),
 					"functionId": Section.find(view["section"]["staff"], "personId", id).get("functionId", "")})
 	return Result.success(out)
@@ -232,8 +310,9 @@ static func identify(view: Dictionary, query: RefCounted) -> Result:
 ## {personId} ou {kind: "staff" | "driver"} -> contratações e rescisões da equipe do
 ## jogador, da mais nova para a mais antiga, inclusive de quem saiu (DEV-028A §4.8):
 ## [{at, kind, personId, name, functionId, role, contractId, monthlyCents, endSeason,
-## penaltyCents: null na contratação}]. No mesmo instante, o contrato mais novo antes e,
-## no mesmo contrato, a rescisão antes. Pessoa desconhecida: lista vazia.
+## penaltyCents: a da rescisão ou, na transferência, a multa recebida da outra equipe;
+## null na contratação}]. No mesmo instante, o contrato mais novo antes e, no mesmo
+## contrato, a saída antes. Pessoa desconhecida: lista vazia.
 static func history(view: Dictionary, query: RefCounted) -> Result:
 	var params: Dictionary = query.params()
 	var ready := _ready(view, (params.keys() == ["personId"] and typeof(params["personId"]) == TYPE_STRING)
@@ -248,7 +327,7 @@ static func history(view: Dictionary, query: RefCounted) -> Result:
 		var hire := {}
 		for entry: Dictionary in person["history"]:
 			var data: Dictionary = entry["data"]
-			if data["teamId"] != team or not entry["kind"] in [Section.HIRED, Section.TERMINATED]:
+			if data["teamId"] != team or not entry["kind"] in [Section.HIRED, Section.TERMINATED, Section.TRANSFERRED]:
 				continue
 			if entry["kind"] == Section.HIRED:
 				hire = data
@@ -256,7 +335,7 @@ static func history(view: Dictionary, query: RefCounted) -> Result:
 				continue
 			rows.append({"at": entry["at"].duplicate(), "kind": entry["kind"], "personId": person["id"], "name": person["name"].duplicate(),
 					"functionId": hire.get("functionId", ""), "role": hire.get("role", ""), "contractId": data["contractId"],
-					"monthlyCents": hire["monthlyCents"], "endSeason": hire["endSeason"], "penaltyCents": data.get("penaltyCents")})
+					"monthlyCents": hire["monthlyCents"], "endSeason": hire["endSeason"], "penaltyCents": data.get("penaltyCents", data.get("feeCents"))})
 	rows.sort_custom(_is_newer)
 	return Result.success(rows)
 
@@ -266,7 +345,7 @@ static func _is_newer(a: Dictionary, b: Dictionary) -> bool:
 		return SimInstant.is_before(b["at"], a["at"])
 	var number_a := Allocator.entity_number(a["contractId"], Section.CONTRACT)
 	var number_b := Allocator.entity_number(b["contractId"], Section.CONTRACT)
-	return number_a > number_b if number_a != number_b else a["kind"] == Section.TERMINATED and b["kind"] == Section.HIRED
+	return number_a > number_b if number_a != number_b else a["kind"] != Section.HIRED and b["kind"] == Section.HIRED
 
 
 ## Jovens, financiados ou não, em ordem de ID: a pessoa e as estimativas. A partir
@@ -285,9 +364,10 @@ static func youths(view: Dictionary, query: RefCounted, slice: Dictionary) -> Re
 
 
 ## {teamIds} -> {teamId: {contracts: [{functionId, role, kind, monthlyCents, startDate,
-## endSeason}], drivers: [{name, age, role, attributes: estimativas}], titulares antes}},
-## com todas as pedidas que têm contrato (DEV-025A §4.9). Consulta interna: serve ao
-## `rivals`. Nenhum valor interno, faixa nem ID de pessoa.
+## endSeason}], drivers: [{personId, name, age, role, attributes: estimativas}], titulares
+## antes, transfers: {temporada: {incomeCents, feeCents}}}}, com todas as pedidas que têm
+## contrato ou transferência (DEV-025A §4.9, DEV-025B §4.13). Consulta interna: serve ao
+## `rivals`. Nenhum valor interno nem faixa.
 static func team_rosters(view: Dictionary, query: RefCounted, slice: Dictionary) -> Result:
 	var params: Dictionary = query.params()
 	var ready := _ready(view, params.keys() == ["teamIds"] and typeof(params["teamIds"]) == TYPE_ARRAY)
@@ -306,13 +386,17 @@ static func team_rosters(view: Dictionary, query: RefCounted, slice: Dictionary)
 	for c: Dictionary in section["contracts"]:
 		if not wanted.has(c["teamId"]):
 			continue
-		var team: Dictionary = out.get_or_add(c["teamId"], {"contracts": [], "drivers": []})
+		var team: Dictionary = out.get_or_add(c["teamId"], {"contracts": [], "drivers": [], "transfers": {}})
 		team["contracts"].append({"functionId": c["functionId"], "role": c["role"], "kind": PeopleSlice.kind_of(slice, c),
 				"monthlyCents": c["monthlyCents"], "startDate": c["startDate"], "endSeason": c["endSeason"]})
 		if c["role"] != "":
 			var person: Dictionary = person_of[c["personId"]]
-			team["drivers"].append({"name": person["name"], "age": Section.age(person, view["career"]), "role": c["role"],
+			team["drivers"].append({"personId": c["personId"], "name": person["name"], "age": Section.age(person, view["career"]), "role": c["role"],
 					"attributes": DriverEstimate.of(driver_of[c["personId"]], slice["drivers"]["attributeIds"])})
+	var transfers := TransferLedger.by_team(section)
+	for id: String in transfers:
+		if wanted.has(id):
+			out.get_or_add(id, {"contracts": [], "drivers": [], "transfers": {}})["transfers"] = transfers[id]
 	for id: String in out:
 		var drivers: Array = out[id]["drivers"]
 		out[id]["drivers"] = Roster.ROLES.reduce(func(all: Array, role: String) -> Array:

@@ -99,7 +99,7 @@ func _next_day(s: RefCounted, team: Dictionary, market: Dictionary, seen: Dictio
 	_answered = market
 	if offers.is_empty():
 		return
-	var done := TeamMarket.answer(market, at, reasons, people, source.capture_state())
+	var done := TeamMarket.answer(market, team["teamId"], at, reasons, people, source.capture_state())
 	_answered = done.value["section"]
 	for i: int in done.value["events"].size():
 		team["nextEntityId"] = Allocator.entity_number(born[i]["id"], PeopleSection.CONTRACT) if i < born.size() else 1

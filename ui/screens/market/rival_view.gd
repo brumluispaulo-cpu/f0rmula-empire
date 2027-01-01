@@ -4,8 +4,7 @@ extends VBoxContainer
 ## trazem: nenhum valor em dinheiro, e do piloto só idade, papel e estimativas.
 
 signal team_opened(team_id: String)
-## `index`: posição na lista de pilotos. `rivals:team` não dá o código da pessoa.
-signal driver_opened(index: String)
+signal driver_opened(person_id: String)
 signal back_requested
 
 const Tokens := preload("res://ui/theme/ui_tokens.gd")
@@ -60,9 +59,8 @@ func show_team(team: Dictionary) -> void:
 	add_child(status)
 	add_child(_profile_card(team))
 	var drivers := View.card_of("RivalDrivers", Text.t("market.drivers"), [])
-	var rows: Array = team["drivers"]
-	_add_list(drivers.content, range(rows.size()).map(func(i: int) -> Dictionary:
-		return {"id": str(i), "title": View.person_name(rows[i]["name"]), "details": [Text.t("people.age") % rows[i]["age"], Common.role_text(rows[i]["role"])]}), driver_opened.emit)
+	_add_list(drivers.content, team["drivers"].map(func(d: Dictionary) -> Dictionary:
+		return {"id": d["personId"], "title": View.person_name(d["name"]), "details": [Text.t("people.age") % d["age"], Common.role_text(d["role"])]}), driver_opened.emit)
 	add_child(drivers)
 
 

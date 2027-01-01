@@ -76,9 +76,10 @@ const PERSON_NAMES := "catalog:person_names"
 const MANAGEMENT_PROFILES := "catalog:management_profiles"
 const RIVAL_TEAMS := "catalog:rival_teams"
 const RIVAL_WORLD_RULES := "catalog:rival_world_rules"
+const RIVAL_DECISION_RULES := "catalog:rival_decision_rules"
 
 ## Ordem canônica: os nove do DEV-004 §2, os do DEV-012 §4, os da CONT-001 e os da
-## DEV-019+020 (com a CONT-002) e os da DEV-025A (com a CONT-003).
+## DEV-019+020 (com a CONT-002), os da DEV-025A (com a CONT-003) e o da DEV-025B.
 const CATALOG_IDS: Array[String] = [
 	CATEGORIES, COUNTRIES, INVESTOR_PROFILES, INVESTORS, FACILITIES,
 	FACILITY_LEVELS, IDENTITY_SYMBOLS, LIVERY_TEMPLATES, CAREER_DEFAULTS,
@@ -87,7 +88,7 @@ const CATALOG_IDS: Array[String] = [
 	FACILITY_CAPACITIES, STAFF_FUNCTIONS, STAFF_SALARY_REFERENCES, DRIVER_ATTRIBUTES,
 	DRIVER_SALARY_BANDS, DRIVER_DEVELOPMENT, CONTRACT_RULES, ACADEMY, PROMOTION_RULES,
 	SPONSOR_SECTORS, SPONSORS, MARKET_RULES, PERSON_NAMES,
-	MANAGEMENT_PROFILES, RIVAL_TEAMS, RIVAL_WORLD_RULES,
+	MANAGEMENT_PROFILES, RIVAL_TEAMS, RIVAL_WORLD_RULES, RIVAL_DECISION_RULES,
 ]
 
 ## Versão de esquema de cada catálogo que não está em DEFAULT_SCHEMA_VERSION.
@@ -115,6 +116,9 @@ const _COLOR := {"type": "color"}
 const TRAINING_CENTER := "facility:training_center"
 const _FACILITY := {"type": "ref", "prefix": "facility", "nullable": false}
 const _SHARE := {"type": "int", "min": 0, "max": BP_BASE}
+const _LIMIT := {"type": "int", "min": 1, "max": 100}
+## Limites que o código desta versão só atende com 1 (DEV-025B §4.1).
+const _ONE := {"type": "int", "min": 1, "max": 1}
 const STATUS_ACTIVE := "active"
 const STATUS_DORMANT := "dormant"
 const _STATUS := {"type": "enum", "values": [STATUS_ACTIVE, STATUS_DORMANT]}
@@ -845,6 +849,45 @@ const SCHEMAS: Dictionary = {
 				},
 			},
 			"reserveBandsBelow": {"type": "int", "min": 0, "max": 4},
+			"status": _STATUS,
+			"blockedBy": _BLOCKED_BY,
+			"sources": _SOURCES,
+		},
+	},
+	RIVAL_DECISION_RULES: {
+		"prefix": "rival_decision_rules",
+		"exact_items": 1,
+		"unique": [],
+		"fields": {
+			"id": {"type": "id"},
+			"levelsAboveMinimum": _LIMIT,
+			"maxResearchCenters": _LIMIT,
+			"staffOffersPerMonth": _ONE,
+			"driverOffersPerMonth": _ONE,
+			"maxWorks": _ONE,
+			"factorMinBp": {"type": "int", "min": 1, "max": 2 * BP_BASE},
+			"factorMaxBp": {"type": "int", "min": 1, "max": 2 * BP_BASE},
+			"maxLossesPerMonth": _ONE,
+			"replenishStaffPerFunction": _COUNT,
+			"replenishDrivers": _COUNT,
+			"restructuringInstallments": _LIMIT,
+			"restructuringMonthlyBp": {"type": "int", "min": 1, "max": BP_BASE},
+			"maxFundedYouths": _ONE,
+			"profiles": {
+				"type": "object_array", "min_items": 1, "max_items": 100,
+				"fields": {
+					"managementProfileId": _MANAGEMENT_PROFILE,
+					"reserveMonths": _LIMIT,
+					"offerBonusBp": _SHARE,
+					"offerSeasons": _LIMIT,
+					"comparesContracted": _BOOL,
+					"valuesPotential": _BOOL,
+					"workWeights": {
+						"type": "object_array", "min_items": 1, "max_items": 100,
+						"fields": {"facilityId": _FACILITY, "weight": {"type": "int", "min": 0, "max": 10}},
+					},
+				},
+			},
 			"status": _STATUS,
 			"blockedBy": _BLOCKED_BY,
 			"sources": _SOURCES,

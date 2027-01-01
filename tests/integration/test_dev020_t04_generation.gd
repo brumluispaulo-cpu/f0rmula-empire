@@ -34,7 +34,8 @@ func test_market_of_a_new_career(t) -> void:
 	for p: Dictionary in list:
 		t.is_true(p["age"] >= 22 and p["age"] <= 60, "idade de 22 a 60 (C-01)")
 		t.is_true(not p.has("attributes") and p["askingMonthlyCents"] > 0, "nenhum atributo exposto (A09)")
-	t.eq([P.market(s)["generatedAt"], P.market(s)["generatesAt"], P.ask(s, "market:next_due").value], [D.at(1, 1), null, null], "gerado na criação, nada agendado")
+	t.eq([P.market(s)["generatedAt"], P.market(s)["generatesAt"], P.ask(s, "market:next_due").value], [D.at(1, 1), null, {"at": D.at(2, 1), "phase": "notice", "items": [{"key": "market_replenish", "mandatory": false}]}],
+			"gerado na criação; agendada, só a reposição do dia 1 (DEV-025B)")
 
 
 ## Golden do fluxo próprio: estado inicial por carreira e propósito, primeiras

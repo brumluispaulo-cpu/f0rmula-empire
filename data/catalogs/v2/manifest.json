@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "payload": {
-    "catalogVersion": "2.7.0",
+    "catalogVersion": "2.8.0",
     "entries": [
       {
         "catalogId": "catalog:categories",
@@ -176,6 +176,11 @@
       {
         "catalogId": "catalog:rival_world_rules",
         "file": "rival_world_rules.json",
+        "schemaVersion": 1
+      },
+      {
+        "catalogId": "catalog:rival_decision_rules",
+        "file": "rival_decision_rules.json",
         "schemaVersion": 1
       }
     ]

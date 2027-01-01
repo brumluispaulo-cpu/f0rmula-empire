@@ -19,8 +19,8 @@ const INTERNAL: Array[String] = ["values", "potentials", "valueOffsets", "potent
 func test_new_career(t) -> void:
 	var s := P.career()
 	var list := P.drivers(s)
-	t.eq([list.size(), P.ask(s, "market:list").value.size(), P.market(s)["driversGenerated"], P.ask(s, "market:next_due").value], [30, 105, true, null],
-			"30 pilotos e 105 profissionais, nada agendado")
+	t.eq([list.size(), P.ask(s, "market:list").value.size(), P.market(s)["driversGenerated"], P.ask(s, "market:next_due").value], [30, 105, true,
+			{"at": D.at(2, 1), "phase": "notice", "items": [{"key": "market_replenish", "mandatory": false}]}], "30 pilotos e 105 profissionais; agendada, só a reposição do dia 1 (DEV-025B)")
 	var asking := {"rookie": [1000000, 400000], "prospect": [2500000, 1000000], "experienced": [6000000, 2400000], "elite": [15000000, 6000000],
 			"exceptional": [35000000, 14000000]}
 	for band: String in asking:
@@ -109,10 +109,10 @@ func test_older_save_with_staff(t) -> void:
 		var s := _older(case[0])
 		var before := P.people(s)
 		t.eq([before["drivers"], P.market(s)["driversGenerated"], before["staff"].size()], [[], false, 105], "%s: abre sem pilotos" % case[0])
-		t.eq(P.ask(s, "market:next_due").value, {"at": case[1], "phase": "notice", "items": [{"key": "market_generation", "mandatory": false}]}, "amanhã, sem parar o turno")
+		t.eq(P.ask(s, "market:next_due").value, {"at": case[1], "phase": "notice", "items": P.generation_items(case[1])}, "amanhã, sem parar o turno")
 		t.eq(D.turn(s).value["stoppedBy"], "limit" if case[0]["month"] != 12 else "season_end", "o turno anda")
 		t.eq([P.drivers(s).size(), P.people(s)["staff"], P.people(s)["persons"].slice(0, 105)], [30, before["staff"], before["persons"]], "30 pilotos; os 105 intactos")
-		t.eq([P.market(s)["generatedAt"], P.market(s)["driversGenerated"], P.ask(s, "market:next_due").value], [D.at(1, 1), true, null], "uma vez só")
+		t.eq([P.market(s)["generatedAt"], P.market(s)["driversGenerated"], P.market(s)["generatesAt"]], [D.at(1, 1), true, null], "uma vez só")
 		t.ok(M.restore(s.capture_snapshot().value, P.registry()), "e o save abre")
 
 
@@ -130,7 +130,7 @@ func test_item_of_an_earlier_phase(t) -> void:
 	var stepped := D.step(s, D.at(12, 31, 23))
 	t.eq([D.position(s), P.drivers(s).size()], [L.now(D.at(12, 31), "income"), 30], "gerados no vencimento de outro módulo")
 	t.is_true(not str(stepped.value["events"]).contains("people_generated"), "sem expor o evento")
-	t.eq(P.ask(s, "market:next_due").value, null, "nada fica para trás")
+	t.eq([P.market(s)["generatesAt"], P.ask(s, "market:next_due").value], [null, null], "nada fica para trás")
 	t.eq(D.turn(s).value["stoppedBy"], "season_end", "o turno segue")
 
 

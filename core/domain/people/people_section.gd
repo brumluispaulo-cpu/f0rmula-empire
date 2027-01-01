@@ -1,5 +1,5 @@
 extends RefCounted
-## Seção `people` do save (DEV-019 §4.1, DEV-022 §4.1, DEV-023 §4.1, DEV-025A §4.3): forma, ordem e coerência. Puro.
+## Seção `people` do save (DEV-019 §4.1, DEV-022 §4.1, DEV-023 §4.1, DEV-025A §4.3, DEV-025B §4.13): forma, ordem e coerência. Puro.
 ##
 ## {persons: [...], staff: [...], drivers: [...], youths: [...], contracts: [...]}.
 ## Toda pessoa existe uma vez só, livre ou contratada, e é funcionário, piloto ou
@@ -10,7 +10,8 @@ extends RefCounted
 ##   driver    {personId, band: ID da faixa salarial, values, potentials, valueOffsets,
 ##             potentialOffsets, progress, gainsThisSeason, reserved}; listas na ordem de
 ##             `driver_attributes`; `progress` em unidades de evolution.gd
-##   youth     o mesmo, sem `band` nem `reserved`; nunca tem contrato nem histórico
+##   youth     o mesmo, sem `band` nem `reserved`, e com `rivalFunderId`: a rival que o
+##             financia, null até o segundo PR da DEV-025B; nunca tem contrato nem histórico
 ##   contract  {id, teamId, personId, functionId, role, monthlyCents, startDate, endSeason};
 ##             funcionário tem `functionId` e `role` "", piloto o contrário; `teamId` é a
 ##             equipe do jogador ou uma rival do catálogo
@@ -32,7 +33,6 @@ const CONTRACT := "staff_contract"
 const SALARY_KINDS: Array[String] = ["salary_capped", "salary_driver", "salary_other"]
 const HIRED := "hired"
 const TERMINATED := "terminated"
-## Só nas regras puras até a DEV-025 ligar a transferência: um save não a tem.
 const TRANSFERRED := "transferred"
 const DAYS_PER_YEAR := 365
 ## H1: reservados e bloqueados até a 0.3.0. Nenhuma consulta mostra valor.
@@ -54,6 +54,9 @@ const KEYS := {"persons": TYPE_ARRAY, "staff": TYPE_ARRAY, "drivers": TYPE_ARRAY
 const _ENTRY_KEYS := {"at": TYPE_DICTIONARY, "kind": TYPE_STRING, "data": TYPE_DICTIONARY}
 const _HIRED_KEYS := {"teamId": TYPE_STRING, "contractId": TYPE_STRING, "monthlyCents": TYPE_INT, "endSeason": TYPE_INT}
 const _TERMINATED_KEYS := {"teamId": TYPE_STRING, "contractId": TYPE_STRING, "penaltyCents": TYPE_INT}
+const _TRANSFERRED_KEYS := {"teamId": TYPE_STRING, "toTeamId": TYPE_STRING, "contractId": TYPE_STRING, "feeCents": TYPE_INT}
+## Só do jovem: sai quando ele assina.
+const FUNDER := "rivalFunderId"
 
 
 static func empty() -> Dictionary:
@@ -93,6 +96,14 @@ static func migrate_v3(data: Dictionary) -> Dictionary:
 					team_of[p.get("id")] = entry["data"]["teamId"]
 	return data.merged({"contracts": data["contracts"].map(func(c: Variant) -> Variant:
 		return c.merged({"teamId": team_of[c.get("personId")]}) if typeof(c) == TYPE_DICTIONARY and team_of.has(c.get("personId")) else c)}, true)
+
+
+## Seção da DEV-025A: nenhum jovem é financiado por rival (DEV-025B §4.13).
+static func migrate_v4(data: Dictionary) -> Dictionary:
+	if typeof(data.get("youths")) != TYPE_ARRAY:
+		return data
+	return data.merged({"youths": data["youths"].map(func(y: Variant) -> Variant:
+		return y.merged({FUNDER: null}) if typeof(y) == TYPE_DICTIONARY else y)}, true)
 
 
 ## `progress` e `gainsThisSeason` de quem nunca treinou.
@@ -296,13 +307,21 @@ static func _driver_problem(d: Dictionary, age_then: int, rules: Dictionary) -> 
 ## O jovem deixa a academia na virada em que chega a 24 anos (LAC-16): dentro da
 ## temporada vale a idade de 1/1.
 static func _youth_problem(youth: Dictionary, person: Dictionary, today: Dictionary, rules: Dictionary) -> String:
-	if not _has_types(youth, YOUTH_KEYS):
+	if not youth.has(FUNDER) or not _has_types(_without_funder(youth), YOUTH_KEYS):
 		return "driver_shape"
+	if youth[FUNDER] != null:
+		return "youth_funder_not_supported"
 	if age(person, today) < rules["youth"]["minAge"] or age_on_jan_1(person, today) > rules["youth"]["maxAge"]:
 		return "youth_age_invalid"
 	if not person["history"].is_empty():
 		return "person_history_invalid"
 	return _attributes_problem(youth, age_on_jan_1(person, today), rules)
+
+
+static func _without_funder(youth: Dictionary) -> Dictionary:
+	var out := youth.duplicate()
+	out.erase(FUNDER)
+	return out
 
 
 ## `progress` nunca chega a um ponto, e é zero em quem já não pode subir.
@@ -364,8 +383,9 @@ static func _is_duration(first_season: int, last_season: int, slice: Dictionary)
 	return seasons >= slice["minSeasons"] and seasons <= slice["maxSeasons"]
 
 
-## O histórico alterna contratação e rescisão, esta sempre da equipe que contratou.
-## Quem tem contrato termina na contratação dele; quem está livre, numa rescisão
+## O histórico alterna contratação e saída, esta sempre da equipe que contratou: uma
+## rescisão ou uma transferência, e a contratação seguinte a ela é a da equipe de
+## destino, no mesmo instante (DEV-025B §4.7). Quem tem contrato termina na contratação dele; quem está livre, numa rescisão
 ## ou sem nada. A rescisão não prova o vencido que ficou: isso é do `economy` (C4).
 static func _history_problem(data: Dictionary, teams: Dictionary, today: Dictionary, next_entity: int, slice: Dictionary) -> String:
 	var contract_of := {}
@@ -388,9 +408,13 @@ static func _history_problem(data: Dictionary, teams: Dictionary, today: Diction
 				return "person_history_invalid"
 			if i % 2 == 0 and not _is_past_hire(entry, last, function_of.get(p["id"], ""), next_entity, slice):
 				return "person_history_invalid"
-			if i % 2 == 1 and not _is_termination_of(entry, last):
+			if i % 2 == 1 and not (_is_termination_of(entry, last) or _is_transfer_of(entry, last, teams)):
+				return "person_history_invalid"
+			if last.get("kind") == TRANSFERRED and not _continues(entry, last):
 				return "person_history_invalid"
 			last = entry
+		if contract.is_empty() and last["kind"] != TERMINATED:
+			return "person_history_invalid"  # transferida para ninguém
 		if not contract.is_empty() and (not SimDate.equals(last["at"], contract["startDate"]) or last != hired_entry(last["at"], contract["teamId"], contract)):
 			return "person_history_invalid"
 	return ""
@@ -420,6 +444,18 @@ static func _is_termination_of(entry: Dictionary, hire: Dictionary) -> bool:
 	return entry["kind"] == TERMINATED and _has_types(entry["data"], _TERMINATED_KEYS) \
 			and entry["data"]["teamId"] == hire["data"]["teamId"] \
 			and entry["data"]["contractId"] == hire["data"]["contractId"] and entry["data"]["penaltyCents"] >= 0
+
+
+static func _is_transfer_of(entry: Dictionary, hire: Dictionary, teams: Dictionary) -> bool:
+	var data: Dictionary = entry["data"]
+	return entry["kind"] == TRANSFERRED and _has_types(data, _TRANSFERRED_KEYS) and data["teamId"] == hire["data"]["teamId"] \
+			and data["contractId"] == hire["data"]["contractId"] and data["feeCents"] >= 0 \
+			and teams.has(data["toTeamId"]) and data["toTeamId"] != data["teamId"]
+
+
+## A contratação logo depois de uma transferência é a dela.
+static func _continues(hire: Dictionary, transfer: Dictionary) -> bool:
+	return hire["data"]["teamId"] == transfer["data"]["toTeamId"] and SimInstant.equals(hire["at"], transfer["at"])
 
 
 static func _has_types(value: Variant, keys: Dictionary) -> bool:

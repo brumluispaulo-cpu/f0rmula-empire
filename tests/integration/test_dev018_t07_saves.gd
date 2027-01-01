@@ -79,7 +79,7 @@ func test_real_saves(t) -> void:
 		var s: RefCounted = Composition.open(loaded.value["validated"]).value
 		var got: Dictionary = s.capture_snapshot().value
 		t.eq([got["payload"]["state"]["catalogVersion"], got["payload"]["modules"]["facilities"]["sectionVersion"], Coordinator.was_converted(old, got)],
-				["2.7.0", 1, true], "%s: convertido" % name)
+				["2.8.0", 1, true], "%s: convertido" % name)
 		if name == "V5_DRAFT":
 			t.eq(L.section(s), {"levelCosts": {}, "works": [], "maintenanceFrom": null}, "rascunho: vazia")
 			t.ok(F.confirm(s), "e a equipe é criada")

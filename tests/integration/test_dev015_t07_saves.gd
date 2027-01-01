@@ -55,11 +55,11 @@ func test_save_of_dev014_opens_converted(t) -> void:
 		expected["payload"]["modules"]["commercial"]["data"] = {"offers": [], "contracts": [], "nextBroadcastAt": tomorrow, "nextOffersAt": tomorrow}
 		var facilities := FacilitiesSection.empty() if tomorrow == null else FacilitiesSection.for_existing(native["payload"]["state"]["facilities"], D.at(3, 4))
 		expected["payload"]["modules"]["facilities"] = {"sectionVersion": 1, "data": facilities}  # DEV-018
-		expected["payload"]["modules"]["people"] = {"sectionVersion": 4, "data": PeopleSection.empty()}  # DEV-019+020
-		expected["payload"]["modules"]["market"] = {"sectionVersion": 3, "data": MarketSection.empty(F.CAREER_ID).merged({"generatesAt": tomorrow}, true)}
+		expected["payload"]["modules"]["people"] = {"sectionVersion": 5, "data": PeopleSection.empty()}  # DEV-019+020
+		expected["payload"]["modules"]["market"] = {"sectionVersion": 4, "data": MarketSection.empty(F.CAREER_ID).merged({"generatesAt": tomorrow, "nextReplenishAt": null if tomorrow == null else D.at(4, 1)}, true)}
 		expected["payload"]["modules"]["academy"] = {"sectionVersion": 1, "data": AcademySection.empty(D.at(1, 1)) if tomorrow == null else AcademySection.for_existing(D.at(3, 4))}
 		var rivals := RivalsSection.empty(F.CAREER_ID).merged({"bornsAt": tomorrow}, true)
-		expected["payload"]["modules"]["rivals"] = {"sectionVersion": 1, "data": rivals}  # DEV-025A
+		expected["payload"]["modules"]["rivals"] = {"sectionVersion": 2, "data": rivals}  # DEV-025A
 		if native["payload"]["creation"] != null:
 			expected["payload"]["creation"]["catalogVersion"] = "2.0.0"
 			t.eq([got["payload"]["state"]["reputation"], got["payload"]["creation"]["reputation"]], [100, 100], "estado e prova em décimos")

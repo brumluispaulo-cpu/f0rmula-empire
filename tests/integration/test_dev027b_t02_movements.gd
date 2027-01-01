@@ -57,7 +57,7 @@ func test_a_year_with_every_kind(t) -> void:
 	var seen := {}
 	for e: Dictionary in ledger:
 		seen[e["kind"]] = true
-	t.eq(LedgerKinds.KINDS.keys().filter(func(k: String) -> bool: return not seen.has(k)), [], "todos os tipos no razão")
+	t.eq(LedgerKinds.KINDS.keys().filter(func(k: String) -> bool: return not seen.has(k)), LedgerKinds.RIVAL_ONLY, "todos os tipos no razão, menos o que só uma rival tem (DEV-025B)")
 	var before := M.fingerprint(s)
 	for month in range(1, 13):
 		var rows: Array = _month(s, month).value
