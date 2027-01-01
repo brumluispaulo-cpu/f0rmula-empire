@@ -40,6 +40,8 @@ const QRY_HIRING := "people:hiring"
 const QRY_YOUTHS := "people:youths"
 const QRY_IDENTIFY := "people:identify"
 const QRY_HISTORY := "people:history"
+const QRY_ROSTER := "people:roster"
+const QRY_DRIVER_BANDS := "people:driver_bands"
 ## Só entre módulos: CareerSession.INTERNAL_QUERIES.
 const QRY_ROSTERS := "people:team_rosters"
 const DEPENDS_ON: Array[String] = ["economy", "facilities"]
@@ -59,7 +61,7 @@ static func descriptor(slice: Dictionary) -> Dictionary:
 				QRY_FREE: Queries.available.bind(slice), QRY_HIRING: Queries.hiring.bind(slice),
 				QRY_DRIVERS: Queries.drivers.bind(slice), QRY_TERMINATE_QUOTE: Queries.terminate_quote.bind(slice),
 				QRY_YOUTHS: Queries.youths.bind(slice), QRY_ROSTERS: Queries.team_rosters.bind(slice), QRY_IDENTIFY: Queries.identify,
-				QRY_HISTORY: Queries.history},
+				QRY_HISTORY: Queries.history, QRY_ROSTER: Queries.roster.bind(slice), QRY_DRIVER_BANDS: Queries.driver_bands.bind(slice)},
 		"publishes": TeamPeople.EVENTS.map(func(name: String) -> String: return PREFIX + name),
 		"subscribes": {EVT_GENERATED: _on_generated.bind(slice), EVT_HIRED: _on_hired.bind(slice), EVT_TRAINING: _on_training.bind(slice),
 				EVT_RIVALS: _on_rivals_generated.bind(slice), EVT_CAPACITY: _on_capacity_reduced.bind(slice)},

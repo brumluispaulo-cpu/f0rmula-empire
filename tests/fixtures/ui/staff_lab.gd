@@ -1,5 +1,5 @@
 extends RefCounted
-## FIXTURE DE TESTE (DEV-028A) — o aplicativo inteiro com uma carreira do people_lab.gd,
+## FIXTURE DE TESTE (DEV-028A e DEV-028B) — o aplicativo inteiro com uma carreira do people_lab.gd,
 ## aberto nas áreas Pessoas e Mercado, e uma sessão que conta comandos, falha onde se
 ## pede e troca respostas.
 
@@ -62,8 +62,9 @@ func panel() -> Control:
 	return home.panel
 
 
-func go(area: String, item: String = "") -> Control:
-	home._open_shortcut(area, "staff" if area == "people" else "hiring", item)
+## `tab`: a aba, quando não é a primeira da área.
+func go(area: String, item: String = "", tab: String = "") -> Control:
+	home._open_shortcut(area, tab if tab != "" else "staff" if area == "people" else "hiring", item)
 	await h.settle(3)
 	return home.panel
 
@@ -144,6 +145,15 @@ func close() -> void:
 static func rich(research: Array = []) -> RefCounted:
 	var s := P.career(research)
 	C.go_to(s, D.at(1, 3, 2))
+	return s
+
+
+## Uma equipe com dois titulares e um reserva, em 3/1, e mais ninguém.
+static func with_drivers() -> RefCounted:
+	var s := rich()
+	P.hire_driver(s, P.TITULAR)
+	P.hire_driver(s, P.TITULAR, 1, P.ELITE)
+	P.hire_driver(s, P.RESERVE)
 	return s
 
 

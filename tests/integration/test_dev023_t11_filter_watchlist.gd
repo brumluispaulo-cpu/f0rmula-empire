@@ -116,7 +116,7 @@ func test_nothing_internal(t) -> void:
 	C.go_to(s, A.day(A.birthdays(s)[0][1]))
 	for y: Dictionary in A.ask(s, "list").value:
 		t.eq(y.keys(), ["personId", "name", "countryId", "age", "attributes", "band", "titularMonthlyCents", "reserveMonthlyCents", "watched", "funding"], "colunas")
-		t.eq([y["attributes"].size(), y["attributes"][0].keys()], [16, P.drivers(s)[0]["attributes"][0].keys()], "estimativas, como nos pilotos")
+		t.eq([y["attributes"].size(), y["attributes"][0].keys()], [16, ["attributeId", "value", "potential"]], "estimativas, sem o ganho dos pilotos (DEV-028B)")
 		t.eq(y["band"] != null, y["age"] >= 18, "faixa só a partir dos 18")
 	var line: Dictionary = A.row(s, id)
 	var asking: Dictionary = P.people_slice()["drivers"]["asking"][line["band"]]

@@ -108,7 +108,7 @@ static func quote(view: Dictionary, query: RefCounted, slice: Dictionary) -> Res
 			"payrollMonthlyAfterCents": after.value, "insideCap": slice["insideCap"][person["kind"]],
 			"freeCashCents": money.value["freeCashCents"], "freeMarginCents": money.value["freeMarginCents"],
 			"blockedBy": _reason(alone), "monthlyCents": monthly, "durationSeasons": seasons, "endSeason": starts["season"] + seasons - 1,
-			"topMonthlyCents": _top_cents(person["askingCents"], slice["scoring"]["ratioLimitBp"]),
+			"topMonthlyCents": _top_cents(terms["askingCents"], slice["scoring"]["ratioLimitBp"]),
 			"minSeasons": slice["minSeasons"], "maxSeasons": slice["maxSeasons"], "pendingOffers": view["section"]["offers"].size(),
 			"freeVacanciesWithPending": maxi(free - taken, 0), "blockedWithPending": _reason(answers[""])})
 
@@ -123,7 +123,9 @@ static func _reason(answer: String) -> Variant:
 	return null if answer == Resolution.ACCEPTED else answer
 
 
-## O menor salário que chega ao limite da razão do escore: pagar mais não conta.
+## O menor salário que chega ao limite da razão sobre o pedido do papel. É o teto da
+## proposta na tela. No reserva é escolha de projeto (DEV-028B, D-03): o escore compara
+## toda oferta com o pedido de titular.
 static func _top_cents(asking: int, limit_bp: int) -> int:
 	return (asking * limit_bp + Scoring.BP - 1) / Scoring.BP
 

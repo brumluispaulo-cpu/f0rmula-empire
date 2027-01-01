@@ -5,7 +5,8 @@ extends RefCounted
 const Checker := preload("res://tools/dependency_checker.gd")
 const T10 := preload("res://tests/integration/test_dev003_t10_scope.gd")
 
-const COMPONENTS: Array[String] = ["ui_tabs", "ui_touch_list", "ui_section_picker", "ui_stepper", "ui_loading"]
+const COMPONENTS: Array[String] = ["ui_tabs", "ui_touch_list", "ui_section_picker", "ui_stepper", "ui_loading",
+		"ui_attributes", "ui_comparison"]
 const NAMES_FACADE := "res://ui/screens/catalog_names.gd"
 const ALLOWED_REFS: Array[String] = ["res://ui/theme/", "res://ui/components/", "res://ui/layout/safe_area.gd"]
 
@@ -29,7 +30,7 @@ func test_components_know_nothing_of_the_game(t) -> void:
 ## O seletor de seções e o de quantidade só entram nas telas desta lista: Empresa
 ## (DEV-027B), Pessoas e Mercado (DEV-028A). Tela nova que os use entra aqui, à mão.
 const USERS := {
-	"ui_section_picker": ["company/finance_view", "market/market_panel", "people/people_panel", "people/staff_view"],
+	"ui_section_picker": ["company/finance_view", "market/hiring_view", "market/market_panel", "market/offer_form", "people/people_panel", "people/staff_view"],
 	"ui_stepper": ["company/loans_view", "company/movements_view", "market/offer_form"],
 }
 

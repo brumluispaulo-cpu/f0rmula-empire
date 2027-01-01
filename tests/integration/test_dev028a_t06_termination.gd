@@ -4,7 +4,7 @@ extends RefCounted
 
 const Lab := preload("res://tests/fixtures/ui/staff_lab.gd")
 const H := preload("res://tests/fixtures/modules/termination_lab.gd")
-const StaffDetail := preload("res://ui/screens/people/staff_detail.gd")
+const TerminationBlock := preload("res://ui/screens/people/termination_block.gd")
 const ExactCompare := preload("res://core/domain/values/exact_compare.gd")
 const Reason := preload("res://ui/screens/reason_text.gd")
 const Text := preload("res://ui/screens/app_text.gd")
@@ -20,12 +20,12 @@ const NEXT := "Só vence na temporada 2 e por isso não aparece no caixa livre d
 func test_lines_by_due_date(t) -> void:
 	var paid := "Multa: US$ 1.000, paga agora"
 	var tail: Array = ["Folha que deixa de ser paga até 31/12: US$ 2.000", "Caixa livre depois: US$ 4.000"]
-	t.eq(StaffDetail.quote_lines(QUOTE, NOW), [paid] + tail, "sem o campo")
-	t.eq(StaffDetail.quote_lines(QUOTE.merged({"dueAt": null}), NOW), [paid] + tail, "nulo")
-	t.eq(StaffDetail.quote_lines(QUOTE.merged({"dueAt": D.at(3, 1)}), NOW), ["Multa: US$ 1.000, vence em 1 mar · temporada 1. " + LATER] + tail, "no mês seguinte")
-	t.eq(StaffDetail.quote_lines(QUOTE.merged({"dueAt": {"season": 2, "month": 1, "day": 1, "hour": 0}, "overdueCents": 50000}, true), NOW),
+	t.eq(TerminationBlock.quote_lines(QUOTE, NOW), [paid] + tail, "sem o campo")
+	t.eq(TerminationBlock.quote_lines(QUOTE.merged({"dueAt": null}), NOW), [paid] + tail, "nulo")
+	t.eq(TerminationBlock.quote_lines(QUOTE.merged({"dueAt": D.at(3, 1)}), NOW), ["Multa: US$ 1.000, vence em 1 mar · temporada 1. " + LATER] + tail, "no mês seguinte")
+	t.eq(TerminationBlock.quote_lines(QUOTE.merged({"dueAt": {"season": 2, "month": 1, "day": 1, "hour": 0}, "overdueCents": 50000}, true), NOW),
 			["Multa: US$ 1.000, vence em 1 jan · temporada 2. " + LATER, NEXT, tail[0], "O salário vencido de US$ 500 continua devido.", tail[1]], "na temporada seguinte, com vencido")
-	var texts := StaffDetail.confirmation({"name": null}, QUOTE, NOW)
+	var texts := TerminationBlock.confirmation({"name": null}, QUOTE, NOW)
 	t.eq([texts["confirm"], texts["message"].ends_with("\nA pessoa sai hoje e volta ao mercado. Não dá para desfazer.")], ["Rescindir, multa de US$ 1.000", true], "diálogo")
 
 
@@ -36,7 +36,7 @@ func test_paid_now(t) -> void:
 	var lab = await Lab.open(s)
 	await lab.go("people", made[1]["personId"])
 	var quote := H.quote(s, id)
-	for line: String in StaffDetail.quote_lines(quote, D.now(s)):
+	for line: String in TerminationBlock.quote_lines(quote, D.now(s)):
 		t.is_true(lab.text().contains(line), "no detalhe: %s" % line)
 	var before: Dictionary = s.capture_snapshot().value
 	await lab.press("Terminate")

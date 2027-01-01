@@ -51,6 +51,7 @@ Os identificadores e as fronteiras de cada módulo administrativo estão na [DEV
 
 - A `academy` não guarda atributos: pede o treino, e o `people` o aplica com `evolution.gd`. Outra atividade que dê ganho a piloto usa o mesmo motor e a mesma trava anual.
 - Valor interno, `progress`, `gainsThisSeason` e a média que define a faixa do jovem nunca saem em consulta nem em evento que chegue à interface.
+- **Exceção escrita (DEV-028B, D-02):** o campo `gain` de `people:drivers` e `market:list {kind: "driver"}` traz a **variação da estimativa** na temporada, por `DriverEstimate.gains`. O campo interno `gainsThisSeason` continua sem sair.
 
 ## Rivais (DEV-025A)
 

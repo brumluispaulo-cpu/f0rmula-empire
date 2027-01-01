@@ -157,7 +157,7 @@ func test_long_press(t) -> void:
 
 ## Um motivo por vez, na ordem da §4.4.
 func test_reason_order(t) -> void:
-	var clear := {"freeVacancies": 2, "blockedBy": null, "freeVacanciesWithPending": 1, "blockedWithPending": null}
+	var clear := {"role": "", "freeVacancies": 2, "blockedBy": null, "freeVacanciesWithPending": 1, "blockedWithPending": null}
 	var steps: Array = [
 		[{"blockedWithPending": "insufficient_free_cash"}, "Com as propostas que você já enviou, o caixa livre não cobre esta."],
 		[{"blockedWithPending": "cap_margin_exceeded"}, "Com as propostas que você já enviou, a margem do teto não cobre esta."],

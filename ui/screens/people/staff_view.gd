@@ -96,11 +96,9 @@ func _vacancies_card(groups: Array) -> UiCard:
 
 
 func _person_item(p: Dictionary, now: Dictionary) -> Dictionary:
-	var notice := PendingItems.contract_notice(now, p["endSeason"])
 	return {"id": p["personId"], "title": View.person_name(p["name"]),
 			"details": [_names.name_of(p["functionId"]), Text.t("people.per_month") % Text.currency(p["monthlyCents"])],
-			"status": {"kind": notice_status(notice["level"]), "text": end_text(p["endSeason"]) if notice["level"] == ""
-					else Text.t("people.ends_in") % View.days_text(notice["days"])}}
+			"status": contract_status(p["endSeason"], now)}
 
 
 # --- Comuns a Pessoas e Mercado -------------------------------------------------
@@ -167,6 +165,17 @@ static func notice_status(level: String) -> UiBadge.Status:
 	return {"": UiBadge.Status.NEUTRAL, PendingItems.INFO: UiBadge.Status.WARNING}.get(level, UiBadge.Status.CRITICAL)
 
 
+## Estado de uma linha de contrato: até quando vai ou, perto do fim, quantos dias faltam.
+static func contract_status(end_season: int, now: Dictionary) -> Dictionary:
+	var notice := PendingItems.contract_notice(now, end_season)
+	return {"kind": notice_status(notice["level"]), "text": end_text(end_season) if notice["level"] == ""
+			else Text.t("people.ends_in") % View.days_text(notice["days"])}
+
+
+static func role_text(role: String) -> String:
+	return Text.t("people.driver.role_" + role)
+
+
 static func end_text(season: int) -> String:
 	return Text.t("people.until") % season
 
@@ -179,13 +188,13 @@ static func group_name(group_id: String, names: CatalogNames) -> String:
 	return Text.t("people.research_centers") if group_id == RESEARCH else names.name_of(group_id)
 
 
-## Contratações e rescisões, na ordem recebida. `with_name`: a lista é de várias pessoas.
+## Contratações e rescisões, na ordem recebida, com a função ou o papel do piloto. `with_name`: a lista é de várias pessoas.
 static func history_card(rows: Array, title: String, names: CatalogNames, with_name: bool) -> UiCard:
 	var card := View.card_of("HistoryCard", title, [Text.t("people.history_empty")] if rows.is_empty() else [])
 	for row: Dictionary in rows:
 		var hired: bool = row["kind"] == HIRED
 		var what := Text.t("people.staff.history_" + row["kind"])
-		var details: Array = [Text.date_long(row["at"]), names.name_of(row["functionId"])]
+		var details: Array = [Text.date_long(row["at"]), names.name_of(row["functionId"]) if row["role"] == "" else role_text(row["role"])]
 		details.append(Text.t("people.per_month") % Text.currency(row["monthlyCents"]) if hired else Text.t("people.penalty") % Text.currency(row["penaltyCents"]))
 		if hired:
 			details.append(end_text(row["endSeason"]))
@@ -230,6 +239,18 @@ static func scroll_to_top(node: Control) -> void:
 	var scroll := scroll_of(node)
 	if scroll != null:
 		scroll.scroll_vertical = 0
+
+
+## Devolve a rolagem a uma vista recém-montada, até as alturas assentarem. Outra vista no
+## lugar encerra.
+static func restore_scroll(view: Control, value: int) -> void:
+	for i in UiTouchList.SETTLE_FRAMES:
+		await view.get_tree().process_frame
+		if not is_instance_valid(view) or not view.is_inside_tree():
+			return
+		var scroll := scroll_of(view)
+		if scroll != null:
+			scroll.scroll_vertical = value
 
 
 ## Onde a tela estava ao tocar em `item_id`: serve a `restore_position`.
