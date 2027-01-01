@@ -1,7 +1,7 @@
 # DEV-025B, parte 1 — Relatório de entrega: revisão mensal, mercado, transferência e obras
 
 Status: **aguardando auditoria (FEM-CCH)** | Alvo: v0.2.0 | Data: 01/01/2027
-Branch: `dev/025b-p1` | Base: `main` @ `665036c` | Executor: FEM-CCD
+Branch: `dev/025b-p1` | PR nº 210 | Base: `main` @ `665036c` | Executor: FEM-CCD
 Autorização: criador, no pedido desta entrega | Especificação: [DEV-025B.md](DEV-025B.md) rev. 1.2, com a R-16 e a R-17 aprovadas em 27/12/2026 (PR nº 196)
 Contratos: [CONTRATOS-TECNICOS.md §18 e §21](../CONTRATOS-TECNICOS.md), [ESTADO-DA-CARREIRA.md §15 e §17](../ESTADO-DA-CARREIRA.md), [SALVAMENTOS.md §6](../SALVAMENTOS.md)
 
@@ -83,7 +83,7 @@ Para a auditoria conferir uma a uma:
 
 ## 6. Testes
 
-**Novos:** 14 arquivos `test_dev025b_t*`, com `review_lab.gd` e `quiet_year.gd` de apoio. O T14 está junto do T07 e o T01, do T02. T10 e T11 são do segundo PR.
+**Novos:** 13 arquivos `test_dev025b_t*`, com `review_lab.gd` e `quiet_year.gd` de apoio. O T14 está junto do T07 e o T01, do T02. T10 e T11 são do segundo PR.
 
 **Adaptados.** Nenhum foi removido, pulado ou afrouxado, com uma ressalva: a meta do dia 1 (última linha).
 
@@ -97,7 +97,7 @@ Para a auditoria conferir uma a uma:
 | Pessoa de rival pode receber proposta; consultas internas novas; `personId` dos pilotos | `test_dev025a_t05`, `t11`, `test_dev028a_t14` |
 | Rival recebe multa e pode ter obra no save | `test_dev025a_t06`, `t10` |
 | O ano em que o jogador fica igual ao de uma carreira sem rivais vale com a revisão desligada; com ela ligada, a disputa muda o mercado, e o ano é o do T07 | `test_dev025a_t07` |
-| Tipos novos de lançamento; motivos novos, com texto e provocados de verdade | `test_dev014_t01`, `test_dev026a_t07`, `test_dev027b_t02`, `test_dev027a_t10`, `reason_table.gd` |
+| Tipos novos de lançamento; motivos novos, com texto e provocados de verdade | `test_dev014_t01`, `test_dev026a_t07`, `test_dev027b_t02`, `test_dev028a_t09`, `test_dev027a_t10`, `reason_table.gd` |
 | Piloto rival aberto pela pessoa | `test_dev028b_t10`, `t11`, `t12` |
 | Laboratórios sem o `rivals`: o `market` também deixa de escutar o que ele publica | `company_app.gd`, `people_lab.gd` |
 | Saves adulterados que pulam dias ou meses: as obras e a revisão das rivais também precisam estar em dia. A recusa esperada não mudou | `test_sec020_a`, `tampered_lab.gd` |
