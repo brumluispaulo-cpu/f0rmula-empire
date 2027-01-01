@@ -14,11 +14,20 @@ static func generate(slice: Dictionary, today: Dictionary, draws: RefCounted) ->
 	var out: Array = []
 	for function_id: String in slice["functionIds"]:
 		for band in range(1, PeopleSlice.BANDS + 1):
-			for i: int in slice["freePerBand"]:
-				var who := person(slice["countries"], slice["minAge"], slice["maxAge"], today, draws)
-				if not who.is_ok:
-					return who
-				out.append(who.value.merged({"functionId": function_id, "band": band}))
+			var made := of_band(slice, function_id, band, slice["freePerBand"], today, draws)
+			if not made.is_ok:
+				return made
+			out.append_array(made.value)
+	return Result.success(out)
+
+
+static func of_band(slice: Dictionary, function_id: String, band: int, count: int, today: Dictionary, draws: RefCounted) -> Result:
+	var out: Array = []
+	for i in count:
+		var who := person(slice["countries"], slice["minAge"], slice["maxAge"], today, draws)
+		if not who.is_ok:
+			return who
+		out.append(who.value.merged({"functionId": function_id, "band": band}))
 	return Result.success(out)
 
 

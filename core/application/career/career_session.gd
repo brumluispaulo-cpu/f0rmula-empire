@@ -36,10 +36,13 @@ const ModuleTransaction := preload("res://core/application/module_transaction.gd
 
 ## Eventos que só os módulos podem ver: trazem valor interno ou potencial de piloto
 ## ou de jovem (DEV-021+022 §4.1), ou são pedido de treino (DEV-023+024 §4.4). Lista fechada; saem da resposta de `execute`.
-const INTERNAL_EVENTS: Array[String] = ["market.people_generated", "academy.training_requested", "rivals.people_generated"]
+## E a troca entre o mercado e as rivais, com termos e valores delas (DEV-025B §4.6).
+const INTERNAL_EVENTS: Array[String] = ["market.people_generated", "academy.training_requested", "rivals.people_generated",
+		"market.people_replenished", "rivals.month_decided", "rivals.offers_requested", "market.answers_due", "rivals.offer_context",
+		"market.person_moved", "people.move_applied"]
 ## Consultas que só os módulos podem fazer, por `ask` (DEV-025A §4.9). Lista fechada;
 ## `query` responde como a um tipo que não existe.
-const INTERNAL_QUERIES: Array[String] = ["people:team_rosters"]
+const INTERNAL_QUERIES: Array[String] = ["people:team_rosters", "people:bidding", "people:contracted"]
 
 var _app: ApplicationSession = null
 var _catalog_version: String = ""

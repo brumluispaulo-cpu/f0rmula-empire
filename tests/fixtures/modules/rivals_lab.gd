@@ -51,7 +51,7 @@ static func slice() -> Dictionary:
 static func slice_with(edit: Callable = Callable()) -> Dictionary:
 	var payloads := {}
 	for id: String in [S.RIVAL_TEAMS, S.RIVAL_WORLD_RULES, S.INVESTORS, S.INVESTOR_PROFILES, S.FACILITIES, S.SPONSOR_SLOTS, S.COMMERCIAL_REFERENCES,
-			S.REPUTATION, S.SPONSORS]:
+			S.REPUTATION, S.SPONSORS, S.RIVAL_DECISION_RULES]:
 		payloads[id] = P.payload(id)
 	var rules := {"economy": E.slice(), "facilities": L.slice(), "people": P.people_slice(), "market": P.market_slice()}
 	if edit.is_valid():
@@ -59,7 +59,7 @@ static func slice_with(edit: Callable = Callable()) -> Dictionary:
 		edit.call(payloads, rules)
 	rules["commercial"] = CommercialSlice.build(payloads[S.SPONSOR_SLOTS], payloads[S.COMMERCIAL_REFERENCES], payloads[S.REPUTATION], payloads[S.SPONSORS]).value
 	return RivalSlice.build(payloads[S.RIVAL_TEAMS], payloads[S.RIVAL_WORLD_RULES], payloads[S.INVESTORS], payloads[S.INVESTOR_PROFILES],
-			payloads[S.FACILITIES], rules).value
+			payloads[S.FACILITIES], payloads[S.RIVAL_DECISION_RULES], rules).value
 
 
 # --- Carreiras -----------------------------------------------------------------
@@ -76,7 +76,7 @@ static func without_rivals() -> RefCounted:
 	ids.assign(CalendarModule.DEPENDS_ON.filter(func(id: String) -> bool: return id != "rivals"))
 	return M.registry(Production.descriptors(F.reader()).value.filter(func(d: Dictionary) -> bool:
 		return not d["moduleId"] in ["rivals", "calendar"]).map(func(d: Dictionary) -> Dictionary:
-			return P.alone(d) if d["moduleId"] == "people" else d) + [CalendarModule.descriptor(ids)])
+			return P.alone(d)) + [CalendarModule.descriptor(ids)])
 
 
 ## A produção com outro recorte das rivais.
@@ -195,7 +195,7 @@ static func answer(e: Dictionary) -> Array:
 ## O mesmo save como o app de antes das rivais o gravaria: sem a seção, e com os
 ## contratos sem equipe na versão 3 de `people`.
 static func before_rivals(e: Dictionary) -> Dictionary:
-	var out := e.duplicate(true)
+	var out := P.as_dev025a(e)
 	out["payload"]["modules"].erase("rivals")
 	var people: Dictionary = out["payload"]["modules"]["people"]
 	people["sectionVersion"] = 3

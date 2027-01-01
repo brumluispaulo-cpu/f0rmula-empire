@@ -65,6 +65,6 @@ func test_failure_never_publishes_partial_set(t) -> void:
 	var r := Cases.open(bad)
 	t.fails(r, Result.INVALID_STATE, "último catálogo inválido reprova tudo")
 	t.eq(r.value, null, "nenhum leitor (nem parcial) devolvido em falha")
-	t.eq(bad.requested.size(), 36, "todos os arquivos lidos antes de publicar")
+	t.eq(bad.requested.size(), 37, "todos os arquivos lidos antes de publicar")
 	t.ok(good.value.read_catalog("catalog:categories"), "leitor já publicado segue intacto após falha")
-	t.eq(good.value.catalog_version(), "2.7.0", "versão do leitor publicado preservada")
+	t.eq(good.value.catalog_version(), "2.8.0", "versão do leitor publicado preservada")

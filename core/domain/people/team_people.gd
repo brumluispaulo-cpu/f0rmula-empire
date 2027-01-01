@@ -22,7 +22,10 @@ const Evolution := preload("res://core/domain/drivers/evolution.gd")
 const CHARGE := "charge_requested"
 const OBLIGATION := "obligation_requested"
 const CANCELLATION := "obligation_cancelled"
-const EVENTS: Array[String] = [CHARGE, OBLIGATION, CANCELLATION]
+const INCOME := "income_requested"
+## A mudança de equipe já gravada, para `rivals` (DEV-025B §4.6, E5). Interno.
+const MOVE_APPLIED := "move_applied"
+const EVENTS: Array[String] = [CHARGE, OBLIGATION, CANCELLATION, INCOME, MOVE_APPLIED]
 
 
 ## `staff` = [{name, bornDay, countryId, functionId, band}] de market_generation.gd
@@ -34,6 +37,13 @@ static func receive(team: Dictionary, slice: Dictionary, staff: Array, drivers: 
 	if (not staff.is_empty() and not section["persons"].is_empty()) or (not drivers.is_empty() and not section["drivers"].is_empty()) \
 			or (not youths.is_empty() and not section["youths"].is_empty()):
 		return _refuse("people_already_generated", "people")
+	return enroll(team, slice, staff, drivers, youths)
+
+
+## As pessoas no fim das listas, livres: a geração de `receive` e a reposição mensal
+## do mercado, que se repete (DEV-025B §4.6).
+static func enroll(team: Dictionary, slice: Dictionary, staff: Array, drivers: Array, youths: Array = []) -> Result:
+	var section: Dictionary = team["section"]
 	var everyone := staff + drivers + youths
 	var ids := Allocator.allocate_many(team["nextEntityId"], _namespaces(Section.PERSON, everyone.size()))
 	if not ids.is_ok:
@@ -55,7 +65,7 @@ static func receive(team: Dictionary, slice: Dictionary, staff: Array, drivers: 
 		if i < staff.size() + drivers.size():
 			new_drivers.append(_as_driver(youth, p["band"]))
 		else:
-			new_youths.append(youth)
+			new_youths.append(youth.merged({Section.FUNDER: null}))
 	return Result.success({"section": section.merged({"persons": section["persons"] + persons, "staff": section["staff"] + new_staff,
 			"drivers": section["drivers"] + new_drivers, "youths": section["youths"] + new_youths}, true), "newIds": _namespaces(Section.PERSON, everyone.size()), "events": []})
 
@@ -91,8 +101,23 @@ static func receive_rivals(team: Dictionary, slice: Dictionary, at: Dictionary, 
 ## durationSeasons, bandAtSend: faixa do envio, só de jovem}, a partir de `at`. O
 ## jovem vira piloto aqui mesmo, com a evolução que tinha (B1, C9). Os pedidos ao `economy` vão sem
 ## `ifAffordable`: quem aceitou a proposta já conferiu caixa, teto e vaga, e uma
-## recusa aqui é defeito visível.
+## recusa aqui é defeito visível. As vagas são as das instalações da equipe do jogador:
+## as de uma rival ficam com `rivals`.
 static func hire(team: Dictionary, slice: Dictionary, at: Dictionary, request: Dictionary) -> Result:
+	var signed := sign_contract(team, slice, at, request)
+	if not signed.is_ok:
+		return signed
+	var room := check_vacancies(team, signed.value["section"], slice, "capacity_exceeded")
+	if not room.is_ok:
+		return room
+	return Result.success({"section": signed.value["section"], "newIds": [Section.CONTRACT],
+			"events": salary_requests(signed.value["contract"]["id"], signed.value["kind"], signed.value["schedule"])})
+
+
+## Grava o contrato de quem está livre, para qualquer equipe, e confere o elenco dela.
+## `request` é o de `hire`; de `team` só lê {teamId, categoryId, nextEntityId, section}.
+## Sucesso: {section, contract, kind, schedule}: quem chama aloca um CONTRACT e cobra.
+static func sign_contract(team: Dictionary, slice: Dictionary, at: Dictionary, request: Dictionary) -> Result:
 	var section: Dictionary = team["section"]
 	var id_of: String = request["personId"]
 	var staff := Section.find(section["staff"], "personId", id_of)
@@ -117,10 +142,7 @@ static func hire(team: Dictionary, slice: Dictionary, at: Dictionary, request: D
 		next = turn_professional(next, youth, request.get("bandAtSend"), slice)
 	if not Roster.fits(slice, team["categoryId"], Section.contracts_of(next, team["teamId"])):
 		return _refuse(Roster.FULL, "people")
-	var room := check_vacancies(team, next, slice, "capacity_exceeded")
-	if not room.is_ok:
-		return room
-	return Result.success({"section": next, "newIds": [Section.CONTRACT], "events": _requests(contract["id"], kind, schedule.value)})
+	return Result.success({"section": next, "contract": contract, "kind": kind, "schedule": schedule.value})
 
 
 ## Um mês de treino de um jovem financiado (§4.4). `request` = {personId,
@@ -152,7 +174,9 @@ static func turn_professional(section: Dictionary, youth: Dictionary, band: Vari
 
 
 static func _as_driver(youth: Dictionary, band: String) -> Dictionary:
-	return youth.merged({"band": band, "reserved": Section.RESERVED.duplicate(true)})
+	var driver := youth.merged({"band": band, "reserved": Section.RESERVED.duplicate(true)})
+	driver.erase(Section.FUNDER)
+	return driver
 
 
 ## Rescinde: a pessoa fica livre. A folha pendente é cancelada antes da cobrança
@@ -199,7 +223,7 @@ static func contract_not_found(field: String) -> Result:
 
 ## A parte imediata e a folha até 31/12. Em dezembro não sobra parcela e nenhum
 ## compromisso é pedido.
-static func _requests(contract_id: String, kind: String, schedule: Dictionary) -> Array:
+static func salary_requests(contract_id: String, kind: String, schedule: Dictionary) -> Array:
 	var out: Array = []
 	if schedule["immediateCents"] > 0:
 		out.append(charge_event(kind, schedule["immediateCents"], contract_id))

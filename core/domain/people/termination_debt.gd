@@ -1,5 +1,6 @@
 extends RefCounted
-## Multas de rescisão em aberto contra o histórico das pessoas (DEV-021C §4.6): o
+## Multas de rescisão em aberto contra o histórico das pessoas (DEV-021C §4.6), e a
+## folha de quem já saiu, por rescisão ou transferência: o
 ## `economy` as guarda, e só o `people` sabe da rescisão. Pura; usada ao abrir e
 ## ao salvar. Uma multa apagada do arquivo é indistinguível de uma já paga.
 
@@ -13,13 +14,13 @@ const REQUESTER := "people"
 
 ## `obligations` é a resposta de `economy:obligations`. Motivo da recusa, ou "".
 static func restored_problem(section: Dictionary, obligations: Array) -> String:
-	var ended := _terminations(section)
+	var ended := _endings(section)
 	for o: Dictionary in obligations:
 		if o["requester"] != REQUESTER:
 			continue
 		var entry: Dictionary = ended.get(o["key"], {})
 		if o["kind"] == LedgerKinds.CONTRACT_TERMINATION:
-			if entry.is_empty() or entry["data"]["penaltyCents"] != o["amountCents"] \
+			if entry.is_empty() or entry["kind"] != Section.TERMINATED or entry["data"]["penaltyCents"] != o["amountCents"] \
 					or not SimInstant.equals(o["dueAt"], Obligations.next_first_day(entry["at"])):
 				return "termination_debt_unfounded"
 		elif not entry.is_empty() and o["status"] == Obligations.PENDING:
@@ -27,11 +28,11 @@ static func restored_problem(section: Dictionary, obligations: Array) -> String:
 	return ""
 
 
-## {ID do contrato: registro da rescisão dele}.
-static func _terminations(section: Dictionary) -> Dictionary:
+## {ID do contrato: registro da rescisão ou da transferência que o encerrou}.
+static func _endings(section: Dictionary) -> Dictionary:
 	var out := {}
 	for p: Dictionary in section["persons"]:
 		for entry: Dictionary in p["history"]:
-			if entry["kind"] == Section.TERMINATED:
+			if entry["kind"] != Section.HIRED:
 				out[entry["data"]["contractId"]] = entry
 	return out

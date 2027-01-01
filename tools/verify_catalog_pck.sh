@@ -128,7 +128,7 @@ launch filtro-v1-template "${PRESETS[1]}" "catálogo não aprovado no PCK: v1/ca
 launch arquivo-ausente "${PRESETS[1]}" "catálogo ausente no PCK: v2/credit.json" rm "$V2/credit.json"
 launch arquivo-extra "${PRESETS[1]}" "catálogo não aprovado no PCK: v2/extra.json" cp "$V2/credit.json" "$V2/extra.json"
 launch versao "${PRESETS[1]}" "$UNOPENED \"unsupported_catalog_version\"" \
-	replace "$V2/manifest.json" '"catalogVersion": "2.7.0"' '"catalogVersion": "2.7.1"' 1
+	replace "$V2/manifest.json" '"catalogVersion": "2.8.0"' '"catalogVersion": "2.8.1"' 1
 launch total "${PRESETS[1]}" "$UNOPENED \"content_count_mismatch\"" drop_country
 collect
 echo "[pck] verify_catalog_pck.sh: SUCESSO"

@@ -21,6 +21,9 @@ const TEXTS := {
 	"economy.ledger.contract_termination": "Multas de rescisão de contratos",
 	"economy.ledger.transfer_fee": "Multas pagas por transferência",
 	"economy.ledger.transfer_income": "Multas recebidas por transferência",
+	"economy.ledger.academy_compensation_fee": "Compensações pagas por jovens",
+	"economy.ledger.academy_compensation_income": "Compensações recebidas por jovens",
+	"economy.ledger.restructured_installment": "Parcelas de dívida reestruturada",
 	"economy.ledger.academy_fee": "Mensalidades da academia",
 
 	"economy.stage.alert": "Em atraso: há contas vencidas. Elas são pagas sozinhas, da mais antiga para a mais nova, quando houver caixa.",

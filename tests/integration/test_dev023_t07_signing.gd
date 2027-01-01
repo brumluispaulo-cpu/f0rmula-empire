@@ -63,7 +63,9 @@ func test_signing(t) -> void:
 	var section := P.people(s)
 	for x: Array in two:
 		var driver := PeopleSection.find(section["drivers"], "personId", x[0])
-		t.eq(driver, before[x[0]].merged({"reserved": PeopleSection.RESERVED}), "conserva atributos, progresso e consumo do limite (A09)")
+		var expected: Dictionary = before[x[0]].merged({"reserved": PeopleSection.RESERVED})
+		expected.erase(PeopleSection.FUNDER)  # só do jovem (DEV-025B)
+		t.eq(driver, expected, "conserva atributos, progresso e consumo do limite (A09)")
 		t.eq([A.youth(s, x[0]), A.row(s, x[0])], [{}, {}], "deixa de ser jovem")
 	t.eq(section["drivers"].map(func(d: Dictionary) -> int: return int(d["personId"].get_slice(":", 1))).max(), int(section["drivers"][-1]["personId"].get_slice(":", 1)), "na ordem das pessoas")
 	t.eq([A.section(s)["fundings"].size(), A.section(s)["watchlist"], A.fees(s, funding["id"])], [1, [], []], "vaga livre, fora da observação e sem parcelas (M17)")

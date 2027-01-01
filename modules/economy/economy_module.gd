@@ -52,7 +52,8 @@ const CMD_REPAY_LOAN := "economy:repay_loan"
 ## cada entrega que cobrar, receber ou se comprometer acrescenta os seus (§4.4).
 const REQUESTS: Array[String] = ["commercial.income_requested", "facilities.charge_requested",
 		"facilities.income_requested", "facilities.obligation_requested", "facilities.obligation_replaced",
-		"facilities.obligation_cancelled", "people.charge_requested", "people.obligation_requested", "people.obligation_cancelled",
+		"facilities.obligation_cancelled", "people.charge_requested", "people.income_requested",
+		"people.obligation_requested", "people.obligation_cancelled",
 		"academy.charge_requested", "academy.obligation_requested", "academy.obligation_cancelled"]
 ## Consultado pela projeção e pelo limite de crédito (DEV-015 §4.11).
 const DEPENDS_ON: Array[String] = ["commercial"]
@@ -145,10 +146,20 @@ static func _validate_section(data: Dictionary, view: Dictionary, slice: Diction
 	var unexpected := LedgerKinds.first_unexpected(ledger, known)
 	if unexpected >= 0:
 		return _invalid("ledger_kind_or_sign_invalid", "state.finance.ledger[%d]" % unexpected)
+	if _has_rival_only(ledger, known) or _has_rival_only(data["obligations"]):
+		return _invalid("kind_only_for_rivals", "economy")
 	if before == null or not Loans.is_unaffected(data, before["section"], ledger, known, today, before_today):
 		checked = Loans.check(data, career, slice["credit"])
 	return checked if not checked.is_ok else Delinquency.check(data, today, career["categoryId"],
 			career["endedAt"], slice["credit"])
+
+
+## Algum item, do `known` em diante, é de um tipo que só as rivais têm (DEV-025B §4.9)?
+static func _has_rival_only(items: Array, known: int = 0) -> bool:
+	for i in range(known, items.size()):
+		if LedgerKinds.RIVAL_ONLY.has(items[i]["kind"]):
+			return true
+	return false
 
 
 ## Ao carregar e ao salvar (DEV-026A §4.9, 08 e 11): referência de cada lançamento

@@ -128,6 +128,7 @@ const DEV004_ALLOWED: Dictionary = {
 		"res://data/catalogs/v2/reputation.json",
 		"res://data/catalogs/v2/rival_teams.json",
 		"res://data/catalogs/v2/rival_world_rules.json",
+		"res://data/catalogs/v2/rival_decision_rules.json",
 		"res://data/catalogs/v2/sponsor_sectors.json",
 		"res://data/catalogs/v2/sponsor_slots.json",
 		"res://data/catalogs/v2/sponsors.json",

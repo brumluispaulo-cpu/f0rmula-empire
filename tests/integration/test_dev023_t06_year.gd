@@ -73,7 +73,7 @@ func test_the_year(t) -> void:
 	t.eq(total, 4 * entry + (3 * 11 + 7) * A.FEE, "nada a mais, sem multa nem crédito (LAC-07)")
 	t.is_true(expected[youths[3]]["gainsThisSeason"].max() >= 1 and expected[youths[3]]["gainsThisSeason"].max() <= 6, "controle: houve ganho")
 	t.eq([A.youth(s, youths[0]), A.youth(s, free["personId"])], [expected[youths[0]], free], "quem não é financiado não treina")
-	t.eq(P.people(s)["drivers"], untouched, "pilotos, contratado inclusive, sem ganho na 0.2.0 (L1, A09)")
+	t.eq(P.people(s)["drivers"].slice(0, untouched.size()), untouched, "pilotos, contratado inclusive, sem ganho na 0.2.0 (L1, A09)")
 	t.eq(P.ask(s, "people:drivers").value.size(), 1, "financiado não entra no elenco (LAC-09)")
 	C.go_to(s, D.at(12, 31))
 	t.eq([D.turn(s).value["stoppedBy"], P.ask(s, "academy:next_due").value], ["season_end", null], "nada depois de 1/12")

@@ -31,7 +31,7 @@ func test_real_saves(t) -> void:
 		var got: Dictionary = s.capture_snapshot().value
 		var before: Dictionary = old["payload"]["modules"]
 		t.eq([before["people"]["sectionVersion"], got["payload"]["modules"]["people"]["sectionVersion"], got["payload"]["modules"]["market"]["sectionVersion"],
-				got["payload"]["state"]["catalogVersion"], Coordinator.was_converted(old, got)], [1, 4, 3, "2.7.0", true], "%s: convertido" % name)
+				got["payload"]["state"]["catalogVersion"], Coordinator.was_converted(old, got)], [1, 5, 4, "2.8.0", true], "%s: convertido" % name)
 		for key: String in ["persons", "staff"]:
 			t.eq(P.people(s)[key], before["people"]["data"][key], "%s: %s intactos" % [name, key])
 		t.eq([P.people(s)["drivers"], P.market(s)["driversGenerated"], P.market(s)["rng"]], [[], false, before["market"]["data"]["rng"]], "%s: sem pilotos ainda" % name)

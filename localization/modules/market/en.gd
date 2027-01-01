@@ -10,6 +10,8 @@ const TEXTS := {
 	"market.reason.below_asking": "The professional declined: the salary is below the asking salary.",
 	"market.reason.outbid": "The professional chose another team's offer.",
 	"market.reason.calculation_failed": "The offer could not be calculated and was declined.",
+	"market.reason.stayed_with_team": "The professional preferred to stay with the current team.",
+	"market.reason.team_loss_limit": "Their team has already lost someone this month. Try again next month.",
 
 	"market.tab_hiring": "Hiring",
 	"market.tab_materials": "Materials",
@@ -57,7 +59,6 @@ const TEXTS := {
 	"market.quote_places": "Free places",
 	"market.places_with_pending": "Counting the offers already sent: %d",
 	"market.note_criteria": "Salary is not the only criterion: contract length and team reputation also count when teams compete.",
-	"market.note_no_rival": "No other team is competing for this person today: paying more brings no advantage.",
 	"market.note_duration": "The longer the contract, the higher the termination penalty may be.",
 	"market.note_no_cancel": "Once sent, the offer cannot be cancelled.",
 	"market.can_send": "Ready to send",

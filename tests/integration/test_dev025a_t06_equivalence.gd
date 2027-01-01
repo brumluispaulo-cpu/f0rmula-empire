@@ -82,7 +82,12 @@ func test_rival_insolvency_does_not_end_the_career(t) -> void:
 		C.go_to(s, when[0])
 		var team: Dictionary = R.section(s)["teams"][0]
 		var oldest := Delinquency.oldest_due(team["economy"]["obligations"])
-		t.eq([Delinquency.days_late(oldest, when[0]), team["cashCents"], F.state(s)["endedAt"]], [when[1], 0, null], "%d dias de atraso: a carreira segue" % when[1])
+		# Só a multa de quem outra equipe levou pode entrar (DEV-025B), e ela não paga o que está vencido.
+		var owing: int = Obligations.with_status(team["economy"]["obligations"], Obligations.OVERDUE).reduce(
+				func(sum: int, o: Dictionary) -> int: return sum + o["amountCents"], 0)
+		var sold: bool = team["ledger"]["season"].any(func(l: Dictionary) -> bool: return l["kind"] == "transfer_income")
+		t.eq([Delinquency.days_late(oldest, when[0]), team["cashCents"] == 0 or (sold and team["cashCents"] < owing), F.state(s)["endedAt"]],
+				[when[1], true, null], "%d dias de atraso: a carreira segue" % when[1])
 		t.eq(R.ask(s, "team", {"teamId": R.TEAM}).value["financialStatus"], when[2], "situação")
 		t.ok(M.restore(s.capture_snapshot().value, R.registry()), "salva e reabre")
 	t.is_true(R.owed(R.section(s)["teams"][0], "salary_capped", Obligations.OVERDUE).size() == 5, "todas as parcelas ficam vencidas em bloco")

@@ -108,17 +108,19 @@ static func check(data: Dictionary, career: Dictionary, slice: Dictionary) -> Re
 
 
 ## O mesmo para uma rival, cujo razão resumido não liga lançamento a instalação
-## (DEV-025A §4.8): nenhuma obra, todo nível com custo positivo e sem obra, a soma
-## deles igual a `costCents`, e a da equipe, a `purchased_cents`. Não lê preço do catálogo.
-static func check_summarized(data: Dictionary, facilities: Array, purchased_cents: int) -> Result:
+## (DEV-025A §4.8, DEV-025B §4.13): todo nível com custo positivo, a soma deles igual a
+## `costCents`, e a da equipe com as obras em andamento, a `purchased_cents`. Só o prazo
+## da obra vem do catálogo; preço, nenhum.
+static func check_summarized(data: Dictionary, facilities: Array, purchased_cents: int, today: Dictionary, next_entity: int, slice: Dictionary) -> Result:
 	if data.size() != KEYS.size() or not data.has_all(KEYS) or typeof(data["levelCosts"]) != TYPE_DICTIONARY or typeof(data["works"]) != TYPE_ARRAY:
 		return _bad("facilities_section_shape", "facilities")
-	if not data["works"].is_empty() or data["maintenanceFrom"] != null:
-		return _bad("facility_work_not_supported", "facilities.works")
+	if data["maintenanceFrom"] != null:
+		return _bad("maintenance_from_invalid", "facilities.maintenanceFrom")
 	var costs: Dictionary = data["levelCosts"]
 	if costs.size() != facilities.size():
 		return _bad("level_costs_mismatch", "facilities.levelCosts")
 	var total := Result.success(0)
+	var used := {}
 	for f: Dictionary in facilities:
 		var levels: Variant = costs.get(f["id"])
 		if not _has_a_cost_per_level(levels, f):
@@ -127,15 +129,54 @@ static func check_summarized(data: Dictionary, facilities: Array, purchased_cent
 		for level: Variant in levels:
 			if not _is_level_cost(level):
 				return _bad("level_cost_shape", "facilities.levelCosts")
-			if level["costCents"] <= 0 or level["workId"] != null:
-				return _bad("level_cost_not_the_opening", "facilities.levelCosts")
+			if level["costCents"] <= 0 or (level["workId"] != null and not _is_new_work(level["workId"], next_entity, used)):
+				return _bad("level_cost_invalid", "facilities.levelCosts")
 			sum = Int64.add(sum.value, level["costCents"])
 			if not sum.is_ok:
 				return _bad("level_costs_not_reconciled", "facilities.levelCosts")
 		total = Int64.add(total.value, sum.value)
 		if not total.is_ok or sum.value != f["costCents"]:
 			return _bad("level_costs_not_reconciled", "facilities.levelCosts")
+	var reason := _rival_works_problem(data["works"], facilities, today, next_entity, slice, used)
+	if not reason.is_empty():
+		return _bad(reason, "facilities.works")
+	for work: Dictionary in data["works"]:
+		total = Int64.add(total.value, work["costCents"])
+		if not total.is_ok:
+			return _bad("level_costs_not_reconciled", "facilities.works")
 	return Result.success(null) if total.value == purchased_cents else _bad("level_costs_not_reconciled", "facilities.levelCosts")
+
+
+## As obras de uma rival, como as do jogador, menos o pagamento: o razão resumido não o
+## liga a uma obra, e a soma da equipe o confere.
+static func _rival_works_problem(works: Array, facilities: Array, today: Dictionary, next_entity: int, slice: Dictionary, used: Dictionary) -> String:
+	var owned := {}
+	for f: Dictionary in facilities:
+		owned[f["facilityId"]] = f
+	var last := 0
+	var types := {}
+	for work: Variant in works:
+		if not _is_work(work) or work["costCents"] <= 0:
+			return "facility_work_shape"
+		if not _is_new_work(work["id"], next_entity, used) or Allocator.entity_number(work["id"], WORK) <= last:
+			return "facility_work_id_invalid"
+		last = Allocator.entity_number(work["id"], WORK)
+		if types.has(work["facilityId"]):
+			return "facility_work_repeated"
+		types[work["facilityId"]] = true
+		if not slice["types"].has(work["facilityId"]) or not _fits(work, owned.get(work["facilityId"], {}), slice["types"][work["facilityId"]]["maxLevel"]):
+			return "facility_work_target_invalid"
+		if not _is_scheduled(work, today, slice, work["orderedAt"]) or SimDate.is_before(today, work["orderedAt"]):
+			return "facility_work_date_invalid"
+	return ""
+
+
+static func _is_new_work(id: Variant, next_entity: int, used: Dictionary) -> bool:
+	var number: int = Allocator.entity_number(id, WORK) if typeof(id) == TYPE_STRING else 0
+	if number < 1 or number >= next_entity or used.has(id):
+		return false
+	used[id] = true
+	return true
 
 
 ## O razão paga os níveis que existem (DEV-026A §4.9, 07b)? Instalações da abertura

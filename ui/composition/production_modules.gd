@@ -97,7 +97,8 @@ static func _people_slice(reader: CatalogReaderPort, facilities: Dictionary) -> 
 
 ## `economy` traz o recorte do teto: diz que tipos de salário contam nele.
 static func _market_slice(reader: CatalogReaderPort, people: Dictionary, economy: Dictionary) -> Result:
-	var payloads := _payloads(reader, [CatalogSchema.MARKET_RULES, CatalogSchema.PERSON_NAMES, CatalogSchema.REPUTATION])
+	var payloads := _payloads(reader, [CatalogSchema.MARKET_RULES, CatalogSchema.PERSON_NAMES, CatalogSchema.REPUTATION,
+			CatalogSchema.RIVAL_DECISION_RULES])
 	return payloads if not payloads.is_ok else MarketSlice.build.callv(payloads.value + [people, economy])
 
 
@@ -109,7 +110,7 @@ static func _academy_slice(reader: CatalogReaderPort, people: Dictionary) -> Res
 ## `rules`: os recortes dos outros módulos, que valem também para as rivais.
 static func _rivals_slice(reader: CatalogReaderPort, rules: Dictionary) -> Result:
 	var payloads := _payloads(reader, [CatalogSchema.RIVAL_TEAMS, CatalogSchema.RIVAL_WORLD_RULES, CatalogSchema.INVESTORS,
-			CatalogSchema.INVESTOR_PROFILES, CatalogSchema.FACILITIES])
+			CatalogSchema.INVESTOR_PROFILES, CatalogSchema.FACILITIES, CatalogSchema.RIVAL_DECISION_RULES])
 	return payloads if not payloads.is_ok else RivalSlice.build.callv(payloads.value + [rules])
 
 

@@ -1,0 +1,433 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "catalogId": "catalog:rival_decision_rules",
+    "items": [
+      {
+        "id": "rival_decision_rules:standard",
+        "levelsAboveMinimum": 2,
+        "maxResearchCenters": 4,
+        "staffOffersPerMonth": 1,
+        "driverOffersPerMonth": 1,
+        "maxWorks": 1,
+        "factorMinBp": 9000,
+        "factorMaxBp": 11000,
+        "maxLossesPerMonth": 1,
+        "replenishStaffPerFunction": 15,
+        "replenishDrivers": 30,
+        "restructuringInstallments": 12,
+        "restructuringMonthlyBp": 100,
+        "maxFundedYouths": 1,
+        "profiles": [
+          {
+            "managementProfileId": "management_profile:conservative",
+            "reserveMonths": 6,
+            "offerBonusBp": 0,
+            "offerSeasons": 2,
+            "comparesContracted": false,
+            "valuesPotential": false,
+            "workWeights": [
+              {
+                "facilityId": "facility:headquarters",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:factory",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:garage",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:warehouse",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:wind_tunnel",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:supercomputer",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:training_center",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:research_aero",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:research_body",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:research_power",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:research_hybrid",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:research_transmission",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:research_chassis",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:research_auxiliary",
+                "weight": 0
+              }
+            ]
+          },
+          {
+            "managementProfileId": "management_profile:balanced",
+            "reserveMonths": 4,
+            "offerBonusBp": 0,
+            "offerSeasons": 3,
+            "comparesContracted": false,
+            "valuesPotential": false,
+            "workWeights": [
+              {
+                "facilityId": "facility:headquarters",
+                "weight": 3
+              },
+              {
+                "facilityId": "facility:factory",
+                "weight": 3
+              },
+              {
+                "facilityId": "facility:garage",
+                "weight": 3
+              },
+              {
+                "facilityId": "facility:warehouse",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:wind_tunnel",
+                "weight": 1
+              },
+              {
+                "facilityId": "facility:supercomputer",
+                "weight": 1
+              },
+              {
+                "facilityId": "facility:training_center",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:research_aero",
+                "weight": 3
+              },
+              {
+                "facilityId": "facility:research_body",
+                "weight": 3
+              },
+              {
+                "facilityId": "facility:research_power",
+                "weight": 3
+              },
+              {
+                "facilityId": "facility:research_hybrid",
+                "weight": 3
+              },
+              {
+                "facilityId": "facility:research_transmission",
+                "weight": 3
+              },
+              {
+                "facilityId": "facility:research_chassis",
+                "weight": 3
+              },
+              {
+                "facilityId": "facility:research_auxiliary",
+                "weight": 3
+              }
+            ]
+          },
+          {
+            "managementProfileId": "management_profile:commercial",
+            "reserveMonths": 4,
+            "offerBonusBp": 0,
+            "offerSeasons": 2,
+            "comparesContracted": false,
+            "valuesPotential": false,
+            "workWeights": [
+              {
+                "facilityId": "facility:headquarters",
+                "weight": 6
+              },
+              {
+                "facilityId": "facility:factory",
+                "weight": 2
+              },
+              {
+                "facilityId": "facility:garage",
+                "weight": 2
+              },
+              {
+                "facilityId": "facility:warehouse",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:wind_tunnel",
+                "weight": 1
+              },
+              {
+                "facilityId": "facility:supercomputer",
+                "weight": 1
+              },
+              {
+                "facilityId": "facility:training_center",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:research_aero",
+                "weight": 1
+              },
+              {
+                "facilityId": "facility:research_body",
+                "weight": 1
+              },
+              {
+                "facilityId": "facility:research_power",
+                "weight": 1
+              },
+              {
+                "facilityId": "facility:research_hybrid",
+                "weight": 1
+              },
+              {
+                "facilityId": "facility:research_transmission",
+                "weight": 1
+              },
+              {
+                "facilityId": "facility:research_chassis",
+                "weight": 1
+              },
+              {
+                "facilityId": "facility:research_auxiliary",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "managementProfileId": "management_profile:developer",
+            "reserveMonths": 4,
+            "offerBonusBp": 0,
+            "offerSeasons": 4,
+            "comparesContracted": false,
+            "valuesPotential": true,
+            "workWeights": [
+              {
+                "facilityId": "facility:headquarters",
+                "weight": 2
+              },
+              {
+                "facilityId": "facility:factory",
+                "weight": 2
+              },
+              {
+                "facilityId": "facility:garage",
+                "weight": 2
+              },
+              {
+                "facilityId": "facility:warehouse",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:wind_tunnel",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:supercomputer",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:training_center",
+                "weight": 6
+              },
+              {
+                "facilityId": "facility:research_aero",
+                "weight": 2
+              },
+              {
+                "facilityId": "facility:research_body",
+                "weight": 2
+              },
+              {
+                "facilityId": "facility:research_power",
+                "weight": 2
+              },
+              {
+                "facilityId": "facility:research_hybrid",
+                "weight": 2
+              },
+              {
+                "facilityId": "facility:research_transmission",
+                "weight": 2
+              },
+              {
+                "facilityId": "facility:research_chassis",
+                "weight": 2
+              },
+              {
+                "facilityId": "facility:research_auxiliary",
+                "weight": 2
+              }
+            ]
+          },
+          {
+            "managementProfileId": "management_profile:innovative",
+            "reserveMonths": 3,
+            "offerBonusBp": 0,
+            "offerSeasons": 4,
+            "comparesContracted": false,
+            "valuesPotential": false,
+            "workWeights": [
+              {
+                "facilityId": "facility:headquarters",
+                "weight": 1
+              },
+              {
+                "facilityId": "facility:factory",
+                "weight": 2
+              },
+              {
+                "facilityId": "facility:garage",
+                "weight": 1
+              },
+              {
+                "facilityId": "facility:warehouse",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:wind_tunnel",
+                "weight": 4
+              },
+              {
+                "facilityId": "facility:supercomputer",
+                "weight": 4
+              },
+              {
+                "facilityId": "facility:training_center",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:research_aero",
+                "weight": 6
+              },
+              {
+                "facilityId": "facility:research_body",
+                "weight": 6
+              },
+              {
+                "facilityId": "facility:research_power",
+                "weight": 6
+              },
+              {
+                "facilityId": "facility:research_hybrid",
+                "weight": 6
+              },
+              {
+                "facilityId": "facility:research_transmission",
+                "weight": 6
+              },
+              {
+                "facilityId": "facility:research_chassis",
+                "weight": 6
+              },
+              {
+                "facilityId": "facility:research_auxiliary",
+                "weight": 6
+              }
+            ]
+          },
+          {
+            "managementProfileId": "management_profile:aggressive",
+            "reserveMonths": 2,
+            "offerBonusBp": 1000,
+            "offerSeasons": 3,
+            "comparesContracted": true,
+            "valuesPotential": false,
+            "workWeights": [
+              {
+                "facilityId": "facility:headquarters",
+                "weight": 1
+              },
+              {
+                "facilityId": "facility:factory",
+                "weight": 4
+              },
+              {
+                "facilityId": "facility:garage",
+                "weight": 5
+              },
+              {
+                "facilityId": "facility:warehouse",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:wind_tunnel",
+                "weight": 2
+              },
+              {
+                "facilityId": "facility:supercomputer",
+                "weight": 2
+              },
+              {
+                "facilityId": "facility:training_center",
+                "weight": 0
+              },
+              {
+                "facilityId": "facility:research_aero",
+                "weight": 3
+              },
+              {
+                "facilityId": "facility:research_body",
+                "weight": 3
+              },
+              {
+                "facilityId": "facility:research_power",
+                "weight": 3
+              },
+              {
+                "facilityId": "facility:research_hybrid",
+                "weight": 3
+              },
+              {
+                "facilityId": "facility:research_transmission",
+                "weight": 3
+              },
+              {
+                "facilityId": "facility:research_chassis",
+                "weight": 3
+              },
+              {
+                "facilityId": "facility:research_auxiliary",
+                "weight": 3
+              }
+            ]
+          }
+        ],
+        "status": "active",
+        "blockedBy": [],
+        "sources": [
+          "Q01",
+          "LEV-025-D05",
+          "LEV-025-D11",
+          "LEV-025-D17",
+          "LEV-025-D18",
+          "LEV-025-D19",
+          "LEV-025-D21"
+        ]
+      }
+    ]
+  }
+}

@@ -63,7 +63,7 @@ static func people_slice() -> Dictionary:
 
 static func market_slice() -> Dictionary:
 	if _market.is_empty():
-		_market = MarketSlice.build(payload(S.MARKET_RULES), payload(S.PERSON_NAMES), payload(S.REPUTATION), people_slice(), E.slice()).value
+		_market = MarketSlice.build(payload(S.MARKET_RULES), payload(S.PERSON_NAMES), payload(S.REPUTATION), payload(S.RIVAL_DECISION_RULES), people_slice(), E.slice()).value
 	return _market
 
 
@@ -80,11 +80,13 @@ static func _slices() -> Dictionary:
 	return _others
 
 
-## O descritor de `people` num registro sem o `rivals`, que publica o evento das
-## pessoas das rivais (DEV-025A).
-static func alone(people_descriptor: Dictionary) -> Dictionary:
-	people_descriptor["subscribes"].erase(PeopleModule.EVT_RIVALS)
-	return people_descriptor
+## O descritor de `people` ou de `market` num registro sem o `rivals`, que publica os
+## eventos que eles escutam (DEV-025A e DEV-025B).
+static func alone(descriptor: Dictionary) -> Dictionary:
+	for type: String in descriptor["subscribes"].keys():
+		if type.begins_with("rivals."):
+			descriptor["subscribes"].erase(type)
+	return descriptor
 
 
 ## `with_people` false = o app da DEV-018; `academy`, outro recorte da academia.
@@ -97,7 +99,7 @@ static func registry(others: Array = [], with_people: bool = true, random: Calla
 	requests.assign(requests + staff["publishes"])
 	var slices := _slices()
 	return D.registry([CommercialModule.descriptor(slices["commercial"], CommercialModule.REPUTATION_SOURCES), EconomyModule.descriptor(slices["economy"], requests),
-			FacilitiesModule.descriptor(slices["facilities"]), alone(PeopleModule.descriptor(people_slice())), MarketModule.descriptor(market_slice(), random),
+			FacilitiesModule.descriptor(slices["facilities"]), alone(PeopleModule.descriptor(people_slice())), alone(MarketModule.descriptor(market_slice(), random)),
 			AcademyModule.descriptor(academy), staff] + others)
 
 
@@ -178,9 +180,33 @@ static func contract(s: RefCounted, person_id: String) -> Dictionary:
 	return PeopleSection.find(people(s)["contracts"], "personId", person_id)
 
 
+## O save como o app da DEV-025A o teria gravado: sem as transferências, a reposição e
+## os campos das rivais que vieram na DEV-025B.
+static func as_dev025a(snapshot: Dictionary) -> Dictionary:
+	var old := snapshot.duplicate(true)
+	var modules: Dictionary = old["payload"]["modules"]
+	for y: Dictionary in modules["people"]["data"]["youths"]:
+		y.erase("rivalFunderId")
+	modules["people"]["sectionVersion"] = 4
+	for key: String in ["losses", "notices", "nextReplenishAt"]:
+		modules["market"]["data"].erase(key)
+	for o: Dictionary in modules["market"]["data"]["offers"]:
+		o.erase("fromTeamId")
+		o.erase("priority")
+	modules["market"]["sectionVersion"] = 3
+	if modules.has("rivals"):
+		modules["rivals"]["data"].erase("nextReviewAt")
+		for team: Dictionary in modules["rivals"]["data"]["teams"]:
+			for key: String in ["academy", "keepsYouth", "recovery", "restructuring", "removedCostCents"]:
+				team.erase(key)
+		modules["rivals"]["sectionVersion"] = 1
+	old["payload"]["state"]["catalogVersion"] = "2.7.0"
+	return old
+
+
 ## O save como o app da DEV-021+022 o teria gravado antes de existirem jovens.
 static func as_dev022(snapshot: Dictionary) -> Dictionary:
-	var old := snapshot.duplicate(true)
+	var old := as_dev025a(snapshot)
 	var modules: Dictionary = old["payload"]["modules"]
 	var section: Dictionary = modules["people"]["data"]
 	var youths := {}
@@ -220,6 +246,13 @@ static func as_dev020(snapshot: Dictionary) -> Dictionary:
 		modules[id]["sectionVersion"] = 1
 	old["payload"]["state"]["catalogVersion"] = "2.4.0"
 	return old
+
+
+## Os vencimentos do mercado no dia `at`, com a geração pendente: no dia 1, a reposição
+## vence junto.
+static func generation_items(at: Dictionary) -> Array:
+	var keys := ["market_generation", "market_replenish"] if at["day"] == 1 else ["market_generation"]
+	return keys.map(func(k: String) -> Dictionary: return {"key": k, "mandatory": false})
 
 
 ## {resultado, motivo} da última resposta à pessoa; [] se não há.

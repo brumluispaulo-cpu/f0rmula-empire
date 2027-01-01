@@ -79,7 +79,7 @@ func _init(quotes: Dictionary, now: Dictionary, ended: bool, ask: Callable) -> v
 	add_child(seasons)
 	_line(self, "end", ThemeFactory.LABEL_BODY)
 	_build_quote()
-	for key: String in ["market.note_criteria", "market.note_no_rival", "market.note_duration"]:
+	for key: String in ["market.note_criteria", "market.note_duration"]:
 		add_child(View.label_of(Text.t(key), ThemeFactory.LABEL_AUX))
 	send_button = Common.button("Send", "", _on_send, UiButton.Variant.PRIMARY)
 	add_child(send_button)

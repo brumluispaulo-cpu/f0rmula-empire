@@ -62,7 +62,7 @@ var place := FUNCTIONS
 var function_id := ""
 var person_id := ""
 var team_id := ""
-## Posição do piloto rival na lista da equipe.
+## Código do piloto rival aberto.
 var rival_driver := ""
 ## Faixa do filtro de pilotos, "" = todas. Vale enquanto o painel existir.
 var band := ""
@@ -181,6 +181,8 @@ func _read() -> Dictionary:
 	var rest := Common.read(session, more)
 	if rest.is_empty():
 		return {}
+	if place == RIVAL_DRIVER and _of_person(rest["rival"]["drivers"], rival_driver).is_empty():
+		_leave(RIVAL)  # o elenco muda todo mês: ele pode não ser mais desta equipe
 	if rest.has("titular"):
 		out["quotes"] = {ROLES[0]: rest[ROLES[0]], ROLES[1]: rest[ROLES[1]]}
 	elif rest.has("quote"):
@@ -425,11 +427,13 @@ func _render_rivals() -> void:
 		RIVALS:
 			view.show_teams(data["career"]["categoryId"], data["teams"])
 		RIVAL:
+			if _message != "":
+				_add_notices()
 			view.show_team(data["rival"])
 		_:
-			view.show_driver(data["rival"]["drivers"][rival_driver.to_int()], data["now"])
+			view.show_driver(_of_person(data["rival"]["drivers"], rival_driver), data["now"])
 	view.team_opened.connect(func(id: String) -> void: _open(RIVAL, id))
-	view.driver_opened.connect(func(index: String) -> void: _open(RIVAL_DRIVER, index))
+	view.driver_opened.connect(func(id: String) -> void: _open(RIVAL_DRIVER, id))
 	view.back_requested.connect(handle_back)
 	if view.list != null:
 		lists = [view.list]

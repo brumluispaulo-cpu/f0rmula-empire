@@ -77,7 +77,7 @@ func test_market_rules(t) -> void:
 		t.ok(sent, "envia")
 		t.eq(_new_items(section, sent.value["section"], "offers"), 1, "só a proposta nova")
 		section = _sealed(sent.value["section"])
-	var answered := TeamMarket.answer(section, D.at(3, 6), {"market_offer:600": "outbid"}, {}, section["rng"])
+	var answered := TeamMarket.answer(section, "team:1", D.at(3, 6), {"market_offer:600": "outbid"}, {}, section["rng"])
 	t.ok(answered, "responde")
 	t.eq([answered.value["section"]["offers"].size(), _new_items(section, answered.value["section"], "offers"), answered.value["section"]["answers"].size()],
 			[1, 0, 1], "a que fica é a mesma")
